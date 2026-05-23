@@ -1,0 +1,17 @@
+{
+  "schema_version": "phase17_20260521",
+  "content_pack_id": "dev-local-content-pack-phase17",
+  "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "asset_package_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "can_submit_proposal": false,
+  "canonical_activation_allowed": false,
+  "findings": [
+    {
+      "severity": "info",
+      "code": "LOCAL_CONTENT_NON_CANONICAL",
+      "message": "Dev fixture remains local/private content and cannot activate canon."
+    }
+  ],
+  "governance_proposal_target": "",
+  "validation_report_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

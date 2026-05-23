@@ -1,0 +1,128 @@
+{
+  "manifest_id": "dev_gui_manifest_phase09_20260521",
+  "manifest_version": "phase09-20260521",
+  "ruleset_version": "dev-ruleset-phase09",
+  "minimum_client_version": "0.0.1-phase09",
+  "approved_status": "draft",
+  "required_capabilities": [
+    "manifest_hash_verification_v1",
+    "warning_templates_v1",
+    "offline_cached_gui_v1"
+  ],
+  "optional_capabilities": [
+    "touch_controls",
+    "keyboard_mouse",
+    "controller",
+    "localization_v1",
+    "safe_area_layout"
+  ],
+  "platforms": [
+    "ios",
+    "android",
+    "desktop",
+    "web"
+  ],
+  "screens": [
+    {
+      "screen_id": "sync_status_overlay",
+      "layout_kind": "overlay",
+      "title_key": "ui.sync.status.title",
+      "icon_ref": "asset.icon.sync",
+      "allowed_platforms": [
+        "ios",
+        "android",
+        "desktop",
+        "web"
+      ]
+    },
+    {
+      "screen_id": "hostile_zone_warning_modal",
+      "layout_kind": "warning",
+      "title_key": "warning.hostile_zone.title",
+      "icon_ref": "asset.icon.danger",
+      "allowed_platforms": [
+        "ios",
+        "android",
+        "desktop",
+        "web"
+      ]
+    },
+    {
+      "screen_id": "client_update_required_modal",
+      "layout_kind": "modal",
+      "title_key": "warning.client_update_required.title",
+      "icon_ref": "asset.icon.update",
+      "allowed_platforms": [
+        "ios",
+        "android",
+        "desktop",
+        "web"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "warning_id": "STALE_CLIENT",
+      "severity": "caution",
+      "title_key": "warning.stale_client.title",
+      "body_key": "warning.stale_client.body",
+      "requires_confirmation": false,
+      "hold_to_confirm": false,
+      "signature_required": false,
+      "blocks_high_risk_actions_when_offline": true
+    },
+    {
+      "warning_id": "MANIFEST_VERIFICATION_FAILED",
+      "severity": "critical",
+      "title_key": "warning.manifest_failed.title",
+      "body_key": "warning.manifest_failed.body",
+      "requires_confirmation": true,
+      "hold_to_confirm": false,
+      "signature_required": false,
+      "blocks_high_risk_actions_when_offline": true
+    },
+    {
+      "warning_id": "HOSTILE_ZONE_ENTRY",
+      "severity": "danger",
+      "title_key": "warning.hostile_zone.title",
+      "body_key": "warning.hostile_zone.body",
+      "requires_confirmation": true,
+      "hold_to_confirm": true,
+      "signature_required": false,
+      "blocks_high_risk_actions_when_offline": true
+    },
+    {
+      "warning_id": "HARDCORE_ZONE_ENTRY",
+      "severity": "critical",
+      "title_key": "warning.hardcore_zone.title",
+      "body_key": "warning.hardcore_zone.body",
+      "requires_confirmation": true,
+      "hold_to_confirm": true,
+      "signature_required": true,
+      "blocks_high_risk_actions_when_offline": true
+    }
+  ],
+  "localization": {
+    "ui.sync.status.title": "Universe Sync Status",
+    "warning.stale_client.title": "Client May Be Stale",
+    "warning.stale_client.body": "Your local client may not reflect the latest canonical universe state. High-risk actions are limited until sync completes.",
+    "warning.manifest_failed.title": "Manifest Verification Failed",
+    "warning.manifest_failed.body": "This GUI/content manifest did not match the approved hash. The update was refused.",
+    "warning.hostile_zone.title": "Hostile Zone Warning",
+    "warning.hostile_zone.body": "You are about to enter a lootable PvP area. Equipped and carried at-risk items may be lost.",
+    "warning.hardcore_zone.title": "Hardcore Zone Warning",
+    "warning.hardcore_zone.body": "Death in this area may permanently make your character unplayable if resurrection rules fail. Do not enter unless you accept this risk.",
+    "warning.client_update_required.title": "Client Update Required"
+  },
+  "assets": {
+    "asset.icon.sync": "cid://dev/sync-icon-placeholder",
+    "asset.icon.danger": "cid://dev/danger-icon-placeholder",
+    "asset.icon.update": "cid://dev/update-icon-placeholder"
+  },
+  "security": {
+    "allows_executable_code": false,
+    "allows_eval": false,
+    "authority_boundary": "presentation_only_no_xp_loot_ownership_or_combat_authority"
+  },
+  "dev_manifest_sha256": "293775a2eb28890ff26605b573f44231ccf5bb3eb578c6d2ec0ca8217bf1f7d0"
+}

@@ -1,0 +1,2 @@
+# Current Phase 19-21 validation scripts use only the Python standard library.
+# Keep this file as the install target for future pytest/ruff/mypy additions.

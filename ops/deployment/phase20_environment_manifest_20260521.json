@@ -1,0 +1,30 @@
+{
+  "phase": "PHASE20_20260521",
+  "environments": {
+    "local": {
+      "contracts": "mock/local",
+      "indexer": "local",
+      "telemetry": "disabled_or_local",
+      "hosts": "local"
+    },
+    "testnet": {
+      "contracts": "Base Sepolia candidate",
+      "indexer": "testnet",
+      "telemetry": "test",
+      "hosts": "test relay"
+    },
+    "staging": {
+      "contracts": "audited candidate only",
+      "indexer": "staging",
+      "telemetry": "staging",
+      "hosts": "staging"
+    },
+    "production": {
+      "contracts": "audited production only",
+      "indexer": "production",
+      "telemetry": "production",
+      "hosts": "production official/community policy"
+    }
+  },
+  "secrets_policy": "No secrets in repository or client bundles."
+}

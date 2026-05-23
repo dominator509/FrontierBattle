@@ -1,0 +1,87 @@
+{
+  "manifest_version": "phase14-20260521-dev",
+  "manifest_id": "dev_visual_identity_phase14",
+  "phase": "14",
+  "authority_boundary": {
+    "presentation_only": true,
+    "cannot_control": [
+      "xp",
+      "loot",
+      "ownership",
+      "combat_results",
+      "canon_activation",
+      "governance_outcomes",
+      "item_minting",
+      "randomness"
+    ]
+  },
+  "style_tokens": {
+    "theme_family": "original-retro-tactical-science-fantasy",
+    "semantic_colors": [
+      "safe",
+      "frontier",
+      "hostile",
+      "hardcore",
+      "bounty",
+      "contraband",
+      "canonical",
+      "proposal",
+      "warning",
+      "danger",
+      "success",
+      "neutral"
+    ],
+    "rarity_tokens": [
+      "common",
+      "uncommon",
+      "rare",
+      "epic",
+      "legendary",
+      "relic"
+    ],
+    "typography_tokens": [
+      "ui_body",
+      "ui_title",
+      "numeric_log",
+      "warning_header"
+    ]
+  },
+  "warning_states": [
+    "hostile_zone",
+    "hardcore_zone",
+    "lootable_arena",
+    "bounty_marked",
+    "contraband",
+    "at_risk_inventory",
+    "corpse_escrow",
+    "ghost_guardian",
+    "proposal_non_canon",
+    "canon_activation"
+  ],
+  "ui_surfaces": [
+    "tactical_combat",
+    "universe_map",
+    "character_sheet",
+    "inventory_storage",
+    "governance",
+    "warning_modal"
+  ],
+  "asset_packs": [
+    {
+      "pack_id": "dev_ui_icons_phase14",
+      "status": "placeholder",
+      "content_hash": "dev-only-placeholder"
+    },
+    {
+      "pack_id": "dev_warning_frames_phase14",
+      "status": "placeholder",
+      "content_hash": "dev-only-placeholder"
+    }
+  ],
+  "accessibility": {
+    "color_only_indicators_allowed": false,
+    "supports_reduced_motion": true,
+    "supports_high_contrast": true,
+    "supports_scalable_text": true
+  }
+}

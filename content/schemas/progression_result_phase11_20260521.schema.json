@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 11 Progression Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "phase",
+    "ruleset_version",
+    "character_id",
+    "source_event_type",
+    "source_event_hash",
+    "authority_classification",
+    "before_state_hash",
+    "after_state_hash_candidate",
+    "xp_delta_candidate",
+    "level_before",
+    "level_after_candidate",
+    "result_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "progression_result_phase11_20260521"
+    },
+    "phase": {
+      "const": "11"
+    },
+    "ruleset_version": {
+      "type": "string"
+    },
+    "character_id": {
+      "type": "string"
+    },
+    "source_event_type": {
+      "type": "string"
+    },
+    "source_event_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "authority_classification": {
+      "enum": [
+        "local_only",
+        "session_verified",
+        "hybrid",
+        "canonical_on_chain"
+      ]
+    },
+    "before_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "after_state_hash_candidate": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "xp_delta_candidate": {
+      "type": "integer"
+    },
+    "level_before": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "level_after_candidate": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "skill_unlock_candidates": {
+      "type": "array"
+    },
+    "stat_delta_candidates": {
+      "type": "object"
+    },
+    "quest_delta_candidates": {
+      "type": "array"
+    },
+    "reputation_delta_candidates": {
+      "type": "array"
+    },
+    "equipment_legality_summary": {
+      "type": "object"
+    },
+    "anti_cheat_flags": {
+      "type": "array"
+    },
+    "result_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    }
+  },
+  "additionalProperties": false
+}

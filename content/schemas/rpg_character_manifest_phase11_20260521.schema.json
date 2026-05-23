@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 11 RPG Character Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ruleset_version",
+    "character_id",
+    "species_id",
+    "class_id",
+    "level",
+    "experience",
+    "stat_block",
+    "learned_skills",
+    "skill_points",
+    "authority_classification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "rpg_character_manifest_phase11_20260521"
+    },
+    "ruleset_version": {
+      "type": "string"
+    },
+    "character_id": {
+      "type": "string"
+    },
+    "species_id": {
+      "type": "string"
+    },
+    "class_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "experience": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stat_block": {
+      "type": "object"
+    },
+    "learned_skills": {
+      "type": "array"
+    },
+    "skill_points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "equipped_item_refs": {
+      "type": "array"
+    },
+    "inventory_refs": {
+      "type": "array"
+    },
+    "quest_flags": {
+      "type": "object"
+    },
+    "reputation_tracks": {
+      "type": "object"
+    },
+    "build_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "authority_classification": {
+      "enum": [
+        "local_only",
+        "session_verified",
+        "hybrid",
+        "canonical_on_chain"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

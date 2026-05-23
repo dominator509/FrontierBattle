@@ -1,0 +1,16 @@
+{
+  "schema_version": "phase12.20260521",
+  "proposal_type": "region_expansion",
+  "proposal_id": "draft_dev_borderlands_expansion",
+  "creator": "dev_creator_wallet_placeholder",
+  "region_manifest_hash": "phase12-dev-region-hash-placeholder",
+  "validation_report_hash": "phase12-dev-validation-hash-placeholder",
+  "anti_bot_report_hash": "phase12-dev-anti-bot-hash-placeholder",
+  "balance_report_hash": "phase12-dev-balance-hash-placeholder",
+  "safety_summary": {
+    "safe_zones": 1,
+    "hostile_zones": 1,
+    "hardcore_zones": 1
+  },
+  "governance_status": "draft"
+}

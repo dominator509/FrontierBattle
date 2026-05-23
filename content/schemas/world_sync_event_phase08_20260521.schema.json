@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world_sync_event_phase08_20260521.schema.json",
+  "title": "Phase 08 World Sync Event and Diff Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "chain_id",
+    "from_version",
+    "to_version",
+    "changed_records",
+    "minimum_client_version",
+    "repair_required"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase08.sync.v1"
+    },
+    "chain_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "from_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "to_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minimum_client_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repair_required": {
+      "type": "boolean"
+    },
+    "changed_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "record_type",
+          "status",
+          "manifest_hash",
+          "schema_version",
+          "ruleset_version"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "PAUSED",
+              "DEPRECATED",
+              "SUPERSEDED",
+              "REJECTED"
+            ]
+          },
+          "manifest_hash": {
+            "type": "string",
+            "pattern": "^sha256:[a-fA-F0-9]{64}$"
+          },
+          "content_uri": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
+          },
+          "ruleset_version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "removed_or_paused_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

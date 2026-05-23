@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "host_session_checkpoint_phase16_20260521.schema.json",
+  "title": "Phase 16 Host Session Checkpoint",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "host_id",
+    "ruleset_hash",
+    "manifest_hash",
+    "command_log_hash",
+    "participant_commitments",
+    "current_state_hash",
+    "previous_checkpoint_hash",
+    "evidence_only",
+    "settlement_requires_validation"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase16_20260521" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "host_id": { "type": "string", "minLength": 1 },
+    "ruleset_hash": { "type": "string", "pattern": "^sha256:" },
+    "manifest_hash": { "type": "string", "pattern": "^sha256:" },
+    "command_log_hash": { "type": "string", "pattern": "^sha256:" },
+    "participant_commitments": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "current_state_hash": { "type": "string", "pattern": "^sha256:" },
+    "previous_checkpoint_hash": { "type": "string" },
+    "block_reference": { "type": "string" },
+    "evidence_only": { "const": true },
+    "settlement_requires_validation": { "const": true }
+  },
+  "additionalProperties": false
+}

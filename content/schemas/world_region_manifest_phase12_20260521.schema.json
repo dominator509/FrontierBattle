@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world_region_manifest_phase12_20260521.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "manifest_type",
+    "universe_id",
+    "sector_id",
+    "world_id",
+    "region_id",
+    "authority_class",
+    "zones",
+    "chunks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase12.20260521"
+    },
+    "manifest_type": {
+      "const": "world_region"
+    },
+    "universe_id": {
+      "type": "string"
+    },
+    "sector_id": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "region_id": {
+      "type": "string"
+    },
+    "authority_class": {
+      "enum": [
+        "canon_manifest_required",
+        "local_preview_only"
+      ]
+    },
+    "coordinate_bounds": {
+      "type": "object"
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "zone_id",
+          "safety"
+        ],
+        "properties": {
+          "zone_id": {
+            "type": "string"
+          },
+          "safety": {
+            "enum": [
+              "safe",
+              "frontier",
+              "hostile",
+              "war",
+              "hardcore",
+              "arena",
+              "event",
+              "creator_preview"
+            ]
+          },
+          "warning_required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "travel_routes": {
+      "type": "array"
+    },
+    "poi_refs": {
+      "type": "array"
+    },
+    "manifest_hash": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

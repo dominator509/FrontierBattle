@@ -1,0 +1,12 @@
+[project]
+name = "frontierbattle-validation"
+version = "0.0.0"
+description = "Validation harness metadata for the FrontierBattle Phase 21 scaffold."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.frontierbattle.validation]
+phase19 = "python tests/run_phase19_tests_20260521.py"
+phase20 = "python tests/run_phase20_tests_20260521.py"
+phase21 = "python tests/run_phase21_tests_20260521.py"
+

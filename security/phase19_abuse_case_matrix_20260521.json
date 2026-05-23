@@ -1,0 +1,35 @@
+{
+  "phase": "PHASE19_20260521",
+  "prohibited_collection": [
+    "seed_phrases",
+    "private_keys",
+    "wallet_secrets",
+    "auth_tokens",
+    "unnecessary_personal_data"
+  ],
+  "untrusted": [
+    "client",
+    "local_cache",
+    "indexer",
+    "host",
+    "telemetry",
+    "creator_package_upload"
+  ],
+  "high_risk_outcomes": [
+    "lootable_pvp",
+    "rare_drop",
+    "bounty_claim",
+    "hardcore_death",
+    "title_transfer",
+    "canon_activation"
+  ],
+  "required_controls": [
+    "deterministic_replay",
+    "hash_verification",
+    "schema_validation",
+    "anomaly_scoring",
+    "delayed_settlement",
+    "timelock",
+    "redaction"
+  ]
+}

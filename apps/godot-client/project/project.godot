@@ -1,0 +1,25 @@
+; Engine configuration file.
+; Clean-room Phase 06 scaffold for the canon-driven tactical/RPG universe client.
+
+config_version=5
+
+[application]
+config/name="Abandonware Resurrection Universe Client"
+run/main_scene="res://scenes/bootstrap.tscn"
+config/features=PackedStringArray("4.2", "Mobile")
+config/icon="res://assets/icon.svg"
+
+[autoload]
+EngineLogger="*res://src/core/EngineLogger.gd"
+EngineConfig="*res://src/core/EngineConfig.gd"
+GameStateManager="*res://src/core/GameStateManager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"

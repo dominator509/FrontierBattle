@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 15 Network Session",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "session_type",
+    "canon_manifest_hash",
+    "ruleset_hash",
+    "risk_tier",
+    "non_canonical"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase15.20260521" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "session_type": {
+      "enum": [
+        "solo_pve_local",
+        "solo_pve_online",
+        "coop_pve",
+        "friendly_pvp",
+        "ranked_pvp",
+        "lootable_arena",
+        "hostile_zone_pvp",
+        "bounty_pursuit",
+        "hardcore_zone",
+        "local_dev_test"
+      ]
+    },
+    "canon_manifest_hash": { "type": "string", "pattern": "^sha256:" },
+    "ruleset_hash": { "type": "string", "pattern": "^sha256:" },
+    "risk_tier": { "enum": ["none", "standard", "high_review_required", "critical_review_required"] },
+    "non_canonical": { "const": true },
+    "settlement_requires_validation": { "type": "boolean" },
+    "warnings_required": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

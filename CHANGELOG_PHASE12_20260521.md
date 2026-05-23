@@ -1,0 +1,30 @@
+# CHANGELOG — PHASE 12 VERSION 20260521
+
+## Version Identity
+- Versioned filename: `CHANGELOG_PHASE12_20260521.md`
+- Current phase status: Phase 12 complete
+- Next phase: Phase 13 — Governance + User-Created Expansion System
+
+## Added
+- Phase 12 roadmap and source-review log.
+- Large World + Map System specification.
+- World Region Format specification.
+- Versioned Phase 12 world design spec update.
+- Region/chunk/expansion JSON schemas and development fixtures.
+- World runtime GDScript scaffolds for coordinates, manifests, chunk streaming, tile metadata, collision, encounters, travel, map events, minimap projection, procedural hooks, and expansion proposal modeling.
+- Phase 12 validation script and report.
+
+## Preserved
+- Clean-room boundary.
+- Canon-driven engine rule.
+- Blockchain registry as canonical authority.
+- Indexer/client/cache as non-canonical mirrors.
+- Versioned-file-only artifact rule.
+
+## Deferred
+- Production map rendering.
+- Live region governance approval.
+- Live blockchain coordinate registry deployment.
+- Production procedural generation.
+- Production minimap UI.
+- Real land-claim, shop, vehicle, ship, base, and storage settlement.

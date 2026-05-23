@@ -1,0 +1,29 @@
+# DEPLOYMENT / EXPORT CHECKLIST — PHASE 20 — 20260521
+
+## Universal Pre-Export Gates
+- [ ] Confirm current phase/status docs say Phase 20 complete and Phase 21 next only after Phase 20 validation passes.
+- [ ] Run latest regression tests from Phase 19 and Phase 20.
+- [ ] Confirm no private keys, seed phrases, auth tokens, RPC secrets, telemetry tokens, or signing credentials are committed.
+- [ ] Confirm build version, ruleset version, manifest schema version, and package hash are recorded.
+- [ ] Confirm canon package hashes match on-chain registry assumptions for the target environment.
+- [ ] Confirm GUI warnings exist for hostile, lootable, hardcore, contraband, bounty, privacy, telemetry, and platform-limited actions.
+- [ ] Confirm telemetry redaction and opt-in/notice flows are enabled for the target environment.
+
+## Export Families
+- [ ] Android export profile.
+- [ ] iOS export profile.
+- [ ] Windows export profile.
+- [ ] macOS export profile.
+- [ ] Linux export profile.
+- [ ] Web export profile.
+
+## Environment Separation
+| Environment | Contracts | Data | Telemetry | Hosting |
+|---|---|---|---|---|
+| local | mocks/dev fixtures | local | disabled/local | local host |
+| testnet | Base Sepolia or equivalent | test fixtures | test telemetry | test relay |
+| staging | audited candidate addresses | staging data | staging telemetry | staging relay |
+| production | audited production addresses | production data | production telemetry | production relay/community host policy |
+
+## Final Rule
+No export is considered production-ready merely because it builds. It must pass release gates, security gates, privacy gates, and deployment signoff.

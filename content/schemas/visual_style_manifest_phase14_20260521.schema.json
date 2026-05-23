@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "visual_style_manifest_phase14_20260521.schema.json",
+  "title": "Phase 14 Visual Style Manifest",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "manifest_id",
+    "phase",
+    "authority_boundary",
+    "style_tokens",
+    "warning_states",
+    "ui_surfaces",
+    "asset_packs"
+  ],
+  "properties": {
+    "manifest_version": {
+      "type": "string"
+    },
+    "manifest_id": {
+      "type": "string"
+    },
+    "phase": {
+      "const": "14"
+    },
+    "authority_boundary": {
+      "type": "object",
+      "required": [
+        "presentation_only",
+        "cannot_control"
+      ],
+      "properties": {
+        "presentation_only": {
+          "const": true
+        },
+        "cannot_control": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "style_tokens": {
+      "type": "object"
+    },
+    "warning_states": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 8
+    },
+    "ui_surfaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "asset_packs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "accessibility": {
+      "type": "object"
+    }
+  }
+}

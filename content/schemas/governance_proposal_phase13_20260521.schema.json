@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 13 Governance Proposal Scaffold",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "proposal_type",
+    "title",
+    "summary",
+    "proposer_wallet",
+    "target_scope",
+    "content_package_hash",
+    "manifest_hashes",
+    "validation_reports",
+    "risk_disclosures",
+    "rollout_plan",
+    "rollback_plan",
+    "governance",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase13.20260521"
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "proposal_type": {
+      "type": "string",
+      "enum": [
+        "region_expansion",
+        "dungeon_expansion",
+        "item_set",
+        "questline",
+        "faction_lore",
+        "law_ruleset",
+        "combat_ruleset",
+        "rpg_ruleset",
+        "species_or_class",
+        "vehicle_mount_ship_set",
+        "land_claim_event",
+        "shop_vendor_economy",
+        "gui_content_pack",
+        "balance_patch",
+        "emergency_pause",
+        "deprecation_or_supersession"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10
+    },
+    "proposer_wallet": {
+      "type": "string",
+      "minLength": 4
+    },
+    "proposer_reputation_ref": {
+      "type": "string"
+    },
+    "target_scope": {
+      "type": "object"
+    },
+    "content_package_hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "manifest_hashes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_reports": {
+      "type": "object"
+    },
+    "risk_disclosures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rollout_plan": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rollback_plan": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "quorum_percent",
+        "approval_threshold_percent",
+        "voting_period_seconds",
+        "timelock_seconds"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "packaged",
+        "submitted",
+        "validated",
+        "review",
+        "voting",
+        "approved",
+        "rejected",
+        "appealed",
+        "timelocked"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

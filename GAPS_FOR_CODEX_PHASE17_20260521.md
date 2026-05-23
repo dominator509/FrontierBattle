@@ -1,0 +1,35 @@
+# GAPS FOR CODEX — PHASE17_20260521
+
+## Current Phase
+
+Phase 17 is complete. Phase 18 is next.
+
+## Verified in Phase 17
+
+- Versioned editor/modding docs exist.
+- Content-pack and validation-report schemas exist.
+- Local/private mod versus canonical content boundary is explicit.
+- Editor/proposal/content-validator scaffold files exist.
+- Phase 17 validation test passed.
+
+## Not Yet Verified
+
+- Production editor GUI.
+- Godot editor/runtime execution for mod loader scaffolds.
+- TypeScript compilation for editor/proposal scaffolds.
+- Real asset import/transcoding.
+- Real content-addressed storage integration.
+- Real governance proposal transaction submission.
+- Real creator identity/wallet integration.
+- Production moderation, legal/IP review, and unsafe-content scanning.
+- Sandboxed creator scripting.
+- Creator marketplace, revenue sharing, or publishing.
+
+## Codex Candidate Tasks Later
+
+- Convert scaffolds into compile-checked TypeScript packages.
+- Add JSON Schema validation using a real validator library.
+- Build minimal CLI for content-pack validate/package/propose.
+- Add Godot local content-pack loading smoke tests.
+- Add hash generation and manifest signing.
+- Add integration test with Phase 13 proposal registry scaffolds.

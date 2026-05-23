@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 15 Network Command",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "participant_id",
+    "sequence",
+    "command_type",
+    "payload",
+    "previous_hash"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase15.20260521" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "participant_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "command_type": { "type": "string", "minLength": 1 },
+    "payload": { "type": "object" },
+    "previous_hash": { "type": "string", "pattern": "^sha256:" },
+    "client_timestamp": { "type": "string" },
+    "signature_placeholder": { "type": "string" }
+  },
+  "additionalProperties": true
+}

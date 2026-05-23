@@ -1,0 +1,10 @@
+{
+  "canon_status": "draft_local",
+  "created_for_phase": "06",
+  "manifest_id": "dev_seed_manifest_phase06",
+  "notes": "Local scaffold fixture only. Not on-chain, not canonical, not production content.",
+  "package_path": "content/canon-packages/dev/dev_seed_universe_package.json",
+  "package_sha256": "b1493c76be1f022f077b93741023d0221564498e8dba6f90ef104979f9e3cf97",
+  "ruleset_version": "phase06-local-dev",
+  "schema_version": "0.0.1"
+}

@@ -1,0 +1,36 @@
+# SOURCE OF TRUTH INDEX — PHASE 21 — 20260521
+
+## Core Active Sources
+1. `ARCHITECTURE.md` — canon-driven universe architecture.
+2. `ENGINE_DESIGN_SPEC.md` — Godot/GDScript-first engine design.
+3. `MECHANICS_SPEC.md` — clean-room mechanics baseline.
+4. `RPG_SYSTEM_SPEC.md` — RPG systems and progression direction.
+5. `COMBAT_SYSTEM_SPEC.md` — tactical combat direction.
+6. `WORLD_DESIGN_SPEC.md` — universe/world/zone design source.
+7. `BLOCKCHAIN_WORLD_PROTOCOL.md` — blockchain canon protocol direction.
+8. `SMART_CONTRACT_SPEC.md` — smart-contract system specification.
+9. `ON_CHAIN_DATA_SCHEMA.md` — on-chain record schema concepts.
+10. `NETWORKING_MODEL_PHASE15_20260521.md` — PvE/PvP/multiplayer network model.
+11. `SESSION_VALIDATION_MODEL_PHASE15_20260521.md` — replay/desync/settlement handoff.
+12. `DECENTRALIZED_HOSTING_SPEC_PHASE16_20260521.md` — decentralized hosting model.
+13. `HOSTING_SECURITY_MODEL_PHASE16_20260521.md` — hosting security boundaries.
+14. `GOVERNANCE_SPEC_PHASE13_20260521.md` — creator expansion governance/canonization.
+15. `EDITOR_AND_MODDING_SPEC_PHASE17_20260521.md` — editor/modding/proposal-builder model.
+16. `BUG_REPORTING_AND_CRASH_TELEMETRY_PHASE18_20260521.md` — telemetry system model.
+17. `TEST_PLAN_PHASE19_20260521.md` — testing plan.
+18. `SECURITY_PHASE19_20260521.md` — security baseline.
+19. `PRODUCTION_PACKAGING_PLAN_PHASE20_20260521.md` — release-readiness scaffold.
+20. `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md` — copy-paste implementation handoff.
+
+## Control Sources
+- `ROADMAP_STATUS_PHASE21_20260521.md`
+- `BUILD_ROADMAP_PHASE21_20260521.md`
+- `DECISIONS_PHASE21_20260521.md`
+- `CHANGELOG_PHASE21_20260521.md`
+- `GAPS_FOR_CODEX_PHASE21_20260521.md`
+
+## Archive Source
+- `abandonware_resurrection_phase21_codex_handoff_versioned_20260521.zip` contains the final Phase 21 generated package.
+
+## Drift Rule
+When a file has both unversioned and versioned variants, the latest phase-specific versioned file is preferred for current status/control purposes. Older phase files remain historical records only.

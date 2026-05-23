@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json
+from schema_validation_utils import assert_matches_schema
+
+ROOT = Path(__file__).resolve().parents[1]
+DATE = "20260521"
+required = [
+    f"PHASE_14_ROADMAP_PHASE14_{DATE}.md",
+    f"PHASE_14_SOURCE_REVIEW_LOG_PHASE14_{DATE}.md",
+    f"VISUAL_IDENTITY_SYSTEM_PHASE14_{DATE}.md",
+    f"UI_LAYOUT_SYSTEM_PHASE14_{DATE}.md",
+    f"ART_ASSET_STYLE_GUIDE_PHASE14_{DATE}.md",
+    f"ROADMAP_STATUS_PHASE14_{DATE}.md",
+    f"CHANGELOG_PHASE14_{DATE}.md",
+    f"DECISIONS_PHASE14_{DATE}.md",
+    f"GAPS_FOR_CODEX_PHASE14_{DATE}.md",
+    f"BUILD_ROADMAP_PHASE14_{DATE}.md",
+    f"content/schemas/visual_style_manifest_phase14_{DATE}.schema.json",
+    f"content/visual-fixtures/dev_visual_style_manifest_phase14_{DATE}.json",
+    f"apps/godot-client/project/src/visual/phase14_visual_debug_overlay_{DATE}.gd",
+]
+runtime = [
+    "phase14_accessibility_settings_model_20260521.gd",
+    "phase14_avatar_preview_model_20260521.gd",
+    "phase14_icon_registry_20260521.gd",
+    "phase14_tactical_board_visual_model_20260521.gd",
+    "phase14_theme_manifest_loader_20260521.gd",
+    "phase14_universe_map_visual_model_20260521.gd",
+    "phase14_visual_manifest_verifier_20260521.gd",
+    "phase14_visual_tokens_20260521.gd",
+    "phase14_warning_visual_model_20260521.gd",
+]
+missing = [p for p in required if not (ROOT / p).exists()]
+missing += [f"engine/visual-runtime/{name}" for name in runtime if not (ROOT / "engine/visual-runtime" / name).exists()]
+assert not missing, f"Missing Phase 14 artifacts: {missing}"
+
+for rel in [f"ROADMAP_STATUS_PHASE14_{DATE}.md", f"BUILD_ROADMAP_PHASE14_{DATE}.md", f"GAPS_FOR_CODEX_PHASE14_{DATE}.md"]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "Phase 14 complete" in text, f"{rel} missing Phase 14 complete"
+    assert "Phase 15" in text, f"{rel} missing Phase 15 next"
+    for stale in ["Phase 13 is next", "Phase 14 is next", "blockchain stack not selected"]:
+        assert stale.lower() not in text.lower(), f"{rel} contains stale phrase: {stale}"
+
+manifest = json.loads((ROOT / f"content/visual-fixtures/dev_visual_style_manifest_phase14_{DATE}.json").read_text(encoding="utf-8"))
+schema = json.loads((ROOT / f"content/schemas/visual_style_manifest_phase14_{DATE}.schema.json").read_text(encoding="utf-8"))
+assert_matches_schema(manifest, schema, "Phase 14 visual style fixture")
+serialized = json.dumps(manifest).lower()
+assert "authority_boundary" in schema["required"]
+assert schema["properties"]["authority_boundary"]["properties"]["presentation_only"]["const"] is True
+assert schema["properties"]["warning_states"]["minItems"] >= 8
+cannot_control = set(manifest.get("authority_boundary", {}).get("cannot_control", []))
+for forbidden in ["xp", "loot", "ownership", "combat_results", "canon_activation", "governance_outcomes"]:
+    assert forbidden in cannot_control, f"visual manifest missing cannot_control domain: {forbidden}"
+assert manifest.get("authority_boundary", {}).get("presentation_only") is True
+for required_warning in ["lootable", "hardcore", "bounty", "contraband"]:
+    assert required_warning in serialized, f"visual manifest missing warning state: {required_warning}"
+for accessibility_flag in ["color_only_indicators_allowed", "supports_reduced_motion", "supports_high_contrast", "supports_scalable_text"]:
+    assert accessibility_flag in manifest.get("accessibility", {}), f"visual manifest missing accessibility flag: {accessibility_flag}"
+assert manifest["accessibility"]["color_only_indicators_allowed"] is False
+
+warning_model = (ROOT / "engine/visual-runtime" / f"phase14_warning_visual_model_{DATE}.gd").read_text(encoding="utf-8")
+for state in manifest["warning_states"]:
+    assert state in warning_model, f"warning visual model missing state from fixture: {state}"
+assert "icon_plus_label_plus_text_not_color_only" in warning_model
+
+for name in runtime:
+    text = (ROOT / "engine/visual-runtime" / name).read_text(encoding="utf-8")
+    assert "class_name" in text, f"{name} missing class_name"
+
+print("Phase 14 validation passed: 11 check groups passed.")

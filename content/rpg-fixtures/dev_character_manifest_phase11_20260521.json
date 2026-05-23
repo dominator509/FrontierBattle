@@ -1,0 +1,45 @@
+{
+  "schema_version": "rpg_character_manifest_phase11_20260521",
+  "ruleset_version": "dev_ruleset_phase11_20260521",
+  "character_id": "dev_human_terran_baseline_001",
+  "species_id": "human_terran_baseline",
+  "class_id": "dev_engineer_scout",
+  "level": 1,
+  "experience": 0,
+  "stat_block": {
+    "health": 10,
+    "action_capacity": 2,
+    "movement_capacity": 4,
+    "physical_power": 1,
+    "special_power": 1,
+    "defense": 0,
+    "resistance": 0,
+    "accuracy": 0,
+    "evasion": 0,
+    "initiative": 0,
+    "focus": 0
+  },
+  "learned_skills": [],
+  "skill_points": 0,
+  "equipped_item_refs": [
+    {
+      "item_ref": "dev_toolkit_basic",
+      "slot": "main_hand",
+      "location": "equipped"
+    }
+  ],
+  "inventory_refs": [
+    {
+      "item_ref": "dev_field_pack",
+      "location": "carried"
+    },
+    {
+      "item_ref": "dev_safe_locker_item",
+      "location": "secure_storage"
+    }
+  ],
+  "quest_flags": {},
+  "reputation_tracks": {},
+  "build_hash": "sha256:dev_phase11_build_hash_placeholder",
+  "authority_classification": "session_verified"
+}

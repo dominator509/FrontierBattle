@@ -1,0 +1,33 @@
+# CHANGELOG — PHASE 13 VERSION 20260521
+
+## Version Identity
+- Versioned filename: `CHANGELOG_PHASE13_20260521.md`
+- Current phase status: Phase 13 complete
+- Next phase: Phase 14 — Graphics, UI, and Retro Visual Identity
+
+## Added
+- Versioned Phase 13 roadmap.
+- Versioned Phase 13 source review log.
+- Governance specification.
+- Expansion proposal format specification.
+- Governance proposal schema and fixture.
+- Governance contract scaffolds for proposal lifecycle/status/events.
+- Proposal-builder TypeScript scaffolds for building, validating, packaging, and consensus previewing proposals.
+- Governance runtime/indexer placeholder scaffolds.
+- Phase 13 validation script and validation report.
+- Versioned control docs.
+
+## Changed
+- Region expansion proposals from Phase 12 are now explicitly routed through Phase 13 governance before canon activation.
+- Canon activation now has a defined review/vote/timelock/activation lifecycle.
+- Proposal-builder previews are explicitly non-canonical.
+
+## Deferred
+- Production DAO deployment.
+- Final governance token/reputation model.
+- Final treasury/reward economics.
+- Legal review.
+- Audited contracts.
+- Live chain deployment.
+- Full anti-sybil identity solution.
+- Production moderation staffing/processes.

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "telemetry_report_phase18_20260521.schema.json",
+  "title": "Phase 18 Privacy-Safe Telemetry Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "classification",
+    "severity",
+    "message",
+    "context"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase18_20260521" },
+    "classification": {
+      "enum": [
+        "ENGINE_CRASH",
+        "SCRIPT_ERROR",
+        "MANIFEST_VERIFICATION_FAILURE",
+        "CONTENT_SCHEMA_FAILURE",
+        "GUI_UPDATE_FAILURE",
+        "WORLD_SYNC_FAILURE",
+        "NETWORK_DESYNC",
+        "SESSION_RECONNECT_FAILURE",
+        "HOST_MIGRATION_FAILURE",
+        "COMBAT_REPLAY_MISMATCH",
+        "PROGRESSION_VALIDATION_FAILURE",
+        "GOVERNANCE_PACKAGE_FAILURE",
+        "MOD_CONTENT_FAILURE",
+        "UNKNOWN"
+      ]
+    },
+    "severity": { "enum": ["info", "warning", "error", "critical", "fatal"] },
+    "message": { "type": "string", "minLength": 1 },
+    "context": {
+      "type": "object",
+      "required": [
+        "app_version",
+        "engine_version",
+        "protocol_version",
+        "chain_id",
+        "canon_manifest_hash",
+        "gui_manifest_hash",
+        "world_checkpoint",
+        "last_zone_id",
+        "content_pack_status",
+        "on_chain"
+      ],
+      "properties": {
+        "app_version": { "type": "string" },
+        "engine_version": { "type": "string" },
+        "protocol_version": { "type": "string" },
+        "chain_id": { "type": "integer" },
+        "canon_manifest_hash": { "type": "string", "pattern": "^sha256:" },
+        "gui_manifest_hash": { "type": "string", "pattern": "^sha256:" },
+        "world_checkpoint": { "type": "string" },
+        "last_zone_id": { "type": "string" },
+        "content_pack_status": { "type": "string" },
+        "on_chain": { "const": false }
+      },
+      "additionalProperties": true
+    },
+    "repro_steps": { "type": "string" },
+    "attachments": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": false
+}

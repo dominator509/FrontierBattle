@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json
+from schema_validation_utils import assert_matches_schema
+
+ROOT = Path(__file__).resolve().parents[1]
+DATE = "20260521"
+required = [
+    f"PHASE_18_ROADMAP_PHASE18_{DATE}.md",
+    f"PHASE_18_SOURCE_REVIEW_LOG_PHASE18_{DATE}.md",
+    f"BUG_REPORTING_AND_CRASH_TELEMETRY_PHASE18_{DATE}.md",
+    f"TELEMETRY_PRIVACY_AND_SECURITY_PHASE18_{DATE}.md",
+    f"ROADMAP_STATUS_PHASE18_{DATE}.md",
+    f"CHANGELOG_PHASE18_{DATE}.md",
+    f"DECISIONS_PHASE18_{DATE}.md",
+    f"GAPS_FOR_CODEX_PHASE18_{DATE}.md",
+    f"BUILD_ROADMAP_PHASE18_{DATE}.md",
+    f"content/schemas/telemetry_report_phase18_{DATE}.schema.json",
+    f"content/telemetry-fixtures/dev_telemetry_report_phase18_{DATE}.json",
+]
+runtime = [
+    "phase18_bug_report_form_model_20260521.gd",
+    "phase18_crash_report_builder_20260521.gd",
+    "phase18_duplicate_grouper_20260521.gd",
+    "phase18_severity_classifier_20260521.gd",
+    "phase18_telemetry_context_collector_20260521.gd",
+    "phase18_telemetry_queue_20260521.gd",
+    "phase18_telemetry_redactor_20260521.gd",
+    "phase18_telemetry_types_20260521.gd",
+    "phase18_telemetry_upload_client_20260521.gd",
+]
+backend = [
+    "telemetry/backend/phase18_admin_dashboard_model_20260521.ts",
+    "telemetry/backend/phase18_crash_grouping_service_20260521.ts",
+    "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
+    "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
+]
+missing = [p for p in required + backend if not (ROOT / p).exists()]
+missing += [f"engine/telemetry-runtime/{name}" for name in runtime if not (ROOT / "engine/telemetry-runtime" / name).exists()]
+assert not missing, f"Missing Phase 18 artifacts: {missing}"
+
+for rel in [f"ROADMAP_STATUS_PHASE18_{DATE}.md", f"BUILD_ROADMAP_PHASE18_{DATE}.md", f"GAPS_FOR_CODEX_PHASE18_{DATE}.md"]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "Phase 18 is complete" in text or "Phase 18 complete" in text, f"{rel} missing Phase 18 complete"
+    assert "Phase 19" in text, f"{rel} missing Phase 19 next"
+    for stale in ["Phase 17 is next", "Phase 18 is next", "blockchain stack not selected"]:
+        assert stale.lower() not in text.lower(), f"{rel} contains stale phrase: {stale}"
+
+privacy = (ROOT / f"TELEMETRY_PRIVACY_AND_SECURITY_PHASE18_{DATE}.md").read_text(encoding="utf-8").lower()
+for term in ["private key", "seed phrase", "auth token", "private crash logs on-chain"]:
+    assert term in privacy, f"telemetry privacy doc missing {term}"
+
+fixture = json.loads((ROOT / f"content/telemetry-fixtures/dev_telemetry_report_phase18_{DATE}.json").read_text(encoding="utf-8"))
+schema = json.loads((ROOT / f"content/schemas/telemetry_report_phase18_{DATE}.schema.json").read_text(encoding="utf-8"))
+assert schema["properties"]["schema_version"]["const"] == "phase18_20260521"
+assert schema["properties"]["context"]["properties"]["on_chain"]["const"] is False
+for required_context in ["app_version", "engine_version", "protocol_version", "chain_id", "canon_manifest_hash", "gui_manifest_hash", "world_checkpoint", "last_zone_id", "content_pack_status", "on_chain"]:
+    assert required_context in schema["properties"]["context"]["required"], f"telemetry schema missing context requirement: {required_context}"
+assert_matches_schema(fixture, schema, "Phase 18 telemetry report fixture")
+assert fixture["schema_version"] == "phase18_20260521"
+assert fixture["classification"] in schema["properties"]["classification"]["enum"]
+assert fixture["severity"] in schema["properties"]["severity"]["enum"]
+assert fixture["context"]["on_chain"] is False
+assert fixture["context"]["content_pack_status"] == "private_noncanonical"
+
+ingest = (ROOT / f"telemetry/backend/phase18_telemetry_ingest_api_{DATE}.ts").read_text(encoding="utf-8").lower()
+for marker in ["private_key", "seed phrase", "mnemonic", "bearer"]:
+    assert marker in ingest, f"telemetry ingest missing redaction marker {marker}"
+redactor = (ROOT / f"engine/telemetry-runtime/phase18_telemetry_redactor_{DATE}.gd").read_text(encoding="utf-8").lower()
+for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
+    assert marker in redactor, f"telemetry redactor missing marker {marker}"
+
+print("Phase 18 validation passed: 11 check groups passed.")

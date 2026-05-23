@@ -1,0 +1,11 @@
+{
+  "schema_version": "phase15.20260521",
+  "session_id": "dev_session_phase15",
+  "session_type": "lootable_arena",
+  "canon_manifest_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "ruleset_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "risk_tier": "high_review_required",
+  "non_canonical": true,
+  "settlement_requires_validation": true,
+  "warnings_required": ["lootable_match", "at_risk_inventory"]
+}

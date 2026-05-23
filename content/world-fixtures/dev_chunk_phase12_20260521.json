@@ -1,0 +1,100 @@
+{
+  "schema_version": "phase12.20260521",
+  "chunk_key": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_town_safe/0/0/0",
+  "zone_id": "dev_town_safe",
+  "safety": "safe",
+  "coordinate": {
+    "chunk_x": 0,
+    "chunk_y": 0,
+    "layer": 0
+  },
+  "grid": {
+    "width": 4,
+    "height": 4,
+    "grid_type": "square"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "terrain": "stone_road",
+      "biome": "town",
+      "movement_cost": 1,
+      "blocked": false,
+      "blocks_los": false,
+      "cover": 0,
+      "elevation": 0,
+      "hazard": "none",
+      "interaction": "none"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "terrain": "wall",
+      "biome": "town",
+      "movement_cost": -1,
+      "blocked": true,
+      "blocks_los": true,
+      "cover": 3,
+      "elevation": 1,
+      "hazard": "none",
+      "interaction": "none"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "terrain": "grass",
+      "biome": "town",
+      "movement_cost": 1,
+      "blocked": false,
+      "blocks_los": false,
+      "cover": 0,
+      "elevation": 0,
+      "hazard": "none",
+      "interaction": "gather_hint"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "terrain": "gate",
+      "biome": "town",
+      "movement_cost": 1,
+      "blocked": false,
+      "blocks_los": false,
+      "cover": 0,
+      "elevation": 0,
+      "hazard": "none",
+      "interaction": "travel_route:town_to_frontier"
+    }
+  ],
+  "collision": {
+    "model": "static_tiles"
+  },
+  "encounter_anchors": [
+    {
+      "anchor_id": "frontier_warning_anchor",
+      "encounter_id": "none",
+      "zone_id": "dev_town_safe",
+      "combat_board_ref": "none",
+      "reward_authority_class": "none"
+    }
+  ],
+  "event_anchors": [
+    {
+      "event_id": "show_frontier_warning",
+      "x": 3,
+      "y": 0,
+      "requires_validation": false
+    }
+  ],
+  "poi_anchors": [
+    {
+      "poi_id": "dev_safe_town_gate",
+      "x": 3,
+      "y": 0,
+      "type": "gate"
+    }
+  ],
+  "neighbor_chunks": [],
+  "content_hash": "phase12-dev-chunk-hash-placeholder"
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world_expansion_proposal_phase12_20260521.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "proposal_type",
+    "proposal_id",
+    "creator",
+    "region_manifest_hash",
+    "validation_report_hash",
+    "governance_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase12.20260521"
+    },
+    "proposal_type": {
+      "const": "region_expansion"
+    },
+    "proposal_id": {
+      "type": "string"
+    },
+    "creator": {
+      "type": "string"
+    },
+    "region_manifest_hash": {
+      "type": "string"
+    },
+    "validation_report_hash": {
+      "type": "string"
+    },
+    "anti_bot_report_hash": {
+      "type": "string"
+    },
+    "balance_report_hash": {
+      "type": "string"
+    },
+    "governance_status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "validated",
+        "under_review",
+        "voting",
+        "approved_pending_activation",
+        "rejected",
+        "deprecated"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

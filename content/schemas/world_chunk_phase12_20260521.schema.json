@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world_chunk_phase12_20260521.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "chunk_key",
+    "zone_id",
+    "coordinate",
+    "grid",
+    "tiles",
+    "collision",
+    "content_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase12.20260521"
+    },
+    "chunk_key": {
+      "type": "string"
+    },
+    "zone_id": {
+      "type": "string"
+    },
+    "coordinate": {
+      "type": "object",
+      "required": [
+        "chunk_x",
+        "chunk_y",
+        "layer"
+      ]
+    },
+    "grid": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "grid_type"
+      ]
+    },
+    "tiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "terrain",
+          "movement_cost",
+          "blocked",
+          "blocks_los",
+          "cover",
+          "elevation"
+        ]
+      }
+    },
+    "collision": {
+      "type": "object"
+    },
+    "encounter_anchors": {
+      "type": "array"
+    },
+    "event_anchors": {
+      "type": "array"
+    },
+    "poi_anchors": {
+      "type": "array"
+    },
+    "neighbor_chunks": {
+      "type": "array"
+    },
+    "content_hash": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

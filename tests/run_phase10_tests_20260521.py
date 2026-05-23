@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json, re, sys
+ROOT = Path(__file__).resolve().parents[1]
+errors=[]
+required = [
+    'PHASE_10_ROADMAP_PHASE10_20260521.md',
+    'PHASE_10_SOURCE_REVIEW_LOG_PHASE10_20260521.md',
+    'TACTICAL_COMBAT_ENGINE_PHASE10_20260521.md',
+    'COMBAT_RESULT_FORMAT_PHASE10_20260521.md',
+    'PHASE_10_VALIDATION_REPORT_PHASE10_20260521.md',
+    'ROADMAP_STATUS_PHASE10_20260521.md',
+    'CHANGELOG_PHASE10_20260521.md',
+    'DECISIONS_PHASE10_20260521.md',
+    'GAPS_FOR_CODEX_PHASE10_20260521.md',
+    'BUILD_ROADMAP_PHASE10_20260521.md',
+    'engine/combat-runtime/phase10_tactical_board_20260521.gd',
+    'engine/combat-runtime/phase10_pathfinder_20260521.gd',
+    'engine/combat-runtime/phase10_targeting_model_20260521.gd',
+    'engine/combat-runtime/phase10_initiative_tracker_20260521.gd',
+    'engine/combat-runtime/phase10_combat_resolver_20260521.gd',
+    'engine/combat-runtime/phase10_status_engine_20260521.gd',
+    'engine/combat-runtime/phase10_death_state_machine_20260521.gd',
+    'engine/combat-runtime/phase10_combat_command_log_20260521.gd',
+    'engine/combat-runtime/phase10_combat_result_formatter_20260521.gd',
+    'content/schemas/combat_result_phase10_20260521.schema.json',
+    'content/combat-fixtures/dev_combat_result_phase10_20260521.json',
+]
+for rel in required:
+    if not (ROOT/rel).exists(): errors.append(f'Missing required file: {rel}')
+
+for rel in required:
+    name=Path(rel).name
+    if 'phase10' not in name.lower() and '20260521' not in name:
+        errors.append(f'Unversioned Phase 10 artifact name: {rel}')
+
+control_files = [
+    'ROADMAP_STATUS_PHASE10_20260521.md','CHANGELOG_PHASE10_20260521.md','DECISIONS_PHASE10_20260521.md','GAPS_FOR_CODEX_PHASE10_20260521.md','BUILD_ROADMAP_PHASE10_20260521.md'
+]
+stale_patterns = [
+    r'Current phase status:\s*Phase 0[0-9] complete',
+    r'Next phase:\s*Phase 10',
+    r'blockchain stack not selected',
+    r'still in phase 4',
+    r'Phase 09 is next',
+]
+for rel in control_files:
+    txt=(ROOT/rel).read_text(encoding='utf-8')
+    if 'Phase 10 complete' not in txt:
+        errors.append(f'Control doc does not state Phase 10 complete: {rel}')
+    if 'Phase 11' not in txt:
+        errors.append(f'Control doc does not identify Phase 11 next: {rel}')
+    for pat in stale_patterns:
+        if re.search(pat, txt, re.IGNORECASE):
+            errors.append(f'Stale phrase matched {pat} in {rel}')
+
+combat_doc=(ROOT/'TACTICAL_COMBAT_ENGINE_PHASE10_20260521.md').read_text(encoding='utf-8')
+for phrase in ['Client prediction','deterministic simulation','command log','on-chain settlement','not trusted as final authority']:
+    if phrase.lower() not in combat_doc.lower():
+        errors.append(f'Missing combat authority phrase: {phrase}')
+
+fixture=json.loads((ROOT/'content/combat-fixtures/dev_combat_result_phase10_20260521.json').read_text())
+if fixture.get('validation_status') != 'UNVALIDATED_CLIENT_SUMMARY':
+    errors.append('Fixture must remain unvalidated client summary placeholder')
+for key in ['starting_state_hash','command_log_hash','final_state_hash']:
+    if not str(fixture.get(key,'')).startswith('sha256:'):
+        errors.append(f'Fixture {key} must be sha256-prefixed')
+
+if errors:
+    print('Phase 10 validation failed:')
+    for e in errors: print('-', e)
+    sys.exit(1)
+print('Phase 10 validation passed: 6 check groups passed.')

@@ -1,0 +1,80 @@
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
+DATE = '20260521'
+required = [
+    f'PHASE_20_ROADMAP_PHASE20_{DATE}.md',
+    f'PHASE_20_SOURCE_REVIEW_LOG_PHASE20_{DATE}.md',
+    f'PRODUCTION_PACKAGING_PLAN_PHASE20_{DATE}.md',
+    f'DEPLOYMENT_EXPORT_CHECKLIST_PHASE20_{DATE}.md',
+    f'MOBILE_BUILD_CHECKLIST_PHASE20_{DATE}.md',
+    f'DESKTOP_BUILD_CHECKLIST_PHASE20_{DATE}.md',
+    f'WEB_BUILD_CHECKLIST_PHASE20_{DATE}.md',
+    f'APP_SIGNING_NOTES_PHASE20_{DATE}.md',
+    f'STORE_READINESS_CHECKLIST_PHASE20_{DATE}.md',
+    f'SMART_CONTRACT_DEPLOYMENT_CHECKLIST_PHASE20_{DATE}.md',
+    f'GOVERNANCE_DEPLOYMENT_CHECKLIST_PHASE20_{DATE}.md',
+    f'INDEXER_DEPLOYMENT_CHECKLIST_PHASE20_{DATE}.md',
+    f'MULTIPLAYER_DEPLOYMENT_NOTES_PHASE20_{DATE}.md',
+    f'CICD_PLAN_PHASE20_{DATE}.md',
+    f'RELEASE_VERSIONING_PLAN_PHASE20_{DATE}.md',
+    f'CRASH_LOGGING_PLAN_PHASE20_{DATE}.md',
+    f'TELEMETRY_PRIVACY_PLAN_PHASE20_{DATE}.md',
+    f'BACKUP_RESTORE_PLAN_PHASE20_{DATE}.md',
+    f'ROADMAP_STATUS_PHASE20_{DATE}.md',
+    f'CHANGELOG_PHASE20_{DATE}.md',
+    f'DECISIONS_PHASE20_{DATE}.md',
+    f'GAPS_FOR_CODEX_PHASE20_{DATE}.md',
+    f'BUILD_ROADMAP_PHASE20_{DATE}.md',
+    f'release/phase20_release_gate_manifest_{DATE}.json',
+    f'ops/deployment/phase20_environment_manifest_{DATE}.json',
+    f'ops/deployment/phase20_backup_restore_runbook_{DATE}.md',
+    f'tools/release/phase20_release_manifest_builder_{DATE}.ts',
+    f'tools/release/phase20_release_gate_checker_{DATE}.ts',
+    f'.github/workflows/phase20_ci_plan_{DATE}.yml',
+]
+missing = [p for p in required if not (ROOT / p).exists()]
+assert not missing, f'Missing Phase 20 artifacts: {missing}'
+
+status = (ROOT / f'ROADMAP_STATUS_PHASE20_{DATE}.md').read_text()
+assert 'Phase 20 is complete. Phase 21 is next.' in status
+for stale in ['Phase 19 is complete. Phase 20 is next.', 'Phase 18 is complete. Phase 19 is next.', 'blockchain stack not selected', 'Phase 04']:
+    assert stale not in status, f'Stale status language in roadmap status: {stale}'
+
+packaging = (ROOT / f'PRODUCTION_PACKAGING_PLAN_PHASE20_{DATE}.md').read_text()
+for term in ['Godot client', 'Smart contracts', 'Indexer/API', 'Release Channels', 'Release Blockers', 'Canon Package Rule']:
+    assert term in packaging, f'Missing packaging term: {term}'
+
+cicd = (ROOT / f'CICD_PLAN_PHASE20_{DATE}.md').read_text()
+for term in ['Secret scan', 'Phase 19 tests', 'release manifest', 'Solidity/Foundry', 'Godot']:
+    assert term.lower() in cicd.lower(), f'Missing CI/CD term: {term}'
+workflow = (ROOT / f'.github/workflows/phase20_ci_plan_{DATE}.yml').read_text()
+for term in ['npm ci', 'npm run validate:phase09-21', 'npm run typecheck', 'npm test']:
+    assert term in workflow, f'Missing CI workflow command: {term}'
+
+store = (ROOT / f'STORE_READINESS_CHECKLIST_PHASE20_{DATE}.md').read_text()
+for term in ['No gambling/wagering framing', 'No purchasable credits', 'lootable PvP', 'hardcore death', 'Privacy policy']:
+    assert term in store, f'Missing store-readiness term: {term}'
+
+contract = (ROOT / f'SMART_CONTRACT_DEPLOYMENT_CHECKLIST_PHASE20_{DATE}.md').read_text()
+for term in ['Foundry', 'audit', 'Base Sepolia', 'gas review', 'multisig']:
+    assert term.lower() in contract.lower(), f'Missing contract deployment term: {term}'
+
+manifest = json.loads((ROOT / f'release/phase20_release_gate_manifest_{DATE}.json').read_text())
+assert manifest['phase'] == f'PHASE20_{DATE}'
+assert 'release_manifest_signature' in manifest['required_gates']
+assert 'failed_signature_verification' in manifest['production_blockers']
+assert 'evidence only' in manifest['authority_boundary'].lower()
+gate_checker = (ROOT / f'tools/release/phase20_release_gate_checker_{DATE}.ts').read_text()
+for blocker in ['secret_scan_failed', 'phase19_regression_failed', 'phase20_packaging_failed', 'security_gate_failed', 'privacy_gate_failed', 'missing_signed_release_manifest', 'critical_findings_open']:
+    assert blocker in gate_checker, f'Missing release gate blocker: {blocker}'
+manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()
+for field in ['releaseId', 'packageHashes', 'schemaVersions', 'contractAddresses', 'signature']:
+    assert field in manifest_builder, f'Missing release manifest field: {field}'
+
+source_review = (ROOT / f'PHASE_20_SOURCE_REVIEW_LOG_PHASE20_{DATE}.md').read_text()
+assert 'Extracted Phase 19 Bundle Sources' in source_review
+assert 'Active Markdown Sources' in source_review
+
+print('Phase 20 validation passed: 11 check groups passed.')

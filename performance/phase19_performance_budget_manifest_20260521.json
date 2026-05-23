@@ -1,0 +1,14 @@
+{
+  "phase": "PHASE19_20260521",
+  "status": "targets_not_measured",
+  "budgets": {
+    "mobile_frame_pacing": "30fps minimum target; 60fps preferred where feasible",
+    "input_response_ms_target": 100,
+    "boot_to_menu_seconds_target": 10,
+    "cached_region_transition_seconds_target": 2,
+    "combat_determinism": "same input must produce same hash in tested cases",
+    "cache_rebuild": "must fail safe on mismatch",
+    "telemetry_upload": "non-blocking offline queue and retry"
+  },
+  "warning": "Do not claim budgets are met until measured."
+}

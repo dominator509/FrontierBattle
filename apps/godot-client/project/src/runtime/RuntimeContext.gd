@@ -1,0 +1,11 @@
+extends RefCounted
+class_name RuntimeContext
+
+var canon_client: Variant
+var local_cache: Variant
+var clock: Variant
+var protocol_authority := "chain_registry"
+var client_authority := "presentation_and_simulation_only"
+
+func is_canonical_authority() -> bool:
+	return false

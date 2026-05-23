@@ -1,0 +1,44 @@
+# FINAL PROJECT STATUS — PHASE 21 — 20260521
+
+## Current Status
+Phase 21 is complete. The planning/scaffold roadmap from Phase 00 through Phase 21 is complete.
+
+## What Exists Now
+The project now has a clean-room, canon-driven, blockchain-governed tactical/RPG universe architecture with scaffold-level documents and placeholder modules for:
+- Godot 4.x/GDScript-first engine runtime,
+- Base/EVM/Solidity/Foundry blockchain protocol,
+- TypeScript indexer/API concepts,
+- canon registry and verified manifest flow,
+- GUI/world-sync systems,
+- deterministic tactical combat scaffolds,
+- RPG progression scaffolds,
+- large-world/map scaffolds,
+- governance/canonization scaffolds,
+- visual identity scaffolds,
+- multiplayer/session validation scaffolds,
+- decentralized hosting scaffolds,
+- editor/modding/proposal tooling scaffolds,
+- telemetry/privacy scaffolds,
+- testing/security/performance scaffolds,
+- production packaging/release-readiness scaffolds,
+- Codex handoff prompt and implementation backlog.
+
+## Production Readiness
+The project is **not production-ready**. It is ready for disciplined implementation by Codex or another coding agent using the Phase 21 handoff prompt.
+
+## Authority Boundaries That Must Not Drift
+- Blockchain canon registry is the durable canonical record.
+- Indexers and caches are rebuildable mirrors.
+- Clients, GUI manifests, telemetry, tests, packaging, relays, and hosts are not canonical authorities.
+- Combat/RPG/network/telemetry/session outputs are evidence packages until validated and settled.
+- Creator content becomes canonical only through validation, governance/consensus approval, timelock, and on-chain activation.
+- Credits are earned-only for MVP; no pay-for-advantage economy.
+- Lootable PvP and high-consequence areas require explicit warnings and consent.
+- Lootable arena matches must never be framed as gambling/wagering.
+
+## Next Work Mode
+There is no Phase 22 in the current roadmap. The next work mode is:
+
+```text
+Implementation Patch 01 → Codex or coding-agent execution using CODEX_HANDOFF_PROMPT_PHASE21_20260521.md
+```

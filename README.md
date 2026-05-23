@@ -1,0 +1,60 @@
+# FrontierBattle / Abandonware Resurrection Project
+
+Clean-room, canon-driven tactical/RPG universe protocol and Godot client scaffold.
+
+## Current Status
+The local scaffold build is caught up through the Phase 20 validation surface. It is still not production-ready.
+
+The project is not production-ready. Phase 00-21 planning/scaffold artifacts are present, and current work should follow `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md`.
+
+## Source Of Truth
+Prefer the latest phase-specific control documents when versioned and unversioned files disagree:
+
+- `SOURCE_OF_TRUTH_INDEX_PHASE21_20260521.md`
+- `ROADMAP_STATUS_PHASE21_20260521.md`
+- `DECISIONS_PHASE21_20260521.md`
+- `GAPS_FOR_CODEX_PHASE21_20260521.md`
+- `CODEX_IMPLEMENTATION_BACKLOG_PHASE21_20260521.md`
+
+## Selected Stack
+- Godot 4.x, GDScript-first client.
+- Base Sepolia for development and Base mainnet only after readiness gates.
+- Solidity + Foundry for smart contracts.
+- TypeScript + Node.js for indexer/API/tooling.
+- Python validation scripts for current scaffold checks.
+
+## Baseline Validation
+Run from the repository root:
+
+```bash
+python tests/run_phase19_tests_20260521.py
+python tests/run_phase20_tests_20260521.py
+python tests/run_phase21_tests_20260521.py
+```
+
+Or, after installing Node dependencies:
+
+```bash
+npm run validate:phase19-21
+npm run typecheck
+```
+
+Current local results:
+
+- Phase 09-21 Python validations pass.
+- Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
+- `npm run typecheck` passes.
+- `npm test` runs 7 TypeScript scaffold tests.
+- `forge build` passes.
+- `forge test -vvv` runs 3 Foundry scaffold tests.
+- Godot headless bootstrap passes.
+- Secret-pattern scans currently match only project redaction markers and vendored `forge-std` test/cheatcode references, not project secrets.
+
+For the full local gate:
+
+```bash
+npm run release:local
+```
+
+## Production Rule
+Do not deploy contracts, release clients, or claim canon/settlement readiness until tests, audits, security review, privacy/legal review, app-store/platform review, release signing, and rollback/deprecation procedures are complete.

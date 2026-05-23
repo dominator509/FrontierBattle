@@ -1,0 +1,43 @@
+{
+  "schema_version": "phase17_20260521",
+  "content_pack_id": "dev-local-content-pack-phase17",
+  "content_pack_version": "0.0.1-dev",
+  "creator_id": "dev_creator_identity_placeholder",
+  "content_mode": "local_playtest_mod",
+  "required_engine_version": "godot_4",
+  "required_protocol_version": "phase17_dev",
+  "required_capabilities": [
+    "local_mod_loader",
+    "content_validator",
+    "proposal_packager"
+  ],
+  "canon_status": "local",
+  "declares_no_canonical_effect": true,
+  "manifest_hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "asset_manifest_hash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+  "content_modules": [
+    {
+      "module_type": "map",
+      "module_id": "dev-private-test-map",
+      "content_hash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    {
+      "module_type": "quest",
+      "module_id": "dev-private-test-quest",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "validation_requirements": [
+    "schema_validation",
+    "asset_reference_validation",
+    "canon_boundary_validation",
+    "governance_review_before_activation"
+  ],
+  "warnings": [
+    "LOCAL / NON-CANONICAL CONTENT",
+    "No official XP, loot, ownership, bounty, hardcore, governance, or economy settlement will occur."
+  ],
+  "governance_proposal_target": "",
+  "activation_status": "not_submitted",
+  "supersession_metadata": {}
+}

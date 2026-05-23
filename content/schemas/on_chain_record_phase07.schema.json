@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 07 Canonical On-Chain Record Mirror Schema",
+  "type": "object",
+  "required": [
+    "record_id",
+    "kind",
+    "manifest_hash",
+    "schema_version",
+    "ruleset_version",
+    "status"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{64}$"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "parent_id": {
+      "type": "string"
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{64}$"
+    },
+    "content_uri": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ruleset_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Proposed",
+        "Validated",
+        "UnderReview",
+        "Approved",
+        "Timelocked",
+        "Active",
+        "Paused",
+        "Deprecated",
+        "Superseded",
+        "Rejected"
+      ]
+    },
+    "supersedes": {
+      "type": "string"
+    },
+    "creator": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "activated_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

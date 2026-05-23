@@ -1,0 +1,56 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+
+# Python
+__pycache__/
+*.py[cod]
+.python-version
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+
+# Node / TypeScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Godot local/imported state
+apps/godot-client/project/.godot/
+apps/godot-client/project/.import/
+apps/godot-client/project/export_presets.cfg
+apps/godot-client/project/export_credentials.cfg
+*.import
+*.pck
+*.zip
+
+# Foundry generated output
+chain/contracts/out/
+chain/contracts/cache/
+chain/contracts/broadcast/
+
+# Release artifacts generated locally
+release/artifacts/
+release/checksums/

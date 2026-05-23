@@ -1,0 +1,31 @@
+{
+  "schema_version": "phase10_20260521",
+  "match_id": "dev_match_phase10_001",
+  "ruleset_id": "dev_square_grid_v0",
+  "canon_package_hash": "sha256:dev_canon_package_placeholder",
+  "starting_state_hash": "sha256:start_placeholder",
+  "command_log_hash": "sha256:command_log_placeholder",
+  "final_state_hash": "sha256:final_placeholder",
+  "winner_team_id": "team_alpha",
+  "loser_team_ids": [
+    "team_beta"
+  ],
+  "unit_outcomes": [
+    {
+      "unit_id": "alpha_001",
+      "team_id": "team_alpha",
+      "final_state": "ALIVE",
+      "hp": 8
+    },
+    {
+      "unit_id": "beta_001",
+      "team_id": "team_beta",
+      "final_state": "DOWNED",
+      "hp": 0
+    }
+  ],
+  "settlement_required": false,
+  "loot_eligibility_pending": false,
+  "xp_events_pending_validation": [],
+  "validation_status": "UNVALIDATED_CLIENT_SUMMARY"
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "editor_content_pack_phase17_20260521.schema.json",
+  "title": "Phase 17 Editor Content Pack",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "content_pack_id",
+    "content_pack_version",
+    "creator_id",
+    "content_mode",
+    "required_engine_version",
+    "required_protocol_version",
+    "required_capabilities",
+    "canon_status",
+    "declares_no_canonical_effect",
+    "manifest_hash",
+    "asset_manifest_hash",
+    "content_modules",
+    "validation_requirements",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase17_20260521" },
+    "content_pack_id": { "type": "string", "minLength": 1 },
+    "content_pack_version": { "type": "string", "minLength": 1 },
+    "creator_id": { "type": "string", "minLength": 1 },
+    "content_mode": {
+      "enum": ["local_draft", "local_playtest_mod", "private_server_pack", "submitted_proposal", "validated_proposal"]
+    },
+    "required_engine_version": { "type": "string" },
+    "required_protocol_version": { "type": "string" },
+    "required_capabilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "canon_status": {
+      "enum": ["draft", "local", "private", "submitted", "validated", "approved_pending_activation", "active", "deprecated"]
+    },
+    "declares_no_canonical_effect": { "const": true },
+    "manifest_hash": { "type": "string", "pattern": "^sha256:" },
+    "asset_manifest_hash": { "type": "string", "pattern": "^sha256:" },
+    "content_modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["module_type", "module_id", "content_hash"],
+        "properties": {
+          "module_type": { "type": "string" },
+          "module_id": { "type": "string" },
+          "content_hash": { "type": "string", "pattern": "^sha256:" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "validation_requirements": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "governance_proposal_target": { "type": "string" },
+    "activation_status": { "type": "string" },
+    "supersession_metadata": { "type": "object" }
+  },
+  "additionalProperties": false
+}

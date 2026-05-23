@@ -1,0 +1,64 @@
+# GAPS FOR CODEX — PHASE 08 VERSION 20260521
+
+## Version Identity
+- Versioned filename: `GAPS_FOR_CODEX_PHASE08_20260521.md`
+- Created: 2026-05-21
+- Current project status: Phase 08 complete
+- Next phase: Phase 09
+- Selected stack is already chosen: Godot 4.x/GDScript-first + Base/EVM/Solidity/Foundry + TypeScript indexer/API.
+
+## Gap: Foundry/Solidity compilation not verified
+- Why it cannot be completed here: Foundry toolchain availability and production dependency setup were not guaranteed in this environment.
+- Files affected: Phase 07 Solidity scaffold and Phase 08 sync assumptions.
+- Recommended Codex action: install Foundry, compile contracts, generate ABI artifacts, and update indexer bindings.
+- Validation command/test: `cd chain/contracts && forge build && forge test`
+- Priority: High before any deployment.
+
+## Gap: Real chain RPC/indexer integration not implemented
+- Why it cannot be completed here: Phase 08 intentionally created scaffolds only; no provider keys, RPC endpoints, deployed addresses, or production DB exist yet.
+- Files affected: `phase08_chain_event_listener_20260521.ts`, `phase08_client_sync_api_20260521.ts`.
+- Recommended Codex action: add RPC config, ABI loaders, finality/reorg handling, and database persistence.
+- Validation command/test: run local Anvil/Base Sepolia event ingestion tests.
+- Priority: High for Phase 08 implementation follow-through.
+
+## Gap: Production database/cache layer not selected or implemented
+- Why it cannot be completed here: Phase 08 uses in-memory scaffolds.
+- Files affected: `phase08_verified_universe_cache_20260521.ts`, indexer cache/db directories.
+- Recommended Codex action: choose Postgres or equivalent, write migrations, add deterministic rebuild tooling.
+- Validation command/test: database migration tests and full rebuild-from-chain test.
+- Priority: High.
+
+## Gap: Godot runtime not loaded or compiled
+- Why it cannot be completed here: Godot editor/runtime was not launched here.
+- Files affected: Phase 06 Godot scaffold, `phase08_world_sync_client_20260521.gd`, `phase08_cache_repair_service_20260521.gd`.
+- Recommended Codex action: open Godot 4.x project, run headless script tests, fix syntax/import issues.
+- Validation command/test: `godot --headless --path apps/godot-client/project --quit` and future GUT/unit tests.
+- Priority: Medium-high.
+
+## Gap: Content-addressed storage integration missing
+- Why it cannot be completed here: storage provider choice and package hosting are not implemented.
+- Files affected: manifest verification and sync documents.
+- Recommended Codex action: add IPFS/Arweave/S3-compatible content-addressed fetch abstraction with hash verification.
+- Validation command/test: fetch fixture package, hash it, reject tampered package.
+- Priority: High before real canon package distribution.
+
+## Gap: Reorg, partial-write, and replay-safe indexer behavior not hardened
+- Why it cannot be completed here: needs live-chain or simulated-chain integration.
+- Files affected: chain event listener, event cursor store, verified cache.
+- Recommended Codex action: implement finalized block depth, idempotent writes, rollback windows, and cursor repair.
+- Validation command/test: simulated reorg tests.
+- Priority: High.
+
+## Gap: GUI warnings for stale/desynced clients deferred
+- Why it cannot be completed here: Phase 09 owns GUI update and warning presentation.
+- Files affected: future `GUI_UPDATE_SYSTEM` and Godot UI scenes.
+- Recommended Codex action: implement stale-client/desync/repair-required UI states in Phase 09.
+- Validation command/test: UI tests for entering stale, offline, repair-required, and safe states.
+- Priority: Phase 09.
+
+## Gap: Security audit not performed
+- Why it cannot be completed here: scaffold phase only.
+- Files affected: all chain/indexer/sync scaffolds.
+- Recommended Codex action: run static analysis, dependency scans, threat modeling, fuzz/property tests, and external review.
+- Validation command/test: Slither/Mythril where applicable, TypeScript lint/security tests, fuzz tests.
+- Priority: High before production.

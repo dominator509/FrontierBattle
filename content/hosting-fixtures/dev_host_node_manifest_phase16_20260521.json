@@ -1,0 +1,28 @@
+{
+  "schema_version": "phase16_20260521",
+  "host_id": "dev-official-lightweight-host",
+  "host_public_key": "dev_host_public_key_placeholder",
+  "build_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "supported_protocol_version": "phase16_dev",
+  "supported_session_types": [
+    "co_op",
+    "lootable_arena",
+    "hostile_zone_pvp",
+    "bounty_pursuit",
+    "hardcore_zone"
+  ],
+  "supported_risk_tiers": [
+    "low_risk",
+    "standard",
+    "high_risk_with_review"
+  ],
+  "canonical_authority": false,
+  "content_package_mirror_hashes": [
+    "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  ],
+  "uptime_reputation": 0.5,
+  "migration_supported": true,
+  "replay_retention_policy": "dev_retain_replay_evidence_for_validation",
+  "privacy_policy_ref": "dev_privacy_policy_placeholder",
+  "moderation_contact_ref": "dev_moderation_contact_placeholder"
+}

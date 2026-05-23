@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json
+from schema_validation_utils import assert_matches_schema
+
+ROOT = Path(__file__).resolve().parents[1]
+DATE = "20260521"
+required = [
+    f"PHASE_17_ROADMAP_PHASE17_{DATE}.md",
+    f"PHASE_17_SOURCE_REVIEW_LOG_PHASE17_{DATE}.md",
+    f"EDITOR_AND_MODDING_SPEC_PHASE17_{DATE}.md",
+    f"ASSET_PIPELINE_PHASE17_{DATE}.md",
+    f"DATA_SCHEMA_PHASE17_{DATE}.md",
+    f"ROADMAP_STATUS_PHASE17_{DATE}.md",
+    f"CHANGELOG_PHASE17_{DATE}.md",
+    f"DECISIONS_PHASE17_{DATE}.md",
+    f"GAPS_FOR_CODEX_PHASE17_{DATE}.md",
+    f"BUILD_ROADMAP_PHASE17_{DATE}.md",
+    f"tools/content-validator/phase17_asset_reference_validator_{DATE}.ts",
+    f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts",
+    f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
+    f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
+    f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json",
+    f"content/schemas/content_validation_report_phase17_{DATE}.schema.json",
+    f"content/mod-fixtures/dev_editor_content_pack_phase17_{DATE}.json",
+    f"content/mod-fixtures/dev_content_validation_report_phase17_{DATE}.json",
+]
+runtime = [
+    "engine/mod-runtime/phase17_content_pack_registry_20260521.gd",
+    "engine/mod-runtime/phase17_local_mod_loader_20260521.gd",
+]
+editor = [
+    "tools/editor/phase17_editor_project_model_20260521.ts",
+    "tools/editor/phase17_item_editor_model_20260521.ts",
+    "tools/editor/phase17_map_editor_model_20260521.ts",
+    "tools/editor/phase17_quest_dialogue_editor_model_20260521.ts",
+]
+missing = [p for p in required + runtime + editor if not (ROOT / p).exists()]
+assert not missing, f"Missing Phase 17 artifacts: {missing}"
+
+for rel in [f"ROADMAP_STATUS_PHASE17_{DATE}.md", f"BUILD_ROADMAP_PHASE17_{DATE}.md", f"GAPS_FOR_CODEX_PHASE17_{DATE}.md"]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "Phase 17 is complete" in text or "Phase 17 complete" in text, f"{rel} missing Phase 17 complete"
+    assert "Phase 18" in text, f"{rel} missing Phase 18 next"
+    for stale in ["Phase 16 is next", "Phase 17 is next", "blockchain stack not selected"]:
+        assert stale.lower() not in text.lower(), f"{rel} contains stale phrase: {stale}"
+
+spec = (ROOT / f"EDITOR_AND_MODDING_SPEC_PHASE17_{DATE}.md").read_text(encoding="utf-8")
+for phrase in ["Easy creation. Hard canonization.", "LOCAL / NON-CANONICAL CONTENT", "mint official NFTs", "bypass warnings", "governance approval"]:
+    assert phrase in spec, f"editor/modding spec missing {phrase}"
+
+validator = (ROOT / f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts").read_text(encoding="utf-8")
+assert "validateCanonBoundary" in validator and "declaresNoCanonicalEffect" in validator
+packager = (ROOT / f"tools/proposal-builder/phase17_content_packager_{DATE}.ts").read_text(encoding="utf-8")
+assert "sha256" in packager
+pack_schema = json.loads((ROOT / f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json").read_text(encoding="utf-8"))
+report_schema = json.loads((ROOT / f"content/schemas/content_validation_report_phase17_{DATE}.schema.json").read_text(encoding="utf-8"))
+assert pack_schema["properties"]["declares_no_canonical_effect"]["const"] is True
+for status in ["draft", "local", "submitted", "active", "deprecated"]:
+    assert status in pack_schema["properties"]["canon_status"]["enum"], f"content-pack schema missing status {status}"
+assert report_schema["properties"]["canonical_activation_allowed"]["const"] is False
+pack_fixture = json.loads((ROOT / f"content/mod-fixtures/dev_editor_content_pack_phase17_{DATE}.json").read_text(encoding="utf-8"))
+report_fixture = json.loads((ROOT / f"content/mod-fixtures/dev_content_validation_report_phase17_{DATE}.json").read_text(encoding="utf-8"))
+assert_matches_schema(pack_fixture, pack_schema, "Phase 17 editor content pack fixture")
+assert_matches_schema(report_fixture, report_schema, "Phase 17 content validation report fixture")
+assert pack_fixture["canon_status"] == "local"
+assert pack_fixture["declares_no_canonical_effect"] is True
+assert any("NON-CANONICAL" in warning for warning in pack_fixture["warnings"])
+assert report_fixture["canonical_activation_allowed"] is False
+loader = (ROOT / "engine/mod-runtime" / f"phase17_local_mod_loader_{DATE}.gd").read_text(encoding="utf-8")
+for phrase in ["LOCAL / NON-CANONICAL CONTENT", "no official XP", "ownership", "governance"]:
+    assert phrase in loader, f"local mod loader missing warning phrase: {phrase}"
+
+print("Phase 17 validation passed: 12 check groups passed.")

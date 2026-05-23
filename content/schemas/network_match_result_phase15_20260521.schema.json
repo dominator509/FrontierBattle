@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 15 Network Match Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "pre_state_hash",
+    "command_log_hash",
+    "post_state_hash",
+    "replay_hash",
+    "evidence_only",
+    "settlement_recommendation"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase15.20260521" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "pre_state_hash": { "type": "string", "pattern": "^sha256:" },
+    "command_log_hash": { "type": "string", "pattern": "^sha256:" },
+    "post_state_hash": { "type": "string", "pattern": "^sha256:" },
+    "replay_hash": { "type": "string", "pattern": "^sha256:" },
+    "evidence_only": { "const": true },
+    "settlement_recommendation": {
+      "enum": [
+        "none",
+        "xp_progression_candidate",
+        "pve_loot_candidate",
+        "pvp_result_candidate",
+        "corpse_ghost_candidate",
+        "bounty_claim_candidate",
+        "hardcore_update_candidate",
+        "quarantine_review",
+        "invalidation"
+      ]
+    },
+    "anti_cheat_score": { "type": "number" }
+  },
+  "additionalProperties": true
+}

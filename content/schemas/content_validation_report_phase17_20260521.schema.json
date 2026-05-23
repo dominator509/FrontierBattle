@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content_validation_report_phase17_20260521.schema.json",
+  "title": "Phase 17 Content Validation Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "content_pack_id",
+    "content_hash",
+    "asset_package_hash",
+    "can_submit_proposal",
+    "canonical_activation_allowed",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": { "const": "phase17_20260521" },
+    "content_pack_id": { "type": "string", "minLength": 1 },
+    "content_hash": { "type": "string", "pattern": "^sha256:" },
+    "asset_package_hash": { "type": "string", "pattern": "^sha256:" },
+    "can_submit_proposal": { "type": "boolean" },
+    "canonical_activation_allowed": { "const": false },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "code", "message"],
+        "properties": {
+          "severity": { "enum": ["info", "warning", "error"] },
+          "code": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "governance_proposal_target": { "type": "string" },
+    "validation_report_hash": { "type": "string", "pattern": "^sha256:" }
+  },
+  "additionalProperties": false
+}

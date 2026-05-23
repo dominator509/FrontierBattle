@@ -1,0 +1,56 @@
+{
+  "schema_version": "phase12.20260521",
+  "manifest_type": "world_region",
+  "universe_id": "dev_universe",
+  "sector_id": "dev_sector_alpha",
+  "world_id": "dev_world_terran_frontier",
+  "region_id": "dev_region_borderlands",
+  "authority_class": "canon_manifest_required",
+  "coordinate_bounds": {
+    "min_x": 0,
+    "min_y": 0,
+    "max_x": 2,
+    "max_y": 2,
+    "layer": 0
+  },
+  "zones": [
+    {
+      "zone_id": "dev_town_safe",
+      "safety": "safe",
+      "warning_required": false
+    },
+    {
+      "zone_id": "dev_frontier_hostile",
+      "safety": "hostile",
+      "warning_required": true,
+      "lootable_pvp": true
+    },
+    {
+      "zone_id": "dev_ruin_hardcore",
+      "safety": "hardcore",
+      "warning_required": true,
+      "permadeath_risk": true
+    }
+  ],
+  "chunks": [
+    "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_town_safe/0/0/0"
+  ],
+  "travel_routes": [
+    {
+      "route_id": "town_to_frontier",
+      "from_zone": "dev_town_safe",
+      "to_zone": "dev_frontier_hostile",
+      "enters_hostile_zone": true,
+      "makes_inventory_at_risk": true,
+      "warning_template": "hostile_zone_warning"
+    }
+  ],
+  "poi_refs": [
+    {
+      "poi_id": "dev_safe_town_gate",
+      "type": "gate",
+      "zone_id": "dev_town_safe"
+    }
+  ],
+  "manifest_hash": "phase12-dev-region-hash-placeholder"
+}

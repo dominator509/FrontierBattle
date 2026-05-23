@@ -1,0 +1,26 @@
+{
+  "schema_version": "progression_result_phase11_20260521",
+  "phase": "11",
+  "ruleset_version": "dev_ruleset_phase11_20260521",
+  "character_id": "dev_human_terran_baseline_001",
+  "source_event_type": "combat_result_candidate",
+  "source_event_hash": "sha256:dev_phase10_combat_result_hash_placeholder",
+  "authority_classification": "session_verified",
+  "before_state_hash": "sha256:dev_before_progression_state_placeholder",
+  "after_state_hash_candidate": "sha256:dev_after_progression_state_candidate_placeholder",
+  "xp_delta_candidate": 100,
+  "level_before": 1,
+  "level_after_candidate": 1,
+  "skill_unlock_candidates": [],
+  "stat_delta_candidates": {},
+  "quest_delta_candidates": [],
+  "reputation_delta_candidates": [],
+  "equipment_legality_summary": {
+    "legal": true,
+    "illegal_item_refs": []
+  },
+  "anti_cheat_flags": [
+    "requires_session_validation_before_canonical_reward"
+  ],
+  "result_hash": "sha256:dev_phase11_progression_result_hash_placeholder"
+}

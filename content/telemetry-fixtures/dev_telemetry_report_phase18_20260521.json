@@ -1,0 +1,19 @@
+{
+  "schema_version": "phase18_20260521",
+  "classification": "MOD_CONTENT_FAILURE",
+  "severity": "warning",
+  "message": "Dev fixture for privacy-safe telemetry context.",
+  "context": {
+    "app_version": "dev",
+    "engine_version": "godot_4",
+    "protocol_version": "phase07_or_later",
+    "chain_id": 84532,
+    "canon_manifest_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "gui_manifest_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "world_checkpoint": "dev_checkpoint",
+    "last_zone_id": "dev_zone",
+    "content_pack_status": "private_noncanonical",
+    "on_chain": false
+  },
+  "repro_steps": "Load private noncanonical dev content pack."
+}

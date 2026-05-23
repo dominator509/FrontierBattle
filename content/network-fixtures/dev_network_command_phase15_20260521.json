@@ -1,0 +1,13 @@
+{
+  "schema_version": "phase15.20260521",
+  "session_id": "dev_session_phase15",
+  "participant_id": "dev_participant",
+  "sequence": 1,
+  "command_type": "move",
+  "payload": {
+    "unit_id": "dev_unit",
+    "path": [[0, 0], [1, 0]]
+  },
+  "previous_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "signature_placeholder": "dev_only"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "frontierbattle",
+  "version": "0.0.0-phase21-patch01",
+  "private": true,
+  "description": "Clean-room, canon-driven tactical/RPG universe protocol scaffold.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:contracts": "cd chain/contracts && forge build",
+    "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:contracts": "cd chain/contracts && forge test -vvv",
+    "validate:phase09": "python tests/run_phase09_tests_20260521.py",
+    "validate:phase10": "python tests/run_phase10_tests_20260521.py",
+    "validate:phase11": "python tests/run_phase11_tests_20260521.py",
+    "validate:phase12": "python tests/run_phase12_tests_20260521.py",
+    "validate:phase13": "python tests/run_phase13_tests_20260521.py",
+    "validate:phase14": "python tests/run_phase14_tests_20260521.py",
+    "validate:phase15": "python tests/run_phase15_tests_20260521.py",
+    "validate:phase16": "python tests/run_phase16_tests_20260521.py",
+    "validate:phase17": "python tests/run_phase17_tests_20260521.py",
+    "validate:phase18": "python tests/run_phase18_tests_20260521.py",
+    "validate:phase19": "python tests/run_phase19_tests_20260521.py",
+    "validate:phase20": "python tests/run_phase20_tests_20260521.py",
+    "validate:phase21": "python tests/run_phase21_tests_20260521.py",
+    "validate:phase09-21": "npm run validate:phase09 && npm run validate:phase10 && npm run validate:phase11 && npm run validate:phase12 && npm run validate:phase13 && npm run validate:phase14 && npm run validate:phase15 && npm run validate:phase16 && npm run validate:phase17 && npm run validate:phase18 && npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
+    "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
+    "release:local": "npm run validate:phase09-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run build:godot:headless"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

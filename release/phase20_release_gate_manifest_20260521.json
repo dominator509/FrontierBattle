@@ -1,0 +1,30 @@
+{
+  "phase": "PHASE20_20260521",
+  "purpose": "Release-readiness gate manifest scaffold",
+  "authority_boundary": "Release gates are evidence only and do not determine canon or settlement.",
+  "required_gates": [
+    "source_version_check",
+    "secret_scan",
+    "phase19_regression_tests",
+    "phase20_packaging_tests",
+    "deterministic_replay_fixture",
+    "security_gate",
+    "privacy_redaction_gate",
+    "performance_budget_review",
+    "godot_export_smoke_tests",
+    "foundry_contract_tests",
+    "indexer_rebuild_test",
+    "multiplayer_desync_test",
+    "telemetry_retention_check",
+    "app_store_policy_review",
+    "release_manifest_signature"
+  ],
+  "production_blockers": [
+    "critical_or_high_security_findings",
+    "unreviewed_private_key_exposure",
+    "failed_signature_verification",
+    "unreviewed_blockchain_nft_policy_risk",
+    "failed_indexer_rebuild",
+    "failed_determinism_fixture"
+  ]
+}

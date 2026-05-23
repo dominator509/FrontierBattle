@@ -1,0 +1,56 @@
+# CHANGELOG.md
+
+## 2026-05-22 - Implementation Patch 01 Baseline
+- Initialized the Phase 21 bundle as a Git repository.
+- Added root dependency baseline files for Python validation and TypeScript tooling.
+- Added Godot and Foundry setup notes.
+- Updated the root README to point at current Phase 21 implementation status.
+- Restored missing Phase 11 RPG scaffold files required by validation.
+- Restored the Phase 16 host node manifest type required by TypeScript compilation.
+- Verified Phase 09-13 and Phase 19-21 Python validations pass locally.
+- Verified `npm install`, `npm run typecheck`, and `npm test` are runnable locally.
+- Confirmed deployment remains blocked pending Godot, Foundry, real tests, audits, and release gates.
+
+## 2026-05-22 - Local Tooling Install
+- Installed Foundry 1.7.1 and exposed `forge`, `cast`, `anvil`, and `chisel` on PATH.
+- Installed Godot 4.6.3 via Winget and exposed `godot` and `godot_console` on PATH.
+- Reran `forge build`; it now reaches project compile failures instead of failing on missing tooling.
+- Reran Godot headless project load; it now reaches project scaffold load/parse errors instead of failing on missing tooling.
+
+## 2026-05-22 - Phase 20 Local Build Catch-Up
+- Added missing Godot bootstrap/autoload scaffold scripts and verified Godot headless boot.
+- Installed `forge-std`, fixed Solidity compile blockers, enabled Foundry `via_ir`, and verified `forge build`.
+- Added initial Foundry registry/governance scaffold tests.
+- Restored Phase 15 networking schemas, fixtures, runtime scaffolds, and TypeScript service scaffolds.
+- Recreated Phase 14-18 validation scripts from their validation reports and source docs.
+- Added a Phase 18 telemetry fixture.
+- Added Vitest scaffold tests for governance proposal validation, session evidence, relay ordering, and telemetry redaction.
+- Added `npm run release:local` to run Phase 09-21 validations, typecheck, TypeScript tests, Foundry build/tests, and Godot headless bootstrap.
+
+## 2026-05-22 - Phase 14-18 Validation Restoration
+- Restored missing Phase 16 host manifest/checkpoint schemas and dev fixtures.
+- Restored missing Phase 17 editor content-pack and content-validation-report schemas and dev fixtures.
+- Restored the missing Phase 18 telemetry report schema.
+- Tightened Phase 14-18 validation scripts to assert presentation-only visuals, evidence-only networking/hosting, non-canonical mod content, and privacy-safe telemetry boundaries.
+- Added a standard-library JSON Schema validation helper and wired Phase 14-18 dev fixtures through it.
+- Updated Phase 14-18 validation reports to reflect the restored validation coverage.
+
+## 2026-05-22 - Phase 19 Testing Gate Restoration
+- Restored missing `tools/testing` Phase 19 security-gate and test-registry helpers referenced by the Phase 20 source review.
+- Tightened Phase 19 validation to check abuse-case controls, untrusted actors, high-risk outcomes, and testing authority boundaries.
+- Expanded Vitest scaffold coverage to include Phase 19 security/test registry helpers.
+
+## 2026-05-22 - Phase 20 Release Gate Tightening
+- Updated Phase 20 CI scaffold to run local Phase 09-21 Python validation plus TypeScript typecheck/tests.
+- Tightened Phase 20 validation to check CI commands, release-gate blocker mapping, release manifest fields, and evidence-only release authority.
+- Expanded Vitest scaffold coverage to include Phase 20 release-gate blocker behavior.
+
+## 2026-05-20 - Phase 00 Initialization
+- Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
+- Confirmed engine/client and blockchain world protocol separation.
+- Confirmed blockchain world state as canonical source of truth.
+- Confirmed that existing popular/fast blockchains must be evaluated before selection.
+- Detected and inventoried two attached DOS ZIP archives.
+- Created Phase 00 control docs.
+- Created `ARCHIVE_MANIFEST.csv`.
+- No new engine or protocol code was created.

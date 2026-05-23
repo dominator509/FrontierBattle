@@ -1,0 +1,91 @@
+from pathlib import Path
+import json, re
+ROOT = Path(__file__).resolve().parents[1]
+VER = "20260521"
+required = [
+    f"PHASE_13_ROADMAP_PHASE13_{VER}.md",
+    f"PHASE_13_SOURCE_REVIEW_LOG_PHASE13_{VER}.md",
+    f"GOVERNANCE_SPEC_PHASE13_{VER}.md",
+    f"EXPANSION_PROPOSAL_FORMAT_PHASE13_{VER}.md",
+    f"ROADMAP_STATUS_PHASE13_{VER}.md",
+    f"CHANGELOG_PHASE13_{VER}.md",
+    f"DECISIONS_PHASE13_{VER}.md",
+    f"GAPS_FOR_CODEX_PHASE13_{VER}.md",
+    f"BUILD_ROADMAP_PHASE13_{VER}.md",
+    f"chain/contracts/src/Phase13GovernanceTypes_{VER}.sol",
+    f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol",
+    f"tools/proposal-builder/phase13_proposal_manifest_builder_{VER}.ts",
+    f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts",
+    f"tools/proposal-builder/phase13_proposal_packager_{VER}.ts",
+    f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
+    f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
+    f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
+    f"content/schemas/governance_proposal_phase13_{VER}.schema.json",
+    f"content/governance-fixtures/dev_governance_proposal_phase13_{VER}.json",
+]
+missing = [p for p in required if not (ROOT / p).exists()]
+assert not missing, f"Missing required Phase 13 files: {missing}"
+
+# Stale status guardrails
+status_files = [
+    ROOT / f"ROADMAP_STATUS_PHASE13_{VER}.md",
+    ROOT / f"BUILD_ROADMAP_PHASE13_{VER}.md",
+    ROOT / f"GAPS_FOR_CODEX_PHASE13_{VER}.md",
+]
+stale_phrases = [
+    "blockchain stack not selected",
+    "Phase 04 current",
+    "Phase 07 next",
+    "Phase 08 next",
+    "Phase 09 next",
+    "Phase 10 next",
+    "Phase 11 next",
+    "Phase 12 next",
+    "Phase 13 next",
+    "Current phase: Phase 12",
+]
+for p in status_files:
+    txt = p.read_text(encoding="utf-8")
+    assert "Phase 13 complete" in txt, f"{p.name} missing Phase 13 complete"
+    assert "Phase 14" in txt, f"{p.name} missing Phase 14 next"
+    lower = txt.lower()
+    for phrase in stale_phrases:
+        assert phrase.lower() not in lower, f"{p.name} contains stale phrase: {phrase}"
+
+# Governance spec must include full lifecycle and guardrails
+spec = (ROOT / f"GOVERNANCE_SPEC_PHASE13_{VER}.md").read_text(encoding="utf-8")
+for phrase in [
+    "No creator upload becomes canonical by upload alone",
+    "Automated Validation",
+    "Curator Review",
+    "Voting / Consensus",
+    "Timelocked",
+    "Emergency Guardrails",
+    "Sybil Resistance",
+    "Canon is append-only and auditable",
+]:
+    assert phrase in spec, f"Governance spec missing: {phrase}"
+
+# Source review completeness marker
+source_log = (ROOT / f"PHASE_13_SOURCE_REVIEW_LOG_PHASE13_{VER}.md").read_text(encoding="utf-8")
+assert "active source set contains 27 Markdown files" in source_log
+assert "clean_room_blockchain_tactical_rpg_master_prompt.md" in source_log
+assert "BUILD_ROADMAP_PHASE12_20260521.md" in source_log
+
+# Schema / fixture shape
+schema = json.loads((ROOT / f"content/schemas/governance_proposal_phase13_{VER}.schema.json").read_text(encoding="utf-8"))
+assert schema["properties"]["schema_version"]["const"] == "phase13.20260521"
+assert "active" not in schema["properties"]["status"]["enum"], "Fixture schema must not allow self-active status before activation"
+
+fixture = json.loads((ROOT / f"content/governance-fixtures/dev_governance_proposal_phase13_{VER}.json").read_text(encoding="utf-8"))
+assert fixture["status"] == "draft"
+assert fixture["proposal_type"] == "region_expansion"
+assert "rollback_plan" in fixture and fixture["rollback_plan"]
+assert "risk_disclosures" in fixture and "no_active_canon_claim" in fixture["risk_disclosures"]
+
+# Contract scaffolds must disclaim production authority and emit events
+contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
+for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
+    assert phrase in contract, f"Contract scaffold missing: {phrase}"
+
+print("Phase 13 validation passed: 8 check groups passed.")

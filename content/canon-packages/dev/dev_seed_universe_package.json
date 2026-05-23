@@ -1,0 +1,60 @@
+{
+  "classes": [
+    {
+      "display_name": "Engineer",
+      "id": "engineer",
+      "role": "utility_and_systems"
+    },
+    {
+      "display_name": "Warrior",
+      "id": "warrior",
+      "role": "frontline_combat"
+    }
+  ],
+  "description": "Original Phase 06 placeholder canon package for scaffold validation only.",
+  "package_id": "dev_seed_universe_package",
+  "ruleset_version": "phase06-local-dev",
+  "schema_version": "0.0.1",
+  "species": [
+    {
+      "balance_role": "baseline_generalist",
+      "display_name": "Human / Terran",
+      "id": "human_terran",
+      "playable": true
+    }
+  ],
+  "universe": {
+    "id": "dev_universe",
+    "sectors": [
+      {
+        "display_name": "Development Sector",
+        "id": "dev_sector",
+        "status": "draft_local"
+      }
+    ]
+  },
+  "worlds": [
+    {
+      "canon_status": "draft_local",
+      "display_name": "Placeholder Test World",
+      "id": "dev_world_01",
+      "sector_id": "dev_sector",
+      "tech_profile": "mixed_low_risk"
+    }
+  ],
+  "zones": [
+    {
+      "allowed_systems": [
+        "movement_preview",
+        "manifest_display"
+      ],
+      "display_name": "Safe Bootstrap Zone",
+      "full_loot": false,
+      "id": "dev_safe_zone",
+      "pvp": "disabled",
+      "safety": "safe",
+      "warning_required": false,
+      "world_id": "dev_world_01"
+    }
+  ]
+}

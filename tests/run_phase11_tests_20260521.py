@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json, re, sys
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = "20260521"
+PHASE = "PHASE11"
+required = [
+    f"PHASE_11_ROADMAP_{PHASE}_{VERSION}.md",
+    f"PHASE_11_SOURCE_REVIEW_LOG_{PHASE}_{VERSION}.md",
+    f"RPG_PROGRESSION_ENGINE_{PHASE}_{VERSION}.md",
+    f"PROGRESSION_RESULT_FORMAT_{PHASE}_{VERSION}.md",
+    f"ROADMAP_STATUS_PHASE11_{VERSION}.md",
+    f"CHANGELOG_PHASE11_{VERSION}.md",
+    f"DECISIONS_PHASE11_{VERSION}.md",
+    f"GAPS_FOR_CODEX_PHASE11_{VERSION}.md",
+    f"BUILD_ROADMAP_PHASE11_{VERSION}.md",
+    f"content/schemas/progression_result_phase11_{VERSION}.schema.json",
+    f"content/schemas/rpg_character_manifest_phase11_{VERSION}.schema.json",
+    f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json",
+    f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json",
+]
+required_runtime = [
+    "phase11_rpg_types_20260521.gd",
+    "phase11_stat_block_20260521.gd",
+    "phase11_xp_level_curve_20260521.gd",
+    "phase11_class_archetype_model_20260521.gd",
+    "phase11_species_trait_model_20260521.gd",
+    "phase11_skill_tree_model_20260521.gd",
+    "phase11_equipment_slot_model_20260521.gd",
+    "phase11_inventory_model_20260521.gd",
+    "phase11_progression_resolver_20260521.gd",
+    "phase11_build_validator_20260521.gd",
+    "phase11_reputation_model_20260521.gd",
+    "phase11_quest_progress_model_20260521.gd",
+    "phase11_progression_save_model_20260521.gd",
+    "phase11_progression_result_formatter_20260521.gd",
+]
+errors=[]
+for rel in required:
+    if not (ROOT/rel).exists():
+        errors.append(f"missing required file: {rel}")
+for name in required_runtime:
+    p = ROOT/"engine/rpg-runtime"/name
+    if not p.exists():
+        errors.append(f"missing runtime scaffold: {name}")
+    if "phase11" not in name or VERSION not in name:
+        errors.append(f"runtime file not versioned: {name}")
+control_files = [ROOT/f for f in [
+    f"ROADMAP_STATUS_PHASE11_{VERSION}.md",
+    f"CHANGELOG_PHASE11_{VERSION}.md",
+    f"DECISIONS_PHASE11_{VERSION}.md",
+    f"GAPS_FOR_CODEX_PHASE11_{VERSION}.md",
+    f"BUILD_ROADMAP_PHASE11_{VERSION}.md",
+]]
+stale_phrases = [
+    "blockchain stack not selected",
+    "Phase 04 is next",
+    "Phase 07 is next",
+    "Phase 08 is next",
+    "Phase 09 is next",
+    "Phase 10 is next",
+    "Current phase: Phase 10",
+    "Phase 11 — RPG Progression Engine | Next",
+]
+for p in control_files:
+    txt = p.read_text(encoding="utf-8")
+    if "Phase 11 complete" not in txt:
+        errors.append(f"{p.name} missing Phase 11 complete")
+    if "Phase 12" not in txt:
+        errors.append(f"{p.name} missing Phase 12 next")
+    low = txt.lower()
+    for phrase in stale_phrases:
+        if phrase.lower() in low:
+            errors.append(f"{p.name} contains stale phrase: {phrase}")
+# Schema/fixture checks
+progression_schema = json.loads((ROOT/f"content/schemas/progression_result_phase11_{VERSION}.schema.json").read_text())
+fixture = json.loads((ROOT/f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json").read_text())
+allowed = set(progression_schema["properties"]["authority_classification"]["enum"])
+if fixture.get("authority_classification") not in allowed:
+    errors.append("progression fixture has invalid authority classification")
+for key in ["source_event_hash","before_state_hash","after_state_hash_candidate","result_hash"]:
+    if not str(fixture.get(key,"")).startswith("sha256:"):
+        errors.append(f"progression fixture {key} missing sha256 prefix")
+char_fixture = json.loads((ROOT/f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json").read_text())
+if char_fixture.get("species_id") != "human_terran_baseline":
+    errors.append("character fixture does not include baseline Human/Terran species")
+if errors:
+    print("Phase 11 validation failed:")
+    for e in errors:
+        print("-", e)
+    sys.exit(1)
+print("Phase 11 validation passed: 7 check groups passed.")

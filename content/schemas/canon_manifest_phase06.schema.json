@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "canon_status": {
+      "enum": [
+        "draft_local",
+        "active",
+        "timelocked",
+        "deprecated",
+        "paused",
+        "superseded"
+      ],
+      "type": "string"
+    },
+    "manifest_id": {
+      "type": "string"
+    },
+    "package_path": {
+      "type": "string"
+    },
+    "package_sha256": {
+      "pattern": "^[a-fA-F0-9]{64}$",
+      "type": "string"
+    },
+    "ruleset_version": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "schema_version",
+    "ruleset_version",
+    "canon_status",
+    "package_path",
+    "package_sha256"
+  ],
+  "title": "Phase 06 Canon Manifest Scaffold Schema",
+  "type": "object"
+}

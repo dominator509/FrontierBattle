@@ -1,0 +1,56 @@
+{
+  "schema_version": "phase13.20260521",
+  "proposal_id": "proposal_dev_region_echo_vale_phase13_20260521",
+  "proposal_type": "region_expansion",
+  "title": "Echo Vale Dev Region Expansion",
+  "summary": "Development fixture for a non-canonical region expansion proposal that demonstrates validation, risk disclosure, rollout, and rollback metadata.",
+  "proposer_wallet": "0x0000000000000000000000000000000000000000",
+  "proposer_reputation_ref": "dev-reputation-placeholder",
+  "target_scope": {
+    "universe": "abandonware_resurrection_universe_dev",
+    "sector": "dev_sector",
+    "world": "dev_world",
+    "region": "echo_vale"
+  },
+  "content_package_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "manifest_hashes": [
+    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "dependencies": [
+    "phase12.world_region_manifest"
+  ],
+  "validation_reports": {
+    "schema": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "clean_room": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "balance": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "economy": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "moderation": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "duplicate_detection": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "risk_disclosures": [
+    "hostile_zone_warning_required",
+    "law_bounty_rules_present",
+    "no_active_canon_claim",
+    "proposal_builder_preview_only"
+  ],
+  "rollout_plan": [
+    "preview_only",
+    "test_realm",
+    "limited_region",
+    "opt_in_live"
+  ],
+  "rollback_plan": [
+    "pause_content",
+    "deprecate_manifest",
+    "supersede_with_fixed_manifest",
+    "migrate_references_if_needed"
+  ],
+  "governance": {
+    "quorum_percent": 10,
+    "approval_threshold_percent": 60,
+    "voting_period_seconds": 604800,
+    "timelock_seconds": 172800
+  },
+  "status": "draft"
+}

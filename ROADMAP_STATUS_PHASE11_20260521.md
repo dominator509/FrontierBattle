@@ -1,0 +1,36 @@
+# ROADMAP STATUS — PHASE 11 VERSION 20260521
+
+## Version Identity
+- Versioned filename: `ROADMAP_STATUS_PHASE11_20260521.md`
+- Current phase status: Phase 11 complete
+- Next phase: Phase 12 — Large World + Map System
+
+## Completed Through Phase 11
+| Phase | Name | Status |
+|---:|---|---|
+| 00 | Intake / clean-room setup | Complete |
+| 01 | Static archive/source analysis | Complete |
+| 02 | Mechanics abstraction | Complete |
+| 03 | Engine + blockchain universe vision | Complete |
+| 04 | Tech stack + chain decision | Complete |
+| 05 | Architecture / repo structure | Complete |
+| 06 | Godot engine scaffold | Complete |
+| 07 | Blockchain protocol scaffold | Complete |
+| 08 | World sync/update system | Complete |
+| 09 | GUI update system | Complete |
+| 10 | Tactical combat engine | Complete |
+| 11 | RPG progression engine | Complete |
+| 12 | Large world + map system | Next |
+
+## Current Stack Truth
+- Engine/client: Godot 4.x, GDScript-first MVP.
+- Chain: Base/EVM path, Solidity, Foundry.
+- Indexer/API: TypeScript event indexer/API path.
+- Canon authority: blockchain registry and approved manifest hashes.
+- Non-canonical mirrors: indexer, API, client cache, local save, GUI manifests.
+
+## Current Build Truth
+Phase 11 adds deterministic RPG progression scaffolds and schemas for stats, XP, levels, species/class/build validation, skill trees, equipment/inventory hooks, quest/reputation hooks, and progression result summaries.
+
+## Next Work
+Begin Phase 12 — Large World + Map System.

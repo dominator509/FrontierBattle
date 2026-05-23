@@ -1,0 +1,36 @@
+name: phase20-ci-plan-scaffold
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  phase20_release_readiness_plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Run Python scaffold validations
+        run: npm run validate:phase09-21
+      - name: Run TypeScript scaffold checks
+        run: |
+          npm run typecheck
+          npm test
+      - name: Secret scan placeholder
+        run: echo "Secret scanning gate placeholder."
+      - name: Godot export placeholder
+        run: echo "Godot export validation placeholder."
+      - name: Foundry placeholder
+        run: echo "Foundry test placeholder."
+      - name: Release manifest signing placeholder
+        run: echo "Manual approval required for production signing."

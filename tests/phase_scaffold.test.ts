@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
+import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
+import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
+import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
+import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
+import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
+import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
+
+describe("Phase scaffold authority boundaries", () => {
+  it("rejects self-canonizing Phase 13 proposals", () => {
+    const findings = validatePhase13Proposal({
+      schema_version: "phase13.20260521",
+      proposal_id: "proposal_dev",
+      content_package_hash: "sha256:abc",
+      status: "active",
+      rollback_plan: ["deprecate"],
+      risk_disclosures: ["no_active_canon_claim"],
+    });
+
+    expect(findings.some((finding) => finding.code === "SELF_CANONIZATION")).toBe(true);
+  });
+
+  it("keeps Phase 15 validation evidence from settling canon directly", () => {
+    const validHash = "sha256:" + "a".repeat(64);
+    expect(
+      validatePhase15Evidence({
+        session_id: "dev_session",
+        canon_manifest_hash: validHash,
+        ruleset_hash: validHash,
+        pre_state_hash: validHash,
+        command_log_hash: validHash,
+        post_state_hash: validHash,
+        replay_hash: validHash,
+      }),
+    ).toEqual([]);
+    expect(canSettleCanonDirectly()).toBe(false);
+  });
+
+  it("rejects out-of-sequence relay commands", () => {
+    const relay = new Phase15CommandRelay();
+    const command = {
+      session_id: "dev_session",
+      participant_id: "dev_participant",
+      sequence: 1,
+      command_type: "move",
+      payload: {},
+      previous_hash: "sha256:" + "0".repeat(64),
+    };
+
+    expect(relay.accept(command)).toEqual({ accepted: true });
+    expect(relay.accept(command)).toEqual({ accepted: false, reason: "out_of_sequence" });
+  });
+
+  it("redacts telemetry payloads with secret markers", () => {
+    const result = acceptTelemetryReport({
+      schema_version: "phase18_20260521",
+      classification: "ENGINE_CRASH",
+      severity: "error",
+      message: "contains private_key marker",
+      context: { on_chain: false },
+    });
+
+    expect(result.accepted).toBe(false);
+    expect(result.errors.some((error) => error.includes("private_key"))).toBe(true);
+  });
+
+  it("keeps the Phase 19 security gate as evidence-only release input", () => {
+    const result = evaluatePhase19SecurityGate({
+      prohibited_collection: ["seed_phrases", "private_keys", "wallet_secrets", "auth_tokens"],
+      untrusted: ["client", "local_cache", "indexer", "host", "telemetry", "creator_package_upload"],
+      high_risk_outcomes: ["lootable_pvp", "rare_drop", "bounty_claim", "hardcore_death", "title_transfer", "canon_activation"],
+      required_controls: [
+        "deterministic_replay",
+        "hash_verification",
+        "schema_validation",
+        "anomaly_scoring",
+        "delayed_settlement",
+        "timelock",
+        "redaction",
+      ],
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.authority).toBe("evidence_only");
+  });
+
+  it("validates the Phase 19 test registry authority rule", () => {
+    const result = validatePhase19TestMatrix({
+      phase: "PHASE19_20260521",
+      domains: [
+        "unit",
+        "integration",
+        "deterministic_simulation",
+        "combat_formula",
+        "save_load",
+        "content_validation",
+        "blockchain_contract",
+        "governance",
+        "indexer",
+        "client_sync",
+        "gui_manifest",
+        "multiplayer_desync",
+        "network_security",
+        "mobile_performance",
+        "memory",
+        "asset_loading",
+        "crash_recovery",
+        "bug_reporting",
+        "anti_cheat",
+        "abuse_case",
+        "fuzz_property",
+      ],
+      authority_rule:
+        "Tests produce evidence; they do not directly settle canon, XP, loot, ownership, bounties, hardcore death, governance outcomes, or transfers.",
+      next_phase: "PHASE20_20260521",
+    });
+
+    expect(result.passed).toBe(true);
+  });
+
+  it("blocks Phase 20 release when required evidence is missing", () => {
+    const result = evaluatePhase20ReleaseGates({
+      secretScanPassed: true,
+      phase19RegressionPassed: true,
+      phase20PackagingPassed: true,
+      securityGatePassed: false,
+      privacyGatePassed: true,
+      signedManifestPresent: false,
+      criticalFindingsOpen: 1,
+    });
+
+    expect(result.passed).toBe(false);
+    expect(result.blockers).toContain("security_gate_failed");
+    expect(result.blockers).toContain("missing_signed_release_manifest");
+    expect(result.blockers).toContain("critical_findings_open");
+  });
+});

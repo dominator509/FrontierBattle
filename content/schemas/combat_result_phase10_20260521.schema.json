@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "combat_result_phase10_20260521.schema.json",
+  "title": "Phase 10 Combat Result Summary",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "match_id",
+    "ruleset_id",
+    "starting_state_hash",
+    "command_log_hash",
+    "final_state_hash",
+    "validation_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase10_20260521"
+    },
+    "match_id": {
+      "type": "string"
+    },
+    "ruleset_id": {
+      "type": "string"
+    },
+    "canon_package_hash": {
+      "type": "string"
+    },
+    "starting_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "command_log_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "final_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:"
+    },
+    "winner_team_id": {
+      "type": "string"
+    },
+    "loser_team_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unit_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "settlement_required": {
+      "type": "boolean"
+    },
+    "loot_eligibility_pending": {
+      "type": "boolean"
+    },
+    "xp_events_pending_validation": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "validation_status": {
+      "enum": [
+        "UNVALIDATED_CLIENT_SUMMARY",
+        "REPLAY_VERIFIED",
+        "REJECTED"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,46 @@
+# GAPS FOR CODEX — PHASE 15 VERSION 20260521
+
+## Version Identity
+- Versioned filename: `GAPS_FOR_CODEX_PHASE15_20260521.md`
+- Current phase status: Phase 15 complete
+- Next phase: Phase 16 — Decentralized / autonomous hosting model
+
+## Current Verified State
+- Phase 06 scaffold validation passed.
+- Phase 07 scaffold validation passed.
+- Phase 08 sync scaffold validation passed.
+- Phase 09 GUI update validation passed.
+- Phase 10 tactical combat scaffold validation passed.
+- Phase 11 RPG progression scaffold validation passed.
+- Phase 12 large world/map scaffold validation passed.
+- Phase 13 governance scaffold validation passed.
+- Phase 14 visual identity/UI scaffold validation passed.
+- Phase 15 networking scaffold validation passed.
+
+## Phase 15 Remaining Gaps
+- No production dedicated server exists.
+- No live matchmaking service exists.
+- No real network transport has been integrated into Godot.
+- No live relay, TURN/WebRTC/WebSocket, or server infrastructure is deployed.
+- No production authentication/wallet-signature flow exists.
+- No production anti-cheat exists.
+- No deterministic replay validator has been executed against real sessions.
+- No live PvP, co-op, hostile-zone, bounty, lootable-arena, or hardcore networking has been tested.
+- No settlement transactions are emitted from networking.
+- No decentralized hosting exists; this is Phase 16.
+
+## Codex-Suitable Future Tasks
+- Implement actual Godot networking adapter after transport selection.
+- Add server-side relay persistence and replay package storage.
+- Add schema validation using a real JSON schema library.
+- Add command signature verification.
+- Add basic bot/anomaly telemetry.
+- Add reconnect/resync tests.
+- Add latency simulation tests.
+- Add validator replay harness with Phase 10 combat commands.
+
+## Must Not Regress
+- Do not reintroduce stale claims that the blockchain stack is undecided.
+- Do not describe Phase 15 as next after this file.
+- Do not claim decentralized hosting is complete.
+- Do not let clients directly settle XP, loot, ownership, corpse, bounty, or hardcore outcomes.
