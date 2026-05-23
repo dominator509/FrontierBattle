@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus a fixture-backed Phase 08 ingest/persistence/sync harness, but production persistence, live RPC integration, and deployment remain incomplete.
-4. Solidity/Foundry contracts compile and have initial registry/governance tests, but broader access-control, lifecycle, gas, fuzz, audit, and deployment tests remain incomplete.
+4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, and record-id fuzz coverage, but gas review, deeper fuzz/invariant tests, audit, deployment scripts, and chain-specific dry runs remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
 6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, but they are not connected to a live RPC provider, durable database, or deployed service.
 7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
@@ -91,11 +91,18 @@ TypeScript/indexer service wiring was reduced locally:
 - Added Vitest coverage proving a fixture canon event can flow through event ingestion, persistence, and client sync while preserving non-canonical indexer authority.
 - This closes part of the TypeScript service wiring gap, but live RPC, durable persistence, reorg handling, deployment, and production observability remain incomplete.
 
+## Patch 05 Update - 2026-05-23
+Foundry contract validation coverage was broadened locally:
+
+- Added `chain/contracts/test/RegistryLifecycle.t.sol` with scaffold-level tests for governance transfer, guardian pause authority, paused-write boundaries, canon status/supersession lifecycle, duplicate/empty-manifest reverts, typed definition registration, title transfer/risk/location rules, proposal duplicate/double-vote/window/status guards, and deterministic record-id fuzzing.
+- `forge test -vvv` now runs 13 Foundry tests across the original scaffold suite and the expanded lifecycle suite.
+- This reduces the smart-contract validation gap, but it is not a substitute for production invariants, gas snapshots/review, deployment scripts, Base Sepolia dry runs, formal access-control review, or audit.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
 - Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
-- Contracts need full unit/fuzz/property coverage, gas review, deployment scripts for local/Base Sepolia, access-control review, and audit before any mainnet use.
+- Contracts now have broader scaffold lifecycle/access coverage, but still need full unit/fuzz/property/invariant coverage, gas review, deployment scripts for local/Base Sepolia, chain dry runs, access-control review, and audit before any mainnet use.
 - Indexer/API now has a fixture-backed local ingest/sync harness, but relay/session services, telemetry backend, creator tooling, release infrastructure, live RPC, durable persistence, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
 - Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.

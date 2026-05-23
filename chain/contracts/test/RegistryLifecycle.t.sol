@@ -1,0 +1,374 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from "forge-std/Test.sol";
+import {CanonicalTypes} from "../src/CanonicalTypes.sol";
+import {CanonManifestRegistry} from "../src/CanonManifestRegistry.sol";
+import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
+import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
+import {TitleRegistry} from "../src/TitleRegistry.sol";
+import {UniverseAccess} from "../src/UniverseAccess.sol";
+import {UniverseRegistry} from "../src/UniverseRegistry.sol";
+
+contract RegistryLifecycleTest is Test {
+    address internal constant GUARDIAN = address(0xA11CE);
+    address internal constant ALICE = address(0xBEEF);
+    address internal constant BOB = address(0xCAFE);
+    address internal constant NEXT_GOVERNANCE = address(0xF00D);
+
+    UniverseRegistry internal universe;
+    DefinitionRegistry internal definitions;
+    TitleRegistry internal titles;
+    GovernanceProposalRegistry internal proposals;
+
+    function setUp() public {
+        universe = new UniverseRegistry(address(this), GUARDIAN);
+        definitions = new DefinitionRegistry(address(this), GUARDIAN);
+        titles = new TitleRegistry(address(this), GUARDIAN);
+        proposals = new GovernanceProposalRegistry(address(this), GUARDIAN);
+    }
+
+    function testOnlyGuardianOrGovernanceCanPauseAndGovernanceCanRotateGuardian() public {
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGuardianOrGovernance.selector);
+        universe.setPaused(true);
+
+        address nextGuardian = address(0x51AFE);
+        universe.setGuardian(nextGuardian);
+        assertEq(universe.guardian(), nextGuardian);
+
+        vm.prank(GUARDIAN);
+        vm.expectRevert(UniverseAccess.NotGuardianOrGovernance.selector);
+        universe.setPaused(true);
+
+        vm.prank(nextGuardian);
+        universe.setPaused(true);
+        assertTrue(universe.paused());
+    }
+
+    function testGuardianPauseBlocksRegistryTitleAndProposalWrites() public {
+        vm.prank(GUARDIAN);
+        universe.setPaused(true);
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        universe.registerUniverseRoot(
+            keccak256("paused-root"), "ipfs://root", 1, 1, keccak256("salt")
+        );
+
+        vm.prank(GUARDIAN);
+        titles.setPaused(true);
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256("definition"),
+            keccak256("location"),
+            ALICE,
+            keccak256("title-manifest"),
+            true,
+            keccak256("salt")
+        );
+
+        vm.prank(GUARDIAN);
+        proposals.setPaused(true);
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        proposals.createProposal(
+            keccak256("target"),
+            keccak256("proposal-manifest"),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256("salt")
+        );
+    }
+
+    function testGovernanceTransferMovesRegistryAuthority() public {
+        universe.transferGovernance(NEXT_GOVERNANCE);
+        assertEq(universe.governance(), NEXT_GOVERNANCE);
+
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        universe.registerUniverseRoot(
+            keccak256("old-governance-root"), "ipfs://old-governance", 1, 1, keccak256("old-salt")
+        );
+
+        vm.prank(NEXT_GOVERNANCE);
+        bytes32 recordId = universe.registerUniverseRoot(
+            keccak256("new-governance-root"), "ipfs://new-governance", 1, 1, keccak256("new-salt")
+        );
+
+        CanonicalTypes.CanonRecord memory record = universe.getCanonRecord(recordId);
+        assertEq(record.creator, NEXT_GOVERNANCE);
+    }
+
+    function testCanonLifecycleStatusAndSupersession() public {
+        bytes32 previousId = _registerUniverseRoot("previous");
+        bytes32 replacementId = _registerUniverseRoot("replacement");
+
+        universe.setCanonStatus(previousId, CanonicalTypes.CanonStatus.Active, 777);
+        CanonicalTypes.CanonRecord memory activeRecord = universe.getCanonRecord(previousId);
+        assertEq(uint256(activeRecord.status), uint256(CanonicalTypes.CanonStatus.Active));
+        assertEq(activeRecord.activatedAt, 777);
+
+        universe.supersedeCanonRecord(previousId, replacementId);
+        CanonicalTypes.CanonRecord memory previousRecord = universe.getCanonRecord(previousId);
+        CanonicalTypes.CanonRecord memory replacementRecord = universe.getCanonRecord(replacementId);
+        assertEq(uint256(previousRecord.status), uint256(CanonicalTypes.CanonStatus.Superseded));
+        assertEq(replacementRecord.supersedes, previousId);
+
+        vm.expectRevert(CanonManifestRegistry.InvalidSupersession.selector);
+        universe.supersedeCanonRecord(replacementId, replacementId);
+    }
+
+    function testCanonDuplicateEmptyManifestAndStatusAccessReverts() public {
+        bytes32 manifestHash = keccak256("duplicate-root");
+        bytes32 salt = keccak256("duplicate-salt");
+        bytes32 recordId =
+            universe.registerUniverseRoot(manifestHash, "ipfs://duplicate", 1, 1, salt);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(CanonManifestRegistry.RecordAlreadyExists.selector, recordId)
+        );
+        universe.registerUniverseRoot(manifestHash, "ipfs://duplicate", 1, 1, salt);
+
+        vm.expectRevert(CanonManifestRegistry.EmptyManifestHash.selector);
+        universe.registerUniverseRoot(bytes32(0), "ipfs://empty", 1, 1, keccak256("empty-salt"));
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        universe.setCanonStatus(recordId, CanonicalTypes.CanonStatus.Active, 1);
+    }
+
+    function testTypedDefinitionRegistrationsPreserveKindAndScope() public {
+        bytes32 scopeId = keccak256("world-scope");
+
+        _assertDefinition(
+            definitions.registerSpeciesDefinition(
+                scopeId,
+                keccak256("species-manifest"),
+                "ipfs://species",
+                1,
+                1,
+                keccak256("species-salt")
+            ),
+            CanonicalTypes.ContentKind.SpeciesDefinition,
+            scopeId,
+            keccak256("species-manifest")
+        );
+        _assertDefinition(
+            definitions.registerClassDefinition(
+                scopeId, keccak256("class-manifest"), "ipfs://class", 1, 1, keccak256("class-salt")
+            ),
+            CanonicalTypes.ContentKind.ClassDefinition,
+            scopeId,
+            keccak256("class-manifest")
+        );
+        _assertDefinition(
+            definitions.registerItemDefinition(
+                scopeId, keccak256("item-manifest"), "ipfs://item", 1, 1, keccak256("item-salt")
+            ),
+            CanonicalTypes.ContentKind.ItemDefinition,
+            scopeId,
+            keccak256("item-manifest")
+        );
+        _assertDefinition(
+            definitions.registerLawRuleset(
+                scopeId, keccak256("law-manifest"), "ipfs://law", 1, 1, keccak256("law-salt")
+            ),
+            CanonicalTypes.ContentKind.LawRuleset,
+            scopeId,
+            keccak256("law-manifest")
+        );
+    }
+
+    function testTitleLifecycleAccessAndTransferRules() public {
+        bytes32 titleId = _createTitle(ALICE, true, "transferable");
+
+        CanonicalTypes.TitleRecord memory createdTitle = titles.getTitle(titleId);
+        assertEq(createdTitle.owner, ALICE);
+        assertTrue(createdTitle.transferable);
+        assertTrue(createdTitle.active);
+
+        vm.prank(BOB);
+        vm.expectRevert(abi.encodeWithSelector(TitleRegistry.NotTitleOwner.selector, titleId, BOB));
+        titles.transferTitle(titleId, BOB);
+
+        vm.prank(ALICE);
+        titles.transferTitle(titleId, BOB);
+        assertEq(titles.getTitle(titleId).owner, BOB);
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        titles.setTitleRisk(titleId, true);
+
+        bytes32 updatedLocation = keccak256("updated-location");
+        titles.setTitleRisk(titleId, true);
+        titles.setTitleLocation(titleId, updatedLocation);
+
+        CanonicalTypes.TitleRecord memory updatedTitle = titles.getTitle(titleId);
+        assertTrue(updatedTitle.atRisk);
+        assertEq(updatedTitle.locationId, updatedLocation);
+
+        bytes32 lockedTitleId = _createTitle(BOB, false, "locked");
+        vm.prank(BOB);
+        vm.expectRevert(
+            abi.encodeWithSelector(TitleRegistry.NotTransferable.selector, lockedTitleId)
+        );
+        titles.transferTitle(lockedTitleId, ALICE);
+    }
+
+    function testTitleCreationRejectsZeroOwnerEmptyManifestAndDuplicate() public {
+        vm.expectRevert(UniverseAccess.ZeroAddress.selector);
+        titles.createTitle(
+            CanonicalTypes.TitleKind.VehicleTitle,
+            keccak256("vehicle-definition"),
+            keccak256("garage"),
+            address(0),
+            keccak256("vehicle-title"),
+            true,
+            keccak256("vehicle-salt")
+        );
+
+        vm.expectRevert(TitleRegistry.EmptyManifestHash.selector);
+        titles.createTitle(
+            CanonicalTypes.TitleKind.VehicleTitle,
+            keccak256("vehicle-definition"),
+            keccak256("garage"),
+            ALICE,
+            bytes32(0),
+            true,
+            keccak256("vehicle-salt")
+        );
+
+        bytes32 titleId = _createTitle(ALICE, true, "duplicate-title");
+        vm.expectRevert(abi.encodeWithSelector(TitleRegistry.TitleAlreadyExists.selector, titleId));
+        _createTitle(ALICE, true, "duplicate-title");
+    }
+
+    function testProposalLifecycleAndVoteGuards() public {
+        bytes32 proposalId = proposals.createProposal(
+            keccak256("proposal-target"),
+            keccak256("proposal-manifest"),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256("proposal-salt")
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.ProposalAlreadyExists.selector, proposalId
+            )
+        );
+        proposals.createProposal(
+            keccak256("proposal-target"),
+            keccak256("proposal-manifest"),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256("proposal-salt")
+        );
+
+        proposals.castSignalVote(proposalId, true, 5);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.AlreadyVoted.selector, proposalId, address(this)
+            )
+        );
+        proposals.castSignalVote(proposalId, false, 1);
+
+        vm.prank(ALICE);
+        proposals.castSignalVote(proposalId, false, 2);
+
+        CanonicalTypes.ProposalRecord memory votedProposal = proposals.getProposal(proposalId);
+        assertEq(votedProposal.yesVotes, 5);
+        assertEq(votedProposal.noVotes, 2);
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        proposals.setProposalStatus(proposalId, CanonicalTypes.CanonStatus.Validated);
+
+        proposals.setProposalStatus(proposalId, CanonicalTypes.CanonStatus.Validated);
+        assertEq(
+            uint256(proposals.getProposal(proposalId).status),
+            uint256(CanonicalTypes.CanonStatus.Validated)
+        );
+
+        bytes32 futureProposalId = proposals.createProposal(
+            keccak256("future-target"),
+            keccak256("future-manifest"),
+            uint64(block.timestamp + 2 days),
+            uint64(block.timestamp + 3 days),
+            keccak256("future-salt")
+        );
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.VotingClosed.selector, futureProposalId
+            )
+        );
+        proposals.castSignalVote(futureProposalId, true, 1);
+    }
+
+    function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(
+        uint8 kindValue,
+        bytes32 parentId,
+        bytes32 manifestHash,
+        address creator,
+        bytes32 salt,
+        bytes32 otherSalt
+    )
+        public
+        view
+    {
+        vm.assume(salt != otherSalt);
+
+        uint256 maxKind = uint256(CanonicalTypes.ContentKind.GovernanceConfig);
+        CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind(bound(kindValue, 0, maxKind));
+        bytes32 first = universe.computeRecordId(kind, parentId, manifestHash, creator, salt);
+        bytes32 second = universe.computeRecordId(kind, parentId, manifestHash, creator, salt);
+        bytes32 differentSalt =
+            universe.computeRecordId(kind, parentId, manifestHash, creator, otherSalt);
+
+        assertEq(first, second);
+        assertTrue(first != differentSalt);
+    }
+
+    function _registerUniverseRoot(string memory label) internal returns (bytes32) {
+        return universe.registerUniverseRoot(
+            keccak256(abi.encodePacked(label, "-manifest")),
+            string.concat("ipfs://", label),
+            1,
+            1,
+            keccak256(abi.encodePacked(label, "-salt"))
+        );
+    }
+
+    function _createTitle(
+        address owner,
+        bool transferable,
+        string memory label
+    )
+        internal
+        returns (bytes32)
+    {
+        return titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256(abi.encodePacked(label, "-definition")),
+            keccak256(abi.encodePacked(label, "-location")),
+            owner,
+            keccak256(abi.encodePacked(label, "-manifest")),
+            transferable,
+            keccak256(abi.encodePacked(label, "-salt"))
+        );
+    }
+
+    function _assertDefinition(
+        bytes32 definitionId,
+        CanonicalTypes.ContentKind expectedKind,
+        bytes32 expectedScopeId,
+        bytes32 expectedManifestHash
+    )
+        internal
+        view
+    {
+        CanonicalTypes.CanonRecord memory record = definitions.getCanonRecord(definitionId);
+        assertEq(uint256(record.kind), uint256(expectedKind));
+        assertEq(record.parentId, expectedScopeId);
+        assertEq(record.manifestHash, expectedManifestHash);
+        assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+    }
+}

@@ -62,6 +62,11 @@
 - Added Vitest coverage for event ingestion through persistence into client sync while preserving non-canonical indexer authority.
 - Updated the Phase 21 gaps tracker to mark TypeScript service wiring as partially reduced, with live RPC, durable persistence, and deployment still open.
 
+## 2026-05-23 - Foundry Lifecycle Coverage
+- Added expanded registry lifecycle tests for governance transfer, guardian pause authority, paused-write boundaries, canon status/supersession, duplicate/empty-manifest reverts, typed definitions, title transfer/risk/location rules, proposal vote guards, and deterministic record-id fuzzing.
+- Increased local Foundry coverage from 3 to 13 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark contract validation as partially reduced while keeping gas review, deployment scripts, deeper invariants, access-control review, and audit as production blockers.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
