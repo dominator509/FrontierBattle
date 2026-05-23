@@ -46,7 +46,8 @@ Current local results:
 - `npm run typecheck` passes.
 - `npm test` runs 8 TypeScript scaffold tests.
 - `forge build` passes.
-- `forge test -vvv` runs 13 Foundry scaffold tests.
+- `forge test -vvv` runs 16 Foundry scaffold tests.
+- `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
 - `npm run test:godot:phase` runs 5 Godot scaffold checks.
 - Godot headless bootstrap passes.
 - Secret-pattern scans currently match only project redaction markers and vendored `forge-std` test/cheatcode references, not project secrets.

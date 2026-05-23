@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus a fixture-backed Phase 08 ingest/persistence/sync harness, but production persistence, live RPC integration, and deployment remain incomplete.
-4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, and record-id fuzz coverage, but gas review, deeper fuzz/invariant tests, audit, deployment scripts, and chain-specific dry runs remain incomplete.
+4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id fuzz coverage, and guarded local/Base Sepolia deployment scripts with local dry-run validation, but gas review, deeper fuzz/invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
 6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, but they are not connected to a live RPC provider, durable database, or deployed service.
 7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
@@ -98,11 +98,22 @@ Foundry contract validation coverage was broadened locally:
 - `forge test -vvv` now runs 13 Foundry tests across the original scaffold suite and the expanded lifecycle suite.
 - This reduces the smart-contract validation gap, but it is not a substitute for production invariants, gas snapshots/review, deployment scripts, Base Sepolia dry runs, formal access-control review, or audit.
 
+## Patch 06 Update - 2026-05-23
+Contract deployment readiness was reduced locally:
+
+- Replaced the placeholder-only Phase 07 deployment path with shared deployment helpers at `chain/contracts/script/DeployPhase07Registries.s.sol`.
+- Updated `chain/contracts/script/DeployPhase07Local.s.sol` to support guarded local/fork dry runs with configurable governance and guardian addresses.
+- Added `chain/contracts/script/DeployPhase07BaseSepolia.s.sol`, guarded to Base Sepolia and requiring secret values from environment variables instead of committed files.
+- Added `chain/contracts/test/DeploymentScript.t.sol` to validate that the deployment helper wires all registry authorities and rejects zero governance/guardian addresses.
+- Added `npm run deploy:contracts:dry-run` and wired it into `npm run release:local`.
+- `forge test -vvv` now runs 16 Foundry tests, and the local release gate includes a non-broadcast registry deployment dry run.
+- This reduces the deployment-script gap, but real Base Sepolia dry runs, address capture in release manifests, source verification, indexer-from-deployment-block checks, gas review, and audit remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
 - Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
-- Contracts now have broader scaffold lifecycle/access coverage, but still need full unit/fuzz/property/invariant coverage, gas review, deployment scripts for local/Base Sepolia, chain dry runs, access-control review, and audit before any mainnet use.
+- Contracts now have broader scaffold lifecycle/access coverage and guarded local/Base Sepolia deployment scripts, but still need full unit/fuzz/property/invariant coverage, gas review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Indexer/API now has a fixture-backed local ingest/sync harness, but relay/session services, telemetry backend, creator tooling, release infrastructure, live RPC, durable persistence, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
 - Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.

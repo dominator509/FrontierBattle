@@ -67,6 +67,12 @@
 - Increased local Foundry coverage from 3 to 13 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark contract validation as partially reduced while keeping gas review, deployment scripts, deeper invariants, access-control review, and audit as production blockers.
 
+## 2026-05-23 - Contract Deployment Dry Run
+- Replaced the placeholder-only Phase 07 deployment script path with guarded shared deployment helpers plus local and Base Sepolia script entrypoints.
+- Added Foundry deployment-script tests for registry authority wiring and zero-address rejection.
+- Added `npm run deploy:contracts:dry-run` and wired the non-broadcast local deployment dry run into `npm run release:local`.
+- Increased local Foundry coverage from 13 to 16 scaffold tests.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

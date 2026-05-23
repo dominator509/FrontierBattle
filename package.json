@@ -10,6 +10,7 @@
   "scripts": {
     "build:contracts": "cd chain/contracts && forge build",
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
+    "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "test:godot:phase": "godot --headless --path apps/godot-client/project --script res://tests/PhaseScaffoldTestRunner.gd",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
@@ -33,7 +34,7 @@
     "validate:phase06-21": "npm run validate:phase06 && npm run validate:phase07 && npm run validate:phase08 && npm run validate:phase09 && npm run validate:phase10 && npm run validate:phase11 && npm run validate:phase12 && npm run validate:phase13 && npm run validate:phase14 && npm run validate:phase15 && npm run validate:phase16 && npm run validate:phase17 && npm run validate:phase18 && npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "validate:phase09-21": "npm run validate:phase09 && npm run validate:phase10 && npm run validate:phase11 && npm run validate:phase12 && npm run validate:phase13 && npm run validate:phase14 && npm run validate:phase15 && npm run validate:phase16 && npm run validate:phase17 && npm run validate:phase18 && npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
-    "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:godot:phase && npm run build:godot:headless"
+    "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run build:godot:headless"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

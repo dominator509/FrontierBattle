@@ -1,22 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "forge-std/Script.sol";
-import {UniverseRegistry} from "../src/UniverseRegistry.sol";
-import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
-import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
-import {TitleRegistry} from "../src/TitleRegistry.sol";
+import {DeployPhase07Registries} from "./DeployPhase07Registries.s.sol";
 
-/// @notice Placeholder deployment script. Do not use for production networks.
-contract DeployPhase07Local is Script {
-    function run() external {
+/// @notice Local dry-run deployment script for Phase 07 registries.
+contract DeployPhase07Local is DeployPhase07Registries {
+    function run() external returns (Deployment memory deployment) {
+        _requireLocal();
+        address governance = _resolveAddress("GOVERNANCE_ADDRESS", msg.sender);
+        address guardian = _resolveAddress("GUARDIAN_ADDRESS", governance);
+
         vm.startBroadcast();
-        address governance = msg.sender;
-        address guardian = msg.sender;
-        new UniverseRegistry(governance, guardian);
-        new DefinitionRegistry(governance, guardian);
-        new GovernanceProposalRegistry(governance, guardian);
-        new TitleRegistry(governance, guardian);
+        deployment = _deploy(governance, guardian);
         vm.stopBroadcast();
     }
 }
