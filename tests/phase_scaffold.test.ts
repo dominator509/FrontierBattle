@@ -17,6 +17,7 @@ import {
   type JsonRpcTransport,
   type Phase08JsonRpcLog,
 } from "../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
+import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
 import { Phase08InMemoryVerifiedRecordStore } from "../indexer/persistence/phase08_verified_record_store_20260523";
 import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chain_event_listener_20260521";
 
@@ -221,6 +222,39 @@ describe("Phase scaffold authority boundaries", () => {
     expect(store.getRecord(recordId)?.contentUri).toBe("cid://rpc/world");
   });
 
+  it("detects Phase 08 JSON-RPC block hash changes before reorg repair", async () => {
+    const blockNumber = 105;
+    const initialBlock = buildRpcBlock("0x" + "6".repeat(64), "0x" + "5".repeat(64));
+    const transport = new FakeReorgJsonRpcTransport(new Map([[quantityHex(blockNumber), initialBlock]]));
+    const detector = new Phase08JsonRpcReorgDetector({ transport, confirmationDepth: 5 });
+
+    const anchor = await detector.captureAnchor(blockNumber);
+    expect(anchor).toEqual({
+      chainId: 84532,
+      blockNumber,
+      blockHash: "0x" + "6".repeat(64),
+      parentHash: "0x" + "5".repeat(64),
+    });
+
+    transport.blocks.set(quantityHex(blockNumber), buildRpcBlock("0x" + "7".repeat(64), "0x" + "5".repeat(64)));
+    const result = await detector.checkAnchor(anchor);
+
+    expect(detector.isCanonicalAuthority()).toBe(false);
+    expect(result).toMatchObject({
+      ok: false,
+      repairRequired: true,
+      reason: "block_hash_mismatch",
+      safeBlockNumber: 100,
+      warnings: ["JSON-RPC block hash differs from the stored Phase 08 block anchor."],
+    });
+    expect(result.ok === false ? result.observedAnchor?.blockHash : undefined).toBe("0x" + "7".repeat(64));
+    expect(transport.calls).toEqual([
+      { method: "eth_chainId", params: [] },
+      { method: "eth_getBlockByNumber", params: ["0x69", false] },
+      { method: "eth_getBlockByNumber", params: ["0x69", false] },
+    ]);
+  });
+
   it("rejects out-of-sequence relay commands", () => {
     const relay = new Phase15CommandRelay();
     const command = {
@@ -334,6 +368,19 @@ class FakeJsonRpcTransport implements JsonRpcTransport {
   }
 }
 
+class FakeReorgJsonRpcTransport implements JsonRpcTransport {
+  readonly calls: { method: string; params: readonly unknown[] }[] = [];
+
+  constructor(readonly blocks: Map<string, unknown>) {}
+
+  async request(method: string, params: readonly unknown[]): Promise<unknown> {
+    this.calls.push({ method, params });
+    if (method === "eth_chainId") return "0x14a34";
+    if (method === "eth_getBlockByNumber") return this.blocks.get(String(params[0])) ?? null;
+    throw new Error(`Unexpected JSON-RPC method ${method}`);
+  }
+}
+
 function buildCanonRecordRegisteredRpcLog(input: {
   address: string;
   blockNumber: number;
@@ -395,4 +442,8 @@ function quantityHex(value: number): string {
 
 function strip0x(value: string): string {
   return value.startsWith("0x") ? value.slice(2) : value;
+}
+
+function buildRpcBlock(hash: string, parentHash: string): { hash: string; parentHash: string } {
+  return { hash, parentHash };
 }

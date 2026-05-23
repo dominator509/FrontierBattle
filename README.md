@@ -44,7 +44,7 @@ Current local results:
 - Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
-- `npm test` runs 11 TypeScript scaffold tests.
+- `npm test` runs 12 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 16 Foundry scaffold tests.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz tests.

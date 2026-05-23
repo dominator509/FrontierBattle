@@ -96,6 +96,12 @@
 - Expanded Vitest coverage from 10 to 11 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark live RPC adapter work as partially reduced while keeping production RPC credentials, deployed addresses, live reorg detection, production database persistence, deployment, and observability open.
 
+## 2026-05-23 - Phase 08 JSON-RPC Reorg Detection
+- Added a JSON-RPC block-anchor detector using `eth_getBlockByNumber`.
+- Added Vitest coverage for detecting provider block-hash changes and returning a safe rewind target for the Phase 08 repair flow.
+- Expanded Vitest coverage from 11 to 12 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark local live-reorg detection as partially reduced while keeping production RPC credentials, deployed monitoring, production database transactions, deployment, and observability open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
