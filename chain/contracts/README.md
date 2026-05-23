@@ -15,12 +15,17 @@ forge install foundry-rs/forge-std --no-commit
 forge fmt
 forge build
 forge test -vvv
+forge snapshot --check .gas-snapshot --no-match-test testFuzz --fuzz-seed 0x515f7a5e20260523
 forge script script/DeployPhase07Local.s.sol:DeployPhase07Local
 ```
 
 The local deployment script is a dry-run gate. It deploys the Phase 07 registry bundle in the local
 Foundry script VM and returns the registry, governance, guardian, and chain-id values without
 broadcasting transactions.
+
+The gas snapshot is a scaffold drift gate. It excludes fuzz tests from the snapshot while the full
+fuzz property still runs in `forge test -vvv`. See `GAS_BASELINE_PHASE21_20260523.md` for scope and
+remaining production gas-review blockers.
 
 For a Base Sepolia dry run after readiness approval and secret setup:
 

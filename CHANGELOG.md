@@ -73,6 +73,11 @@
 - Added `npm run deploy:contracts:dry-run` and wired the non-broadcast local deployment dry run into `npm run release:local`.
 - Increased local Foundry coverage from 13 to 16 scaffold tests.
 
+## 2026-05-23 - Contract Gas Snapshot Gate
+- Added a deterministic `.gas-snapshot` baseline for non-fuzz Foundry scaffold tests.
+- Added `npm run test:contracts:gas` and wired it into `npm run release:local`.
+- Documented the gas baseline scope and remaining formal gas-review blockers.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

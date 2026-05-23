@@ -1,0 +1,28 @@
+# Phase 21 Contract Gas Baseline
+
+## Status
+This is a scaffold-level gas drift baseline, not a production gas review.
+
+The baseline lives in `.gas-snapshot` and is checked with:
+
+```bash
+forge snapshot --check .gas-snapshot --no-match-test testFuzz --fuzz-seed 0x515f7a5e20260523
+```
+
+From the repository root:
+
+```bash
+npm run test:contracts:gas
+```
+
+## Scope
+- Covers the deterministic Foundry scaffold tests.
+- Excludes fuzz tests from the gas snapshot because fuzz summary rows can vary and are already covered by `forge test -vvv`.
+- Uses the current `foundry.toml` compiler settings: Solidity 0.8.24, Cancun EVM, optimizer enabled, 200 runs, `via_ir = true`.
+
+## Production Blockers
+- Review gas against expected Base Sepolia and Base mainnet fee assumptions.
+- Add gas reports for deployment and core write paths after contract APIs stabilize.
+- Set budgets for canon registration, proposal voting, title transfer, pause, supersession, and deployment.
+- Re-run and approve gas baselines after access-control, timelock, upgrade, or storage-layout changes.
+- Complete independent audit before any mainnet deployment.
