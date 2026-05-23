@@ -16,7 +16,7 @@ python3 tests/run_phase19_tests_20260521.py
 
 ```text
 Phase 18 validation passed: 11 check groups passed.
-Phase 19 validation passed: 11 check groups passed.
+Phase 19 validation passed: 12 check groups passed.
 ```
 
 ## Validated
@@ -30,6 +30,7 @@ Phase 19 validation passed: 11 check groups passed.
 - Phase 19 abuse-case matrix covers prohibited secret collection, untrusted actors, high-risk outcomes, and required controls.
 - Phase 19 security-gate and test-registry TypeScript helpers are present.
 - Phase 19 TypeScript helpers preserve evidence-only/non-settlement authority boundaries.
+- Phase 19 Godot testing-runtime determinism, performance, and security-event scaffolds are present and preserve evidence-only/non-settlement boundaries.
 
 ## Not Validated
 

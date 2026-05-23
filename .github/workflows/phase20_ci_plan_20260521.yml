@@ -21,7 +21,7 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
       - name: Run Python scaffold validations
-        run: npm run validate:phase09-21
+        run: npm run validate:phase06-21
       - name: Run TypeScript scaffold checks
         run: |
           npm run typecheck

@@ -41,7 +41,7 @@ npm run typecheck
 
 Current local results:
 
-- Phase 09-21 Python validations pass.
+- Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
 - `npm test` runs 7 TypeScript scaffold tests.

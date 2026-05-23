@@ -50,7 +50,7 @@ cicd = (ROOT / f'CICD_PLAN_PHASE20_{DATE}.md').read_text()
 for term in ['Secret scan', 'Phase 19 tests', 'release manifest', 'Solidity/Foundry', 'Godot']:
     assert term.lower() in cicd.lower(), f'Missing CI/CD term: {term}'
 workflow = (ROOT / f'.github/workflows/phase20_ci_plan_{DATE}.yml').read_text()
-for term in ['npm ci', 'npm run validate:phase09-21', 'npm run typecheck', 'npm test']:
+for term in ['npm ci', 'npm run validate:phase06-21', 'npm run typecheck', 'npm test']:
     assert term in workflow, f'Missing CI workflow command: {term}'
 
 store = (ROOT / f'STORE_READINESS_CHECKLIST_PHASE20_{DATE}.md').read_text()

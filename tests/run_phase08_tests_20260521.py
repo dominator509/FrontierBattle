@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
+DATE = "20260521"
+
+required = [
+    f"PHASE_08_ROADMAP_PHASE08_{DATE}.md",
+    f"PHASE_08_SOURCE_REVIEW_LOG_PHASE08_{DATE}.md",
+    f"PHASE_08_VALIDATION_REPORT_PHASE08_{DATE}.md",
+    f"WORLD_SYNC_AND_UPDATE_SYSTEM_PHASE08_{DATE}.md",
+    f"ROADMAP_STATUS_PHASE08_{DATE}.md",
+    f"CHANGELOG_PHASE08_{DATE}.md",
+    f"DECISIONS_PHASE08_{DATE}.md",
+    f"GAPS_FOR_CODEX_PHASE08_{DATE}.md",
+    f"BUILD_ROADMAP_PHASE08_{DATE}.md",
+    f"content/schemas/world_sync_event_phase08_{DATE}.schema.json",
+    f"indexer/world-indexer/phase08_chain_event_listener_{DATE}.ts",
+    f"indexer/event-processor/phase08_event_cursor_store_{DATE}.ts",
+    f"indexer/cache/phase08_verified_universe_cache_{DATE}.ts",
+    f"indexer/api/phase08_client_sync_api_{DATE}.ts",
+    f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
+    f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",
+]
+
+missing = [path for path in required if not (ROOT / path).exists()]
+assert not missing, f"Missing Phase 08 artifacts: {missing}"
+
+sync_doc = (ROOT / f"WORLD_SYNC_AND_UPDATE_SYSTEM_PHASE08_{DATE}.md").read_text(encoding="utf-8").lower()
+for phrase in ["blockchain records canon", "indexer mirrors canon", "local cache", "never canonical"]:
+    assert phrase in sync_doc, f"Phase 08 sync doc missing authority phrase: {phrase}"
+
+schema = json.loads((ROOT / f"content/schemas/world_sync_event_phase08_{DATE}.schema.json").read_text(encoding="utf-8"))
+for key in ["schema_version", "chain_id", "from_version", "to_version", "changed_records", "minimum_client_version", "repair_required"]:
+    assert key in schema["required"], f"Phase 08 sync schema missing required key: {key}"
+assert schema["properties"]["schema_version"]["const"] == "phase08.sync.v1"
+
+for rel in [f"ROADMAP_STATUS_PHASE08_{DATE}.md", f"BUILD_ROADMAP_PHASE08_{DATE}.md", f"GAPS_FOR_CODEX_PHASE08_{DATE}.md"]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "Phase 08" in text
+    assert "Phase 09" in text
+    for stale in ["blockchain stack not selected", "Phase 04 is next", "Phase 07 is next"]:
+        assert stale.lower() not in text.lower(), f"{rel} contains stale phrase: {stale}"
+
+for rel in [
+    f"indexer/world-indexer/phase08_chain_event_listener_{DATE}.ts",
+    f"indexer/event-processor/phase08_event_cursor_store_{DATE}.ts",
+    f"indexer/cache/phase08_verified_universe_cache_{DATE}.ts",
+    f"indexer/api/phase08_client_sync_api_{DATE}.ts",
+]:
+    assert DATE in rel
+    assert "Phase08" in (ROOT / rel).read_text(encoding="utf-8")
+
+for rel in [
+    f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
+    f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",
+]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "class_name" in text
+    assert "canonical" in text.lower() or "canon" in text.lower()
+
+print("Phase 08 validation passed: 5 tests")

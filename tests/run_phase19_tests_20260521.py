@@ -21,6 +21,9 @@ required = [
     f'security/phase19_abuse_case_matrix_{DATE}.json',
     f'tools/testing/phase19_security_gate_model_{DATE}.ts',
     f'tools/testing/phase19_test_registry_{DATE}.ts',
+    f'engine/testing-runtime/phase19_determinism_test_harness_{DATE}.gd',
+    f'engine/testing-runtime/phase19_performance_probe_{DATE}.gd',
+    f'engine/testing-runtime/phase19_security_event_model_{DATE}.gd',
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f'Missing Phase 19 artifacts: {missing}'
@@ -69,5 +72,14 @@ for term in ['evidence_only', 'deterministic_replay', 'canon_activation', 'creat
 test_registry = (ROOT / f'tools/testing/phase19_test_registry_{DATE}.ts').read_text()
 for term in ['REQUIRED_PHASE19_TEST_DOMAINS', 'do not directly settle canon', 'hardcore death']:
     assert term in test_registry, f'Missing test registry term: {term}'
+runtime_checks = {
+    f'engine/testing-runtime/phase19_determinism_test_harness_{DATE}.gd': ['class_name', 'deterministic_replay_evidence_only', 'settlement_allowed'],
+    f'engine/testing-runtime/phase19_performance_probe_{DATE}.gd': ['class_name', 'targets_not_measured', 'release_claim_allowed'],
+    f'engine/testing-runtime/phase19_security_event_model_{DATE}.gd': ['class_name', 'HIGH_RISK_OUTCOMES', 'requires_review', 'settlement_allowed'],
+}
+for rel, terms in runtime_checks.items():
+    text = (ROOT / rel).read_text()
+    for term in terms:
+        assert term in text, f'{rel} missing runtime term: {term}'
 
-print('Phase 19 validation passed: 11 check groups passed.')
+print('Phase 19 validation passed: 12 check groups passed.')

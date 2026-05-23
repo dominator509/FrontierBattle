@@ -64,8 +64,9 @@ Remaining setup failures discovered:
 The local build is now caught up to the Phase 20 scaffold validation surface:
 
 - `npm run release:local` passes.
-- Phase 09-21 Python validations pass.
+- Phase 06-21 Python validations pass.
 - Phase 14-18 validation now checks the restored schema/fixture surface for visual identity, networking, hosting, mod/content packs, and telemetry privacy, including local fixture-to-schema validation.
+- Phase 19 validation now checks restored testing runtime scaffolds plus security/test registry helpers.
 - TypeScript typecheck passes.
 - Vitest runs 7 scaffold tests covering proposal, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
 - Foundry compiles all scaffold contracts and runs 3 registry/governance tests.

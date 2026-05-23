@@ -25,7 +25,7 @@
 - Recreated Phase 14-18 validation scripts from their validation reports and source docs.
 - Added a Phase 18 telemetry fixture.
 - Added Vitest scaffold tests for governance proposal validation, session evidence, relay ordering, and telemetry redaction.
-- Added `npm run release:local` to run Phase 09-21 validations, typecheck, TypeScript tests, Foundry build/tests, and Godot headless bootstrap.
+- Added `npm run release:local` to run phase validations, typecheck, TypeScript tests, Foundry build/tests, and Godot headless bootstrap.
 
 ## 2026-05-22 - Phase 14-18 Validation Restoration
 - Restored missing Phase 16 host manifest/checkpoint schemas and dev fixtures.
@@ -37,13 +37,20 @@
 
 ## 2026-05-22 - Phase 19 Testing Gate Restoration
 - Restored missing `tools/testing` Phase 19 security-gate and test-registry helpers referenced by the Phase 20 source review.
+- Restored missing `engine/testing-runtime` Phase 19 determinism, performance, and security-event scaffolds referenced by the Phase 20 source review.
 - Tightened Phase 19 validation to check abuse-case controls, untrusted actors, high-risk outcomes, and testing authority boundaries.
 - Expanded Vitest scaffold coverage to include Phase 19 security/test registry helpers.
 
 ## 2026-05-22 - Phase 20 Release Gate Tightening
-- Updated Phase 20 CI scaffold to run local Phase 09-21 Python validation plus TypeScript typecheck/tests.
+- Updated Phase 20 CI scaffold to run local Phase 06-21 Python validation plus TypeScript typecheck/tests.
 - Tightened Phase 20 validation to check CI commands, release-gate blocker mapping, release manifest fields, and evidence-only release authority.
 - Expanded Vitest scaffold coverage to include Phase 20 release-gate blocker behavior.
+
+## 2026-05-22 - Early Phase Validation Restoration
+- Restored Phase 06, Phase 07, and Phase 08 Python validation scripts from their validation reports.
+- Restored Phase 07 corrected roadmap/gaps/changelog inputs referenced by the Phase 08 roadmap.
+- Added a compatibility `PHASE_10_ROADMAP.md` pointer to the authoritative versioned Phase 10 roadmap.
+- Expanded `npm run release:local` to validate Phase 06-21 before typecheck/tests/builds.
 
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
