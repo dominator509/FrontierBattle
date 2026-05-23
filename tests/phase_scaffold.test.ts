@@ -106,6 +106,63 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("rewinds Phase 08 durable indexer state after a fixture reorg repair", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-phase08-reorg-"));
+    const storePath = join(tempDir, "verified-record-store.json");
+    try {
+      const firstRun = new Phase08FileBackedIndexerSyncHarness(
+        [
+          buildPhase08DevCanonRegisteredEvent(),
+          buildPhase08DevCanonRegisteredEvent({
+            blockNumber: 101,
+            logIndex: 0,
+            recordId: "dev-region-paused-record",
+            manifestHash: "sha256:" + "b".repeat(64),
+            status: "PAUSED",
+          }),
+          buildPhase08DevCanonRegisteredEvent({
+            blockNumber: 105,
+            logIndex: 0,
+            recordId: "dev-region-fork-record",
+            manifestHash: "sha256:" + "c".repeat(64),
+            status: "ACTIVE",
+          }),
+        ],
+        storePath,
+      );
+
+      await expect(firstRun.ingestRange(100, 105)).resolves.toBe(3);
+      const repair = firstRun.store.rewindToFinalizedBlock(84532, 100, "fixture reorg to block 100");
+
+      expect(repair.authority).toBe("non_canonical_indexer_mirror");
+      expect(repair.cursor.lastProcessedBlock).toBe(100);
+      expect(repair.cursor.lastProcessedLogIndex).toBe(0);
+      expect(repair.droppedRecordIds).toEqual(["dev-region-paused-record", "dev-region-fork-record"]);
+      expect(repair.retainedRecordCount).toBe(1);
+
+      const recovered = new Phase08FileBackedIndexerSyncHarness([], storePath);
+      expect(recovered.store.getLastRepair()?.droppedRecordIds).toEqual([
+        "dev-region-paused-record",
+        "dev-region-fork-record",
+      ]);
+      expect(recovered.store.getCursor()?.lastProcessedBlock).toBe(100);
+      expect(recovered.store.listRecords().map((record) => record.recordId)).toEqual(["dev-region-record"]);
+
+      const response = recovered.getSync({
+        clientVersion: "phase08-dev-client",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: 84532,
+      });
+
+      expect(response.ok).toBe(true);
+      expect(response.diff?.changedRecords.map((record) => record.recordId)).toEqual(["dev-region-record"]);
+      expect(response.diff?.removedOrPausedRecordIds).toEqual([]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects out-of-sequence relay commands", () => {
     const relay = new Phase15CommandRelay();
     const command = {

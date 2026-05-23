@@ -20,11 +20,27 @@ interface Phase08FileStoreSnapshot {
   version: string;
   cursor?: EventCursor;
   records: PersistedPhase08CanonRecord[];
+  lastRepair?: Phase08ReorgRepairRecord;
+}
+
+export interface Phase08ReorgRepairRecord {
+  chainId: number;
+  safeBlockNumber: number;
+  reason: string;
+  droppedRecordIds: string[];
+  repairedAtIso: string;
+}
+
+export interface Phase08ReorgRepairResult extends Phase08ReorgRepairRecord {
+  retainedRecordCount: number;
+  cursor: EventCursor;
+  authority: typeof NON_CANONICAL_AUTHORITY;
 }
 
 export class Phase08FileVerifiedRecordStore implements ChainEventSink {
   private readonly records = new Map<string, PersistedPhase08CanonRecord>();
   private cursor: EventCursor | undefined;
+  private lastRepair: Phase08ReorgRepairRecord | undefined;
   private version = "phase08-store-empty";
 
   constructor(private readonly filePath: string) {
@@ -105,8 +121,62 @@ export class Phase08FileVerifiedRecordStore implements ChainEventSink {
     return this.filePath;
   }
 
+  getLastRepair(): Phase08ReorgRepairRecord | undefined {
+    return this.lastRepair;
+  }
+
   listRecords(): PersistedPhase08CanonRecord[] {
     return this.orderedRecords();
+  }
+
+  rewindToFinalizedBlock(chainId: number, safeBlockNumber: number, reason: string): Phase08ReorgRepairResult {
+    if (!Number.isInteger(safeBlockNumber) || safeBlockNumber < 0) {
+      throw new Error("Phase 08 reorg repair requires a non-negative finalized block number");
+    }
+    if (reason.trim().length === 0) {
+      throw new Error("Phase 08 reorg repair requires an audit reason");
+    }
+    if (!this.cursor) {
+      throw new Error("Cannot repair Phase 08 durable store before a cursor exists");
+    }
+    if (this.cursor.chainId !== chainId) {
+      throw new Error("Cannot repair Phase 08 durable store for a different chainId");
+    }
+    if (safeBlockNumber > this.cursor.lastProcessedBlock) {
+      throw new Error("Cannot repair Phase 08 durable store to a future block");
+    }
+
+    const droppedRecordIds: string[] = [];
+    for (const record of this.orderedRecords()) {
+      if (record.sourceBlockNumber > safeBlockNumber) {
+        this.records.delete(record.recordId);
+        droppedRecordIds.push(record.recordId);
+      }
+    }
+
+    const lastProcessedLogIndex = this.maxLogIndexAtBlock(safeBlockNumber);
+    this.cursor = {
+      chainId,
+      lastFinalizedBlock: safeBlockNumber,
+      lastProcessedBlock: safeBlockNumber,
+      lastProcessedLogIndex,
+    };
+    this.lastRepair = {
+      chainId,
+      safeBlockNumber,
+      reason,
+      droppedRecordIds,
+      repairedAtIso: new Date(0).toISOString(),
+    };
+    this.version = `phase08-store-${this.records.size}-${safeBlockNumber}-${lastProcessedLogIndex}-repair`;
+    this.flush();
+
+    return {
+      ...this.lastRepair,
+      retainedRecordCount: this.records.size,
+      cursor: this.cursor,
+      authority: NON_CANONICAL_AUTHORITY,
+    };
   }
 
   isCanonicalAuthority(): false {
@@ -126,6 +196,7 @@ export class Phase08FileVerifiedRecordStore implements ChainEventSink {
       this.records.set(record.recordId, record);
     }
     this.cursor = parsed.cursor;
+    this.lastRepair = parsed.lastRepair;
     this.version = parsed.version;
   }
 
@@ -137,6 +208,7 @@ export class Phase08FileVerifiedRecordStore implements ChainEventSink {
       version: this.version,
       cursor: this.cursor,
       records: this.orderedRecords(),
+      lastRepair: this.lastRepair,
     };
     const tempPath = `${this.filePath}.tmp`;
     writeFileSync(tempPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
@@ -165,6 +237,12 @@ export class Phase08FileVerifiedRecordStore implements ChainEventSink {
       throw new Error("Refusing to move Phase 08 durable cursor backwards without repair mode");
     }
   }
+
+  private maxLogIndexAtBlock(blockNumber: number): number {
+    const sameBlockRecords = this.orderedRecords().filter((record) => record.sourceBlockNumber === blockNumber);
+    if (sameBlockRecords.length === 0) return -1;
+    return Math.max(...sameBlockRecords.map((record) => record.sourceLogIndex));
+  }
 }
 
 function isSnapshot(value: unknown): value is Phase08FileStoreSnapshot {
@@ -173,7 +251,20 @@ function isSnapshot(value: unknown): value is Phase08FileStoreSnapshot {
   if (value.authority !== NON_CANONICAL_AUTHORITY) return false;
   if (typeof value.version !== "string") return false;
   if (value.cursor !== undefined && !isCursor(value.cursor)) return false;
+  if (value.lastRepair !== undefined && !isRepairRecord(value.lastRepair)) return false;
   return Array.isArray(value.records) && value.records.every(isPersistedRecord);
+}
+
+function isRepairRecord(value: unknown): value is Phase08ReorgRepairRecord {
+  if (!isObject(value)) return false;
+  return (
+    typeof value.chainId === "number" &&
+    typeof value.safeBlockNumber === "number" &&
+    typeof value.reason === "string" &&
+    Array.isArray(value.droppedRecordIds) &&
+    value.droppedRecordIds.every((recordId) => typeof recordId === "string") &&
+    typeof value.repairedAtIso === "string"
+  );
 }
 
 function isPersistedRecord(value: unknown): value is PersistedPhase08CanonRecord {

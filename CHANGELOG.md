@@ -84,6 +84,12 @@
 - Expanded Vitest coverage from 8 to 9 scaffold tests with durable indexer recovery assertions.
 - Updated the Phase 21 gaps tracker to mark durable TypeScript/indexer recovery as partially reduced while keeping live RPC, production database migrations, reorg handling, deployment, and observability open.
 
+## 2026-05-23 - Phase 08 Reorg Repair Harness
+- Added explicit finalized-block rewind support to the Phase 08 filesystem-backed verified record store.
+- Persisted repair metadata and repaired cursor state so recovery after restart keeps forked records out of client sync.
+- Expanded Vitest coverage from 9 to 10 scaffold tests with fixture reorg repair assertions.
+- Updated the Phase 21 gaps tracker to mark local reorg repair as partially reduced while keeping live RPC fork detection, production database transactions, deployment, and observability open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
