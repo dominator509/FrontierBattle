@@ -11,6 +11,14 @@ import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registr
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import { buildPhase08DevCanonRegisteredEvent } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
+import {
+  CANON_RECORD_REGISTERED_TOPIC0,
+  Phase08JsonRpcChainEventSource,
+  type JsonRpcTransport,
+  type Phase08JsonRpcLog,
+} from "../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
+import { Phase08InMemoryVerifiedRecordStore } from "../indexer/persistence/phase08_verified_record_store_20260523";
+import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chain_event_listener_20260521";
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -163,6 +171,56 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("ingests Phase 08 CanonRecordRegistered logs through the JSON-RPC boundary", async () => {
+    const contractAddress = "0x" + "2".repeat(40);
+    const recordId = "0x" + "4".repeat(64);
+    const rawLog = buildCanonRecordRegisteredRpcLog({
+      address: contractAddress,
+      blockNumber: 202,
+      logIndex: 3,
+      recordId,
+      contentKind: 3,
+      contentUri: "cid://rpc/world",
+      manifestHash: "0x" + "a".repeat(64),
+      schemaVersion: 8n,
+      rulesetVersion: 9n,
+      creator: "0x" + "5".repeat(40),
+    });
+    const transport = new FakeJsonRpcTransport(rawLog);
+    const source = new Phase08JsonRpcChainEventSource({
+      contractAddresses: [contractAddress],
+      transport,
+    });
+    const store = new Phase08InMemoryVerifiedRecordStore();
+    const listener = new Phase08ChainEventListener(source, store);
+
+    await expect(listener.ingestRange(202, 202)).resolves.toBe(1);
+
+    expect(transport.calls).toEqual([
+      { method: "eth_chainId", params: [] },
+      {
+        method: "eth_getLogs",
+        params: [
+          {
+            address: contractAddress,
+            fromBlock: "0xca",
+            toBlock: "0xca",
+            topics: [CANON_RECORD_REGISTERED_TOPIC0],
+          },
+        ],
+      },
+    ]);
+    expect(store.isCanonicalAuthority()).toBe(false);
+    expect(store.getCursor()).toMatchObject({
+      chainId: 84532,
+      lastProcessedBlock: 202,
+      lastProcessedLogIndex: 3,
+    });
+    expect(store.getRecord(recordId)?.recordType).toBe("World");
+    expect(store.getRecord(recordId)?.manifestHash).toBe("sha256:" + "a".repeat(64));
+    expect(store.getRecord(recordId)?.contentUri).toBe("cid://rpc/world");
+  });
+
   it("rejects out-of-sequence relay commands", () => {
     const relay = new Phase15CommandRelay();
     const command = {
@@ -262,3 +320,79 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.blockers).toContain("critical_findings_open");
   });
 });
+
+class FakeJsonRpcTransport implements JsonRpcTransport {
+  readonly calls: { method: string; params: readonly unknown[] }[] = [];
+
+  constructor(private readonly log: Phase08JsonRpcLog) {}
+
+  async request(method: string, params: readonly unknown[]): Promise<unknown> {
+    this.calls.push({ method, params });
+    if (method === "eth_chainId") return "0x14a34";
+    if (method === "eth_getLogs") return [this.log];
+    throw new Error(`Unexpected JSON-RPC method ${method}`);
+  }
+}
+
+function buildCanonRecordRegisteredRpcLog(input: {
+  address: string;
+  blockNumber: number;
+  logIndex: number;
+  recordId: string;
+  contentKind: number;
+  contentUri: string;
+  manifestHash: string;
+  schemaVersion: bigint;
+  rulesetVersion: bigint;
+  creator: string;
+}): Phase08JsonRpcLog {
+  return {
+    address: input.address,
+    blockNumber: quantityHex(input.blockNumber),
+    transactionHash: "0x" + "1".repeat(64),
+    logIndex: quantityHex(input.logIndex),
+    topics: [CANON_RECORD_REGISTERED_TOPIC0, input.recordId, "0x" + word(input.contentKind), "0x" + "0".repeat(64)],
+    data: encodeCanonRecordRegisteredData(
+      input.manifestHash,
+      input.contentUri,
+      input.schemaVersion,
+      input.rulesetVersion,
+      input.creator,
+    ),
+  };
+}
+
+function encodeCanonRecordRegisteredData(
+  manifestHash: string,
+  contentUri: string,
+  schemaVersion: bigint,
+  rulesetVersion: bigint,
+  creator: string,
+): string {
+  const contentUriHex = Buffer.from(contentUri, "utf8").toString("hex");
+  const paddedContentUriHex = contentUriHex.padEnd(Math.ceil(contentUriHex.length / 64) * 64, "0");
+  return (
+    "0x" +
+    [
+      strip0x(manifestHash),
+      word(160),
+      word(schemaVersion),
+      word(rulesetVersion),
+      word(BigInt(`0x${strip0x(creator)}`)),
+      word(contentUri.length),
+      paddedContentUriHex,
+    ].join("")
+  );
+}
+
+function word(value: number | bigint): string {
+  return BigInt(value).toString(16).padStart(64, "0");
+}
+
+function quantityHex(value: number): string {
+  return `0x${value.toString(16)}`;
+}
+
+function strip0x(value: string): string {
+  return value.startsWith("0x") ? value.slice(2) : value;
+}

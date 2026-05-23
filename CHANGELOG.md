@@ -90,6 +90,12 @@
 - Expanded Vitest coverage from 9 to 10 scaffold tests with fixture reorg repair assertions.
 - Updated the Phase 21 gaps tracker to mark local reorg repair as partially reduced while keeping live RPC fork detection, production database transactions, deployment, and observability open.
 
+## 2026-05-23 - Phase 08 JSON-RPC Ingestion Boundary
+- Added a Phase 08 JSON-RPC `eth_getLogs` chain event source with injectable transport and `CanonRecordRegistered` log decoding.
+- Added Vitest coverage proving fake JSON-RPC logs ingest through the chain listener into the verified record store without making the indexer canonical.
+- Expanded Vitest coverage from 10 to 11 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark live RPC adapter work as partially reduced while keeping production RPC credentials, deployed addresses, live reorg detection, production database persistence, deployment, and observability open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
