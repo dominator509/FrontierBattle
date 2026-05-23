@@ -6,6 +6,8 @@ import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_in
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
+import { Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
+import { buildPhase08DevCanonRegisteredEvent } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -35,6 +37,27 @@ describe("Phase scaffold authority boundaries", () => {
       }),
     ).toEqual([]);
     expect(canSettleCanonDirectly()).toBe(false);
+  });
+
+  it("wires Phase 08 fixture chain events through persistence into client sync", async () => {
+    const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
+
+    await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    expect(harness.isCanonicalAuthority()).toBe(false);
+    expect(harness.store.isCanonicalAuthority()).toBe(false);
+
+    const response = harness.getSync({
+      clientVersion: "phase08-dev-client",
+      schemaVersion: "phase08.sync.v1",
+      localCanonVersion: "phase08-empty",
+      chainId: 84532,
+    });
+
+    expect(response.ok).toBe(true);
+    expect(response.diff?.changedRecords).toHaveLength(1);
+    expect(response.diff?.changedRecords[0]?.recordId).toBe("dev-region-record");
+    expect(response.diff?.changedRecords[0]?.manifestHash).toMatch(/^sha256:/);
+    expect(harness.store.getCursor()?.lastProcessedBlock).toBe(100);
   });
 
   it("rejects out-of-sequence relay commands", () => {

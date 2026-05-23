@@ -57,6 +57,11 @@
 - Added `npm run test:godot:phase` and wired it into `npm run release:local`.
 - Updated Godot client setup notes to remove stale missing-script warnings.
 
+## 2026-05-23 - Phase 08 Indexer Sync Harness
+- Added a fixture-backed Phase 08 chain event source, in-memory verified record store, and indexer sync harness.
+- Added Vitest coverage for event ingestion through persistence into client sync while preserving non-canonical indexer authority.
+- Updated the Phase 21 gaps tracker to mark TypeScript service wiring as partially reduced, with live RPC, durable persistence, and deployment still open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
