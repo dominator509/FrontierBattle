@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
@@ -6,7 +9,7 @@ import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_in
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
-import { Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
+import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import { buildPhase08DevCanonRegisteredEvent } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
 
 describe("Phase scaffold authority boundaries", () => {
@@ -58,6 +61,49 @@ describe("Phase scaffold authority boundaries", () => {
     expect(response.diff?.changedRecords[0]?.recordId).toBe("dev-region-record");
     expect(response.diff?.changedRecords[0]?.manifestHash).toMatch(/^sha256:/);
     expect(harness.store.getCursor()?.lastProcessedBlock).toBe(100);
+  });
+
+  it("recovers Phase 08 durable indexer records and cursor state", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-phase08-"));
+    const storePath = join(tempDir, "verified-record-store.json");
+    try {
+      const firstRun = new Phase08FileBackedIndexerSyncHarness(
+        [
+          buildPhase08DevCanonRegisteredEvent(),
+          buildPhase08DevCanonRegisteredEvent({
+            blockNumber: 101,
+            logIndex: 0,
+            recordId: "dev-region-paused-record",
+            manifestHash: "sha256:" + "b".repeat(64),
+            status: "PAUSED",
+          }),
+        ],
+        storePath,
+      );
+
+      await expect(firstRun.ingestRange(100, 101)).resolves.toBe(2);
+      expect(firstRun.store.getCursor()?.lastProcessedBlock).toBe(101);
+      expect(firstRun.store.isCanonicalAuthority()).toBe(false);
+
+      const recovered = new Phase08FileBackedIndexerSyncHarness([], storePath);
+      expect(recovered.store.getBackingFilePath()).toBe(storePath);
+      expect(recovered.store.getCursor()?.lastProcessedBlock).toBe(101);
+      expect(recovered.store.listRecords()).toHaveLength(2);
+      expect(recovered.store.getRecord("dev-region-record")?.manifestHash).toMatch(/^sha256:/);
+
+      const response = recovered.getSync({
+        clientVersion: "phase08-dev-client",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: 84532,
+      });
+
+      expect(response.ok).toBe(true);
+      expect(response.diff?.changedRecords.map((record) => record.recordId)).toEqual(["dev-region-record"]);
+      expect(response.diff?.removedOrPausedRecordIds).toEqual(["dev-region-paused-record"]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("rejects out-of-sequence relay commands", () => {

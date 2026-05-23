@@ -6,10 +6,10 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Top Remaining Implementation Gaps
 1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
-3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus a fixture-backed Phase 08 ingest/persistence/sync harness, but production persistence, live RPC integration, and deployment remain incomplete.
+3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync and durable filesystem recovery harnesses, but production database persistence, live RPC integration, reorg handling, and deployment remain incomplete.
 4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id fuzz coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper fuzz/invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
-6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, but they are not connected to a live RPC provider, durable database, or deployed service.
+6. Indexer/API services now have local fixture-backed ingest-to-sync wiring and filesystem-backed recovery coverage, but they are not connected to a live RPC provider, production database, reorg-aware cursor repair, or deployed service.
 7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
 8. Multiplayer sessions, replay validation, reconnect/desync handling, relay fallback, and host migration are scaffold-level only.
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
@@ -67,7 +67,7 @@ The local build is now caught up to the Phase 20 scaffold validation surface:
 - Phase 14-18 validation now checks the restored schema/fixture surface for visual identity, networking, hosting, mod/content packs, and telemetry privacy, including local fixture-to-schema validation.
 - Phase 19 validation now checks restored testing runtime scaffolds plus security/test registry helpers.
 - TypeScript typecheck passes.
-- Vitest runs 8 scaffold tests covering proposal, Phase 08 indexer sync wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
+- Vitest runs 9 scaffold tests covering proposal, Phase 08 indexer sync/durable recovery wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
 - Foundry compiles all scaffold contracts and runs 3 registry/governance tests.
 - Godot scaffold tests run 5 authority/determinism checks with `npm run test:godot:phase`.
 - Godot headless loads the bootstrap scene successfully.
@@ -118,11 +118,20 @@ Contract gas drift validation was added locally:
 - Wired the gas snapshot check into `npm run release:local`.
 - This reduces the gas-review gap by adding drift detection, but formal gas budgeting, deployment gas review, Base fee assumptions, and audit remain incomplete.
 
+## Patch 08 Update - 2026-05-23
+TypeScript/indexer durable recovery was reduced locally:
+
+- Added `indexer/persistence/phase08_file_verified_record_store_20260523.ts` as a filesystem-backed verified record store for fixture/local recovery checks.
+- Added `Phase08FileBackedIndexerSyncHarness` so Phase 08 can ingest fixture chain events, persist records and cursor state, reload from disk, and serve client sync diffs after restart.
+- Expanded Vitest coverage to prove durable recovery preserves non-canonical indexer authority, cursor progress, active records, and paused/removed record IDs.
+- Vitest now runs 9 scaffold tests.
+- This reduces the durable persistence gap, but production database migrations, live RPC integration, reorg handling, deployment, and observability remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
 - Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access coverage, guarded local/Base Sepolia deployment scripts, and gas snapshot drift checks, but still need full unit/fuzz/property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
-- Indexer/API now has a fixture-backed local ingest/sync harness, but relay/session services, telemetry backend, creator tooling, release infrastructure, live RPC, durable persistence, and deployment remain incomplete.
+- Indexer/API now has fixture-backed local ingest/sync and filesystem recovery harnesses, but relay/session services, telemetry backend, creator tooling, release infrastructure, live RPC, production database persistence, reorg handling, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
 - Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.

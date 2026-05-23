@@ -78,6 +78,12 @@
 - Added `npm run test:contracts:gas` and wired it into `npm run release:local`.
 - Documented the gas baseline scope and remaining formal gas-review blockers.
 
+## 2026-05-23 - Phase 08 Durable Recovery Harness
+- Added a filesystem-backed Phase 08 verified record store for local durable recovery checks.
+- Added a file-backed indexer sync harness that can reload persisted cursor and record state after restart.
+- Expanded Vitest coverage from 8 to 9 scaffold tests with durable indexer recovery assertions.
+- Updated the Phase 21 gaps tracker to mark durable TypeScript/indexer recovery as partially reduced while keeping live RPC, production database migrations, reorg handling, deployment, and observability open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
