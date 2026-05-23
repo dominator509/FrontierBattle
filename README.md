@@ -47,6 +47,7 @@ Current local results:
 - `npm test` runs 7 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 3 Foundry scaffold tests.
+- `npm run test:godot:phase` runs 5 Godot scaffold checks.
 - Godot headless bootstrap passes.
 - Secret-pattern scans currently match only project redaction markers and vendored `forge-std` test/cheatcode references, not project secrets.
 

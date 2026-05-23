@@ -14,8 +14,15 @@ apps/godot-client/project/project.godot
 - Android/iOS/desktop/web export templates are not configured yet.
 
 ## Current Known Load Risks
-- `project.godot` registers autoloads under `res://src/core/`, but those scripts are not present in the Phase 21 bundle.
-- `src/bootstrap/Main.gd` preloads runtime, canon, cache, simulation, and input scripts that are not present yet.
-- Headless smoke tests are deferred to Patch 02.
+- `project.godot` now loads the bootstrap scene in headless mode.
+- `src/bootstrap/Main.gd` preloads runtime, canon, cache, simulation, and input scripts.
+- `tests/PhaseScaffoldTestRunner.gd` provides scaffold-level headless checks for authority boundaries and deterministic clock behavior.
 
 These are tracked implementation gaps, not production-ready behavior.
+
+## Local Checks
+
+```text
+npm run test:godot:phase
+npm run build:godot:headless
+```

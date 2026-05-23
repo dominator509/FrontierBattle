@@ -52,6 +52,11 @@
 - Added a compatibility `PHASE_10_ROADMAP.md` pointer to the authoritative versioned Phase 10 roadmap.
 - Expanded `npm run release:local` to validate Phase 06-21 before typecheck/tests/builds.
 
+## 2026-05-22 - Godot Scaffold Test Harness
+- Added a headless Godot scaffold test runner covering deterministic clock behavior, cache/canon authority boundaries, input command sequencing, and runtime authority limits.
+- Added `npm run test:godot:phase` and wired it into `npm run release:local`.
+- Updated Godot client setup notes to remove stale missing-script warnings.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

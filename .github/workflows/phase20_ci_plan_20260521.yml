@@ -29,7 +29,7 @@ jobs:
       - name: Secret scan placeholder
         run: echo "Secret scanning gate placeholder."
       - name: Godot export placeholder
-        run: echo "Godot export validation placeholder."
+        run: echo "Run npm run test:godot:phase and export validation after Godot is installed in CI."
       - name: Foundry placeholder
         run: echo "Foundry test placeholder."
       - name: Release manifest signing placeholder
