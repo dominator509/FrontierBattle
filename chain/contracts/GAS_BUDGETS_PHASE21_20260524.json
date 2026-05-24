@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "phase21.contract.gas_budget.v1",
+  "authority": "non_canonical_contract_gas_budget_gate",
+  "notes": [
+    "Scaffold-only local gas ceilings derived from the current Foundry .gas-snapshot with headroom.",
+    "This is not a formal gas review, Base Sepolia fee model, Base mainnet budget, or audit approval."
+  ],
+  "budgets": [
+    {
+      "budgetId": "canon_universe_root_registration",
+      "snapshotName": "RegistryScaffoldTest:testGovernanceCanRegisterUniverseRoot()",
+      "category": "canon_registry",
+      "maxGas": 225000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "canon_status_and_supersession_lifecycle",
+      "snapshotName": "RegistryLifecycleTest:testCanonLifecycleStatusAndSupersession()",
+      "category": "canon_registry",
+      "maxGas": 500000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "typed_definition_registration_batch",
+      "snapshotName": "RegistryLifecycleTest:testTypedDefinitionRegistrationsPreserveKindAndScope()",
+      "category": "canon_registry",
+      "maxGas": 950000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "proposal_vote_lifecycle_guards",
+      "snapshotName": "RegistryLifecycleTest:testProposalLifecycleAndVoteGuards()",
+      "category": "governance",
+      "maxGas": 550000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "title_transfer_risk_location_lifecycle",
+      "snapshotName": "RegistryLifecycleTest:testTitleLifecycleAccessAndTransferRules()",
+      "category": "title",
+      "maxGas": 500000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "guardian_pause_access_controls",
+      "snapshotName": "RegistryLifecycleTest:testGuardianPauseBlocksRegistryTitleAndProposalWrites()",
+      "category": "access_control",
+      "maxGas": 75000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "registry_bundle_deployment",
+      "snapshotName": "DeploymentScriptTest:testDeployForTestingWiresAllRegistryAuthorities()",
+      "category": "deployment",
+      "maxGas": 12000000,
+      "productionBlocker": "deployment_gas_review_required_before_base_sepolia"
+    }
+  ]
+}

@@ -25,7 +25,9 @@ broadcasting transactions.
 
 The gas snapshot is a scaffold drift gate. It excludes fuzz and invariant tests from the snapshot
 while the full fuzz/property and invariant coverage still runs in `forge test -vvv`. See
-`GAS_BASELINE_PHASE21_20260523.md` for scope and remaining production gas-review blockers.
+`GAS_BASELINE_PHASE21_20260523.md` for scope and remaining production gas-review blockers. The
+scaffold gas budget manifest at `GAS_BUDGETS_PHASE21_20260524.json` is checked by `npm test` from
+the repository root; it is not a formal Base Sepolia or mainnet gas review.
 
 For a Base Sepolia dry run after readiness approval and secret setup:
 

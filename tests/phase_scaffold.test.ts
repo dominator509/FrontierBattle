@@ -9,6 +9,11 @@ import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_2
 import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
+import {
+  evaluatePhase21ContractGasBudgets,
+  isPhase21ContractGasBudgetCanonicalAuthority,
+  type Phase21ContractGasBudgetManifest,
+} from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
@@ -84,6 +89,8 @@ const PHASE08_POSTGRES_MIGRATION_PATH =
   "indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql";
 const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
+const PHASE21_CONTRACT_GAS_SNAPSHOT_PATH = "chain/contracts/.gas-snapshot";
+const PHASE21_CONTRACT_GAS_BUDGETS_PATH = "chain/contracts/GAS_BUDGETS_PHASE21_20260524.json";
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -1513,6 +1520,82 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(result.passed).toBe(true);
+  });
+
+  it("checks Phase 21 contract gas budgets against the Foundry snapshot", () => {
+    const manifest = JSON.parse(
+      readFileSync(PHASE21_CONTRACT_GAS_BUDGETS_PATH, "utf8"),
+    ) as Phase21ContractGasBudgetManifest;
+    const report = evaluatePhase21ContractGasBudgets({
+      manifest,
+      snapshotText: readFileSync(PHASE21_CONTRACT_GAS_SNAPSHOT_PATH, "utf8"),
+    });
+
+    expect(isPhase21ContractGasBudgetCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.contract.gas_budget_report.v1",
+      authority: "non_canonical_contract_gas_budget_gate",
+      status: "passed",
+      blockers: [],
+      warnings: ["contract_gas_budget_gate_is_not_formal_gas_review"],
+    });
+    expect(report.checks).toEqual([
+      "contract_gas_budget_manifest_schema_valid",
+      "contract_gas_budget_manifest_non_canonical",
+      "contract_gas_snapshot_parsed",
+      "contract_gas_budget_measurements_complete",
+      "contract_gas_budgets_within_scaffold_limits",
+    ]);
+    expect(report.measurements.map((measurement) => measurement.budgetId)).toEqual([
+      "canon_universe_root_registration",
+      "canon_status_and_supersession_lifecycle",
+      "typed_definition_registration_batch",
+      "proposal_vote_lifecycle_guards",
+      "title_transfer_risk_location_lifecycle",
+      "guardian_pause_access_controls",
+      "registry_bundle_deployment",
+    ]);
+    expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
+    expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
+      gasUsed: 10_421_077,
+      maxGas: 12_000_000,
+      category: "deployment",
+    });
+  });
+
+  it("fails Phase 21 contract gas budgets on missing or over-budget snapshot entries", () => {
+    const manifest: Phase21ContractGasBudgetManifest = {
+      schemaVersion: "phase21.contract.gas_budget.v1",
+      authority: "non_canonical_contract_gas_budget_gate",
+      budgets: [
+        {
+          budgetId: "over_budget_write",
+          snapshotName: "ExampleTest:testWritePath()",
+          category: "canon_registry",
+          maxGas: 99,
+          productionBlocker: "formal_gas_review_required_before_mainnet",
+        },
+        {
+          budgetId: "missing_deployment",
+          snapshotName: "ExampleTest:testMissingDeployment()",
+          category: "deployment",
+          maxGas: 1_000,
+          productionBlocker: "deployment_gas_review_required_before_base_sepolia",
+        },
+      ],
+    };
+
+    const report = evaluatePhase21ContractGasBudgets({
+      manifest,
+      snapshotText: "ExampleTest:testWritePath() (gas: 100)\n",
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toEqual([
+      "contract_gas_budget_exceeded:over_budget_write",
+      "missing_contract_gas_snapshot:ExampleTest:testMissingDeployment()",
+    ]);
+    expect(report.checks).not.toContain("contract_gas_budgets_within_scaffold_limits");
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {

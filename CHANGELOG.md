@@ -227,6 +227,12 @@
 - Expanded Foundry scaffold coverage from 20 to 26 tests while keeping the gas snapshot scoped to deterministic non-fuzz/non-invariant tests.
 - Updated the Phase 21 gaps tracker to mark broader scaffold registry invariants as locally reduced while keeping deeper adversarial invariants, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
 
+## 2026-05-24 - Contract Gas Budget Gate
+- Added a scaffold gas budget manifest for core contract write/deploy paths and a TypeScript checker over the Foundry `.gas-snapshot`.
+- Added Vitest coverage for passing real budgets and failing missing or over-budget snapshot entries.
+- Expanded TypeScript scaffold coverage from 42 to 44 tests.
+- Updated the Phase 21 gaps tracker to mark local scaffold gas budgets as reduced while keeping formal gas review, Base Sepolia fee analysis, mainnet budgeting, deployment approval, and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

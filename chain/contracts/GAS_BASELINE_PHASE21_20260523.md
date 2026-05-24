@@ -13,16 +13,18 @@ From the repository root:
 
 ```bash
 npm run test:contracts:gas
+npm test
 ```
 
 ## Scope
 - Covers the deterministic Foundry scaffold tests.
 - Excludes fuzz and invariant tests from the gas snapshot because those summary rows can vary and are already covered by `forge test -vvv`.
+- Adds scaffold gas ceilings in `GAS_BUDGETS_PHASE21_20260524.json` for core write/deploy paths, checked by the TypeScript test suite.
 - Uses the current `foundry.toml` compiler settings: Solidity 0.8.24, Cancun EVM, optimizer enabled, 200 runs, `via_ir = true`.
 
 ## Production Blockers
 - Review gas against expected Base Sepolia and Base mainnet fee assumptions.
 - Add gas reports for deployment and core write paths after contract APIs stabilize.
-- Set budgets for canon registration, proposal voting, title transfer, pause, supersession, and deployment.
+- Replace scaffold budget ceilings with reviewed Base Sepolia/Base mainnet budgets for canon registration, proposal voting, title transfer, pause, supersession, and deployment.
 - Re-run and approve gas baselines after access-control, timelock, upgrade, or storage-layout changes.
 - Complete independent audit before any mainnet deployment.
