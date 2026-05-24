@@ -102,6 +102,12 @@
 - Expanded Vitest coverage from 11 to 12 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark local live-reorg detection as partially reduced while keeping production RPC credentials, deployed monitoring, production database transactions, deployment, and observability open.
 
+## 2026-05-23 - Phase 08 Indexer Health Observability
+- Added a non-canonical Phase 08 indexer health evaluator for cursor, record, production-readiness, and JSON-RPC reorg detector signals.
+- Emitted Phase 18-compatible telemetry for healthy, degraded, blocked, and repair-required indexer states.
+- Expanded Vitest coverage from 12 to 14 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark local observability as partially reduced while keeping deployed monitoring, alert routing, production database transactions, and service deployment open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

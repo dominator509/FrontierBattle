@@ -18,7 +18,11 @@ import {
   type Phase08JsonRpcLog,
 } from "../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
 import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
-import { Phase08InMemoryVerifiedRecordStore } from "../indexer/persistence/phase08_verified_record_store_20260523";
+import { evaluatePhase08IndexerHealth } from "../indexer/observability/phase08_indexer_health_monitor_20260523";
+import {
+  Phase08InMemoryVerifiedRecordStore,
+  type PersistedPhase08CanonRecord,
+} from "../indexer/persistence/phase08_verified_record_store_20260523";
 import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chain_event_listener_20260521";
 
 describe("Phase scaffold authority boundaries", () => {
@@ -255,6 +259,100 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
   });
 
+  it("reports Phase 08 indexer production readiness blockers as privacy-safe telemetry", () => {
+    const report = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 118,
+        lastProcessedBlock: 120,
+        lastProcessedLogIndex: 1,
+      },
+      currentHeadBlock: 128,
+      maxCursorLagBlocks: 16,
+      readiness: {
+        productionRpcConfigured: false,
+        productionDatabaseConfigured: false,
+        deployedServiceConfigured: false,
+        alertingConfigured: false,
+      },
+      records: [
+        buildPersistedPhase08Record({ recordId: "active-region", status: "ACTIVE", blockNumber: 119 }),
+        buildPersistedPhase08Record({ recordId: "paused-region", status: "PAUSED", blockNumber: 120 }),
+      ],
+    });
+
+    expect(report.authority).toBe("non_canonical_indexer_observability");
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "production_rpc_not_configured",
+      "production_database_not_configured",
+      "deployed_service_not_configured",
+      "alerting_not_configured",
+    ]);
+    expect(report.metrics).toMatchObject({
+      recordCount: 2,
+      activeRecordCount: 1,
+      removedOrPausedRecordCount: 1,
+      cursorLagBlocks: 8,
+      latestRecordBlock: 120,
+    });
+    expect(acceptTelemetryReport(report.telemetry)).toEqual({ accepted: true, errors: [] });
+    expect(report.telemetry).toMatchObject({
+      classification: "PHASE08_INDEXER_HEALTH",
+      severity: "error",
+      context: {
+        authority: "non_canonical_indexer_observability",
+        status: "blocked",
+      },
+    });
+  });
+
+  it("escalates Phase 08 indexer health when JSON-RPC reorg detection requires repair", () => {
+    const report = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 105,
+        lastProcessedBlock: 105,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 108,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "fork-region", status: "ACTIVE", blockNumber: 105 })],
+      reorgCheck: {
+        ok: false,
+        repairRequired: true,
+        reason: "block_hash_mismatch",
+        expectedAnchor: {
+          chainId: 84532,
+          blockNumber: 105,
+          blockHash: "0x" + "6".repeat(64),
+          parentHash: "0x" + "5".repeat(64),
+        },
+        observedAnchor: {
+          chainId: 84532,
+          blockNumber: 105,
+          blockHash: "0x" + "7".repeat(64),
+          parentHash: "0x" + "5".repeat(64),
+        },
+        safeBlockNumber: 100,
+        warnings: ["JSON-RPC block hash differs from the stored Phase 08 block anchor."],
+      },
+    });
+
+    expect(report.status).toBe("repair_required");
+    expect(report.blockers).toEqual(["reorg_repair_required"]);
+    expect(report.warnings).toEqual(["reorg_detector_block_hash_mismatch"]);
+    expect(report.telemetry.severity).toBe("critical");
+    expect(acceptTelemetryReport(report.telemetry).accepted).toBe(true);
+  });
+
   it("rejects out-of-sequence relay commands", () => {
     const relay = new Phase15CommandRelay();
     const command = {
@@ -354,6 +452,26 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.blockers).toContain("critical_findings_open");
   });
 });
+
+function buildPersistedPhase08Record(options: {
+  recordId: string;
+  status: PersistedPhase08CanonRecord["status"];
+  blockNumber: number;
+}): PersistedPhase08CanonRecord {
+  return {
+    recordId: options.recordId,
+    recordType: "World",
+    status: options.status,
+    manifestHash: "sha256:" + "a".repeat(64),
+    contentUri: `cid://${options.recordId}`,
+    schemaVersion: "8",
+    rulesetVersion: "9",
+    verifiedAtIso: new Date(0).toISOString(),
+    sourceBlockNumber: options.blockNumber,
+    sourceLogIndex: 0,
+    sourceTransactionHash: "0x" + "1".repeat(64),
+  };
+}
 
 class FakeJsonRpcTransport implements JsonRpcTransport {
   readonly calls: { method: string; params: readonly unknown[] }[] = [];
