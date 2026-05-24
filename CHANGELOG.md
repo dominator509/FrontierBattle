@@ -186,6 +186,12 @@
 - Expanded Vitest coverage from 38 to 40 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark fixture-backed service runtime wiring as partially reduced while keeping real service hosting, production RPC credentials, real production database targets, deployed monitoring, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Indexer Operations Readiness
+- Added a Phase 08 indexer operations runbook scaffold for non-canonical authority, runtime configuration, database dry runs, backup restore verification, rebuild/reorg repair, health checks, latency, alerting, and promotion blockers.
+- Added a non-canonical operations-readiness gate that validates required runbook sections, rejects secret-marker text, and blocks production rehearsal until production RPC, database dry run, backup restore, monitoring, and hosting evidence exist.
+- Expanded Vitest coverage from 40 to 42 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark operations-runbook wiring as partially reduced while keeping real backup restore verification, production RPC credentials, real production database targets, deployed monitoring, service hosting, secrets, and deployment open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

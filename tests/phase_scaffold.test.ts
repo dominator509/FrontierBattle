@@ -32,6 +32,11 @@ import {
   PHASE08_INDEXER_HEALTH_PATH,
   Phase08IndexerHealthEndpoint,
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
+import {
+  evaluatePhase08IndexerOperationsReadiness,
+  isPhase08IndexerOperationsReadinessCanonicalAuthority,
+  PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
+} from "../indexer/operations/phase08_indexer_operations_readiness_20260524";
 import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
   isPhase08IndexerAlertRouterCanonicalAuthority,
@@ -77,6 +82,8 @@ import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chai
 
 const PHASE08_POSTGRES_MIGRATION_PATH =
   "indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql";
+const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
+  "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -955,6 +962,65 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(runner.transactions).toEqual([]);
     expect(runner.commits).toEqual([]);
+  });
+
+  it("validates the Phase 08 indexer operations runbook without granting authority", () => {
+    const runbookMarkdown = readFileSync(PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH, "utf8");
+    const report = evaluatePhase08IndexerOperationsReadiness({
+      runbookMarkdown,
+      productionRpcCredentialsConfigured: true,
+      productionDatabaseDryRunCompleted: true,
+      backupRestoreVerified: true,
+      deployedMonitoringConfigured: true,
+      serviceHostingConfigured: true,
+    });
+
+    expect(isPhase08IndexerOperationsReadinessCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase08.indexer.operations_readiness.v1",
+      authority: "non_canonical_indexer_operations_readiness",
+      status: "ready_for_production_rehearsal",
+      blockers: [],
+      warnings: [],
+    });
+    expect(report.requiredRunbookSections).toEqual([...PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS]);
+    for (const section of PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS) {
+      expect(report.checks).toContain(`runbook_section_present:${section}`);
+    }
+    expect(report.checks).toContain("runbook_declares_non_canonical_indexer");
+    expect(report.checks).toContain("runbook_has_no_secret_markers");
+    expect(JSON.stringify(report)).not.toContain("secret-password");
+  });
+
+  it("blocks Phase 08 indexer operations readiness until production evidence exists", () => {
+    const runbookMarkdown = readFileSync(PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH, "utf8");
+    const report = evaluatePhase08IndexerOperationsReadiness({
+      runbookMarkdown,
+      productionRpcCredentialsConfigured: false,
+      productionDatabaseDryRunCompleted: false,
+      backupRestoreVerified: false,
+      deployedMonitoringConfigured: false,
+      serviceHostingConfigured: false,
+    });
+    const unsafeRunbook = evaluatePhase08IndexerOperationsReadiness({
+      runbookMarkdown: `${runbookMarkdown}\nprivate_key placeholder`,
+      productionRpcCredentialsConfigured: true,
+      productionDatabaseDryRunCompleted: true,
+      backupRestoreVerified: true,
+      deployedMonitoringConfigured: true,
+      serviceHostingConfigured: true,
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "production_rpc_credentials_not_configured",
+      "production_database_dry_run_not_completed",
+      "backup_restore_not_verified",
+      "deployed_monitoring_not_configured",
+      "service_hosting_not_configured",
+    ]);
+    expect(report.warnings).toEqual(["operations_readiness_is_not_production_approval"]);
+    expect(unsafeRunbook.blockers).toContain("runbook_contains_secret_marker");
   });
 
   it("executes the Phase 08 Postgres migration body and journals its checksum in one transaction", async () => {
