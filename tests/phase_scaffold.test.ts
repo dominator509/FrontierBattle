@@ -49,6 +49,7 @@ import {
   checksumMigration,
   Phase08PostgresMigrationExecutor,
 } from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
+import { Phase08PostgresDatabaseDryRun } from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
 import {
   Phase08NodePostgresTransactionRunner,
   type Phase08PgLikeClient,
@@ -671,6 +672,90 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(readyForDryRun.status).toBe("ready_for_dry_run");
     expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
+  });
+
+  it("executes a Phase 08 Postgres database dry run through migration and probe writes", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const dryRun = new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+      runner,
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 216,
+        logIndex: 2,
+        recordId: "postgres-dry-run-record",
+        manifestHash: "sha256:" + "6".repeat(64),
+      }),
+    });
+
+    const result = await dryRun.run();
+
+    expect(dryRun.isCanonicalAuthority()).toBe(false);
+    expect(result.authority).toBe("non_canonical_indexer_database_dry_run");
+    expect(result.status).toBe("passed");
+    expect(result.readiness.status).toBe("ready_for_dry_run");
+    expect(result.blockers).toEqual([]);
+    expect(result.checks).toEqual([
+      "postgres_migration_contract_passed",
+      "production_database_url_configured",
+      "migration_runner_configured",
+      "database_backups_configured",
+      "postgres_migration_dry_run_executed",
+      "postgres_probe_write_dry_run_executed",
+    ]);
+    expect(result.migration?.checksumSha256).toBe(checksumMigration(migrationSql));
+    expect(result.probeWrite?.record.recordId).toBe("postgres-dry-run-record");
+    expect(result.probeCursor).toEqual({
+      chainId: 84532,
+      lastFinalizedBlock: 211,
+      lastProcessedBlock: 216,
+      lastProcessedLogIndex: 2,
+    });
+    expect(result.statementLabels).toEqual([
+      "execute_migration",
+      "guard_migration_checksum",
+      "journal_migration",
+      "upsert_metadata",
+      "upsert_verified_record",
+      "upsert_cursor",
+    ]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+    ]);
+  });
+
+  it("blocks Phase 08 Postgres database dry runs before opening transactions when operations are incomplete", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const dryRun = new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: false,
+      migrationRunnerConfigured: false,
+      backupsConfigured: false,
+      runner,
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        recordId: "blocked-postgres-dry-run-record",
+        manifestHash: "sha256:" + "5".repeat(64),
+      }),
+    });
+
+    const result = await dryRun.run();
+
+    expect(result.status).toBe("blocked");
+    expect(result.statementLabels).toEqual([]);
+    expect(result.blockers).toEqual([
+      "production_database_url_not_configured",
+      "migration_runner_not_configured",
+      "database_backups_not_configured",
+    ]);
+    expect(runner.transactions).toEqual([]);
+    expect(runner.commits).toEqual([]);
   });
 
   it("executes the Phase 08 Postgres migration body and journals its checksum in one transaction", async () => {

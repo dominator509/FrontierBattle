@@ -162,6 +162,12 @@
 - Expanded Vitest coverage from 30 to 32 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark local deployed health-check wiring as partially reduced while keeping production service hosting, real database dry runs, production RPC credentials, alert routing, deployed dashboards, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Postgres Database Dry Run
+- Added a non-canonical database dry-run harness over the Phase 08 readiness gate, migration executor, and transaction-scoped verified-record writer.
+- Added coverage proving ready fixtures execute migration plus probe writes through the transaction runner and incomplete database operations block before transactions open.
+- Expanded Vitest coverage from 32 to 34 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark local database dry-run wiring as partially reduced while keeping real production database targets, secrets, backup verification, operations runbooks, service hosting, production RPC credentials, and deployed monitoring open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
