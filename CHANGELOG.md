@@ -138,6 +138,12 @@
 - Expanded Vitest coverage from 22 to 24 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark retry/idempotency policy as partially reduced while keeping real database dry runs, deployment packaging, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Runtime Config Gate
+- Added a secret-redacted runtime config gate for Phase 08 indexer RPC, database, contract address, deployment block, confirmation depth, and health-port settings.
+- Added coverage proving missing service configuration blocks startup and complete dry-run config redacts URL secrets.
+- Expanded Vitest coverage from 24 to 26 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark runtime service configuration as partially reduced while keeping real database dry runs, production RPC credentials, deployed monitoring, service hosting, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

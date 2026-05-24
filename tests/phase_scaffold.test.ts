@@ -47,6 +47,10 @@ import {
   Phase08RetryingTransactionRunner,
 } from "../indexer/persistence/phase08_retrying_transaction_runner_20260524";
 import {
+  evaluatePhase08IndexerRuntimeConfig,
+  PHASE08_INDEXER_RUNTIME_ENV_KEYS,
+} from "../indexer/runtime/phase08_indexer_runtime_config_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
@@ -596,6 +600,60 @@ describe("Phase scaffold authority boundaries", () => {
     expect(flaky.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
       ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
     ]);
+  });
+
+  it("blocks Phase 08 indexer runtime startup when production service configuration is missing", () => {
+    const report = evaluatePhase08IndexerRuntimeConfig({});
+
+    expect(report.authority).toBe("non_canonical_indexer_runtime");
+    expect(report.status).toBe("blocked");
+    expect(report.config).toBeUndefined();
+    expect(report.blockers).toEqual([
+      "missing_phase08_indexer_rpc_url",
+      "missing_phase08_indexer_database_url",
+      "missing_phase08_indexer_chain_id",
+      "missing_phase08_indexer_contract_addresses",
+      "missing_phase08_indexer_deployment_start_block",
+      "missing_phase08_indexer_confirmation_depth",
+      "missing_phase08_indexer_health_port",
+    ]);
+  });
+
+  it("builds a redacted Phase 08 indexer runtime dry-run configuration", () => {
+    const report = evaluatePhase08IndexerRuntimeConfig({
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl]: "https://rpc.example.invalid/v2/not-a-committed-secret",
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl]:
+        "postgresql://indexer:secret-password@db.example.invalid:5432/frontier?sslmode=require",
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.chainId]: "84532",
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.contractAddresses]: [
+        "0x" + "A".repeat(40),
+        "0x" + "b".repeat(40),
+        "0x" + "a".repeat(40),
+      ].join(","),
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.deploymentStartBlock]: "100",
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth]: "12",
+      [PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort]: "8080",
+    });
+
+    expect(report.status).toBe("ready_for_dry_run");
+    expect(report.blockers).toEqual([]);
+    expect(report.config).toEqual({
+      chainId: 84532,
+      contractAddresses: ["0x" + "a".repeat(40), "0x" + "b".repeat(40)],
+      deploymentStartBlock: 100,
+      confirmationDepth: 12,
+      healthPort: 8080,
+      rpcEndpoint: {
+        protocol: "https",
+        host: "rpc.example.invalid",
+      },
+      databaseEndpoint: {
+        protocol: "postgresql",
+        host: "db.example.invalid:5432",
+      },
+    });
+    expect(JSON.stringify(report)).not.toContain("secret-password");
+    expect(JSON.stringify(report)).not.toContain("not-a-committed-secret");
   });
 
   it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
