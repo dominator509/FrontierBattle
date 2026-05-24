@@ -53,6 +53,7 @@ Current local results:
 - `npm run test:godot:phase` runs 13 Godot scaffold checks.
 - Godot headless bootstrap passes.
 - `npm run test:secrets` classifies documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures while blocking unapproved committed secret-like assignments.
+- The Phase 20 GitHub Actions scaffold installs Node/Python/Foundry/Godot before running the local validation, TypeScript, secret, Foundry, and Godot scaffold gates.
 
 For the full local gate:
 

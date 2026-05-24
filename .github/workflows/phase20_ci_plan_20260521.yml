@@ -7,9 +7,17 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+env:
+  FOUNDRY_VERSION: v1.7.1
+  GODOT_VERSION: "4.6.3"
+
 jobs:
   phase20_release_readiness_plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,6 +26,27 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: false
+      - name: Verify runner tools
+        run: |
+          node --version
+          npm --version
+          python --version
+          forge --version
+          godot --version
       - name: Install Node dependencies
         run: npm ci
       - name: Run Python scaffold validations
@@ -28,9 +57,17 @@ jobs:
           npm test
       - name: Secret scan classification gate
         run: npm run test:secrets
-      - name: Godot export placeholder
-        run: echo "Run npm run test:godot:phase and export validation after Godot is installed in CI."
-      - name: Foundry placeholder
-        run: echo "Foundry test placeholder."
-      - name: Release manifest signing placeholder
-        run: echo "Manual approval required for production signing."
+      - name: Run Foundry scaffold checks
+        run: |
+          npm run build:contracts
+          npm run test:contracts
+          npm run test:contracts:gas
+          npm run deploy:contracts:dry-run
+      - name: Run Godot headless scaffold checks
+        run: |
+          npm run test:godot:phase
+          npm run build:godot:headless
+      - name: Production signing remains blocked
+        run: |
+          echo "Manual approval required for production signing."
+          echo "Signing credentials must stay in managed secrets and outside repository artifacts."

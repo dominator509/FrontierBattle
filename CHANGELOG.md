@@ -240,6 +240,12 @@
 - Expanded TypeScript scaffold coverage from 44 to 46 tests.
 - Updated the Phase 21 gaps tracker to mark local secret-scan classification as reduced while keeping production CI runner setup, managed secret storage, external scanning/audit, signing, and deployment approvals open.
 
+## 2026-05-24 - CI Runner Scaffold Wiring
+- Replaced the Phase 20 GitHub Actions Godot and Foundry placeholders with explicit Node, Python, Foundry, and Godot setup.
+- Wired the workflow to run Foundry build/test/gas/dry-run deployment gates and Godot headless scaffold/bootstrap gates.
+- Tightened Phase 20 validation to require those workflow setup and gate commands while rejecting the removed Godot/Foundry placeholders.
+- Updated the Phase 21 gaps tracker to mark CI runner setup as reduced in the scaffold while keeping remote CI evidence, runner hardening, managed secrets, exports, signing, and deployment approvals open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

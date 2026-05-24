@@ -50,8 +50,25 @@ cicd = (ROOT / f'CICD_PLAN_PHASE20_{DATE}.md').read_text()
 for term in ['Secret scan', 'Phase 19 tests', 'release manifest', 'Solidity/Foundry', 'Godot']:
     assert term.lower() in cicd.lower(), f'Missing CI/CD term: {term}'
 workflow = (ROOT / f'.github/workflows/phase20_ci_plan_{DATE}.yml').read_text()
-for term in ['npm ci', 'npm run validate:phase06-21', 'npm run typecheck', 'npm test']:
+for term in [
+    'actions/setup-python@v5',
+    'foundry-rs/foundry-toolchain@v1',
+    'chickensoft-games/setup-godot@v2',
+    'npm ci',
+    'npm run validate:phase06-21',
+    'npm run typecheck',
+    'npm test',
+    'npm run test:secrets',
+    'npm run build:contracts',
+    'npm run test:contracts',
+    'npm run test:contracts:gas',
+    'npm run deploy:contracts:dry-run',
+    'npm run test:godot:phase',
+    'npm run build:godot:headless',
+]:
     assert term in workflow, f'Missing CI workflow command: {term}'
+for removed_placeholder in ['Godot export placeholder', 'Foundry placeholder', 'Foundry test placeholder']:
+    assert removed_placeholder not in workflow, f'CI workflow still has placeholder: {removed_placeholder}'
 
 store = (ROOT / f'STORE_READINESS_CHECKLIST_PHASE20_{DATE}.md').read_text()
 for term in ['No gambling/wagering framing', 'No purchasable credits', 'lootable PvP', 'hardcore death', 'Privacy policy']:
