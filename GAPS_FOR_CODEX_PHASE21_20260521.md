@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, verified canon sync endpoint, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, local indexer health observability/health endpoint/query-latency probe/alert routing, PostgreSQL migration-readiness/execution/dry-run harness, transaction-scoped Postgres writer, Postgres-compatible live-client transaction runner, transient retry/idempotent-write, rebuild-from-chain command, service runtime dispatch, operations runbook/readiness gate, and service runtime config harnesses, but real production database dry runs against a deployed target, live provider credentials, deployed monitoring, and deployment remain incomplete.
-4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id fuzz coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper fuzz/invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
+4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id, hierarchy-parent, and governance signal-vote fuzz/property coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
 6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, a verified canon sync endpoint boundary, filesystem-backed recovery coverage, reorg-aware cursor repair coverage, an `eth_getLogs` JSON-RPC source boundary, block-anchor reorg detection, a non-canonical health/telemetry gate, a local health-check endpoint boundary, an indexer query-latency probe, a local alert-routing gate, a fixture-backed service runtime dispatcher, an operations runbook/readiness gate, a PostgreSQL schema/readiness/execution contract, a local database dry-run harness, a transaction-scoped Postgres write boundary, a Postgres-compatible transaction runner, transient retry policy, a rebuild-from-chain command harness, and a secret-redacted runtime config gate, but they are not connected to production RPC credentials, a real production database dry-run target, deployed monitor, or deployed service.
 7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
@@ -20,7 +20,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, expand Foundry access/lifecycle/fuzz coverage, and add live indexer/API database dry runs, RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
+Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, continue expanding Foundry access/lifecycle/property/invariant coverage, and add live indexer/API database dry runs, RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
 
 ## Patch 01 Update - 2026-05-22
 Repository hygiene and dependency baseline work completed locally:
@@ -289,11 +289,20 @@ TypeScript/indexer operations readiness was reduced locally:
 - Vitest now runs 42 scaffold tests.
 - This reduces the documented operations-runbook gap locally, but real backup restore verification, production RPC credentials, real production database dry runs against a deployed target, deployed monitoring, service hosting, secrets management, and deployment remain incomplete.
 
+## Patch 27 Update - 2026-05-24
+Foundry contract fuzz/property coverage was broadened locally:
+
+- Added hierarchy-parent fuzz/property coverage in `chain/contracts/test/RegistryLifecycle.t.sol` to prove UniverseRoot -> Sector -> World -> Region -> Zone registrations preserve expected kind, parent, creator, and approved status.
+- Added governance signal-vote fuzz/property coverage to prove weighted yes/no votes accumulate without settling proposal status and duplicate voter attempts remain blocked.
+- Updated the deterministic non-fuzz `.gas-snapshot` baseline after the test-contract change.
+- `forge test -vvv` now runs 18 Foundry scaffold tests, while the gas snapshot remains scoped to 15 deterministic non-fuzz tests.
+- This reduces the documented Foundry fuzz/property coverage gap, but formal gas budgeting/review, deeper invariant coverage, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
 - Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
-- Contracts now have broader scaffold lifecycle/access coverage, guarded local/Base Sepolia deployment scripts, and gas snapshot drift checks, but still need full unit/fuzz/property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
+- Contracts now have broader scaffold lifecycle/access and targeted fuzz/property coverage, guarded local/Base Sepolia deployment scripts, and gas snapshot drift checks, but still need full unit/property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Indexer/API now has fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, PostgreSQL migration-readiness/execution, local database dry-run harness, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, and service runtime config harnesses, but relay/session services, telemetry backend, creator tooling, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, backup restore verification, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
 - Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.

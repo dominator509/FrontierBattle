@@ -192,6 +192,12 @@
 - Expanded Vitest coverage from 40 to 42 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark operations-runbook wiring as partially reduced while keeping real backup restore verification, production RPC credentials, real production database targets, deployed monitoring, service hosting, secrets, and deployment open.
 
+## 2026-05-24 - Foundry Fuzz Property Coverage
+- Added Foundry fuzz/property coverage for hierarchy registration parent/kind/status preservation and governance signal-vote accumulation.
+- Expanded Foundry scaffold coverage from 16 to 18 tests.
+- Updated the deterministic non-fuzz gas snapshot baseline after the test-contract change.
+- Updated the Phase 21 gaps tracker to mark targeted Foundry fuzz/property coverage as partially reduced while keeping invariant coverage, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

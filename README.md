@@ -46,7 +46,7 @@ Current local results:
 - `npm run typecheck` passes.
 - `npm test` runs 42 TypeScript scaffold tests.
 - `forge build` passes.
-- `forge test -vvv` runs 16 Foundry scaffold tests.
+- `forge test -vvv` runs 18 Foundry scaffold tests.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz tests.
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
 - `npm run test:godot:phase` runs 5 Godot scaffold checks.

@@ -327,6 +327,100 @@ contract RegistryLifecycleTest is Test {
         assertTrue(first != differentSalt);
     }
 
+    function testFuzzUniverseHierarchyRegistrationsPreserveTypedParents(
+        bytes32 rootManifest,
+        bytes32 sectorManifest,
+        bytes32 worldManifest,
+        bytes32 regionManifest,
+        bytes32 zoneManifest,
+        bytes32 salt
+    )
+        public
+    {
+        bytes32 rootId = universe.registerUniverseRoot(
+            _nonZeroHash(rootManifest, "root-manifest"),
+            "ipfs://fuzz-root",
+            1,
+            1,
+            keccak256(abi.encode(salt, "root"))
+        );
+        bytes32 sectorId = universe.registerSector(
+            rootId,
+            _nonZeroHash(sectorManifest, "sector-manifest"),
+            "ipfs://fuzz-sector",
+            1,
+            1,
+            keccak256(abi.encode(salt, "sector"))
+        );
+        bytes32 worldId = universe.registerWorld(
+            sectorId,
+            _nonZeroHash(worldManifest, "world-manifest"),
+            "ipfs://fuzz-world",
+            1,
+            1,
+            keccak256(abi.encode(salt, "world"))
+        );
+        bytes32 regionId = universe.registerRegion(
+            worldId,
+            _nonZeroHash(regionManifest, "region-manifest"),
+            "ipfs://fuzz-region",
+            1,
+            1,
+            keccak256(abi.encode(salt, "region"))
+        );
+        bytes32 zoneId = universe.registerZone(
+            regionId,
+            _nonZeroHash(zoneManifest, "zone-manifest"),
+            "ipfs://fuzz-zone",
+            1,
+            1,
+            keccak256(abi.encode(salt, "zone"))
+        );
+
+        _assertCanonRecord(rootId, CanonicalTypes.ContentKind.UniverseRoot, bytes32(0));
+        _assertCanonRecord(sectorId, CanonicalTypes.ContentKind.Sector, rootId);
+        _assertCanonRecord(worldId, CanonicalTypes.ContentKind.World, sectorId);
+        _assertCanonRecord(regionId, CanonicalTypes.ContentKind.Region, worldId);
+        _assertCanonRecord(zoneId, CanonicalTypes.ContentKind.Zone, regionId);
+    }
+
+    function testFuzzProposalSignalVotesAccumulateWithoutSettlingStatus(
+        address secondVoter,
+        uint128 yesWeight,
+        uint128 noWeight,
+        bytes32 salt
+    )
+        public
+    {
+        address voter = _usableVoter(secondVoter);
+        bytes32 proposalId = proposals.createProposal(
+            keccak256("fuzz-proposal-target"),
+            _nonZeroHash(salt, "proposal-manifest"),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256(abi.encode(salt, "proposal-salt"))
+        );
+
+        proposals.castSignalVote(proposalId, true, yesWeight);
+        vm.prank(voter);
+        proposals.castSignalVote(proposalId, false, noWeight);
+
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        assertEq(proposal.yesVotes, uint256(yesWeight));
+        assertEq(proposal.noVotes, uint256(noWeight));
+        assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed));
+        assertTrue(proposals.hasVoted(proposalId, address(this)));
+        assertTrue(proposals.hasVoted(proposalId, voter));
+
+        vm.prank(voter);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.AlreadyVoted.selector, proposalId, voter
+            )
+        );
+        proposals.castSignalVote(proposalId, true, 1);
+    }
+
     function _registerUniverseRoot(string memory label) internal returns (bytes32) {
         return universe.registerUniverseRoot(
             keccak256(abi.encodePacked(label, "-manifest")),
@@ -370,5 +464,29 @@ contract RegistryLifecycleTest is Test {
         assertEq(record.parentId, expectedScopeId);
         assertEq(record.manifestHash, expectedManifestHash);
         assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+    }
+
+    function _assertCanonRecord(
+        bytes32 recordId,
+        CanonicalTypes.ContentKind expectedKind,
+        bytes32 expectedParentId
+    )
+        internal
+        view
+    {
+        CanonicalTypes.CanonRecord memory record = universe.getCanonRecord(recordId);
+        assertEq(uint256(record.kind), uint256(expectedKind));
+        assertEq(record.parentId, expectedParentId);
+        assertEq(record.creator, address(this));
+        assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+    }
+
+    function _nonZeroHash(bytes32 value, string memory label) internal pure returns (bytes32) {
+        return value == bytes32(0) ? keccak256(abi.encodePacked(label)) : value;
+    }
+
+    function _usableVoter(address voter) internal view returns (address) {
+        if (voter == address(0) || voter == address(this)) return ALICE;
+        return voter;
     }
 }
