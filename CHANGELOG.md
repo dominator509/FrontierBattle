@@ -168,6 +168,12 @@
 - Expanded Vitest coverage from 32 to 34 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark local database dry-run wiring as partially reduced while keeping real production database targets, secrets, backup verification, operations runbooks, service hosting, production RPC credentials, and deployed monitoring open.
 
+## 2026-05-24 - Phase 08 Indexer Query Latency Probe
+- Added a non-canonical query-latency probe over the Phase 08 verified canon sync endpoint.
+- Added coverage proving healthy sync queries emit accepted info telemetry, slow queries emit warning telemetry, and endpoint failures emit error telemetry.
+- Expanded Vitest coverage from 34 to 36 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark indexer query-latency profiling as partially reduced while keeping deployed dashboards, alert routing, production RPC credentials, real production database targets, service hosting, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

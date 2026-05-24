@@ -32,6 +32,7 @@ import {
   PHASE08_INDEXER_HEALTH_PATH,
   Phase08IndexerHealthEndpoint,
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
+import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
   evaluatePhase08DatabaseReadiness,
   PHASE08_POSTGRES_MIGRATION_ID,
@@ -189,6 +190,102 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(harness.store.getCursor()).toBeUndefined();
+  });
+
+  it("profiles Phase 08 verified canon sync query latency as non-canonical telemetry", async () => {
+    const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
+    await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    const endpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+    const probe = new Phase08IndexerQueryLatencyProbe({
+      endpoint,
+      request: {
+        method: "POST",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        body: {
+          clientVersion: "phase08-dev-client",
+          schemaVersion: "phase08.sync.v1",
+          localCanonVersion: "phase08-empty",
+          chainId: 84532,
+        },
+      },
+      warnAfterMs: 50,
+      failAfterMs: 100,
+      now: steppedClock([1_000, 1_018]),
+    });
+
+    const report = await probe.run();
+
+    expect(probe.isCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase08.indexer.query_latency.v1",
+      authority: "non_canonical_indexer_query_latency_probe",
+      status: "passed",
+      queryPath: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      latencyMs: 18,
+      statusCode: 200,
+      checks: [
+        "indexer_query_endpoint_responded",
+        "indexer_query_status_ok",
+        "indexer_query_latency_within_budget",
+      ],
+      warnings: [],
+      blockers: [],
+    });
+    expect(report.telemetry).toMatchObject({
+      classification: "PHASE08_INDEXER_QUERY_LATENCY",
+      severity: "info",
+      context: {
+        authority: "non_canonical_indexer_query_latency_probe",
+        query_path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        latency_ms: 18,
+      },
+    });
+    expect(acceptTelemetryReport(report.telemetry).accepted).toBe(true);
+  });
+
+  it("flags slow or failing Phase 08 indexer queries for deployed monitoring", async () => {
+    const harness = new Phase08IndexerSyncHarness([]);
+    const endpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+    const slowProbe = new Phase08IndexerQueryLatencyProbe({
+      endpoint,
+      request: {
+        method: "POST",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        body: {
+          clientVersion: "phase08-dev-client",
+          schemaVersion: "phase08.sync.v1",
+          localCanonVersion: "phase08-empty",
+          chainId: 84532,
+        },
+      },
+      warnAfterMs: 50,
+      failAfterMs: 100,
+      now: steppedClock([2_000, 2_080]),
+    });
+    const failingProbe = new Phase08IndexerQueryLatencyProbe({
+      endpoint,
+      request: {
+        method: "GET",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      },
+      warnAfterMs: 50,
+      failAfterMs: 100,
+      now: steppedClock([3_000, 3_010]),
+    });
+
+    const slowReport = await slowProbe.run();
+    const failingReport = await failingProbe.run();
+
+    expect(slowReport.status).toBe("degraded");
+    expect(slowReport.warnings).toEqual(["indexer_query_latency_warn_threshold_exceeded"]);
+    expect(slowReport.telemetry.severity).toBe("warning");
+    expect(acceptTelemetryReport(slowReport.telemetry).accepted).toBe(true);
+
+    expect(failingReport.status).toBe("failed");
+    expect(failingReport.statusCode).toBe(405);
+    expect(failingReport.blockers).toEqual(["indexer_query_status_not_ok"]);
+    expect(failingReport.telemetry.severity).toBe("error");
+    expect(acceptTelemetryReport(failingReport.telemetry).accepted).toBe(true);
   });
 
   it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {
