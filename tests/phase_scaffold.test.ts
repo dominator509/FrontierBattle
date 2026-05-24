@@ -27,6 +27,13 @@ import {
   validatePhase08PostgresMigration,
 } from "../indexer/persistence/phase08_database_readiness_gate_20260524";
 import {
+  Phase08PostgresVerifiedRecordWriter,
+  type Phase08PostgresStatement,
+  type Phase08PostgresStatementLabel,
+  type Phase08PostgresTransactionClient,
+  type Phase08PostgresTransactionRunner,
+} from "../indexer/persistence/phase08_postgres_verified_record_writer_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
@@ -405,6 +412,77 @@ describe("Phase scaffold authority boundaries", () => {
     expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
   });
 
+  it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    const result = await writer.writeVerifiedEvent(
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 210,
+        logIndex: 4,
+        recordId: "postgres-region-record",
+        manifestHash: "sha256:" + "d".repeat(64),
+      }),
+    );
+
+    expect(writer.isCanonicalAuthority()).toBe(false);
+    expect(result.authority).toBe("non_canonical_indexer_mirror");
+    expect(result.cursor).toEqual({
+      chainId: 84532,
+      lastFinalizedBlock: 205,
+      lastProcessedBlock: 210,
+      lastProcessedLogIndex: 4,
+    });
+    expect(result.record).toMatchObject({
+      recordId: "postgres-region-record",
+      manifestHash: "sha256:" + "d".repeat(64),
+      sourceBlockNumber: 210,
+      sourceLogIndex: 4,
+      verifiedAtIso: "2026-05-24T00:00:00.000Z",
+    });
+    expect(result.statementLabels).toEqual(["upsert_metadata", "upsert_verified_record", "upsert_cursor"]);
+    expect(runner.commits).toEqual([true]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+    ]);
+
+    const recordStatement = runner.transactions[0]?.find((statement) => statement.label === "upsert_verified_record");
+    expect(recordStatement?.values.slice(0, 5)).toEqual([
+      84532,
+      "postgres-region-record",
+      "Region",
+      "ACTIVE",
+      "sha256:" + "d".repeat(64),
+    ]);
+  });
+
+  it("aborts Phase 08 Postgres cursor advancement when a transaction statement fails", async () => {
+    const runner = new FakePhase08PostgresTransactionRunner("upsert_cursor");
+    const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    await expect(
+      writer.acceptVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          blockNumber: 211,
+          logIndex: 0,
+          recordId: "postgres-failing-record",
+          manifestHash: "sha256:" + "e".repeat(64),
+        }),
+      ),
+    ).rejects.toThrow("Injected Phase 08 Postgres failure at upsert_cursor");
+
+    expect(runner.commits).toEqual([false]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+    ]);
+  });
+
   it("rejects out-of-sequence relay commands", () => {
     const relay = new Phase15CommandRelay();
     const command = {
@@ -548,6 +626,36 @@ class FakeReorgJsonRpcTransport implements JsonRpcTransport {
     if (method === "eth_chainId") return "0x14a34";
     if (method === "eth_getBlockByNumber") return this.blocks.get(String(params[0])) ?? null;
     throw new Error(`Unexpected JSON-RPC method ${method}`);
+  }
+}
+
+class FakePhase08PostgresTransactionRunner implements Phase08PostgresTransactionRunner {
+  readonly transactions: Phase08PostgresStatement[][] = [];
+  readonly commits: boolean[] = [];
+
+  constructor(private readonly failOnLabel?: Phase08PostgresStatementLabel) {}
+
+  async transaction<T>(work: (client: Phase08PostgresTransactionClient) => Promise<T>): Promise<T> {
+    const statements: Phase08PostgresStatement[] = [];
+    const client: Phase08PostgresTransactionClient = {
+      query: async (statement) => {
+        statements.push(statement);
+        if (statement.label === this.failOnLabel) {
+          throw new Error(`Injected Phase 08 Postgres failure at ${statement.label}`);
+        }
+      },
+    };
+
+    try {
+      const result = await work(client);
+      this.transactions.push(statements);
+      this.commits.push(true);
+      return result;
+    } catch (error) {
+      this.transactions.push(statements);
+      this.commits.push(false);
+      throw error;
+    }
   }
 }
 

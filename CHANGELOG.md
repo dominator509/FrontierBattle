@@ -114,6 +114,12 @@
 - Expanded Vitest coverage from 14 to 16 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark production database schema readiness as partially reduced while keeping live PostgreSQL connectivity, transactional writes, secrets, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Transactional Postgres Writer
+- Added a dependency-injected Postgres transaction writer boundary for Phase 08 verified records, cursor advancement, and non-canonical metadata.
+- Added parameterized upsert builders for the Phase 08 PostgreSQL migration tables.
+- Expanded Vitest coverage from 16 to 18 scaffold tests with transaction success and failure assertions.
+- Updated the Phase 21 gaps tracker to mark transaction-scoped persistence as partially reduced while keeping live database connectivity, migration execution, retries, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
