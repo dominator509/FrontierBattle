@@ -15,12 +15,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
 10. Creator/editor tooling and UDL/content manifests are scaffold-level only.
 11. Telemetry backend, privacy controls, crash symbol handling, and admin triage are not production implemented.
-12. CI/CD now has a repository-connected scaffold plan, but production CI runners, secret-scan classification, Godot/Foundry setup, signing, exports, and deployment approvals remain incomplete.
+12. CI/CD now has a repository-connected scaffold plan and a local secret-scan classification gate, but production CI runners, Godot/Foundry setup on runners, secret-manager integration, signing, exports, and deployment approvals remain incomplete.
 13. Mobile/desktop/web exports have not been executed.
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, continue deepening Foundry invariant/property coverage beyond the scaffold harnesses, turn scaffold gas budgets into formal gas review, and add live indexer/API database dry runs, RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
+Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, continue deepening Foundry invariant/property coverage beyond the scaffold harnesses, turn scaffold gas budgets into formal gas review, and add production CI runner setup, live indexer/API database dry runs, RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
 
 ## Patch 01 Update - 2026-05-22
 Repository hygiene and dependency baseline work completed locally:
@@ -354,6 +354,15 @@ Contract gas-budget readiness was reduced locally:
 - `npm test` now runs 44 scaffold tests, and `npm run release:local` includes the gas-budget gate through the normal TypeScript test suite.
 - This reduces the documented scaffold gas-budget gap, but it is not a formal gas review, Base Sepolia fee analysis, Base mainnet budget, deployment approval, or audit.
 
+## Patch 34 Update - 2026-05-24
+Secret-scan classification readiness was reduced locally:
+
+- Added `tools/security/phase21_secret_scan_classifier_20260524.ts` as a non-canonical repository secret-marker classifier.
+- Added `npm run test:secrets` and wired the Phase 20 CI scaffold secret-scan step to run that gate.
+- Expanded Vitest coverage to prove documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures are classified separately from project-owned committed secret-like assignments.
+- `npm test` now runs 46 scaffold tests, and `npm run release:local` includes the secret classifier through the normal TypeScript test suite.
+- This reduces the documented secret-scan classification gap locally, but it is not a substitute for production CI runners, managed secret storage, external secret-scanning services, audit, signed release artifacts, or deployment approvals.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
@@ -361,4 +370,4 @@ Remaining production-readiness gaps:
 - Contracts now have broader scaffold lifecycle/access, targeted fuzz/property coverage, targeted invariant coverage across the current scaffold registries, guarded local/Base Sepolia deployment scripts, gas snapshot drift checks, and scaffold gas budgets, but still need full adversarial property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Indexer/API now has fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, PostgreSQL migration-readiness/execution, local database dry-run harness, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, service runtime config harnesses, and a scaffold contract gas-budget gate, but relay/session services, telemetry backend, creator tooling, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, backup restore verification, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
-- Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.
+- Secret scanning now has a local classifier for documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures, but production CI runner wiring, managed secret storage, external secret-scanning service integration, and audit remain incomplete.

@@ -233,6 +233,13 @@
 - Expanded TypeScript scaffold coverage from 42 to 44 tests.
 - Updated the Phase 21 gaps tracker to mark local scaffold gas budgets as reduced while keeping formal gas review, Base Sepolia fee analysis, mainnet budgeting, deployment approval, and audit open.
 
+## 2026-05-24 - Secret Scan Classification Gate
+- Added a non-canonical repository secret-marker classifier for Phase 21 production-readiness evidence.
+- Added `npm run test:secrets` and wired the Phase 20 CI scaffold secret-scan step to run it.
+- Added Vitest coverage for classifying docs, scanner/redaction rules, env-var references, test fixtures, and vendored `forge-std` fixtures while blocking unapproved committed secret-like assignments.
+- Expanded TypeScript scaffold coverage from 44 to 46 tests.
+- Updated the Phase 21 gaps tracker to mark local secret-scan classification as reduced while keeping production CI runner setup, managed secret storage, external scanning/audit, signing, and deployment approvals open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

@@ -14,6 +14,12 @@ import {
   isPhase21ContractGasBudgetCanonicalAuthority,
   type Phase21ContractGasBudgetManifest,
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
+import {
+  collectPhase21SecretScanFiles,
+  evaluatePhase21SecretScan,
+  isPhase21SecretScanCanonicalAuthority,
+  type Phase21SecretScanFile,
+} from "../tools/security/phase21_secret_scan_classifier_20260524";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
@@ -1596,6 +1602,52 @@ describe("Phase scaffold authority boundaries", () => {
       "missing_contract_gas_snapshot:ExampleTest:testMissingDeployment()",
     ]);
     expect(report.checks).not.toContain("contract_gas_budgets_within_scaffold_limits");
+  });
+
+  it("classifies Phase 21 secret scan findings without treating docs or vendored fixtures as leaks", () => {
+    const report = evaluatePhase21SecretScan({
+      files: collectPhase21SecretScanFiles("."),
+    });
+
+    expect(isPhase21SecretScanCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.secret_scan.classification.v1",
+      authority: "non_canonical_secret_scan_classifier",
+      status: "passed",
+      blockers: [],
+    });
+    expect(report.scannedFileCount).toBeGreaterThan(100);
+    expect(report.findingCount).toBeGreaterThan(0);
+    expect(report.checks).toContain("secret_scan_no_unclassified_secret_patterns");
+    expect(report.classificationCounts.documentation_policy_reference).toBeGreaterThan(0);
+    expect(report.classificationCounts.test_or_fixture_marker).toBeGreaterThan(0);
+    expect(report.classificationCounts.vendored_dependency_fixture).toBeGreaterThan(0);
+    expect(report.findings.every((finding) => finding.severity !== "blocker")).toBe(true);
+  });
+
+  it("blocks Phase 21 secret scan classification for unapproved secret-like assignments", () => {
+    const files: Phase21SecretScanFile[] = [
+      {
+        path: "src/unsafe_runtime_config.ts",
+        text: 'export const private_key = "abc123-live-value";\n',
+      },
+      {
+        path: "docs/security_policy.md",
+        text: "Never commit private keys, seed phrases, or auth tokens.\n",
+      },
+      {
+        path: "chain/contracts/lib/forge-std/test/StdCheats.t.sol",
+        text: 'string memory mnemonic = "test test test test test test test test test test test junk";\n',
+      },
+    ];
+
+    const report = evaluatePhase21SecretScan({ files });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toEqual(["unclassified_secret_pattern:src/unsafe_runtime_config.ts:1"]);
+    expect(report.classificationCounts.potential_committed_secret).toBe(1);
+    expect(report.classificationCounts.documentation_policy_reference).toBe(3);
+    expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {

@@ -26,8 +26,8 @@ jobs:
         run: |
           npm run typecheck
           npm test
-      - name: Secret scan placeholder
-        run: echo "Secret scanning gate placeholder."
+      - name: Secret scan classification gate
+        run: npm run test:secrets
       - name: Godot export placeholder
         run: echo "Run npm run test:godot:phase and export validation after Godot is installed in CI."
       - name: Foundry placeholder

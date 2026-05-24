@@ -44,7 +44,7 @@ Current local results:
 - Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
-- `npm test` runs 44 TypeScript scaffold tests.
+- `npm test` runs 46 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 26 Foundry scaffold tests, including targeted invariant checks across the current scaffold registries.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
@@ -52,7 +52,7 @@ Current local results:
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
 - `npm run test:godot:phase` runs 13 Godot scaffold checks.
 - Godot headless bootstrap passes.
-- Secret-pattern scans currently match only project redaction markers and vendored `forge-std` test/cheatcode references, not project secrets.
+- `npm run test:secrets` classifies documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures while blocking unapproved committed secret-like assignments.
 
 For the full local gate:
 
