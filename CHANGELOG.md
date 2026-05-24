@@ -215,6 +215,12 @@
 - Added local Godot coverage for non-canonical world map events, encounter-anchor reward authority rejection, lootable-session warnings, duplicate command cursor rejection, replay evidence packages, desync settlement blocking, and non-canonical settlement recommendations.
 - Updated the Phase 21 gaps tracker to mark targeted world/network runtime evidence coverage as partially reduced while keeping gameplay scenes, reconnect recovery, relay fallback, host migration, live networking services, production validators, exports, and device smoke tests open.
 
+## 2026-05-24 - Foundry Registry Invariant Harness
+- Added a bounded Foundry invariant handler for UniverseRoot -> Sector -> World -> Region -> Zone registration, status mutation, and supersession through the real `UniverseRegistry` interface.
+- Added invariant assertions for tracked record self-consistency, record-id recomputation, typed parents, nonzero manifests, creator binding, supersession bookkeeping, and bootstrap access stability.
+- Expanded Foundry scaffold coverage from 18 to 20 tests and kept the gas snapshot scoped to deterministic non-fuzz/non-invariant tests.
+- Updated the Phase 21 gaps tracker to mark targeted registry invariant coverage as partially reduced while keeping broader invariants, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

@@ -6,7 +6,7 @@ This is a scaffold-level gas drift baseline, not a production gas review.
 The baseline lives in `.gas-snapshot` and is checked with:
 
 ```bash
-forge snapshot --check .gas-snapshot --no-match-test testFuzz --fuzz-seed 0x515f7a5e20260523
+forge snapshot --check .gas-snapshot --no-match-test "(testFuzz|invariant)" --fuzz-seed 0x515f7a5e20260523
 ```
 
 From the repository root:
@@ -17,7 +17,7 @@ npm run test:contracts:gas
 
 ## Scope
 - Covers the deterministic Foundry scaffold tests.
-- Excludes fuzz tests from the gas snapshot because fuzz summary rows can vary and are already covered by `forge test -vvv`.
+- Excludes fuzz and invariant tests from the gas snapshot because those summary rows can vary and are already covered by `forge test -vvv`.
 - Uses the current `foundry.toml` compiler settings: Solidity 0.8.24, Cancun EVM, optimizer enabled, 200 runs, `via_ir = true`.
 
 ## Production Blockers
