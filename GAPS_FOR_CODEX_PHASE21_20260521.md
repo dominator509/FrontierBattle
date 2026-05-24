@@ -4,7 +4,7 @@
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
 
 ## Top Remaining Implementation Gaps
-1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
+1. Godot now has headless bootstrap, scaffold-level test coverage, and deterministic runtime primitive wiring for clock, seeded RNG, command-log hashing, and state hashing, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, verified canon sync endpoint, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, local indexer health observability/health endpoint/query-latency probe/alert routing, PostgreSQL migration-readiness/execution/dry-run harness, transaction-scoped Postgres writer, Postgres-compatible live-client transaction runner, transient retry/idempotent-write, rebuild-from-chain command, service runtime dispatch, operations runbook/readiness gate, and service runtime config harnesses, but real production database dry runs against a deployed target, live provider credentials, deployed monitoring, and deployment remain incomplete.
 4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id, hierarchy-parent, and governance signal-vote fuzz/property coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
@@ -69,7 +69,7 @@ The local build is now caught up to the Phase 20 scaffold validation surface:
 - TypeScript typecheck passes.
 - Vitest runs 42 scaffold tests covering proposal, Phase 08 indexer sync/verified canon sync endpoint/durable recovery/reorg repair/JSON-RPC ingestion/block-anchor detection/health observability/health endpoint/query-latency probe/alert routing/PostgreSQL migration-readiness/migration-execution/database-dry-run/transactional writer/live-client runner/retry-policy/rebuild-from-chain/service-runtime/operations-readiness/runtime-config wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
 - Foundry compiles all scaffold contracts and runs 3 registry/governance tests.
-- Godot scaffold tests run 5 authority/determinism checks with `npm run test:godot:phase`.
+- Godot scaffold tests run 8 authority/determinism checks with `npm run test:godot:phase`.
 - Godot headless loads the bootstrap scene successfully.
 
 ## Patch 03 Update - 2026-05-22
@@ -298,10 +298,19 @@ Foundry contract fuzz/property coverage was broadened locally:
 - `forge test -vvv` now runs 18 Foundry scaffold tests, while the gas snapshot remains scoped to 15 deterministic non-fuzz tests.
 - This reduces the documented Foundry fuzz/property coverage gap, but formal gas budgeting/review, deeper invariant coverage, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit remain incomplete.
 
+## Patch 28 Update - 2026-05-24
+Godot deterministic runtime scaffold coverage was broadened locally:
+
+- Added `DeterministicRandom.gd`, `DeterministicStateHasher.gd`, and `DeterministicCommandLog.gd` under the Godot client simulation runtime to cover the Phase 06 seeded RNG, state hasher, and command-log interface gap.
+- Wired the new deterministic runtime primitives into the bootstrap `RuntimeContext`.
+- Expanded `tests/PhaseScaffoldTestRunner.gd` to prove seeded RNG repeatability, dictionary-order-stable state hashing, command-log diagnostic timestamp exclusion, command-order-sensitive replay hashing, invalid command rejection, and non-settlement authority boundaries.
+- `npm run test:godot:phase` now runs 8 Godot authority/determinism checks, and `npm run build:godot:headless` still loads the bootstrap scene.
+- This reduces the documented Godot deterministic runtime test gap, but real gameplay scenes, broader combat/RPG/world/network runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
-- Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
+- Godot still needs real gameplay scenes, broader combat/RPG/world/network deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access and targeted fuzz/property coverage, guarded local/Base Sepolia deployment scripts, and gas snapshot drift checks, but still need full unit/property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Indexer/API now has fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, PostgreSQL migration-readiness/execution, local database dry-run harness, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, and service runtime config harnesses, but relay/session services, telemetry backend, creator tooling, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, backup restore verification, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.

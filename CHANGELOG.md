@@ -198,6 +198,12 @@
 - Updated the deterministic non-fuzz gas snapshot baseline after the test-contract change.
 - Updated the Phase 21 gaps tracker to mark targeted Foundry fuzz/property coverage as partially reduced while keeping invariant coverage, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
 
+## 2026-05-24 - Godot Deterministic Runtime Primitives
+- Added seeded RNG, state-hasher, and deterministic command-log GDScript primitives to the Godot simulation runtime.
+- Wired the primitives into the bootstrap runtime context without granting canonical or settlement authority.
+- Expanded the Godot headless scaffold runner from 5 to 8 checks for RNG repeatability, stable state hashing, command-order-sensitive replay hashing, diagnostic timestamp exclusion, and invalid command rejection.
+- Updated the Phase 21 gaps tracker to mark deterministic Godot runtime coverage as partially reduced while keeping gameplay scenes, combat/RPG/world/network runtime tests, platform exports, and device smoke tests open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
