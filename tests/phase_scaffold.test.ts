@@ -10,8 +10,12 @@ import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_in
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
+import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
-import { buildPhase08DevCanonRegisteredEvent } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
+import {
+  buildPhase08DevCanonRegisteredEvent,
+  Phase08FixtureChainEventSource,
+} from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
 import {
   CANON_RECORD_REGISTERED_TOPIC0,
   Phase08JsonRpcChainEventSource,
@@ -108,6 +112,84 @@ describe("Phase scaffold authority boundaries", () => {
     expect(response.diff?.changedRecords[0]?.recordId).toBe("dev-region-record");
     expect(response.diff?.changedRecords[0]?.manifestHash).toMatch(/^sha256:/);
     expect(harness.store.getCursor()?.lastProcessedBlock).toBe(100);
+  });
+
+  it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {
+    const source = new Phase08FixtureChainEventSource([
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 100,
+        logIndex: 0,
+        recordId: "rebuild-region-a",
+        manifestHash: "sha256:" + "1".repeat(64),
+      }),
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 101,
+        logIndex: 0,
+        recordId: "rebuild-region-b",
+        manifestHash: "sha256:" + "2".repeat(64),
+      }),
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 103,
+        logIndex: 1,
+        recordId: "rebuild-region-c",
+        manifestHash: "sha256:" + "3".repeat(64),
+      }),
+    ]);
+    const store = new Phase08InMemoryVerifiedRecordStore();
+    const command = new Phase08RebuildFromChainCommand({
+      chainId: 84532,
+      fromBlock: 100,
+      toBlock: 103,
+      batchSize: 2,
+      source,
+      sink: store,
+    });
+
+    const result = await command.run();
+
+    expect(command.isCanonicalAuthority()).toBe(false);
+    expect(result).toMatchObject({
+      authority: "non_canonical_indexer_rebuild",
+      chainId: 84532,
+      fromBlock: 100,
+      toBlock: 103,
+      batchSize: 2,
+      batchesProcessed: 2,
+      eventsIngested: 3,
+      warnings: [],
+    });
+    expect(result.batchSummaries).toEqual([
+      { fromBlock: 100, toBlock: 101, eventsIngested: 2 },
+      { fromBlock: 102, toBlock: 103, eventsIngested: 1 },
+    ]);
+    expect(result.finalCursor).toMatchObject({
+      chainId: 84532,
+      lastProcessedBlock: 103,
+      lastProcessedLogIndex: 1,
+    });
+    expect(store.isCanonicalAuthority()).toBe(false);
+    expect(store.listRecords().map((record) => record.recordId)).toEqual([
+      "rebuild-region-a",
+      "rebuild-region-b",
+      "rebuild-region-c",
+    ]);
+  });
+
+  it("rejects invalid Phase 08 rebuild ranges before ingestion", () => {
+    const source = new Phase08FixtureChainEventSource([]);
+    const store = new Phase08InMemoryVerifiedRecordStore();
+
+    expect(
+      () =>
+        new Phase08RebuildFromChainCommand({
+          chainId: 84532,
+          fromBlock: 105,
+          toBlock: 100,
+          source,
+          sink: store,
+        }),
+    ).toThrow("toBlock must be >= fromBlock");
+    expect(store.getCursor()).toBeUndefined();
   });
 
   it("recovers Phase 08 durable indexer records and cursor state", async () => {

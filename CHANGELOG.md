@@ -144,6 +144,12 @@
 - Expanded Vitest coverage from 24 to 26 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark runtime service configuration as partially reduced while keeping real database dry runs, production RPC credentials, deployed monitoring, service hosting, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Rebuild From Chain Command
+- Added a non-canonical rebuild-from-chain command over the existing Phase 08 event source, listener, and sink contracts.
+- Added coverage proving fixture chain events rebuild the local indexer mirror in deterministic batches and invalid ranges fail before ingestion.
+- Expanded Vitest coverage from 26 to 28 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark the documented rebuild command/cache rebuilding gap as partially reduced while keeping real database dry runs, production RPC credentials, deployed monitoring, service hosting, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
