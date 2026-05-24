@@ -126,6 +126,12 @@
 - Expanded Vitest coverage from 18 to 20 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark migration execution as partially reduced while keeping live database client wiring, database dry runs, retries, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Live Postgres Runner
+- Added a Postgres-compatible transaction runner that opens, commits, rolls back, and releases live database clients through the Phase 08 transaction interface.
+- Added coverage proving verified-record writes forward parameterized SQL through the runner and rollback on statement failure.
+- Expanded Vitest coverage from 20 to 22 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark live database client wiring as partially reduced while keeping real database dry runs, deployment packaging, retries, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

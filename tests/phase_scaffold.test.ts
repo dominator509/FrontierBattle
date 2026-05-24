@@ -38,6 +38,11 @@ import {
   Phase08PostgresMigrationExecutor,
 } from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
 import {
+  Phase08NodePostgresTransactionRunner,
+  type Phase08PgLikeClient,
+  type Phase08PgLikePool,
+} from "../indexer/persistence/phase08_node_postgres_transaction_runner_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
@@ -459,6 +464,70 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.commits).toEqual([]);
   });
 
+  it("wires Phase 08 Postgres statements through a live-client transaction runner", async () => {
+    const pool = new FakePhase08PgPool();
+    const runner = new Phase08NodePostgresTransactionRunner(pool);
+    const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    await writer.writeVerifiedEvent(
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 212,
+        logIndex: 1,
+        recordId: "postgres-live-runner-record",
+        manifestHash: "sha256:" + "f".repeat(64),
+      }),
+    );
+
+    expect(pool.connectCount).toBe(1);
+    expect(pool.client.releaseErrors).toEqual([undefined]);
+    expect(pool.client.queries.map((query) => query.text.trim().split(/\s+/)[0])).toEqual([
+      "BEGIN",
+      "INSERT",
+      "INSERT",
+      "INSERT",
+      "COMMIT",
+    ]);
+    expect(pool.client.queries[2]?.values?.slice(0, 5)).toEqual([
+      84532,
+      "postgres-live-runner-record",
+      "Region",
+      "ACTIVE",
+      "sha256:" + "f".repeat(64),
+    ]);
+  });
+
+  it("rolls back Phase 08 live-client transactions on statement failure", async () => {
+    const pool = new FakePhase08PgPool("phase08_indexer_cursor");
+    const runner = new Phase08NodePostgresTransactionRunner(pool);
+    const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    await expect(
+      writer.acceptVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          blockNumber: 213,
+          logIndex: 0,
+          recordId: "postgres-live-runner-failing-record",
+          manifestHash: "sha256:" + "9".repeat(64),
+        }),
+      ),
+    ).rejects.toThrow("Injected live Postgres failure for phase08_indexer_cursor");
+
+    expect(pool.client.queries.map((query) => query.text.trim().split(/\s+/)[0])).toEqual([
+      "BEGIN",
+      "INSERT",
+      "INSERT",
+      "INSERT",
+      "ROLLBACK",
+    ]);
+    expect(pool.client.releaseErrors[0]?.message).toBe("Injected live Postgres failure for phase08_indexer_cursor");
+  });
+
   it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
     const runner = new FakePhase08PostgresTransactionRunner();
     const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
@@ -703,6 +772,39 @@ class FakePhase08PostgresTransactionRunner implements Phase08PostgresTransaction
       this.commits.push(false);
       throw error;
     }
+  }
+}
+
+class FakePhase08PgPool implements Phase08PgLikePool {
+  readonly client: FakePhase08PgClient;
+  connectCount = 0;
+
+  constructor(failOnTextIncludes?: string) {
+    this.client = new FakePhase08PgClient(failOnTextIncludes);
+  }
+
+  async connect(): Promise<Phase08PgLikeClient> {
+    this.connectCount += 1;
+    return this.client;
+  }
+}
+
+class FakePhase08PgClient implements Phase08PgLikeClient {
+  readonly queries: { text: string; values?: readonly unknown[] }[] = [];
+  readonly releaseErrors: (Error | undefined)[] = [];
+
+  constructor(private readonly failOnTextIncludes?: string) {}
+
+  async query(text: string, values?: readonly unknown[]): Promise<unknown> {
+    this.queries.push({ text, values });
+    if (this.failOnTextIncludes && text.includes(this.failOnTextIncludes)) {
+      throw new Error(`Injected live Postgres failure for ${this.failOnTextIncludes}`);
+    }
+    return { rowCount: 1 };
+  }
+
+  release(error?: Error): void {
+    this.releaseErrors.push(error);
   }
 }
 
