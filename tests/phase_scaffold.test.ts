@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -20,10 +21,19 @@ import {
 import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
 import { evaluatePhase08IndexerHealth } from "../indexer/observability/phase08_indexer_health_monitor_20260523";
 import {
+  evaluatePhase08DatabaseReadiness,
+  PHASE08_POSTGRES_MIGRATION_ID,
+  PHASE08_REQUIRED_POSTGRES_TABLES,
+  validatePhase08PostgresMigration,
+} from "../indexer/persistence/phase08_database_readiness_gate_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
 import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chain_event_listener_20260521";
+
+const PHASE08_POSTGRES_MIGRATION_PATH =
+  "indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql";
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -351,6 +361,48 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).toEqual(["reorg_detector_block_hash_mismatch"]);
     expect(report.telemetry.severity).toBe("critical");
     expect(acceptTelemetryReport(report.telemetry).accepted).toBe(true);
+  });
+
+  it("validates the Phase 08 PostgreSQL migration contract for non-canonical persistence", () => {
+    const sql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const result = validatePhase08PostgresMigration(sql);
+
+    expect(result).toMatchObject({
+      migrationId: PHASE08_POSTGRES_MIGRATION_ID,
+      passed: true,
+      authority: "non_canonical_indexer_mirror",
+      findings: [],
+    });
+    expect(result.requiredTables).toEqual([...PHASE08_REQUIRED_POSTGRES_TABLES]);
+  });
+
+  it("blocks Phase 08 database readiness until production database operations are configured", () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const blocked = evaluatePhase08DatabaseReadiness({
+      migrationSql,
+      databaseUrlConfigured: false,
+      migrationRunnerConfigured: false,
+      backupsConfigured: false,
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.authority).toBe("non_canonical_indexer_mirror");
+    expect(blocked.migration.passed).toBe(true);
+    expect(blocked.blockers).toEqual([
+      "production_database_url_not_configured",
+      "migration_runner_not_configured",
+      "database_backups_not_configured",
+    ]);
+
+    const readyForDryRun = evaluatePhase08DatabaseReadiness({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+    });
+
+    expect(readyForDryRun.status).toBe("ready_for_dry_run");
+    expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
   });
 
   it("rejects out-of-sequence relay commands", () => {

@@ -108,6 +108,12 @@
 - Expanded Vitest coverage from 12 to 14 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark local observability as partially reduced while keeping deployed monitoring, alert routing, production database transactions, and service deployment open.
 
+## 2026-05-23 - Phase 08 PostgreSQL Migration Contract
+- Added a Phase 08 PostgreSQL migration artifact for cursor, block-anchor, verified-record, reorg-repair, metadata, and migration-journal tables.
+- Added a database readiness gate that validates the SQL contract and blocks production readiness until database URL, migration runner, and backups are configured.
+- Expanded Vitest coverage from 14 to 16 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark production database schema readiness as partially reduced while keeping live PostgreSQL connectivity, transactional writes, secrets, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

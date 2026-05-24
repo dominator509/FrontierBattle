@@ -6,10 +6,10 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Top Remaining Implementation Gaps
 1. Godot now has headless bootstrap and scaffold-level test coverage, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
-3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, and local indexer health observability harnesses, but production database persistence, live provider credentials, deployed monitoring, and deployment remain incomplete.
+3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, local indexer health observability, and PostgreSQL migration-readiness harnesses, but live production database persistence, live provider credentials, deployed monitoring, and deployment remain incomplete.
 4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id fuzz coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper fuzz/invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
-6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, filesystem-backed recovery coverage, reorg-aware cursor repair coverage, an `eth_getLogs` JSON-RPC source boundary, block-anchor reorg detection, and a non-canonical health/telemetry gate, but they are not connected to production RPC credentials, production database, deployed monitor, or deployed service.
+6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, filesystem-backed recovery coverage, reorg-aware cursor repair coverage, an `eth_getLogs` JSON-RPC source boundary, block-anchor reorg detection, a non-canonical health/telemetry gate, and a PostgreSQL schema/readiness contract, but they are not connected to production RPC credentials, a live production database, deployed monitor, or deployed service.
 7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
 8. Multiplayer sessions, replay validation, reconnect/desync handling, relay fallback, and host migration are scaffold-level only.
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
@@ -20,7 +20,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, expand Foundry access/lifecycle/fuzz coverage, and add real indexer/API persistence/RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
+Continue turning scaffold gates into executable production gates: broaden Godot runtime tests, expand Foundry access/lifecycle/fuzz coverage, and add real indexer/API transactional persistence, RPC integration, deployed monitoring, and service runtime wiring behind test fixtures.
 
 ## Patch 01 Update - 2026-05-22
 Repository hygiene and dependency baseline work completed locally:
@@ -67,7 +67,7 @@ The local build is now caught up to the Phase 20 scaffold validation surface:
 - Phase 14-18 validation now checks the restored schema/fixture surface for visual identity, networking, hosting, mod/content packs, and telemetry privacy, including local fixture-to-schema validation.
 - Phase 19 validation now checks restored testing runtime scaffolds plus security/test registry helpers.
 - TypeScript typecheck passes.
-- Vitest runs 14 scaffold tests covering proposal, Phase 08 indexer sync/durable recovery/reorg repair/JSON-RPC ingestion/block-anchor detection/health observability wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
+- Vitest runs 16 scaffold tests covering proposal, Phase 08 indexer sync/durable recovery/reorg repair/JSON-RPC ingestion/block-anchor detection/health observability/PostgreSQL migration-readiness wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
 - Foundry compiles all scaffold contracts and runs 3 registry/governance tests.
 - Godot scaffold tests run 5 authority/determinism checks with `npm run test:godot:phase`.
 - Godot headless loads the bootstrap scene successfully.
@@ -163,11 +163,20 @@ TypeScript/indexer health observability was reduced locally:
 - Vitest now runs 14 scaffold tests.
 - This reduces the local monitoring/observability gap, but production RPC credentials, deployed service health checks, production database transactions, alert routing, dashboards, deployment, and operations runbooks remain incomplete.
 
+## Patch 13 Update - 2026-05-23
+TypeScript/indexer database persistence readiness was reduced locally:
+
+- Added `indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql` as the first Phase 08 PostgreSQL migration folder artifact for cursor, block-anchor, verified-record, repair, metadata, and migration-journal tables.
+- Added `indexer/persistence/phase08_database_readiness_gate_20260524.ts` to validate the migration contract, enforce non-canonical database authority, and surface missing production database URL, migration runner, and backup configuration.
+- Expanded Vitest coverage to read the actual SQL migration file, validate required tables/constraints/indexes, and prove production database readiness remains blocked until operational configuration exists.
+- Vitest now runs 16 scaffold tests.
+- This reduces the production database persistence gap from missing schema to validated migration contract, but live PostgreSQL connectivity, migration execution, transactional record writes, backups, deployment secrets, and database operations runbooks remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
 - Godot still needs real gameplay scenes, broader deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access coverage, guarded local/Base Sepolia deployment scripts, and gas snapshot drift checks, but still need full unit/fuzz/property/invariant coverage, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
-- Indexer/API now has fixture-backed local ingest/sync, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, and local health/telemetry observability harnesses, but relay/session services, telemetry backend, creator tooling, release infrastructure, production RPC credentials, production database persistence, deployed monitoring/observability, and deployment remain incomplete.
+- Indexer/API now has fixture-backed local ingest/sync, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, and PostgreSQL migration-readiness harnesses, but relay/session services, telemetry backend, creator tooling, release infrastructure, production RPC credentials, live production database persistence, deployed monitoring/observability, and deployment remain incomplete.
 - Foundry reports a timestamp-lint warning in `GovernanceProposalRegistry.sol`; this is acceptable for bootstrap scaffolding but must be reviewed before production governance.
 - Secret scanning should exclude or classify vendored `forge-std` test fixtures separately from project-owned code before CI starts treating these matches as release blockers.
