@@ -1,0 +1,106 @@
+import {
+  PHASE08_VERIFIED_CANON_SYNC_PATH,
+  type Phase08VerifiedCanonSyncEndpoint,
+  type Phase08VerifiedCanonSyncHttpRequest,
+  type Phase08VerifiedCanonSyncHttpResponse,
+} from "../api/phase08_verified_canon_sync_endpoint_20260524";
+import {
+  PHASE08_INDEXER_HEALTH_PATH,
+  type Phase08IndexerHealthEndpoint,
+  type Phase08IndexerHealthHttpRequest,
+  type Phase08IndexerHealthHttpResponse,
+} from "../observability/phase08_indexer_health_endpoint_20260524";
+import {
+  evaluatePhase08IndexerRuntimeConfig,
+  type Phase08IndexerRuntimeConfigReport,
+} from "./phase08_indexer_runtime_config_20260524";
+
+const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_service_runtime";
+
+export type Phase08IndexerServiceRuntimeStatus = "ready_for_dry_run" | "blocked";
+export type Phase08IndexerServiceRuntimeRequest = Phase08VerifiedCanonSyncHttpRequest | Phase08IndexerHealthHttpRequest;
+export type Phase08IndexerServiceRuntimeResponse =
+  | Phase08VerifiedCanonSyncHttpResponse
+  | Phase08IndexerHealthHttpResponse
+  | Phase08IndexerServiceRuntimeErrorResponse;
+
+export interface Phase08IndexerServiceRuntimeOptions {
+  env: Record<string, string | undefined>;
+  syncEndpoint: Phase08VerifiedCanonSyncEndpoint;
+  healthEndpoint: Phase08IndexerHealthEndpoint;
+}
+
+export interface Phase08IndexerServiceRuntimeReport {
+  schemaVersion: "phase08.indexer.service_runtime.v1";
+  authority: typeof NON_CANONICAL_AUTHORITY;
+  status: Phase08IndexerServiceRuntimeStatus;
+  runtimeConfig: Phase08IndexerRuntimeConfigReport;
+  mountedRoutes: readonly string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase08IndexerServiceRuntimeErrorResponse {
+  statusCode: number;
+  headers: Record<string, string>;
+  body: {
+    authority: typeof NON_CANONICAL_AUTHORITY;
+    ok: false;
+    errors: string[];
+  };
+}
+
+export class Phase08IndexerServiceRuntime {
+  private readonly runtimeConfig: Phase08IndexerRuntimeConfigReport;
+  private readonly mountedRoutes = [PHASE08_VERIFIED_CANON_SYNC_PATH, PHASE08_INDEXER_HEALTH_PATH] as const;
+
+  constructor(private readonly options: Phase08IndexerServiceRuntimeOptions) {
+    this.runtimeConfig = evaluatePhase08IndexerRuntimeConfig(options.env);
+  }
+
+  startupReport(): Phase08IndexerServiceRuntimeReport {
+    return {
+      schemaVersion: "phase08.indexer.service_runtime.v1",
+      authority: NON_CANONICAL_AUTHORITY,
+      status: this.runtimeConfig.status,
+      runtimeConfig: this.runtimeConfig,
+      mountedRoutes: this.mountedRoutes,
+      blockers: [...this.runtimeConfig.blockers],
+      warnings: [...this.runtimeConfig.warnings],
+    };
+  }
+
+  async handle(request: Phase08IndexerServiceRuntimeRequest): Promise<Phase08IndexerServiceRuntimeResponse> {
+    if (this.runtimeConfig.status === "blocked") {
+      return this.error(503, this.runtimeConfig.blockers);
+    }
+    if (request.path === PHASE08_VERIFIED_CANON_SYNC_PATH) {
+      return this.options.syncEndpoint.handle(request as Phase08VerifiedCanonSyncHttpRequest);
+    }
+    if (request.path === PHASE08_INDEXER_HEALTH_PATH) {
+      return this.options.healthEndpoint.handle(request as Phase08IndexerHealthHttpRequest);
+    }
+    return this.error(404, ["phase08_indexer_service_route_not_found"]);
+  }
+
+  isCanonicalAuthority(): false {
+    return false;
+  }
+
+  private error(statusCode: number, errors: string[]): Phase08IndexerServiceRuntimeErrorResponse {
+    return {
+      statusCode,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "x-phase08-authority": NON_CANONICAL_AUTHORITY,
+        "x-canonical-authority": "false",
+      },
+      body: {
+        authority: NON_CANONICAL_AUTHORITY,
+        ok: false,
+        errors,
+      },
+    };
+  }
+}

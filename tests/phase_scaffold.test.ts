@@ -68,6 +68,7 @@ import {
   evaluatePhase08IndexerRuntimeConfig,
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
 } from "../indexer/runtime/phase08_indexer_runtime_config_20260524";
+import { Phase08IndexerServiceRuntime } from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
 import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
@@ -1183,6 +1184,118 @@ describe("Phase scaffold authority boundaries", () => {
     expect(JSON.stringify(report)).not.toContain("not-a-committed-secret");
   });
 
+  it("blocks Phase 08 service runtime dispatch when startup configuration is missing", async () => {
+    const harness = new Phase08IndexerSyncHarness([]);
+    const runtime = new Phase08IndexerServiceRuntime({
+      env: {},
+      syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
+      healthEndpoint: new Phase08IndexerHealthEndpoint({
+        getHealthReport: () =>
+          evaluatePhase08IndexerHealth({
+            expectedChainId: 84532,
+            records: [],
+            readiness: {
+              productionRpcConfigured: false,
+              productionDatabaseConfigured: false,
+              deployedServiceConfigured: false,
+              alertingConfigured: false,
+            },
+          }),
+      }),
+    });
+
+    const startup = runtime.startupReport();
+    const response = await runtime.handle({
+      method: "POST",
+      path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      body: {
+        clientVersion: "phase08-dev-client",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: 84532,
+      },
+    });
+
+    expect(runtime.isCanonicalAuthority()).toBe(false);
+    expect(startup).toMatchObject({
+      schemaVersion: "phase08.indexer.service_runtime.v1",
+      authority: "non_canonical_indexer_service_runtime",
+      status: "blocked",
+      mountedRoutes: [PHASE08_VERIFIED_CANON_SYNC_PATH, PHASE08_INDEXER_HEALTH_PATH],
+      blockers: [
+        "missing_phase08_indexer_rpc_url",
+        "missing_phase08_indexer_database_url",
+        "missing_phase08_indexer_chain_id",
+        "missing_phase08_indexer_contract_addresses",
+        "missing_phase08_indexer_deployment_start_block",
+        "missing_phase08_indexer_confirmation_depth",
+        "missing_phase08_indexer_health_port",
+      ],
+    });
+    expect(response).toMatchObject({
+      statusCode: 503,
+      body: {
+        authority: "non_canonical_indexer_service_runtime",
+        ok: false,
+        errors: startup.blockers,
+      },
+    });
+  });
+
+  it("dispatches Phase 08 service runtime requests through mounted fixture endpoints", async () => {
+    const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
+    await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    const runtime = new Phase08IndexerServiceRuntime({
+      env: buildReadyPhase08RuntimeEnv(),
+      syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
+      healthEndpoint: new Phase08IndexerHealthEndpoint({
+        getHealthReport: () =>
+          evaluatePhase08IndexerHealth({
+            expectedChainId: 84532,
+            cursor: harness.store.getCursor(),
+            currentHeadBlock: 100,
+            records: harness.store.listRecords(),
+            readiness: {
+              productionRpcConfigured: true,
+              productionDatabaseConfigured: true,
+              deployedServiceConfigured: true,
+              alertingConfigured: true,
+            },
+          }),
+      }),
+    });
+
+    const startup = runtime.startupReport();
+    const syncResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      body: {
+        clientVersion: "phase08-dev-client",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: 84532,
+      },
+    });
+    const healthResponse = await runtime.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    const missingResponse = await runtime.handle({ method: "GET", path: "/phase08/missing" });
+
+    expect(startup.status).toBe("ready_for_dry_run");
+    expect(startup.blockers).toEqual([]);
+    expect(startup.runtimeConfig.config?.healthPort).toBe(8080);
+    expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
+    expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
+    expect(missingResponse).toMatchObject({
+      statusCode: 404,
+      body: {
+        authority: "non_canonical_indexer_service_runtime",
+        ok: false,
+        errors: ["phase08_indexer_service_route_not_found"],
+      },
+    });
+    expect(JSON.stringify(startup)).not.toContain("secret-password");
+    expect(JSON.stringify(startup)).not.toContain("not-a-committed-secret");
+  });
+
   it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
     const runner = new FakePhase08PostgresTransactionRunner();
     const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
@@ -1490,6 +1603,19 @@ function postgresError(code: string, message: string): Error & { code: string } 
 function steppedClock(values: number[]): () => number {
   let index = 0;
   return () => values[Math.min(index++, values.length - 1)] ?? 0;
+}
+
+function buildReadyPhase08RuntimeEnv(): Record<string, string> {
+  return {
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl]: "https://rpc.example.invalid/v2/not-a-committed-secret",
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl]:
+      "postgresql://indexer:secret-password@db.example.invalid:5432/frontier?sslmode=require",
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.chainId]: "84532",
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.contractAddresses]: ["0x" + "a".repeat(40), "0x" + "b".repeat(40)].join(","),
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.deploymentStartBlock]: "100",
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth]: "12",
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort]: "8080",
+  };
 }
 
 function buildCanonRecordRegisteredRpcLog(input: {

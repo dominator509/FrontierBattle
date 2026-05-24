@@ -180,6 +180,12 @@
 - Expanded Vitest coverage from 36 to 38 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark local alert-routing wiring as partially reduced while keeping real notification integrations, deployed dashboards, production RPC credentials, real production database targets, service hosting, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Indexer Service Runtime
+- Added a non-canonical service runtime boundary over the Phase 08 runtime config gate, verified canon sync endpoint, and health endpoint.
+- Added coverage proving missing startup configuration blocks dispatch and ready fixture configuration routes sync/health requests without leaking URL secrets.
+- Expanded Vitest coverage from 38 to 40 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark fixture-backed service runtime wiring as partially reduced while keeping real service hosting, production RPC credentials, real production database targets, deployed monitoring, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
