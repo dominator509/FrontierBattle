@@ -15,8 +15,8 @@ apps/godot-client/project/project.godot
 
 ## Current Known Load Risks
 - `project.godot` now loads the bootstrap scene in headless mode.
-- `src/bootstrap/Main.gd` preloads runtime, canon, cache, deterministic simulation, command-log, state-hash, and input scripts.
-- `tests/PhaseScaffoldTestRunner.gd` provides scaffold-level headless checks for authority boundaries, deterministic clock/RNG behavior, state hashing, and command-log replay hashing.
+- `src/bootstrap/Main.gd` preloads runtime, canon, manifest verification, cache, deterministic simulation, command-log, state-hash, and input scripts.
+- `tests/PhaseScaffoldTestRunner.gd` provides scaffold-level headless checks for authority boundaries, deterministic clock/RNG behavior, state hashing, command-log replay hashing, local manifest verification, and targeted combat/RPG evidence flows.
 
 These are tracked implementation gaps, not production-ready behavior.
 

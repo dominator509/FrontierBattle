@@ -204,6 +204,12 @@
 - Expanded the Godot headless scaffold runner from 5 to 8 checks for RNG repeatability, stable state hashing, command-order-sensitive replay hashing, diagnostic timestamp exclusion, and invalid command rejection.
 - Updated the Phase 21 gaps tracker to mark deterministic Godot runtime coverage as partially reduced while keeping gameplay scenes, combat/RPG/world/network runtime tests, platform exports, and device smoke tests open.
 
+## 2026-05-24 - Godot Combat/RPG Evidence Harness
+- Added a Godot manifest verifier for local package hash checks without granting canonical authority.
+- Expanded the Godot headless scaffold runner from 8 to 11 checks for Phase 10 tactical board/result evidence, Phase 11 progression candidate formatting, and package manifest hash verification.
+- Fixed Phase 10/11 GDScript parse warnings that surfaced when the Godot runner loaded the scaffold runtime modules.
+- Updated the Phase 21 gaps tracker to mark targeted combat/RPG evidence and manifest-verification coverage as partially reduced while keeping gameplay scenes, world/network runtime tests, platform exports, production validators, and settlement integration open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

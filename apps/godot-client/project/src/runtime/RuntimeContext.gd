@@ -2,6 +2,7 @@ extends RefCounted
 class_name RuntimeContext
 
 var canon_client: Variant
+var manifest_verifier: Variant
 var local_cache: Variant
 var clock: Variant
 var random: Variant

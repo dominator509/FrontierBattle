@@ -2,6 +2,7 @@ extends Node
 
 const RuntimeContext = preload("res://src/runtime/RuntimeContext.gd")
 const CanonClient = preload("res://src/canon/CanonClient.gd")
+const CanonManifestVerifier = preload("res://src/canon/CanonManifestVerifier.gd")
 const LocalVerifiedCache = preload("res://src/cache/LocalVerifiedCache.gd")
 const DeterministicClock = preload("res://src/simulation/DeterministicClock.gd")
 const DeterministicRandom = preload("res://src/simulation/DeterministicRandom.gd")
@@ -18,6 +19,7 @@ func _ready() -> void:
 
     runtime_context = RuntimeContext.new()
     runtime_context.canon_client = CanonClient.new()
+    runtime_context.manifest_verifier = CanonManifestVerifier.new()
     runtime_context.local_cache = LocalVerifiedCache.new()
     runtime_context.clock = DeterministicClock.new()
     runtime_context.random = DeterministicRandom.new()

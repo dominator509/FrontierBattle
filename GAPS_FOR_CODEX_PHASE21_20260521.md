@@ -4,13 +4,13 @@
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
 
 ## Top Remaining Implementation Gaps
-1. Godot now has headless bootstrap, scaffold-level test coverage, and deterministic runtime primitive wiring for clock, seeded RNG, command-log hashing, and state hashing, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
-2. GDScript scaffolds have deterministic/authority-boundary smoke tests, but combat/RPG/world/network runtime coverage is not yet broad enough for production.
+1. Godot now has headless bootstrap, scaffold-level test coverage, deterministic runtime primitive wiring for clock, seeded RNG, command-log hashing, and state hashing, plus local manifest verification and targeted combat/RPG evidence checks, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
+2. GDScript scaffolds have deterministic/authority-boundary smoke tests with targeted combat/RPG runtime evidence coverage, but world/network runtime coverage and deeper gameplay validation are not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, verified canon sync endpoint, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, local indexer health observability/health endpoint/query-latency probe/alert routing, PostgreSQL migration-readiness/execution/dry-run harness, transaction-scoped Postgres writer, Postgres-compatible live-client transaction runner, transient retry/idempotent-write, rebuild-from-chain command, service runtime dispatch, operations runbook/readiness gate, and service runtime config harnesses, but real production database dry runs against a deployed target, live provider credentials, deployed monitoring, and deployment remain incomplete.
 4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id, hierarchy-parent, and governance signal-vote fuzz/property coverage, guarded local/Base Sepolia deployment scripts with local dry-run validation, and a deterministic gas-snapshot drift gate, but formal gas review, deeper invariant tests, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
 5. Canon package verification is scaffolded and locally validated for dev fixtures, but not end-to-end production-ready with real content-addressed storage.
 6. Indexer/API services now have local fixture-backed ingest-to-sync wiring, a verified canon sync endpoint boundary, filesystem-backed recovery coverage, reorg-aware cursor repair coverage, an `eth_getLogs` JSON-RPC source boundary, block-anchor reorg detection, a non-canonical health/telemetry gate, a local health-check endpoint boundary, an indexer query-latency probe, a local alert-routing gate, a fixture-backed service runtime dispatcher, an operations runbook/readiness gate, a PostgreSQL schema/readiness/execution contract, a local database dry-run harness, a transaction-scoped Postgres write boundary, a Postgres-compatible transaction runner, transient retry policy, a rebuild-from-chain command harness, and a secret-redacted runtime config gate, but they are not connected to production RPC credentials, a real production database dry-run target, deployed monitor, or deployed service.
-7. Combat/RPG deterministic simulation needs deeper runtime validation and fixture expansion.
+7. Combat/RPG deterministic simulation now has a local Godot evidence fixture for combat result and progression candidate hashing, but still needs deeper runtime validation and fixture expansion.
 8. Multiplayer sessions, replay validation, reconnect/desync handling, relay fallback, and host migration are scaffold-level only.
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
 10. Creator/editor tooling and UDL/content manifests are scaffold-level only.
@@ -69,7 +69,7 @@ The local build is now caught up to the Phase 20 scaffold validation surface:
 - TypeScript typecheck passes.
 - Vitest runs 42 scaffold tests covering proposal, Phase 08 indexer sync/verified canon sync endpoint/durable recovery/reorg repair/JSON-RPC ingestion/block-anchor detection/health observability/health endpoint/query-latency probe/alert routing/PostgreSQL migration-readiness/migration-execution/database-dry-run/transactional writer/live-client runner/retry-policy/rebuild-from-chain/service-runtime/operations-readiness/runtime-config wiring, session validation, relay ordering, telemetry redaction, Phase 19 security/test registry boundaries, and Phase 20 release-gate blockers.
 - Foundry compiles all scaffold contracts and runs 3 registry/governance tests.
-- Godot scaffold tests run 8 authority/determinism checks with `npm run test:godot:phase`.
+- Godot scaffold tests run 11 authority/determinism/evidence checks with `npm run test:godot:phase`.
 - Godot headless loads the bootstrap scene successfully.
 
 ## Patch 03 Update - 2026-05-22
@@ -306,6 +306,16 @@ Godot deterministic runtime scaffold coverage was broadened locally:
 - Expanded `tests/PhaseScaffoldTestRunner.gd` to prove seeded RNG repeatability, dictionary-order-stable state hashing, command-log diagnostic timestamp exclusion, command-order-sensitive replay hashing, invalid command rejection, and non-settlement authority boundaries.
 - `npm run test:godot:phase` now runs 8 Godot authority/determinism checks, and `npm run build:godot:headless` still loads the bootstrap scene.
 - This reduces the documented Godot deterministic runtime test gap, but real gameplay scenes, broader combat/RPG/world/network runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests remain incomplete.
+
+## Patch 29 Update - 2026-05-24
+Godot combat/RPG evidence and manifest verification coverage was broadened locally:
+
+- Added `CanonManifestVerifier.gd` to verify local package manifest fields, safe package paths, package SHA-256, and non-canonical verifier authority inside the Godot client.
+- Wired the manifest verifier into the bootstrap `RuntimeContext`.
+- Expanded `tests/PhaseScaffoldTestRunner.gd` to load Phase 10/11 GDScript runtime scaffolds in Godot, validate a deterministic tactical board/path/result evidence flow, apply a Phase 11 progression candidate, verify package manifest hash behavior, and keep combat/progression outputs as unvalidated/non-settlement evidence.
+- Fixed Godot parse warnings in the Phase 10 combat resolver and Phase 11 progression resolver that only surfaced once those scaffold scripts were loaded by the Godot runner.
+- `npm run test:godot:phase` now runs 11 authority/determinism/evidence checks, and `npm run build:godot:headless` still loads the bootstrap scene.
+- This reduces the documented combat/RPG evidence and manifest-verification test gap, but real gameplay scenes, broader world/network runtime tests, export presets, platform export validation, device smoke tests, production validator services, and settlement integration remain incomplete.
 
 Remaining production-readiness gaps:
 

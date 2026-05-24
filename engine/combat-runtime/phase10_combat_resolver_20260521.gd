@@ -6,9 +6,9 @@ static func resolve_basic_attack(attacker: Dictionary, defender: Dictionary, rul
 	var attack := int(attacker.get("attack", 1))
 	var defense := int(defender.get("defense", 0))
 	var min_damage := int(rules.get("min_damage", 1))
-	var damage := max(min_damage, attack - defense)
+	var damage: int = max(min_damage, attack - defense)
 	var hp_before := int(defender.get("hp", 1))
-	var hp_after := max(0, hp_before - damage)
+	var hp_after: int = max(0, hp_before - damage)
 	var defender_state := "ALIVE"
 	if hp_after <= 0:
 		defender_state = "DOWNED" if bool(rules.get("use_downed_state", true)) else "DEAD"
