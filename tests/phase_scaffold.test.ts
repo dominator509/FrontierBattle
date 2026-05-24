@@ -34,6 +34,10 @@ import {
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
 import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
+  isPhase08IndexerAlertRouterCanonicalAuthority,
+  routePhase08IndexerAlerts,
+} from "../indexer/observability/phase08_indexer_alert_router_20260524";
+import {
   evaluatePhase08DatabaseReadiness,
   PHASE08_POSTGRES_MIGRATION_ID,
   PHASE08_REQUIRED_POSTGRES_TABLES,
@@ -286,6 +290,103 @@ describe("Phase scaffold authority boundaries", () => {
     expect(failingReport.blockers).toEqual(["indexer_query_status_not_ok"]);
     expect(failingReport.telemetry.severity).toBe("error");
     expect(acceptTelemetryReport(failingReport.telemetry).accepted).toBe(true);
+  });
+
+  it("routes Phase 08 indexer alerts without granting settlement authority", async () => {
+    const healthTelemetry = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      readiness: {
+        productionRpcConfigured: false,
+        productionDatabaseConfigured: false,
+        deployedServiceConfigured: false,
+        alertingConfigured: true,
+      },
+      records: [],
+    }).telemetry;
+    const harness = new Phase08IndexerSyncHarness([]);
+    const latencyTelemetry = (
+      await new Phase08IndexerQueryLatencyProbe({
+        endpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
+        request: {
+          method: "POST",
+          path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+          body: {
+            clientVersion: "phase08-dev-client",
+            schemaVersion: "phase08.sync.v1",
+            localCanonVersion: "phase08-empty",
+            chainId: 84532,
+          },
+        },
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        now: steppedClock([4_000, 4_075]),
+      }).run()
+    ).telemetry;
+
+    const result = routePhase08IndexerAlerts({
+      alertingConfigured: true,
+      routes: [
+        { routeId: "indexer-ops", minimumSeverity: "warning", enabled: true },
+        { routeId: "critical-page", minimumSeverity: "critical", enabled: true },
+      ],
+      telemetryReports: [healthTelemetry, latencyTelemetry],
+    });
+
+    expect(isPhase08IndexerAlertRouterCanonicalAuthority()).toBe(false);
+    expect(result.status).toBe("ready");
+    expect(result.checks).toEqual([
+      "alerting_configured",
+      "alert_route_configured",
+      "phase08_indexer_telemetry_validated",
+    ]);
+    expect(result.blockers).toEqual([]);
+    expect(result.droppedReportCount).toBe(0);
+    expect(result.routedAlerts.map((alert) => [alert.routeId, alert.classification, alert.severity])).toEqual([
+      ["indexer-ops", "PHASE08_INDEXER_HEALTH", "error"],
+      ["indexer-ops", "PHASE08_INDEXER_QUERY_LATENCY", "warning"],
+    ]);
+    expect(result.routedAlerts.every((alert) => alert.settlementAuthority === false)).toBe(true);
+    expect(result.routedAlerts[0]?.contextSummary).toMatchObject({
+      status: "blocked",
+      blockerCount: 4,
+    });
+    expect(JSON.stringify(result)).not.toContain("private_key");
+  });
+
+  it("blocks Phase 08 alert routing when routes are missing and rejects unsafe telemetry", () => {
+    const result = routePhase08IndexerAlerts({
+      alertingConfigured: false,
+      routes: [],
+      telemetryReports: [
+        {
+          schema_version: "phase18_20260521",
+          classification: "PHASE08_INDEXER_HEALTH",
+          severity: "error",
+          message: "private_key marker must be rejected",
+          context: { authority: "non_canonical_indexer_observability" },
+        },
+        {
+          schema_version: "phase18_20260521",
+          classification: "UNRELATED_TELEMETRY",
+          severity: "warning",
+          message: "not an indexer alert",
+          context: {},
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      schemaVersion: "phase08.indexer.alert_routing.v1",
+      authority: "non_canonical_indexer_alert_router",
+      status: "blocked",
+      blockers: ["alerting_not_configured", "alert_route_not_configured"],
+      routedAlerts: [],
+      droppedReportCount: 2,
+    });
+    expect(result.warnings).toEqual([
+      "telemetry_report_rejected_by_privacy_gate:PHASE08_INDEXER_HEALTH",
+      "unsupported_telemetry_classification:UNRELATED_TELEMETRY",
+    ]);
   });
 
   it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {

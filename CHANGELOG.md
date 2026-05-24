@@ -174,6 +174,12 @@
 - Expanded Vitest coverage from 34 to 36 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark indexer query-latency profiling as partially reduced while keeping deployed dashboards, alert routing, production RPC credentials, real production database targets, service hosting, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Indexer Alert Routing
+- Added a non-canonical alert router for Phase 08 health and query-latency telemetry.
+- Added coverage proving alerts route by severity threshold, unsafe telemetry is rejected by the privacy gate, unsupported telemetry is dropped, and missing alert configuration blocks routing.
+- Expanded Vitest coverage from 36 to 38 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark local alert-routing wiring as partially reduced while keeping real notification integrations, deployed dashboards, production RPC credentials, real production database targets, service hosting, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
