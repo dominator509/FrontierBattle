@@ -210,6 +210,11 @@
 - Fixed Phase 10/11 GDScript parse warnings that surfaced when the Godot runner loaded the scaffold runtime modules.
 - Updated the Phase 21 gaps tracker to mark targeted combat/RPG evidence and manifest-verification coverage as partially reduced while keeping gameplay scenes, world/network runtime tests, platform exports, production validators, and settlement integration open.
 
+## 2026-05-24 - Godot World/Network Evidence Harness
+- Expanded the Godot headless scaffold runner from 11 to 13 checks for Phase 12 region/chunk warning boundaries and Phase 15 relay/replay/desync evidence.
+- Added local Godot coverage for non-canonical world map events, encounter-anchor reward authority rejection, lootable-session warnings, duplicate command cursor rejection, replay evidence packages, desync settlement blocking, and non-canonical settlement recommendations.
+- Updated the Phase 21 gaps tracker to mark targeted world/network runtime evidence coverage as partially reduced while keeping gameplay scenes, reconnect recovery, relay fallback, host migration, live networking services, production validators, exports, and device smoke tests open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

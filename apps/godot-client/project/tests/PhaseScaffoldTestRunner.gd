@@ -10,13 +10,15 @@ func _init() -> void:
 	_test_combat_board_and_result_evidence_pipeline()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_manifest_verifier_checks_package_hash()
+	_test_world_region_and_chunk_runtime_boundaries()
+	_test_network_session_replay_desync_boundaries()
 	_test_canon_client_is_not_settlement_authority()
 	_test_local_cache_is_not_canonical_authority()
 	_test_input_router_sequences_client_intents()
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 11 checks")
+		print("Godot phase scaffold tests passed: 13 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -182,6 +184,88 @@ func _test_manifest_verifier_checks_package_hash() -> void:
 	tampered["package_sha256"] = "0".repeat(64)
 	var rejected: Dictionary = verifier.verify_package_manifest(tampered, _repo_root())
 	_expect(not rejected.get("ok", true), "canon manifest verifier rejects hash mismatch")
+
+func _test_world_region_and_chunk_runtime_boundaries() -> void:
+	var loader = _load_repo_script("engine/world-runtime/phase12_region_manifest_loader_20260521.gd").new()
+	var tile_model = _load_repo_script("engine/world-runtime/phase12_tile_metadata_model_20260521.gd").new()
+	var collision_grid = _load_repo_script("engine/world-runtime/phase12_collision_grid_20260521.gd").new()
+	var route_resolver = _load_repo_script("engine/world-runtime/phase12_travel_route_resolver_20260521.gd").new()
+	var event_dispatcher = _load_repo_script("engine/world-runtime/phase12_map_event_dispatcher_20260521.gd").new()
+	var encounter_model = _load_repo_script("engine/world-runtime/phase12_encounter_anchor_model_20260521.gd").new()
+	var region: Dictionary = _read_repo_json("content/world-fixtures/dev_region_manifest_phase12_20260521.json")
+	var chunk: Dictionary = _read_repo_json("content/world-fixtures/dev_chunk_phase12_20260521.json")
+
+	var parsed: Dictionary = loader.parse_manifest(region)
+	_expect(parsed.get("ok") == true, "world region manifest parses in Godot")
+	var zone_ids: Array[String] = loader.list_zone_ids(region)
+	_expect(zone_ids.has("dev_town_safe"), "world region exposes safe zone")
+	_expect(zone_ids.has("dev_frontier_hostile"), "world region exposes hostile zone")
+	_expect(region.get("authority_class") == "canon_manifest_required", "world region requires canon manifest authority")
+
+	var wall_tile: Dictionary = tile_model.normalize_tile(chunk.get("tiles", [])[1])
+	_expect(wall_tile.get("blocked") == true, "world tile metadata preserves blocked wall")
+	_expect(not tile_model.is_walkable(wall_tile), "world tile metadata rejects blocked movement")
+	collision_grid.build_from_tiles(chunk.get("tiles", []))
+	_expect(collision_grid.is_blocked(1, 0), "world collision grid marks blocked tile")
+	_expect(not collision_grid.is_blocked(0, 0), "world collision grid leaves open tile passable")
+
+	var route: Dictionary = region.get("travel_routes", [])[0]
+	var route_result: Dictionary = route_resolver.evaluate_route(route)
+	var warnings: Array = route_result.get("warnings", [])
+	_expect(warnings.has("hostile_zone_warning_required"), "world route requires hostile zone warning")
+	_expect(warnings.has("inventory_at_risk_warning_required"), "world route requires inventory warning")
+
+	var event_result: Dictionary = event_dispatcher.emit_map_event(chunk.get("event_anchors", [])[0])
+	_expect(event_result.get("canonical_authority") == false, "world map event is not canonical authority")
+	var anchor_errors: Array[String] = encounter_model.validate_anchor(chunk.get("encounter_anchors", [])[0])
+	_expect(anchor_errors.is_empty(), "world encounter anchor fixture validates")
+	var unsafe_anchor: Dictionary = chunk.get("encounter_anchors", [])[0].duplicate(true)
+	unsafe_anchor["reward_authority_class"] = "client_authoritative"
+	_expect(not encounter_model.validate_anchor(unsafe_anchor).is_empty(), "world encounter anchor rejects client reward authority")
+
+func _test_network_session_replay_desync_boundaries() -> void:
+	var relay = _load_repo_script("engine/network-runtime/phase15_command_relay_client_20260521.gd").new()
+	var desync_detector = _load_repo_script("engine/network-runtime/phase15_desync_detector_20260521.gd").new()
+	var replay_model = _load_repo_script("engine/network-runtime/phase15_replay_submission_model_20260521.gd").new()
+	var session_state = _load_repo_script("engine/network-runtime/phase15_session_state_20260521.gd").new()
+	var risk_gate = _load_repo_script("engine/network-runtime/phase15_network_risk_gate_20260521.gd").new()
+	var settlement = _load_repo_script("engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd").new()
+	var session: Dictionary = _read_repo_json("content/network-fixtures/dev_network_session_phase15_20260521.json")
+	var command: Dictionary = _read_repo_json("content/network-fixtures/dev_network_command_phase15_20260521.json")
+	var match_result: Dictionary = _read_repo_json("content/network-fixtures/dev_network_match_result_phase15_20260521.json")
+
+	var required_warnings: Array[String] = risk_gate.required_warnings(session.get("session_type", ""))
+	_expect(required_warnings.has("lootable_match"), "network risk gate requires lootable warning")
+	_expect(required_warnings.has("at_risk_inventory"), "network risk gate requires inventory warning")
+	_expect(risk_gate.is_confirmation_required(session.get("session_type", "")), "network risk gate requires confirmation")
+	_expect(session.get("non_canonical") == true, "network session fixture remains non-canonical")
+	_expect(session.get("settlement_requires_validation") == true, "network session requires settlement validation")
+
+	session_state.session_id = session.get("session_id", "")
+	session_state.session_type = session.get("session_type", "")
+	_expect(session_state.advance_cursor(command.get("sequence", 0)), "network session cursor accepts next command")
+	_expect(not session_state.advance_cursor(command.get("sequence", 0)), "network session cursor rejects duplicate command")
+	var relay_result: Dictionary = relay.submit_command(command)
+	_expect(relay_result.get("accepted") == true, "network relay accepts complete command evidence")
+	_expect(relay_result.get("authority") == "relay_evidence_only", "network relay remains evidence-only")
+	_expect(not relay.submit_command({"session_id": session.get("session_id", "")}).get("accepted", true), "network relay rejects missing sequence")
+
+	var synced: Dictionary = desync_detector.compare_hashes(match_result.get("replay_hash", ""), match_result.get("replay_hash", ""))
+	var desynced: Dictionary = desync_detector.compare_hashes(match_result.get("replay_hash", ""), "sha256:different")
+	_expect(not synced.get("desynced", true), "network desync detector accepts matching hashes")
+	_expect(desynced.get("desynced") == true, "network desync detector flags divergent hashes")
+	_expect(desynced.get("settlement_allowed") == false, "network desync blocks settlement")
+
+	var replay_submission: Dictionary = replay_model.build_submission(
+		session.get("session_id", ""),
+		match_result.get("replay_hash", ""),
+		match_result.get("command_log_hash", "")
+	)
+	_expect(replay_submission.get("evidence_only") == true, "network replay submission is evidence-only")
+	_expect(str(replay_submission.get("replay_hash", "")).begins_with("sha256:"), "network replay submission carries replay hash")
+	var quarantine: Dictionary = settlement.recommend_settlement({"valid": true, "suspicious": true})
+	_expect(quarantine.get("recommendation") == "quarantine_review", "network settlement suspicious result is quarantined")
+	_expect(quarantine.get("canonical_change") == false, "network settlement client cannot make canonical change")
 
 func _test_canon_client_is_not_settlement_authority() -> void:
 	var client = load("res://src/canon/CanonClient.gd").new()

@@ -49,7 +49,7 @@ Current local results:
 - `forge test -vvv` runs 18 Foundry scaffold tests.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz tests.
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
-- `npm run test:godot:phase` runs 11 Godot scaffold checks.
+- `npm run test:godot:phase` runs 13 Godot scaffold checks.
 - Godot headless bootstrap passes.
 - Secret-pattern scans currently match only project redaction markers and vendored `forge-std` test/cheatcode references, not project secrets.
 
