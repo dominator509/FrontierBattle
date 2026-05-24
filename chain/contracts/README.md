@@ -29,6 +29,10 @@ while the full fuzz/property and invariant coverage still runs in `forge test -v
 scaffold gas budget manifest at `GAS_BUDGETS_PHASE21_20260524.json` is checked by `npm test` from
 the repository root; it is not a formal Base Sepolia or mainnet gas review.
 
+The bootstrap governance proposal registry samples a block timestamp once for signal-vote window
+checks. That is scaffold behavior only; production governance still needs formal clock/timelock
+review before any settlement or mainnet use.
+
 For a Base Sepolia dry run after readiness approval and secret setup:
 
 ```bash

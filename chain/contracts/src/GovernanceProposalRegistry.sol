@@ -73,7 +73,8 @@ contract GovernanceProposalRegistry is UniverseAccess {
         if (!proposalExists[proposalId]) revert ProposalNotFound(proposalId);
         if (hasVoted[proposalId][msg.sender]) revert AlreadyVoted(proposalId, msg.sender);
         CanonicalTypes.ProposalRecord storage proposal = proposals[proposalId];
-        if (block.timestamp < proposal.votingStartsAt || block.timestamp > proposal.votingEndsAt) {
+        uint64 currentVotingTime = _currentVotingTime();
+        if (currentVotingTime < proposal.votingStartsAt || currentVotingTime > proposal.votingEndsAt) {
             revert VotingClosed(proposalId);
         }
         hasVoted[proposalId][msg.sender] = true;
@@ -102,5 +103,10 @@ contract GovernanceProposalRegistry is UniverseAccess {
     {
         if (!proposalExists[proposalId]) revert ProposalNotFound(proposalId);
         return proposals[proposalId];
+    }
+
+    /// @dev Bootstrap signal-vote clock. Production governance must replace or formally review clock semantics.
+    function _currentVotingTime() internal view returns (uint64) {
+        return uint64(block.timestamp);
     }
 }

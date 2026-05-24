@@ -303,6 +303,44 @@ contract RegistryLifecycleTest is Test {
         proposals.castSignalVote(futureProposalId, true, 1);
     }
 
+    function testProposalVotingWindowUsesInclusiveSampledClock() public {
+        uint64 opensAt = uint64(block.timestamp + 1 days);
+        uint64 closesAt = uint64(block.timestamp + 2 days);
+        bytes32 proposalId = proposals.createProposal(
+            keccak256("clock-target"),
+            keccak256("clock-manifest"),
+            opensAt,
+            closesAt,
+            keccak256("clock-salt")
+        );
+
+        vm.warp(opensAt - 1);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.VotingClosed.selector, proposalId
+            )
+        );
+        proposals.castSignalVote(proposalId, true, 1);
+
+        vm.warp(opensAt);
+        proposals.castSignalVote(proposalId, true, 1);
+
+        bytes32 expiredProposalId = proposals.createProposal(
+            keccak256("expired-clock-target"),
+            keccak256("expired-clock-manifest"),
+            opensAt,
+            closesAt,
+            keccak256("expired-clock-salt")
+        );
+        vm.warp(closesAt + 1);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.VotingClosed.selector, expiredProposalId
+            )
+        );
+        proposals.castSignalVote(expiredProposalId, true, 1);
+    }
+
     function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(
         uint8 kindValue,
         bytes32 parentId,

@@ -246,6 +246,12 @@
 - Tightened Phase 20 validation to require those workflow setup and gate commands while rejecting the removed Godot/Foundry placeholders.
 - Updated the Phase 21 gaps tracker to mark CI runner setup as reduced in the scaffold while keeping remote CI evidence, runner hardening, managed secrets, exports, signing, and deployment approvals open.
 
+## 2026-05-24 - Governance Voting Clock Boundary
+- Updated the bootstrap governance proposal registry to sample its signal-vote clock once through an explicit helper instead of comparing `block.timestamp` directly.
+- Added Foundry coverage for before-open, inclusive-open, and after-close voting-window behavior.
+- Updated the deterministic gas snapshot and TypeScript gas-budget expectation after the small deployment gas drift.
+- Expanded Foundry scaffold coverage from 26 to 27 tests while keeping production governance clock/timelock review and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
