@@ -11,7 +11,10 @@ const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_mirror";
 export type Phase08PostgresStatementLabel =
   | "upsert_metadata"
   | "upsert_verified_record"
-  | "upsert_cursor";
+  | "upsert_cursor"
+  | "execute_migration"
+  | "guard_migration_checksum"
+  | "journal_migration";
 
 export interface Phase08PostgresStatement {
   label: Phase08PostgresStatementLabel;

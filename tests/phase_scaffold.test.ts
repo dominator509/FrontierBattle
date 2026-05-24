@@ -34,6 +34,10 @@ import {
   type Phase08PostgresTransactionRunner,
 } from "../indexer/persistence/phase08_postgres_verified_record_writer_20260524";
 import {
+  checksumMigration,
+  Phase08PostgresMigrationExecutor,
+} from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
@@ -410,6 +414,49 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(readyForDryRun.status).toBe("ready_for_dry_run");
     expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
+  });
+
+  it("executes the Phase 08 Postgres migration body and journals its checksum in one transaction", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const executor = new Phase08PostgresMigrationExecutor(runner);
+
+    const result = await executor.execute(migrationSql);
+
+    expect(executor.isCanonicalAuthority()).toBe(false);
+    expect(result.authority).toBe("non_canonical_indexer_mirror");
+    expect(result.migrationId).toBe(PHASE08_POSTGRES_MIGRATION_ID);
+    expect(result.checksumSha256).toBe(checksumMigration(migrationSql));
+    expect(result.statementLabels).toEqual(["execute_migration", "guard_migration_checksum", "journal_migration"]);
+    expect(runner.commits).toEqual([true]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+    ]);
+
+    const migrationStatement = runner.transactions[0]?.find((statement) => statement.label === "execute_migration");
+    expect(migrationStatement?.text.trim().toLowerCase().startsWith("begin;")).toBe(false);
+    expect(migrationStatement?.text.trim().toLowerCase().endsWith("commit;")).toBe(false);
+    expect(migrationStatement?.text).toContain("CREATE TABLE IF NOT EXISTS phase08_verified_records");
+
+    const journalStatement = runner.transactions[0]?.find((statement) => statement.label === "journal_migration");
+    expect(journalStatement?.values).toEqual([PHASE08_POSTGRES_MIGRATION_ID, result.checksumSha256]);
+
+    const guardStatement = runner.transactions[0]?.find((statement) => statement.label === "guard_migration_checksum");
+    expect(guardStatement?.text).toContain("checksum_sha256 <> $2");
+    expect(guardStatement?.values).toEqual([PHASE08_POSTGRES_MIGRATION_ID, result.checksumSha256]);
+  });
+
+  it("rejects invalid Phase 08 Postgres migrations before opening a transaction", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8").replace(
+      "CREATE TABLE IF NOT EXISTS phase08_indexer_cursor",
+      "CREATE TABLE IF NOT EXISTS phase08_missing_cursor",
+    );
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const executor = new Phase08PostgresMigrationExecutor(runner);
+
+    await expect(executor.execute(migrationSql)).rejects.toThrow("Phase 08 Postgres migration contract failed");
+    expect(runner.transactions).toEqual([]);
+    expect(runner.commits).toEqual([]);
   });
 
   it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
