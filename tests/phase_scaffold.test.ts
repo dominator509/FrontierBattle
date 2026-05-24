@@ -13,6 +13,10 @@ import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_ga
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import {
+  PHASE08_VERIFIED_CANON_SYNC_PATH,
+  Phase08VerifiedCanonSyncEndpoint,
+} from "../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
+import {
   buildPhase08DevCanonRegisteredEvent,
   Phase08FixtureChainEventSource,
 } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
@@ -112,6 +116,74 @@ describe("Phase scaffold authority boundaries", () => {
     expect(response.diff?.changedRecords[0]?.recordId).toBe("dev-region-record");
     expect(response.diff?.changedRecords[0]?.manifestHash).toMatch(/^sha256:/);
     expect(harness.store.getCursor()?.lastProcessedBlock).toBe(100);
+  });
+
+  it("serves Phase 08 verified canon sync through a non-canonical API endpoint", async () => {
+    const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
+    await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    const endpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+
+    const httpResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      body: JSON.stringify({
+        clientVersion: "phase08-dev-client",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: 84532,
+      }),
+    });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(httpResponse.statusCode).toBe(200);
+    expect(httpResponse.headers).toMatchObject({
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-phase08-authority": "non_canonical_indexer_api",
+      "x-canonical-authority": "false",
+    });
+    expect("response" in httpResponse.body ? httpResponse.body.response.ok : false).toBe(true);
+    expect("response" in httpResponse.body ? httpResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
+    expect(
+      "response" in httpResponse.body ? httpResponse.body.response.diff?.changedRecords[0]?.manifestHash : undefined,
+    ).toMatch(/^sha256:/);
+    expect("response" in httpResponse.body ? httpResponse.body.response.diff?.repairRequired : true).toBe(false);
+  });
+
+  it("rejects invalid Phase 08 verified canon sync endpoint requests before reading cache", () => {
+    const harness = new Phase08IndexerSyncHarness([]);
+    const endpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+
+    expect(
+      endpoint.handle({
+        method: "GET",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        body: {},
+      }),
+    ).toMatchObject({
+      statusCode: 405,
+      body: {
+        authority: "non_canonical_indexer_api",
+        ok: false,
+        errors: ["phase08_verified_canon_sync_requires_post"],
+      },
+    });
+
+    expect(
+      endpoint.handle({
+        method: "POST",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        body: { schemaVersion: "phase08.sync.v1", chainId: 0 },
+      }),
+    ).toMatchObject({
+      statusCode: 400,
+      body: {
+        authority: "non_canonical_indexer_api",
+        ok: false,
+        errors: ["clientVersion is required", "chainId must be a positive integer"],
+      },
+    });
+    expect(harness.store.getCursor()).toBeUndefined();
   });
 
   it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {

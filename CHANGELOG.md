@@ -150,6 +150,12 @@
 - Expanded Vitest coverage from 26 to 28 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark the documented rebuild command/cache rebuilding gap as partially reduced while keeping real database dry runs, production RPC credentials, deployed monitoring, service hosting, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Verified Canon Sync Endpoint
+- Added a local HTTP-style verified canon sync endpoint adapter over the existing Phase 08 client sync API.
+- Added coverage proving clients can read verified sync data through the non-canonical indexer endpoint and invalid endpoint requests fail before cache reads.
+- Expanded Vitest coverage from 28 to 30 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark verified canon sync API endpoint wiring as partially reduced while keeping production service hosting, real database dry runs, production RPC credentials, deployed monitoring, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
