@@ -156,6 +156,12 @@
 - Expanded Vitest coverage from 28 to 30 scaffold tests.
 - Updated the Phase 21 gaps tracker to mark verified canon sync API endpoint wiring as partially reduced while keeping production service hosting, real database dry runs, production RPC credentials, deployed monitoring, secrets, backups, and operations runbooks open.
 
+## 2026-05-24 - Phase 08 Indexer Health Endpoint
+- Added a local HTTP-style indexer health endpoint adapter over the existing Phase 08 health report.
+- Added coverage proving healthy reports are service-ready, blocked readiness reports map to service unavailable, and invalid methods fail before provider reads.
+- Expanded Vitest coverage from 30 to 32 scaffold tests.
+- Updated the Phase 21 gaps tracker to mark local deployed health-check wiring as partially reduced while keeping production service hosting, real database dry runs, production RPC credentials, alert routing, deployed dashboards, secrets, backups, and operations runbooks open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

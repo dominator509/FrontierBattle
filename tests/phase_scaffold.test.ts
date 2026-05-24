@@ -29,6 +29,10 @@ import {
 import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
 import { evaluatePhase08IndexerHealth } from "../indexer/observability/phase08_indexer_health_monitor_20260523";
 import {
+  PHASE08_INDEXER_HEALTH_PATH,
+  Phase08IndexerHealthEndpoint,
+} from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
+import {
   evaluatePhase08DatabaseReadiness,
   PHASE08_POSTGRES_MIGRATION_ID,
   PHASE08_REQUIRED_POSTGRES_TABLES,
@@ -539,6 +543,92 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).toEqual(["reorg_detector_block_hash_mismatch"]);
     expect(report.telemetry.severity).toBe("critical");
     expect(acceptTelemetryReport(report.telemetry).accepted).toBe(true);
+  });
+
+  it("serves Phase 08 indexer health through a non-canonical endpoint", async () => {
+    const report = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 100,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 104,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "healthy-region", status: "ACTIVE", blockNumber: 100 })],
+    });
+    const endpoint = new Phase08IndexerHealthEndpoint(
+      { getHealthReport: () => report },
+      steppedClock([1_000, 1_017]),
+    );
+
+    const response = await endpoint.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(response.statusCode).toBe(200);
+    expect(response.headers).toMatchObject({
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-phase08-authority": "non_canonical_indexer_health_endpoint",
+      "x-canonical-authority": "false",
+    });
+    expect("report" in response.body ? response.body.status : undefined).toBe("healthy");
+    expect("report" in response.body ? response.body.readyForTraffic : false).toBe(true);
+    expect("report" in response.body ? response.body.endpointLatencyMs : undefined).toBe(17);
+    expect("report" in response.body ? response.body.report.telemetry.classification : undefined).toBe(
+      "PHASE08_INDEXER_HEALTH",
+    );
+    expect("report" in response.body ? acceptTelemetryReport(response.body.report.telemetry).accepted : false).toBe(
+      true,
+    );
+  });
+
+  it("keeps Phase 08 health endpoint unavailable when deployed service health is blocked", async () => {
+    let reads = 0;
+    const blockedReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      readiness: {
+        productionRpcConfigured: false,
+        productionDatabaseConfigured: false,
+        deployedServiceConfigured: false,
+        alertingConfigured: false,
+      },
+      records: [],
+    });
+    const endpoint = new Phase08IndexerHealthEndpoint({
+      getHealthReport: () => {
+        reads += 1;
+        return blockedReport;
+      },
+    });
+
+    await expect(endpoint.handle({ method: "POST", path: PHASE08_INDEXER_HEALTH_PATH })).resolves.toMatchObject({
+      statusCode: 405,
+      body: {
+        authority: "non_canonical_indexer_health_endpoint",
+        ok: false,
+        errors: ["phase08_indexer_health_requires_get"],
+      },
+    });
+    expect(reads).toBe(0);
+
+    const response = await endpoint.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    expect(response.statusCode).toBe(503);
+    expect("report" in response.body ? response.body.readyForTraffic : true).toBe(false);
+    expect("report" in response.body ? response.body.report.blockers : []).toEqual([
+      "missing_cursor",
+      "production_rpc_not_configured",
+      "production_database_not_configured",
+      "deployed_service_not_configured",
+      "alerting_not_configured",
+    ]);
+    expect(reads).toBe(1);
   });
 
   it("validates the Phase 08 PostgreSQL migration contract for non-canonical persistence", () => {
@@ -1112,6 +1202,11 @@ class FakePhase08FlakyTransactionRunner implements Phase08PostgresTransactionRun
 
 function postgresError(code: string, message: string): Error & { code: string } {
   return Object.assign(new Error(message), { code });
+}
+
+function steppedClock(values: number[]): () => number {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)] ?? 0;
 }
 
 function buildCanonRecordRegisteredRpcLog(input: {
