@@ -43,6 +43,10 @@ import {
   type Phase08PgLikePool,
 } from "../indexer/persistence/phase08_node_postgres_transaction_runner_20260524";
 import {
+  isPhase08RetryablePostgresError,
+  Phase08RetryingTransactionRunner,
+} from "../indexer/persistence/phase08_retrying_transaction_runner_20260524";
+import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
 } from "../indexer/persistence/phase08_verified_record_store_20260523";
@@ -528,6 +532,72 @@ describe("Phase scaffold authority boundaries", () => {
     expect(pool.client.releaseErrors[0]?.message).toBe("Injected live Postgres failure for phase08_indexer_cursor");
   });
 
+  it("retries Phase 08 idempotent Postgres writes after transient transaction failures", async () => {
+    const flaky = new FakePhase08FlakyTransactionRunner([postgresError("40001", "serialization failure")]);
+    const retrying = new Phase08RetryingTransactionRunner(flaky, { maxAttempts: 3 });
+    const writer = new Phase08PostgresVerifiedRecordWriter(retrying, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    const result = await writer.writeVerifiedEvent(
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 214,
+        logIndex: 2,
+        recordId: "postgres-retry-record",
+        manifestHash: "sha256:" + "8".repeat(64),
+      }),
+    );
+
+    expect(result.record.recordId).toBe("postgres-retry-record");
+    expect(isPhase08RetryablePostgresError(postgresError("40001", "serialization failure"))).toBe(true);
+    expect(retrying.getAttemptRecords()).toEqual([
+      {
+        attempt: 1,
+        retryable: true,
+        errorCode: "40001",
+        message: "serialization failure",
+      },
+    ]);
+    expect(flaky.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+    ]);
+  });
+
+  it("does not retry Phase 08 Postgres writes after non-transient transaction failures", async () => {
+    const flaky = new FakePhase08FlakyTransactionRunner([postgresError("23505", "unique violation")]);
+    const retrying = new Phase08RetryingTransactionRunner(flaky, { maxAttempts: 3 });
+    const writer = new Phase08PostgresVerifiedRecordWriter(retrying, {
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-24T00:00:00.000Z"),
+    });
+
+    await expect(
+      writer.acceptVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          blockNumber: 215,
+          logIndex: 0,
+          recordId: "postgres-no-retry-record",
+          manifestHash: "sha256:" + "7".repeat(64),
+        }),
+      ),
+    ).rejects.toThrow("unique violation");
+
+    expect(isPhase08RetryablePostgresError(postgresError("23505", "unique violation"))).toBe(false);
+    expect(retrying.getAttemptRecords()).toEqual([
+      {
+        attempt: 1,
+        retryable: false,
+        errorCode: "23505",
+        message: "unique violation",
+      },
+    ]);
+    expect(flaky.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+    ]);
+  });
+
   it("writes Phase 08 verified records and cursor state through one Postgres transaction", async () => {
     const runner = new FakePhase08PostgresTransactionRunner();
     const writer = new Phase08PostgresVerifiedRecordWriter(runner, {
@@ -806,6 +876,30 @@ class FakePhase08PgClient implements Phase08PgLikeClient {
   release(error?: Error): void {
     this.releaseErrors.push(error);
   }
+}
+
+class FakePhase08FlakyTransactionRunner implements Phase08PostgresTransactionRunner {
+  readonly transactions: Phase08PostgresStatement[][] = [];
+
+  constructor(private readonly failures: unknown[]) {}
+
+  async transaction<T>(work: (client: Phase08PostgresTransactionClient) => Promise<T>): Promise<T> {
+    const statements: Phase08PostgresStatement[] = [];
+    const result = await work({
+      query: async (statement) => {
+        statements.push(statement);
+      },
+    });
+    this.transactions.push(statements);
+
+    const failure = this.failures.shift();
+    if (failure) throw failure;
+    return result;
+  }
+}
+
+function postgresError(code: string, message: string): Error & { code: string } {
+  return Object.assign(new Error(message), { code });
 }
 
 function buildCanonRecordRegisteredRpcLog(input: {
