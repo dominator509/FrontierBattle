@@ -3,6 +3,9 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {CanonicalTypes} from "../src/CanonicalTypes.sol";
+import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
+import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
+import {TitleRegistry} from "../src/TitleRegistry.sol";
 import {UniverseRegistry} from "../src/UniverseRegistry.sol";
 
 contract UniverseRegistryInvariantHandler {
@@ -274,5 +277,465 @@ contract RegistryInvariantTest is Test {
         assertEq(universe.governance(), address(handler));
         assertEq(universe.guardian(), address(this));
         assertFalse(universe.paused());
+    }
+}
+
+contract DefinitionRegistryInvariantHandler {
+    uint256 public constant MAX_DEFINITIONS = 24;
+
+    DefinitionRegistry internal definitions;
+    bytes32[] internal definitionIds;
+
+    mapping(bytes32 => CanonicalTypes.ContentKind) public expectedKind;
+    mapping(bytes32 => bytes32) public expectedScope;
+    mapping(bytes32 => bytes32) public expectedManifest;
+    mapping(bytes32 => bytes32) public expectedSalt;
+
+    uint256 internal nonce;
+
+    function bindRegistry(DefinitionRegistry boundDefinitions) external {
+        require(address(definitions) == address(0), "registry already bound");
+        definitions = boundDefinitions;
+    }
+
+    function registerSpecies(uint256 seed) external {
+        _register(CanonicalTypes.ContentKind.SpeciesDefinition, seed);
+    }
+
+    function registerClass(uint256 seed) external {
+        _register(CanonicalTypes.ContentKind.ClassDefinition, seed);
+    }
+
+    function registerItem(uint256 seed) external {
+        _register(CanonicalTypes.ContentKind.ItemDefinition, seed);
+    }
+
+    function registerLaw(uint256 seed) external {
+        _register(CanonicalTypes.ContentKind.LawRuleset, seed);
+    }
+
+    function setStatus(uint256 recordSeed, uint256 statusSeed) external {
+        if (definitionIds.length == 0) return;
+
+        CanonicalTypes.CanonStatus[4] memory statuses = [
+            CanonicalTypes.CanonStatus.Approved,
+            CanonicalTypes.CanonStatus.Active,
+            CanonicalTypes.CanonStatus.Paused,
+            CanonicalTypes.CanonStatus.Deprecated
+        ];
+        definitions.setCanonStatus(
+            definitionIds[recordSeed % definitionIds.length],
+            statuses[statusSeed % statuses.length],
+            0
+        );
+    }
+
+    function definitionCount() external view returns (uint256) {
+        return definitionIds.length;
+    }
+
+    function definitionAt(uint256 index) external view returns (bytes32) {
+        return definitionIds[index];
+    }
+
+    function _register(CanonicalTypes.ContentKind kind, uint256 seed) internal {
+        if (address(definitions) == address(0) || definitionIds.length >= MAX_DEFINITIONS) return;
+
+        bytes32 scope = _hash("scope", seed);
+        bytes32 manifest = _hash("manifest", seed);
+        bytes32 salt = _salt(kind, seed);
+        bytes32 definitionId = definitions.registerDefinition(
+            kind,
+            scope,
+            manifest,
+            "ipfs://frontierbattle/invariant/definition",
+            1,
+            1,
+            salt
+        );
+
+        definitionIds.push(definitionId);
+        expectedKind[definitionId] = kind;
+        expectedScope[definitionId] = scope;
+        expectedManifest[definitionId] = manifest;
+        expectedSalt[definitionId] = salt;
+    }
+
+    function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.definition", tag, seed));
+    }
+
+    function _salt(CanonicalTypes.ContentKind kind, uint256 seed) internal returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.definition.salt", kind, seed, nonce++));
+    }
+}
+
+contract DefinitionRegistryInvariantTest is Test {
+    DefinitionRegistry internal definitions;
+    DefinitionRegistryInvariantHandler internal handler;
+
+    function setUp() public {
+        handler = new DefinitionRegistryInvariantHandler();
+        definitions = new DefinitionRegistry(address(handler), address(this));
+        handler.bindRegistry(definitions);
+
+        bytes4[] memory selectors = new bytes4[](5);
+        selectors[0] = DefinitionRegistryInvariantHandler.registerSpecies.selector;
+        selectors[1] = DefinitionRegistryInvariantHandler.registerClass.selector;
+        selectors[2] = DefinitionRegistryInvariantHandler.registerItem.selector;
+        selectors[3] = DefinitionRegistryInvariantHandler.registerLaw.selector;
+        selectors[4] = DefinitionRegistryInvariantHandler.setStatus.selector;
+
+        targetContract(address(handler));
+        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        excludeContract(address(definitions));
+    }
+
+    function invariant_definitionRecordsRemainSelfConsistent() public view {
+        uint256 count = handler.definitionCount();
+        assertLe(count, handler.MAX_DEFINITIONS());
+
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 definitionId = handler.definitionAt(index);
+            CanonicalTypes.CanonRecord memory record = definitions.getCanonRecord(definitionId);
+
+            assertTrue(definitions.recordExists(definitionId));
+            assertEq(record.recordId, definitionId);
+            assertEq(uint256(record.kind), uint256(handler.expectedKind(definitionId)));
+            assertEq(record.parentId, handler.expectedScope(definitionId));
+            assertEq(record.manifestHash, handler.expectedManifest(definitionId));
+            assertTrue(record.manifestHash != bytes32(0));
+            assertEq(record.creator, address(handler));
+            assertEq(record.supersedes, bytes32(0));
+            assertEq(
+                definitions.computeRecordId(
+                    record.kind,
+                    record.parentId,
+                    record.manifestHash,
+                    record.creator,
+                    handler.expectedSalt(definitionId)
+                ),
+                definitionId
+            );
+        }
+    }
+
+    function invariant_definitionAccessBootstrapAddressesStayBound() public view {
+        assertEq(definitions.governance(), address(handler));
+        assertEq(definitions.guardian(), address(this));
+        assertFalse(definitions.paused());
+    }
+}
+
+contract TitleRegistryInvariantHandler {
+    address internal constant OWNER_A = address(0xA11CE);
+    address internal constant OWNER_B = address(0xB0B);
+    address internal constant OWNER_C = address(0xCAFE);
+
+    uint256 public constant MAX_TITLES = 24;
+
+    TitleRegistry internal titles;
+    bytes32[] internal titleIds;
+
+    mapping(bytes32 => CanonicalTypes.TitleKind) public expectedKind;
+    mapping(bytes32 => bytes32) public expectedDefinition;
+    mapping(bytes32 => bytes32) public expectedLocation;
+    mapping(bytes32 => bytes32) public originalLocation;
+    mapping(bytes32 => address) public expectedOwner;
+    mapping(bytes32 => address) public originalOwner;
+    mapping(bytes32 => bytes32) public expectedManifest;
+    mapping(bytes32 => bytes32) public expectedSalt;
+    mapping(bytes32 => bool) public expectedTransferable;
+    mapping(bytes32 => bool) public expectedAtRisk;
+
+    uint256 internal nonce;
+
+    function bindRegistry(TitleRegistry boundTitles) external {
+        require(address(titles) == address(0), "registry already bound");
+        titles = boundTitles;
+    }
+
+    function createTitle(uint256 seed) external {
+        if (address(titles) == address(0) || titleIds.length >= MAX_TITLES) return;
+
+        CanonicalTypes.TitleKind[4] memory kinds = [
+            CanonicalTypes.TitleKind.LandDeed,
+            CanonicalTypes.TitleKind.VehicleTitle,
+            CanonicalTypes.TitleKind.ShopLicense,
+            CanonicalTypes.TitleKind.LockerVault
+        ];
+        CanonicalTypes.TitleKind kind = kinds[seed % kinds.length];
+        bytes32 definitionId = _hash("definition", seed);
+        bytes32 locationId = _hash("location", seed);
+        address owner = address(this);
+        bytes32 manifest = _hash("manifest", seed);
+        bool transferable = seed % 2 == 0;
+        bytes32 salt = _salt(seed);
+        bytes32 titleId =
+            titles.createTitle(kind, definitionId, locationId, owner, manifest, transferable, salt);
+
+        titleIds.push(titleId);
+        expectedKind[titleId] = kind;
+        expectedDefinition[titleId] = definitionId;
+        expectedLocation[titleId] = locationId;
+        originalLocation[titleId] = locationId;
+        expectedOwner[titleId] = owner;
+        originalOwner[titleId] = owner;
+        expectedManifest[titleId] = manifest;
+        expectedSalt[titleId] = salt;
+        expectedTransferable[titleId] = transferable;
+    }
+
+    function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        if (!expectedTransferable[titleId] || expectedOwner[titleId] != address(this)) return;
+
+        address nextOwner = _owner(ownerSeed);
+        titles.transferTitle(titleId, nextOwner);
+        expectedOwner[titleId] = nextOwner;
+    }
+
+    function setRisk(uint256 titleSeed, bool atRisk) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        titles.setTitleRisk(titleId, atRisk);
+        expectedAtRisk[titleId] = atRisk;
+    }
+
+    function setLocation(uint256 titleSeed, uint256 locationSeed) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        bytes32 locationId = _hash("updated-location", locationSeed);
+        titles.setTitleLocation(titleId, locationId);
+        expectedLocation[titleId] = locationId;
+    }
+
+    function titleCount() external view returns (uint256) {
+        return titleIds.length;
+    }
+
+    function titleAt(uint256 index) external view returns (bytes32) {
+        return titleIds[index];
+    }
+
+    function _owner(uint256 seed) internal pure returns (address) {
+        if (seed % 3 == 0) return OWNER_A;
+        if (seed % 3 == 1) return OWNER_B;
+        return OWNER_C;
+    }
+
+    function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.title", tag, seed));
+    }
+
+    function _salt(uint256 seed) internal returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.title.salt", seed, nonce++));
+    }
+}
+
+contract TitleRegistryInvariantTest is Test {
+    TitleRegistry internal titles;
+    TitleRegistryInvariantHandler internal handler;
+
+    function setUp() public {
+        handler = new TitleRegistryInvariantHandler();
+        titles = new TitleRegistry(address(handler), address(this));
+        handler.bindRegistry(titles);
+
+        bytes4[] memory selectors = new bytes4[](4);
+        selectors[0] = TitleRegistryInvariantHandler.createTitle.selector;
+        selectors[1] = TitleRegistryInvariantHandler.transferTitle.selector;
+        selectors[2] = TitleRegistryInvariantHandler.setRisk.selector;
+        selectors[3] = TitleRegistryInvariantHandler.setLocation.selector;
+
+        targetContract(address(handler));
+        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        excludeContract(address(titles));
+    }
+
+    function invariant_titleRecordsRemainSelfConsistent() public view {
+        uint256 count = handler.titleCount();
+        assertLe(count, handler.MAX_TITLES());
+
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 titleId = handler.titleAt(index);
+            CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+
+            assertTrue(titles.titleExists(titleId));
+            assertEq(title.titleId, titleId);
+            assertEq(uint256(title.kind), uint256(handler.expectedKind(titleId)));
+            assertEq(title.definitionId, handler.expectedDefinition(titleId));
+            assertEq(title.locationId, handler.expectedLocation(titleId));
+            assertEq(title.owner, handler.expectedOwner(titleId));
+            assertEq(title.manifestHash, handler.expectedManifest(titleId));
+            assertTrue(title.manifestHash != bytes32(0));
+            assertEq(title.transferable, handler.expectedTransferable(titleId));
+            assertEq(title.atRisk, handler.expectedAtRisk(titleId));
+            assertTrue(title.active);
+            assertGe(title.updatedAt, title.createdAt);
+            assertEq(
+                keccak256(
+                    abi.encode(
+                        title.kind,
+                        title.definitionId,
+                        handler.originalLocation(titleId),
+                        handler.originalOwner(titleId),
+                        title.manifestHash,
+                        handler.expectedSalt(titleId)
+                    )
+                ),
+                titleId
+            );
+        }
+    }
+
+    function invariant_titleAccessBootstrapAddressesStayBound() public view {
+        assertEq(titles.governance(), address(handler));
+        assertEq(titles.guardian(), address(this));
+        assertFalse(titles.paused());
+    }
+}
+
+contract GovernanceProposalRegistryInvariantHandler {
+    uint256 public constant MAX_PROPOSALS = 24;
+
+    GovernanceProposalRegistry internal proposals;
+    bytes32[] internal proposalIds;
+
+    mapping(bytes32 => bytes32) public expectedTarget;
+    mapping(bytes32 => bytes32) public expectedManifest;
+    mapping(bytes32 => bytes32) public expectedSalt;
+    mapping(bytes32 => uint256) public expectedYesVotes;
+    mapping(bytes32 => uint256) public expectedNoVotes;
+    mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
+    mapping(bytes32 => bool) public handlerVoted;
+
+    uint256 internal nonce;
+
+    function bindRegistry(GovernanceProposalRegistry boundProposals) external {
+        require(address(proposals) == address(0), "registry already bound");
+        proposals = boundProposals;
+    }
+
+    function createProposal(uint256 seed) external {
+        if (address(proposals) == address(0) || proposalIds.length >= MAX_PROPOSALS) return;
+
+        bytes32 target = _hash("target", seed);
+        bytes32 manifest = _hash("manifest", seed);
+        bytes32 salt = _salt(seed);
+        bytes32 proposalId =
+            proposals.createProposal(target, manifest, 0, type(uint64).max, salt);
+
+        proposalIds.push(proposalId);
+        expectedTarget[proposalId] = target;
+        expectedManifest[proposalId] = manifest;
+        expectedSalt[proposalId] = salt;
+        expectedStatus[proposalId] = CanonicalTypes.CanonStatus.Proposed;
+    }
+
+    function castVote(uint256 proposalSeed, bool supportVote, uint256 weight) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        if (handlerVoted[proposalId]) return;
+
+        proposals.castSignalVote(proposalId, supportVote, weight);
+        handlerVoted[proposalId] = true;
+        if (supportVote) {
+            expectedYesVotes[proposalId] = weight;
+        } else {
+            expectedNoVotes[proposalId] = weight;
+        }
+    }
+
+    function setStatus(uint256 proposalSeed, uint256 statusSeed) external {
+        if (proposalIds.length == 0) return;
+
+        CanonicalTypes.CanonStatus[4] memory statuses = [
+            CanonicalTypes.CanonStatus.Proposed,
+            CanonicalTypes.CanonStatus.Validated,
+            CanonicalTypes.CanonStatus.UnderReview,
+            CanonicalTypes.CanonStatus.Rejected
+        ];
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        CanonicalTypes.CanonStatus status = statuses[statusSeed % statuses.length];
+        proposals.setProposalStatus(proposalId, status);
+        expectedStatus[proposalId] = status;
+    }
+
+    function proposalCount() external view returns (uint256) {
+        return proposalIds.length;
+    }
+
+    function proposalAt(uint256 index) external view returns (bytes32) {
+        return proposalIds[index];
+    }
+
+    function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.proposal", tag, seed));
+    }
+
+    function _salt(uint256 seed) internal returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.proposal.salt", seed, nonce++));
+    }
+}
+
+contract GovernanceProposalRegistryInvariantTest is Test {
+    GovernanceProposalRegistry internal proposals;
+    GovernanceProposalRegistryInvariantHandler internal handler;
+
+    function setUp() public {
+        handler = new GovernanceProposalRegistryInvariantHandler();
+        proposals = new GovernanceProposalRegistry(address(handler), address(this));
+        handler.bindRegistry(proposals);
+
+        bytes4[] memory selectors = new bytes4[](3);
+        selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
+        selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
+        selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
+
+        targetContract(address(handler));
+        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        excludeContract(address(proposals));
+    }
+
+    function invariant_proposalRecordsRemainSelfConsistent() public view {
+        uint256 count = handler.proposalCount();
+        assertLe(count, handler.MAX_PROPOSALS());
+
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 proposalId = handler.proposalAt(index);
+            CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+
+            assertTrue(proposals.proposalExists(proposalId));
+            assertEq(proposal.proposalId, proposalId);
+            assertEq(proposal.targetRecordId, handler.expectedTarget(proposalId));
+            assertEq(proposal.manifestHash, handler.expectedManifest(proposalId));
+            assertTrue(proposal.manifestHash != bytes32(0));
+            assertEq(proposal.proposer, address(handler));
+            assertEq(proposal.votingStartsAt, 0);
+            assertEq(proposal.votingEndsAt, type(uint64).max);
+            assertEq(proposal.yesVotes, handler.expectedYesVotes(proposalId));
+            assertEq(proposal.noVotes, handler.expectedNoVotes(proposalId));
+            assertEq(uint256(proposal.status), uint256(handler.expectedStatus(proposalId)));
+            assertEq(proposals.hasVoted(proposalId, address(handler)), handler.handlerVoted(proposalId));
+            assertEq(
+                keccak256(
+                    abi.encode(
+                        proposal.targetRecordId,
+                        proposal.manifestHash,
+                        proposal.proposer,
+                        handler.expectedSalt(proposalId)
+                    )
+                ),
+                proposalId
+            );
+        }
+    }
+
+    function invariant_proposalAccessBootstrapAddressesStayBound() public view {
+        assertEq(proposals.governance(), address(handler));
+        assertEq(proposals.guardian(), address(this));
+        assertFalse(proposals.paused());
     }
 }

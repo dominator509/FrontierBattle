@@ -221,6 +221,12 @@
 - Expanded Foundry scaffold coverage from 18 to 20 tests and kept the gas snapshot scoped to deterministic non-fuzz/non-invariant tests.
 - Updated the Phase 21 gaps tracker to mark targeted registry invariant coverage as partially reduced while keeping broader invariants, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
 
+## 2026-05-24 - Foundry Broader Registry Invariants
+- Expanded the Foundry invariant harness to cover Definition, Title, and Governance proposal registries in addition to the Universe registry.
+- Added tracked-state invariants for definition record IDs/scopes/manifests, title ownership/risk/location/title IDs, and proposal targets/votes/status/`hasVoted` state.
+- Expanded Foundry scaffold coverage from 20 to 26 tests while keeping the gas snapshot scoped to deterministic non-fuzz/non-invariant tests.
+- Updated the Phase 21 gaps tracker to mark broader scaffold registry invariants as locally reduced while keeping deeper adversarial invariants, gas review, Base Sepolia execution, source verification, access-control review, and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
