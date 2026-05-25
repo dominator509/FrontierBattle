@@ -4,7 +4,7 @@
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
 
 ## Top Remaining Implementation Gaps
-1. Godot now has headless bootstrap, scaffold-level test coverage, deterministic runtime primitive wiring for clock, seeded RNG, command-log hashing, and state hashing, plus local manifest verification and targeted combat/RPG/world/network evidence checks, but full editor/runtime integration, production scene integration, and platform export validation remain incomplete.
+1. Godot now has headless bootstrap, scaffold-level test coverage, deterministic runtime primitive wiring for clock, seeded RNG, command-log hashing, and state hashing, plus local manifest verification, targeted combat/RPG/world/network evidence checks, and dev/unsigned export profile scaffolds with a local readiness gate, but full editor/runtime integration, production scene integration, executed platform exports, signing, and platform validation remain incomplete.
 2. GDScript scaffolds have deterministic/authority-boundary smoke tests with targeted combat/RPG/world/network runtime evidence coverage, but deeper gameplay validation is not yet broad enough for production.
 3. TypeScript scaffolds typecheck and have unit coverage for key authority boundaries plus fixture-backed Phase 08 ingest/sync, verified canon sync endpoint, durable filesystem recovery, reorg repair, JSON-RPC log ingestion, JSON-RPC block-anchor reorg detection, local indexer health observability/health endpoint/query-latency probe/alert routing, PostgreSQL migration-readiness/execution/dry-run harness, transaction-scoped Postgres writer, Postgres-compatible live-client transaction runner, transient retry/idempotent-write, rebuild-from-chain command, service runtime dispatch, operations runbook/readiness gate, service runtime config harnesses, and a scaffold contract gas-budget gate, but real production database dry runs against a deployed target, live provider credentials, deployed monitoring, and deployment remain incomplete.
 4. Solidity/Foundry contracts compile and now have scaffold-level registry/governance lifecycle, access-control, title, proposal, record-id, hierarchy-parent, governance signal-vote fuzz/property coverage, sampled voting-clock boundary coverage, and targeted invariant harnesses for the Universe, Definition, Title, and Governance proposal registries, plus guarded local/Base Sepolia deployment scripts with local dry-run validation, a deterministic gas-snapshot drift gate, and scaffold gas budgets for core write/deploy paths, but formal governance clock/timelock review, formal gas review, deeper invariant/property coverage, audit, Base Sepolia execution, and chain-specific post-deploy checks remain incomplete.
@@ -15,8 +15,8 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
 10. Creator/editor tooling and UDL/content manifests are scaffold-level only.
 11. Telemetry backend, privacy controls, crash symbol handling, and admin triage are not production implemented.
-12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, and a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, but remote CI execution evidence, runner hardening, secret-manager integration, signing, exports, and deployment approvals remain incomplete.
-13. Mobile/desktop/web exports have not been executed.
+12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, a Godot export-profile readiness gate, and a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, but remote CI execution evidence, runner hardening, secret-manager integration, signing, executed exports, and deployment approvals remain incomplete.
+13. Mobile/desktop/web dev/unsigned export profiles are scaffolded, but actual exports have not been executed.
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
@@ -380,10 +380,19 @@ Bootstrap governance timestamp-readiness was reduced locally:
 - `forge test -vvv` now runs 27 Foundry scaffold tests, and `npm run test:contracts:gas` covers 16 deterministic gas-snapshot tests.
 - This clears the local Foundry timestamp comparison lint warning from `GovernanceProposalRegistry.sol`, but production governance still needs formal clock/timelock design review and audit.
 
+## Patch 37 Update - 2026-05-25
+Godot export-profile readiness was reduced locally:
+
+- Added `apps/godot-client/project/export_presets.cfg` with dev/unsigned profile scaffolds for Android, iOS, Windows, macOS, Linux, and Web.
+- Added `tools/release/phase21_godot_export_readiness_20260525.ts` as a non-canonical readiness gate that validates expected export families, dev/unsigned profile boundaries, scaffold export paths, absent signing material, and GDScript-first web compatibility.
+- Added `npm run test:exports`, wired it into the Phase 20 CI scaffold after Godot headless checks, and tightened Phase 20 Python validation to require the export profiles and gate command.
+- `npm test` now runs 48 TypeScript scaffold tests.
+- This reduces the documented export profile gap locally, but export templates, actual platform exports, signed artifacts, notarization, mobile store review, device/browser smoke tests, and production approval remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
-- Godot still needs real gameplay scenes, broader combat/RPG/world/network deterministic runtime tests, export presets, platform export validation, and mobile/desktop/web smoke tests.
+- Godot still needs real gameplay scenes, broader combat/RPG/world/network deterministic runtime tests, export template installation, executed platform exports, signing/notarization, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access, targeted fuzz/property coverage, sampled voting-clock boundary coverage, targeted invariant coverage across the current scaffold registries, guarded local/Base Sepolia deployment scripts, gas snapshot drift checks, and scaffold gas budgets, but still need full adversarial property/invariant coverage, formal governance clock/timelock review, formal gas budgeting/review, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Indexer/API now has fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, PostgreSQL migration-readiness/execution, local database dry-run harness, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, service runtime config harnesses, and a scaffold contract gas-budget gate, but relay/session services, telemetry backend, creator tooling, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, backup restore verification, and deployment remain incomplete.
 - Secret scanning now has a local classifier for documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures, but remote CI execution evidence, managed secret storage, external secret-scanning service integration, and audit remain incomplete.

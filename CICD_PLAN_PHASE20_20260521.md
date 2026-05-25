@@ -6,7 +6,7 @@
 3. Static validation of Markdown/source-of-truth stale phrases.
 4. Python scaffold tests.
 5. TypeScript lint/compile placeholder stage.
-6. GDScript/Godot headless validation stage.
+6. GDScript/Godot headless and export-profile readiness stage.
 7. Solidity/Foundry validation stage.
 8. Schema validation.
 9. Security gate.
@@ -28,8 +28,8 @@
 - This local gate is scaffold evidence only; production CI still needs remote execution evidence, runner hardening, managed secret storage, external scanning/audit integration, and release approval wiring.
 
 ## Current GitHub Actions Scaffold
-- The workflow installs Node, Python, Foundry, and Godot before running Python validation, TypeScript checks, secret classification, Foundry scaffold gates, and Godot headless scaffold gates.
-- This is still scaffold CI evidence only; remote run history, hardened runner policy, managed secrets, export validation, signed artifacts, and deployment approvals remain required before release.
+- The workflow installs Node, Python, Foundry, and Godot before running Python validation, TypeScript checks, secret classification, Foundry scaffold gates, Godot headless scaffold gates, and the Godot export-profile readiness gate.
+- This is still scaffold CI evidence only; remote run history, hardened runner policy, managed secrets, executed platform exports, signed artifacts, and deployment approvals remain required before release.
 
 ## CI Boundary
 CI is evidence. CI does not determine canon, settlement, governance, XP, loot, ownership, bounties, or hardcore death.

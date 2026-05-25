@@ -13,6 +13,7 @@
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",
     "test:secrets": "vitest run --testNamePattern \"Phase 21 secret scan\"",
+    "test:exports": "vitest run --testNamePattern \"Phase 21 Godot export\"",
     "test:godot:phase": "godot --headless --path apps/godot-client/project --script res://tests/PhaseScaffoldTestRunner.gd",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

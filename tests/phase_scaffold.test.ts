@@ -21,6 +21,11 @@ import {
   type Phase21SecretScanFile,
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
 import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
+import {
+  collectPhase21GodotProjectFiles,
+  evaluatePhase21GodotExportReadiness,
+  isPhase21GodotExportReadinessCanonicalAuthority,
+} from "../tools/release/phase21_godot_export_readiness_20260525";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import {
@@ -1648,6 +1653,67 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.classificationCounts.potential_committed_secret).toBe(1);
     expect(report.classificationCounts.documentation_policy_reference).toBe(3);
     expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
+  });
+
+  it("classifies Phase 21 Godot export presets as non-production scaffold profiles", () => {
+    const report = evaluatePhase21GodotExportReadiness({
+      exportPresetsText: readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+      projectFileText: readFileSync("apps/godot-client/project/project.godot", "utf8"),
+      projectFiles: collectPhase21GodotProjectFiles("apps/godot-client/project"),
+    });
+
+    expect(isPhase21GodotExportReadinessCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.godot_export_readiness.v1",
+      authority: "non_canonical_godot_export_readiness_gate",
+      status: "passed",
+      blockers: [],
+    });
+    expect(report.checks).toEqual([
+      "godot_export_presets_parsed",
+      "godot_export_expected_platforms_present",
+      "godot_export_profiles_are_dev_unsigned_scaffolds",
+      "godot_export_signing_material_absent",
+      "godot_web_export_gdscript_first",
+      "godot_export_profile_count_matches_checklists",
+    ]);
+    expect(report.profiles.map((profile) => profile.platform)).toEqual([
+      "Android",
+      "iOS",
+      "Windows Desktop",
+      "macOS",
+      "Linux",
+      "Web",
+    ]);
+    expect(report.profiles.every((profile) => profile.productionReady === false)).toBe(true);
+    expect(report.warnings.every((warning) => warning.includes("export_profile_not_production_ready"))).toBe(true);
+  });
+
+  it("blocks Phase 21 Godot export readiness when profiles or signing boundaries are unsafe", () => {
+    const report = evaluatePhase21GodotExportReadiness({
+      exportPresetsText: `[preset.0]
+name="android_production_signed"
+platform="Android"
+runnable=true
+export_path="../../../../build/exports/production/frontierbattle.apk"
+
+[preset.0.options]
+keystore/release="release-key.jks"
+keystore/release_password="not-empty"
+`,
+      projectFileText: 'config/features=PackedStringArray("4.2", "C#")\n',
+      projectFiles: [{ path: "src/UnsafeWebDependency.cs", extension: ".cs" }],
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("missing_export_platform:iOS");
+    expect(report.blockers).toContain("missing_export_platform:Web");
+    expect(report.blockers).toContain("export_profile_must_not_be_runnable:android_production_signed");
+    expect(report.blockers).toContain("export_profile_not_marked_dev_unsigned:android_production_signed");
+    expect(report.blockers).toContain("export_profile_appears_production:android_production_signed");
+    expect(report.blockers).toContain("committed_signing_material:android_production_signed:keystore/release");
+    expect(report.blockers).toContain("committed_signing_material:android_production_signed:keystore/release_password");
+    expect(report.blockers).toContain("web_export_requires_gdscript_first_project:src/UnsafeWebDependency.cs");
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {

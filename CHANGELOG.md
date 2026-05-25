@@ -252,6 +252,12 @@
 - Updated the deterministic gas snapshot and TypeScript gas-budget expectation after the small deployment gas drift.
 - Expanded Foundry scaffold coverage from 26 to 27 tests while keeping production governance clock/timelock review and audit open.
 
+## 2026-05-25 - Godot Export Profile Readiness
+- Added dev/unsigned Godot export profile scaffolds for Android, iOS, Windows, macOS, Linux, and Web.
+- Added a non-canonical export-readiness gate that validates profile families, scaffold paths, absent signing material, and GDScript-first web compatibility.
+- Added `npm run test:exports`, wired it into the Phase 20 CI scaffold, and tightened Phase 20 validation around export profiles.
+- Expanded TypeScript scaffold coverage from 46 to 48 tests while keeping actual exports, templates, signing, notarization, store/device smoke tests, and production approval open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

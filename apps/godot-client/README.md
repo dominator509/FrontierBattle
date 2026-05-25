@@ -11,7 +11,7 @@ apps/godot-client/project/project.godot
 
 ## Expected Local Tooling
 - Godot 4.x editor or headless binary available as `godot`.
-- Android/iOS/desktop/web export templates are not configured yet.
+- Android/iOS/desktop/web export profiles are scaffolded in `project/export_presets.cfg`, but export templates, signing credentials, and platform export execution are not configured yet.
 
 ## Current Known Load Risks
 - `project.godot` now loads the bootstrap scene in headless mode.
@@ -25,4 +25,5 @@ These are tracked implementation gaps, not production-ready behavior.
 ```text
 npm run test:godot:phase
 npm run build:godot:headless
+npm run test:exports
 ```

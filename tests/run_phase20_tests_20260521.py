@@ -65,10 +65,17 @@ for term in [
     'npm run deploy:contracts:dry-run',
     'npm run test:godot:phase',
     'npm run build:godot:headless',
+    'npm run test:exports',
 ]:
     assert term in workflow, f'Missing CI workflow command: {term}'
 for removed_placeholder in ['Godot export placeholder', 'Foundry placeholder', 'Foundry test placeholder']:
     assert removed_placeholder not in workflow, f'CI workflow still has placeholder: {removed_placeholder}'
+export_presets = (ROOT / 'apps/godot-client/project/export_presets.cfg').read_text()
+for platform in ['Android', 'iOS', 'Windows Desktop', 'macOS', 'Linux', 'Web']:
+    assert f'platform="{platform}"' in export_presets, f'Missing Godot export profile: {platform}'
+assert 'keystore/release=""' in export_presets
+assert 'codesign/codesign=0' in export_presets
+assert 'notarization/notarization=0' in export_presets
 
 store = (ROOT / f'STORE_READINESS_CHECKLIST_PHASE20_{DATE}.md').read_text()
 for term in ['No gambling/wagering framing', 'No purchasable credits', 'lootable PvP', 'hardcore death', 'Privacy policy']:
