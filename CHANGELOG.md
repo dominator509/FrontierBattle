@@ -264,6 +264,12 @@
 - Cross-checked the PostgreSQL migration restore-table contract during the local drill.
 - Added `npm run test:backup` and expanded TypeScript scaffold coverage from 48 to 50 tests while keeping production database disaster recovery, telemetry restore, content mirror restore, release rollback, and client cache rebuild open.
 
+## 2026-05-25 - Telemetry Privacy Admin Triage Gate
+- Added a non-canonical Phase 18 telemetry privacy/admin triage gate for local report validation, duplicate grouping, dashboard filtering, sanitized developer export, retention checks, and privacy-request tickets.
+- Tightened the ingest validator to detect the forbidden data classes listed in the telemetry/privacy and crash/logging plans while allowing approved redaction labels.
+- Added `npm run test:telemetry` and expanded TypeScript scaffold coverage from 50 to 52 tests.
+- Updated the Phase 21 gaps tracker while keeping deployed telemetry storage, symbolication, admin UI, legal/privacy approval, telemetry restore, live retention jobs, and real deletion/export workflows open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

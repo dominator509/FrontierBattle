@@ -7,6 +7,12 @@ import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_propo
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
+import {
+  evaluatePhase18TelemetryPrivacyTriage,
+  isPhase18TelemetryPrivacyTriageCanonicalAuthority,
+  type Phase18TelemetryPrivacyOperations,
+  type Phase18TelemetryTriageReport,
+} from "../telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -106,6 +112,20 @@ const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
 const PHASE21_CONTRACT_GAS_SNAPSHOT_PATH = "chain/contracts/.gas-snapshot";
 const PHASE21_CONTRACT_GAS_BUDGETS_PATH = "chain/contracts/GAS_BUDGETS_PHASE21_20260524.json";
+const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
+  privacyNoticePublished: true,
+  telemetryCategoryListPublished: true,
+  redactionPipelineEnabled: true,
+  offlineQueueBehaviorDocumented: true,
+  deletionExportProcessDocumented: true,
+  attachmentConsentRequired: true,
+  environmentEndpointsSeparated: true,
+  clientTelemetrySecretsAbsent: true,
+  abuseSpamThrottlingConfigured: true,
+  adminAccessLoggingConfigured: true,
+  crashSymbolHandlingConfigured: true,
+  retentionJobConfigured: true,
+};
 
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
@@ -1566,6 +1586,145 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(result.accepted).toBe(false);
     expect(result.errors.some((error) => error.includes("private_key"))).toBe(true);
+  });
+
+  it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {
+    const baseContext = {
+      app_version: "0.0.0-phase21",
+      engine_version: "4.6.3",
+      protocol_version: "phase21",
+      build_channel: "dev",
+      chain_id: 84532,
+      chain_network: "base-sepolia",
+      canon_manifest_hash: "sha256:" + "a".repeat(64),
+      gui_manifest_hash: "sha256:" + "b".repeat(64),
+      world_checkpoint: "region:frontier-dev",
+      last_zone_id: "zone-red-001",
+      content_pack_id: "starter-pack",
+      content_pack_status: "canon-dev",
+      mod_status: "none",
+      on_chain: false,
+      normalized_stack: "network/session/replay",
+      top_failing_module: "session_replay",
+      attachment_consent: true,
+    };
+    const reports: Phase18TelemetryTriageReport[] = [
+      {
+        reportId: "report-a",
+        receivedAtUnix: 1770000001,
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Network desync with [REDACTED_AUTH_HEADER]",
+        context: baseContext,
+        repro_steps: "Open session, reconnect, observe mismatch.",
+      },
+      {
+        reportId: "report-b",
+        receivedAtUnix: 1770000020,
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "fatal",
+        message: "Network desync repeated with [REDACTED_PRIVATE_KEY]",
+        context: baseContext,
+        attachments: [{ type: "screenshot", redacted: true }],
+      },
+    ];
+
+    const result = evaluatePhase18TelemetryPrivacyTriage({
+      reports,
+      operations: READY_PHASE18_TELEMETRY_OPERATIONS,
+      dashboardFilter: {
+        classification: "NETWORK_DESYNC",
+        appVersion: "0.0.0-phase21",
+        contentPackId: "starter-pack",
+        chainNetwork: "base-sepolia",
+        sinceUnix: 1770000000,
+      },
+      privacyRequest: {
+        requestId: "privacy-export-1",
+        requestType: "export",
+        subjectHash: "userhash:dev-subject",
+        requestedAtUnix: 1770000100,
+      },
+      generatedAtUnix: 1770000200,
+    });
+
+    expect(isPhase18TelemetryPrivacyTriageCanonicalAuthority()).toBe(false);
+    expect(result).toMatchObject({
+      status: "ready_for_local_triage",
+      acceptedReportCount: 2,
+      rejectedReportCount: 0,
+      droppedByFilterCount: 0,
+      settlementAuthority: false,
+      developerTriageExport: {
+        redactedOnly: true,
+        reportCount: 2,
+        settlementAuthority: false,
+      },
+      privacyRequestTicket: {
+        status: "ready_for_processing",
+        settlementAuthority: false,
+      },
+    });
+    expect(result.groupedCrashes).toHaveLength(1);
+    expect(result.groupedCrashes[0]).toMatchObject({
+      count: 2,
+      classification: "NETWORK_DESYNC",
+      severity: "fatal",
+      affectedVersions: ["0.0.0-phase21"],
+    });
+    expect(result.developerTriageExport.entries[0]?.contextSummary).toMatchObject({
+      appVersion: "0.0.0-phase21",
+      chainNetwork: "base-sepolia",
+      contentPackId: "starter-pack",
+      hasReproSteps: true,
+    });
+    const serializedExport = JSON.stringify(result.developerTriageExport);
+    expect(serializedExport).not.toContain("Open session");
+    expect(serializedExport).not.toContain("REDACTED_PRIVATE_KEY");
+    expect(serializedExport).not.toContain("REDACTED_AUTH_HEADER");
+  });
+
+  it("blocks Phase 18 telemetry privacy admin triage exports for unsafe reports", () => {
+    const result = evaluatePhase18TelemetryPrivacyTriage({
+      reports: [
+        {
+          reportId: "unsafe-report",
+          receivedAtUnix: 1770001000,
+          schema_version: "phase18_20260521",
+          classification: "ENGINE_CRASH",
+          severity: "fatal",
+          message: "Crash report contains auth token and bearer value",
+          context: {
+            app_version: "0.0.0-phase21",
+            engine_version: "4.6.3",
+            protocol_version: "phase21",
+            chain_id: 84532,
+            canon_manifest_hash: "sha256:" + "c".repeat(64),
+            gui_manifest_hash: "sha256:" + "d".repeat(64),
+            world_checkpoint: "region:frontier-dev",
+            last_zone_id: "zone-red-001",
+            content_pack_status: "canon-dev",
+            on_chain: false,
+            attachment_consent: false,
+          },
+          attachments: [{ type: "screenshot", redacted: false }],
+        },
+      ],
+      operations: READY_PHASE18_TELEMETRY_OPERATIONS,
+      generatedAtUnix: 1770001100,
+    });
+
+    expect(result.status).toBe("blocked");
+    expect(result.acceptedReportCount).toBe(0);
+    expect(result.rejectedReportCount).toBe(1);
+    expect(result.blockers).toContain("telemetry_reports_rejected_by_privacy_gate");
+    expect(result.warnings).toContain("attachment_without_explicit_consent:unsafe-report");
+    expect(result.developerTriageExport.entries).toEqual([]);
+    const serializedExport = JSON.stringify(result.developerTriageExport).toLowerCase();
+    expect(serializedExport).not.toContain("auth token");
+    expect(serializedExport).not.toContain("bearer");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {

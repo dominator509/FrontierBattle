@@ -14,6 +14,12 @@ Telemetry must be privacy-safe, minimal, redacted, explainable, and controllable
 - [ ] Separate production/staging/dev telemetry endpoints.
 - [ ] No telemetry secrets in clients.
 
+## Current Local Scaffold - 2026-05-25
+
+`npm run test:telemetry` validates a local non-canonical privacy/admin triage gate against these requirements as readiness inputs. It proves sanitized reports can pass through local grouping, filtering, sanitized developer export, retention checks, and privacy-request ticket creation, and it proves unsafe reports are blocked from admin export.
+
+This does not complete the production checklist. Deployed telemetry storage, symbolication, live retention jobs, real deletion/export handling, admin UI access controls, legal/privacy review, and telemetry restore verification remain open.
+
 ## Data Classes
 | Class | Default | Notes |
 |---|---|---|

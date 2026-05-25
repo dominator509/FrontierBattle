@@ -118,6 +118,14 @@ The backend concept should support:
 - abuse/spam throttling
 - retention controls
 
+## Current Local Scaffold - 2026-05-25
+
+The TypeScript backend now includes a non-canonical privacy/admin triage gate at `telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts`.
+
+It validates local readiness inputs for report ingestion, redaction enforcement, duplicate grouping, severity/version/content-pack/chain filtering, sanitized developer triage export, abuse/spam throttling configuration, retention controls, attachment consent, and deletion/export request tickets.
+
+It is not a deployed backend, production database, symbolication service, admin dashboard UI, or legal/privacy approval.
+
 ## Integration Points
 
 - Phase 08: sync status, manifest hashes, cache repair state.
