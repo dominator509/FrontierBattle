@@ -258,6 +258,12 @@
 - Added `npm run test:exports`, wired it into the Phase 20 CI scaffold, and tightened Phase 20 validation around export profiles.
 - Expanded TypeScript scaffold coverage from 46 to 48 tests while keeping actual exports, templates, signing, notarization, store/device smoke tests, and production approval open.
 
+## 2026-05-25 - Indexer Backup Restore Drill
+- Added a non-canonical local backup/restore drill for Phase 08 file-backed verified-record snapshots.
+- Added coverage proving a populated fixture store can be copied to backup, restored into an isolated path, and matched by cursor/version/record IDs.
+- Cross-checked the PostgreSQL migration restore-table contract during the local drill.
+- Added `npm run test:backup` and expanded TypeScript scaffold coverage from 48 to 50 tests while keeping production database disaster recovery, telemetry restore, content mirror restore, release rollback, and client cache rebuild open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

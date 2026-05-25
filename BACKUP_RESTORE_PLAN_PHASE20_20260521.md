@@ -28,5 +28,10 @@ On-chain canon is the public source of truth for canonical registry state. Off-c
 - [ ] Roll back client release channel.
 - [ ] Rebuild local verified cache.
 
+## Current Local Scaffold
+- `npm run test:backup` runs a local Phase 08 file-backed indexer backup/restore drill.
+- The drill copies a durable verified-record snapshot to a backup path, restores it into an isolated path, verifies restored cursor/version/record IDs match the source, and cross-checks the PostgreSQL migration declares the expected indexer restore tables.
+- This is not a production disaster-recovery drill; live database restore, telemetry restore, content mirror restore, release rollback, and client cache rebuild evidence remain incomplete.
+
 ## Non-Claim
 Phase 20 does not execute production disaster-recovery drills.

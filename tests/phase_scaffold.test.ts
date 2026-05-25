@@ -53,6 +53,10 @@ import {
   isPhase08IndexerOperationsReadinessCanonicalAuthority,
   PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
 } from "../indexer/operations/phase08_indexer_operations_readiness_20260524";
+import {
+  isPhase08IndexerBackupRestoreDrillCanonicalAuthority,
+  runPhase08IndexerBackupRestoreDrill,
+} from "../indexer/operations/phase08_indexer_backup_restore_drill_20260525";
 import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
   isPhase08IndexerAlertRouterCanonicalAuthority,
@@ -980,6 +984,91 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(runner.transactions).toEqual([]);
     expect(runner.commits).toEqual([]);
+  });
+
+  it("runs a Phase 08 local indexer backup restore drill without granting authority", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-phase08-backup-"));
+    const sourceStorePath = join(tempDir, "source", "verified-record-store.json");
+    const backupStorePath = join(tempDir, "backup", "verified-record-store.backup.json");
+    const restoredStorePath = join(tempDir, "restored", "verified-record-store.json");
+    try {
+      const sourceHarness = new Phase08FileBackedIndexerSyncHarness(
+        [
+          buildPhase08DevCanonRegisteredEvent(),
+          buildPhase08DevCanonRegisteredEvent({
+            blockNumber: 102,
+            logIndex: 1,
+            recordId: "backup-drill-record",
+            manifestHash: "sha256:" + "7".repeat(64),
+          }),
+        ],
+        sourceStorePath,
+      );
+      await expect(sourceHarness.ingestRange(100, 102)).resolves.toBe(2);
+
+      const report = runPhase08IndexerBackupRestoreDrill({
+        sourceStorePath,
+        backupStorePath,
+        restoredStorePath,
+        expectedChainId: 84532,
+        migrationSql: readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8"),
+      });
+
+      expect(isPhase08IndexerBackupRestoreDrillCanonicalAuthority()).toBe(false);
+      expect(report).toMatchObject({
+        schemaVersion: "phase08.indexer.backup_restore_drill.v1",
+        authority: "non_canonical_indexer_backup_restore_drill",
+        status: "passed",
+        blockers: [],
+      });
+      expect(report.checks).toEqual([
+        "source_snapshot_loaded",
+        "source_cursor_matches_expected_chain",
+        "source_verified_records_present",
+        "postgres_restore_tables_declared",
+        "backup_snapshot_written",
+        "backup_snapshot_loaded",
+        "restored_snapshot_loaded",
+        "restored_snapshot_matches_source",
+        "restored_cursor_matches_expected_chain",
+      ]);
+      expect(report.warnings).toEqual([
+        "backup_restore_drill_is_local_scaffold_not_production_disaster_recovery",
+      ]);
+      expect(report.expectedDatabaseTables).toEqual([...PHASE08_REQUIRED_POSTGRES_TABLES]);
+      expect(report.source?.recordIds).toEqual(["dev-region-record", "backup-drill-record"]);
+      expect(report.restored?.cursor?.lastProcessedBlock).toBe(102);
+      expect(report.restored?.recordIds).toEqual(report.source?.recordIds);
+      expect(report.migration?.passed).toBe(true);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 08 backup restore drills for unsafe or incomplete evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-phase08-backup-blocked-"));
+    const missingPath = join(tempDir, "missing-store.json");
+    try {
+      const report = runPhase08IndexerBackupRestoreDrill({
+        sourceStorePath: missingPath,
+        backupStorePath: missingPath,
+        restoredStorePath: join(tempDir, "restored.json"),
+        expectedChainId: 84532,
+        migrationSql: "CREATE TABLE IF NOT EXISTS phase08_indexer_cursor (id text);",
+      });
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toEqual([
+        "backup_restore_paths_must_be_distinct",
+        "source_store_snapshot_missing",
+        "postgres_migration_restore_contract_failed",
+      ]);
+      expect(report.checks).toEqual([]);
+      expect(report.backup).toBeUndefined();
+      expect(report.restored).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates the Phase 08 indexer operations runbook without granting authority", () => {

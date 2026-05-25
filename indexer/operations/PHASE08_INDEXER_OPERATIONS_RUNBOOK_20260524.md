@@ -24,6 +24,7 @@ This runbook is a production-readiness scaffold. It does not certify production 
 
 - Verify a database backup can be restored into an isolated environment.
 - Confirm restored cursor, verified-record, block-anchor, repair, metadata, and migration-journal tables are present.
+- Run `npm run test:backup` as local scaffold evidence for file-backed verified-record snapshot backup/restore before production database rehearsal.
 - Treat backup restore verification as a production blocker until it passes.
 
 ## Rebuild From Chain
