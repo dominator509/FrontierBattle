@@ -270,6 +270,11 @@
 - Added `npm run test:telemetry` and expanded TypeScript scaffold coverage from 50 to 52 tests.
 - Updated the Phase 21 gaps tracker while keeping deployed telemetry storage, symbolication, admin UI, legal/privacy approval, telemetry restore, live retention jobs, and real deletion/export workflows open.
 
+## 2026-05-25 - Phase 06 Canon Package Local Sync Flow
+- Added a non-canonical local Phase 06 canon package flow that verifies the dev manifest/package hash, stages the package in temporary content-addressed storage, serves it through the existing Phase 08 verified canon sync endpoint, and mirrors client hash verification.
+- Added coverage proving the dev package can flow through the local content-addressed sync path and that a tampered package hash blocks before sync.
+- Added `npm run test:canon-package` and expanded TypeScript scaffold coverage from 52 to 54 tests while keeping durable production content-addressed storage, live chain registration, deployed API/client loading, mirror integrity, and promotion approvals open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

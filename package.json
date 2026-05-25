@@ -16,6 +16,7 @@
     "test:exports": "vitest run --testNamePattern \"Phase 21 Godot export\"",
     "test:backup": "vitest run --testNamePattern \"Phase 08 .*backup restore\"",
     "test:telemetry": "vitest run --testNamePattern \"Phase 18 telemetry privacy\"",
+    "test:canon-package": "vitest run --testNamePattern \"Phase 06 local canon package\"",
     "test:godot:phase": "godot --headless --path apps/godot-client/project --script res://tests/PhaseScaffoldTestRunner.gd",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

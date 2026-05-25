@@ -52,6 +52,12 @@ enter zone
 → submit meaningful signed commands/results for validation
 ```
 
+## Current Local Scaffold - 2026-05-25
+
+`npm run test:canon-package` validates a local non-canonical Phase 06 package-flow gate. The gate verifies the dev manifest/package hash, stages the package in temporary content-addressed storage, serves a mirror record through the Phase 08 verified canon sync endpoint, and mirrors client hash verification.
+
+This is still scaffold evidence only. Durable production content-addressed storage, live chain registration, deployed indexer/API hosting, CDN/mirror integrity, real Godot scene loading, and promotion approvals remain open.
+
 ## Canon Runtime Modules
 
 ```text

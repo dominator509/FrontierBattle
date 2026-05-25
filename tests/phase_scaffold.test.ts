@@ -32,6 +32,11 @@ import {
   evaluatePhase21GodotExportReadiness,
   isPhase21GodotExportReadinessCanonicalAuthority,
 } from "../tools/release/phase21_godot_export_readiness_20260525";
+import {
+  isPhase06LocalCanonPackageFlowCanonicalAuthority,
+  runPhase06LocalCanonPackageFlow,
+  type Phase06CanonManifest,
+} from "../indexer/canon/phase06_local_canon_package_flow_20260525";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import {
@@ -110,6 +115,7 @@ const PHASE08_POSTGRES_MIGRATION_PATH =
   "indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql";
 const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
+const PHASE06_CANON_MANIFEST_PATH = "content/manifests/dev_seed_manifest_phase06.json";
 const PHASE21_CONTRACT_GAS_SNAPSHOT_PATH = "chain/contracts/.gas-snapshot";
 const PHASE21_CONTRACT_GAS_BUDGETS_PATH = "chain/contracts/GAS_BUDGETS_PHASE21_20260524.json";
 const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
@@ -176,6 +182,87 @@ describe("Phase scaffold authority boundaries", () => {
     expect(response.diff?.changedRecords[0]?.recordId).toBe("dev-region-record");
     expect(response.diff?.changedRecords[0]?.manifestHash).toMatch(/^sha256:/);
     expect(harness.store.getCursor()?.lastProcessedBlock).toBe(100);
+  });
+
+  it("runs Phase 06 local canon package flow through non-canonical content-addressed sync", async () => {
+    const storePath = await mkdtemp(join(tmpdir(), "phase06-canon-package-"));
+    try {
+      const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+      const result = await runPhase06LocalCanonPackageFlow({
+        repositoryRoot: process.cwd(),
+        manifestPath: PHASE06_CANON_MANIFEST_PATH,
+        contentAddressedStorePath: storePath,
+        chainId: 84532,
+      });
+
+      expect(isPhase06LocalCanonPackageFlowCanonicalAuthority()).toBe(false);
+      expect(result).toMatchObject({
+        status: "ready_for_local_client_sync",
+        manifestId: "dev_seed_manifest_phase06",
+        canonStatus: "draft_local",
+        packageSha256: manifest.package_sha256,
+        contentAddress: `sha256:${manifest.package_sha256}`,
+        contentUri: `local-cas://sha256/${manifest.package_sha256}`,
+        settlementAuthority: false,
+        sync: {
+          endpoint: PHASE08_VERIFIED_CANON_SYNC_PATH,
+          endpointAuthority: "non_canonical_indexer_api",
+          statusCode: 200,
+          changedRecordCount: 1,
+          recordManifestHash: `sha256:${manifest.package_sha256}`,
+          recordContentUri: `local-cas://sha256/${manifest.package_sha256}`,
+          cacheCanonicalAuthority: false,
+        },
+        clientVerification: {
+          expectedManifestHash: `sha256:${manifest.package_sha256}`,
+          actualManifestHash: `sha256:${manifest.package_sha256}`,
+          loadedPackageId: "dev_seed_universe_package",
+          loadedFromContentAddressedStore: true,
+          verified: true,
+          canonicalAuthority: false,
+        },
+      });
+      expect(result.checks).toEqual(
+        expect.arrayContaining([
+          "phase06_manifest_schema_fields_present",
+          "phase06_package_hash_verified",
+          "phase06_package_staged_in_content_addressed_store",
+          "phase08_indexer_ingested_local_canon_package_event",
+          "phase08_sync_endpoint_and_indexer_non_canonical",
+          "client_hash_verification_matches_indexer_record",
+        ]),
+      );
+    } finally {
+      await rm(storePath, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 06 local canon package flow before sync when package hash is tampered", async () => {
+    const storePath = await mkdtemp(join(tmpdir(), "phase06-canon-package-bad-"));
+    try {
+      const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+      const result = await runPhase06LocalCanonPackageFlow({
+        repositoryRoot: process.cwd(),
+        manifestPath: PHASE06_CANON_MANIFEST_PATH,
+        contentAddressedStorePath: storePath,
+        manifestOverride: {
+          ...manifest,
+          package_sha256: "0".repeat(64),
+        },
+      });
+
+      expect(result.status).toBe("blocked");
+      expect(result.blockers).toContain("package_sha256_mismatch");
+      expect(result.sync.changedRecordCount).toBe(0);
+      expect(result.clientVerification).toMatchObject({
+        loadedFromContentAddressedStore: false,
+        verified: false,
+        canonicalAuthority: false,
+      });
+      expect(result.settlementAuthority).toBe(false);
+    } finally {
+      await rm(storePath, { recursive: true, force: true });
+    }
   });
 
   it("serves Phase 08 verified canon sync through a non-canonical API endpoint", async () => {
