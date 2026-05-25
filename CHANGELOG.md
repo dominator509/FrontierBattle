@@ -275,6 +275,11 @@
 - Added coverage proving the dev package can flow through the local content-addressed sync path and that a tampered package hash blocks before sync.
 - Added `npm run test:canon-package` and expanded TypeScript scaffold coverage from 52 to 54 tests while keeping durable production content-addressed storage, live chain registration, deployed API/client loading, mirror integrity, and promotion approvals open.
 
+## 2026-05-25 - Godot Combat RPG Runtime Coverage
+- Expanded the Godot headless scaffold runner from 13 to 15 checks with broader Phase 10 initiative/targeting/status/death coverage and Phase 11 XP/inventory/skill/quest/reputation/stat/save authority coverage.
+- Fixed warning-as-error parse blockers in newly loaded Phase 10/11 GDScript scaffold modules.
+- Kept the Phase 21 gap tracker clear that real gameplay scenes, broader encounter fixtures, production validators, settlement systems, exports, and device/platform validation remain open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

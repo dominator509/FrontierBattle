@@ -8,7 +8,9 @@ func _init() -> void:
 	_test_state_hasher_canonicalizes_state()
 	_test_command_log_hashes_deterministic_inputs()
 	_test_combat_board_and_result_evidence_pipeline()
+	_test_combat_initiative_targeting_status_death_runtime()
 	_test_rpg_progression_candidate_requires_validation()
+	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_network_session_replay_desync_boundaries()
@@ -18,7 +20,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 13 checks")
+		print("Godot phase scaffold tests passed: 15 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -127,6 +129,41 @@ func _test_combat_board_and_result_evidence_pipeline() -> void:
 	_expect(str(result.get("command_log_hash", "")).begins_with("sha256:"), "combat result includes command log hash")
 	_expect(result.get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "combat result remains unvalidated client summary")
 
+func _test_combat_initiative_targeting_status_death_runtime() -> void:
+	var tactical_board_script = _load_repo_script("engine/combat-runtime/phase10_tactical_board_20260521.gd")
+	var initiative = _load_repo_script("engine/combat-runtime/phase10_initiative_tracker_20260521.gd").new()
+	var targeting = _load_repo_script("engine/combat-runtime/phase10_targeting_model_20260521.gd").new()
+	var status_engine = _load_repo_script("engine/combat-runtime/phase10_status_engine_20260521.gd").new()
+	var death_state = _load_repo_script("engine/combat-runtime/phase10_death_state_machine_20260521.gd").new()
+
+	var order: Array = initiative.build_order({
+		"unit:z": {"initiative": 7},
+		"unit:a": {"initiative": 7},
+		"unit:b": {"initiative": 3}
+	})
+	_expect(order == ["unit:a", "unit:z", "unit:b"], "combat initiative breaks ties by unit id deterministically")
+	_expect(initiative.current_unit() == "unit:a", "combat initiative starts at deterministic first unit")
+	_expect(initiative.advance() == "unit:z", "combat initiative advances deterministically")
+
+	var board = tactical_board_script.new(5, 5)
+	board.add_blocker({"x": 0, "y": 1})
+	_expect(not targeting.has_line_of_sight(board, {"x": 0, "y": 0}, {"x": 0, "y": 2}), "combat targeting blocks line of sight through blockers")
+	_expect(targeting.legal_basic_attack({"x": 0, "y": 0}, {"x": 2, "y": 0}, 2, board), "combat targeting accepts in-range open line attack")
+	_expect(not targeting.legal_basic_attack({"x": 0, "y": 0}, {"x": 3, "y": 0}, 2, board), "combat targeting rejects out-of-range attack")
+
+	var unit := {"unit_id": "unit:a", "statuses": []}
+	status_engine.apply_status(unit, {"status_id": "burning", "duration": 2})
+	_expect(status_engine.has_status(unit, "burning"), "combat status engine applies status")
+	status_engine.tick_statuses(unit)
+	_expect(status_engine.has_status(unit, "burning"), "combat status engine keeps positive-duration status")
+	status_engine.tick_statuses(unit)
+	_expect(not status_engine.has_status(unit, "burning"), "combat status engine removes expired status")
+
+	_expect(death_state.state_after_damage(1, true) == "ALIVE", "combat death state keeps positive hp alive")
+	_expect(death_state.state_after_damage(0, true) == "DOWNED", "combat death state supports downed state")
+	_expect(death_state.confirm_death("DOWNED") == "DEAD", "combat death state confirms downed to dead")
+	_expect(death_state.remove_dead("DEAD") == "REMOVED", "combat death state removes dead unit")
+
 func _test_rpg_progression_candidate_requires_validation() -> void:
 	var resolver = _load_repo_script("engine/rpg-runtime/phase11_progression_resolver_20260521.gd").new()
 	var equipment = _load_repo_script("engine/rpg-runtime/phase11_equipment_slot_model_20260521.gd").new()
@@ -172,6 +209,73 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(build_result.get("legal") == true, "RPG build validator accepts matching class/species rules")
 	_expect(formatted.get("authority_classification") == "session_verified", "RPG result preserves validation authority")
 	_expect(str(formatted.get("result_hash", "")).begins_with("sha256:"), "RPG result includes candidate hash")
+
+func _test_rpg_extended_authority_models() -> void:
+	var xp_curve = _load_repo_script("engine/rpg-runtime/phase11_xp_level_curve_20260521.gd").new()
+	var inventory = _load_repo_script("engine/rpg-runtime/phase11_inventory_model_20260521.gd").new()
+	var skill_tree = _load_repo_script("engine/rpg-runtime/phase11_skill_tree_model_20260521.gd").new()
+	var quest_model = _load_repo_script("engine/rpg-runtime/phase11_quest_progress_model_20260521.gd").new()
+	var reputation = _load_repo_script("engine/rpg-runtime/phase11_reputation_model_20260521.gd").new()
+	var stat_block = _load_repo_script("engine/rpg-runtime/phase11_stat_block_20260521.gd").new()
+	var save_model = _load_repo_script("engine/rpg-runtime/phase11_progression_save_model_20260521.gd").new()
+	var hasher = load("res://src/simulation/DeterministicStateHasher.gd")
+
+	var xp_candidate: Dictionary = xp_curve.make_xp_candidate(350, 50)
+	_expect(xp_candidate.get("level_before") == 1, "RPG XP curve computes before level")
+	_expect(xp_candidate.get("level_after_candidate") == 2, "RPG XP curve computes candidate level gain")
+	_expect(str(xp_candidate.get("authority_note", "")).contains("not canonical"), "RPG XP candidate declares non-canonical authority")
+
+	var inventory_summary: Dictionary = inventory.summarize_inventory_risk([
+		{"item_ref": "field_tool", "location": "carried"},
+		{"item_ref": "vault_relic", "location": "secure_storage"},
+		{"item_ref": "bound_badge", "location": "equipped", "soulbound": true}
+	])
+	_expect(inventory_summary.get("at_risk", []).has("field_tool"), "RPG inventory marks carried item at risk")
+	_expect(inventory_summary.get("safe", []).has("vault_relic"), "RPG inventory keeps secure storage safe")
+	_expect(inventory_summary.get("not_transferable", []).has("bound_badge"), "RPG inventory marks soulbound item non-transferable")
+
+	var unlock_result: Dictionary = skill_tree.can_unlock_skill(
+		{"skill_id": "repair_2", "level_required": 2, "skill_point_cost": 1, "prerequisites": ["repair_1"]},
+		{"level": 3, "skill_points": 1, "learned_skills": ["repair_1"]}
+	)
+	_expect(unlock_result.get("can_unlock") == true, "RPG skill tree accepts met prerequisites")
+	var blocked_unlock: Dictionary = skill_tree.can_unlock_skill(
+		{"skill_id": "repair_3", "level_required": 2, "skill_point_cost": 1, "prerequisites": ["repair_2"]},
+		{"level": 3, "skill_points": 1, "learned_skills": ["repair_1"]}
+	)
+	_expect(blocked_unlock.get("prerequisites_ok") == false, "RPG skill tree blocks missing prerequisites")
+
+	var quest_state: Dictionary = quest_model.mark_objective_complete({"completed_objectives": []}, "restore_beacon")
+	quest_state = quest_model.mark_objective_complete(quest_state, "restore_beacon")
+	_expect(quest_state.get("completed_objectives", []).size() == 1, "RPG quest progress is idempotent")
+	_expect(quest_model.quest_requires_validation({"world_changing": true}), "RPG world-changing quest requires validation")
+
+	var reputation_tracks: Dictionary = reputation.apply_reputation_delta({"frontier_union": 4}, "frontier_union", 8)
+	_expect(reputation_tracks.get("frontier_union") == 12, "RPG reputation applies deterministic delta")
+	_expect(
+		reputation.classify_reputation_authority("frontier_union", 1, ["frontier_union"]) == "session_verified",
+		"RPG canonical faction reputation requires session verification"
+	)
+	_expect(
+		reputation.classify_reputation_authority("local_club", 1, ["frontier_union"]) == "local_only",
+		"RPG small local reputation remains local only"
+	)
+
+	var stat_a: Dictionary = stat_block.apply_delta({"health": 10, "initiative": 1}, {"health": 2, "initiative": 3})
+	var stat_b: Dictionary = stat_block.apply_delta({"initiative": 1, "health": 10}, {"initiative": 3, "health": 2})
+	_expect(stat_block.stable_stat_string(stat_a) == stat_block.stable_stat_string(stat_b), "RPG stat block is stable across dictionary order")
+	var save_summary: Dictionary = save_model.build_save_summary(
+		{"character_id": "unit:a", "authority_classification": "session_verified"},
+		hasher.stable_hash(stat_a),
+		false
+	)
+	_expect(save_summary.get("save_classification") == "session_verified", "RPG save model preserves session-verified authority")
+	var chain_summary: Dictionary = save_model.build_save_summary(
+		{"character_id": "unit:a", "authority_classification": "session_verified"},
+		hasher.stable_hash(stat_a),
+		true
+	)
+	_expect(chain_summary.get("save_classification") == "canonical_checkpoint", "RPG save model separates chain checkpoint authority")
 
 func _test_manifest_verifier_checks_package_hash() -> void:
 	var verifier = load("res://src/canon/CanonManifestVerifier.gd").new()

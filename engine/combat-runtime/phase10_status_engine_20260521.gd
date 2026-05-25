@@ -3,15 +3,18 @@ class_name Phase10StatusEngine
 extends RefCounted
 
 static func apply_status(unit: Dictionary, status: Dictionary) -> Dictionary:
-	var statuses := unit.get("statuses", [])
+	var statuses: Array = []
+	for existing_status in unit.get("statuses", []):
+		statuses.append(existing_status)
 	statuses.append(status.duplicate(true))
 	unit["statuses"] = statuses
 	return unit
 
 static func tick_statuses(unit: Dictionary) -> Dictionary:
-	var kept := []
-	for s in unit.get("statuses", []):
-		var duration := int(s.get("duration", 0)) - 1
+	var kept: Array = []
+	for value in unit.get("statuses", []):
+		var s: Dictionary = value
+		var duration: int = int(s.get("duration", 0)) - 1
 		if duration > 0:
 			s["duration"] = duration
 			kept.append(s)
