@@ -558,6 +558,7 @@ Signed artifact evidence readiness was reduced locally:
 - Added `npm run test:signed-artifacts` and wired it into the Phase 20 GitHub Actions production signing stage before the manual-approval and managed-secret reminders.
 - Tightened the Phase 20 validation script and CI/CD evidence checker so the workflow must keep the signed-artifact evidence gate.
 - Expanded Vitest coverage from 72 to 74 tests, proving missing/invalid hashes, signature paths, managed signing-key references, log redaction, manual approvals, protected signing environment, release-manifest signature, canon-package signature, public verification instructions, and raw signing material block readiness while a complete local contract reaches `ready_for_signature_review` without granting release approval.
+- Pushed and verified remote GitHub Actions run `26443695739` passed on commit `487abc86e6b5237fc72f33fb50f552a21d9c903d` in 1m55s with the signed-artifact evidence gate.
 - This reduces the documented signed-artifact evidence gap locally, but actual generated signatures, signing credentials, release-manifest signature, canon-package signature, notarized/signed platform artifacts, public verification publication, and signing/release approvals remain external blockers.
 
 Remaining production-readiness gaps:

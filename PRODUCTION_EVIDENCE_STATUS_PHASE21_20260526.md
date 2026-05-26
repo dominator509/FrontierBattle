@@ -49,6 +49,13 @@ This document records the current external production evidence status from the l
   - result: passed in 2m5s
   - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26442510152
 - Run `26442510152` proves the workflow executes the platform export execution evidence gate, including `npm run test:export-execution`, in remote CI.
+- Remote CI proof exists for commit `487abc86e6b5237fc72f33fb50f552a21d9c903d`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26443695739`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m55s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26443695739
+- Run `26443695739` proves the workflow executes the signed-artifact evidence gate, including `npm run test:signed-artifacts`, in remote CI.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`
