@@ -45,6 +45,8 @@ export type Phase20CiCdEvidenceReport = {
 const REQUIRED_PHASE20_WORKFLOW_TERMS = [
   'permissions:',
   'contents: read',
+  'FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true',
+  'node-version: 24',
   'npm ci',
   'npm run validate:phase06-21',
   'npm run typecheck',

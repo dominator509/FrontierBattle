@@ -8,12 +8,13 @@ This document records the current external production evidence status from the l
 - This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.
 - The local branch is `main` and tracks `origin/main`.
 - The GitHub repository `dominator509/FrontierBattle` is private and uses default branch `main`.
-- Remote CI proof exists for commit `83eae6df59c5105e83da27abaf35c9ba95ad4490`:
+- Remote CI proof exists for commit `327f2a66256f6634ce7e9fe2eec861147308c9e7`:
   - workflow: `phase20-ci-plan-scaffold`
-  - run id: `26439877057`
+  - run id: `26440052918`
   - job: `phase20_release_readiness_plan`
-  - result: passed in 1m59s
-  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26439877057
+  - result: passed in 2m1s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440052918
+- The prior remote run emitted GitHub Actions JavaScript action runtime deprecation warnings for Node.js 20-backed actions. The workflow has been hardened locally to opt JavaScript actions into Node 24 and to run project Node checks on Node 24; this requires a fresh remote run to confirm warning-free execution.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`

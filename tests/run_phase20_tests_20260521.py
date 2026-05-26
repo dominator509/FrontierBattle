@@ -51,6 +51,8 @@ for term in ['Secret scan', 'Phase 19 tests', 'release manifest', 'Solidity/Foun
     assert term.lower() in cicd.lower(), f'Missing CI/CD term: {term}'
 workflow = (ROOT / f'.github/workflows/phase20_ci_plan_{DATE}.yml').read_text()
 for term in [
+    'FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true',
+    'node-version: 24',
     'actions/setup-python@v5',
     'foundry-rs/foundry-toolchain@v1',
     'chickensoft-games/setup-godot@v2',
