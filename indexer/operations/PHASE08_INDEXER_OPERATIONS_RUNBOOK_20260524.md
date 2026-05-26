@@ -29,6 +29,10 @@ This runbook is a production-readiness scaffold. It does not certify production 
   - `GET /phase08/indexer/health`
   - `POST /phase08/verified-canon/sync`
 - The sync route refreshes the PostgreSQL snapshot before each response. The health route refreshes PostgreSQL state and reads the current RPC head block.
+- The service also starts the live indexer worker, which polls finalized RPC block ranges, decodes canon registry logs, writes verified records/cursors to PostgreSQL, and resumes from the stored cursor or deployment start block.
+- Optional runtime tuning:
+  - `PHASE08_INDEXER_BATCH_SIZE`
+  - `PHASE08_INDEXER_POLL_INTERVAL_MS`
 
 ## Database Dry Run
 
@@ -48,6 +52,7 @@ This runbook is a production-readiness scaffold. It does not certify production 
 - Use the rebuild-from-chain command for deterministic replay from the configured deployment start block.
 - Verify rebuilt cursor progress and record counts before serving traffic.
 - Rebuild output is a non-canonical mirror and must be checked against chain events.
+- The live worker follows the same source/sink path as rebuild ingestion and respects the configured confirmation depth before processing blocks.
 
 ## Reorg Repair
 

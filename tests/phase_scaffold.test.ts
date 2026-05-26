@@ -146,6 +146,7 @@ import {
   evaluatePhase08IndexerRuntimeConfig,
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
 } from "../indexer/runtime/phase08_indexer_runtime_config_20260524";
+import { Phase08LiveIndexerWorker } from "../indexer/runtime/phase08_live_indexer_worker_20260526";
 import { Phase08IndexerServiceRuntime } from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
 import {
   Phase08InMemoryVerifiedRecordStore,
@@ -771,6 +772,82 @@ describe("Phase scaffold authority boundaries", () => {
         }),
     ).toThrow("toBlock must be >= fromBlock");
     expect(store.getCursor()).toBeUndefined();
+  });
+
+  it("runs Phase 08 live indexer ticks against finalized RPC ranges", async () => {
+    const source = new Phase08FixtureChainEventSource([
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 100,
+        logIndex: 0,
+        recordId: "live-region-a",
+        manifestHash: "sha256:" + "4".repeat(64),
+      }),
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 101,
+        logIndex: 0,
+        recordId: "live-region-b",
+        manifestHash: "sha256:" + "5".repeat(64),
+      }),
+      buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 108,
+        logIndex: 0,
+        recordId: "unfinalized-region",
+        manifestHash: "sha256:" + "6".repeat(64),
+      }),
+    ]);
+    const store = new Phase08InMemoryVerifiedRecordStore();
+    const worker = new Phase08LiveIndexerWorker({
+      chainId: 84532,
+      deploymentStartBlock: 100,
+      confirmationDepth: 5,
+      batchSize: 2,
+      source,
+      sink: store,
+      cursorReader: { getCursor: async () => store.getCursor() },
+      headReader: { getCurrentHeadBlock: async () => 106 },
+    });
+
+    const firstTick = await worker.tick();
+
+    expect(firstTick).toEqual({
+      chainId: 84532,
+      fromBlock: 100,
+      toBlock: 101,
+      finalizedHeadBlock: 101,
+      batchesProcessed: 1,
+      eventsIngested: 2,
+      skipped: false,
+    });
+    expect(store.listRecords().map((record) => record.recordId)).toEqual(["live-region-a", "live-region-b"]);
+
+    const secondTick = await worker.tick();
+    expect(secondTick.fromBlock).toBe(101);
+    expect(secondTick.finalizedHeadBlock).toBe(101);
+    expect(secondTick.eventsIngested).toBe(1);
+    expect(store.listRecords().map((record) => record.recordId)).toEqual(["live-region-a", "live-region-b"]);
+  });
+
+  it("rejects Phase 08 live indexer events from the wrong chain", async () => {
+    const source = new Phase08FixtureChainEventSource([
+      buildPhase08DevCanonRegisteredEvent({
+        chainId: 1,
+        blockNumber: 100,
+        recordId: "wrong-chain-region",
+      }),
+    ]);
+    const store = new Phase08InMemoryVerifiedRecordStore();
+    const worker = new Phase08LiveIndexerWorker({
+      chainId: 84532,
+      deploymentStartBlock: 100,
+      confirmationDepth: 0,
+      source,
+      sink: store,
+      cursorReader: { getCursor: async () => undefined },
+      headReader: { getCurrentHeadBlock: async () => 100 },
+    });
+
+    await expect(worker.tick()).rejects.toThrow("event chainId mismatch");
+    expect(store.listRecords()).toEqual([]);
   });
 
   it("recovers Phase 08 durable indexer records and cursor state", async () => {

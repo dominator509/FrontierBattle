@@ -2,8 +2,9 @@
 
 ## 2026-05-26 - Runnable Indexer API Service
 - Added a real Phase 08 Indexer/API HTTP startup process that applies the PostgreSQL migration, loads the verified-record read model, and serves health plus verified-canon sync routes from runtime environment.
+- Added a live indexer worker that polls finalized RPC block ranges, ingests canon registry logs, writes verified records/cursors to PostgreSQL, and resumes from the stored cursor or deployment start block.
 - Added `npm run start:indexer` and the `pg` runtime dependency so deployment hosts can start the service directly.
-- Updated the operations runbook and Phase 21 gaps tracker to mark Indexer/API service startup as directly implemented while keeping live credentials, hosted deployment, monitoring, DR restore, and approvals open.
+- Updated the operations runbook and Phase 21 gaps tracker to mark Indexer/API service startup and live ingestion as directly implemented while keeping live credentials, hosted deployment, monitoring, DR restore, and approvals open.
 
 ## 2026-05-26 - Signed Artifact Evidence Gate
 - Added a non-canonical Phase 21 signed-artifact evidence readiness gate for Android, iOS, Windows, macOS, Linux, Web, release-manifest, and canon-package signatures.

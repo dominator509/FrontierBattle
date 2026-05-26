@@ -23,12 +23,18 @@ import {
 import { evaluatePhase08IndexerHealth } from "../observability/phase08_indexer_health_monitor_20260523";
 import { Phase08NodePostgresTransactionRunner } from "../persistence/phase08_node_postgres_transaction_runner_20260524";
 import { Phase08PostgresMigrationExecutor } from "../persistence/phase08_postgres_migration_executor_20260524";
+import { Phase08PostgresVerifiedRecordWriter } from "../persistence/phase08_postgres_verified_record_writer_20260524";
+import { Phase08RetryingTransactionRunner } from "../persistence/phase08_retrying_transaction_runner_20260524";
 import {
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
   evaluatePhase08IndexerRuntimeConfig,
   type Phase08IndexerRuntimeConfig,
 } from "./phase08_indexer_runtime_config_20260524";
-import { FetchJsonRpcTransport } from "../rpc/phase08_json_rpc_chain_event_source_20260523";
+import {
+  FetchJsonRpcTransport,
+  Phase08JsonRpcChainEventSource,
+} from "../rpc/phase08_json_rpc_chain_event_source_20260523";
+import { Phase08LiveIndexerWorker } from "./phase08_live_indexer_worker_20260526";
 import type { EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
 
 const JSON_LIMIT_BYTES = 1_000_000;
@@ -71,6 +77,27 @@ export async function startPhase08IndexerHttpServer(
 
   const readModel = new Phase08PostgresReadModel(pool, runtime.config);
   await readModel.refresh();
+  const transactionRunner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
+  const eventSource = new Phase08JsonRpcChainEventSource({
+    rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
+    chainId: runtime.config.chainId,
+    contractAddresses: runtime.config.contractAddresses,
+  });
+  const eventWriter = new Phase08PostgresVerifiedRecordWriter(transactionRunner, {
+    finalizedBlockLag: runtime.config.confirmationDepth,
+    clock: options.now,
+  });
+  const liveIndexer = new Phase08LiveIndexerWorker({
+    chainId: runtime.config.chainId,
+    deploymentStartBlock: runtime.config.deploymentStartBlock,
+    confirmationDepth: runtime.config.confirmationDepth,
+    batchSize: optionalPositiveInteger(options.env.PHASE08_INDEXER_BATCH_SIZE, 500),
+    pollIntervalMs: optionalPositiveInteger(options.env.PHASE08_INDEXER_POLL_INTERVAL_MS, 5_000),
+    source: eventSource,
+    sink: eventWriter,
+    cursorReader: readModel,
+    headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
+  });
 
   const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
   const healthEndpoint = new Phase08IndexerHealthEndpoint(
@@ -115,11 +142,15 @@ export async function startPhase08IndexerHttpServer(
   });
 
   await listen(server, runtime.config.healthPort);
+  liveIndexer.start((error) => {
+    process.stderr.write(`Phase 08 live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`);
+  });
   return {
     server,
     pool,
     port: runtime.config.healthPort,
     close: async () => {
+      liveIndexer.stop();
       await closeServer(server);
       await pool.end();
     },
@@ -161,6 +192,10 @@ class Phase08PostgresReadModel implements Phase08DiffProvider {
 
   getSnapshot(): Phase08PostgresSnapshot {
     return this.snapshot;
+  }
+
+  async getCursor(): Promise<EventCursor | undefined> {
+    return this.readCursor();
   }
 
   private version(): string {
@@ -224,6 +259,20 @@ class Phase08PostgresReadModel implements Phase08DiffProvider {
       lastProcessedBlock: Number(row.last_processed_block),
       lastProcessedLogIndex: row.last_processed_log_index,
     };
+  }
+}
+
+class Phase08RpcHeadReader {
+  private readonly transport: FetchJsonRpcTransport;
+
+  constructor(rpcUrl: string) {
+    this.transport = new FetchJsonRpcTransport(rpcUrl);
+  }
+
+  async getCurrentHeadBlock(): Promise<number> {
+    const result = await this.transport.request("eth_blockNumber", []);
+    if (typeof result !== "string") throw new Error("Invalid JSON-RPC eth_blockNumber response");
+    return Number.parseInt(result.replace(/^0x/, ""), 16);
   }
 }
 
@@ -335,6 +384,15 @@ function closeServer(server: Server): Promise<void> {
   return new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+}
+
+function optionalPositiveInteger(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === "") return fallback;
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0 || String(parsed) !== value.trim()) {
+    throw new Error("Phase 08 indexer optional numeric runtime setting must be a positive integer");
+  }
+  return parsed;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
