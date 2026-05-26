@@ -347,6 +347,7 @@
 - Added a non-canonical Phase 21 platform export execution evidence gate for Android, iOS, Windows, macOS, Linux, and Web artifacts, hashes, smoke tests, signing/notarization, policy review, and release-manifest update evidence.
 - Added `npm run test:export-execution`, wired it into the Phase 20 GitHub Actions Godot/export gate, and tightened Phase 20 validation/CI evidence checks around it.
 - Expanded TypeScript scaffold coverage from 70 to 72 tests while keeping actual executed exports, signing/notarization, platform smoke tests, and approvals as production blockers.
+- Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26442510152` on commit `dbbee307548eacf16cab9dfb554ee92cee1f5b9b`.
 
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.

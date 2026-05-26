@@ -548,6 +548,7 @@ Platform export execution evidence was reduced locally:
 - Added `npm run test:export-execution` and wired it into the Phase 20 GitHub Actions Godot/export gate after `npm run test:exports`.
 - Tightened the Phase 20 validation script and CI/CD evidence checker so the workflow must keep the platform export execution gate.
 - Expanded Vitest coverage from 70 to 72 tests, proving missing export artifacts, invalid artifact paths/hashes, missing smoke tests, missing signing/notarization, missing platform policy review, missing export templates, missing release-manifest updates, bundled secrets, and missing replay/telemetry export smoke evidence block readiness while a complete local contract reaches `ready_for_export_review` without granting release approval.
+- Pushed and verified remote GitHub Actions run `26442510152` passed on commit `dbbee307548eacf16cab9dfb554ee92cee1f5b9b` in 2m5s with the platform export execution evidence gate.
 - This reduces the documented executed-export evidence gap locally, but actual Godot export template installation, executed mobile/desktop/web artifacts, real artifact hashes, signing/notarization, device/browser smoke tests, store/platform review, and release approval remain external blockers.
 
 Remaining production-readiness gaps:
