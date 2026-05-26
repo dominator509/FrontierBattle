@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_network_session_replay_desync_boundaries()
 	_test_phase16_hosting_reconnect_fallback_migration_boundaries()
 	_test_phase08_world_sync_cache_repair_boundaries()
+	_test_phase09_gui_update_overlay_states()
 	_test_phase18_telemetry_runtime_privacy_boundaries()
 	_test_phase19_determinism_replay_order_boundaries()
 	_test_canon_client_is_not_settlement_authority()
@@ -24,7 +25,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 19 checks")
+		print("Godot phase scaffold tests passed: 20 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -441,6 +442,34 @@ func _test_phase08_world_sync_cache_repair_boundaries() -> void:
 	var repaired: Dictionary = repair_service.complete_repair("phase08-dev-2")
 	_expect(repaired.get("repaired") == true, "cache repair service reports repair completion")
 	_expect(not repair_service.cache_marked_suspect, "cache repair clears suspect flag after completion")
+
+func _test_phase09_gui_update_overlay_states() -> void:
+	var overlay = load("res://src/gui/phase09_gui_update_overlay_20260521.gd").new()
+	overlay.show_warning({
+		"state_family": "MINIMUM_CLIENT_VERSION_UNSUPPORTED",
+		"title": "Update required",
+		"body": "Install the current client before entering canon gameplay.",
+		"primary_action": "Update",
+		"secondary_action": "Quit"
+	})
+	var summary: Dictionary = overlay.status_summary()
+	_expect(summary.get("visible") == true, "phase09 overlay becomes visible for blocking warning")
+	_expect(summary.get("state_family") == "MINIMUM_CLIENT_VERSION_UNSUPPORTED", "phase09 overlay records state family")
+	_expect(summary.get("high_risk_gameplay_blocked") == true, "phase09 overlay blocks high-risk gameplay for update-required state")
+	_expect(summary.get("primary_action") == "Update", "phase09 overlay exposes primary action")
+	overlay.apply_sync_status({
+		"ok": true,
+		"staleClient": false,
+		"diff": {"repairRequired": false},
+		"warnings": ["offline_limited_mode"]
+	})
+	var offline_summary: Dictionary = overlay.status_summary()
+	_expect(offline_summary.get("offline_limited_mode") == true, "phase09 overlay enters offline limited mode")
+	_expect(overlay.can_enter_high_risk_gameplay() == false, "phase09 overlay blocks high-risk gameplay while offline")
+	overlay.apply_sync_status({"ok": true, "staleClient": false, "diff": {"repairRequired": false}, "warnings": []})
+	_expect(overlay.status_summary().get("visible") == false, "phase09 overlay clears after healthy sync")
+	_expect(overlay.can_enter_high_risk_gameplay(), "phase09 overlay allows high-risk gameplay after healthy sync")
+	overlay.free()
 
 func _test_phase18_telemetry_runtime_privacy_boundaries() -> void:
 	var redactor = _load_repo_script("engine/telemetry-runtime/phase18_telemetry_redactor_20260521.gd").new()

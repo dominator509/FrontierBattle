@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-26 - Godot GUI Warning Overlay
+- Replaced the Phase 09 print-only GUI update placeholder with a mounted Godot `Control` that renders warning/update/offline/repair state labels and action buttons.
+- Added runtime state handling for stale client, update required, repair required, unavailable package, high-consequence warnings, and offline limited mode.
+- Expanded the Godot headless phase runner from 19 to 20 checks for GUI overlay state behavior.
+
 ## 2026-05-26 - Content-Addressed Package Fetching
 - Added a Phase 08 content-addressed package fetcher for local CAS, file, HTTP(S), IPFS gateway, Arweave gateway, and S3-compatible HTTP package sources.
 - Enforced SHA-256 verification before package bytes or JSON are returned, with mirror fallback and tampered package rejection.

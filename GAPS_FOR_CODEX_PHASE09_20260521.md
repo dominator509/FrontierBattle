@@ -30,8 +30,8 @@
 - Priority: Before production client sync.
 
 ### Gap: Production UI scenes not built
-- Why: Phase 09 defines scaffolds and warning behavior, not final visual screens.
-- Recommended action: Build real Godot scenes for warnings, sync status, update-required, and offline mode.
+- Status update 2026-05-26: `apps/godot-client/project/src/gui/phase09_gui_update_overlay_20260521.gd` now builds a real Godot `Control` with warning panel, title/body/status labels, action buttons, sync-status handling, update-required state, repair-required state, content-unavailable state, and offline-limited mode. `Main.gd` mounts it during bootstrap and the headless Godot phase runner covers the state transitions.
+- Remaining work: visual polish, final art direction, localization assets, accessibility QA, controller navigation, and platform-specific layout review.
 - Priority: GUI implementation phase.
 
 ### Gap: Localization pipeline not implemented

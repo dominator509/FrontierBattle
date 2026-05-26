@@ -578,10 +578,19 @@ Content-addressed package fetching was implemented directly:
 - Expanded Vitest coverage from 76 to 78 tests with local CAS hash verification, IPFS gateway resolution, mirror fallback, and tampered package rejection.
 - This directly reduces the Phase 08 "Content-addressed storage integration missing" gap. Durable production storage, CDN/mirror operations, live chain registration, deployed client loading, and promotion approvals remain incomplete.
 
+## Direct Implementation Update - 2026-05-26 Godot GUI
+Phase 09 GUI warning/update scenes were implemented directly:
+
+- Replaced the print-only Phase 09 GUI update overlay with a real Godot `Control` containing title/body/status labels and primary/secondary action buttons.
+- Added state handling for stale client, cache repair required, manifest/package unavailable, minimum-client update required, platform/capability failures, high-consequence warnings, and offline limited mode.
+- Mounted the overlay in `apps/godot-client/project/src/bootstrap/Main.gd` so the runtime actually creates it during project startup.
+- Expanded the Godot headless phase runner from 19 to 20 checks to cover blocking warning visibility, action text, offline limited mode, high-risk gameplay blocking, and healthy-sync clearing.
+- This directly reduces the Phase 09 "Production UI scenes not built" gap. Final visual polish, localization assets, accessibility QA, controller navigation, and platform layout review remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate with local export and signed-artifact evidence contracts, not actual signed/exported production artifacts.
-- Godot still needs real gameplay scenes, deterministic runtime tests beyond the current scaffold harness, export template installation, actual executed platform exports, signing/notarization, platform export validation, and mobile/desktop/web smoke tests.
+- Godot now has a mounted Phase 09 warning/update overlay for sync/update/offline/repair states, but still needs real gameplay scenes, deterministic runtime tests beyond the current scaffold harness, final UI polish/accessibility/localization, export template installation, actual executed platform exports, signing/notarization, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access, targeted fuzz/property coverage, sampled voting-clock boundary coverage, targeted invariant coverage with adversarial unauthorized mutation attempts across the current scaffold registries, guarded local/Base Sepolia deployment scripts, gas snapshot drift checks, scaffold gas budgets, and a formal gas-review readiness blocker, but still need full production property/invariant coverage, formal governance clock/timelock review, completed gas review evidence, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Canon package flow now has local content-addressed sync proof for the dev fixture and a runtime package fetcher with local CAS/file/HTTP/IPFS/Arweave/S3-compatible hash verification, but durable production content-addressed storage operations, mirror/CDN integrity, live chain registration, deployed client loading, and promotion approvals remain incomplete.
 - Creator/editor tooling now has a local non-canonical content readiness gate, but production editor UI, creator portal workflows, moderation/legal review, arbitrary content sandboxing, governance submission execution, and live activation remain incomplete.

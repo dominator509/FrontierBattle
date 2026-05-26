@@ -9,9 +9,11 @@ const DeterministicRandom = preload("res://src/simulation/DeterministicRandom.gd
 const DeterministicCommandLog = preload("res://src/simulation/DeterministicCommandLog.gd")
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
 const InputRouter = preload("res://src/input/InputRouter.gd")
+const Phase09GuiUpdateOverlay = preload("res://src/gui/phase09_gui_update_overlay_20260521.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
+var gui_update_overlay: Phase09GuiUpdateOverlay
 
 func _ready() -> void:
     EngineLogger.info("Bootstrap starting.")
@@ -28,6 +30,10 @@ func _ready() -> void:
 
     input_router = InputRouter.new()
     add_child(input_router)
+
+    gui_update_overlay = Phase09GuiUpdateOverlay.new()
+    gui_update_overlay.name = "Phase09GuiUpdateOverlay"
+    add_child(gui_update_overlay)
 
     GameStateManager.initialize(runtime_context)
     GameStateManager.transition_to(GameStateManager.State.BOOT)
