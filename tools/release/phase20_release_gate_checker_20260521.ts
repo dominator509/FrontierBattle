@@ -127,3 +127,83 @@ export function evaluatePhase20CiCdEvidence(input: Phase20CiCdEvidenceInput): Ph
     canonicalAuthority: false,
   };
 }
+
+export type Phase21ProductionEvidenceInput = {
+  gitRemoteConfigured: boolean;
+  remoteCiRunHistoryPresent: boolean;
+  liveRpcCredentialsPresent: boolean;
+  baseSepoliaDeploymentExecuted: boolean;
+  sourceVerificationCompleted: boolean;
+  deployedDatabaseDryRunCompleted: boolean;
+  hostedServiceDeploymentPresent: boolean;
+  deployedMonitoringAlertingPresent: boolean;
+  productionDrRestoreCompleted: boolean;
+  formalGasReviewCompleted: boolean;
+  governanceTimelockReviewCompleted: boolean;
+  externalAuditCompleted: boolean;
+  signingSecretsManaged: boolean;
+  signedArtifactsProduced: boolean;
+  platformExportsExecuted: boolean;
+  releaseApprovalsPresent: boolean;
+  platformLegalSecurityPrivacyApprovalsPresent: boolean;
+};
+
+export type Phase21ProductionEvidenceReport = {
+  schemaVersion: 'phase21.production_evidence.v1';
+  authority: 'non_canonical_production_evidence_gate';
+  status: 'ready_for_release_review' | 'blocked';
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  canonicalAuthority: false;
+};
+
+const PHASE21_PRODUCTION_EVIDENCE_CODES: Record<keyof Phase21ProductionEvidenceInput, string> = {
+  gitRemoteConfigured: 'git_remote_configured',
+  remoteCiRunHistoryPresent: 'remote_ci_run_history_present',
+  liveRpcCredentialsPresent: 'live_rpc_credentials_present',
+  baseSepoliaDeploymentExecuted: 'base_sepolia_deployment_executed',
+  sourceVerificationCompleted: 'source_verification_completed',
+  deployedDatabaseDryRunCompleted: 'deployed_database_dry_run_completed',
+  hostedServiceDeploymentPresent: 'hosted_service_deployment_present',
+  deployedMonitoringAlertingPresent: 'deployed_monitoring_alerting_present',
+  productionDrRestoreCompleted: 'production_dr_restore_completed',
+  formalGasReviewCompleted: 'formal_gas_review_completed',
+  governanceTimelockReviewCompleted: 'governance_timelock_review_completed',
+  externalAuditCompleted: 'external_audit_completed',
+  signingSecretsManaged: 'signing_secrets_managed',
+  signedArtifactsProduced: 'signed_artifacts_produced',
+  platformExportsExecuted: 'platform_exports_executed',
+  releaseApprovalsPresent: 'release_approvals_present',
+  platformLegalSecurityPrivacyApprovalsPresent: 'platform_legal_security_privacy_approvals_present',
+};
+
+export function isPhase21ProductionEvidenceCanonicalAuthority(): false {
+  return false;
+}
+
+export function evaluatePhase21ProductionEvidenceReadiness(
+  input: Phase21ProductionEvidenceInput,
+): Phase21ProductionEvidenceReport {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ['production_evidence_gate_is_not_release_approval'];
+
+  for (const [key, code] of Object.entries(PHASE21_PRODUCTION_EVIDENCE_CODES) as Array<[
+    keyof Phase21ProductionEvidenceInput,
+    string,
+  ]>) {
+    if (input[key]) checks.push(code);
+    else blockers.push(`${code}_missing`);
+  }
+
+  return {
+    schemaVersion: 'phase21.production_evidence.v1',
+    authority: 'non_canonical_production_evidence_gate',
+    status: blockers.length === 0 ? 'ready_for_release_review' : 'blocked',
+    checks,
+    blockers,
+    warnings,
+    canonicalAuthority: false,
+  };
+}

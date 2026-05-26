@@ -29,8 +29,10 @@ import {
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
 import {
   evaluatePhase20CiCdEvidence,
+  evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
   isPhase20CiCdEvidenceCanonicalAuthority,
+  isPhase21ProductionEvidenceCanonicalAuthority,
 } from "../tools/release/phase20_release_gate_checker_20260521";
 import {
   collectPhase21GodotProjectFiles,
@@ -2727,6 +2729,102 @@ keystore/release_password="not-empty"
       "executed_platform_exports_present",
       "signed_artifact_evidence_present",
       "deployment_approval_present",
+    ]);
+  });
+
+  it("blocks Phase 21 production evidence until every external release artifact exists", () => {
+    const report = evaluatePhase21ProductionEvidenceReadiness({
+      gitRemoteConfigured: false,
+      remoteCiRunHistoryPresent: false,
+      liveRpcCredentialsPresent: false,
+      baseSepoliaDeploymentExecuted: false,
+      sourceVerificationCompleted: false,
+      deployedDatabaseDryRunCompleted: false,
+      hostedServiceDeploymentPresent: false,
+      deployedMonitoringAlertingPresent: false,
+      productionDrRestoreCompleted: false,
+      formalGasReviewCompleted: false,
+      governanceTimelockReviewCompleted: false,
+      externalAuditCompleted: false,
+      signingSecretsManaged: false,
+      signedArtifactsProduced: false,
+      platformExportsExecuted: false,
+      releaseApprovalsPresent: false,
+      platformLegalSecurityPrivacyApprovalsPresent: false,
+    });
+
+    expect(isPhase21ProductionEvidenceCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.production_evidence.v1",
+      authority: "non_canonical_production_evidence_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["production_evidence_gate_is_not_release_approval"],
+      checks: [],
+    });
+    expect(report.blockers).toEqual([
+      "git_remote_configured_missing",
+      "remote_ci_run_history_present_missing",
+      "live_rpc_credentials_present_missing",
+      "base_sepolia_deployment_executed_missing",
+      "source_verification_completed_missing",
+      "deployed_database_dry_run_completed_missing",
+      "hosted_service_deployment_present_missing",
+      "deployed_monitoring_alerting_present_missing",
+      "production_dr_restore_completed_missing",
+      "formal_gas_review_completed_missing",
+      "governance_timelock_review_completed_missing",
+      "external_audit_completed_missing",
+      "signing_secrets_managed_missing",
+      "signed_artifacts_produced_missing",
+      "platform_exports_executed_missing",
+      "release_approvals_present_missing",
+      "platform_legal_security_privacy_approvals_present_missing",
+    ]);
+  });
+
+  it("accepts Phase 21 production evidence only as release-review evidence", () => {
+    const report = evaluatePhase21ProductionEvidenceReadiness({
+      gitRemoteConfigured: true,
+      remoteCiRunHistoryPresent: true,
+      liveRpcCredentialsPresent: true,
+      baseSepoliaDeploymentExecuted: true,
+      sourceVerificationCompleted: true,
+      deployedDatabaseDryRunCompleted: true,
+      hostedServiceDeploymentPresent: true,
+      deployedMonitoringAlertingPresent: true,
+      productionDrRestoreCompleted: true,
+      formalGasReviewCompleted: true,
+      governanceTimelockReviewCompleted: true,
+      externalAuditCompleted: true,
+      signingSecretsManaged: true,
+      signedArtifactsProduced: true,
+      platformExportsExecuted: true,
+      releaseApprovalsPresent: true,
+      platformLegalSecurityPrivacyApprovalsPresent: true,
+    });
+
+    expect(report.status).toBe("ready_for_release_review");
+    expect(report.blockers).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.checks).toEqual([
+      "git_remote_configured",
+      "remote_ci_run_history_present",
+      "live_rpc_credentials_present",
+      "base_sepolia_deployment_executed",
+      "source_verification_completed",
+      "deployed_database_dry_run_completed",
+      "hosted_service_deployment_present",
+      "deployed_monitoring_alerting_present",
+      "production_dr_restore_completed",
+      "formal_gas_review_completed",
+      "governance_timelock_review_completed",
+      "external_audit_completed",
+      "signing_secrets_managed",
+      "signed_artifacts_produced",
+      "platform_exports_executed",
+      "release_approvals_present",
+      "platform_legal_security_privacy_approvals_present",
     ]);
   });
 });

@@ -1,0 +1,37 @@
+# PRODUCTION EVIDENCE STATUS - PHASE 21 - 20260526
+
+This document records the current external production evidence status from the local workstation. It is not a release approval.
+
+## Local Observation
+
+- GitHub CLI authentication is present for `dominator509`.
+- This checkout has no configured Git remote.
+- No matching `FrontierBattle` repository was found in the authenticated account's first 100 repositories.
+- The checked production/runtime environment variables are absent by name:
+  - `PHASE08_INDEXER_RPC_URL`
+  - `PHASE08_INDEXER_DATABASE_URL`
+  - `PHASE08_INDEXER_CHAIN_ID`
+  - `PHASE08_INDEXER_CONTRACT_ADDRESSES`
+  - `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK`
+  - `BASE_SEPOLIA_RPC_URL`
+  - `DEPLOYER_PRIVATE_KEY`
+  - `BASESCAN_API_KEY`
+  - `DATABASE_URL`
+  - `RENDER_API_KEY`
+  - `GODOT_ANDROID_KEYSTORE`
+  - `APPLE_DEVELOPER_TEAM_ID`
+
+## Blocking Evidence
+
+- Remote CI run history is blocked until a repository remote exists and the workflow has executed remotely.
+- Live RPC credentials are blocked until production/testnet RPC configuration is provided through secret storage.
+- Deployed database dry run is blocked until a real target database and migration runner are available.
+- Hosted service deployment is blocked until a hosting target and environment are configured.
+- Deployed monitoring and alerting are blocked until live endpoints and routes exist.
+- Production disaster-recovery restore is blocked until a production database backup/restore target exists.
+- Base Sepolia execution and source verification are blocked until deployer credentials, RPC URL, and verification API credentials are available.
+- Formal gas/governance review, audits, platform/legal/security/privacy approvals, signing, signed artifacts, and executed exports require external review/signoff evidence.
+
+## Local Gate
+
+`npm run test:production-evidence` validates the non-canonical Phase 21 production evidence gate. The gate must remain blocked until the external evidence above exists.

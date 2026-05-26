@@ -315,6 +315,11 @@
 - Added `npm run test:indexer-live-wiring` with fixture-backed blocking and ready-for-live-rehearsal coverage.
 - Expanded TypeScript scaffold coverage from 62 to 64 tests while keeping production RPC credentials, deployed database dry runs, service hosting, deployed monitoring, disaster recovery, and deployment approval open.
 
+## 2026-05-26 - Production Evidence Blocker
+- Added a non-canonical Phase 21 production evidence gate for the remaining external release blockers: Git remote/remote CI, live RPC, Base Sepolia execution/source verification, deployed database/service/monitoring/DR, formal gas/governance review, audit, signing, executed exports, and approvals.
+- Added `PRODUCTION_EVIDENCE_STATUS_PHASE21_20260526.md` with the current local observation that no Git remote is configured and required deployment/signing/runtime environment variables are absent by name.
+- Added `npm run test:production-evidence` and expanded TypeScript scaffold coverage from 64 to 66 tests while keeping all external production evidence blockers open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
