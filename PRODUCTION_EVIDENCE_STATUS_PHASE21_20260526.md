@@ -28,6 +28,13 @@ This document records the current external production evidence status from the l
   - result: passed in 1m52s
   - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440529382
 - Run `26440529382` proves the workflow runs successfully with current official action majors `actions/checkout@v6`, `actions/setup-node@v6`, and `actions/setup-python@v6`, JavaScript actions opted into Node 24, and project Node checks on Node 24. The `gh run watch` output for this run showed no Node.js 20 deprecation annotation.
+- Remote CI proof exists for commit `bfdd9b0e5bb974a44b72b0fc3bbc5cdbbf0aa771`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26441059534`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m55s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26441059534
+- Run `26441059534` proves the workflow executes the expanded secret gate, including `npm run test:managed-secrets`, in remote CI.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`

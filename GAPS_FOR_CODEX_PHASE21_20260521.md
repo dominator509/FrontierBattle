@@ -528,6 +528,7 @@ Managed secret storage readiness was reduced locally:
 - Added `npm run test:managed-secrets` and wired it into the Phase 20 GitHub Actions secret gate next to `npm run test:secrets`.
 - Tightened the Phase 20 validation script and CI/CD evidence checker so the workflow must keep the managed-secret readiness gate.
 - Expanded Vitest coverage from 66 to 68 tests, proving incomplete/plaintext/client-exposed secret references block readiness and complete manager-backed references reach `ready_for_secret_provisioning` without granting canonical authority or proving real secret provisioning.
+- Pushed and verified remote GitHub Actions run `26441059534` passed on commit `bfdd9b0e5bb974a44b72b0fc3bbc5cdbbf0aa771` in 1m55s with the expanded secret gate.
 - This reduces the documented managed-secret integration gap locally, but actual secret manager records, protected environment configuration in the provider, external scan/audit service credentials, signing credentials, and release/deployment approval evidence remain external blockers.
 
 Remaining production-readiness gaps:
