@@ -320,6 +320,11 @@
 - Added `PRODUCTION_EVIDENCE_STATUS_PHASE21_20260526.md` with the current local observation that no Git remote is configured and required deployment/signing/runtime environment variables are absent by name.
 - Added `npm run test:production-evidence` and expanded TypeScript scaffold coverage from 64 to 66 tests while keeping all external production evidence blockers open.
 
+## 2026-05-26 - GitHub Repository Connection
+- Connected the local project to `dominator509/FrontierBattle` at `https://github.com/dominator509/FrontierBattle.git`.
+- Merged the remote initial `main` commit into the local project history without force-pushing, renamed the local branch to `main`, and pushed the project to GitHub.
+- Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26439877057` on commit `83eae6df59c5105e83da27abaf35c9ba95ad4490`.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

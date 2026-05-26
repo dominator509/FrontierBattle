@@ -15,7 +15,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
 10. Creator/editor tooling and UDL/content manifests now have a local non-canonical creator content readiness gate for manifest hash drift, asset reference safety, validation requirements, duplicate modules, and self-activation blocking, but production editor UI, arbitrary content sandboxing, creator portal workflows, moderation/legal review, governance submission execution, and live activation remain incomplete.
 11. Telemetry now has a local non-canonical privacy/admin triage gate for redaction enforcement, duplicate grouping, dashboard filtering, sanitized developer export, retention checks, and privacy-request tickets, but deployed telemetry storage, crash symbol handling, production admin UI, legal/privacy review, and real deletion/export operations are not production implemented.
-12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, a Godot export-profile readiness gate, a CI/CD evidence readiness blocker, a Phase 21 production evidence blocker, and a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, but actual remote CI execution evidence, runner hardening implementation, secret-manager integration, signing, executed exports, and deployment approvals remain incomplete.
+12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, a Godot export-profile readiness gate, a CI/CD evidence readiness blocker, a Phase 21 production evidence blocker, a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, and one passing remote GitHub Actions run for `phase20-ci-plan-scaffold`, but runner hardening implementation, secret-manager integration, signing, executed exports, and deployment approvals remain incomplete.
 13. Mobile/desktop/web dev/unsigned export profiles are scaffolded, but actual exports have not been executed.
 14. App-store/legal/security/privacy reviews remain incomplete.
 
@@ -496,10 +496,20 @@ Indexer/API live-wiring evidence was reduced locally:
 External production evidence blocking was formalized locally:
 
 - Added `evaluatePhase21ProductionEvidenceReadiness` to `tools/release/phase20_release_gate_checker_20260521.ts` as a non-canonical gate over the remaining external production blockers: Git remote/remote CI, live RPC credentials, Base Sepolia deployment, source verification, deployed database dry run, hosted service deployment, deployed monitoring/alerting, production DR restore, formal gas review, governance/timelock review, external audit, signing secrets, signed artifacts, executed platform exports, release approvals, and legal/security/privacy approvals.
-- Added `PRODUCTION_EVIDENCE_STATUS_PHASE21_20260526.md` recording the current local observation: GitHub CLI is authenticated, but this checkout has no Git remote, no matching `FrontierBattle` repository was found in the first 100 authenticated-account repositories, and required deployment/signing/runtime environment variables are absent by name.
+- Added `PRODUCTION_EVIDENCE_STATUS_PHASE21_20260526.md` recording the initial local observation that GitHub CLI was authenticated but this checkout had no Git remote and required deployment/signing/runtime environment variables were absent by name.
 - Added `npm run test:production-evidence` and Vitest coverage proving the gate stays blocked until all external release evidence exists.
 - `npm test` now runs 66 TypeScript scaffold tests.
 - This does not complete the external tasks; it prevents local scaffold evidence from being mistaken for remote CI, live credentials, deployed infrastructure, signed exports, audits, or approvals.
+
+## Patch 50 Update - 2026-05-26
+GitHub repository connection and remote CI proof were added:
+
+- Connected the local repository to `https://github.com/dominator509/FrontierBattle.git`.
+- Merged the remote initial `main` commit into the local project history without force-pushing, preserving both histories.
+- Renamed the local branch from `master` to `main`, set it to track `origin/main`, and pushed commit `83eae6df59c5105e83da27abaf35c9ba95ad4490`.
+- Verified the remote repository is private under `dominator509/FrontierBattle` with default branch `main`.
+- Captured passing remote CI evidence: `phase20-ci-plan-scaffold` run `26439877057` passed on `main` in 1m59s at `https://github.com/dominator509/FrontierBattle/actions/runs/26439877057`.
+- This resolves the first remote CI execution proof for the scaffold workflow, but runner hardening, managed secret storage, external scan/audit integration, signed artifacts, executed exports, deployment approvals, live credentials, deployed infrastructure, audits, and platform/legal/security/privacy approvals remain incomplete.
 
 Remaining production-readiness gaps:
 
@@ -510,5 +520,5 @@ Remaining production-readiness gaps:
 - Creator/editor tooling now has a local non-canonical content readiness gate, but production editor UI, creator portal workflows, moderation/legal review, arbitrary content sandboxing, governance submission execution, and live activation remain incomplete.
 - Indexer/API now has a local Phase 06 canon package content-addressed sync flow, fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, indexer deployment-evidence gate, live-wiring evidence gate, PostgreSQL migration-readiness/execution, local database dry-run harness, local file-backed backup/restore drill, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, service runtime config harnesses, and a scaffold contract gas-budget gate, but relay/session services, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, production database restore verification, and deployment remain incomplete.
 - Telemetry now has a local privacy/admin triage gate, but still needs deployed ingest/storage, production symbolication, admin dashboard UI, legal/privacy approval, telemetry restore verification, live retention jobs, and real deletion/export request handling.
-- CI/CD now has local CI/CD and Phase 21 production evidence-readiness blockers, but actual remote CI execution evidence, runner hardening implementation, managed secret storage, external scanning/audit service integration, executed exports, signed artifacts, and deployment approvals remain incomplete.
+- CI/CD now has local CI/CD and Phase 21 production evidence-readiness blockers plus one passing remote GitHub Actions scaffold run, but runner hardening implementation, managed secret storage, external scanning/audit service integration, executed exports, signed artifacts, and deployment approvals remain incomplete.
 - Secret scanning now has a local classifier for documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures, but managed secret storage, external secret-scanning service integration, and audit remain incomplete.

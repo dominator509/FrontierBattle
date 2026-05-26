@@ -5,8 +5,15 @@ This document records the current external production evidence status from the l
 ## Local Observation
 
 - GitHub CLI authentication is present for `dominator509`.
-- This checkout has no configured Git remote.
-- No matching `FrontierBattle` repository was found in the authenticated account's first 100 repositories.
+- This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.
+- The local branch is `main` and tracks `origin/main`.
+- The GitHub repository `dominator509/FrontierBattle` is private and uses default branch `main`.
+- Remote CI proof exists for commit `83eae6df59c5105e83da27abaf35c9ba95ad4490`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26439877057`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m59s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26439877057
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`
@@ -23,7 +30,6 @@ This document records the current external production evidence status from the l
 
 ## Blocking Evidence
 
-- Remote CI run history is blocked until a repository remote exists and the workflow has executed remotely.
 - Live RPC credentials are blocked until production/testnet RPC configuration is provided through secret storage.
 - Deployed database dry run is blocked until a real target database and migration runner are available.
 - Hosted service deployment is blocked until a hosting target and environment are configured.
