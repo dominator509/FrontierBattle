@@ -538,6 +538,7 @@ External scanning/audit integration readiness was reduced locally:
 - Added `npm run test:external-audit` and wired it into the Phase 20 GitHub Actions secret/security gate next to `npm run test:secrets` and `npm run test:managed-secrets`.
 - Tightened the Phase 20 validation script and CI/CD evidence checker so the workflow must keep the external scan/audit readiness gate.
 - Expanded Vitest coverage from 68 to 70 tests, proving missing providers, missing SARIF/report artifacts, missing branch protection, missing audit scope, missing latest runs, disabled providers, and open high/critical findings block readiness while a complete local contract reaches `ready_for_external_scan_rehearsal` without granting audit authority.
+- Pushed and verified remote GitHub Actions run `26441710531` passed on commit `690d4faf3710d5835d233b3b2f2cd39d9ba583d2` in 1m49s with the expanded external scan/audit readiness gate.
 - This reduces the documented external scanning/audit integration gap locally, but live external scanner credentials, provider-side branch protection, uploaded SARIF/report artifacts from real provider runs, completed independent audit evidence, and release/deployment approval evidence remain external blockers.
 
 Remaining production-readiness gaps:

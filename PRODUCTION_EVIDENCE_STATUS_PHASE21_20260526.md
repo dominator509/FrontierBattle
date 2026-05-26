@@ -35,6 +35,13 @@ This document records the current external production evidence status from the l
   - result: passed in 1m55s
   - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26441059534
 - Run `26441059534` proves the workflow executes the expanded secret gate, including `npm run test:managed-secrets`, in remote CI.
+- Remote CI proof exists for commit `690d4faf3710d5835d233b3b2f2cd39d9ba583d2`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26441710531`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m49s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26441710531
+- Run `26441710531` proves the workflow executes the expanded external scan/audit readiness gate, including `npm run test:external-audit`, in remote CI.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`
