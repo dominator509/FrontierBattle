@@ -14,6 +14,22 @@ This runbook is a production-readiness scaffold. It does not certify production 
 - Do not commit credentials, signing material, access tokens, database passwords, or provider URLs with embedded secrets.
 - Startup must be blocked until the runtime config gate reports `ready_for_dry_run`.
 
+## HTTP Service Startup
+
+- Start the deployable Indexer/API process with `npm run start:indexer`.
+- Required environment variables:
+  - `PHASE08_INDEXER_RPC_URL`
+  - `PHASE08_INDEXER_DATABASE_URL`
+  - `PHASE08_INDEXER_CHAIN_ID`
+  - `PHASE08_INDEXER_CONTRACT_ADDRESSES`
+  - `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK`
+  - `PHASE08_INDEXER_CONFIRMATION_DEPTH`
+  - `PHASE08_INDEXER_HEALTH_PORT`
+- On startup, the service applies the Phase 08 PostgreSQL migration, loads the verified-record read model, and binds HTTP routes:
+  - `GET /phase08/indexer/health`
+  - `POST /phase08/verified-canon/sync`
+- The sync route refreshes the PostgreSQL snapshot before each response. The health route refreshes PostgreSQL state and reads the current RPC head block.
+
 ## Database Dry Run
 
 - Apply the Phase 08 PostgreSQL migration through the migration executor.

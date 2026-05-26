@@ -11,6 +11,7 @@
     "build:contracts": "cd chain/contracts && forge build",
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
+    "start:indexer": "tsx indexer/runtime/phase08_indexer_http_server_20260526.ts",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",
     "test:contracts:gas-review": "vitest run --testNamePattern \"Phase 21 contract gas\"",
     "test:cicd-evidence": "vitest run --testNamePattern \"Phase 20 CI/CD evidence\"",
@@ -54,7 +55,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.20.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
+  },
+  "dependencies": {
+    "pg": "^8.21.0",
+    "tsx": "^4.22.3"
   }
 }

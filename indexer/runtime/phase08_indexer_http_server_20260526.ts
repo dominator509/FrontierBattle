@@ -1,0 +1,355 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { pathToFileURL } from "node:url";
+import { Pool, type QueryResultRow } from "pg";
+import {
+  Phase08ClientSyncApi,
+  type Phase08DiffProvider,
+} from "../api/phase08_client_sync_api_20260521";
+import {
+  PHASE08_VERIFIED_CANON_SYNC_PATH,
+  Phase08VerifiedCanonSyncEndpoint,
+  type Phase08VerifiedCanonSyncHttpRequest,
+} from "../api/phase08_verified_canon_sync_endpoint_20260524";
+import {
+  type ClientSyncDiff,
+  type VerifiedCanonRecord,
+} from "../cache/phase08_verified_universe_cache_20260521";
+import {
+  PHASE08_INDEXER_HEALTH_PATH,
+  Phase08IndexerHealthEndpoint,
+  type Phase08IndexerHealthHttpRequest,
+  type Phase08IndexerHealthProvider,
+} from "../observability/phase08_indexer_health_endpoint_20260524";
+import { evaluatePhase08IndexerHealth } from "../observability/phase08_indexer_health_monitor_20260523";
+import { Phase08NodePostgresTransactionRunner } from "../persistence/phase08_node_postgres_transaction_runner_20260524";
+import { Phase08PostgresMigrationExecutor } from "../persistence/phase08_postgres_migration_executor_20260524";
+import {
+  PHASE08_INDEXER_RUNTIME_ENV_KEYS,
+  evaluatePhase08IndexerRuntimeConfig,
+  type Phase08IndexerRuntimeConfig,
+} from "./phase08_indexer_runtime_config_20260524";
+import { FetchJsonRpcTransport } from "../rpc/phase08_json_rpc_chain_event_source_20260523";
+import type { EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
+
+const JSON_LIMIT_BYTES = 1_000_000;
+const MIGRATION_SQL_PATH = new URL("../persistence/migrations/20260524_phase08_verified_indexer_postgres.sql", import.meta.url);
+
+export interface Phase08IndexerHttpServerOptions {
+  env: Record<string, string | undefined>;
+  pool?: Pool;
+  now?: () => Date;
+}
+
+export interface Phase08IndexerHttpServerHandle {
+  server: Server;
+  pool: Pool;
+  port: number;
+  close(): Promise<void>;
+}
+
+interface Phase08PostgresSnapshot {
+  records: VerifiedCanonRecordWithSource[];
+  cursor?: EventCursor;
+}
+
+interface VerifiedCanonRecordWithSource extends VerifiedCanonRecord {
+  sourceBlockNumber: number;
+  sourceLogIndex: number;
+  sourceTransactionHash: string;
+}
+
+export async function startPhase08IndexerHttpServer(
+  options: Phase08IndexerHttpServerOptions,
+): Promise<Phase08IndexerHttpServerHandle> {
+  const runtime = evaluatePhase08IndexerRuntimeConfig(options.env);
+  if (runtime.status !== "ready_for_dry_run" || !runtime.config) {
+    throw new Error(`Phase 08 indexer runtime config blocked: ${runtime.blockers.join(", ")}`);
+  }
+
+  const pool = options.pool ?? new Pool({ connectionString: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl] });
+  await runMigrations(pool);
+
+  const readModel = new Phase08PostgresReadModel(pool, runtime.config);
+  await readModel.refresh();
+
+  const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
+  const healthEndpoint = new Phase08IndexerHealthEndpoint(
+    new Phase08LiveHealthProvider(readModel, runtime.config, options.env),
+    () => options.now?.().getTime() ?? Date.now(),
+  );
+
+  const server = createServer(async (request, response) => {
+    try {
+      const path = parsePath(request);
+      if (path === PHASE08_VERIFIED_CANON_SYNC_PATH) {
+        const body = await readJsonBody(request);
+        await readModel.refresh();
+        const result = await syncEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+          body,
+        } satisfies Phase08VerifiedCanonSyncHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
+      if (path === PHASE08_INDEXER_HEALTH_PATH) {
+        const result = await healthEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+        } satisfies Phase08IndexerHealthHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
+      writeJson(response, 404, defaultHeaders(), {
+        ok: false,
+        errors: ["phase08_indexer_http_route_not_found"],
+      });
+    } catch (error) {
+      writeJson(response, 500, defaultHeaders(), {
+        ok: false,
+        errors: [error instanceof Error ? error.message : String(error)],
+      });
+    }
+  });
+
+  await listen(server, runtime.config.healthPort);
+  return {
+    server,
+    pool,
+    port: runtime.config.healthPort,
+    close: async () => {
+      await closeServer(server);
+      await pool.end();
+    },
+  };
+}
+
+class Phase08PostgresReadModel implements Phase08DiffProvider {
+  private snapshot: Phase08PostgresSnapshot = { records: [] };
+
+  constructor(
+    private readonly pool: Pool,
+    private readonly config: Phase08IndexerRuntimeConfig,
+  ) {}
+
+  async refresh(): Promise<Phase08PostgresSnapshot> {
+    const [records, cursor] = await Promise.all([this.readRecords(), this.readCursor()]);
+    this.snapshot = { records, cursor };
+    return this.snapshot;
+  }
+
+  createDiff(fromVersion: string, chainId: number): ClientSyncDiff {
+    const records = this.snapshot.records.filter((record) => record.status === "ACTIVE");
+    const removedOrPausedRecordIds = this.snapshot.records
+      .filter((record) => ["PAUSED", "DEPRECATED", "SUPERSEDED", "REJECTED"].includes(record.status))
+      .map((record) => record.recordId);
+
+    return {
+      fromVersion,
+      toVersion: this.version(),
+      chainId,
+      changedRecords: records,
+      removedOrPausedRecordIds,
+      minimumClientVersion: "phase08-dev-client",
+      schemaVersion: "phase08.sync.v1",
+      warnings: chainId === this.config.chainId ? [] : ["requested_chain_id_does_not_match_indexer_chain"],
+      repairRequired: chainId !== this.config.chainId,
+    };
+  }
+
+  getSnapshot(): Phase08PostgresSnapshot {
+    return this.snapshot;
+  }
+
+  private version(): string {
+    const cursor = this.snapshot.cursor;
+    if (!cursor) return `phase08-postgres-${this.config.chainId}-empty`;
+    return `phase08-postgres-${cursor.chainId}-${cursor.lastProcessedBlock}-${cursor.lastProcessedLogIndex}`;
+  }
+
+  private async readRecords(): Promise<VerifiedCanonRecordWithSource[]> {
+    const result = await this.pool.query<VerifiedRecordRow>(
+      `
+        SELECT record_id,
+               record_type,
+               status,
+               manifest_hash,
+               content_uri,
+               schema_version,
+               ruleset_version,
+               supersedes_record_id,
+               verified_at,
+               source_block_number,
+               source_log_index,
+               source_transaction_hash
+        FROM phase08_verified_records
+        WHERE chain_id = $1
+        ORDER BY source_block_number ASC, source_log_index ASC
+      `,
+      [this.config.chainId],
+    );
+
+    return result.rows.map((row) => ({
+      recordId: row.record_id,
+      recordType: row.record_type,
+      status: row.status,
+      manifestHash: row.manifest_hash,
+      contentUri: row.content_uri,
+      schemaVersion: row.schema_version,
+      rulesetVersion: row.ruleset_version,
+      supersedesRecordId: row.supersedes_record_id ?? undefined,
+      verifiedAtIso: row.verified_at.toISOString(),
+      sourceBlockNumber: Number(row.source_block_number),
+      sourceLogIndex: row.source_log_index,
+      sourceTransactionHash: row.source_transaction_hash,
+    }));
+  }
+
+  private async readCursor(): Promise<EventCursor | undefined> {
+    const result = await this.pool.query<CursorRow>(
+      `
+        SELECT chain_id, last_finalized_block, last_processed_block, last_processed_log_index
+        FROM phase08_indexer_cursor
+        WHERE chain_id = $1
+      `,
+      [this.config.chainId],
+    );
+    const row = result.rows[0];
+    if (!row) return undefined;
+    return {
+      chainId: row.chain_id,
+      lastFinalizedBlock: Number(row.last_finalized_block),
+      lastProcessedBlock: Number(row.last_processed_block),
+      lastProcessedLogIndex: row.last_processed_log_index,
+    };
+  }
+}
+
+class Phase08LiveHealthProvider implements Phase08IndexerHealthProvider {
+  private readonly transport: FetchJsonRpcTransport;
+
+  constructor(
+    private readonly readModel: Phase08PostgresReadModel,
+    private readonly config: Phase08IndexerRuntimeConfig,
+    env: Record<string, string | undefined>,
+  ) {
+    this.transport = new FetchJsonRpcTransport(env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? "");
+  }
+
+  async getHealthReport() {
+    const [snapshot, currentHeadBlock] = await Promise.all([this.readModel.refresh(), this.readCurrentHeadBlock()]);
+    return evaluatePhase08IndexerHealth({
+      expectedChainId: this.config.chainId,
+      records: snapshot.records,
+      cursor: snapshot.cursor,
+      currentHeadBlock,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+    });
+  }
+
+  private async readCurrentHeadBlock(): Promise<number | undefined> {
+    const result = await this.transport.request("eth_blockNumber", []);
+    if (typeof result !== "string") return undefined;
+    return Number.parseInt(result.replace(/^0x/, ""), 16);
+  }
+}
+
+interface VerifiedRecordRow extends QueryResultRow {
+  record_id: string;
+  record_type: string;
+  status: VerifiedCanonRecord["status"];
+  manifest_hash: string;
+  content_uri: string;
+  schema_version: string;
+  ruleset_version: string;
+  supersedes_record_id: string | null;
+  verified_at: Date;
+  source_block_number: string;
+  source_log_index: number;
+  source_transaction_hash: string;
+}
+
+interface CursorRow extends QueryResultRow {
+  chain_id: number;
+  last_finalized_block: string;
+  last_processed_block: string;
+  last_processed_log_index: number;
+}
+
+async function runMigrations(pool: Pool): Promise<void> {
+  const migrationSql = await import("node:fs/promises").then((fs) => fs.readFile(MIGRATION_SQL_PATH, "utf8"));
+  await new Phase08PostgresMigrationExecutor(new Phase08NodePostgresTransactionRunner(pool)).execute(migrationSql);
+}
+
+function parsePath(request: IncomingMessage): string {
+  const url = new URL(request.url ?? "/", "http://phase08-indexer.local");
+  return url.pathname;
+}
+
+async function readJsonBody(request: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.length;
+    if (size > JSON_LIMIT_BYTES) throw new Error("phase08_indexer_http_json_body_too_large");
+    chunks.push(buffer);
+  }
+  if (chunks.length === 0) return undefined;
+  const text = Buffer.concat(chunks).toString("utf8");
+  return text.length > 0 ? JSON.parse(text) : undefined;
+}
+
+function writeJson(response: ServerResponse, statusCode: number, headers: Record<string, string>, body: unknown): void {
+  response.writeHead(statusCode, headers);
+  response.end(JSON.stringify(body));
+}
+
+function defaultHeaders(): Record<string, string> {
+  return {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-phase08-authority": "non_canonical_indexer_http_server",
+    "x-canonical-authority": "false",
+  };
+}
+
+function listen(server: Server, port: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
+}
+
+function closeServer(server: Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()));
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  startPhase08IndexerHttpServer({ env: process.env })
+    .then((handle) => {
+      process.stdout.write(`Phase 08 indexer HTTP server listening on port ${handle.port}\n`);
+      const shutdown = async () => {
+        await handle.close();
+        process.exit(0);
+      };
+      process.once("SIGINT", shutdown);
+      process.once("SIGTERM", shutdown);
+    })
+    .catch((error) => {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exit(1);
+    });
+}
