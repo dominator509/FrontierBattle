@@ -304,6 +304,12 @@
 - Fixed the Phase 19 Godot determinism harness so replay fingerprints preserve ordered command evidence.
 - Kept the Phase 21 gap tracker clear that real scenes, production validators, live services, exports, signing, device validation, and platform approval remain open.
 
+## 2026-05-26 - Foundry Adversarial Registry Invariants
+- Expanded the Foundry registry invariant handlers with adversarial non-governance/non-owner mutation attempts across Universe, Definition, Title, and Governance proposal registries.
+- Added invariant checks proving unauthorized register/status/supersede/pause/title-risk/title-location/title-transfer attempts do not mutate tracked registry state.
+- Tightened canon record invariant tracking for expected status and activation timestamps through status changes and supersession.
+- Kept the Phase 21 gap tracker clear that this remains scaffold-level evidence and does not replace formal governance/timelock review, completed gas review, Base Sepolia execution, source verification, chain post-deploy checks, access-control review, or audit.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

@@ -46,7 +46,7 @@ Current local results:
 - `npm run typecheck` passes.
 - `npm test` runs 62 TypeScript scaffold tests.
 - `forge build` passes.
-- `forge test -vvv` runs 27 Foundry scaffold tests, including targeted invariant checks across the current scaffold registries.
+- `forge test -vvv` runs 27 Foundry scaffold tests, including targeted invariant checks with adversarial unauthorized mutation attempts across the current scaffold registries.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
 - The TypeScript test suite checks scaffold contract gas budgets against `chain/contracts/GAS_BUDGETS_PHASE21_20260524.json`, and `npm run test:contracts:gas-review` blocks formal gas-review readiness until production fee assumptions, reviewed budgets, reapproval evidence, and audit evidence are present.
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.

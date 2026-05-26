@@ -2,13 +2,19 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {CanonicalTypes} from "../src/CanonicalTypes.sol";
 import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
 import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
 import {TitleRegistry} from "../src/TitleRegistry.sol";
 import {UniverseRegistry} from "../src/UniverseRegistry.sol";
 
-contract UniverseRegistryInvariantHandler {
+abstract contract InvariantAdversary {
+    Vm internal constant VM = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    address internal constant ATTACKER = address(0xBADC0DE);
+}
+
+contract UniverseRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_RECORDS = 24;
 
     UniverseRegistry internal universe;
@@ -22,9 +28,12 @@ contract UniverseRegistryInvariantHandler {
     mapping(bytes32 => bytes32) public expectedParent;
     mapping(bytes32 => bytes32) public expectedManifest;
     mapping(bytes32 => bytes32) public expectedSalt;
+    mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
+    mapping(bytes32 => uint64) public expectedActivatedAt;
     mapping(bytes32 => bytes32) public supersededBy;
     mapping(bytes32 => bool) public usedAsReplacement;
 
+    uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
 
     function bindRegistry(UniverseRegistry boundUniverse) external {
@@ -125,7 +134,10 @@ contract UniverseRegistryInvariantHandler {
             CanonicalTypes.CanonStatus.Paused,
             CanonicalTypes.CanonStatus.Deprecated
         ];
-        universe.setCanonStatus(recordId, statuses[statusSeed % statuses.length], 0);
+        CanonicalTypes.CanonStatus status = statuses[statusSeed % statuses.length];
+        universe.setCanonStatus(recordId, status, 0);
+        expectedStatus[recordId] = status;
+        expectedActivatedAt[recordId] = 0;
     }
 
     function supersede(uint256 previousSeed, uint256 replacementSeed) external {
@@ -138,6 +150,58 @@ contract UniverseRegistryInvariantHandler {
         universe.supersedeCanonRecord(previousRecordId, replacementRecordId);
         supersededBy[previousRecordId] = replacementRecordId;
         usedAsReplacement[replacementRecordId] = true;
+        expectedStatus[previousRecordId] = CanonicalTypes.CanonStatus.Superseded;
+    }
+
+    function adversaryRegisterRoot(uint256 seed) external {
+        if (address(universe) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try universe.registerUniverseRoot(
+            _manifest("attacker-root", seed),
+            "ipfs://frontierbattle/invariant/attacker-root",
+            1,
+            1,
+            _salt("attacker-root", seed)
+        ) returns (
+            bytes32
+        ) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetStatus(uint256 recordSeed, uint256 statusSeed) external {
+        if (records.length == 0) return;
+        bytes32 recordId = records[recordSeed % records.length];
+        CanonicalTypes.CanonStatus nextStatus = statusSeed % 2 == 0
+            ? CanonicalTypes.CanonStatus.Active
+            : CanonicalTypes.CanonStatus.Rejected;
+
+        VM.prank(ATTACKER);
+        try universe.setCanonStatus(recordId, nextStatus, 1) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySupersede(uint256 previousSeed, uint256 replacementSeed) external {
+        if (records.length < 2) return;
+        bytes32 previousRecordId = records[previousSeed % records.length];
+        bytes32 replacementRecordId = records[replacementSeed % records.length];
+        if (previousRecordId == replacementRecordId) return;
+
+        VM.prank(ATTACKER);
+        try universe.supersedeCanonRecord(previousRecordId, replacementRecordId) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryPause() external {
+        if (address(universe) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try universe.setPaused(true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
     }
 
     function recordCount() external view returns (uint256) {
@@ -162,6 +226,8 @@ contract UniverseRegistryInvariantHandler {
         expectedParent[recordId] = parentId;
         expectedManifest[recordId] = manifest;
         expectedSalt[recordId] = salt;
+        expectedStatus[recordId] = CanonicalTypes.CanonStatus.Approved;
+        expectedActivatedAt[recordId] = 0;
     }
 
     function _supersedableRecord(uint256 seed) internal view returns (bool, bytes32) {
@@ -222,7 +288,7 @@ contract RegistryInvariantTest is Test {
         universe = new UniverseRegistry(address(handler), address(this));
         handler.bindRegistry(universe);
 
-        bytes4[] memory selectors = new bytes4[](7);
+        bytes4[] memory selectors = new bytes4[](11);
         selectors[0] = UniverseRegistryInvariantHandler.registerRoot.selector;
         selectors[1] = UniverseRegistryInvariantHandler.registerSector.selector;
         selectors[2] = UniverseRegistryInvariantHandler.registerWorld.selector;
@@ -230,6 +296,10 @@ contract RegistryInvariantTest is Test {
         selectors[4] = UniverseRegistryInvariantHandler.registerZone.selector;
         selectors[5] = UniverseRegistryInvariantHandler.setStatus.selector;
         selectors[6] = UniverseRegistryInvariantHandler.supersede.selector;
+        selectors[7] = UniverseRegistryInvariantHandler.adversaryRegisterRoot.selector;
+        selectors[8] = UniverseRegistryInvariantHandler.adversarySetStatus.selector;
+        selectors[9] = UniverseRegistryInvariantHandler.adversarySupersede.selector;
+        selectors[10] = UniverseRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -250,6 +320,8 @@ contract RegistryInvariantTest is Test {
             assertEq(record.parentId, handler.expectedParent(recordId));
             assertEq(record.manifestHash, handler.expectedManifest(recordId));
             assertTrue(record.manifestHash != bytes32(0));
+            assertEq(uint256(record.status), uint256(handler.expectedStatus(recordId)));
+            assertEq(record.activatedAt, handler.expectedActivatedAt(recordId));
             assertEq(record.creator, address(handler));
             assertEq(
                 universe.computeRecordId(
@@ -277,10 +349,11 @@ contract RegistryInvariantTest is Test {
         assertEq(universe.governance(), address(handler));
         assertEq(universe.guardian(), address(this));
         assertFalse(universe.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
     }
 }
 
-contract DefinitionRegistryInvariantHandler {
+contract DefinitionRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_DEFINITIONS = 24;
 
     DefinitionRegistry internal definitions;
@@ -290,7 +363,10 @@ contract DefinitionRegistryInvariantHandler {
     mapping(bytes32 => bytes32) public expectedScope;
     mapping(bytes32 => bytes32) public expectedManifest;
     mapping(bytes32 => bytes32) public expectedSalt;
+    mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
+    mapping(bytes32 => uint64) public expectedActivatedAt;
 
+    uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
 
     function bindRegistry(DefinitionRegistry boundDefinitions) external {
@@ -328,6 +404,50 @@ contract DefinitionRegistryInvariantHandler {
             statuses[statusSeed % statuses.length],
             0
         );
+        bytes32 definitionId = definitionIds[recordSeed % definitionIds.length];
+        expectedStatus[definitionId] = statuses[statusSeed % statuses.length];
+        expectedActivatedAt[definitionId] = 0;
+    }
+
+    function adversaryRegisterDefinition(uint256 seed) external {
+        if (address(definitions) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try definitions.registerDefinition(
+            CanonicalTypes.ContentKind.ItemDefinition,
+            _hash("attacker-scope", seed),
+            _hash("attacker-manifest", seed),
+            "ipfs://frontierbattle/invariant/attacker-definition",
+            1,
+            1,
+            _salt(CanonicalTypes.ContentKind.ItemDefinition, seed)
+        ) returns (
+            bytes32
+        ) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetStatus(uint256 recordSeed, uint256 statusSeed) external {
+        if (definitionIds.length == 0) return;
+        bytes32 definitionId = definitionIds[recordSeed % definitionIds.length];
+        CanonicalTypes.CanonStatus nextStatus = statusSeed % 2 == 0
+            ? CanonicalTypes.CanonStatus.Active
+            : CanonicalTypes.CanonStatus.Rejected;
+
+        VM.prank(ATTACKER);
+        try definitions.setCanonStatus(definitionId, nextStatus, 1) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryPause() external {
+        if (address(definitions) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try definitions.setPaused(true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
     }
 
     function definitionCount() external view returns (uint256) {
@@ -345,13 +465,7 @@ contract DefinitionRegistryInvariantHandler {
         bytes32 manifest = _hash("manifest", seed);
         bytes32 salt = _salt(kind, seed);
         bytes32 definitionId = definitions.registerDefinition(
-            kind,
-            scope,
-            manifest,
-            "ipfs://frontierbattle/invariant/definition",
-            1,
-            1,
-            salt
+            kind, scope, manifest, "ipfs://frontierbattle/invariant/definition", 1, 1, salt
         );
 
         definitionIds.push(definitionId);
@@ -359,6 +473,8 @@ contract DefinitionRegistryInvariantHandler {
         expectedScope[definitionId] = scope;
         expectedManifest[definitionId] = manifest;
         expectedSalt[definitionId] = salt;
+        expectedStatus[definitionId] = CanonicalTypes.CanonStatus.Approved;
+        expectedActivatedAt[definitionId] = 0;
     }
 
     function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
@@ -379,12 +495,15 @@ contract DefinitionRegistryInvariantTest is Test {
         definitions = new DefinitionRegistry(address(handler), address(this));
         handler.bindRegistry(definitions);
 
-        bytes4[] memory selectors = new bytes4[](5);
+        bytes4[] memory selectors = new bytes4[](8);
         selectors[0] = DefinitionRegistryInvariantHandler.registerSpecies.selector;
         selectors[1] = DefinitionRegistryInvariantHandler.registerClass.selector;
         selectors[2] = DefinitionRegistryInvariantHandler.registerItem.selector;
         selectors[3] = DefinitionRegistryInvariantHandler.registerLaw.selector;
         selectors[4] = DefinitionRegistryInvariantHandler.setStatus.selector;
+        selectors[5] = DefinitionRegistryInvariantHandler.adversaryRegisterDefinition.selector;
+        selectors[6] = DefinitionRegistryInvariantHandler.adversarySetStatus.selector;
+        selectors[7] = DefinitionRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -405,6 +524,8 @@ contract DefinitionRegistryInvariantTest is Test {
             assertEq(record.parentId, handler.expectedScope(definitionId));
             assertEq(record.manifestHash, handler.expectedManifest(definitionId));
             assertTrue(record.manifestHash != bytes32(0));
+            assertEq(uint256(record.status), uint256(handler.expectedStatus(definitionId)));
+            assertEq(record.activatedAt, handler.expectedActivatedAt(definitionId));
             assertEq(record.creator, address(handler));
             assertEq(record.supersedes, bytes32(0));
             assertEq(
@@ -424,10 +545,11 @@ contract DefinitionRegistryInvariantTest is Test {
         assertEq(definitions.governance(), address(handler));
         assertEq(definitions.guardian(), address(this));
         assertFalse(definitions.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
     }
 }
 
-contract TitleRegistryInvariantHandler {
+contract TitleRegistryInvariantHandler is InvariantAdversary {
     address internal constant OWNER_A = address(0xA11CE);
     address internal constant OWNER_B = address(0xB0B);
     address internal constant OWNER_C = address(0xCAFE);
@@ -448,6 +570,7 @@ contract TitleRegistryInvariantHandler {
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
 
+    uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
 
     function bindRegistry(TitleRegistry boundTitles) external {
@@ -511,6 +634,64 @@ contract TitleRegistryInvariantHandler {
         expectedLocation[titleId] = locationId;
     }
 
+    function adversaryCreateTitle(uint256 seed) external {
+        if (address(titles) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            _hash("attacker-definition", seed),
+            _hash("attacker-location", seed),
+            ATTACKER,
+            _hash("attacker-manifest", seed),
+            true,
+            _salt(seed)
+        ) returns (
+            bytes32
+        ) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryTransferTitle(uint256 titleSeed) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+
+        VM.prank(ATTACKER);
+        try titles.transferTitle(titleId, ATTACKER) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetRisk(uint256 titleSeed, bool atRisk) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+
+        VM.prank(ATTACKER);
+        try titles.setTitleRisk(titleId, atRisk) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetLocation(uint256 titleSeed, uint256 locationSeed) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+
+        VM.prank(ATTACKER);
+        try titles.setTitleLocation(titleId, _hash("attacker-location", locationSeed)) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryPause() external {
+        if (address(titles) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try titles.setPaused(true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
     function titleCount() external view returns (uint256) {
         return titleIds.length;
     }
@@ -543,11 +724,16 @@ contract TitleRegistryInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this));
         handler.bindRegistry(titles);
 
-        bytes4[] memory selectors = new bytes4[](4);
+        bytes4[] memory selectors = new bytes4[](9);
         selectors[0] = TitleRegistryInvariantHandler.createTitle.selector;
         selectors[1] = TitleRegistryInvariantHandler.transferTitle.selector;
         selectors[2] = TitleRegistryInvariantHandler.setRisk.selector;
         selectors[3] = TitleRegistryInvariantHandler.setLocation.selector;
+        selectors[4] = TitleRegistryInvariantHandler.adversaryCreateTitle.selector;
+        selectors[5] = TitleRegistryInvariantHandler.adversaryTransferTitle.selector;
+        selectors[6] = TitleRegistryInvariantHandler.adversarySetRisk.selector;
+        selectors[7] = TitleRegistryInvariantHandler.adversarySetLocation.selector;
+        selectors[8] = TitleRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -594,10 +780,11 @@ contract TitleRegistryInvariantTest is Test {
         assertEq(titles.governance(), address(handler));
         assertEq(titles.guardian(), address(this));
         assertFalse(titles.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
     }
 }
 
-contract GovernanceProposalRegistryInvariantHandler {
+contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_PROPOSALS = 24;
 
     GovernanceProposalRegistry internal proposals;
@@ -611,6 +798,7 @@ contract GovernanceProposalRegistryInvariantHandler {
     mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
     mapping(bytes32 => bool) public handlerVoted;
 
+    uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
 
     function bindRegistry(GovernanceProposalRegistry boundProposals) external {
@@ -624,8 +812,7 @@ contract GovernanceProposalRegistryInvariantHandler {
         bytes32 target = _hash("target", seed);
         bytes32 manifest = _hash("manifest", seed);
         bytes32 salt = _salt(seed);
-        bytes32 proposalId =
-            proposals.createProposal(target, manifest, 0, type(uint64).max, salt);
+        bytes32 proposalId = proposals.createProposal(target, manifest, 0, type(uint64).max, salt);
 
         proposalIds.push(proposalId);
         expectedTarget[proposalId] = target;
@@ -663,6 +850,28 @@ contract GovernanceProposalRegistryInvariantHandler {
         expectedStatus[proposalId] = status;
     }
 
+    function adversarySetStatus(uint256 proposalSeed, uint256 statusSeed) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        CanonicalTypes.CanonStatus nextStatus = statusSeed % 2 == 0
+            ? CanonicalTypes.CanonStatus.Validated
+            : CanonicalTypes.CanonStatus.Rejected;
+
+        VM.prank(ATTACKER);
+        try proposals.setProposalStatus(proposalId, nextStatus) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryPause() external {
+        if (address(proposals) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try proposals.setPaused(true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
     function proposalCount() external view returns (uint256) {
         return proposalIds.length;
     }
@@ -689,10 +898,12 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](3);
+        bytes4[] memory selectors = new bytes4[](5);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
+        selectors[3] = GovernanceProposalRegistryInvariantHandler.adversarySetStatus.selector;
+        selectors[4] = GovernanceProposalRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -718,7 +929,9 @@ contract GovernanceProposalRegistryInvariantTest is Test {
             assertEq(proposal.yesVotes, handler.expectedYesVotes(proposalId));
             assertEq(proposal.noVotes, handler.expectedNoVotes(proposalId));
             assertEq(uint256(proposal.status), uint256(handler.expectedStatus(proposalId)));
-            assertEq(proposals.hasVoted(proposalId, address(handler)), handler.handlerVoted(proposalId));
+            assertEq(
+                proposals.hasVoted(proposalId, address(handler)), handler.handlerVoted(proposalId)
+            );
             assertEq(
                 keccak256(
                     abi.encode(
@@ -737,5 +950,6 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         assertEq(proposals.governance(), address(handler));
         assertEq(proposals.guardian(), address(this));
         assertFalse(proposals.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
     }
 }
