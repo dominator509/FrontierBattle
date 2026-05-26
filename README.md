@@ -2,6 +2,8 @@
 
 Clean-room, canon-driven tactical/RPG universe protocol and Godot client scaffold.
 
+GitHub repository: `dominator509/FrontierBattle`.
+
 ## Current Status
 The local scaffold build is caught up through the Phase 20 validation surface. It is still not production-ready.
 
