@@ -57,6 +57,12 @@ import {
   type Phase21PlatformExportTarget,
 } from "../tools/release/phase21_platform_export_execution_gate_20260526";
 import {
+  evaluatePhase21SignedArtifactEvidenceReadiness,
+  isPhase21SignedArtifactEvidenceCanonicalAuthority,
+  type Phase21SignedArtifactEvidence,
+  type Phase21SignedArtifactTarget,
+} from "../tools/release/phase21_signed_artifact_evidence_gate_20260526";
+import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
@@ -2961,6 +2967,107 @@ keystore/release_password="not-empty"
       "deterministic_replay_export_smoke_passed",
       "telemetry_redaction_export_smoke_passed",
       "platform_exports_ready_for_review",
+    ]);
+  });
+
+  it("blocks Phase 21 signed artifact evidence until signatures and approvals are present", () => {
+    const report = evaluatePhase21SignedArtifactEvidenceReadiness({
+      artifacts: [
+        {
+          target: "android",
+          artifactSha256: "sha256:" + "a".repeat(64),
+          signaturePath: "release/signatures/android.apk.sig",
+          publicVerificationHash: "sha256:" + "b".repeat(64),
+          managedSigningKeyReference: "GODOT_ANDROID_KEYSTORE",
+          signingLogRedacted: false,
+          manualApprovalRecorded: false,
+          rawSigningMaterialPresent: false,
+        },
+        {
+          target: "release_manifest",
+          artifactSha256: "not-a-hash",
+          signaturePath: "tmp/release.sig",
+          publicVerificationHash: "sha256:" + "c".repeat(64),
+          managedSigningKeyReference: "",
+          signingLogRedacted: true,
+          manualApprovalRecorded: true,
+          rawSigningMaterialPresent: true,
+        },
+      ],
+      releaseManifestSignaturePresent: false,
+      canonPackageSignaturePresent: false,
+      signingSecretsManaged: false,
+      productionSigningEnvironmentProtected: false,
+      verificationInstructionsPublished: false,
+    });
+
+    expect(isPhase21SignedArtifactEvidenceCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.signed_artifact_evidence.v1",
+      authority: "non_canonical_signed_artifact_evidence_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["signed_artifact_evidence_gate_is_not_signature_or_release_approval"],
+    });
+    expect(report.blockers).toContain("signed_artifact_log_redaction_missing:android");
+    expect(report.blockers).toContain("signed_artifact_manual_approval_missing:android");
+    expect(report.blockers).toContain("signed_artifact_hash_invalid:release_manifest");
+    expect(report.blockers).toContain("signed_artifact_signature_path_invalid:release_manifest");
+    expect(report.blockers).toContain("signed_artifact_managed_key_missing:release_manifest");
+    expect(report.blockers).toContain("signed_artifact_raw_signing_material_present:release_manifest");
+    expect(report.blockers).toContain("signed_artifact_evidence_missing:ios");
+    expect(report.blockers).toContain("signed_artifact_evidence_missing:canon_package");
+    expect(report.blockers).toContain("release_manifest_signature_missing");
+    expect(report.blockers).toContain("canon_package_signature_missing");
+    expect(report.blockers).toContain("signing_secrets_not_managed");
+    expect(report.blockers).toContain("production_signing_environment_protection_missing");
+    expect(report.blockers).toContain("public_verification_instructions_missing");
+  });
+
+  it("accepts Phase 21 signed artifact evidence only as signature-review evidence", () => {
+    const targets: Phase21SignedArtifactTarget[] = [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web",
+      "release_manifest",
+      "canon_package",
+    ];
+    const artifacts: Phase21SignedArtifactEvidence[] = targets.map((target, index) => ({
+      target,
+      artifactSha256: `sha256:${String(index + 1).repeat(64)}`,
+      signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+      publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+      managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+      signingLogRedacted: true,
+      manualApprovalRecorded: true,
+      rawSigningMaterialPresent: false,
+    }));
+
+    const report = evaluatePhase21SignedArtifactEvidenceReadiness({
+      artifacts,
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    });
+
+    expect(report.status).toBe("ready_for_signature_review");
+    expect(report.blockers).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.requiredTargets).toEqual(targets);
+    expect(report.checks).toEqual([
+      "signed_artifact_required_targets_present",
+      "signed_artifact_evidence_parsed",
+      "release_manifest_signature_present",
+      "canon_package_signature_present",
+      "signing_secrets_managed",
+      "production_signing_environment_protected",
+      "public_verification_instructions_published",
+      "signed_artifacts_ready_for_review",
     ]);
   });
 

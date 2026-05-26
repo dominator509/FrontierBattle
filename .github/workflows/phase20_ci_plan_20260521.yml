@@ -75,5 +75,6 @@ jobs:
           npm run test:export-execution
       - name: Production signing remains blocked
         run: |
+          npm run test:signed-artifacts
           echo "Manual approval required for production signing."
           echo "Signing credentials must stay in managed secrets and outside repository artifacts."

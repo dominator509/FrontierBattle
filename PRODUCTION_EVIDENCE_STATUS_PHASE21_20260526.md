@@ -73,6 +73,7 @@ This document records the current external production evidence status from the l
 - Deployed monitoring and alerting are blocked until live endpoints and routes exist.
 - Production disaster-recovery restore is blocked until a production database backup/restore target exists.
 - Platform export execution is locally specified by the non-canonical `npm run test:export-execution` gate, but actual export artifacts, hashes from executed builds, signing/notarization evidence, device/browser smoke evidence, and platform approvals remain absent.
+- Signed-artifact evidence is locally specified by the non-canonical `npm run test:signed-artifacts` gate, but actual generated signatures, signing credentials, release-manifest signature, canon-package signature, notarized/signed platform artifacts, public verification publication, and signing approvals remain absent.
 - Base Sepolia execution and source verification are blocked until deployer credentials, RPC URL, and verification API credentials are available.
 - Formal gas/governance review, audits, platform/legal/security/privacy approvals, signing, signed artifacts, and executed exports require external review/signoff evidence.
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-26 - Signed Artifact Evidence Gate
+- Added a non-canonical Phase 21 signed-artifact evidence readiness gate for Android, iOS, Windows, macOS, Linux, Web, release-manifest, and canon-package signatures.
+- Added `npm run test:signed-artifacts` and wired it into the Phase 20 CI production-signing stage, Phase 20 validation script, and CI/CD evidence checker.
+- Expanded TypeScript scaffold coverage from 72 to 74 tests while keeping actual generated signatures, signing credentials, notarization, public verification publication, and release approvals blocked.
+
 ## 2026-05-22 - Implementation Patch 01 Baseline
 - Initialized the Phase 21 bundle as a Git repository.
 - Added root dependency baseline files for Python validation and TypeScript tooling.
