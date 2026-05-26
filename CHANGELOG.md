@@ -326,8 +326,9 @@
 - Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26439877057` on commit `83eae6df59c5105e83da27abaf35c9ba95ad4490`.
 
 ## 2026-05-26 - CI Runner Runtime Hardening
-- Updated the Phase 20 GitHub Actions scaffold to opt JavaScript actions into Node 24 and run project Node checks on Node 24.
-- Tightened Phase 20 validation and CI/CD evidence checks so the Node 24 runner-runtime hardening terms are required.
+- Updated the Phase 20 GitHub Actions scaffold to current official action majors for checkout, Node setup, and Python setup.
+- Opted JavaScript actions into Node 24 and moved project Node checks to Node 24.
+- Tightened Phase 20 validation and CI/CD evidence checks so the current-action-major and Node 24 runner-runtime hardening terms are required.
 - Documented that this reduces the observed remote CI runner deprecation warning locally while fresh remote proof and the remaining external release evidence are still required.
 
 ## 2026-05-20 - Phase 00 Initialization

@@ -14,7 +14,13 @@ This document records the current external production evidence status from the l
   - job: `phase20_release_readiness_plan`
   - result: passed in 2m1s
   - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440052918
-- The prior remote run emitted GitHub Actions JavaScript action runtime deprecation warnings for Node.js 20-backed actions. The workflow has been hardened locally to opt JavaScript actions into Node 24 and to run project Node checks on Node 24; this requires a fresh remote run to confirm warning-free execution.
+- Remote CI proof exists for commit `35aae46acb5b0816359c2a509f053fdc5409e4c5`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26440367513`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m47s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440367513
+- Run `26440367513` proved the workflow can force Node.js 20-backed actions onto Node 24, but it still emitted a compatibility annotation for `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5`. The workflow has been updated locally to use the current official action majors `actions/checkout@v6`, `actions/setup-node@v6`, and `actions/setup-python@v6`; this requires a fresh remote run to confirm warning-free execution.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`
