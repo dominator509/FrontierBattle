@@ -37,6 +37,13 @@ import {
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
 } from "../indexer/canon/phase06_local_canon_package_flow_20260525";
+import {
+  evaluatePhase17CreatorContentReadiness,
+  isPhase17CreatorContentReadinessCanonicalAuthority,
+  type Phase17EditorContentPack,
+} from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
+import type { Phase17AssetReference } from "../tools/content-validator/phase17_asset_reference_validator_20260521";
+import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
 import {
@@ -116,6 +123,9 @@ const PHASE08_POSTGRES_MIGRATION_PATH =
 const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
 const PHASE06_CANON_MANIFEST_PATH = "content/manifests/dev_seed_manifest_phase06.json";
+const PHASE17_EDITOR_CONTENT_PACK_PATH = "content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json";
+const PHASE17_CONTENT_VALIDATION_REPORT_PATH =
+  "content/mod-fixtures/dev_content_validation_report_phase17_20260521.json";
 const PHASE21_CONTRACT_GAS_SNAPSHOT_PATH = "chain/contracts/.gas-snapshot";
 const PHASE21_CONTRACT_GAS_BUDGETS_PATH = "chain/contracts/GAS_BUDGETS_PHASE21_20260524.json";
 const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
@@ -263,6 +273,129 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(storePath, { recursive: true, force: true });
     }
+  });
+
+  it("evaluates Phase 17 creator content as proposal-review evidence only", () => {
+    const manifest = {
+      modules: [
+        {
+          module_id: "dev-private-test-map",
+          module_type: "map",
+          content_hash: "sha256:" + "9".repeat(64),
+        },
+        {
+          module_id: "dev-private-test-quest",
+          module_type: "quest",
+          content_hash: "sha256:" + "a".repeat(64),
+        },
+      ],
+      schema_version: "phase17_20260521",
+    };
+    const assetReferences: Phase17AssetReference[] = [
+      { assetId: "dev-map-tiles", contentHash: "sha256:" + "1".repeat(64), licenseStatus: "original" },
+      { assetId: "dev-quest-copy", contentHash: "sha256:" + "2".repeat(64), licenseStatus: "licensed" },
+    ];
+    const assetManifest = {
+      assets: assetReferences,
+      schema_version: "phase17_20260521",
+    };
+    const contentPack = {
+      ...(JSON.parse(readFileSync(PHASE17_EDITOR_CONTENT_PACK_PATH, "utf8")) as Phase17EditorContentPack),
+      canon_status: "submitted",
+      manifest_hash: `sha256:${stableHashJson(manifest)}`,
+      asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+    };
+    const validationReport = {
+      ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
+      can_submit_proposal: true,
+      findings: [
+        {
+          severity: "info",
+          code: "LOCAL_CONTENT_NON_CANONICAL",
+          message: "Content may be reviewed but cannot activate canon directly.",
+        },
+      ],
+    };
+
+    const report = evaluatePhase17CreatorContentReadiness({
+      contentPack,
+      manifest,
+      assetManifest,
+      assetReferences,
+      validationReport,
+    });
+
+    expect(isPhase17CreatorContentReadinessCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase17.creator_content_readiness.v1",
+      authority: "non_canonical_creator_content_validator",
+      status: "ready_for_proposal_review",
+      contentPackId: "dev-local-content-pack-phase17",
+      blockers: [],
+      canSubmitProposal: true,
+      canonicalActivationAllowed: false,
+      settlementAuthority: false,
+    });
+    expect(report.checks).toEqual([
+      "creator_content_pack_shape_valid",
+      "creator_required_capabilities_present",
+      "creator_validation_requirements_present",
+      "creator_canon_boundary_declared",
+      "creator_manifest_hash_matches_content",
+      "creator_asset_manifest_hash_matches_assets",
+      "creator_content_modules_reference_hashes",
+      "creator_asset_references_proposal_safe",
+      "creator_validation_report_preserves_non_canonical_boundary",
+    ]);
+    expect(report.warnings).toContain("creator_content_readiness_gate_is_not_canonical_activation");
+  });
+
+  it("blocks Phase 17 creator content on unsafe assets, hash drift, or self-activation", () => {
+    const fixture = JSON.parse(readFileSync(PHASE17_EDITOR_CONTENT_PACK_PATH, "utf8")) as Phase17EditorContentPack;
+    const report = evaluatePhase17CreatorContentReadiness({
+      contentPack: {
+        ...fixture,
+        canon_status: "active",
+        activation_status: "active",
+        declares_no_canonical_effect: false,
+        warnings: [],
+        manifest_hash: "sha256:" + "0".repeat(64),
+        asset_manifest_hash: "sha256:" + "0".repeat(64),
+        content_modules: [
+          ...fixture.content_modules,
+          { module_type: "quest", module_id: fixture.content_modules[0]?.module_id ?? "duplicate", content_hash: "bad-hash" },
+        ],
+      },
+      manifest: { modules: [] },
+      assetManifest: { assets: [] },
+      assetReferences: [{ assetId: "blocked-source-art", contentHash: "", licenseStatus: "blocked" }],
+      validationReport: {
+        schema_version: "phase17_20260521",
+        content_pack_id: fixture.content_pack_id,
+        content_hash: "sha256:" + "b".repeat(64),
+        asset_package_hash: "sha256:" + "c".repeat(64),
+        can_submit_proposal: true,
+        canonical_activation_allowed: true,
+        findings: [{ severity: "error", code: "UNSAFE_CONTENT", message: "Unsafe creator content." }],
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.canSubmitProposal).toBe(false);
+    expect(report.canonicalActivationAllowed).toBe(false);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "creator_non_canonical_warning_missing",
+        "creator_pack_must_not_self_activate_canon",
+        "creator_manifest_hash_mismatch",
+        "creator_asset_manifest_hash_mismatch",
+        `creator_duplicate_module_id:${fixture.content_modules[0]?.module_id}`,
+        "creator_module_shape_invalid:dev-private-test-map",
+        "unsafe_creator_asset_reference:blocked-source-art",
+        "creator_validation_report_must_not_allow_canonical_activation",
+        "creator_validation_report_has_submit_with_errors",
+      ]),
+    );
   });
 
   it("serves Phase 08 verified canon sync through a non-canonical API endpoint", async () => {

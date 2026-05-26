@@ -280,6 +280,11 @@
 - Fixed warning-as-error parse blockers in newly loaded Phase 10/11 GDScript scaffold modules.
 - Kept the Phase 21 gap tracker clear that real gameplay scenes, broader encounter fixtures, production validators, settlement systems, exports, and device/platform validation remain open.
 
+## 2026-05-25 - Creator Content Readiness Gate
+- Added a non-canonical Phase 17 creator content readiness gate for content-pack capabilities, validation requirements, non-canonical warnings, manifest hash drift, asset hash drift, duplicate modules, unsafe assets, report consistency, and self-activation attempts.
+- Strengthened nested stable JSON hashing for Phase 17 package manifests.
+- Added `npm run test:creator-content` and expanded TypeScript scaffold coverage from 54 to 56 tests while keeping production editor UI, creator portal, moderation/legal review, sandboxing, governance execution, and live activation open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
