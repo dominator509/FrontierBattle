@@ -44,11 +44,11 @@ Current local results:
 - Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
-- `npm test` runs 56 TypeScript scaffold tests.
+- `npm test` runs 58 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 27 Foundry scaffold tests, including targeted invariant checks across the current scaffold registries.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
-- The TypeScript test suite checks scaffold contract gas budgets against `chain/contracts/GAS_BUDGETS_PHASE21_20260524.json`.
+- The TypeScript test suite checks scaffold contract gas budgets against `chain/contracts/GAS_BUDGETS_PHASE21_20260524.json`, and `npm run test:contracts:gas-review` blocks formal gas-review readiness until production fee assumptions, reviewed budgets, reapproval evidence, and audit evidence are present.
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
 - `npm run test:godot:phase` runs 15 Godot scaffold checks.
 - Godot headless bootstrap passes.

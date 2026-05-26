@@ -285,6 +285,11 @@
 - Strengthened nested stable JSON hashing for Phase 17 package manifests.
 - Added `npm run test:creator-content` and expanded TypeScript scaffold coverage from 54 to 56 tests while keeping production editor UI, creator portal, moderation/legal review, sandboxing, governance execution, and live activation open.
 
+## 2026-05-25 - Contract Gas Review Readiness Gate
+- Added a non-canonical formal gas-review readiness gate layered on the scaffold contract gas-budget report.
+- The gate blocks readiness until Base Sepolia/Base mainnet fee assumptions, deployment/core write gas reports, reviewed budgets, reapproval evidence, and independent audit evidence are present.
+- Added `npm run test:contracts:gas-review` and expanded TypeScript scaffold coverage from 56 to 58 tests while keeping completed gas review, Base Sepolia execution, governance/timelock review, source verification, and audit open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

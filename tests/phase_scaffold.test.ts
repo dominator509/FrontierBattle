@@ -17,6 +17,7 @@ import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_g
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
   evaluatePhase21ContractGasBudgets,
+  evaluatePhase21FormalGasReviewReadiness,
   isPhase21ContractGasBudgetCanonicalAuthority,
   type Phase21ContractGasBudgetManifest,
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
@@ -2075,6 +2076,102 @@ describe("Phase scaffold authority boundaries", () => {
       "missing_contract_gas_snapshot:ExampleTest:testMissingDeployment()",
     ]);
     expect(report.checks).not.toContain("contract_gas_budgets_within_scaffold_limits");
+  });
+
+  it("blocks formal Phase 21 gas review readiness until production evidence exists", () => {
+    const manifest = JSON.parse(
+      readFileSync(PHASE21_CONTRACT_GAS_BUDGETS_PATH, "utf8"),
+    ) as Phase21ContractGasBudgetManifest;
+    const scaffoldReport = evaluatePhase21ContractGasBudgets({
+      manifest,
+      snapshotText: readFileSync(PHASE21_CONTRACT_GAS_SNAPSHOT_PATH, "utf8"),
+    });
+
+    const report = evaluatePhase21FormalGasReviewReadiness({
+      scaffoldReport,
+      evidence: {
+        deploymentGasReportPresent: false,
+        coreWriteGasReportPresent: false,
+        accessControlChangeReapproval: false,
+        timelockOrStorageChangeReapproval: false,
+        independentAuditComplete: false,
+        reviewedBudgets: [],
+      },
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.contract.formal_gas_review_readiness.v1",
+      authority: "non_canonical_contract_gas_budget_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      reviewedBudgetCount: 0,
+      scaffoldMeasurementCount: 7,
+    });
+    expect(report.checks).toEqual(["scaffold_gas_budget_gate_passed"]);
+    expect(report.warnings).toEqual(["formal_gas_review_readiness_gate_is_not_audit_approval"]);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "missing_base_sepolia_fee_assumption",
+        "missing_base_mainnet_fee_assumption",
+        "missing_deployment_gas_report",
+        "missing_core_write_gas_report",
+        "missing_reviewed_gas_budget:canon_universe_root_registration",
+        "missing_reviewed_gas_budget:registry_bundle_deployment",
+        "missing_access_control_change_reapproval",
+        "missing_timelock_or_storage_change_reapproval",
+        "independent_audit_incomplete",
+      ]),
+    );
+  });
+
+  it("accepts formal Phase 21 gas review readiness evidence without granting audit authority", () => {
+    const manifest = JSON.parse(
+      readFileSync(PHASE21_CONTRACT_GAS_BUDGETS_PATH, "utf8"),
+    ) as Phase21ContractGasBudgetManifest;
+    const scaffoldReport = evaluatePhase21ContractGasBudgets({
+      manifest,
+      snapshotText: readFileSync(PHASE21_CONTRACT_GAS_SNAPSHOT_PATH, "utf8"),
+    });
+
+    const report = evaluatePhase21FormalGasReviewReadiness({
+      scaffoldReport,
+      evidence: {
+        baseSepoliaFeeAssumptionGwei: 0.25,
+        baseMainnetFeeAssumptionGwei: 0.5,
+        deploymentGasReportPresent: true,
+        coreWriteGasReportPresent: true,
+        accessControlChangeReapproval: true,
+        timelockOrStorageChangeReapproval: true,
+        independentAuditComplete: true,
+        reviewedBudgets: scaffoldReport.measurements.map((measurement) => ({
+          budgetId: measurement.budgetId,
+          reviewedMaxGas: measurement.maxGas,
+          baseSepoliaMaxFeeGwei: 0.25,
+          baseMainnetMaxFeeGwei: 0.5,
+          reviewer: "phase21-gas-reviewer",
+          approvedAtIso: "2026-05-25T00:00:00.000Z",
+        })),
+      },
+    });
+
+    expect(report).toMatchObject({
+      status: "ready_for_release_review",
+      blockers: [],
+      reviewedBudgetCount: 7,
+      scaffoldMeasurementCount: 7,
+      canonicalAuthority: false,
+    });
+    expect(report.checks).toEqual([
+      "scaffold_gas_budget_gate_passed",
+      "base_sepolia_fee_assumption_present",
+      "base_mainnet_fee_assumption_present",
+      "deployment_gas_report_present",
+      "core_write_gas_report_present",
+      "reviewed_gas_budgets_cover_scaffold_measurements",
+      "access_control_change_reapproval_present",
+      "timelock_or_storage_change_reapproval_present",
+      "independent_audit_complete",
+    ]);
   });
 
   it("classifies Phase 21 secret scan findings without treating docs or vendored fixtures as leaks", () => {
