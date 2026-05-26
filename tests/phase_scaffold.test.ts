@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
@@ -67,6 +67,10 @@ import {
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
 } from "../indexer/canon/phase06_local_canon_package_flow_20260525";
+import {
+  fetchPhase08ContentAddressedJsonPackage,
+  phase08Sha256,
+} from "../indexer/content/phase08_content_addressed_package_fetcher_20260526";
 import {
   evaluatePhase17CreatorContentReadiness,
   isPhase17CreatorContentReadinessCanonicalAuthority,
@@ -310,6 +314,61 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(storePath, { recursive: true, force: true });
     }
+  });
+
+  it("fetches Phase 08 content-addressed packages from local CAS and verifies hashes", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-cas-"));
+    try {
+      const packageJson = JSON.stringify({ package_id: "phase08-local-cas", records: [{ id: "zone-a" }] });
+      const sha256 = phase08Sha256(packageJson);
+      const hash = sha256.replace("sha256:", "");
+      await writeFile(join(tempDir, `${hash}.json`), packageJson, "utf8");
+
+      const fetched = await fetchPhase08ContentAddressedJsonPackage<{ package_id: string }>({
+        contentUri: `local-cas://sha256/${hash}`,
+        localCasDirectory: tempDir,
+      });
+
+      expect(fetched.resolvedUri).toBe(`local-cas://sha256/${hash}`);
+      expect(fetched.sha256).toBe(sha256);
+      expect(fetched.json.package_id).toBe("phase08-local-cas");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("falls back across Phase 08 content mirrors and rejects tampered packages", async () => {
+    const canonicalJson = JSON.stringify({ package_id: "phase08-mirrored-package" });
+    const tamperedJson = JSON.stringify({ package_id: "tampered" });
+    const expectedSha256 = phase08Sha256(canonicalJson);
+    const requestedUrls: string[] = [];
+
+    const fetched = await fetchPhase08ContentAddressedJsonPackage<{ package_id: string }>({
+      contentUri: "ipfs://bafyfrontier/package.json",
+      expectedSha256,
+      mirrors: ["https://mirror.example/frontier/package.json"],
+      ipfsGatewayBaseUrl: "https://gateway.example/ipfs",
+      fetchBytes: async (url) => {
+        requestedUrls.push(url);
+        return new TextEncoder().encode(url.includes("mirror.example") ? canonicalJson : tamperedJson);
+      },
+    });
+
+    expect(requestedUrls).toEqual([
+      "https://gateway.example/ipfs/bafyfrontier/package.json",
+      "https://mirror.example/frontier/package.json",
+    ]);
+    expect(fetched.resolvedUri).toBe("https://mirror.example/frontier/package.json");
+    expect(fetched.sha256).toBe(expectedSha256);
+    expect(fetched.json.package_id).toBe("phase08-mirrored-package");
+
+    await expect(
+      fetchPhase08ContentAddressedJsonPackage({
+        contentUri: "https://mirror.example/frontier/package.json",
+        expectedSha256,
+        fetchBytes: async () => new TextEncoder().encode(tamperedJson),
+      }),
+    ).rejects.toThrow("sha256_mismatch");
   });
 
   it("evaluates Phase 17 creator content as proposal-review evidence only", () => {

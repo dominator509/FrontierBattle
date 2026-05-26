@@ -56,7 +56,11 @@ enter zone
 
 `npm run test:canon-package` validates a local non-canonical Phase 06 package-flow gate. The gate verifies the dev manifest/package hash, stages the package in temporary content-addressed storage, serves a mirror record through the Phase 08 verified canon sync endpoint, and mirrors client hash verification.
 
-This is still scaffold evidence only. Durable production content-addressed storage, live chain registration, deployed indexer/API hosting, CDN/mirror integrity, real Godot scene loading, and promotion approvals remain open.
+## Current Runtime Implementation - 2026-05-26
+
+`indexer/content/phase08_content_addressed_package_fetcher_20260526.ts` implements content-addressed package fetching with SHA-256 verification before bytes or JSON are returned. It supports local CAS, file URLs, HTTP(S) mirrors, IPFS gateway resolution, Arweave gateway resolution, and S3-compatible HTTP base URLs.
+
+Durable production content-addressed storage, live chain registration, deployed indexer/API hosting, CDN/mirror operations, real Godot scene loading, and promotion approvals remain open.
 
 ## Canon Runtime Modules
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-26 - Content-Addressed Package Fetching
+- Added a Phase 08 content-addressed package fetcher for local CAS, file, HTTP(S), IPFS gateway, Arweave gateway, and S3-compatible HTTP package sources.
+- Enforced SHA-256 verification before package bytes or JSON are returned, with mirror fallback and tampered package rejection.
+- Expanded TypeScript scaffold coverage from 76 to 78 tests for package fetch/hash behavior.
+
 ## 2026-05-26 - Runnable Indexer API Service
 - Added a real Phase 08 Indexer/API HTTP startup process that applies the PostgreSQL migration, loads the verified-record read model, and serves health plus verified-canon sync routes from runtime environment.
 - Added a live indexer worker that polls finalized RPC block ranges, ingests canon registry logs, writes verified records/cursors to PostgreSQL, and resumes from the stored cursor or deployment start block.
