@@ -78,6 +78,10 @@ import {
   PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
 } from "../indexer/operations/phase08_indexer_operations_readiness_20260524";
 import {
+  evaluatePhase08IndexerLiveWiring,
+  isPhase08IndexerLiveWiringCanonicalAuthority,
+} from "../indexer/operations/phase08_indexer_live_wiring_gate_20260526";
+import {
   isPhase08IndexerBackupRestoreDrillCanonicalAuthority,
   runPhase08IndexerBackupRestoreDrill,
 } from "../indexer/operations/phase08_indexer_backup_restore_drill_20260525";
@@ -1460,6 +1464,282 @@ describe("Phase scaffold authority boundaries", () => {
       "client_sync_hash_validation_passed",
       "no_private_rpc_keys_in_client_bundles",
     ]);
+  });
+
+  it("blocks Phase 08 live wiring until database, RPC, service, and monitoring evidence align", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const harness = new Phase08IndexerSyncHarness([]);
+    const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+    const serviceRuntime = new Phase08IndexerServiceRuntime({
+      env: {},
+      syncEndpoint,
+      healthEndpoint: new Phase08IndexerHealthEndpoint({
+        getHealthReport: () =>
+          evaluatePhase08IndexerHealth({
+            expectedChainId: 84532,
+            records: [],
+            readiness: {
+              productionRpcConfigured: false,
+              productionDatabaseConfigured: false,
+              deployedServiceConfigured: false,
+              alertingConfigured: false,
+            },
+          }),
+      }),
+    }).startupReport();
+    const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: false,
+      migrationRunnerConfigured: false,
+      backupsConfigured: false,
+      runner: new FakePhase08PostgresTransactionRunner(),
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        recordId: "blocked-live-wiring-record",
+        manifestHash: "sha256:" + "b".repeat(64),
+      }),
+    }).run();
+    const blockedHealthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      records: [],
+      readiness: {
+        productionRpcConfigured: false,
+        productionDatabaseConfigured: false,
+        deployedServiceConfigured: false,
+        alertingConfigured: false,
+      },
+    });
+    const healthResponse = await new Phase08IndexerHealthEndpoint({
+      getHealthReport: () => blockedHealthReport,
+    }).handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    const queryLatency = await new Phase08IndexerQueryLatencyProbe({
+      endpoint: syncEndpoint,
+      request: { method: "GET", path: PHASE08_VERIFIED_CANON_SYNC_PATH },
+      warnAfterMs: 50,
+      failAfterMs: 100,
+      now: steppedClock([10, 20]),
+    }).run();
+    const alertRouting = routePhase08IndexerAlerts({
+      alertingConfigured: false,
+      routes: [],
+      telemetryReports: [blockedHealthReport.telemetry],
+    });
+    const operationsReadiness = evaluatePhase08IndexerOperationsReadiness({
+      runbookMarkdown: readFileSync(PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH, "utf8"),
+      productionRpcCredentialsConfigured: false,
+      productionDatabaseDryRunCompleted: false,
+      backupRestoreVerified: false,
+      deployedMonitoringConfigured: false,
+      serviceHostingConfigured: false,
+    });
+    const deploymentEvidence = evaluatePhase08IndexerDeploymentEvidence({
+      environmentRpcConfiguredOutsideRepo: false,
+      deploymentStartBlockRecorded: false,
+      eventAbisAndSchemasPinned: false,
+      rebuildFromDeploymentBlockTested: false,
+      reorgPolicyDocumented: false,
+      cursorBackupRestoreVerified: false,
+      verifiedCacheRebuildTested: false,
+      apiHealthChecksConfigured: false,
+      rateLimitingConfigured: false,
+      monitoringAndAlertingConfigured: false,
+      reindexTestPassed: false,
+      diffApiMatchesFixtureState: false,
+      clientSyncHashValidationPassed: false,
+      noPrivateRpcKeysInClientBundles: false,
+    });
+
+    const report = evaluatePhase08IndexerLiveWiring({
+      serviceRuntime,
+      databaseDryRun,
+      healthResponse,
+      queryLatency,
+      alertRouting,
+      operationsReadiness,
+      deploymentEvidence,
+      rpcProbe: {
+        chainIdMatched: false,
+        getLogsSucceeded: false,
+        removedLogsRejected: false,
+        blockAnchorsVerified: false,
+        confirmationDepthApplied: false,
+        deployedAddressesUsed: false,
+        noRpcSecretMaterialInReport: false,
+      },
+      serviceWiring: {
+        syncRouteMounted: false,
+        healthRouteMounted: false,
+        serviceHostConfigured: false,
+        databaseEndpointExternal: false,
+        rpcEndpointExternal: false,
+        monitoringEndpointConfigured: false,
+      },
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase08.indexer.live_wiring.v1",
+      authority: "non_canonical_indexer_live_wiring_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["indexer_live_wiring_gate_is_not_deployment_approval"],
+    });
+    expect(report.blockers).toContain("service_runtime_ready_for_dry_run_missing");
+    expect(report.blockers).toContain("database_dry_run_passed_missing");
+    expect(report.blockers).toContain("health_endpoint_ready_for_traffic_missing");
+    expect(report.blockers).toContain("query_latency_probe_passed_missing");
+    expect(report.blockers).toContain("alert_routing_ready_missing");
+    expect(report.blockers).toContain("operations_readiness_rehearsal_ready_missing");
+    expect(report.blockers).toContain("deployment_evidence_rehearsal_ready_missing");
+    expect(report.blockers).toContain("rpc_get_logs_succeeded_missing");
+    expect(report.blockers).toContain("monitoring_endpoint_configured_missing");
+    expect(report.checks).toContain("service_runtime_sync_route_mounted");
+    expect(report.checks).toContain("service_runtime_health_route_mounted");
+    expect(isPhase08IndexerLiveWiringCanonicalAuthority()).toBe(false);
+  });
+
+  it("accepts Phase 08 fixture-backed live wiring evidence without granting deployment authority", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
+    await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(harness.api);
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: harness.store.getCursor(),
+      currentHeadBlock: 100,
+      records: harness.store.listRecords(),
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+    });
+    const healthEndpoint = new Phase08IndexerHealthEndpoint(
+      { getHealthReport: () => healthReport },
+      steppedClock([1_000, 1_005]),
+    );
+    const serviceRuntime = new Phase08IndexerServiceRuntime({
+      env: buildReadyPhase08RuntimeEnv(),
+      syncEndpoint,
+      healthEndpoint,
+    }).startupReport();
+    const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+      runner: new FakePhase08PostgresTransactionRunner(),
+      finalizedBlockLag: 5,
+      clock: () => new Date("2026-05-26T00:00:00.000Z"),
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        blockNumber: 220,
+        logIndex: 3,
+        recordId: "live-wiring-probe-record",
+        manifestHash: "sha256:" + "a".repeat(64),
+      }),
+    }).run();
+    const healthResponse = await healthEndpoint.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    const queryLatency = await new Phase08IndexerQueryLatencyProbe({
+      endpoint: syncEndpoint,
+      request: {
+        method: "POST",
+        path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+        body: {
+          clientVersion: "phase08-dev-client",
+          schemaVersion: "phase08.sync.v1",
+          localCanonVersion: "phase08-empty",
+          chainId: 84532,
+        },
+      },
+      warnAfterMs: 50,
+      failAfterMs: 100,
+      now: steppedClock([2_000, 2_012]),
+    }).run();
+    const alertRouting = routePhase08IndexerAlerts({
+      alertingConfigured: true,
+      routes: [{ routeId: "indexer-ops", minimumSeverity: "info", enabled: true }],
+      telemetryReports: [healthReport.telemetry, queryLatency.telemetry],
+    });
+    const operationsReadiness = evaluatePhase08IndexerOperationsReadiness({
+      runbookMarkdown: readFileSync(PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH, "utf8"),
+      productionRpcCredentialsConfigured: true,
+      productionDatabaseDryRunCompleted: true,
+      backupRestoreVerified: true,
+      deployedMonitoringConfigured: true,
+      serviceHostingConfigured: true,
+    });
+    const deploymentEvidence = evaluatePhase08IndexerDeploymentEvidence({
+      environmentRpcConfiguredOutsideRepo: true,
+      deploymentStartBlockRecorded: true,
+      eventAbisAndSchemasPinned: true,
+      rebuildFromDeploymentBlockTested: true,
+      reorgPolicyDocumented: true,
+      cursorBackupRestoreVerified: true,
+      verifiedCacheRebuildTested: true,
+      apiHealthChecksConfigured: true,
+      rateLimitingConfigured: true,
+      monitoringAndAlertingConfigured: true,
+      reindexTestPassed: true,
+      diffApiMatchesFixtureState: true,
+      clientSyncHashValidationPassed: true,
+      noPrivateRpcKeysInClientBundles: true,
+    });
+
+    const report = evaluatePhase08IndexerLiveWiring({
+      serviceRuntime,
+      databaseDryRun,
+      healthResponse,
+      queryLatency,
+      alertRouting,
+      operationsReadiness,
+      deploymentEvidence,
+      rpcProbe: {
+        chainIdMatched: true,
+        getLogsSucceeded: true,
+        removedLogsRejected: true,
+        blockAnchorsVerified: true,
+        confirmationDepthApplied: true,
+        deployedAddressesUsed: true,
+        noRpcSecretMaterialInReport: true,
+      },
+      serviceWiring: {
+        syncRouteMounted: true,
+        healthRouteMounted: true,
+        serviceHostConfigured: true,
+        databaseEndpointExternal: true,
+        rpcEndpointExternal: true,
+        monitoringEndpointConfigured: true,
+      },
+    });
+
+    expect(report.status).toBe("ready_for_live_rehearsal");
+    expect(report.blockers).toEqual([]);
+    expect(report.checks).toEqual([
+      "service_runtime_ready_for_dry_run",
+      "service_runtime_sync_route_mounted",
+      "service_runtime_health_route_mounted",
+      "database_dry_run_passed",
+      "health_endpoint_ready_for_traffic",
+      "query_latency_probe_passed",
+      "alert_routing_ready",
+      "alert_route_delivery_verified",
+      "operations_readiness_rehearsal_ready",
+      "deployment_evidence_rehearsal_ready",
+      "rpc_chain_id_matched",
+      "rpc_get_logs_succeeded",
+      "rpc_removed_logs_rejected",
+      "rpc_block_anchors_verified",
+      "rpc_confirmation_depth_applied",
+      "rpc_deployed_addresses_used",
+      "rpc_report_has_no_secret_material",
+      "service_sync_route_mounted",
+      "service_health_route_mounted",
+      "service_host_configured",
+      "database_endpoint_externalized",
+      "rpc_endpoint_externalized",
+      "monitoring_endpoint_configured",
+    ]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(JSON.stringify(report)).not.toContain("secret-password");
   });
 
   it("executes the Phase 08 Postgres migration body and journals its checksum in one transaction", async () => {

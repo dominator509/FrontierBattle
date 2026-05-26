@@ -15,6 +15,7 @@
     "test:contracts:gas-review": "vitest run --testNamePattern \"Phase 21 contract gas\"",
     "test:cicd-evidence": "vitest run --testNamePattern \"Phase 20 CI/CD evidence\"",
     "test:indexer-deployment": "vitest run --testNamePattern \"Phase 08 indexer deployment evidence\"",
+    "test:indexer-live-wiring": "vitest run --testNamePattern \"Phase 08 .*live wiring\"",
     "test:secrets": "vitest run --testNamePattern \"Phase 21 secret scan\"",
     "test:exports": "vitest run --testNamePattern \"Phase 21 Godot export\"",
     "test:backup": "vitest run --testNamePattern \"Phase 08 .*backup restore\"",

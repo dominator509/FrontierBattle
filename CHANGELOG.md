@@ -310,6 +310,11 @@
 - Tightened canon record invariant tracking for expected status and activation timestamps through status changes and supersession.
 - Kept the Phase 21 gap tracker clear that this remains scaffold-level evidence and does not replace formal governance/timelock review, completed gas review, Base Sepolia execution, source verification, chain post-deploy checks, access-control review, or audit.
 
+## 2026-05-26 - Indexer Live Wiring Evidence Gate
+- Added a non-canonical Phase 08 live-wiring gate that composes service runtime readiness, database dry-run results, health endpoint readiness, query latency, alert routing, operations readiness, deployment evidence, RPC probe evidence, and service wiring evidence.
+- Added `npm run test:indexer-live-wiring` with fixture-backed blocking and ready-for-live-rehearsal coverage.
+- Expanded TypeScript scaffold coverage from 62 to 64 tests while keeping production RPC credentials, deployed database dry runs, service hosting, deployed monitoring, disaster recovery, and deployment approval open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

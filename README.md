@@ -44,7 +44,7 @@ Current local results:
 - Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
-- `npm test` runs 62 TypeScript scaffold tests.
+- `npm test` runs 64 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 27 Foundry scaffold tests, including targeted invariant checks with adversarial unauthorized mutation attempts across the current scaffold registries.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
@@ -59,6 +59,7 @@ Current local results:
 - `npm run test:creator-content` runs the local non-canonical Phase 17 creator content readiness gate; production editor UI, creator portal workflows, moderation/legal review, governance execution, and live activation remain unproven.
 - `npm run test:backup` runs the local Phase 08 file-backed indexer backup/restore drill; production database disaster recovery remains unproven.
 - `npm run test:indexer-deployment` runs the local non-canonical Phase 08 indexer deployment-evidence gate; production RPC credentials, deployed database dry runs, service hosting, monitoring, disaster recovery, and deployment approval remain unproven.
+- `npm run test:indexer-live-wiring` runs the local non-canonical Phase 08 live-wiring gate across runtime, database dry-run, RPC probe evidence, health, latency, alert routing, operations readiness, and deployment evidence; actual production credentials/infrastructure remain unproven.
 - `npm run test:telemetry` runs the local non-canonical Phase 18 telemetry privacy/admin triage gate; deployed telemetry storage, symbolication, admin UI, legal review, and live deletion/export operations remain unproven.
 
 For the full local gate:
