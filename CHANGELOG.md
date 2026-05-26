@@ -294,6 +294,11 @@
 - Added a non-canonical Phase 20 CI/CD evidence readiness gate for workflow scaffold coverage, remote run evidence, runner hardening, managed secrets, external scan/audit integration, executed exports, signed artifact evidence, and deployment approvals.
 - Added `npm run test:cicd-evidence` and expanded TypeScript scaffold coverage from 58 to 60 tests while keeping actual remote CI execution, runner hardening implementation, secret-manager provisioning, signed artifacts, executed exports, and deployment approvals open.
 
+## 2026-05-26 - Indexer Deployment Evidence Gate
+- Added a non-canonical Phase 08 indexer deployment-evidence gate for the Phase 20 deployment checklist.
+- The gate blocks deployment rehearsal until RPC configuration, deployment block, ABI/schema pinning, rebuild/reorg evidence, backup/restore, cache rebuild, health/rate-limit/monitoring, reindex/diff/client-hash, and client-secret checks are present.
+- Added `npm run test:indexer-deployment` and expanded TypeScript scaffold coverage from 60 to 62 tests while keeping production RPC credentials, deployed database dry runs, service hosting, monitoring, disaster recovery, and deployment approval open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

@@ -72,6 +72,7 @@ import {
   Phase08IndexerHealthEndpoint,
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
 import {
+  evaluatePhase08IndexerDeploymentEvidence,
   evaluatePhase08IndexerOperationsReadiness,
   isPhase08IndexerOperationsReadinessCanonicalAuthority,
   PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
@@ -1374,6 +1375,91 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.warnings).toEqual(["operations_readiness_is_not_production_approval"]);
     expect(unsafeRunbook.blockers).toContain("runbook_contains_secret_marker");
+  });
+
+  it("blocks Phase 08 indexer deployment evidence until checklist gates exist", () => {
+    const report = evaluatePhase08IndexerDeploymentEvidence({
+      environmentRpcConfiguredOutsideRepo: false,
+      deploymentStartBlockRecorded: false,
+      eventAbisAndSchemasPinned: false,
+      rebuildFromDeploymentBlockTested: false,
+      reorgPolicyDocumented: false,
+      cursorBackupRestoreVerified: false,
+      verifiedCacheRebuildTested: false,
+      apiHealthChecksConfigured: false,
+      rateLimitingConfigured: false,
+      monitoringAndAlertingConfigured: false,
+      reindexTestPassed: false,
+      diffApiMatchesFixtureState: false,
+      clientSyncHashValidationPassed: false,
+      noPrivateRpcKeysInClientBundles: false,
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase08.indexer.deployment_evidence.v1",
+      authority: "non_canonical_indexer_operations_readiness",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["indexer_deployment_evidence_is_not_production_approval"],
+    });
+    expect(report.checks).toEqual([]);
+    expect(report.blockers).toEqual([
+      "environment_rpc_configured_outside_repo_missing",
+      "deployment_start_block_recorded_missing",
+      "event_abis_and_schemas_pinned_missing",
+      "rebuild_from_deployment_block_tested_missing",
+      "reorg_policy_documented_missing",
+      "cursor_backup_restore_verified_missing",
+      "verified_cache_rebuild_tested_missing",
+      "api_health_checks_configured_missing",
+      "rate_limiting_configured_missing",
+      "monitoring_and_alerting_configured_missing",
+      "reindex_test_passed_missing",
+      "diff_api_matches_fixture_state_missing",
+      "client_sync_hash_validation_passed_missing",
+      "no_private_rpc_keys_in_client_bundles_missing",
+    ]);
+  });
+
+  it("accepts Phase 08 indexer deployment evidence without granting canon authority", () => {
+    const report = evaluatePhase08IndexerDeploymentEvidence({
+      environmentRpcConfiguredOutsideRepo: true,
+      deploymentStartBlockRecorded: true,
+      eventAbisAndSchemasPinned: true,
+      rebuildFromDeploymentBlockTested: true,
+      reorgPolicyDocumented: true,
+      cursorBackupRestoreVerified: true,
+      verifiedCacheRebuildTested: true,
+      apiHealthChecksConfigured: true,
+      rateLimitingConfigured: true,
+      monitoringAndAlertingConfigured: true,
+      reindexTestPassed: true,
+      diffApiMatchesFixtureState: true,
+      clientSyncHashValidationPassed: true,
+      noPrivateRpcKeysInClientBundles: true,
+    });
+
+    expect(report).toMatchObject({
+      status: "ready_for_deployment_rehearsal",
+      blockers: [],
+      canonicalAuthority: false,
+    });
+    expect(report.checks).toEqual([
+      "environment_rpc_configured_outside_repo",
+      "deployment_start_block_recorded",
+      "event_abis_and_schemas_pinned",
+      "rebuild_from_deployment_block_tested",
+      "reorg_policy_documented",
+      "cursor_backup_restore_verified",
+      "verified_cache_rebuild_tested",
+      "api_health_checks_configured",
+      "rate_limiting_configured",
+      "monitoring_and_alerting_configured",
+      "reindex_test_passed",
+      "diff_api_matches_fixture_state",
+      "client_sync_hash_validation_passed",
+      "no_private_rpc_keys_in_client_bundles",
+    ]);
   });
 
   it("executes the Phase 08 Postgres migration body and journals its checksum in one transaction", async () => {

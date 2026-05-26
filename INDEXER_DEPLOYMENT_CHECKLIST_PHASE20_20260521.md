@@ -20,3 +20,5 @@ The indexer is a rebuildable read mirror. It is not canonical authority.
 - [ ] Diff API matches expected fixture state.
 - [ ] Client sync validates hashes.
 - [ ] No private RPC keys in client bundles.
+
+`npm run test:indexer-deployment` validates a local non-canonical deployment-evidence gate for the checklist above. It does not replace real production RPC credentials, deployed database dry runs, service hosting, monitoring, disaster recovery, or deployment approval.

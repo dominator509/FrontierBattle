@@ -34,6 +34,33 @@ export interface Phase08IndexerOperationsReadinessReport {
   warnings: string[];
 }
 
+export interface Phase08IndexerDeploymentEvidenceInput {
+  environmentRpcConfiguredOutsideRepo: boolean;
+  deploymentStartBlockRecorded: boolean;
+  eventAbisAndSchemasPinned: boolean;
+  rebuildFromDeploymentBlockTested: boolean;
+  reorgPolicyDocumented: boolean;
+  cursorBackupRestoreVerified: boolean;
+  verifiedCacheRebuildTested: boolean;
+  apiHealthChecksConfigured: boolean;
+  rateLimitingConfigured: boolean;
+  monitoringAndAlertingConfigured: boolean;
+  reindexTestPassed: boolean;
+  diffApiMatchesFixtureState: boolean;
+  clientSyncHashValidationPassed: boolean;
+  noPrivateRpcKeysInClientBundles: boolean;
+}
+
+export interface Phase08IndexerDeploymentEvidenceReport {
+  schemaVersion: "phase08.indexer.deployment_evidence.v1";
+  authority: typeof NON_CANONICAL_AUTHORITY;
+  status: "ready_for_deployment_rehearsal" | "blocked";
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  canonicalAuthority: false;
+}
+
 export function evaluatePhase08IndexerOperationsReadiness(
   input: Phase08IndexerOperationsReadinessInput,
 ): Phase08IndexerOperationsReadinessReport {
@@ -87,6 +114,39 @@ export function isPhase08IndexerOperationsReadinessCanonicalAuthority(): false {
   return false;
 }
 
+export function evaluatePhase08IndexerDeploymentEvidence(
+  input: Phase08IndexerDeploymentEvidenceInput,
+): Phase08IndexerDeploymentEvidenceReport {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["indexer_deployment_evidence_is_not_production_approval"];
+
+  pushEvidenceResult(input.environmentRpcConfiguredOutsideRepo, checks, blockers, "environment_rpc_configured_outside_repo");
+  pushEvidenceResult(input.deploymentStartBlockRecorded, checks, blockers, "deployment_start_block_recorded");
+  pushEvidenceResult(input.eventAbisAndSchemasPinned, checks, blockers, "event_abis_and_schemas_pinned");
+  pushEvidenceResult(input.rebuildFromDeploymentBlockTested, checks, blockers, "rebuild_from_deployment_block_tested");
+  pushEvidenceResult(input.reorgPolicyDocumented, checks, blockers, "reorg_policy_documented");
+  pushEvidenceResult(input.cursorBackupRestoreVerified, checks, blockers, "cursor_backup_restore_verified");
+  pushEvidenceResult(input.verifiedCacheRebuildTested, checks, blockers, "verified_cache_rebuild_tested");
+  pushEvidenceResult(input.apiHealthChecksConfigured, checks, blockers, "api_health_checks_configured");
+  pushEvidenceResult(input.rateLimitingConfigured, checks, blockers, "rate_limiting_configured");
+  pushEvidenceResult(input.monitoringAndAlertingConfigured, checks, blockers, "monitoring_and_alerting_configured");
+  pushEvidenceResult(input.reindexTestPassed, checks, blockers, "reindex_test_passed");
+  pushEvidenceResult(input.diffApiMatchesFixtureState, checks, blockers, "diff_api_matches_fixture_state");
+  pushEvidenceResult(input.clientSyncHashValidationPassed, checks, blockers, "client_sync_hash_validation_passed");
+  pushEvidenceResult(input.noPrivateRpcKeysInClientBundles, checks, blockers, "no_private_rpc_keys_in_client_bundles");
+
+  return {
+    schemaVersion: "phase08.indexer.deployment_evidence.v1",
+    authority: NON_CANONICAL_AUTHORITY,
+    status: blockers.length === 0 ? "ready_for_deployment_rehearsal" : "blocked",
+    checks,
+    blockers,
+    warnings,
+    canonicalAuthority: false,
+  };
+}
+
 function normalizeMarkdown(markdown: string): string {
   return markdown.toLowerCase().replace(/\s+/g, " ").trim();
 }
@@ -95,4 +155,14 @@ function containsSecretMarker(markdown: string): boolean {
   return ["private_key", "seed phrase", "seed_phrase", "mnemonic", "bearer "].some((marker) =>
     markdown.includes(marker),
   );
+}
+
+function pushEvidenceResult(
+  present: boolean,
+  checks: string[],
+  blockers: string[],
+  code: string,
+): void {
+  if (present) checks.push(code);
+  else blockers.push(`${code}_missing`);
 }
