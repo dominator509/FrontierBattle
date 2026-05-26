@@ -299,6 +299,11 @@
 - The gate blocks deployment rehearsal until RPC configuration, deployment block, ABI/schema pinning, rebuild/reorg evidence, backup/restore, cache rebuild, health/rate-limit/monitoring, reindex/diff/client-hash, and client-secret checks are present.
 - Added `npm run test:indexer-deployment` and expanded TypeScript scaffold coverage from 60 to 62 tests while keeping production RPC credentials, deployed database dry runs, service hosting, monitoring, disaster recovery, and deployment approval open.
 
+## 2026-05-26 - Godot Runtime Evidence Expansion
+- Expanded the Godot headless scaffold runner from 15 to 19 checks with Phase 16 hosting fallback/migration, Phase 08 world-sync/cache-repair, Phase 18 telemetry privacy runtime, and Phase 19 determinism replay-order coverage.
+- Fixed the Phase 19 Godot determinism harness so replay fingerprints preserve ordered command evidence.
+- Kept the Phase 21 gap tracker clear that real scenes, production validators, live services, exports, signing, device validation, and platform approval remain open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

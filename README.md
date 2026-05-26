@@ -50,7 +50,7 @@ Current local results:
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
 - The TypeScript test suite checks scaffold contract gas budgets against `chain/contracts/GAS_BUDGETS_PHASE21_20260524.json`, and `npm run test:contracts:gas-review` blocks formal gas-review readiness until production fee assumptions, reviewed budgets, reapproval evidence, and audit evidence are present.
 - `npm run deploy:contracts:dry-run` runs the guarded local Phase 07 registry deployment script without broadcasting transactions.
-- `npm run test:godot:phase` runs 15 Godot scaffold checks.
+- `npm run test:godot:phase` runs 19 Godot scaffold checks.
 - Godot headless bootstrap passes.
 - `npm run test:exports` validates non-secret Godot export profile scaffolds for Android, iOS, Windows, macOS, Linux, and Web without treating them as production exports.
 - `npm run test:secrets` classifies documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures while blocking unapproved committed secret-like assignments.

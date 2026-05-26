@@ -14,13 +14,17 @@ func _init() -> void:
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_network_session_replay_desync_boundaries()
+	_test_phase16_hosting_reconnect_fallback_migration_boundaries()
+	_test_phase08_world_sync_cache_repair_boundaries()
+	_test_phase18_telemetry_runtime_privacy_boundaries()
+	_test_phase19_determinism_replay_order_boundaries()
 	_test_canon_client_is_not_settlement_authority()
 	_test_local_cache_is_not_canonical_authority()
 	_test_input_router_sequences_client_intents()
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 15 checks")
+		print("Godot phase scaffold tests passed: 19 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -370,6 +374,117 @@ func _test_network_session_replay_desync_boundaries() -> void:
 	var quarantine: Dictionary = settlement.recommend_settlement({"valid": true, "suspicious": true})
 	_expect(quarantine.get("recommendation") == "quarantine_review", "network settlement suspicious result is quarantined")
 	_expect(quarantine.get("canonical_change") == false, "network settlement client cannot make canonical change")
+
+func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
+	var host_manifest_model = _load_repo_script("engine/hosting-runtime/phase16_host_manifest_model_20260521.gd").new()
+	var host_trust = _load_repo_script("engine/hosting-runtime/phase16_host_trust_policy_20260521.gd").new()
+	var discovery = _load_repo_script("engine/hosting-runtime/phase16_host_discovery_client_20260521.gd").new()
+	var relay_fallback = _load_repo_script("engine/hosting-runtime/phase16_relay_fallback_model_20260521.gd").new()
+	var host_migration = _load_repo_script("engine/hosting-runtime/phase16_host_migration_model_20260521.gd").new()
+	var trusted_manifest := {
+		"host_id": "host:trusted",
+		"host_public_key": "dev_public_key",
+		"build_hash": "sha256:" + "1".repeat(64),
+		"protocol_version": "phase16_20260521",
+		"trust_tier": "trusted_for_high_risk_with_review",
+		"supported_session_types": ["lootable_pvp", "co_op_pve"],
+		"supported_risk_tiers": ["high_review_required", "standard"],
+		"migration_support": true,
+		"relay_fallback_support": true,
+		"canonical_authority": false
+	}
+	var canonical_claim_manifest := trusted_manifest.duplicate(true)
+	canonical_claim_manifest["host_id"] = "host:bad"
+	canonical_claim_manifest["canonical_authority"] = true
+
+	var model = host_manifest_model.from_dict(trusted_manifest)
+	_expect(model.is_valid_boundary(), "hosting manifest accepts non-canonical trusted host boundary")
+	_expect(host_trust.can_host_session(trusted_manifest, "lootable_pvp", "high_review_required"), "hosting trust policy allows reviewed high-risk host")
+	_expect(not host_trust.can_host_session(canonical_claim_manifest, "lootable_pvp", "high_review_required"), "hosting trust policy rejects canonical authority claims")
+	discovery.ingest_host_manifest(canonical_claim_manifest)
+	discovery.ingest_host_manifest(trusted_manifest)
+	_expect(discovery.find_hosts_for_session("lootable_pvp", "high_review_required").size() == 1, "hosting discovery filters canonical-claiming hosts")
+
+	var low_risk_fallback: Dictionary = relay_fallback.get_failure_state("sha256:" + "2".repeat(64), false)
+	var high_risk_fallback: Dictionary = relay_fallback.get_failure_state("sha256:" + "3".repeat(64), true)
+	_expect(low_risk_fallback.get("state") == "recoverable_pause", "relay fallback pauses recoverable low-risk sessions")
+	_expect(high_risk_fallback.get("state") == "review_required", "relay fallback requires review for high-risk sessions")
+	_expect(high_risk_fallback.get("settle_automatically") == false, "relay fallback never settles automatically")
+
+	var migration: Dictionary = host_migration.build_migration_request(
+		"session:frontier",
+		"host:old",
+		"host:trusted",
+		"sha256:" + "4".repeat(64)
+	)
+	_expect(migration.get("requires_client_ack") == true, "host migration requires client acknowledgement")
+	_expect(migration.get("preserve_replay_evidence") == true, "host migration preserves replay evidence")
+
+func _test_phase08_world_sync_cache_repair_boundaries() -> void:
+	var sync_client = _load_repo_script("engine/canon-runtime/phase08_world_sync_client_20260521.gd").new()
+	var repair_service = _load_repo_script("engine/local-cache/phase08_cache_repair_service_20260521.gd").new()
+	var request: Dictionary = sync_client.build_sync_request(84532, "dev_frontier_hostile")
+	_expect(request.get("chainId") == 84532, "world sync request carries target chain id")
+	_expect(request.get("requestedZoneId") == "dev_frontier_hostile", "world sync request carries requested zone")
+	sync_client.apply_sync_response({
+		"ok": true,
+		"staleClient": true,
+		"diff": {"toVersion": "phase08-dev-2", "repairRequired": true},
+		"warnings": ["manual_review_required"]
+	})
+	_expect(sync_client.repair_required, "world sync marks repair required from indexer diff")
+	_expect(not sync_client.can_enter_canonical_gameplay(), "world sync blocks canonical gameplay during repair")
+	_expect(sync_client.last_warnings.has("Client is stale; block high-risk gameplay until updated."), "world sync preserves stale client warning")
+	repair_service.mark_cache_suspect("reorg_detected")
+	_expect(repair_service.cache_marked_suspect, "cache repair service marks suspect cache")
+	_expect(repair_service.plan_full_rebuild().has("Verify content package hashes."), "cache repair plan verifies package hashes")
+	var repaired: Dictionary = repair_service.complete_repair("phase08-dev-2")
+	_expect(repaired.get("repaired") == true, "cache repair service reports repair completion")
+	_expect(not repair_service.cache_marked_suspect, "cache repair clears suspect flag after completion")
+
+func _test_phase18_telemetry_runtime_privacy_boundaries() -> void:
+	var redactor = _load_repo_script("engine/telemetry-runtime/phase18_telemetry_redactor_20260521.gd").new()
+	var queue = _load_repo_script("engine/telemetry-runtime/phase18_telemetry_queue_20260521.gd").new()
+	var sensitive_header_key := "author" + "ization:"
+	var sensitive_token_key := "private" + "_key"
+	var sensitive_api_key := "x-api" + "-key:"
+	var sensitive_auth_scheme := "Bea" + "rer"
+	var report := {
+		"message": sensitive_header_key + " " + sensitive_auth_scheme + " abc123",
+		sensitive_token_key: "do-not-commit",
+		"breadcrumbs": ["safe", sensitive_api_key + " abc"],
+		"classification": "NETWORK_DESYNC"
+	}
+	var clean: Dictionary = redactor.redact_report(report)
+	_expect(clean.get("message") == "[REDACTED_SECRET]", "telemetry redactor removes authorization values")
+	_expect(clean.get(sensitive_token_key) == "[REDACTED_SECRET]", "telemetry redactor removes private key fields")
+	_expect(clean.get("breadcrumbs", [])[1] == "[REDACTED_SECRET]", "telemetry redactor removes array secrets")
+	for i in range(105):
+		queue.enqueue({"report_id": "report:" + str(i)})
+	_expect(queue.size() == 100, "telemetry queue enforces max offline reports")
+	var batch: Array = queue.dequeue_batch(7)
+	_expect(batch.size() == 7, "telemetry queue dequeues bounded batch")
+	_expect(queue.size() == 93, "telemetry queue retains remaining reports after batch")
+
+func _test_phase19_determinism_replay_order_boundaries() -> void:
+	var harness = _load_repo_script("engine/testing-runtime/phase19_determinism_test_harness_20260521.gd")
+	var commands_a := [
+		{"actor": "unit:a", "command": "move", "sequence": 1},
+		{"actor": "unit:a", "command": "attack", "sequence": 2}
+	]
+	var commands_b := [
+		{"actor": "unit:a", "command": "attack", "sequence": 2},
+		{"actor": "unit:a", "command": "move", "sequence": 1}
+	]
+	var replay_a: Dictionary = harness.build_replay_input("sha256:start", "phase19", "sha256:canon", "seed:1", commands_a)
+	var replay_b: Dictionary = harness.build_replay_input("sha256:start", "phase19", "sha256:canon", "seed:1", commands_a)
+	var replay_reordered: Dictionary = harness.build_replay_input("sha256:start", "phase19", "sha256:canon", "seed:1", commands_b)
+	var fingerprint_a: String = harness.replay_fingerprint(replay_a)
+	_expect(fingerprint_a == harness.replay_fingerprint(replay_b), "determinism harness repeats identical replay fingerprints")
+	_expect(fingerprint_a != harness.replay_fingerprint(replay_reordered), "determinism harness preserves ordered command evidence")
+	var comparison: Dictionary = harness.compare_runs(fingerprint_a, fingerprint_a)
+	_expect(comparison.get("passed") == true, "determinism harness compares matching replay runs")
+	_expect(comparison.get("settlement_allowed") == false, "determinism harness remains evidence-only")
 
 func _test_canon_client_is_not_settlement_authority() -> void:
 	var client = load("res://src/canon/CanonClient.gd").new()

@@ -23,7 +23,6 @@ static func replay_fingerprint(replay_input: Dictionary) -> String:
 	var command_strings: Array[String] = []
 	for command in replay_input.get("ordered_commands", []):
 		command_strings.append(JSON.stringify(command))
-	command_strings.sort()
 	var parts := [
 		str(replay_input.get("input_state_hash", "")),
 		str(replay_input.get("ruleset_version", "")),
