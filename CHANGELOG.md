@@ -337,6 +337,11 @@
 - Expanded TypeScript scaffold coverage from 66 to 68 tests while keeping actual secret provisioning, external scan/audit credentials, signing credentials, and approvals as production blockers.
 - Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26441059534` on commit `bfdd9b0e5bb974a44b72b0fc3bbc5cdbbf0aa771`.
 
+## 2026-05-26 - External Scan Audit Readiness Gate
+- Added a non-canonical Phase 21 external scan/audit readiness gate for CodeQL, secret scanning, dependency review, Solidity static analysis, independent audit, SARIF/report artifacts, branch protection, audit scope, and clean-finding release policy.
+- Added `npm run test:external-audit`, wired it into the Phase 20 GitHub Actions secret/security gate, and tightened Phase 20 validation/CI evidence checks around it.
+- Expanded TypeScript scaffold coverage from 68 to 70 tests while keeping live external scanner runs, completed independent audit evidence, and approvals as production blockers.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

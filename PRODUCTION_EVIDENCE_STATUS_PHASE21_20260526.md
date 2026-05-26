@@ -53,6 +53,7 @@ This document records the current external production evidence status from the l
 
 - Live RPC credentials are blocked until production/testnet RPC configuration is provided through secret storage.
 - Managed-secret storage is locally specified by the non-canonical `npm run test:managed-secrets` gate, but real secret records are still absent until configured in the chosen secret manager/hosting platform.
+- External scan/audit integration is locally specified by the non-canonical `npm run test:external-audit` gate, but live external scan service runs and completed independent audit evidence remain absent.
 - Deployed database dry run is blocked until a real target database and migration runner are available.
 - Hosted service deployment is blocked until a hosting target and environment are configured.
 - Deployed monitoring and alerting are blocked until live endpoints and routes exist.

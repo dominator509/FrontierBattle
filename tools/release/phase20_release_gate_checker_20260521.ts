@@ -56,6 +56,7 @@ const REQUIRED_PHASE20_WORKFLOW_TERMS = [
   'npm test',
   'npm run test:secrets',
   'npm run test:managed-secrets',
+  'npm run test:external-audit',
   'npm run build:contracts',
   'npm run test:contracts',
   'npm run test:contracts:gas',

@@ -33,6 +33,12 @@ import {
   type Phase21ManagedSecretReference,
 } from "../tools/security/phase21_managed_secret_storage_gate_20260526";
 import {
+  evaluatePhase21ExternalScanAuditReadiness,
+  isPhase21ExternalScanAuditCanonicalAuthority,
+  type Phase21ExternalScanEvidence,
+  type Phase21ExternalScanProvider,
+} from "../tools/security/phase21_external_scan_audit_gate_20260526";
+import {
   evaluatePhase20CiCdEvidence,
   evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
@@ -2686,6 +2692,110 @@ describe("Phase scaffold authority boundaries", () => {
       "secret_rotation_runbook_present",
       "signing_events_redacted",
       "managed_secret_storage_ready_for_provisioning",
+    ]);
+  });
+
+  it("blocks Phase 21 external scan and audit readiness until provider evidence is complete", () => {
+    const report = evaluatePhase21ExternalScanAuditReadiness({
+      evidence: [
+        {
+          provider: "codeql",
+          enabled: true,
+          managedCredentialReferencePresent: true,
+          reportArtifactPath: "security/codeql.sarif",
+          blocksCriticalFindings: true,
+          blocksHighFindings: false,
+          latestRunRecorded: false,
+          openCriticalFindings: 0,
+          openHighFindings: 1,
+        },
+        {
+          provider: "independent_audit",
+          enabled: false,
+          managedCredentialReferencePresent: false,
+          reportArtifactPath: "tmp/audit.txt",
+          blocksCriticalFindings: false,
+          blocksHighFindings: false,
+          latestRunRecorded: false,
+          openCriticalFindings: 2,
+          openHighFindings: 0,
+        },
+      ],
+      branchProtectionRequiresExternalChecks: false,
+      sarifUploadConfigured: false,
+      auditScopeCoversContracts: true,
+      auditScopeCoversIndexerApi: false,
+      auditScopeCoversGodotClient: false,
+      releaseApprovalRequiresCleanExternalFindings: false,
+    });
+
+    expect(isPhase21ExternalScanAuditCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.external_scan_audit.v1",
+      authority: "non_canonical_external_scan_audit_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["external_scan_audit_gate_is_not_completed_audit_evidence"],
+    });
+    expect(report.blockers).toContain("external_scan_high_block_missing:codeql");
+    expect(report.blockers).toContain("external_scan_latest_run_missing:codeql");
+    expect(report.blockers).toContain("external_scan_open_high_findings:codeql:1");
+    expect(report.blockers).toContain("external_scan_provider_disabled:independent_audit");
+    expect(report.blockers).toContain("external_scan_managed_credential_missing:independent_audit");
+    expect(report.blockers).toContain("external_scan_artifact_path_invalid:independent_audit");
+    expect(report.blockers).toContain("external_scan_open_critical_findings:independent_audit:2");
+    expect(report.blockers).toContain("external_scan_provider_missing:dependency_review");
+    expect(report.blockers).toContain("branch_protection_external_checks_missing");
+    expect(report.blockers).toContain("sarif_upload_missing");
+    expect(report.blockers).toContain("audit_scope_indexer_api_missing");
+    expect(report.blockers).toContain("audit_scope_godot_client_missing");
+    expect(report.blockers).toContain("release_clean_external_findings_policy_missing");
+  });
+
+  it("accepts Phase 21 external scan and audit evidence only as rehearsal readiness", () => {
+    const providers: Phase21ExternalScanProvider[] = [
+      "codeql",
+      "secret_scanning",
+      "dependency_review",
+      "solidity_static_analysis",
+      "independent_audit",
+    ];
+    const evidence: Phase21ExternalScanEvidence[] = providers.map((provider) => ({
+      provider,
+      enabled: true,
+      managedCredentialReferencePresent: true,
+      reportArtifactPath: `security/${provider}.sarif`,
+      blocksCriticalFindings: true,
+      blocksHighFindings: true,
+      latestRunRecorded: true,
+      openCriticalFindings: 0,
+      openHighFindings: 0,
+    }));
+
+    const report = evaluatePhase21ExternalScanAuditReadiness({
+      evidence,
+      branchProtectionRequiresExternalChecks: true,
+      sarifUploadConfigured: true,
+      auditScopeCoversContracts: true,
+      auditScopeCoversIndexerApi: true,
+      auditScopeCoversGodotClient: true,
+      releaseApprovalRequiresCleanExternalFindings: true,
+    });
+
+    expect(report.status).toBe("ready_for_external_scan_rehearsal");
+    expect(report.blockers).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.requiredProviders).toHaveLength(5);
+    expect(report.checks).toEqual([
+      "external_scan_required_providers_referenced",
+      "external_scan_evidence_parsed",
+      "branch_protection_requires_external_checks",
+      "sarif_upload_configured",
+      "audit_scope_covers_contracts",
+      "audit_scope_covers_indexer_api",
+      "audit_scope_covers_godot_client",
+      "release_requires_clean_external_findings",
+      "external_scan_audit_ready_for_rehearsal",
     ]);
   });
 
