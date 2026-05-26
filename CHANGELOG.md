@@ -329,7 +329,7 @@
 - Updated the Phase 20 GitHub Actions scaffold to current official action majors for checkout, Node setup, and Python setup.
 - Opted JavaScript actions into Node 24 and moved project Node checks to Node 24.
 - Tightened Phase 20 validation and CI/CD evidence checks so the current-action-major and Node 24 runner-runtime hardening terms are required.
-- Documented that this reduces the observed remote CI runner deprecation warning locally while fresh remote proof and the remaining external release evidence are still required.
+- Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26440529382` on commit `3ff466bf028ed9003a72326f14de4e623fef703a`, with no Node.js 20 deprecation annotation in the `gh run watch` output.
 
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.

@@ -20,7 +20,14 @@ This document records the current external production evidence status from the l
   - job: `phase20_release_readiness_plan`
   - result: passed in 1m47s
   - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440367513
-- Run `26440367513` proved the workflow can force Node.js 20-backed actions onto Node 24, but it still emitted a compatibility annotation for `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5`. The workflow has been updated locally to use the current official action majors `actions/checkout@v6`, `actions/setup-node@v6`, and `actions/setup-python@v6`; this requires a fresh remote run to confirm warning-free execution.
+- Run `26440367513` proved the workflow can force Node.js 20-backed actions onto Node 24, but it still emitted a compatibility annotation for `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5`.
+- Remote CI proof exists for commit `3ff466bf028ed9003a72326f14de4e623fef703a`:
+  - workflow: `phase20-ci-plan-scaffold`
+  - run id: `26440529382`
+  - job: `phase20_release_readiness_plan`
+  - result: passed in 1m52s
+  - URL: https://github.com/dominator509/FrontierBattle/actions/runs/26440529382
+- Run `26440529382` proves the workflow runs successfully with current official action majors `actions/checkout@v6`, `actions/setup-node@v6`, and `actions/setup-python@v6`, JavaScript actions opted into Node 24, and project Node checks on Node 24. The `gh run watch` output for this run showed no Node.js 20 deprecation annotation.
 - The checked production/runtime environment variables are absent by name:
   - `PHASE08_INDEXER_RPC_URL`
   - `PHASE08_INDEXER_DATABASE_URL`
