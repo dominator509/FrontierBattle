@@ -18,6 +18,7 @@
     "test:indexer-deployment": "vitest run --testNamePattern \"Phase 08 indexer deployment evidence\"",
     "test:indexer-live-wiring": "vitest run --testNamePattern \"Phase 08 .*live wiring\"",
     "test:secrets": "vitest run --testNamePattern \"Phase 21 secret scan\"",
+    "test:managed-secrets": "vitest run --testNamePattern \"Phase 21 managed secret\"",
     "test:exports": "vitest run --testNamePattern \"Phase 21 Godot export\"",
     "test:backup": "vitest run --testNamePattern \"Phase 08 .*backup restore\"",
     "test:telemetry": "vitest run --testNamePattern \"Phase 18 telemetry privacy\"",

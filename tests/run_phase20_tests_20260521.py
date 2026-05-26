@@ -63,6 +63,7 @@ for term in [
     'npm run typecheck',
     'npm test',
     'npm run test:secrets',
+    'npm run test:managed-secrets',
     'npm run build:contracts',
     'npm run test:contracts',
     'npm run test:contracts:gas',

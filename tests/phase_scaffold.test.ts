@@ -28,6 +28,11 @@ import {
   type Phase21SecretScanFile,
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
 import {
+  evaluatePhase21ManagedSecretStorageReadiness,
+  isPhase21ManagedSecretStorageCanonicalAuthority,
+  type Phase21ManagedSecretReference,
+} from "../tools/security/phase21_managed_secret_storage_gate_20260526";
+import {
   evaluatePhase20CiCdEvidence,
   evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
@@ -2591,6 +2596,97 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.classificationCounts.potential_committed_secret).toBe(1);
     expect(report.classificationCounts.documentation_policy_reference).toBe(3);
     expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
+  });
+
+  it("blocks Phase 21 managed secret storage readiness until every required secret is manager-backed", () => {
+    const report = evaluatePhase21ManagedSecretStorageReadiness({
+      references: [
+        {
+          purpose: "indexer_rpc",
+          envKey: "PHASE08_INDEXER_RPC_URL",
+          managedSecretName: "PHASE08_INDEXER_RPC_URL",
+          provider: "github_actions",
+          exposedToClient: false,
+          plaintextValuePresent: false,
+          manualApprovalRequired: false,
+        },
+        {
+          purpose: "deployer_private_key",
+          envKey: "DEPLOYER_PRIVATE_KEY",
+          managedSecretName: "DEPLOYER_PRIVATE_KEY",
+          provider: "github_actions",
+          exposedToClient: false,
+          plaintextValuePresent: true,
+          manualApprovalRequired: false,
+        },
+      ],
+      repositorySecretScanPassed: false,
+      productionEnvironmentsProtected: false,
+      rotationRunbookPresent: false,
+      signingEventsRedacted: false,
+    });
+
+    expect(isPhase21ManagedSecretStorageCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.managed_secret_storage.v1",
+      authority: "non_canonical_managed_secret_storage_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["managed_secret_storage_gate_is_not_secret_provisioning_evidence"],
+    });
+    expect(report.blockers).toContain("plaintext_secret_value_present:deployer_private_key");
+    expect(report.blockers).toContain("manual_approval_missing:deployer_private_key");
+    expect(report.blockers).toContain("managed_secret_reference_missing:indexer_database");
+    expect(report.blockers).toContain("managed_secret_reference_missing:external_scan_or_audit");
+    expect(report.blockers).toContain("repository_secret_scan_not_passed");
+    expect(report.blockers).toContain("production_environment_protection_missing");
+    expect(report.blockers).toContain("secret_rotation_runbook_missing");
+    expect(report.blockers).toContain("signing_event_redaction_missing");
+  });
+
+  it("accepts Phase 21 managed secret storage only as provisioning readiness evidence", () => {
+    const references: Phase21ManagedSecretReference[] = [
+      ["indexer_rpc", "PHASE08_INDEXER_RPC_URL", "github_actions", false],
+      ["indexer_database", "PHASE08_INDEXER_DATABASE_URL", "github_actions", false],
+      ["base_sepolia_rpc", "BASE_SEPOLIA_RPC_URL", "github_actions", false],
+      ["deployer_private_key", "DEPLOYER_PRIVATE_KEY", "github_actions", true],
+      ["basescan_api_key", "BASESCAN_API_KEY", "github_actions", false],
+      ["hosting_api_key", "RENDER_API_KEY", "render_secret", false],
+      ["android_signing", "GODOT_ANDROID_KEYSTORE", "platform_signing_store", true],
+      ["apple_signing", "APPLE_DEVELOPER_TEAM_ID", "platform_signing_store", true],
+      ["release_manifest_signing", "RELEASE_MANIFEST_SIGNING_KEY", "cloud_secret_manager", true],
+      ["external_scan_or_audit", "EXTERNAL_SECURITY_SCAN_TOKEN", "cloud_secret_manager", false],
+    ].map(([purpose, envKey, provider, manualApprovalRequired]) => ({
+      purpose,
+      envKey,
+      managedSecretName: envKey,
+      provider,
+      exposedToClient: false,
+      plaintextValuePresent: false,
+      manualApprovalRequired,
+    })) as Phase21ManagedSecretReference[];
+
+    const report = evaluatePhase21ManagedSecretStorageReadiness({
+      references,
+      repositorySecretScanPassed: true,
+      productionEnvironmentsProtected: true,
+      rotationRunbookPresent: true,
+      signingEventsRedacted: true,
+    });
+
+    expect(report.status).toBe("ready_for_secret_provisioning");
+    expect(report.blockers).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.requiredPurposes).toHaveLength(10);
+    expect(report.checks).toEqual([
+      "managed_secret_required_purposes_referenced",
+      "managed_secret_references_parsed",
+      "repository_secret_scan_passed",
+      "production_environments_protected",
+      "secret_rotation_runbook_present",
+      "signing_events_redacted",
+      "managed_secret_storage_ready_for_provisioning",
+    ]);
   });
 
   it("classifies Phase 21 Godot export presets as non-production scaffold profiles", () => {

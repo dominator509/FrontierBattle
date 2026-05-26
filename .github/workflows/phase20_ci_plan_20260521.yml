@@ -57,7 +57,9 @@ jobs:
           npm run typecheck
           npm test
       - name: Secret scan classification gate
-        run: npm run test:secrets
+        run: |
+          npm run test:secrets
+          npm run test:managed-secrets
       - name: Run Foundry scaffold checks
         run: |
           npm run build:contracts

@@ -331,6 +331,11 @@
 - Tightened Phase 20 validation and CI/CD evidence checks so the current-action-major and Node 24 runner-runtime hardening terms are required.
 - Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26440529382` on commit `3ff466bf028ed9003a72326f14de4e623fef703a`, with no Node.js 20 deprecation annotation in the `gh run watch` output.
 
+## 2026-05-26 - Managed Secret Storage Readiness Gate
+- Added a non-canonical Phase 21 managed-secret storage readiness gate for RPC, database, deployer, verification, hosting, signing, and external scan/audit secret references.
+- Added `npm run test:managed-secrets`, wired it into the Phase 20 GitHub Actions secret gate, and tightened Phase 20 validation/CI evidence checks around it.
+- Expanded TypeScript scaffold coverage from 66 to 68 tests while keeping actual secret provisioning, external scan/audit credentials, signing credentials, and approvals as production blockers.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

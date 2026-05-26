@@ -25,13 +25,14 @@
 
 ## Current Local Secret-Scan Gate
 - `npm run test:secrets` classifies documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures separately from project-owned committed secret-like assignments.
-- This local gate is scaffold evidence only; production CI still needs remote execution evidence, runner hardening, managed secret storage, external scanning/audit integration, and release approval wiring.
+- `npm run test:managed-secrets` validates a non-canonical managed-secret storage readiness contract for RPC, database, deployer, verification, hosting, signing, and external scan/audit secret references. It requires manager-backed secret names, protected production environments, rotation-runbook evidence, signing-event redaction, and no plaintext/client-exposed secret values.
+- These local gates are scaffold evidence only; production CI still needs actual managed secret provisioning, external scanning/audit integration, and release approval wiring.
 
 ## Current GitHub Actions Scaffold
 - The workflow installs Node, Python, Foundry, and Godot before running Python validation, TypeScript checks, secret classification, Foundry scaffold gates, Godot headless scaffold gates, and the Godot export-profile readiness gate.
 - The workflow now uses current GitHub Node 24-era action majors for checkout, Node, and Python setup, opts JavaScript actions into the Node 24 runtime, and runs project Node checks on Node 24 to reduce runner-runtime deprecation risk observed in remote GitHub Actions evidence.
 - `npm run test:cicd-evidence` validates the local workflow contains the required scaffold gates and blocks release evidence readiness until remote run history, hardened runner policy, managed secret storage, external scanning/audit integration, executed platform exports, signed artifact evidence, and deployment approvals are present.
-- This is still scaffold CI evidence only; managed secrets, external scan/audit integration, executed platform exports, signed artifacts, and deployment approvals remain required before release.
+- This is still scaffold CI evidence only; actual managed secret provisioning, external scan/audit integration, executed platform exports, signed artifacts, and deployment approvals remain required before release.
 - `npm run test:production-evidence` validates the Phase 21 external production evidence blocker across Git remote/remote CI, live RPC, Base Sepolia/source verification, deployed database/service/monitoring/DR, formal reviews/audit, signing, executed exports, and approvals.
 
 ## CI Boundary
