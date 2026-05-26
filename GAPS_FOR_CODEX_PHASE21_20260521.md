@@ -15,7 +15,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 9. Lootable PvP, corpse/ghost, bounty, hardcore, land/base/storage, shop, vehicle, and NFT settlement systems are not production implemented.
 10. Creator/editor tooling and UDL/content manifests now have a local non-canonical creator content readiness gate for manifest hash drift, asset reference safety, validation requirements, duplicate modules, and self-activation blocking, but production editor UI, arbitrary content sandboxing, creator portal workflows, moderation/legal review, governance submission execution, and live activation remain incomplete.
 11. Telemetry now has a local non-canonical privacy/admin triage gate for redaction enforcement, duplicate grouping, dashboard filtering, sanitized developer export, retention checks, and privacy-request tickets, but deployed telemetry storage, crash symbol handling, production admin UI, legal/privacy review, and real deletion/export operations are not production implemented.
-12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, a Godot export-profile readiness gate, and a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, but remote CI execution evidence, runner hardening, secret-manager integration, signing, executed exports, and deployment approvals remain incomplete.
+12. CI/CD now has a repository-connected scaffold plan, a local secret-scan classification gate, a Godot export-profile readiness gate, a CI/CD evidence readiness blocker, and a GitHub Actions scaffold that installs Node/Python/Foundry/Godot before running local scaffold gates, but actual remote CI execution evidence, runner hardening implementation, secret-manager integration, signing, executed exports, and deployment approvals remain incomplete.
 13. Mobile/desktop/web dev/unsigned export profiles are scaffolded, but actual exports have not been executed.
 14. App-store/legal/security/privacy reviews remain incomplete.
 
@@ -414,7 +414,7 @@ Canon package local end-to-end flow readiness was reduced locally:
 - Added `indexer/canon/phase06_local_canon_package_flow_20260525.ts` as a non-canonical local Phase 06 package-flow gate.
 - The flow verifies the existing `content/manifests/dev_seed_manifest_phase06.json` package hash, stages the package into a temporary content-addressed store, emits a local Phase 08 `CANON_REGISTERED` event, serves it through the existing verified canon sync endpoint, and mirrors the client package-hash check without granting cache/indexer/client authority.
 - Added `npm run test:canon-package` and expanded Vitest coverage to prove the local dev package flows through content-addressed storage and sync, and that a tampered package hash blocks before sync.
-- `npm test` now runs 58 TypeScript scaffold tests.
+- `npm test` now runs 60 TypeScript scaffold tests.
 - This reduces the documented Patch 06 backlog locally, but it is not durable production content-addressed storage, live chain registration, deployed indexer/API hosting, CDN/mirror integrity, real Godot scene loading, or production promotion approval.
 
 ## Patch 41 Update - 2026-05-25
@@ -445,6 +445,15 @@ Formal contract gas-review readiness was reduced locally:
 - Updated `chain/contracts/GAS_BASELINE_PHASE21_20260523.md` to document the new local readiness gate.
 - This reduces the documented gas-review gap locally, but it is not completed formal gas review, Base Sepolia execution, mainnet fee approval, access-control review, governance/timelock review, source verification, or independent audit.
 
+## Patch 44 Update - 2026-05-25
+CI/CD evidence readiness was reduced locally:
+
+- Added `evaluatePhase20CiCdEvidence` in `tools/release/phase20_release_gate_checker_20260521.ts` as a non-canonical gate for CI/CD release evidence.
+- The gate validates the Phase 20 GitHub Actions scaffold still contains required local gates, then blocks CI/CD evidence readiness until remote run history, runner hardening policy, managed secret storage, external scanning/audit integration, executed platform exports, signed artifact evidence, and deployment approval evidence are present.
+- Added `npm run test:cicd-evidence` and Vitest coverage proving local workflow scaffold evidence is not enough for production release and that complete evidence can pass without granting release/canon authority.
+- Updated `CICD_PLAN_PHASE20_20260521.md` to document the local evidence gate.
+- This reduces the documented CI/CD evidence gap locally, but it is not actual remote GitHub Actions execution, runner hardening implementation, managed secret provisioning, external audit/scanning service integration, signed artifact generation, executed export artifacts, or deployment approval.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate, not signed/exported production artifacts.
@@ -454,4 +463,5 @@ Remaining production-readiness gaps:
 - Creator/editor tooling now has a local non-canonical content readiness gate, but production editor UI, creator portal workflows, moderation/legal review, arbitrary content sandboxing, governance submission execution, and live activation remain incomplete.
 - Indexer/API now has a local Phase 06 canon package content-addressed sync flow, fixture-backed local ingest/sync, verified canon sync endpoint, filesystem recovery, reorg repair, JSON-RPC ingestion, JSON-RPC block-anchor detection, local health/telemetry observability, health-check endpoint, query-latency probe, alert-routing gate, service runtime dispatcher, operations runbook/readiness gate, PostgreSQL migration-readiness/execution, local database dry-run harness, local file-backed backup/restore drill, transaction-scoped Postgres writer, live-client transaction runner, transient retry/idempotency, rebuild-from-chain command, service runtime config harnesses, and a scaffold contract gas-budget gate, but relay/session services, release infrastructure, actual production RPC credentials, real production database dry runs against a deployed target, deployed monitoring/observability, production database restore verification, and deployment remain incomplete.
 - Telemetry now has a local privacy/admin triage gate, but still needs deployed ingest/storage, production symbolication, admin dashboard UI, legal/privacy approval, telemetry restore verification, live retention jobs, and real deletion/export request handling.
-- Secret scanning now has a local classifier for documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures, but remote CI execution evidence, managed secret storage, external secret-scanning service integration, and audit remain incomplete.
+- CI/CD now has a local evidence-readiness blocker, but actual remote CI execution evidence, runner hardening implementation, managed secret storage, external scanning/audit service integration, executed exports, signed artifacts, and deployment approvals remain incomplete.
+- Secret scanning now has a local classifier for documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures, but managed secret storage, external secret-scanning service integration, and audit remain incomplete.

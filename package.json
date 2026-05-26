@@ -13,6 +13,7 @@
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",
     "test:contracts:gas-review": "vitest run --testNamePattern \"Phase 21 contract gas\"",
+    "test:cicd-evidence": "vitest run --testNamePattern \"Phase 20 CI/CD evidence\"",
     "test:secrets": "vitest run --testNamePattern \"Phase 21 secret scan\"",
     "test:exports": "vitest run --testNamePattern \"Phase 21 Godot export\"",
     "test:backup": "vitest run --testNamePattern \"Phase 08 .*backup restore\"",

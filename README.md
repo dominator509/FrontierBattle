@@ -44,7 +44,7 @@ Current local results:
 - Phase 06-21 Python validations pass.
 - Phase 14-18 validation includes restored schemas/fixtures for visual, networking, hosting, mod/content, and telemetry boundaries, including fixture-to-schema checks.
 - `npm run typecheck` passes.
-- `npm test` runs 58 TypeScript scaffold tests.
+- `npm test` runs 60 TypeScript scaffold tests.
 - `forge build` passes.
 - `forge test -vvv` runs 27 Foundry scaffold tests, including targeted invariant checks across the current scaffold registries.
 - `npm run test:contracts:gas` checks the scaffold Foundry gas snapshot for deterministic non-fuzz/non-invariant tests.
@@ -54,7 +54,7 @@ Current local results:
 - Godot headless bootstrap passes.
 - `npm run test:exports` validates non-secret Godot export profile scaffolds for Android, iOS, Windows, macOS, Linux, and Web without treating them as production exports.
 - `npm run test:secrets` classifies documented policy references, redaction/scanner rules, env-var references, test fixtures, and vendored `forge-std` fixtures while blocking unapproved committed secret-like assignments.
-- The Phase 20 GitHub Actions scaffold installs Node/Python/Foundry/Godot before running the local validation, TypeScript, secret, Foundry, and Godot scaffold gates.
+- The Phase 20 GitHub Actions scaffold installs Node/Python/Foundry/Godot before running the local validation, TypeScript, secret, Foundry, and Godot scaffold gates; `npm run test:cicd-evidence` blocks CI/CD evidence readiness until remote run history, runner hardening, managed secrets, external scan/audit integration, executed exports, signed artifact evidence, and deployment approvals are present.
 - `npm run test:canon-package` runs the local non-canonical Phase 06 canon package content-addressed sync flow; durable production content-addressed storage, live chain registration, deployed client loading, and promotion approvals remain unproven.
 - `npm run test:creator-content` runs the local non-canonical Phase 17 creator content readiness gate; production editor UI, creator portal workflows, moderation/legal review, governance execution, and live activation remain unproven.
 - `npm run test:backup` runs the local Phase 08 file-backed indexer backup/restore drill; production database disaster recovery remains unproven.

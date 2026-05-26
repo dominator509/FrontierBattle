@@ -290,6 +290,10 @@
 - The gate blocks readiness until Base Sepolia/Base mainnet fee assumptions, deployment/core write gas reports, reviewed budgets, reapproval evidence, and independent audit evidence are present.
 - Added `npm run test:contracts:gas-review` and expanded TypeScript scaffold coverage from 56 to 58 tests while keeping completed gas review, Base Sepolia execution, governance/timelock review, source verification, and audit open.
 
+## 2026-05-25 - CI/CD Evidence Readiness Gate
+- Added a non-canonical Phase 20 CI/CD evidence readiness gate for workflow scaffold coverage, remote run evidence, runner hardening, managed secrets, external scan/audit integration, executed exports, signed artifact evidence, and deployment approvals.
+- Added `npm run test:cicd-evidence` and expanded TypeScript scaffold coverage from 58 to 60 tests while keeping actual remote CI execution, runner hardening implementation, secret-manager provisioning, signed artifacts, executed exports, and deployment approvals open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

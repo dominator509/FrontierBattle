@@ -29,6 +29,7 @@
 
 ## Current GitHub Actions Scaffold
 - The workflow installs Node, Python, Foundry, and Godot before running Python validation, TypeScript checks, secret classification, Foundry scaffold gates, Godot headless scaffold gates, and the Godot export-profile readiness gate.
+- `npm run test:cicd-evidence` validates the local workflow contains the required scaffold gates and blocks release evidence readiness until remote run history, hardened runner policy, managed secret storage, external scanning/audit integration, executed platform exports, signed artifact evidence, and deployment approvals are present.
 - This is still scaffold CI evidence only; remote run history, hardened runner policy, managed secrets, executed platform exports, signed artifacts, and deployment approvals remain required before release.
 
 ## CI Boundary

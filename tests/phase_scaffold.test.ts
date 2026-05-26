@@ -27,7 +27,11 @@ import {
   isPhase21SecretScanCanonicalAuthority,
   type Phase21SecretScanFile,
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
-import { evaluatePhase20ReleaseGates } from "../tools/release/phase20_release_gate_checker_20260521";
+import {
+  evaluatePhase20CiCdEvidence,
+  evaluatePhase20ReleaseGates,
+  isPhase20CiCdEvidenceCanonicalAuthority,
+} from "../tools/release/phase20_release_gate_checker_20260521";
 import {
   collectPhase21GodotProjectFiles,
   evaluatePhase21GodotExportReadiness,
@@ -129,6 +133,7 @@ const PHASE17_CONTENT_VALIDATION_REPORT_PATH =
   "content/mod-fixtures/dev_content_validation_report_phase17_20260521.json";
 const PHASE21_CONTRACT_GAS_SNAPSHOT_PATH = "chain/contracts/.gas-snapshot";
 const PHASE21_CONTRACT_GAS_BUDGETS_PATH = "chain/contracts/GAS_BUDGETS_PHASE21_20260524.json";
+const PHASE20_CI_WORKFLOW_PATH = ".github/workflows/phase20_ci_plan_20260521.yml";
 const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
   privacyNoticePublished: true,
   telemetryCategoryListPublished: true,
@@ -2296,6 +2301,67 @@ keystore/release_password="not-empty"
     expect(result.blockers).toContain("security_gate_failed");
     expect(result.blockers).toContain("missing_signed_release_manifest");
     expect(result.blockers).toContain("critical_findings_open");
+  });
+
+  it("blocks Phase 20 CI/CD evidence readiness until remote production evidence exists", () => {
+    const report = evaluatePhase20CiCdEvidence({
+      workflowText: readFileSync(PHASE20_CI_WORKFLOW_PATH, "utf8"),
+      remoteRunEvidencePresent: false,
+      runnerHardeningPolicyPresent: false,
+      managedSecretStoragePresent: false,
+      externalScanOrAuditIntegrationPresent: false,
+      executedPlatformExportsPresent: false,
+      signedArtifactEvidencePresent: false,
+      deploymentApprovalPresent: false,
+    });
+
+    expect(isPhase20CiCdEvidenceCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase20.cicd_evidence.v1",
+      authority: "non_canonical_cicd_evidence_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+      warnings: ["cicd_evidence_gate_is_not_release_approval"],
+    });
+    expect(report.checks).toEqual(["phase20_workflow_scaffold_contains_required_local_gates"]);
+    expect(report.blockers).toEqual([
+      "remote_ci_execution_evidence_missing",
+      "runner_hardening_policy_missing",
+      "managed_secret_storage_missing",
+      "external_scan_or_audit_integration_missing",
+      "executed_platform_exports_missing",
+      "signed_artifact_evidence_missing",
+      "deployment_approval_missing",
+    ]);
+  });
+
+  it("accepts Phase 20 CI/CD evidence only when production approvals are present", () => {
+    const report = evaluatePhase20CiCdEvidence({
+      workflowText: readFileSync(PHASE20_CI_WORKFLOW_PATH, "utf8"),
+      remoteRunEvidencePresent: true,
+      runnerHardeningPolicyPresent: true,
+      managedSecretStoragePresent: true,
+      externalScanOrAuditIntegrationPresent: true,
+      executedPlatformExportsPresent: true,
+      signedArtifactEvidencePresent: true,
+      deploymentApprovalPresent: true,
+    });
+
+    expect(report).toMatchObject({
+      status: "passed",
+      blockers: [],
+      canonicalAuthority: false,
+    });
+    expect(report.checks).toEqual([
+      "phase20_workflow_scaffold_contains_required_local_gates",
+      "remote_ci_execution_evidence_present",
+      "runner_hardening_policy_present",
+      "managed_secret_storage_present",
+      "external_scan_or_audit_integration_present",
+      "executed_platform_exports_present",
+      "signed_artifact_evidence_present",
+      "deployment_approval_present",
+    ]);
   });
 });
 
