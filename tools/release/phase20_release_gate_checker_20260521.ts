@@ -64,6 +64,7 @@ const REQUIRED_PHASE20_WORKFLOW_TERMS = [
   'npm run test:godot:phase',
   'npm run build:godot:headless',
   'npm run test:exports',
+  'npm run test:export-execution',
 ] as const;
 
 export function isPhase20CiCdEvidenceCanonicalAuthority(): false {

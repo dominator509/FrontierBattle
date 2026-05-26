@@ -72,6 +72,7 @@ for term in [
     'npm run test:godot:phase',
     'npm run build:godot:headless',
     'npm run test:exports',
+    'npm run test:export-execution',
 ]:
     assert term in workflow, f'Missing CI workflow command: {term}'
 for removed_placeholder in ['Godot export placeholder', 'Foundry placeholder', 'Foundry test placeholder']:

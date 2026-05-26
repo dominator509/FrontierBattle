@@ -20,6 +20,7 @@
 ## Current Local Scaffold
 - `apps/godot-client/project/export_presets.cfg` contains dev/unsigned profile scaffolds for Android, iOS, Windows, macOS, Linux, and Web.
 - `npm run test:exports` validates profile presence, dev/unsigned naming, scaffold export paths, absent signing material, and GDScript-first web compatibility.
+- `npm run test:export-execution` validates the non-canonical platform export execution evidence contract for Android, iOS, Windows, macOS, Linux, and Web artifact paths, SHA-256 hashes, smoke tests, signing/notarization evidence where required, platform policy review evidence, and absence of bundled secrets.
 - Actual platform exports, export template installation, signing, notarization, store/device smoke tests, and production approval remain incomplete.
 
 ## Environment Separation

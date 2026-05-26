@@ -72,6 +72,7 @@ jobs:
           npm run test:godot:phase
           npm run build:godot:headless
           npm run test:exports
+          npm run test:export-execution
       - name: Production signing remains blocked
         run: |
           echo "Manual approval required for production signing."

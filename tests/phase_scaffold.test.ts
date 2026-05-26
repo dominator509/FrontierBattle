@@ -51,6 +51,12 @@ import {
   isPhase21GodotExportReadinessCanonicalAuthority,
 } from "../tools/release/phase21_godot_export_readiness_20260525";
 import {
+  evaluatePhase21PlatformExportExecutionReadiness,
+  isPhase21PlatformExportExecutionCanonicalAuthority,
+  type Phase21PlatformExportArtifact,
+  type Phase21PlatformExportTarget,
+} from "../tools/release/phase21_platform_export_execution_gate_20260526";
+import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
@@ -2858,6 +2864,104 @@ keystore/release_password="not-empty"
     expect(report.blockers).toContain("committed_signing_material:android_production_signed:keystore/release");
     expect(report.blockers).toContain("committed_signing_material:android_production_signed:keystore/release_password");
     expect(report.blockers).toContain("web_export_requires_gdscript_first_project:src/UnsafeWebDependency.cs");
+  });
+
+  it("blocks Phase 21 platform export execution readiness until artifacts are executed and signed", () => {
+    const report = evaluatePhase21PlatformExportExecutionReadiness({
+      artifacts: [
+        {
+          target: "android",
+          artifactPath: "build/exports/android/frontierbattle.apk",
+          sha256: "sha256:" + "a".repeat(64),
+          unsignedDevProfile: true,
+          executedExport: false,
+          smokeTestPassed: false,
+          signingEvidencePresent: false,
+          notarizationEvidencePresent: false,
+          platformPolicyReviewPresent: false,
+          secretsBundled: false,
+        },
+        {
+          target: "web",
+          artifactPath: "tmp/web.zip",
+          sha256: "abc123",
+          unsignedDevProfile: true,
+          executedExport: true,
+          smokeTestPassed: true,
+          signingEvidencePresent: false,
+          notarizationEvidencePresent: false,
+          platformPolicyReviewPresent: false,
+          secretsBundled: true,
+        },
+      ],
+      exportTemplatesInstalled: false,
+      releaseManifestUpdated: false,
+      artifactHashesRecorded: false,
+      deterministicReplaySmokePassed: false,
+      telemetryRedactionSmokePassed: false,
+    });
+
+    expect(isPhase21PlatformExportExecutionCanonicalAuthority()).toBe(false);
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.platform_export_execution.v1",
+      authority: "non_canonical_platform_export_execution_gate",
+      status: "blocked",
+      canonicalAuthority: false,
+    });
+    expect(report.blockers).toContain("export_not_executed:android");
+    expect(report.blockers).toContain("export_smoke_test_missing:android");
+    expect(report.blockers).toContain("export_signing_evidence_missing:android");
+    expect(report.blockers).toContain("export_platform_policy_review_missing:android");
+    expect(report.blockers).toContain("export_artifact_path_invalid:web");
+    expect(report.blockers).toContain("export_artifact_hash_invalid:web");
+    expect(report.blockers).toContain("export_contains_secret_material:web");
+    expect(report.blockers).toContain("export_platform_policy_review_missing:web");
+    expect(report.blockers).toContain("export_artifact_missing:ios");
+    expect(report.blockers).toContain("godot_export_templates_missing");
+    expect(report.blockers).toContain("release_manifest_export_update_missing");
+    expect(report.blockers).toContain("platform_export_hashes_missing");
+    expect(report.blockers).toContain("deterministic_replay_export_smoke_missing");
+    expect(report.blockers).toContain("telemetry_redaction_export_smoke_missing");
+  });
+
+  it("accepts Phase 21 platform export execution only as export-review evidence", () => {
+    const targets: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const artifacts: Phase21PlatformExportArtifact[] = targets.map((target, index) => ({
+      target,
+      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      sha256: `sha256:${String(index + 1).repeat(64)}`,
+      unsignedDevProfile: false,
+      executedExport: true,
+      smokeTestPassed: true,
+      signingEvidencePresent: target !== "linux" && target !== "web",
+      notarizationEvidencePresent: target === "macos",
+      platformPolicyReviewPresent: target === "android" || target === "ios" || target === "web",
+      secretsBundled: false,
+    }));
+
+    const report = evaluatePhase21PlatformExportExecutionReadiness({
+      artifacts,
+      exportTemplatesInstalled: true,
+      releaseManifestUpdated: true,
+      artifactHashesRecorded: true,
+      deterministicReplaySmokePassed: true,
+      telemetryRedactionSmokePassed: true,
+    });
+
+    expect(report.status).toBe("ready_for_export_review");
+    expect(report.blockers).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.requiredTargets).toEqual(targets);
+    expect(report.checks).toEqual([
+      "platform_export_required_targets_present",
+      "platform_export_artifacts_parsed",
+      "godot_export_templates_installed",
+      "release_manifest_updated_with_exports",
+      "platform_export_hashes_recorded",
+      "deterministic_replay_export_smoke_passed",
+      "telemetry_redaction_export_smoke_passed",
+      "platform_exports_ready_for_review",
+    ]);
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {
