@@ -9,6 +9,7 @@ func _init() -> void:
 	_test_command_log_hashes_deterministic_inputs()
 	_test_combat_board_and_result_evidence_pipeline()
 	_test_combat_initiative_targeting_status_death_runtime()
+	_test_phase10_tactical_combat_view_scene()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
@@ -25,7 +26,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 20 checks")
+		print("Godot phase scaffold tests passed: 21 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -168,6 +169,32 @@ func _test_combat_initiative_targeting_status_death_runtime() -> void:
 	_expect(death_state.state_after_damage(0, true) == "DOWNED", "combat death state supports downed state")
 	_expect(death_state.confirm_death("DOWNED") == "DEAD", "combat death state confirms downed to dead")
 	_expect(death_state.remove_dead("DEAD") == "REMOVED", "combat death state removes dead unit")
+
+func _test_phase10_tactical_combat_view_scene() -> void:
+	var view = load("res://src/combat/phase10_tactical_combat_view_20260527.gd").new()
+	view.load_encounter({
+		"match_id": "phase10-scene-test",
+		"ruleset_id": "test_rules",
+		"width": 4,
+		"height": 3,
+		"blockers": [{"x": 1, "y": 1}],
+		"units": [
+			{"unit_id": "alpha", "team_id": "team_alpha", "x": 0, "y": 0, "hp": 8, "attack": 4, "defense": 1, "move": 2, "range": 2},
+			{"unit_id": "beta", "team_id": "team_beta", "x": 2, "y": 0, "hp": 5, "attack": 2, "defense": 1, "move": 2, "range": 1}
+		]
+	})
+	_expect(view.select_unit("alpha"), "phase10 tactical scene selects a unit")
+	_expect(view.legal_moves("alpha").size() > 1, "phase10 tactical scene computes legal moves")
+	_expect(view.move_selected_unit({"x": 1, "y": 0}), "phase10 tactical scene moves selected unit")
+	var forecast: Dictionary = view.forecast_basic_attack("alpha", "beta")
+	_expect(forecast.get("legal") == true, "phase10 tactical scene forecasts legal attack")
+	_expect(int(forecast.get("damage", 0)) == 3, "phase10 tactical scene forecasts deterministic damage")
+	view.perform_basic_attack("alpha", "beta")
+	var summary: Dictionary = view.board_snapshot()
+	_expect(summary.get("command_count") == 2, "phase10 tactical scene records movement and attack commands")
+	_expect(summary.get("last_result", {}).get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "phase10 tactical scene result remains unvalidated summary")
+	_expect(int(summary.get("units", {}).get("beta", {}).get("hp", -1)) == 2, "phase10 tactical scene applies attack damage")
+	view.free()
 
 func _test_rpg_progression_candidate_requires_validation() -> void:
 	var resolver = _load_repo_script("engine/rpg-runtime/phase11_progression_resolver_20260521.gd").new()

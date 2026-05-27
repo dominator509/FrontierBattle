@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot Tactical Combat View
+- Added a mounted Phase 10 tactical combat `Control` with square-grid board rendering, unit selection, legal movement, attack forecast/application, command recording, and unvalidated result-summary output.
+- Mounted the combat view during Godot bootstrap.
+- Expanded the Godot headless phase runner from 20 to 21 checks for gameplay scene behavior.
+
 ## 2026-05-26 - Godot GUI Warning Overlay
 - Replaced the Phase 09 print-only GUI update placeholder with a mounted Godot `Control` that renders warning/update/offline/repair state labels and action buttons.
 - Added runtime state handling for stale client, update required, repair required, unavailable package, high-consequence warnings, and offline limited mode.

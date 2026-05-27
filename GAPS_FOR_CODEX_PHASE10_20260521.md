@@ -14,9 +14,10 @@
 ## Remaining Gaps
 
 ### Gap: Godot runtime/editor validation not performed
-- Why: This environment did not run Godot.
-- Recommended action: Open project in Godot 4.x and validate GDScript syntax/runtime behavior.
-- Priority: High before gameplay implementation.
+- Status update 2026-05-27: Godot headless runtime validation is now running through `npm run test:godot:phase` and `npm run build:godot:headless`.
+- `apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd` now implements a mounted tactical combat `Control` with grid rendering, unit selection, legal movement, deterministic attack forecast/application, command recording, and unvalidated combat-result summary output.
+- Remaining work: editor visual polish, encounter fixture expansion, production combat balance, validator service integration, multiplayer authority, and platform/device QA.
+- Priority: Continue before production gameplay.
 
 ### Gap: Combat balance is placeholder only
 - Why: Phase 10 establishes deterministic plumbing, not final balance.

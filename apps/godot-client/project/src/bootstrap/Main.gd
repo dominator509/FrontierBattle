@@ -10,10 +10,12 @@ const DeterministicCommandLog = preload("res://src/simulation/DeterministicComma
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
 const InputRouter = preload("res://src/input/InputRouter.gd")
 const Phase09GuiUpdateOverlay = preload("res://src/gui/phase09_gui_update_overlay_20260521.gd")
+const Phase10TacticalCombatView = preload("res://src/combat/phase10_tactical_combat_view_20260527.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
 var gui_update_overlay: Phase09GuiUpdateOverlay
+var tactical_combat_view: Phase10TacticalCombatView
 
 func _ready() -> void:
     EngineLogger.info("Bootstrap starting.")
@@ -34,6 +36,11 @@ func _ready() -> void:
     gui_update_overlay = Phase09GuiUpdateOverlay.new()
     gui_update_overlay.name = "Phase09GuiUpdateOverlay"
     add_child(gui_update_overlay)
+
+    tactical_combat_view = Phase10TacticalCombatView.new()
+    tactical_combat_view.name = "Phase10TacticalCombatView"
+    tactical_combat_view.visible = false
+    add_child(tactical_combat_view)
 
     GameStateManager.initialize(runtime_context)
     GameStateManager.transition_to(GameStateManager.State.BOOT)

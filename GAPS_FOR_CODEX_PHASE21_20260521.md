@@ -587,10 +587,19 @@ Phase 09 GUI warning/update scenes were implemented directly:
 - Expanded the Godot headless phase runner from 19 to 20 checks to cover blocking warning visibility, action text, offline limited mode, high-risk gameplay blocking, and healthy-sync clearing.
 - This directly reduces the Phase 09 "Production UI scenes not built" gap. Final visual polish, localization assets, accessibility QA, controller navigation, and platform layout review remain incomplete.
 
+## Direct Implementation Update - 2026-05-27 Godot Combat Scene
+Phase 10 tactical gameplay scene integration was implemented directly:
+
+- Added `apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd` as a real mounted Godot `Control` for square-grid tactical combat.
+- The view loads an encounter, renders board tiles, handles unit selection, computes legal movement, applies selected-unit movement, forecasts deterministic basic attacks, applies damage, records commands, and emits an `UNVALIDATED_CLIENT_SUMMARY` combat result.
+- Mounted the combat view in `apps/godot-client/project/src/bootstrap/Main.gd` so the client runtime creates the gameplay scene.
+- Expanded the Godot headless phase runner from 20 to 21 checks for combat scene selection, legal movement, command recording, attack forecast, damage application, and result summary boundaries.
+- This directly reduces the "real gameplay scenes" and Phase 10 combat scene integration gaps. Encounter fixture breadth, production balance, validator service integration, multiplayer authority, final UI/visual polish, and platform/device QA remain incomplete.
+
 Remaining production-readiness gaps:
 
 - Phase 20 packaging remains a scaffold gate with local export and signed-artifact evidence contracts, not actual signed/exported production artifacts.
-- Godot now has a mounted Phase 09 warning/update overlay for sync/update/offline/repair states, but still needs real gameplay scenes, deterministic runtime tests beyond the current scaffold harness, final UI polish/accessibility/localization, export template installation, actual executed platform exports, signing/notarization, platform export validation, and mobile/desktop/web smoke tests.
+- Godot now has a mounted Phase 09 warning/update overlay for sync/update/offline/repair states and a mounted Phase 10 tactical combat view for board/move/attack/result interaction, but still needs broader gameplay scenes, encounter fixture expansion, deterministic runtime tests beyond the current scaffold harness, final UI polish/accessibility/localization, export template installation, actual executed platform exports, signing/notarization, platform export validation, and mobile/desktop/web smoke tests.
 - Contracts now have broader scaffold lifecycle/access, targeted fuzz/property coverage, sampled voting-clock boundary coverage, targeted invariant coverage with adversarial unauthorized mutation attempts across the current scaffold registries, guarded local/Base Sepolia deployment scripts, gas snapshot drift checks, scaffold gas budgets, and a formal gas-review readiness blocker, but still need full production property/invariant coverage, formal governance clock/timelock review, completed gas review evidence, real Base Sepolia dry runs, source verification, chain post-deploy checks, access-control review, and audit before any mainnet use.
 - Canon package flow now has local content-addressed sync proof for the dev fixture and a runtime package fetcher with local CAS/file/HTTP/IPFS/Arweave/S3-compatible hash verification, but durable production content-addressed storage operations, mirror/CDN integrity, live chain registration, deployed client loading, and promotion approvals remain incomplete.
 - Creator/editor tooling now has a local non-canonical content readiness gate, but production editor UI, creator portal workflows, moderation/legal review, arbitrary content sandboxing, governance submission execution, and live activation remain incomplete.
