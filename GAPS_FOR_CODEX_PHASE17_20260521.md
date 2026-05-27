@@ -11,11 +11,13 @@ Phase 17 is complete. Phase 18 is next.
 - Local/private mod versus canonical content boundary is explicit.
 - Editor/proposal/content-validator scaffold files exist.
 - Phase 17 validation test passed.
+- Godot now mounts a local creator proposal view for content-pack readiness review, validation-report boundary checks, and Phase 13 proposal-preview packaging.
+- Godot headless phase tests now cover the local/non-canonical creator editor boundary.
 
 ## Not Yet Verified
 
-- Production editor GUI.
-- Godot editor/runtime execution for mod loader scaffolds.
+- Production creator portal/editor workflows beyond the local Godot proposal-readiness view.
+- Godot runtime execution for arbitrary mod loader scaffolds beyond the proposal-readiness view.
 - TypeScript compilation for editor/proposal scaffolds.
 - Real asset import/transcoding.
 - Real content-addressed storage integration.

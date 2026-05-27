@@ -12,6 +12,7 @@ func _init() -> void:
 	_test_phase10_tactical_combat_view_scene()
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
+	_test_phase17_creator_proposal_view_scene()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
@@ -28,7 +29,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 23 checks")
+		print("Godot phase scaffold tests passed: 24 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -290,6 +291,68 @@ func _test_phase12_world_map_view_scene() -> void:
 	var snapshot: Dictionary = view.world_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
+	view.free()
+
+func _test_phase17_creator_proposal_view_scene() -> void:
+	var view_script = load("res://src/editor/phase17_creator_proposal_view_20260527.gd")
+	_expect(view_script != null, "phase17 creator proposal scene script loads")
+	if view_script == null:
+		return
+	var view = view_script.new()
+	var local_readiness: Dictionary = view.load_content_pack(view.DEFAULT_CONTENT_PACK, view.DEFAULT_VALIDATION_REPORT)
+	_expect(local_readiness.get("can_submit_proposal") == false, "phase17 creator proposal scene keeps local content from submission")
+	_expect(local_readiness.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene marks local editor authority")
+	_expect(local_readiness.get("warnings", []).has("creator_pack_status_not_submitted:local"), "phase17 creator proposal scene warns on local pack status")
+	var pack := {
+		"schema_version": "phase17_20260521",
+		"content_pack_id": "dev-submitted-pack",
+		"content_pack_version": "0.1.0",
+		"creator_id": "creator_alpha",
+		"content_mode": "submitted_proposal",
+		"required_capabilities": ["local_mod_loader", "content_validator", "proposal_packager"],
+		"canon_status": "submitted",
+		"declares_no_canonical_effect": true,
+		"manifest_hash": "sha256:" + "1".repeat(64),
+		"asset_manifest_hash": "sha256:" + "2".repeat(64),
+		"content_modules": [
+			{"module_type": "map", "module_id": "frontier-test-map", "content_hash": "sha256:" + "3".repeat(64)},
+			{"module_type": "quest", "module_id": "frontier-test-quest", "content_hash": "sha256:" + "4".repeat(64)}
+		],
+		"validation_requirements": [
+			"schema_validation",
+			"asset_reference_validation",
+			"canon_boundary_validation",
+			"governance_review_before_activation"
+		],
+		"warnings": [
+			"LOCAL / NON-CANONICAL CONTENT",
+			"No official XP, loot, ownership, bounty, hardcore, governance, or economy settlement will occur."
+		],
+		"activation_status": "not_submitted"
+	}
+	var report := {
+		"schema_version": "phase17_20260521",
+		"content_pack_id": "dev-submitted-pack",
+		"content_hash": "sha256:" + "5".repeat(64),
+		"asset_package_hash": "sha256:" + "6".repeat(64),
+		"can_submit_proposal": true,
+		"canonical_activation_allowed": false,
+		"findings": [],
+		"validation_report_hash": "sha256:" + "7".repeat(64)
+	}
+	var readiness: Dictionary = view.load_content_pack(pack, report)
+	_expect(readiness.get("status") == "ready_for_proposal_review", "phase17 creator proposal scene reaches proposal review readiness")
+	_expect(readiness.get("can_submit_proposal") == true, "phase17 creator proposal scene allows proposal submission preview")
+	_expect(readiness.get("canonical_activation_allowed") == false, "phase17 creator proposal scene blocks canonical activation")
+	_expect(readiness.get("settlement_authority") == false, "phase17 creator proposal scene never becomes settlement authority")
+	_expect(readiness.get("checks", []).has("creator_canon_boundary_declared"), "phase17 creator proposal scene verifies canon boundary warning")
+	var proposal: Dictionary = view.build_proposal_preview("region_expansion", {"world_id": "dev_world", "region_id": "frontier_test"})
+	_expect(proposal.get("schema_version") == "phase13.20260521", "phase17 creator proposal scene emits Phase 13 proposal preview")
+	_expect(proposal.get("status") == "packaged", "phase17 creator proposal scene packages ready proposal")
+	_expect(proposal.get("authority") == "PROPOSAL_PREVIEW_NOT_CANONICAL", "phase17 creator proposal scene keeps proposal non-canonical")
+	_expect(proposal.get("canonical_activation_allowed") == false, "phase17 creator proposal scene keeps preview from activation")
+	var snapshot: Dictionary = view.creator_snapshot()
+	_expect(snapshot.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene declares editor authority boundary")
 	view.free()
 
 func _test_rpg_progression_candidate_requires_validation() -> void:

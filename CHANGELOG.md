@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot Creator Proposal View
+- Added a mounted Phase 17 creator proposal `Control` for local content-pack readiness, non-canonical boundary checks, validation-report review, and Phase 13 proposal preview packaging.
+- Mounted the creator proposal view during Godot bootstrap.
+- Expanded the Godot headless phase runner from 23 to 24 checks for local/non-canonical editor boundaries and proposal-preview behavior.
+
 ## 2026-05-27 - Phase 15 Session Runtime
 - Added a Phase 15 session runtime for reconnect grace handling, command resume cursors, risk-confirmation enforcement, replay evidence assembly, desync quarantine, and validator-review settlement recommendations.
 - Added TypeScript coverage for lootable-arena reconnect/resume behavior and hardcore-zone expired reconnect/desync quarantine.

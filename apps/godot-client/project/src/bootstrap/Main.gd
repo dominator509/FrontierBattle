@@ -13,6 +13,7 @@ const Phase09GuiUpdateOverlay = preload("res://src/gui/phase09_gui_update_overla
 const Phase10TacticalCombatView = preload("res://src/combat/phase10_tactical_combat_view_20260527.gd")
 const Phase11ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Phase12WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
+const Phase17CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
@@ -20,6 +21,7 @@ var gui_update_overlay: Phase09GuiUpdateOverlay
 var tactical_combat_view: Phase10TacticalCombatView
 var progression_view: Phase11ProgressionView
 var world_map_view: Phase12WorldMapView
+var creator_proposal_view: Phase17CreatorProposalView
 
 func _ready() -> void:
     EngineLogger.info("Bootstrap starting.")
@@ -55,6 +57,11 @@ func _ready() -> void:
     world_map_view.name = "Phase12WorldMapView"
     world_map_view.visible = false
     add_child(world_map_view)
+
+    creator_proposal_view = Phase17CreatorProposalView.new()
+    creator_proposal_view.name = "Phase17CreatorProposalView"
+    creator_proposal_view.visible = false
+    add_child(creator_proposal_view)
 
     GameStateManager.initialize(runtime_context)
     GameStateManager.transition_to(GameStateManager.State.BOOT)
