@@ -1,14 +1,44 @@
 {
   "classes": [
     {
+      "display_name": "Warrior",
+      "id": "warrior",
+      "role": "frontline_combat"
+    },
+    {
       "display_name": "Engineer",
       "id": "engineer",
       "role": "utility_and_systems"
     },
     {
-      "display_name": "Warrior",
-      "id": "warrior",
-      "role": "frontline_combat"
+      "display_name": "Medic / Healer",
+      "id": "medic_healer",
+      "role": "support_and_recovery"
+    },
+    {
+      "display_name": "Scout",
+      "id": "scout",
+      "role": "recon_and_mobility"
+    },
+    {
+      "display_name": "Commander",
+      "id": "commander",
+      "role": "coordination_and_tactics"
+    },
+    {
+      "display_name": "Trader / Craftsman",
+      "id": "trader_craftsman",
+      "role": "economy_and_crafting"
+    },
+    {
+      "display_name": "Medium / Psychic",
+      "id": "medium_psychic",
+      "role": "perception_and_mental_focus"
+    },
+    {
+      "display_name": "Witch / Warlock",
+      "id": "witch_warlock",
+      "role": "ritual_and_occult_specialist"
     }
   ],
   "description": "Original Phase 06 placeholder canon package for scaffold validation only.",

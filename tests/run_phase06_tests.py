@@ -26,6 +26,18 @@ package_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
 assert manifest["canon_status"] == "draft_local"
 assert manifest["package_sha256"] == package_hash
 assert any(species.get("id") == "human_terran" for species in package.get("species", []))
+expected_class_ids = {
+    "warrior",
+    "engineer",
+    "medic_healer",
+    "scout",
+    "commander",
+    "trader_craftsman",
+    "medium_psychic",
+    "witch_warlock",
+}
+actual_class_ids = {class_def.get("id") for class_def in package.get("classes", [])}
+assert expected_class_ids <= actual_class_ids
 
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project

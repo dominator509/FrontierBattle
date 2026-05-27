@@ -91,18 +91,20 @@ Recommended MVP rules:
 ## Classes / Archetypes
 Classes are training/profession paths, not species identity.
 
-Initial clean-room role examples remain generic:
+Current starter class tree:
 - warrior/frontliner
 - engineer/technician
-- medic/support
+- medic/healer
 - scout/ranger
-- pilot/vehicle operator
-- psionic/specialist
-- rogue/infiltrator
-- trader/diplomat
-- bounty hunter
 - commander
-- craftsman/smith
+- trader/craftsman
+- medium/psychic
+- witch/warlock
+
+Future expansion examples remain generic:
+- pilot/vehicle operator
+- rogue/infiltrator
+- bounty hunter
 
 The scaffold supports class definitions with:
 - stat tendencies

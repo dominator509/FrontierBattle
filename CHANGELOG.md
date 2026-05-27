@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Starter Class Tree
+- Expanded the local dev canon seed package from the initial Engineer/Warrior placeholder to the starter class tree: Warrior, Engineer, Medic/Healer, Scout, Commander, Trader/Craftsman, Medium/Psychic, and Witch/Warlock.
+- Updated the Phase 06 manifest package hash and validation coverage so the starter roster is checked by local validation.
+- Updated the Phase 11 progression spec to distinguish current starter classes from future expansion examples.
+
 ## 2026-05-27 - Godot RPG Progression View
 - Added a mounted Phase 11 progression `Control` that binds a Phase 10-style source result hash into XP, level, skill, quest, reputation, stat, inventory-risk, and result-package previews.
 - Mounted the progression view during Godot bootstrap.
