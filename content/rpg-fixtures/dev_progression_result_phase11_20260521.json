@@ -4,10 +4,10 @@
   "ruleset_version": "dev_ruleset_phase11_20260521",
   "character_id": "dev_human_terran_baseline_001",
   "source_event_type": "combat_result_candidate",
-  "source_event_hash": "sha256:dev_phase10_combat_result_hash_placeholder",
+  "source_event_hash": "sha256:f0d81885bfef39acc7fc64c8ec9748cea1516357c0d0c4a11a07bb28ad693fe0",
   "authority_classification": "session_verified",
-  "before_state_hash": "sha256:dev_before_progression_state_placeholder",
-  "after_state_hash_candidate": "sha256:dev_after_progression_state_candidate_placeholder",
+  "before_state_hash": "sha256:170d79b9812991b1801d08278e9b11e40ed793bd5a0a55a6f84bde076248cb08",
+  "after_state_hash_candidate": "sha256:951af36c9d0340089a8861d2a2a7a9340f11f970b507ff7c6802777189e0f406",
   "xp_delta_candidate": 100,
   "level_before": 1,
   "level_after_candidate": 1,
@@ -22,5 +22,5 @@
   "anti_cheat_flags": [
     "requires_session_validation_before_canonical_reward"
   ],
-  "result_hash": "sha256:dev_phase11_progression_result_hash_placeholder"
+  "result_hash": "sha256:4524fcddfb2b19be72ad9824d2123cbe1f388f5ac913ebe8b86e7003157db91c"
 }

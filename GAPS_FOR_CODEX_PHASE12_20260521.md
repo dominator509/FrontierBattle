@@ -16,7 +16,7 @@
 - No mobile/web memory budget testing.
 
 ### Data / Content
-- Region/chunk/proposal schemas are first-pass scaffolds.
+- Region/chunk/proposal schemas remain first-pass scaffolds, but the reconciliation pass now requires content-addressed `sha256:<64 hex>` hashes for chunk, region, and proposal hash fields covered by the Phase 12 schemas and validation.
 - No final terrain taxonomy, biome catalog, POI taxonomy, dungeon format, or city/base/ship layout format.
 - No production content-addressed asset fetcher.
 - No final procedural generator implementation.

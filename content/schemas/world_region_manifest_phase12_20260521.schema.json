@@ -84,7 +84,8 @@
       "type": "array"
     },
     "manifest_hash": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
     }
   },
   "additionalProperties": true

@@ -1,4 +1,4 @@
-# Phase 09 version 20260521. Scaffold only; not runtime-validated in Godot editor.
+# Phase 09 version 20260521. Scaffold runtime covered by the Godot headless phase runner.
 
 extends RefCounted
 class_name Phase09PlatformCapabilityDetector20260521

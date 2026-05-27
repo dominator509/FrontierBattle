@@ -86,6 +86,12 @@ func _test_command_log_hashes_deterministic_inputs() -> void:
 	var invalid: Dictionary = first.append_command("", "move")
 	_expect(not invalid.get("accepted", true), "command log rejects missing actor identity")
 	_expect(first.snapshot().size() == 2, "invalid command is not appended to deterministic log")
+	var phase10_log_a = _load_repo_script("engine/combat-runtime/phase10_combat_command_log_20260521.gd").new()
+	var phase10_log_b = _load_repo_script("engine/combat-runtime/phase10_combat_command_log_20260521.gd").new()
+	phase10_log_a.append_command({"type": "MOVE_UNIT", "payload": {"to": {"x": 2, "y": 1}, "actor": "unit:a"}})
+	phase10_log_b.append_command({"payload": {"actor": "unit:a", "to": {"y": 1, "x": 2}}, "type": "MOVE_UNIT"})
+	_expect(phase10_log_a.command_log_hash() == phase10_log_b.command_log_hash(), "Phase 10 command log hashes canonical command payloads")
+	_expect(not phase10_log_a.command_log_hash().contains("placeholder"), "Phase 10 command log hash is not placeholder output")
 
 func _test_combat_board_and_result_evidence_pipeline() -> void:
 	var tactical_board_script = _load_repo_script("engine/combat-runtime/phase10_tactical_board_20260521.gd")
@@ -400,6 +406,15 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(build_result.get("legal") == true, "RPG build validator accepts matching class/species rules")
 	_expect(formatted.get("authority_classification") == "session_verified", "RPG result preserves validation authority")
 	_expect(str(formatted.get("result_hash", "")).begins_with("sha256:"), "RPG result includes candidate hash")
+	var fallback_formatted: Dictionary = formatter.format_progression_result({
+		"character_id": "unit:a",
+		"authority_classification": "session_verified",
+		"before_state_hash": hasher.stable_hash(character),
+		"after_state_hash_candidate": result_hash,
+		"equipment_legality_summary": equipment_result
+	})
+	_expect(str(fallback_formatted.get("result_hash", "")).begins_with("sha256:"), "RPG result formatter derives fallback result hash")
+	_expect(not str(fallback_formatted.get("result_hash", "")).contains("placeholder"), "RPG result formatter fallback hash is not placeholder output")
 
 func _test_rpg_extended_authority_models() -> void:
 	var xp_curve = _load_repo_script("engine/rpg-runtime/phase11_xp_level_curve_20260521.gd").new()
@@ -630,6 +645,28 @@ func _test_phase08_world_sync_cache_repair_boundaries() -> void:
 	_expect(not repair_service.cache_marked_suspect, "cache repair clears suspect flag after completion")
 
 func _test_phase09_gui_update_overlay_states() -> void:
+	var manifest := _read_repo_json("content/gui-manifests/dev_gui_manifest_phase09_20260521.json")
+	var loader = _load_repo_script("engine/gui-runtime/phase09_gui_manifest_loader_20260521.gd").new()
+	var verifier = _load_repo_script("engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd").new()
+	var capability_detector = _load_repo_script("engine/gui-runtime/phase09_platform_capability_detector_20260521.gd").new()
+	var warning_model = _load_repo_script("engine/gui-runtime/phase09_gui_warning_model_20260521.gd").new()
+	var update_service = _load_repo_script("engine/gui-runtime/phase09_gui_update_service_20260521.gd").new()
+	update_service.configure_dependencies(verifier, capability_detector, warning_model)
+	var loaded: Dictionary = loader.load_manifest_from_json_text(JSON.stringify(manifest))
+	_expect(loaded.get("ok") == true, "phase09 GUI manifest loader parses fixture JSON")
+	_expect(loader.select_screen(loaded.get("manifest", {}), "sync_status_overlay").get("layout_kind") == "overlay", "phase09 GUI manifest loader selects screens")
+	var mismatch: Dictionary = verifier.verify_manifest(manifest, "sha256:" + "0".repeat(64))
+	var actual_manifest_hash := str(mismatch.get("actual_manifest_hash", ""))
+	_expect(actual_manifest_hash.begins_with("sha256:"), "phase09 GUI manifest verifier computes actual hash")
+	_expect(mismatch.get("ok") == false, "phase09 GUI manifest verifier rejects hash mismatch")
+	var verified: Dictionary = verifier.verify_manifest(manifest, actual_manifest_hash)
+	_expect(verified.get("ok") == true, "phase09 GUI manifest verifier accepts matching hash")
+	_expect(verified.get("errors", []).is_empty(), "phase09 GUI manifest verifier has no errors for matching hash")
+	_expect(capability_detector.has_required_capabilities(manifest.get("required_capabilities", []), capability_detector.detect_capabilities()).get("ok") == true, "phase09 platform capability detector covers required fixture capabilities")
+	var warning_state: Dictionary = warning_model.build_warning_state("HOSTILE_ZONE_ENTRY", manifest)
+	_expect(warning_state.get("requires_confirmation") == true, "phase09 warning model preserves high consequence confirmation")
+	var update_decision: Dictionary = update_service.evaluate_gui_update(manifest, {"expected_gui_manifest_hash": actual_manifest_hash})
+	_expect(update_decision.get("decision") == "apply_gui_manifest", "phase09 GUI update service applies verified supported manifest")
 	var overlay = load("res://src/gui/phase09_gui_update_overlay_20260521.gd").new()
 	overlay.show_warning({
 		"state_family": "MINIMUM_CLIENT_VERSION_UNSUPPORTED",

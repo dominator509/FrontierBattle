@@ -63,8 +63,10 @@ fixture=json.loads((ROOT/'content/combat-fixtures/dev_combat_result_phase10_2026
 if fixture.get('validation_status') != 'UNVALIDATED_CLIENT_SUMMARY':
     errors.append('Fixture must remain unvalidated client summary placeholder')
 for key in ['starting_state_hash','command_log_hash','final_state_hash']:
-    if not str(fixture.get(key,'')).startswith('sha256:'):
-        errors.append(f'Fixture {key} must be sha256-prefixed')
+    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(fixture.get(key,''))):
+        errors.append(f'Fixture {key} must be content-addressed sha256')
+if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(fixture.get('canon_package_hash',''))):
+    errors.append('Fixture canon_package_hash must be content-addressed sha256')
 
 if errors:
     print('Phase 10 validation failed:')

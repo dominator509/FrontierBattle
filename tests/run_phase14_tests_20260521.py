@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import json
+import re
 from schema_validation_utils import assert_matches_schema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,8 @@ for required_warning in ["lootable", "hardcore", "bounty", "contraband"]:
 for accessibility_flag in ["color_only_indicators_allowed", "supports_reduced_motion", "supports_high_contrast", "supports_scalable_text"]:
     assert accessibility_flag in manifest.get("accessibility", {}), f"visual manifest missing accessibility flag: {accessibility_flag}"
 assert manifest["accessibility"]["color_only_indicators_allowed"] is False
+for pack in manifest.get("asset_packs", []):
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", pack.get("content_hash", "")), "visual asset pack content_hash must be content-addressed sha256"
 
 warning_model = (ROOT / "engine/visual-runtime" / f"phase14_warning_visual_model_{DATE}.gd").read_text(encoding="utf-8")
 for state in manifest["warning_states"]:

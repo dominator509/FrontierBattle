@@ -60,7 +60,24 @@
     "asset_packs": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "pack_id",
+          "status",
+          "content_hash"
+        ],
+        "properties": {
+          "pack_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^sha256:[a-fA-F0-9]{64}$"
+          }
+        }
       }
     },
     "accessibility": {

@@ -49,9 +49,15 @@ region = json.loads((ROOT / f"content/world-fixtures/dev_region_manifest_phase12
 assert region["schema_version"] == "phase12.20260521"
 assert any(z["safety"] == "hostile" and z.get("warning_required") for z in region["zones"])
 assert any(z["safety"] == "hardcore" and z.get("warning_required") for z in region["zones"])
+assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", region["manifest_hash"]), "region manifest hash must be content-addressed sha256"
+
+chunk = json.loads((ROOT / f"content/world-fixtures/dev_chunk_phase12_{VER}.json").read_text(encoding="utf-8"))
+assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", chunk["content_hash"]), "chunk content hash must be content-addressed sha256"
 
 proposal = json.loads((ROOT / f"content/world-fixtures/dev_expansion_proposal_phase12_{VER}.json").read_text(encoding="utf-8"))
 assert proposal["governance_status"] == "draft"
 assert proposal["governance_status"] != "active_canon"
+for key in ["region_manifest_hash", "validation_report_hash", "anti_bot_report_hash", "balance_report_hash"]:
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", proposal[key]), f"proposal {key} must be content-addressed sha256"
 
 print("Phase 12 validation passed: 7 check groups passed.")

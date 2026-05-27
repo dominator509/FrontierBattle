@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Repository Reconciliation Hash Hardening
+- Replaced executable placeholder hash output in Phase 10 command-log and Phase 11 progression-result runtime paths with deterministic SHA-256 hashes.
+- Implemented deterministic Phase 09 GUI manifest hash verification and fixed the verifier so required `allows_executable_code: false` / `allows_eval: false` policy keys are not rejected by name.
+- Replaced malformed dev fixture hash placeholders across combat, RPG, visual, and world fixtures with `sha256:<64 hex>` values, and tightened Phase 10/11/12/14 validation around content-addressed hashes.
+- Corrected active source-of-truth/gap-log references for missing archive and stale Godot runner paths.
+
 ## 2026-05-27 - Godot Creator Proposal View
 - Added a mounted Phase 17 creator proposal `Control` for local content-pack readiness, non-canonical boundary checks, validation-report review, and Phase 13 proposal preview packaging.
 - Mounted the creator proposal view during Godot bootstrap.

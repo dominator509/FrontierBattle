@@ -25,16 +25,20 @@
       "type": "string"
     },
     "region_manifest_hash": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
     },
     "validation_report_hash": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
     },
     "anti_bot_report_hash": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
     },
     "balance_report_hash": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
     },
     "governance_status": {
       "enum": [

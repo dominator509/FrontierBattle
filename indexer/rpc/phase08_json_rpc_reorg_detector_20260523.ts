@@ -39,7 +39,7 @@ export class Phase08JsonRpcReorgDetector {
   private readonly confirmationDepth: number;
   private cachedChainId: number | undefined;
 
-  constructor(private readonly options: Phase08JsonRpcReorgDetectorOptions) {
+  constructor(options: Phase08JsonRpcReorgDetectorOptions) {
     if (!options.transport && !options.rpcUrl) {
       throw new Error("Phase 08 JSON-RPC reorg detector requires a transport or rpcUrl");
     }

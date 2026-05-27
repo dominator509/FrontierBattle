@@ -30,7 +30,8 @@
 - `GAPS_FOR_CODEX_PHASE21_20260521.md`
 
 ## Archive Source
-- `abandonware_resurrection_phase21_codex_handoff_versioned_20260521.zip` contains the final Phase 21 generated package.
+- `abandonware_resurrection_phase21_codex_handoff_versioned_20260521.zip` was the historical Phase 21 handoff archive name, but the archive itself is not committed in this workspace.
+- The checked-in repository files and the active control sources above are the current implementation source of truth.
 
 ## Drift Rule
 When a file has both unversioned and versioned variants, the latest phase-specific versioned file is preferred for current status/control purposes. Older phase files remain historical records only.

@@ -16,8 +16,24 @@ func command_count() -> int:
 	return commands.size()
 
 func stable_payload() -> String:
-	return JSON.stringify(commands)
+	return JSON.stringify(_canonicalize(commands))
 
-func placeholder_hash() -> String:
-	# Phase 10 placeholder. Replace with project StateHasher/crypto helper later.
-	return "sha256:phase10_placeholder:" + str(stable_payload().hash())
+func command_log_hash() -> String:
+	return "sha256:" + stable_payload().sha256_text()
+
+func _canonicalize(value: Variant) -> Variant:
+	if value is Dictionary:
+		var out := {}
+		var key_names: Array[String] = []
+		for key in value.keys():
+			key_names.append(str(key))
+		key_names.sort()
+		for key_name in key_names:
+			out[key_name] = _canonicalize(value.get(key_name))
+		return out
+	if value is Array:
+		var out: Array = []
+		for item in value:
+			out.append(_canonicalize(item))
+		return out
+	return value

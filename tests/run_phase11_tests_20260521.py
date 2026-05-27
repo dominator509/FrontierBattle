@@ -79,9 +79,11 @@ allowed = set(progression_schema["properties"]["authority_classification"]["enum
 if fixture.get("authority_classification") not in allowed:
     errors.append("progression fixture has invalid authority classification")
 for key in ["source_event_hash","before_state_hash","after_state_hash_candidate","result_hash"]:
-    if not str(fixture.get(key,"")).startswith("sha256:"):
-        errors.append(f"progression fixture {key} missing sha256 prefix")
+    if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(fixture.get(key,""))):
+        errors.append(f"progression fixture {key} must be content-addressed sha256")
 char_fixture = json.loads((ROOT/f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json").read_text())
+if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash",""))):
+    errors.append("character fixture build_hash must be content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
 if errors:

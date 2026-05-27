@@ -2,10 +2,10 @@
   "schema_version": "phase10_20260521",
   "match_id": "dev_match_phase10_001",
   "ruleset_id": "dev_square_grid_v0",
-  "canon_package_hash": "sha256:dev_canon_package_placeholder",
-  "starting_state_hash": "sha256:start_placeholder",
-  "command_log_hash": "sha256:command_log_placeholder",
-  "final_state_hash": "sha256:final_placeholder",
+  "canon_package_hash": "sha256:0bcd6ba6999100216cd1a6fa89fb1783406bfc13b17cdd87ec989acad2bfd145",
+  "starting_state_hash": "sha256:f946e3ba6587286428d9c23bf87b9ece655be031f4fe1b42c71b45d3785271a5",
+  "command_log_hash": "sha256:4cc001fad4ec4a67a05975c7a675d9e8d89a2e82095949276ecb467869047282",
+  "final_state_hash": "sha256:062ca6b80b726081a1eacca31160d88e118451d877e6fe122de42f601fd2faaf",
   "winner_team_id": "team_alpha",
   "loser_team_ids": [
     "team_beta"

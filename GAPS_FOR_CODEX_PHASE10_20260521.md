@@ -16,6 +16,7 @@
 ### Gap: Godot runtime/editor validation not performed
 - Status update 2026-05-27: Godot headless runtime validation is now running through `npm run test:godot:phase` and `npm run build:godot:headless`.
 - `apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd` now implements a mounted tactical combat `Control` with grid rendering, unit selection, legal movement, deterministic attack forecast/application, command recording, and unvalidated combat-result summary output.
+- Status update 2026-05-27 reconciliation pass: `engine/combat-runtime/phase10_combat_command_log_20260521.gd` now emits deterministic SHA-256 command-log hashes instead of placeholder hash strings, and Phase 10 validation requires content-addressed hashes in the combat result fixture.
 - Remaining work: editor visual polish, encounter fixture expansion, production combat balance, validator service integration, multiplayer authority, and platform/device QA.
 - Priority: Continue before production gameplay.
 

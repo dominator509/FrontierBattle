@@ -17,6 +17,7 @@
 ## Phase 11 Gaps
 - Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd`.
 - The mounted Phase 11 progression view binds a Phase 10-style source event hash into a deterministic progression preview, XP/level candidate, skill unlock candidate, quest/reputation/stat deltas, inventory risk summary, and `progression_result_phase11_20260521` result package while preserving `CLIENT_PREVIEW_NOT_CANONICAL` authority.
+- Status update 2026-05-27 reconciliation pass: `engine/rpg-runtime/phase11_progression_result_formatter_20260521.gd` and the mounted progression view now derive deterministic SHA-256 fallback result hashes instead of placeholder hash strings, and Phase 11 validation requires content-addressed hashes in RPG fixtures.
 - Remaining work: editor visual polish, production balance data, validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas are provisional scaffold values only.
 - Skill tree, class, and species balance are not final.

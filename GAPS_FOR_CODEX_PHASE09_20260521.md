@@ -11,6 +11,7 @@
 - GUI update docs prohibit arbitrary executable-code self-updates.
 - GUI manifest fixture and schema include presentation-only security boundaries.
 - Static Phase 09 validation script passed.
+- Status update 2026-05-27 reconciliation pass: Godot headless validation now loads the Phase 09 manifest loader, verifier, capability detector, warning model, and dependency-injected update service.
 
 ## Remaining Gaps
 
@@ -25,8 +26,8 @@
 - Priority: Phase 10+ infrastructure.
 
 ### Gap: Real signed manifest verification not implemented
-- Why: Phase 09 uses static placeholder verifier scaffolding.
-- Recommended action: Implement canonical hash/signature verification against chain/indexer records.
+- Status update 2026-05-27: `engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd` now performs deterministic local SHA-256 manifest hash verification and rejects mismatched expected hashes.
+- Remaining work: implement signed manifest verification against chain/indexer records and production trust roots.
 - Priority: Before production client sync.
 
 ### Gap: Production UI scenes not built

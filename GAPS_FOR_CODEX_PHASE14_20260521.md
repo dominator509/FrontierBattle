@@ -15,6 +15,7 @@
 - Phase 12 large world/map scaffold validation passed.
 - Phase 13 governance scaffold validation passed.
 - Phase 14 visual identity/UI scaffold validation passed.
+- Status update 2026-05-27 reconciliation pass: visual asset-pack fixture hashes now use `sha256:<64 hex>` values and Phase 14 validation checks that asset-pack content hashes are content-addressed.
 
 ## Phase 14 Remaining Gaps
 - No final production art exists.
