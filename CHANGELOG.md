@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot World Map View
+- Added a mounted Phase 12 world map `Control` that loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings, and exposes validation-bound encounter anchors.
+- Mounted the world map view during Godot bootstrap.
+- Expanded the Godot headless phase runner from 21 to 22 checks for region/chunk/world scene behavior.
+
 ## 2026-05-27 - Godot Tactical Combat View
 - Added a mounted Phase 10 tactical combat `Control` with square-grid board rendering, unit selection, legal movement, attack forecast/application, command recording, and unvalidated result-summary output.
 - Mounted the combat view during Godot bootstrap.

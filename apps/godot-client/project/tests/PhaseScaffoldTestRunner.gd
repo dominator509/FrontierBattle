@@ -10,6 +10,7 @@ func _init() -> void:
 	_test_combat_board_and_result_evidence_pipeline()
 	_test_combat_initiative_targeting_status_death_runtime()
 	_test_phase10_tactical_combat_view_scene()
+	_test_phase12_world_map_view_scene()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
@@ -26,7 +27,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 21 checks")
+		print("Godot phase scaffold tests passed: 22 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -194,6 +195,67 @@ func _test_phase10_tactical_combat_view_scene() -> void:
 	_expect(summary.get("command_count") == 2, "phase10 tactical scene records movement and attack commands")
 	_expect(summary.get("last_result", {}).get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "phase10 tactical scene result remains unvalidated summary")
 	_expect(int(summary.get("units", {}).get("beta", {}).get("hp", -1)) == 2, "phase10 tactical scene applies attack damage")
+	view.free()
+
+func _test_phase12_world_map_view_scene() -> void:
+	var view = load("res://src/world/phase12_world_map_view_20260527.gd").new()
+	var manifest := {
+		"schema_version": "phase12.20260521",
+		"manifest_type": "world_region",
+		"universe_id": "dev_universe",
+		"world_id": "dev_world",
+		"region_id": "phase12-scene-region",
+		"zones": [
+			{"zone_id": "safe_hub", "safety": "safe"},
+			{"zone_id": "hardcore_field", "safety": "hardcore"}
+		],
+		"chunks": [
+			{
+				"chunk_key": "phase12/safe_hub/0/0",
+				"zone_id": "safe_hub",
+				"width": 2,
+				"height": 2,
+				"safety": "safe",
+				"tiles": [
+					{"x": 0, "y": 0, "terrain": "road", "movement_cost": 1, "blocked": false, "interaction": "travel"},
+					{"x": 1, "y": 0, "terrain": "wall", "movement_cost": -1, "blocked": true},
+					{"x": 0, "y": 1, "terrain": "plaza", "movement_cost": 1, "blocked": false, "interaction": "poi"},
+					{"x": 1, "y": 1, "terrain": "road", "movement_cost": 1, "blocked": false}
+				],
+				"poi_anchors": [{"poi_id": "hub"}],
+				"encounter_anchors": []
+			},
+			{
+				"chunk_key": "phase12/hardcore_field/1/0",
+				"zone_id": "hardcore_field",
+				"width": 2,
+				"height": 2,
+				"safety": "hardcore",
+				"tiles": [
+					{"x": 0, "y": 0, "terrain": "trail", "movement_cost": 1, "blocked": false, "interaction": "encounter"},
+					{"x": 1, "y": 0, "terrain": "ruins", "movement_cost": 2, "blocked": false},
+					{"x": 0, "y": 1, "terrain": "rocks", "movement_cost": -1, "blocked": true},
+					{"x": 1, "y": 1, "terrain": "trail", "movement_cost": 1, "blocked": false}
+				],
+				"poi_anchors": [],
+				"encounter_anchors": [
+					{"encounter_id": "hardcore_scout", "anchor_id": "hardcore_scout_a", "zone_id": "hardcore_field", "combat_board_ref": "phase10_hardcore_board", "reward_authority_class": "session_verified"}
+				]
+			}
+		]
+	}
+	var validation: Dictionary = view.load_region_manifest(manifest)
+	_expect(validation.get("ok") == true, "phase12 world map scene validates region manifest")
+	_expect(view.loaded_chunk_keys().size() == 2, "phase12 world map scene loads chunk list")
+	_expect(view.current_walkable_tiles().size() == 3, "phase12 world map scene filters blocked tiles")
+	_expect(view.select_chunk("phase12/hardcore_field/1/0"), "phase12 world map scene selects chunk")
+	var travel: Dictionary = view.evaluate_travel_to_zone("hardcore_field")
+	_expect(travel.get("warnings", []).has("hardcore_zone_warning_required"), "phase12 world map scene previews hardcore travel warning")
+	var anchor: Dictionary = view.select_first_encounter_anchor()
+	_expect(anchor.get("reward_authority_class") == "session_verified", "phase12 world map scene keeps encounter rewards validation-bound")
+	var snapshot: Dictionary = view.world_snapshot()
+	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
+	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
 	view.free()
 
 func _test_rpg_progression_candidate_requires_validation() -> void:

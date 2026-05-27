@@ -1,0 +1,301 @@
+extends Control
+class_name Phase12WorldMapView20260527
+
+const DEFAULT_REGION := {
+	"schema_version": "phase12.20260521",
+	"manifest_type": "world_region",
+	"universe_id": "dev_universe",
+	"sector_id": "dev_sector",
+	"world_id": "dev_world",
+	"region_id": "dev_frontier_region",
+	"authority_class": "canon_manifest_required",
+	"zones": [
+		{"zone_id": "settlement", "safety": "safe", "warning_template_id": ""},
+		{"zone_id": "frontier_pass", "safety": "frontier", "warning_template_id": "frontier_warning"},
+		{"zone_id": "hardcore_ruins", "safety": "hardcore", "warning_template_id": "hardcore_warning"}
+	],
+	"chunks": [
+		{
+			"chunk_key": "dev_universe/dev_world/dev_frontier_region/settlement/0/0/surface",
+			"zone_id": "settlement",
+			"coordinate": {"chunk_x": 0, "chunk_y": 0, "layer": "surface"},
+			"width": 3,
+			"height": 3,
+			"safety": "safe",
+			"neighbor_chunks": ["dev_universe/dev_world/dev_frontier_region/frontier_pass/1/0/surface"],
+			"tiles": [
+				{"x": 0, "y": 0, "terrain": "road", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "gate"},
+				{"x": 1, "y": 0, "terrain": "plaza", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "poi"},
+				{"x": 2, "y": 0, "terrain": "wall", "movement_cost": -1, "blocked": true, "hazard": "none", "interaction": "none"},
+				{"x": 0, "y": 1, "terrain": "road", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "none"},
+				{"x": 1, "y": 1, "terrain": "market", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "poi"},
+				{"x": 2, "y": 1, "terrain": "wall", "movement_cost": -1, "blocked": true, "hazard": "none", "interaction": "none"},
+				{"x": 0, "y": 2, "terrain": "road", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "route"},
+				{"x": 1, "y": 2, "terrain": "grass", "movement_cost": 2, "blocked": false, "hazard": "none", "interaction": "none"},
+				{"x": 2, "y": 2, "terrain": "gate", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "travel"}
+			],
+			"poi_anchors": [{"poi_id": "market", "x": 1, "y": 1}],
+			"encounter_anchors": []
+		},
+		{
+			"chunk_key": "dev_universe/dev_world/dev_frontier_region/frontier_pass/1/0/surface",
+			"zone_id": "frontier_pass",
+			"coordinate": {"chunk_x": 1, "chunk_y": 0, "layer": "surface"},
+			"width": 3,
+			"height": 3,
+			"safety": "frontier",
+			"neighbor_chunks": ["dev_universe/dev_world/dev_frontier_region/settlement/0/0/surface"],
+			"tiles": [
+				{"x": 0, "y": 0, "terrain": "trail", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "route"},
+				{"x": 1, "y": 0, "terrain": "brush", "movement_cost": 2, "blocked": false, "hazard": "none", "interaction": "none"},
+				{"x": 2, "y": 0, "terrain": "ridge", "movement_cost": 2, "blocked": false, "hazard": "none", "interaction": "encounter"},
+				{"x": 0, "y": 1, "terrain": "trail", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "travel"},
+				{"x": 1, "y": 1, "terrain": "rock", "movement_cost": -1, "blocked": true, "hazard": "none", "interaction": "none"},
+				{"x": 2, "y": 1, "terrain": "ruins", "movement_cost": 2, "blocked": false, "hazard": "unstable", "interaction": "poi"},
+				{"x": 0, "y": 2, "terrain": "trail", "movement_cost": 1, "blocked": false, "hazard": "none", "interaction": "route"},
+				{"x": 1, "y": 2, "terrain": "brush", "movement_cost": 2, "blocked": false, "hazard": "none", "interaction": "none"},
+				{"x": 2, "y": 2, "terrain": "ruins", "movement_cost": 2, "blocked": false, "hazard": "unstable", "interaction": "encounter"}
+			],
+			"poi_anchors": [{"poi_id": "old_relay", "x": 2, "y": 1}],
+			"encounter_anchors": [
+				{"encounter_id": "frontier_patrol", "anchor_id": "frontier_patrol_a", "zone_id": "frontier_pass", "combat_board_ref": "phase10_frontier_board", "reward_authority_class": "session_verified"}
+			]
+		}
+	]
+}
+
+var region_manifest: Dictionary = {}
+var loaded_chunks: Dictionary = {}
+var selected_chunk_key := ""
+var selected_encounter_anchor: Dictionary = {}
+var last_travel_preview: Dictionary = {}
+var minimap_summaries: Array[Dictionary] = []
+
+var _layout: VBoxContainer
+var _title_label: Label
+var _zone_label: Label
+var _chunk_strip: HBoxContainer
+var _tile_grid: GridContainer
+var _minimap_label: Label
+var _warning_label: Label
+var _encounter_label: Label
+
+func _ready() -> void:
+	_build_ui()
+	load_region_manifest(DEFAULT_REGION)
+
+func load_region_manifest(next_manifest: Dictionary) -> Dictionary:
+	_build_ui()
+	var validation := _validate_region_manifest(next_manifest)
+	if not validation.get("ok", false):
+		region_manifest = {}
+		loaded_chunks = {}
+		selected_chunk_key = ""
+		_redraw()
+		return validation
+	region_manifest = next_manifest.duplicate(true)
+	loaded_chunks = {}
+	minimap_summaries = []
+	for chunk in region_manifest.get("chunks", []):
+		var chunk_key := str(chunk.get("chunk_key", ""))
+		loaded_chunks[chunk_key] = chunk.duplicate(true)
+		minimap_summaries.append(_project_minimap_summary(chunk))
+	if not loaded_chunks.is_empty():
+		selected_chunk_key = str(loaded_chunks.keys()[0])
+	_refresh_encounter_selection()
+	_redraw()
+	return validation
+
+func select_chunk(chunk_key: String) -> bool:
+	if not loaded_chunks.has(chunk_key):
+		return false
+	selected_chunk_key = chunk_key
+	_refresh_encounter_selection()
+	_redraw()
+	return true
+
+func loaded_chunk_keys() -> Array:
+	var keys := loaded_chunks.keys()
+	keys.sort()
+	return keys
+
+func current_chunk() -> Dictionary:
+	return loaded_chunks.get(selected_chunk_key, {})
+
+func current_walkable_tiles() -> Array:
+	var output := []
+	for tile in current_chunk().get("tiles", []):
+		if not bool(tile.get("blocked", false)) and int(tile.get("movement_cost", 1)) >= 0:
+			output.append(_normalize_tile(tile))
+	return output
+
+func evaluate_travel_to_zone(zone_id: String) -> Dictionary:
+	var zone := _zone_by_id(zone_id)
+	if zone.is_empty():
+		last_travel_preview = {"allowed_preview": false, "warnings": ["unknown_zone"], "zone_id": zone_id}
+		return last_travel_preview
+	var safety := str(zone.get("safety", "unknown"))
+	var warnings: Array[String] = []
+	if safety == "hostile" or safety == "war" or safety == "frontier":
+		warnings.append("hostile_zone_warning_required")
+	if safety == "hardcore":
+		warnings.append("hardcore_zone_warning_required")
+	if bool(zone.get("lootable", false)):
+		warnings.append("inventory_at_risk_warning_required")
+	if str(zone.get("tech_policy_id", "")) != "":
+		warnings.append("tech_policy_warning_required")
+	last_travel_preview = {
+		"allowed_preview": true,
+		"zone_id": zone_id,
+		"safety": safety,
+		"warnings": warnings,
+		"authority": "LOCAL_PREVIEW_NOT_CANONICAL"
+	}
+	_redraw()
+	return last_travel_preview
+
+func select_first_encounter_anchor() -> Dictionary:
+	_refresh_encounter_selection()
+	_redraw()
+	return selected_encounter_anchor.duplicate(true)
+
+func world_snapshot() -> Dictionary:
+	return {
+		"schema_version": region_manifest.get("schema_version", ""),
+		"region_id": region_manifest.get("region_id", ""),
+		"selected_chunk_key": selected_chunk_key,
+		"loaded_chunk_count": loaded_chunks.size(),
+		"walkable_tile_count": current_walkable_tiles().size(),
+		"minimap_summaries": minimap_summaries.duplicate(true),
+		"last_travel_preview": last_travel_preview.duplicate(true),
+		"selected_encounter_anchor": selected_encounter_anchor.duplicate(true),
+		"authority": "CLIENT_CACHE_NOT_CANONICAL"
+	}
+
+func _build_ui() -> void:
+	if is_instance_valid(_layout):
+		return
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	visible = true
+	_layout = VBoxContainer.new()
+	_layout.name = "WorldMapLayout"
+	_layout.add_theme_constant_override("separation", 8)
+	add_child(_layout)
+	_title_label = Label.new()
+	_title_label.name = "TitleLabel"
+	_layout.add_child(_title_label)
+	_zone_label = Label.new()
+	_zone_label.name = "ZoneLabel"
+	_layout.add_child(_zone_label)
+	_chunk_strip = HBoxContainer.new()
+	_chunk_strip.name = "ChunkStrip"
+	_layout.add_child(_chunk_strip)
+	_tile_grid = GridContainer.new()
+	_tile_grid.name = "TileGrid"
+	_layout.add_child(_tile_grid)
+	_minimap_label = Label.new()
+	_minimap_label.name = "MinimapLabel"
+	_layout.add_child(_minimap_label)
+	_warning_label = Label.new()
+	_warning_label.name = "WarningLabel"
+	_layout.add_child(_warning_label)
+	_encounter_label = Label.new()
+	_encounter_label.name = "EncounterLabel"
+	_layout.add_child(_encounter_label)
+
+func _redraw() -> void:
+	if not is_instance_valid(_layout):
+		return
+	_title_label.text = "Region: %s" % region_manifest.get("region_id", "unloaded")
+	var chunk := current_chunk()
+	_zone_label.text = "Chunk: %s | Zone: %s | Safety: %s" % [selected_chunk_key, chunk.get("zone_id", ""), chunk.get("safety", "unknown")]
+	for child in _chunk_strip.get_children():
+		child.free()
+	for chunk_key in loaded_chunk_keys():
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(104, 32)
+		button.text = str(loaded_chunks[chunk_key].get("zone_id", "chunk"))
+		button.disabled = chunk_key == selected_chunk_key
+		_chunk_strip.add_child(button)
+	_tile_grid.columns = max(1, int(chunk.get("width", 1)))
+	for child in _tile_grid.get_children():
+		child.free()
+	for tile in chunk.get("tiles", []):
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(64, 44)
+		button.text = _tile_text(tile)
+		button.disabled = bool(tile.get("blocked", false))
+		_tile_grid.add_child(button)
+	_minimap_label.text = "Minimap chunks: %d" % minimap_summaries.size()
+	_warning_label.text = "Travel warnings: %s" % ",".join(last_travel_preview.get("warnings", []))
+	_encounter_label.text = "Encounter: %s" % selected_encounter_anchor.get("encounter_id", "")
+
+func _validate_region_manifest(manifest: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	if manifest.get("schema_version", "") != "phase12.20260521":
+		errors.append("Unsupported region manifest schema_version")
+	for key in ["manifest_type", "universe_id", "world_id", "region_id", "zones", "chunks"]:
+		if not manifest.has(key):
+			errors.append("Missing required region manifest field: %s" % key)
+	if manifest.get("manifest_type", "") != "world_region":
+		errors.append("manifest_type must be world_region")
+	for chunk in manifest.get("chunks", []):
+		for chunk_key in ["chunk_key", "zone_id", "width", "height", "tiles"]:
+			if not chunk.has(chunk_key):
+				errors.append("Missing required chunk field: %s" % chunk_key)
+		for anchor in chunk.get("encounter_anchors", []):
+			for anchor_key in ["encounter_id", "anchor_id", "zone_id", "combat_board_ref", "reward_authority_class"]:
+				if not anchor.has(anchor_key):
+					errors.append("Missing encounter anchor field: %s" % anchor_key)
+			if anchor.get("reward_authority_class", "") == "client_authoritative":
+				errors.append("Encounter anchors cannot be client_authoritative for rewards")
+	return {"ok": errors.is_empty(), "errors": errors, "authority": "REGION_MANIFEST_REQUIRES_CANON_VERIFICATION"}
+
+func _normalize_tile(tile: Dictionary) -> Dictionary:
+	return {
+		"x": int(tile.get("x", 0)),
+		"y": int(tile.get("y", 0)),
+		"terrain": str(tile.get("terrain", "unknown")),
+		"movement_cost": int(tile.get("movement_cost", 1)),
+		"blocked": bool(tile.get("blocked", false)),
+		"hazard": str(tile.get("hazard", "none")),
+		"interaction": str(tile.get("interaction", "none"))
+	}
+
+func _project_minimap_summary(chunk: Dictionary) -> Dictionary:
+	return {
+		"chunk_key": chunk.get("chunk_key", ""),
+		"zone_id": chunk.get("zone_id", ""),
+		"safety": chunk.get("safety", "unknown"),
+		"poi_count": chunk.get("poi_anchors", []).size(),
+		"encounter_count": chunk.get("encounter_anchors", []).size(),
+		"hidden_content_omitted": true
+	}
+
+func _refresh_encounter_selection() -> void:
+	selected_encounter_anchor = {}
+	for anchor in current_chunk().get("encounter_anchors", []):
+		selected_encounter_anchor = anchor.duplicate(true)
+		return
+
+func _zone_by_id(zone_id: String) -> Dictionary:
+	for zone in region_manifest.get("zones", []):
+		if str(zone.get("zone_id", "")) == zone_id:
+			return zone
+	return {}
+
+func _tile_text(tile: Dictionary) -> String:
+	if bool(tile.get("blocked", false)):
+		return "#"
+	var terrain := str(tile.get("terrain", "?"))
+	var interaction := str(tile.get("interaction", "none"))
+	if interaction == "encounter":
+		return "!"
+	if interaction == "poi":
+		return "+"
+	if interaction == "travel" or interaction == "route":
+		return ">"
+	return terrain.substr(0, min(3, terrain.length()))

@@ -8,8 +8,9 @@
 ## Current Known Gaps
 
 ### Runtime / Godot
-- GDScript scaffolds have not been compiled inside the Godot editor.
-- No production scene assembly/rendering from region manifests yet.
+- Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`.
+- The mounted Phase 12 world map view loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings for dangerous zone transitions, and exposes validation-bound encounter anchors as non-canonical client cache state.
+- Remaining work: editor visual polish, production region content breadth, real content-addressed asset package loading in the client scene, performance-tested chunk streaming, production minimap rendering, combat-session handoff, networked/canonical location settlement, and platform memory-budget testing.
 - No performance-tested chunk streaming.
 - No production minimap rendering.
 - No mobile/web memory budget testing.
@@ -31,8 +32,8 @@
 - Consensus/voting/timelock/curation rules are deferred to Phase 13.
 
 ### Gameplay
-- World encounters do not yet trigger production combat sessions.
-- Travel does not yet perform networked/canonical location settlement.
+- World encounters are now surfaced by the mounted Phase 12 world map scene as validation-bound encounter anchors, but they do not yet trigger production combat sessions.
+- Travel previews now surface warning requirements, but travel does not yet perform networked/canonical location settlement.
 - Map events are runtime hints unless future validation requires settlement.
 
 ## Stale Gaps Removed
