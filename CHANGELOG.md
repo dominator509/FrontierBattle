@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Phase 15 Session Runtime
+- Added a Phase 15 session runtime for reconnect grace handling, command resume cursors, risk-confirmation enforcement, replay evidence assembly, desync quarantine, and validator-review settlement recommendations.
+- Added TypeScript coverage for lootable-arena reconnect/resume behavior and hardcore-zone expired reconnect/desync quarantine.
+- Expanded Vitest scaffold coverage from 78 to 80 tests while preserving non-canonical session authority.
+
 ## 2026-05-27 - Starter Class Tree
 - Expanded the local dev canon seed package from the initial Engineer/Warrior placeholder to the starter class tree: Warrior, Engineer, Medic/Healer, Scout, Commander, Trader/Craftsman, Medium/Psychic, and Witch/Warlock.
 - Updated the Phase 06 manifest package hash and validation coverage so the starter roster is checked by local validation.

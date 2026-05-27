@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
+import { Phase15SessionRuntime, phase15StableHash } from "../networking/session-runtime/phase15_session_runtime_20260527";
 import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
   evaluatePhase18TelemetryPrivacyTriage,
@@ -2326,6 +2327,128 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(relay.accept(command)).toEqual({ accepted: true });
     expect(relay.accept(command)).toEqual({ accepted: false, reason: "out_of_sequence" });
+  });
+
+  it("runs Phase 15 session reconnect and replay evidence without settlement authority", () => {
+    const runtime = new Phase15SessionRuntime({
+      sessionId: "lootable-session-a",
+      sessionType: "lootable_arena",
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      reconnectGraceMs: 30_000,
+      requiredRiskConfirmations: ["lootable_match", "at_risk_inventory"],
+      createdAtMs: 1_000,
+    });
+
+    expect(
+      runtime.submitCommand({
+        session_id: "lootable-session-a",
+        participant_id: "alpha",
+        character_id: "unit-alpha",
+        sequence: 1,
+        command_type: "move",
+        payload: { to: { x: 1, y: 0 } },
+        client_timestamp_ms: 1_100,
+        previous_hash: "sha256:" + "0".repeat(64),
+        risk_confirmations: ["lootable_match"],
+      }),
+    ).toEqual({ accepted: false, reason: "missing_risk_confirmation" });
+
+    const accepted = runtime.submitCommand({
+      session_id: "lootable-session-a",
+      participant_id: "alpha",
+      character_id: "unit-alpha",
+      sequence: 1,
+      command_type: "move",
+      payload: { to: { x: 1, y: 0 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: "sha256:" + "0".repeat(64),
+      signature_placeholder: "signed-by-alpha",
+      risk_confirmations: ["lootable_match", "at_risk_inventory"],
+    });
+    expect(accepted.accepted).toBe(true);
+    expect(accepted.commandHash).toMatch(/^sha256:/);
+
+    runtime.markDisconnected("alpha", 2_000);
+    expect(runtime.reconnect("alpha", 20_000)).toMatchObject({
+      accepted: true,
+      command_cursor: 1,
+      replay_from_sequence: 2,
+      snapshot_required: true,
+      settlementAuthority: false,
+    });
+
+    const sharedPostState = phase15StableHash({ units: { alpha: { hp: 8 }, beta: { hp: 5 } } });
+    const evidence = runtime.assembleReplayEvidence({
+      alpha: sharedPostState,
+      beta: sharedPostState,
+    });
+
+    expect(evidence).toMatchObject({
+      schemaVersion: "phase15.session_runtime_replay.v1",
+      authority: "non_canonical_session_runtime",
+      session_id: "lootable-session-a",
+      session_type: "lootable_arena",
+      desync_detected: false,
+      validation_mode: "strict",
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+      participant_cursors: { alpha: 1, beta: 0 },
+    });
+    expect(evidence.command_log_hash).toMatch(/^sha256:/);
+    expect(evidence.replay_hash).toMatch(/^sha256:/);
+    expect(evidence.disconnected_participants).toEqual([]);
+  });
+
+  it("quarantines Phase 15 desync evidence and blocks expired reconnect resume", () => {
+    const runtime = new Phase15SessionRuntime({
+      sessionId: "hardcore-session-a",
+      sessionType: "hardcore_zone",
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "1".repeat(64),
+      rulesetHash: "sha256:" + "2".repeat(64),
+      preStateHash: "sha256:" + "3".repeat(64),
+      reconnectGraceMs: 5_000,
+      requiredRiskConfirmations: ["hardcore_death"],
+    });
+
+    runtime.markDisconnected("beta", 10_000);
+    expect(runtime.reconnect("beta", 20_001)).toMatchObject({
+      accepted: false,
+      reason: "reconnect_grace_expired",
+      snapshot_required: true,
+      settlementAuthority: false,
+    });
+
+    expect(
+      runtime.submitCommand(
+        {
+          session_id: "hardcore-session-a",
+          participant_id: "beta",
+          character_id: "unit-beta",
+          sequence: 1,
+          command_type: "wait",
+          payload: {},
+          client_timestamp_ms: 20_100,
+          previous_hash: "sha256:" + "0".repeat(64),
+          risk_confirmations: ["hardcore_death"],
+        },
+        20_100,
+      ),
+    ).toEqual({ accepted: false, reason: "participant_disconnect_grace_expired" });
+
+    const evidence = runtime.assembleReplayEvidence({
+      alpha: phase15StableHash({ winner: "alpha" }),
+      beta: phase15StableHash({ winner: "beta" }),
+    });
+
+    expect(evidence.desync_detected).toBe(true);
+    expect(evidence.validation_mode).toBe("quarantine");
+    expect(evidence.settlement_recommendation).toBe("quarantine");
+    expect(evidence.disconnected_participants).toEqual(["beta"]);
+    expect(evidence.settlementAuthority).toBe(false);
   });
 
   it("redacts telemetry payloads with secret markers", () => {
