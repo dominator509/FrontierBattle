@@ -10,6 +10,7 @@ func _init() -> void:
 	_test_combat_board_and_result_evidence_pipeline()
 	_test_combat_initiative_targeting_status_death_runtime()
 	_test_phase10_tactical_combat_view_scene()
+	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
@@ -27,7 +28,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 22 checks")
+		print("Godot phase scaffold tests passed: 23 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -195,6 +196,39 @@ func _test_phase10_tactical_combat_view_scene() -> void:
 	_expect(summary.get("command_count") == 2, "phase10 tactical scene records movement and attack commands")
 	_expect(summary.get("last_result", {}).get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "phase10 tactical scene result remains unvalidated summary")
 	_expect(int(summary.get("units", {}).get("beta", {}).get("hp", -1)) == 2, "phase10 tactical scene applies attack damage")
+	view.free()
+
+func _test_phase11_progression_view_scene() -> void:
+	var view = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
+	view.load_character({
+		"character_id": "alpha",
+		"species_id": "human_terran",
+		"class_id": "engineer",
+		"level": 1,
+		"experience": 90,
+		"skill_points": 1,
+		"learned_skills": ["systems_basics"],
+		"authority_classification": "session_verified",
+		"ruleset_version": "phase11_20260521",
+		"stat_block": {"focus": 2},
+		"inventory_refs": [
+			{"item_ref": "field_tool", "location": "equipped", "soulbound": false},
+			{"item_ref": "stored_badge", "location": "secure_storage", "soulbound": false},
+			{"item_ref": "training_mark", "location": "carried", "soulbound": true}
+		],
+		"quest_state": {"quest_id": "restore_relay", "completed_objectives": []},
+		"reputation_tracks": {"settlement": 2}
+	})
+	var result: Dictionary = view.preview_progression_from_source("sha256:combat_result_fixture", 25)
+	_expect(result.get("schema_version") == "progression_result_phase11_20260521", "phase11 progression scene emits result schema")
+	_expect(result.get("source_event_hash") == "sha256:combat_result_fixture", "phase11 progression scene binds source event hash")
+	_expect(result.get("authority_classification") == "session_verified", "phase11 progression scene preserves validation authority")
+	_expect(int(result.get("level_after_candidate", 0)) == 2, "phase11 progression scene previews level gain")
+	_expect(result.get("skill_unlock_candidates", [])[0].get("can_unlock") == true, "phase11 progression scene previews skill unlock")
+	_expect(result.get("anti_cheat_flags", []).has("requires_session_validation"), "phase11 progression scene keeps validation flag")
+	var snapshot: Dictionary = view.progression_snapshot()
+	_expect(snapshot.get("authority") == "CLIENT_PREVIEW_NOT_CANONICAL", "phase11 progression scene declares non-canonical preview authority")
+	_expect(snapshot.get("inventory_summary", {}).get("at_risk", []).has("field_tool"), "phase11 progression scene surfaces inventory risk")
 	view.free()
 
 func _test_phase12_world_map_view_scene() -> void:

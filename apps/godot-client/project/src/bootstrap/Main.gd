@@ -11,12 +11,14 @@ const DeterministicStateHasher = preload("res://src/simulation/DeterministicStat
 const InputRouter = preload("res://src/input/InputRouter.gd")
 const Phase09GuiUpdateOverlay = preload("res://src/gui/phase09_gui_update_overlay_20260521.gd")
 const Phase10TacticalCombatView = preload("res://src/combat/phase10_tactical_combat_view_20260527.gd")
+const Phase11ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Phase12WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
 var gui_update_overlay: Phase09GuiUpdateOverlay
 var tactical_combat_view: Phase10TacticalCombatView
+var progression_view: Phase11ProgressionView
 var world_map_view: Phase12WorldMapView
 
 func _ready() -> void:
@@ -43,6 +45,11 @@ func _ready() -> void:
     tactical_combat_view.name = "Phase10TacticalCombatView"
     tactical_combat_view.visible = false
     add_child(tactical_combat_view)
+
+    progression_view = Phase11ProgressionView.new()
+    progression_view.name = "Phase11ProgressionView"
+    progression_view.visible = false
+    add_child(progression_view)
 
     world_map_view = Phase12WorldMapView.new()
     world_map_view.name = "Phase12WorldMapView"

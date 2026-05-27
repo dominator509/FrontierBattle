@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot RPG Progression View
+- Added a mounted Phase 11 progression `Control` that binds a Phase 10-style source result hash into XP, level, skill, quest, reputation, stat, inventory-risk, and result-package previews.
+- Mounted the progression view during Godot bootstrap.
+- Expanded the Godot headless phase runner from 22 to 23 checks for validation-bound RPG progression scene behavior.
+
 ## 2026-05-27 - Godot World Map View
 - Added a mounted Phase 12 world map `Control` that loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings, and exposes validation-bound encounter anchors.
 - Mounted the world map view during Godot bootstrap.

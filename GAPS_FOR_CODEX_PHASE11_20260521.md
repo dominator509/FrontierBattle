@@ -15,8 +15,9 @@
 - Stack selected: Godot 4.x/GDScript-first + Base/EVM/Solidity/Foundry + TypeScript indexer/API.
 
 ## Phase 11 Gaps
-- Godot editor/runtime loading has not been validated.
-- GDScript compilation has not been validated.
+- Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd`.
+- The mounted Phase 11 progression view binds a Phase 10-style source event hash into a deterministic progression preview, XP/level candidate, skill unlock candidate, quest/reputation/stat deltas, inventory risk summary, and `progression_result_phase11_20260521` result package while preserving `CLIENT_PREVIEW_NOT_CANONICAL` authority.
+- Remaining work: editor visual polish, production balance data, validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas are provisional scaffold values only.
 - Skill tree, class, and species balance are not final.
 - Inventory/equipment hooks are not final NFT item implementation.
@@ -27,10 +28,10 @@
 - No PvP anti-farm XP validation exists yet.
 
 ## Recommended Codex Tasks Later
-- Add Godot runtime tests for RPG scaffolds.
-- Implement deterministic hashing for progression state.
+- Broaden Godot runtime tests and fixtures for RPG progression scenes.
+- Continue hardening deterministic hashing for progression state across production fixtures.
 - Build JSON schema validation in CI.
-- Connect progression candidates to Phase 10 combat results.
+- Continue connecting progression candidates to Phase 10 combat results through validator/indexer review paths.
 - Build validator/indexer review path for session-verified progression.
 - Add property-based tests for XP/level edge cases.
 - Add build legality tests for class/species/equipment/skill interactions.
