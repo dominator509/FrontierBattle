@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_phase12_world_map_view_scene()
 	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
+	_test_phase17_local_mod_loader_runtime()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
@@ -30,7 +31,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 25 checks")
+		print("Godot phase scaffold tests passed: 26 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -378,6 +379,44 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	var snapshot: Dictionary = view.creator_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene declares editor authority boundary")
 	view.free()
+
+func _test_phase17_local_mod_loader_runtime() -> void:
+	var loader = _load_repo_script("engine/mod-runtime/phase17_local_mod_loader_20260521.gd").new()
+	var registry = _load_repo_script("engine/mod-runtime/phase17_content_pack_registry_20260521.gd").new()
+	var pack: Dictionary = _read_repo_json("content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json")
+	var loaded: Dictionary = loader.load_local_pack(pack)
+	_expect(loaded.get("ok") == true, "phase17 local mod loader accepts fixture pack")
+	_expect(loaded.get("authority") == "local_mod_loader_evidence_only", "phase17 local mod loader remains evidence-only")
+	_expect(loaded.get("canonical_authority") == false, "phase17 local mod loader is not canonical authority")
+	_expect(loaded.get("official_progression_allowed") == false, "phase17 local mod loader blocks official progression")
+	_expect(loaded.get("settlement_allowed") == false, "phase17 local mod loader blocks settlement")
+	_expect(loaded.get("governance_activation_allowed") == false, "phase17 local mod loader blocks governance activation")
+	_expect(loaded.get("creator_code_execution_allowed") == false, "phase17 local mod loader blocks creator code execution")
+	_expect(loaded.get("proposal_export_allowed") == true, "phase17 local mod loader allows proposal export evidence")
+	_expect(loaded.get("loadable_modules", []).size() == 2, "phase17 local mod loader loads data-only modules")
+	_expect(loaded.get("blocked_modules", []).is_empty(), "phase17 local mod loader has no blocked fixture modules")
+	registry.register_pack(pack.get("content_pack_id", ""), {
+		"canon_status": pack.get("canon_status", ""),
+		"module_count": loaded.get("loadable_modules", []).size(),
+	})
+	_expect(registry.get_pack_status(pack.get("content_pack_id", "")) == "local", "phase17 content pack registry tracks local status")
+	_expect(not registry.is_canonical_active(pack.get("content_pack_id", "")), "phase17 content pack registry keeps local pack non-canonical")
+	var unsafe_pack := pack.duplicate(true)
+	unsafe_pack["canon_status"] = "active"
+	unsafe_pack["content_modules"].append({
+		"module_type": "map",
+		"module_id": "unsafe-scripted-map",
+		"content_hash": "sha256:" + "b".repeat(64),
+		"script": "run_untrusted_code()",
+		"settlement_authority": true
+	})
+	var unsafe_loaded: Dictionary = loader.load_local_pack(unsafe_pack)
+	_expect(not unsafe_loaded.get("ok", true), "phase17 local mod loader rejects unsafe pack")
+	_expect(unsafe_loaded.get("blockers", []).has("local_pack_canon_boundary_invalid"), "phase17 local mod loader blocks active canon claim")
+	_expect(unsafe_loaded.get("blocked_modules", []).size() == 1, "phase17 local mod loader blocks creator-code module")
+	var blocked: Dictionary = unsafe_loaded.get("blocked_modules", [])[0]
+	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:script"), "phase17 local mod loader blocks script key")
+	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:settlement_authority"), "phase17 local mod loader blocks settlement authority key")
 
 func _test_rpg_progression_candidate_requires_validation() -> void:
 	var resolver = _load_repo_script("engine/rpg-runtime/phase11_progression_resolver_20260521.gd").new()

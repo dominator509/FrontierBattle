@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot Local Mod Loader Runtime
+- Expanded the Phase 17 Godot local mod loader from a boolean boundary check into a data-only pack loading summary with non-canonical authority, warning, module, and proposal-export evidence.
+- Added module safety checks that reject unsupported module types, invalid hashes, creator script keys, and canonical/settlement/governance authority claims.
+- Expanded the Godot headless phase runner from 25 to 26 checks with local mod pack loading and unsafe creator-code rejection coverage.
+
 ## 2026-05-27 - World Settlement Handoff Evidence
 - Added a Phase 21 non-canonical world/title settlement handoff helper for land deeds, home bases, locker vaults, shop purchases, vehicle/mount/ship titles, and title/NFT registry review.
 - Added validation that blocks client-requested canonical settlement and requires validator evidence for economy- or ownership-sensitive handoffs.
