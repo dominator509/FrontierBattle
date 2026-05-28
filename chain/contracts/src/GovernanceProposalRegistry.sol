@@ -19,7 +19,9 @@ contract GovernanceProposalRegistry is UniverseAccess {
         uint64 votingStartsAt,
         uint64 votingEndsAt
     );
-    event ProposalVoteCast(bytes32 indexed proposalId, address indexed voter, bool supportVote, uint256 weight);
+    event ProposalVoteCast(
+        bytes32 indexed proposalId, address indexed voter, bool supportVote, uint256 weight
+    );
     event ProposalStatusChanged(
         bytes32 indexed proposalId,
         CanonicalTypes.CanonStatus previousStatus,
@@ -30,9 +32,14 @@ contract GovernanceProposalRegistry is UniverseAccess {
     error ProposalAlreadyExists(bytes32 proposalId);
     error AlreadyVoted(bytes32 proposalId, address voter);
     error VotingClosed(bytes32 proposalId);
+    error InvalidVotingWindow(uint64 votingStartsAt, uint64 votingEndsAt);
+    error ZeroVoteWeight();
     error EmptyManifestHash();
 
-    constructor(address initialGovernance, address initialGuardian)
+    constructor(
+        address initialGovernance,
+        address initialGuardian
+    )
         UniverseAccess(initialGovernance, initialGuardian)
     {}
 
@@ -42,8 +49,15 @@ contract GovernanceProposalRegistry is UniverseAccess {
         uint64 votingStartsAt,
         uint64 votingEndsAt,
         bytes32 salt
-    ) external whenNotPaused returns (bytes32 proposalId) {
+    )
+        external
+        whenNotPaused
+        returns (bytes32 proposalId)
+    {
         if (manifestHash == bytes32(0)) revert EmptyManifestHash();
+        if (votingStartsAt > votingEndsAt) {
+            revert InvalidVotingWindow(votingStartsAt, votingEndsAt);
+        }
         proposalId = keccak256(abi.encode(targetRecordId, manifestHash, msg.sender, salt));
         if (proposalExists[proposalId]) revert ProposalAlreadyExists(proposalId);
         proposals[proposalId] = CanonicalTypes.ProposalRecord({
@@ -60,21 +74,26 @@ contract GovernanceProposalRegistry is UniverseAccess {
         });
         proposalExists[proposalId] = true;
         emit ProposalCreated(
-            proposalId,
-            targetRecordId,
-            manifestHash,
-            msg.sender,
-            votingStartsAt,
-            votingEndsAt
+            proposalId, targetRecordId, manifestHash, msg.sender, votingStartsAt, votingEndsAt
         );
     }
 
-    function castSignalVote(bytes32 proposalId, bool supportVote, uint256 weight) external whenNotPaused {
+    function castSignalVote(
+        bytes32 proposalId,
+        bool supportVote,
+        uint256 weight
+    )
+        external
+        whenNotPaused
+    {
         if (!proposalExists[proposalId]) revert ProposalNotFound(proposalId);
         if (hasVoted[proposalId][msg.sender]) revert AlreadyVoted(proposalId, msg.sender);
+        if (weight == 0) revert ZeroVoteWeight();
         CanonicalTypes.ProposalRecord storage proposal = proposals[proposalId];
         uint64 currentVotingTime = _currentVotingTime();
-        if (currentVotingTime < proposal.votingStartsAt || currentVotingTime > proposal.votingEndsAt) {
+        if (
+            currentVotingTime < proposal.votingStartsAt || currentVotingTime > proposal.votingEndsAt
+        ) {
             revert VotingClosed(proposalId);
         }
         hasVoted[proposalId][msg.sender] = true;
@@ -86,7 +105,10 @@ contract GovernanceProposalRegistry is UniverseAccess {
         emit ProposalVoteCast(proposalId, msg.sender, supportVote, weight);
     }
 
-    function setProposalStatus(bytes32 proposalId, CanonicalTypes.CanonStatus nextStatus)
+    function setProposalStatus(
+        bytes32 proposalId,
+        CanonicalTypes.CanonStatus nextStatus
+    )
         external
         onlyGovernance
     {

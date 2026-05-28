@@ -9,7 +9,8 @@
 
 ### Governance / Contracts
 - Phase 13 governance contracts are scaffolds only.
-- Foundry/Solidity compilation is not validated.
+- Foundry/Solidity compilation, lifecycle tests, fuzz/property tests, and targeted registry invariants are validated locally for the current scaffold contracts.
+- The bootstrap governance proposal registry rejects empty manifests, inverted voting windows, zero-weight signal votes, duplicate proposals, duplicate voters, and out-of-window votes locally.
 - No audited Governor/Timelock deployment exists.
 - Proposal thresholds, quorum, voting period, timelock, and eligible voting weight are placeholders.
 - Final treasury/reward mechanics are not designed.
@@ -34,4 +35,4 @@
 
 ### Validation
 - Phase 13 Python validation checks file presence, required content, schema/fixture shape, and stale-status language only.
-- It does not validate production governance correctness.
+- Foundry now validates scaffold proposal lifecycle/access/clock boundaries and targeted invariants, but it does not validate production governance correctness.

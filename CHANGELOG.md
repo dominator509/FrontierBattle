@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Governance Proposal Guard Hardening
+- Hardened the bootstrap governance proposal registry so inverted voting windows and zero-weight signal votes are rejected on-chain.
+- Expanded Foundry lifecycle coverage for invalid proposal windows, empty manifests, and zero-weight votes.
+- Deepened governance proposal invariants with adversarial invalid-window and zero-weight vote attempts while preserving randomized valid voting-window checks.
+- Refreshed the deterministic scaffold gas snapshot for the updated contract guard surface.
+
 ## 2026-05-27 - Godot Visual Runtime Overlay
 - Replaced the Phase 14 no-op visual debug overlay with a mounted `Control` that validates the visual manifest presentation-only boundary, required warning states, accessibility flags, and asset-pack hash shape.
 - Mounted the Phase 14 visual overlay during Godot bootstrap.

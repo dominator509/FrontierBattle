@@ -20,7 +20,7 @@ npm test
 ## Scope
 - Covers the deterministic Foundry scaffold tests.
 - Excludes fuzz and invariant tests from the gas snapshot because those summary rows can vary and are already covered by `forge test -vvv`.
-- Includes the bootstrap governance proposal voting-window sampled-clock test.
+- Includes the bootstrap governance proposal voting-window sampled-clock test plus invalid-window and zero-weight vote guard coverage.
 - Adds scaffold gas ceilings in `GAS_BUDGETS_PHASE21_20260524.json` for core write/deploy paths, checked by the TypeScript test suite.
 - Adds a non-canonical formal gas-review readiness gate in `tools/contracts/phase21_contract_gas_budget_gate_20260524.ts` that blocks production readiness until Base Sepolia/Base mainnet fee assumptions, deployment/core write gas reports, reviewed budgets, reapproval evidence, and independent audit evidence are present.
 - Uses the current `foundry.toml` compiler settings: Solidity 0.8.24, Cancun EVM, optimizer enabled, 200 runs, `via_ir = true`.

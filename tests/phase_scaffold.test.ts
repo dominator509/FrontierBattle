@@ -2692,7 +2692,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
     expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-      gasUsed: 10_423_082,
+      gasUsed: 10_446_340,
       maxGas: 12_000_000,
       category: "deployment",
     });

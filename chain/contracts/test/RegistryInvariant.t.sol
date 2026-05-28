@@ -812,7 +812,12 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         bytes32 target = _hash("target", seed);
         bytes32 manifest = _hash("manifest", seed);
         bytes32 salt = _salt(seed);
-        bytes32 proposalId = proposals.createProposal(target, manifest, 0, type(uint64).max, salt);
+        // Cast is safe because the modulo result is bounded to 30 days.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 votingStartsAt = uint64(seed % 30 days);
+        uint64 votingEndsAt = votingStartsAt + uint64(1 + (seed % 7 days));
+        bytes32 proposalId =
+            proposals.createProposal(target, manifest, votingStartsAt, votingEndsAt, salt);
 
         proposalIds.push(proposalId);
         expectedTarget[proposalId] = target;
@@ -826,13 +831,46 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
         if (handlerVoted[proposalId]) return;
 
-        proposals.castSignalVote(proposalId, supportVote, weight);
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        VM.warp(proposal.votingStartsAt);
+        uint256 nonzeroWeight = 1 + (weight % type(uint128).max);
+        proposals.castSignalVote(proposalId, supportVote, nonzeroWeight);
         handlerVoted[proposalId] = true;
         if (supportVote) {
-            expectedYesVotes[proposalId] = weight;
+            expectedYesVotes[proposalId] = nonzeroWeight;
         } else {
-            expectedNoVotes[proposalId] = weight;
+            expectedNoVotes[proposalId] = nonzeroWeight;
         }
+    }
+
+    function adversaryCreateInvalidWindow(uint256 seed) external {
+        if (address(proposals) == address(0)) return;
+
+        uint64 votingStartsAt = uint64(2 + (seed % 30 days));
+        uint64 votingEndsAt = votingStartsAt - 1;
+        try proposals.createProposal(
+            _hash("invalid-window-target", seed),
+            _hash("invalid-window-manifest", seed),
+            votingStartsAt,
+            votingEndsAt,
+            _salt(seed)
+        ) returns (
+            bytes32 proposalId
+        ) {
+            proposalIds.push(proposalId);
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryCastZeroWeight(uint256 proposalSeed) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+
+        VM.warp(proposal.votingStartsAt);
+        try proposals.castSignalVote(proposalId, true, 0) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
     }
 
     function setStatus(uint256 proposalSeed, uint256 statusSeed) external {
@@ -898,12 +936,15 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](5);
+        bytes4[] memory selectors = new bytes4[](7);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
         selectors[3] = GovernanceProposalRegistryInvariantHandler.adversarySetStatus.selector;
         selectors[4] = GovernanceProposalRegistryInvariantHandler.adversaryPause.selector;
+        selectors[5] =
+            GovernanceProposalRegistryInvariantHandler.adversaryCreateInvalidWindow.selector;
+        selectors[6] = GovernanceProposalRegistryInvariantHandler.adversaryCastZeroWeight.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -924,8 +965,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
             assertEq(proposal.manifestHash, handler.expectedManifest(proposalId));
             assertTrue(proposal.manifestHash != bytes32(0));
             assertEq(proposal.proposer, address(handler));
-            assertEq(proposal.votingStartsAt, 0);
-            assertEq(proposal.votingEndsAt, type(uint64).max);
+            assertLe(proposal.votingStartsAt, proposal.votingEndsAt);
             assertEq(proposal.yesVotes, handler.expectedYesVotes(proposalId));
             assertEq(proposal.noVotes, handler.expectedNoVotes(proposalId));
             assertEq(uint256(proposal.status), uint256(handler.expectedStatus(proposalId)));

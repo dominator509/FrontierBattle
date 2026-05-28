@@ -271,6 +271,10 @@ contract RegistryLifecycleTest is Test {
         );
         proposals.castSignalVote(proposalId, false, 1);
 
+        vm.prank(BOB);
+        vm.expectRevert(GovernanceProposalRegistry.ZeroVoteWeight.selector);
+        proposals.castSignalVote(proposalId, true, 0);
+
         vm.prank(ALICE);
         proposals.castSignalVote(proposalId, false, 2);
 
@@ -303,6 +307,32 @@ contract RegistryLifecycleTest is Test {
         proposals.castSignalVote(futureProposalId, true, 1);
     }
 
+    function testProposalCreationRejectsEmptyManifestAndInvalidVotingWindow() public {
+        vm.expectRevert(GovernanceProposalRegistry.EmptyManifestHash.selector);
+        proposals.createProposal(
+            keccak256("empty-manifest-target"),
+            bytes32(0),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256("empty-manifest-salt")
+        );
+
+        uint64 opensAt = uint64(block.timestamp + 2 days);
+        uint64 closesAt = uint64(block.timestamp + 1 days);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceProposalRegistry.InvalidVotingWindow.selector, opensAt, closesAt
+            )
+        );
+        proposals.createProposal(
+            keccak256("invalid-window-target"),
+            keccak256("invalid-window-manifest"),
+            opensAt,
+            closesAt,
+            keccak256("invalid-window-salt")
+        );
+    }
+
     function testProposalVotingWindowUsesInclusiveSampledClock() public {
         uint64 opensAt = uint64(block.timestamp + 1 days);
         uint64 closesAt = uint64(block.timestamp + 2 days);
@@ -316,9 +346,7 @@ contract RegistryLifecycleTest is Test {
 
         vm.warp(opensAt - 1);
         vm.expectRevert(
-            abi.encodeWithSelector(
-                GovernanceProposalRegistry.VotingClosed.selector, proposalId
-            )
+            abi.encodeWithSelector(GovernanceProposalRegistry.VotingClosed.selector, proposalId)
         );
         proposals.castSignalVote(proposalId, true, 1);
 
@@ -430,6 +458,8 @@ contract RegistryLifecycleTest is Test {
     )
         public
     {
+        yesWeight = uint128(bound(yesWeight, 1, type(uint128).max));
+        noWeight = uint128(bound(noWeight, 1, type(uint128).max));
         address voter = _usableVoter(secondVoter);
         bytes32 proposalId = proposals.createProposal(
             keccak256("fuzz-proposal-target"),
