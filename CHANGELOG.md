@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-28 - Phase 15 Anti-Cheat Integrity Review
+- Expanded the Phase 15 network integrity monitor from a simple risk score into a non-canonical anti-cheat review package for command timing, impossible movement/action, cooldown, invalid hash, desync, disconnect, repeated kill/loot, duplicate device/session, and reward-quarantine signals.
+- Added Vitest coverage for clean high-risk review and quarantined anomaly review while preserving `settlementAuthority: false`.
+- Extended Phase 15 and Phase 19 validation to require the anti-cheat handoff markers from the roadmap.
+
 ## 2026-05-27 - Phase 18 Telemetry Admin Dashboard Model
 - Expanded the Phase 18 telemetry admin dashboard model from impact sorting into a non-canonical local admin view with role scoping, access logging, raw-message suppression, symbol artifact coverage, and privacy request queue summaries.
 - Added Vitest coverage for safe dashboard review and blocked public/raw-message/missing-symbol access paths.

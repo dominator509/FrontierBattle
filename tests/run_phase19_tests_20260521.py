@@ -69,6 +69,15 @@ for control in ['deterministic_replay', 'hash_verification', 'schema_validation'
 security_gate = (ROOT / f'tools/testing/phase19_security_gate_model_{DATE}.ts').read_text()
 for term in ['evidence_only', 'deterministic_replay', 'canon_activation', 'creator_package_upload']:
     assert term in security_gate, f'Missing security gate term: {term}'
+integrity_monitor = (ROOT / f'networking/anti-cheat/phase15_network_integrity_monitor_{DATE}.ts').read_text()
+for term in [
+    'non_canonical_anti_cheat_review',
+    'command_timing_anomaly',
+    'impossible_movement',
+    'replay_determinism_mismatch',
+    'reward_quarantine_required',
+]:
+    assert term in integrity_monitor, f'Missing anti-cheat integrity monitor term: {term}'
 test_registry = (ROOT / f'tools/testing/phase19_test_registry_{DATE}.ts').read_text()
 for term in ['REQUIRED_PHASE19_TEST_DOMAINS', 'do not directly settle canon', 'hardcore death']:
     assert term in test_registry, f'Missing test registry term: {term}'

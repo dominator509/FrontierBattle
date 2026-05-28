@@ -23,7 +23,7 @@
 - No real network transport has been integrated into Godot.
 - No live relay, TURN/WebRTC/WebSocket, or server infrastructure is deployed.
 - No production authentication/wallet-signature flow exists.
-- No production anti-cheat exists.
+- No production anti-cheat exists. Status update 2026-05-28: `networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts` now builds a local non-canonical anti-cheat review package for command timing anomalies, invalid previous hashes, illegal actions, impossible movement, cooldown violations, desyncs, suspicious disconnects, repeated kill/loot patterns, duplicate device/session risk, and reward quarantine recommendations. This is evidence-only local handoff coverage, not production enforcement.
 - No deterministic replay validator has been executed against real sessions.
 - Status update 2026-05-27: `networking/session-runtime/phase15_session_runtime_20260527.ts` now implements local reconnect grace handling, command cursor resume, required risk-confirmation enforcement, replay evidence assembly, desync quarantine, disconnected-participant tracking, validator-review settlement recommendations, explicit non-canonical settlement targets, and risk workflow handoffs for lootable arena, hostile corpse/ghost, bounty, and hardcore sessions without granting settlement authority.
 - Local TypeScript coverage now exercises lootable-arena reconnect/resume, hardcore-zone expired reconnect/desync quarantine, and hostile-zone/bounty settlement handoff target mapping.

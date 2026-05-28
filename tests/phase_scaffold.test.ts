@@ -7,6 +7,10 @@ import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_propo
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import { Phase15SessionRuntime, phase15StableHash } from "../networking/session-runtime/phase15_session_runtime_20260527";
+import {
+  buildPhase15NetworkIntegrityReview,
+  isPhase15NetworkIntegrityReviewCanonicalAuthority,
+} from "../networking/anti-cheat/phase15_network_integrity_monitor_20260521";
 import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
   evaluatePhase18TelemetryPrivacyTriage,
@@ -2501,6 +2505,85 @@ describe("Phase scaffold authority boundaries", () => {
       settlement_recommendation: "validator_review",
       settlementAuthority: false,
     });
+  });
+
+  it("builds Phase 15 anti-cheat integrity review without settlement authority", () => {
+    const review = buildPhase15NetworkIntegrityReview({
+      sessionId: "lootable-integrity-a",
+      sessionType: "lootable_arena",
+      commands: [
+        {
+          participantId: "alpha",
+          sequence: 1,
+          clientTimestampMs: 1_000,
+          serverReceivedAtMs: 1_080,
+          previousHashValid: true,
+          actionLegal: true,
+          distanceMoved: 3,
+          movementLimit: 3,
+          cooldownAvailable: true,
+        },
+      ],
+      desyncDetected: false,
+      disconnectedParticipants: [],
+      repeatedPairEvents: 0,
+      duplicateDeviceSessionRisk: false,
+      highValueRewardAttempt: true,
+    });
+
+    expect(isPhase15NetworkIntegrityReviewCanonicalAuthority()).toBe(false);
+    expect(review).toMatchObject({
+      schemaVersion: "phase15.network_integrity_review.v1",
+      authority: "non_canonical_anti_cheat_review",
+      validationMode: "strict",
+      riskScore: 0,
+      rewardQuarantine: false,
+      settlementRecommendation: "validator_review",
+      settlementAuthority: false,
+    });
+    expect(review.checks).toContain("command_timing_data_present");
+    expect(review.checks).toContain("anti_cheat_handoff_clean");
+    expect(review.checks).toContain("high_risk_session_requires_strict_review");
+  });
+
+  it("quarantines Phase 15 anti-cheat anomalies for validator review", () => {
+    const review = buildPhase15NetworkIntegrityReview({
+      sessionId: "hostile-integrity-a",
+      sessionType: "hostile_zone_pvp",
+      commands: [
+        {
+          participantId: "alpha",
+          sequence: 1,
+          clientTimestampMs: 2_000,
+          serverReceivedAtMs: 1_900,
+          previousHashValid: false,
+          actionLegal: false,
+          distanceMoved: 8,
+          movementLimit: 3,
+          cooldownAvailable: false,
+        },
+      ],
+      desyncDetected: true,
+      disconnectedParticipants: ["beta"],
+      repeatedPairEvents: 3,
+      duplicateDeviceSessionRisk: true,
+      highValueRewardAttempt: true,
+    });
+
+    expect(review.validationMode).toBe("quarantine");
+    expect(review.rewardQuarantine).toBe(true);
+    expect(review.settlementRecommendation).toBe("quarantine");
+    expect(review.flags).toContain("invalid_previous_hash:alpha:1");
+    expect(review.flags).toContain("illegal_action:alpha:1");
+    expect(review.flags).toContain("impossible_movement:alpha:1");
+    expect(review.flags).toContain("cooldown_violation:alpha:1");
+    expect(review.flags).toContain("command_timing_anomaly:alpha:1");
+    expect(review.flags).toContain("replay_determinism_mismatch");
+    expect(review.flags).toContain("suspicious_disconnect:beta");
+    expect(review.flags).toContain("repeated_kill_or_loot_pattern");
+    expect(review.flags).toContain("duplicate_device_session_risk");
+    expect(review.flags).toContain("reward_quarantine_required");
+    expect(review.settlementAuthority).toBe(false);
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

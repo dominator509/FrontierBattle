@@ -11,7 +11,7 @@ Phase 19 is complete. Phase 20 is next.
 - Smart-contract audit.
 - Production penetration testing.
 - Real multiplayer load/desync tests.
-- Production anti-cheat implementation.
+- Production anti-cheat implementation. Status update 2026-05-28: Phase 15 now has local non-canonical integrity review evidence for command timing, impossible movement/action, cooldown, invalid hash, desync, disconnect, repeated kill/loot, duplicate device/session, and reward quarantine signals. Production enforcement, live account graph analysis, legal policy, device lab review, and deployed validator service execution remain incomplete.
 - Mobile device performance profiling.
 - Memory-leak testing.
 - Asset pipeline performance testing.

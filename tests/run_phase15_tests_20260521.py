@@ -76,6 +76,18 @@ for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_g
 relay = (ROOT / f"networking/relay/phase15_command_relay_{DATE}.ts").read_text(encoding="utf-8")
 for term in ["out_of_sequence", "bad_previous_hash", "sha256:"]:
     assert term in relay, f"relay missing command ordering/hash guard: {term}"
+integrity = (ROOT / f"networking/anti-cheat/phase15_network_integrity_monitor_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "non_canonical_anti_cheat_review",
+    "command_timing_anomaly",
+    "impossible_movement",
+    "replay_determinism_mismatch",
+    "repeated_kill_or_loot_pattern",
+    "duplicate_device_session_risk",
+    "reward_quarantine_required",
+    "settlementAuthority: false",
+]:
+    assert term in integrity, f"integrity monitor missing anti-cheat handoff term: {term}"
 settlement = (ROOT / "engine/network-runtime" / f"phase15_settlement_pipeline_client_{DATE}.gd").read_text(encoding="utf-8")
 assert "canonical_change" in settlement and "false" in settlement.lower()
 
