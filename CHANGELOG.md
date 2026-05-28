@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Godot Visual Runtime Overlay
+- Replaced the Phase 14 no-op visual debug overlay with a mounted `Control` that validates the visual manifest presentation-only boundary, required warning states, accessibility flags, and asset-pack hash shape.
+- Mounted the Phase 14 visual overlay during Godot bootstrap.
+- Expanded the Godot headless phase runner from 24 to 25 checks for visual manifest/runtime warning behavior while preserving non-canonical presentation authority.
+
 ## 2026-05-27 - Repository Reconciliation Hash Hardening
 - Replaced executable placeholder hash output in Phase 10 command-log and Phase 11 progression-result runtime paths with deterministic SHA-256 hashes.
 - Implemented deterministic Phase 09 GUI manifest hash verification and fixed the verifier so required `allows_executable_code: false` / `allows_eval: false` policy keys are not rejected by name.

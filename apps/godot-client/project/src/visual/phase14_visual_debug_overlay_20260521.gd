@@ -1,12 +1,257 @@
 extends Control
 class_name Phase14VisualDebugOverlay20260521
 
-var visual_state_summary := {}
+const DEFAULT_VISUAL_MANIFEST := {
+	"manifest_version": "phase14-20260521-dev",
+	"manifest_id": "dev_visual_identity_phase14",
+	"phase": "14",
+	"authority_boundary": {
+		"presentation_only": true,
+		"cannot_control": [
+			"xp",
+			"loot",
+			"ownership",
+			"combat_results",
+			"canon_activation",
+			"governance_outcomes",
+			"item_minting",
+			"randomness"
+		]
+	},
+	"style_tokens": {
+		"theme_family": "original-retro-tactical-science-fantasy",
+		"semantic_colors": [
+			"safe",
+			"frontier",
+			"hostile",
+			"hardcore",
+			"bounty",
+			"contraband",
+			"canonical",
+			"proposal",
+			"warning",
+			"danger",
+			"success",
+			"neutral"
+		],
+		"rarity_tokens": ["common", "uncommon", "rare", "epic", "legendary", "relic"],
+		"typography_tokens": ["ui_body", "ui_title", "numeric_log", "warning_header"]
+	},
+	"warning_states": [
+		"hostile_zone",
+		"hardcore_zone",
+		"lootable_arena",
+		"bounty_marked",
+		"contraband",
+		"at_risk_inventory",
+		"corpse_escrow",
+		"ghost_guardian",
+		"proposal_non_canon",
+		"canon_activation"
+	],
+	"ui_surfaces": [
+		"tactical_combat",
+		"universe_map",
+		"character_sheet",
+		"inventory_storage",
+		"governance",
+		"warning_modal"
+	],
+	"asset_packs": [
+		{
+			"pack_id": "dev_ui_icons_phase14",
+			"status": "placeholder",
+			"content_hash": "sha256:d745e2d95c98555fda647a50c85120e6c7ba247877f5df40af6a55c129146a3e"
+		},
+		{
+			"pack_id": "dev_warning_frames_phase14",
+			"status": "placeholder",
+			"content_hash": "sha256:fb1a5b6d452695c8df5f263b9b4527e0abd3f19ab00e0471acf4df5f90d58ef6"
+		}
+	],
+	"accessibility": {
+		"color_only_indicators_allowed": false,
+		"supports_reduced_motion": true,
+		"supports_high_contrast": true,
+		"supports_scalable_text": true
+	}
+}
+
+const REQUIRED_WARNING_STATES := [
+	"hostile_zone",
+	"hardcore_zone",
+	"lootable_arena",
+	"bounty_marked",
+	"contraband",
+	"at_risk_inventory",
+	"corpse_escrow",
+	"ghost_guardian",
+	"proposal_non_canon",
+	"canon_activation"
+]
+
+const AUTHORITY_PROHIBITIONS := [
+	"xp",
+	"loot",
+	"ownership",
+	"combat_results",
+	"canon_activation",
+	"governance_outcomes"
+]
+
+var visual_state_summary: Dictionary = {}
+var visual_manifest: Dictionary = {}
+var last_warning_payload: Dictionary = {}
+
+var _layout: VBoxContainer
+var _title_label: Label
+var _authority_label: Label
+var _warning_label: Label
+var _accessibility_label: Label
+var _asset_label: Label
+
+func _ready() -> void:
+	_build_ui()
+	load_visual_manifest(DEFAULT_VISUAL_MANIFEST)
 
 func set_visual_state_summary(summary: Dictionary) -> void:
-    visual_state_summary = summary
-    queue_redraw()
+	visual_state_summary = summary.duplicate(true)
+	if summary.has("manifest"):
+		load_visual_manifest(summary.get("manifest", {}))
+	else:
+		_redraw()
 
-func _draw() -> void:
-    # Placeholder debug overlay only. Production UI scenes are out of Phase 14 scope.
-    pass
+func load_visual_manifest(manifest: Dictionary) -> Dictionary:
+	_build_ui()
+	visual_manifest = manifest.duplicate(true)
+	visual_state_summary = _build_summary(visual_manifest)
+	if visual_state_summary.get("missing_warning_states", []).is_empty():
+		last_warning_payload = build_warning_payload("hostile_zone", ["equipped_field_tool"], visual_manifest.get("manifest_version", "unknown"))
+	_redraw()
+	return visual_state_summary.duplicate(true)
+
+func build_warning_payload(state: String, risk_items: Array = [], ruleset_version: String = "unknown") -> Dictionary:
+	return {
+		"state": state,
+		"headline": _headline_for_state(state),
+		"risk_items": risk_items.duplicate(true),
+		"ruleset_version": ruleset_version,
+		"requires_confirmation": state in ["hostile_zone", "hardcore_zone", "lootable_arena", "contraband"],
+		"display_rule": "icon_plus_label_plus_text_not_color_only",
+		"presentation_only": true,
+		"canonical_authority": false
+	}
+
+func visual_snapshot() -> Dictionary:
+	return {
+		"manifest": visual_manifest.duplicate(true),
+		"summary": visual_state_summary.duplicate(true),
+		"last_warning_payload": last_warning_payload.duplicate(true),
+		"authority": "PRESENTATION_ONLY_NOT_CANONICAL",
+		"canonical_authority": false
+	}
+
+func _build_ui() -> void:
+	if is_instance_valid(_layout):
+		return
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	visible = true
+	_layout = VBoxContainer.new()
+	_layout.name = "VisualDebugLayout"
+	_layout.add_theme_constant_override("separation", 6)
+	add_child(_layout)
+	_title_label = Label.new()
+	_title_label.name = "TitleLabel"
+	_layout.add_child(_title_label)
+	_authority_label = Label.new()
+	_authority_label.name = "AuthorityLabel"
+	_layout.add_child(_authority_label)
+	_warning_label = Label.new()
+	_warning_label.name = "WarningLabel"
+	_layout.add_child(_warning_label)
+	_accessibility_label = Label.new()
+	_accessibility_label.name = "AccessibilityLabel"
+	_layout.add_child(_accessibility_label)
+	_asset_label = Label.new()
+	_asset_label.name = "AssetLabel"
+	_layout.add_child(_asset_label)
+
+func _build_summary(manifest: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	var missing_warning_states: Array[String] = []
+	var boundary: Dictionary = manifest.get("authority_boundary", {})
+	var cannot_control: Array = boundary.get("cannot_control", [])
+	if manifest.get("phase", "") != "14":
+		errors.append("phase14_visual_manifest_phase_mismatch")
+	if boundary.get("presentation_only", false) != true:
+		errors.append("phase14_visual_manifest_not_presentation_only")
+	for field in AUTHORITY_PROHIBITIONS:
+		if not cannot_control.has(field):
+			errors.append("phase14_visual_manifest_missing_authority_boundary:" + field)
+	for state in REQUIRED_WARNING_STATES:
+		if not manifest.get("warning_states", []).has(state):
+			missing_warning_states.append(state)
+	var accessibility: Dictionary = manifest.get("accessibility", {})
+	if accessibility.get("color_only_indicators_allowed", true) != false:
+		errors.append("phase14_visual_manifest_allows_color_only_risk")
+	for flag in ["supports_reduced_motion", "supports_high_contrast", "supports_scalable_text"]:
+		if accessibility.get(flag, false) != true:
+			errors.append("phase14_visual_manifest_missing_accessibility:" + flag)
+	for pack in manifest.get("asset_packs", []):
+		if not _is_sha256(str(pack.get("content_hash", ""))):
+			errors.append("phase14_visual_asset_pack_hash_invalid:" + str(pack.get("pack_id", "unknown")))
+	return {
+		"schema_version": "phase14.visual_runtime_summary.v1",
+		"manifest_id": manifest.get("manifest_id", ""),
+		"theme_family": manifest.get("style_tokens", {}).get("theme_family", ""),
+		"presentation_only": boundary.get("presentation_only", false),
+		"canonical_authority": false,
+		"warning_state_count": manifest.get("warning_states", []).size(),
+		"missing_warning_states": missing_warning_states,
+		"ui_surface_count": manifest.get("ui_surfaces", []).size(),
+		"asset_pack_count": manifest.get("asset_packs", []).size(),
+		"accessibility": accessibility.duplicate(true),
+		"errors": errors,
+		"ok": errors.is_empty() and missing_warning_states.is_empty()
+	}
+
+func _redraw() -> void:
+	if not is_instance_valid(_layout):
+		return
+	_title_label.text = "Visual Manifest: %s" % visual_state_summary.get("manifest_id", "unloaded")
+	_authority_label.text = "Presentation only: %s | Canon: %s" % [str(visual_state_summary.get("presentation_only", false)), str(visual_state_summary.get("canonical_authority", true))]
+	_warning_label.text = "Warning states: %d | Missing: %d" % [int(visual_state_summary.get("warning_state_count", 0)), visual_state_summary.get("missing_warning_states", []).size()]
+	_accessibility_label.text = "A11y: contrast=%s scale=%s reduced_motion=%s" % [
+		str(visual_state_summary.get("accessibility", {}).get("supports_high_contrast", false)),
+		str(visual_state_summary.get("accessibility", {}).get("supports_scalable_text", false)),
+		str(visual_state_summary.get("accessibility", {}).get("supports_reduced_motion", false))
+	]
+	_asset_label.text = "Asset packs: %d | Hash checked" % int(visual_state_summary.get("asset_pack_count", 0))
+
+func _headline_for_state(state: String) -> String:
+	match state:
+		"hostile_zone": return "Hostile Lootable PvP Area"
+		"hardcore_zone": return "Hardcore Consequence Area"
+		"lootable_arena": return "Consensual Lootable Arena Ruleset"
+		"bounty_marked": return "Bounty Status Active"
+		"contraband": return "Restricted Item / Local Law Warning"
+		"at_risk_inventory": return "Inventory At Risk"
+		"corpse_escrow": return "Corpse Escrow Active"
+		"ghost_guardian": return "Ghost Guardian Protecting Loot"
+		"proposal_non_canon": return "Proposal Preview - Not Canon"
+		"canon_activation": return "Canon Activation Record"
+		_: return "Universe Warning"
+
+func _is_sha256(value: String) -> bool:
+	if not value.begins_with("sha256:"):
+		return false
+	var body := value.substr(7)
+	if body.length() != 64:
+		return false
+	for i in range(body.length()):
+		if not body.substr(i, 1).to_lower() in "0123456789abcdef":
+			return false
+	return true

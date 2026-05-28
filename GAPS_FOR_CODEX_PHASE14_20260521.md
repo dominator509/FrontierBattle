@@ -16,14 +16,15 @@
 - Phase 13 governance scaffold validation passed.
 - Phase 14 visual identity/UI scaffold validation passed.
 - Status update 2026-05-27 reconciliation pass: visual asset-pack fixture hashes now use `sha256:<64 hex>` values and Phase 14 validation checks that asset-pack content hashes are content-addressed.
+- Status update 2026-05-27 Godot pass: `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd` now runs in the Godot headless phase runner and is mounted during bootstrap as a presentation-only visual runtime surface.
 
 ## Phase 14 Remaining Gaps
 - No final production art exists.
 - No final logo/brand system exists.
 - No final icon pack exists.
 - No final sprite sheet, avatar rig, animation set, tileset, terrain atlas, or portrait system exists.
-- No Godot visual runtime execution has been validated.
-- No UI scene implementation has been completed.
+- Godot visual runtime execution is now validated for the Phase 14 visual overlay, but production UI scene implementation remains incomplete.
+- No production UI scene implementation has been completed beyond scaffold/diagnostic overlay surfaces.
 - No visual manifest cryptographic signature flow has been implemented.
 - No real content-addressed asset pack fetch has been implemented.
 - No accessibility certification has been completed.

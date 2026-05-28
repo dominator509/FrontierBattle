@@ -12,6 +12,7 @@ func _init() -> void:
 	_test_phase10_tactical_combat_view_scene()
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
+	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
@@ -29,7 +30,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 24 checks")
+		print("Godot phase scaffold tests passed: 25 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -297,6 +298,23 @@ func _test_phase12_world_map_view_scene() -> void:
 	var snapshot: Dictionary = view.world_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
+	view.free()
+
+func _test_phase14_visual_debug_overlay_scene() -> void:
+	var view = load("res://src/visual/phase14_visual_debug_overlay_20260521.gd").new()
+	var manifest := _read_repo_json("content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json")
+	var summary: Dictionary = view.load_visual_manifest(manifest)
+	_expect(summary.get("ok") == true, "phase14 visual overlay validates dev visual manifest")
+	_expect(summary.get("presentation_only") == true, "phase14 visual overlay preserves presentation-only boundary")
+	_expect(summary.get("canonical_authority") == false, "phase14 visual overlay is not canonical authority")
+	_expect(int(summary.get("warning_state_count", 0)) >= 10, "phase14 visual overlay exposes warning state coverage")
+	_expect(summary.get("missing_warning_states", []).is_empty(), "phase14 visual overlay has no missing required warning states")
+	_expect(summary.get("accessibility", {}).get("color_only_indicators_allowed") == false, "phase14 visual overlay rejects color-only risk semantics")
+	var warning: Dictionary = view.build_warning_payload("hardcore_zone", ["field_tool"], "phase14-test-ruleset")
+	_expect(warning.get("requires_confirmation") == true, "phase14 visual overlay marks hardcore warning as confirmation-required")
+	_expect(warning.get("display_rule") == "icon_plus_label_plus_text_not_color_only", "phase14 visual overlay uses accessible warning display rule")
+	var snapshot: Dictionary = view.visual_snapshot()
+	_expect(snapshot.get("authority") == "PRESENTATION_ONLY_NOT_CANONICAL", "phase14 visual overlay declares non-canonical authority")
 	view.free()
 
 func _test_phase17_creator_proposal_view_scene() -> void:
