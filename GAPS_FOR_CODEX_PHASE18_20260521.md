@@ -14,7 +14,7 @@ Phase 18 is complete. Phase 19 is next.
 - Data retention compliance.
 - Screenshot capture/permission handling.
 - Production authentication/rate limiting for telemetry ingest.
-- Production admin dashboard.
+- Production admin dashboard. Status update 2026-05-27: `telemetry/backend/phase18_admin_dashboard_model_20260521.ts` now provides a local non-canonical admin dashboard view model for role-scoped dashboard groups, access logging, raw-message suppression, symbol artifact coverage, attachment metadata visibility, and deletion/export request queue summaries. This is local model/test coverage only, not a deployed production UI.
 - Security review of redaction completeness.
 
 ## Phase 19 Inputs

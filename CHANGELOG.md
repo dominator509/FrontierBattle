@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Phase 18 Telemetry Admin Dashboard Model
+- Expanded the Phase 18 telemetry admin dashboard model from impact sorting into a non-canonical local admin view with role scoping, access logging, raw-message suppression, symbol artifact coverage, and privacy request queue summaries.
+- Added Vitest coverage for safe dashboard review and blocked public/raw-message/missing-symbol access paths.
+- Extended Phase 18 validation to require the local admin dashboard and privacy-triage readiness markers.
+
 ## 2026-05-27 - Phase 10 Expanded Encounter Fixture
 - Added a Phase 10 encounter fixture loader and multi-unit fixture covering blockers, opposing teams, objective variants, and non-canonical reward-validation flags.
 - Updated the mounted tactical combat view so basic attack forecasts reject blocked orthogonal line of sight.

@@ -34,6 +34,7 @@ backend = [
     "telemetry/backend/phase18_crash_grouping_service_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
+    "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
 missing += [f"engine/telemetry-runtime/{name}" for name in runtime if not (ROOT / "engine/telemetry-runtime" / name).exists()]
@@ -69,5 +70,20 @@ for marker in ["private_key", "seed phrase", "mnemonic", "bearer"]:
 redactor = (ROOT / f"engine/telemetry-runtime/phase18_telemetry_redactor_{DATE}.gd").read_text(encoding="utf-8").lower()
 for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
     assert marker in redactor, f"telemetry redactor missing marker {marker}"
+
+dashboard = (ROOT / "telemetry/backend/phase18_admin_dashboard_model_20260521.ts").read_text(encoding="utf-8").lower()
+for marker in [
+    "non_canonical_telemetry_admin_dashboard",
+    "admin_dashboard_public_role_forbidden",
+    "admin_dashboard_raw_messages_forbidden",
+    "admin_dashboard_symbol_artifact_missing",
+    "admin_dashboard_privacy_request_blocked",
+    "settlementauthority: false",
+]:
+    assert marker in dashboard, f"telemetry admin dashboard missing marker {marker}"
+
+triage = (ROOT / "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts").read_text(encoding="utf-8").lower()
+for marker in ["crash_symbol_handling_configured", "retention_job_configured", "privacy_request_process_ready"]:
+    assert marker in triage, f"telemetry privacy triage missing marker {marker}"
 
 print("Phase 18 validation passed: 11 check groups passed.")

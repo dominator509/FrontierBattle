@@ -14,6 +14,10 @@ import {
   type Phase18TelemetryPrivacyOperations,
   type Phase18TelemetryTriageReport,
 } from "../telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525";
+import {
+  buildPhase18TelemetryAdminDashboardView,
+  isPhase18TelemetryAdminDashboardCanonicalAuthority,
+} from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -2749,6 +2753,141 @@ describe("Phase scaffold authority boundaries", () => {
     const serializedExport = JSON.stringify(result.developerTriageExport).toLowerCase();
     expect(serializedExport).not.toContain("auth token");
     expect(serializedExport).not.toContain("bearer");
+  });
+
+  it("builds a Phase 18 telemetry privacy admin dashboard view with symbol and privacy queues", () => {
+    const view = buildPhase18TelemetryAdminDashboardView({
+      groupedCrashes: [
+        {
+          groupKey: "group-network",
+          count: 5,
+          severity: "fatal",
+          classification: "NETWORK_DESYNC",
+          firstSeenUnix: 1770000000,
+          lastSeenUnix: 1770000300,
+          affectedVersions: ["0.0.0-phase21"],
+        },
+        {
+          groupKey: "group-mod",
+          count: 2,
+          severity: "error",
+          classification: "MOD_CONTENT_FAILURE",
+          firstSeenUnix: 1770000100,
+          lastSeenUnix: 1770000200,
+          affectedVersions: ["0.0.0-phase20"],
+        },
+      ],
+      filter: { classification: "NETWORK_DESYNC", appVersion: "0.0.0-phase21", sinceUnix: 1770000000 },
+      accessPolicy: {
+        viewerRole: "privacy_admin",
+        allowedClassifications: ["NETWORK_DESYNC"],
+        allowRawMessages: false,
+        allowAttachmentMetadata: true,
+        allowPrivacyRequestActions: true,
+      },
+      symbolArtifacts: [
+        {
+          appVersion: "0.0.0-phase21",
+          platform: "windows",
+          artifactHash: "sha256:" + "1".repeat(64),
+          sourceMapHash: "sha256:" + "2".repeat(64),
+          uploaded: true,
+        },
+      ],
+      privacyRequests: [
+        {
+          requestId: "privacy-export-1",
+          requestType: "export",
+          subjectHash: "userhash:dev-subject",
+          status: "ready_for_processing",
+        },
+        {
+          requestId: "privacy-delete-1",
+          requestType: "deletion",
+          subjectHash: "userhash:complete-subject",
+          status: "completed",
+        },
+      ],
+      accessLog: [
+        {
+          viewerIdHash: "adminhash:dev",
+          viewerRole: "privacy_admin",
+          action: "view_dashboard",
+          generatedAtUnix: 1770000400,
+        },
+      ],
+      generatedAtUnix: 1770000500,
+    });
+
+    expect(isPhase18TelemetryAdminDashboardCanonicalAuthority()).toBe(false);
+    expect(view).toMatchObject({
+      schemaVersion: "phase18.telemetry.admin_dashboard_view.v1",
+      authority: "non_canonical_telemetry_admin_dashboard",
+      status: "ready_for_local_admin_review",
+      hiddenGroupCount: 1,
+      rawMessagesVisible: false,
+      attachmentMetadataVisible: true,
+      settlementAuthority: false,
+      symbolCoverage: {
+        ready: true,
+        uploadedArtifactCount: 1,
+        missingVersions: [],
+      },
+      privacyRequestQueue: {
+        readyCount: 1,
+        blockedCount: 0,
+        completedCount: 1,
+      },
+    });
+    expect(view.visibleGroups).toHaveLength(1);
+    expect(view.visibleGroups[0]?.classification).toBe("NETWORK_DESYNC");
+    expect(view.checks).toContain("admin_dashboard_access_logged");
+    expect(view.checks).toContain("admin_dashboard_symbol_artifacts_ready");
+    expect(view.checks).toContain("admin_dashboard_privacy_queue_visible");
+  });
+
+  it("blocks unsafe Phase 18 telemetry privacy admin dashboard access and missing symbols", () => {
+    const view = buildPhase18TelemetryAdminDashboardView({
+      groupedCrashes: [
+        {
+          groupKey: "group-engine",
+          count: 1,
+          severity: "fatal",
+          classification: "ENGINE_CRASH",
+          firstSeenUnix: 1770000000,
+          lastSeenUnix: 1770000001,
+          affectedVersions: ["0.0.0-phase21"],
+        },
+      ],
+      filter: {},
+      accessPolicy: {
+        viewerRole: "public",
+        allowedClassifications: ["ENGINE_CRASH"],
+        allowRawMessages: true,
+        allowAttachmentMetadata: false,
+        allowPrivacyRequestActions: false,
+      },
+      symbolArtifacts: [],
+      privacyRequests: [
+        {
+          requestId: "privacy-delete-blocked",
+          requestType: "deletion",
+          subjectHash: "userhash:blocked",
+          status: "blocked",
+          blockers: ["legal_hold"],
+        },
+      ],
+      accessLog: [],
+      generatedAtUnix: 1770000600,
+    });
+
+    expect(view.status).toBe("blocked");
+    expect(view.rawMessagesVisible).toBe(false);
+    expect(view.blockers).toContain("admin_dashboard_public_role_forbidden");
+    expect(view.blockers).toContain("admin_dashboard_raw_messages_forbidden");
+    expect(view.blockers).toContain("admin_dashboard_access_log_missing");
+    expect(view.blockers).toContain("admin_dashboard_symbol_artifact_missing:0.0.0-phase21");
+    expect(view.blockers).toContain("admin_dashboard_privacy_request_blocked");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {
