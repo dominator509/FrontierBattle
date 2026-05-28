@@ -25,8 +25,8 @@
 - No production authentication/wallet-signature flow exists.
 - No production anti-cheat exists.
 - No deterministic replay validator has been executed against real sessions.
-- Status update 2026-05-27: `networking/session-runtime/phase15_session_runtime_20260527.ts` now implements local reconnect grace handling, command cursor resume, required risk-confirmation enforcement, replay evidence assembly, desync quarantine, disconnected-participant tracking, and validator-review settlement recommendations without granting settlement authority.
-- Local TypeScript coverage now exercises lootable-arena reconnect/resume and hardcore-zone expired reconnect/desync quarantine.
+- Status update 2026-05-27: `networking/session-runtime/phase15_session_runtime_20260527.ts` now implements local reconnect grace handling, command cursor resume, required risk-confirmation enforcement, replay evidence assembly, desync quarantine, disconnected-participant tracking, validator-review settlement recommendations, explicit non-canonical settlement targets, and risk workflow handoffs for lootable arena, hostile corpse/ghost, bounty, and hardcore sessions without granting settlement authority.
+- Local TypeScript coverage now exercises lootable-arena reconnect/resume, hardcore-zone expired reconnect/desync quarantine, and hostile-zone/bounty settlement handoff target mapping.
 - No live PvP, co-op, hostile-zone, bounty, lootable-arena, or hardcore networking has been tested against real deployed transport or real sessions.
 - No settlement transactions are emitted from networking.
 - No decentralized hosting exists; this is Phase 16.

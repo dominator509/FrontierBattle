@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Phase 15 Settlement Handoff Targets
+- Expanded the Phase 15 session runtime replay evidence with explicit non-canonical settlement targets for PvE, PvP, lootable arena, hostile corpse/ghost, bounty, and hardcore death/resurrection handoffs.
+- Added risk workflow markers for lootable arena inventory review, corpse/ghost handoff, bounty claim review, and hardcore resurrection-window handoff.
+- Expanded TypeScript coverage from 80 to 81 tests while preserving validator-review/quarantine recommendations and `settlementAuthority: false`.
+
 ## 2026-05-27 - Governance Proposal Guard Hardening
 - Hardened the bootstrap governance proposal registry so inverted voting windows and zero-weight signal votes are rejected on-chain.
 - Expanded Foundry lifecycle coverage for invalid proposal windows, empty manifests, and zero-weight votes.

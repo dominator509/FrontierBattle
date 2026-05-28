@@ -12,6 +12,21 @@ export type Phase15SessionType =
   | "hardcore_zone"
   | "local_dev_test";
 
+export type Phase15SettlementTarget =
+  | "xp_progression_settlement"
+  | "pve_loot_settlement"
+  | "pvp_result_settlement"
+  | "corpse_ghost_workflow_creation"
+  | "bounty_claim_settlement"
+  | "lootable_arena_outcome_evidence"
+  | "hardcore_death_resurrection_update";
+
+export type Phase15RiskWorkflow =
+  | "lootable_arena_at_risk_inventory_review"
+  | "corpse_ghost_handoff"
+  | "bounty_claim_review"
+  | "hardcore_resurrection_window_handoff";
+
 export interface Phase15RuntimeCommand {
   session_id: string;
   participant_id: string;
@@ -69,6 +84,8 @@ export interface Phase15ReplayEvidence {
   desync_detected: boolean;
   disconnected_participants: string[];
   validation_mode: "advisory" | "standard" | "strict" | "quarantine";
+  settlement_targets: Phase15SettlementTarget[];
+  risk_workflows: Phase15RiskWorkflow[];
   settlement_recommendation: "no_settlement" | "validator_review" | "quarantine";
   settlementAuthority: false;
 }
@@ -176,6 +193,8 @@ export class Phase15SessionRuntime {
     const uniquePostHashes = new Set(Object.values(postStateHashes));
     const desyncDetected = uniquePostHashes.size > 1;
     const validationMode = this.validationMode(desyncDetected);
+    const settlementTargets = this.settlementTargets();
+    const riskWorkflows = this.riskWorkflows();
     return {
       schemaVersion: "phase15.session_runtime_replay.v1",
       authority: "non_canonical_session_runtime",
@@ -195,6 +214,8 @@ export class Phase15SessionRuntime {
       desync_detected: desyncDetected,
       disconnected_participants: disconnected,
       validation_mode: validationMode,
+      settlement_targets: settlementTargets,
+      risk_workflows: riskWorkflows,
       settlement_recommendation: desyncDetected ? "quarantine" : validationMode === "advisory" ? "no_settlement" : "validator_review",
       settlementAuthority: false,
     };
@@ -217,6 +238,44 @@ export class Phase15SessionRuntime {
       return "strict";
     }
     return "standard";
+  }
+
+  private settlementTargets(): Phase15SettlementTarget[] {
+    switch (this.config.sessionType) {
+      case "solo_pve_online":
+      case "co_op_pve":
+        return ["xp_progression_settlement", "pve_loot_settlement"];
+      case "friendly_pvp":
+      case "ranked_pvp":
+        return ["pvp_result_settlement"];
+      case "lootable_arena":
+        return ["pvp_result_settlement", "lootable_arena_outcome_evidence"];
+      case "hostile_zone_pvp":
+        return ["pvp_result_settlement", "corpse_ghost_workflow_creation"];
+      case "bounty_pursuit":
+        return ["pvp_result_settlement", "bounty_claim_settlement"];
+      case "hardcore_zone":
+        return ["hardcore_death_resurrection_update"];
+      case "local_dev_test":
+      case "solo_pve_local":
+      default:
+        return [];
+    }
+  }
+
+  private riskWorkflows(): Phase15RiskWorkflow[] {
+    switch (this.config.sessionType) {
+      case "lootable_arena":
+        return ["lootable_arena_at_risk_inventory_review"];
+      case "hostile_zone_pvp":
+        return ["corpse_ghost_handoff"];
+      case "bounty_pursuit":
+        return ["bounty_claim_review"];
+      case "hardcore_zone":
+        return ["hardcore_resurrection_window_handoff"];
+      default:
+        return [];
+    }
   }
 
   private hasRequiredRiskConfirmations(command: Phase15RuntimeCommand): boolean {

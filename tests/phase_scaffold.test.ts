@@ -2393,6 +2393,8 @@ describe("Phase scaffold authority boundaries", () => {
       session_type: "lootable_arena",
       desync_detected: false,
       validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      risk_workflows: ["lootable_arena_at_risk_inventory_review"],
       settlement_recommendation: "validator_review",
       settlementAuthority: false,
       participant_cursors: { alpha: 1, beta: 0 },
@@ -2446,9 +2448,50 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(evidence.desync_detected).toBe(true);
     expect(evidence.validation_mode).toBe("quarantine");
+    expect(evidence.settlement_targets).toEqual(["hardcore_death_resurrection_update"]);
+    expect(evidence.risk_workflows).toEqual(["hardcore_resurrection_window_handoff"]);
     expect(evidence.settlement_recommendation).toBe("quarantine");
     expect(evidence.disconnected_participants).toEqual(["beta"]);
     expect(evidence.settlementAuthority).toBe(false);
+  });
+
+  it("maps Phase 15 hostile and bounty sessions into settlement handoff targets", () => {
+    const baseConfig = {
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "4".repeat(64),
+      rulesetHash: "sha256:" + "5".repeat(64),
+      preStateHash: "sha256:" + "6".repeat(64),
+      reconnectGraceMs: 10_000,
+    };
+    const sharedPostState = phase15StableHash({ winner: "alpha", validated: false });
+
+    const hostileEvidence = new Phase15SessionRuntime({
+      ...baseConfig,
+      sessionId: "hostile-zone-a",
+      sessionType: "hostile_zone_pvp",
+      requiredRiskConfirmations: ["lootable_zone"],
+    }).assembleReplayEvidence({ alpha: sharedPostState, beta: sharedPostState });
+    expect(hostileEvidence).toMatchObject({
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement", "corpse_ghost_workflow_creation"],
+      risk_workflows: ["corpse_ghost_handoff"],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    });
+
+    const bountyEvidence = new Phase15SessionRuntime({
+      ...baseConfig,
+      sessionId: "bounty-session-a",
+      sessionType: "bounty_pursuit",
+      requiredRiskConfirmations: ["bounty_target_exposure"],
+    }).assembleReplayEvidence({ alpha: sharedPostState, beta: sharedPostState });
+    expect(bountyEvidence).toMatchObject({
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement", "bounty_claim_settlement"],
+      risk_workflows: ["bounty_claim_review"],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    });
   });
 
   it("redacts telemetry payloads with secret markers", () => {
