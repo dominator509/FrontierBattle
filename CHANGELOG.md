@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - World Settlement Handoff Evidence
+- Added a Phase 21 non-canonical world/title settlement handoff helper for land deeds, home bases, locker vaults, shop purchases, vehicle/mount/ship titles, and title/NFT registry review.
+- Added validation that blocks client-requested canonical settlement and requires validator evidence for economy- or ownership-sensitive handoffs.
+- Expanded TypeScript coverage from 81 to 83 tests while preserving protocol-only canonical authority.
+
 ## 2026-05-27 - Phase 15 Settlement Handoff Targets
 - Expanded the Phase 15 session runtime replay evidence with explicit non-canonical settlement targets for PvE, PvP, lootable arena, hostile corpse/ghost, bounty, and hardcore death/resurrection handoffs.
 - Added risk workflow markers for lootable arena inventory review, corpse/ghost handoff, bounty claim review, and hardcore resurrection-window handoff.

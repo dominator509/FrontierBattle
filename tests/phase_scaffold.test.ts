@@ -64,6 +64,11 @@ import {
   type Phase21SignedArtifactTarget,
 } from "../tools/release/phase21_signed_artifact_evidence_gate_20260526";
 import {
+  buildPhase21WorldSettlementHandoff,
+  isPhase21WorldSettlementHandoffCanonicalAuthority,
+  type Phase21WorldSettlementIntent,
+} from "../tools/world/phase21_world_settlement_handoff_20260527";
+import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
@@ -2492,6 +2497,106 @@ describe("Phase scaffold authority boundaries", () => {
       settlement_recommendation: "validator_review",
       settlementAuthority: false,
     });
+  });
+
+  it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {
+    const baseIntent = {
+      actorId: "player-alpha",
+      zoneId: "zone-frontier-market",
+      canonRecordId: "record-frontier-001",
+      manifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      proposedStateHash: "sha256:" + "d".repeat(64),
+      clientEvidenceHash: "sha256:" + "e".repeat(64),
+      validationEvidenceHash: "sha256:" + "f".repeat(64),
+      economySensitive: true,
+      ownershipSensitive: true,
+      clientRequestedCanonicalSettlement: false,
+    };
+
+    const handoffs = [
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "land_claim",
+        contentKind: "LandParcel",
+        titleKind: "LandDeed",
+      }),
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "home_base_update",
+        contentKind: "Structure",
+        titleKind: "HomeBase",
+      }),
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "locker_storage_update",
+        contentKind: "Locker",
+        titleKind: "LockerVault",
+      }),
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "shop_purchase",
+        contentKind: "Shop",
+        ownershipSensitive: false,
+      }),
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "vehicle_title_update",
+        contentKind: "Vehicle",
+        titleKind: "VehicleTitle",
+      }),
+      buildPhase21WorldSettlementHandoff({
+        ...baseIntent,
+        action: "nft_title_update",
+        contentKind: "Shop",
+        titleKind: "ShopLicense",
+      }),
+    ];
+
+    expect(handoffs.map((handoff) => handoff.settlementTargets)).toEqual([
+      ["land_deed_title_review"],
+      ["home_base_permission_review"],
+      ["locker_vault_storage_review"],
+      ["shop_inventory_purchase_review"],
+      ["vehicle_mount_ship_title_review"],
+      ["ownership_title_registry_review"],
+    ]);
+    expect(handoffs.every((handoff) => handoff.accepted)).toBe(true);
+    expect(handoffs.every((handoff) => handoff.canonicalAuthority === false)).toBe(true);
+    expect(handoffs.every((handoff) => handoff.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(isPhase21WorldSettlementHandoffCanonicalAuthority()).toBe(false);
+  });
+
+  it("blocks unsafe Phase 21 world settlement handoffs before protocol review", () => {
+    const unsafeIntent: Phase21WorldSettlementIntent = {
+      action: "land_claim",
+      actorId: "player-alpha",
+      zoneId: "zone-frontier-market",
+      contentKind: "Shop",
+      titleKind: "LandDeed",
+      canonRecordId: "record-frontier-unsafe",
+      manifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      proposedStateHash: "sha256:" + "d".repeat(64),
+      clientEvidenceHash: "sha256:" + "e".repeat(64),
+      economySensitive: true,
+      ownershipSensitive: true,
+      clientRequestedCanonicalSettlement: true,
+    };
+
+    const handoff = buildPhase21WorldSettlementHandoff(unsafeIntent);
+    expect(handoff).toMatchObject({
+      schemaVersion: "phase21.world_settlement_handoff.v1",
+      authority: "non_canonical_world_settlement_handoff",
+      canonicalAuthority: false,
+      accepted: false,
+      settlementTargets: [],
+    });
+    expect(handoff.blockers).toContain("client_canonical_settlement_request_rejected");
+    expect(handoff.blockers).toContain("validator_evidence_required_for_sensitive_world_settlement");
+    expect(handoff.blockers).toContain("settlement_target_unmapped");
   });
 
   it("redacts telemetry payloads with secret markers", () => {
