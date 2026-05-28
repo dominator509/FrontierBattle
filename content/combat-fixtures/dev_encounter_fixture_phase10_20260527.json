@@ -1,0 +1,88 @@
+{
+  "schema_version": "phase10_encounter_fixture_20260527",
+  "match_id": "dev_encounter_phase10_line_of_sight",
+  "ruleset_id": "dev_square_grid_v0",
+  "canon_package_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "canonical_authority": false,
+  "settlement_authority": false,
+  "width": 5,
+  "height": 5,
+  "blockers": [
+    {
+      "x": 2,
+      "y": 1,
+      "terrain": "wall"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "terrain": "rubble"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "alpha_scout",
+      "team_id": "team_alpha",
+      "x": 0,
+      "y": 1,
+      "hp": 8,
+      "attack": 4,
+      "defense": 1,
+      "move": 3,
+      "range": 4,
+      "initiative": 7
+    },
+    {
+      "unit_id": "alpha_guard",
+      "team_id": "team_alpha",
+      "x": 0,
+      "y": 3,
+      "hp": 10,
+      "attack": 3,
+      "defense": 2,
+      "move": 2,
+      "range": 1,
+      "initiative": 3
+    },
+    {
+      "unit_id": "raider_rifle",
+      "team_id": "team_beta",
+      "x": 4,
+      "y": 1,
+      "hp": 6,
+      "attack": 3,
+      "defense": 1,
+      "move": 2,
+      "range": 3,
+      "initiative": 5
+    },
+    {
+      "unit_id": "raider_drone",
+      "team_id": "team_beta",
+      "x": 4,
+      "y": 4,
+      "hp": 4,
+      "attack": 2,
+      "defense": 0,
+      "move": 3,
+      "range": 2,
+      "initiative": 6
+    }
+  ],
+  "win_conditions": [
+    {
+      "type": "eliminate_team",
+      "target_team_id": "team_beta"
+    },
+    {
+      "type": "survive_rounds",
+      "round_count": 3,
+      "team_id": "team_alpha"
+    }
+  ],
+  "risk_flags": [
+    "fixture_only",
+    "no_settlement",
+    "validator_required_for_rewards"
+  ]
+}

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-27 - Phase 10 Expanded Encounter Fixture
+- Added a Phase 10 encounter fixture loader and multi-unit fixture covering blockers, opposing teams, objective variants, and non-canonical reward-validation flags.
+- Updated the mounted tactical combat view so basic attack forecasts reject blocked orthogonal line of sight.
+- Expanded Phase 10 validation and the Godot headless phase runner from 26 to 27 checks for encounter fixture loading and line-of-sight behavior.
+
 ## 2026-05-27 - Godot Local Mod Loader Runtime
 - Expanded the Phase 17 Godot local mod loader from a boolean boundary check into a data-only pack loading summary with non-canonical authority, warning, module, and proposal-export evidence.
 - Added module safety checks that reject unsupported module types, invalid hashes, creator script keys, and canonical/settlement/governance authority claims.

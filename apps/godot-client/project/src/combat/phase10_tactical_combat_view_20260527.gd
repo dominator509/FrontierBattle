@@ -108,6 +108,9 @@ func forecast_basic_attack(attacker_id: String, defender_id: String) -> Dictiona
 	if distance > range_value:
 		last_forecast = {"legal": false, "reason": "out_of_range", "distance": distance, "range": range_value}
 		return last_forecast
+	if not _has_line_of_sight(_unit_coord(attacker), _unit_coord(defender)):
+		last_forecast = {"legal": false, "reason": "line_of_sight_blocked", "distance": distance, "range": range_value}
+		return last_forecast
 	var damage: int = max(1, int(attacker.get("attack", 1)) - int(defender.get("defense", 0)))
 	var hp_before := int(defender.get("hp", 0))
 	last_forecast = {
@@ -258,3 +261,22 @@ func _coord_key(coord: Dictionary) -> String:
 
 func _manhattan(a: Dictionary, b: Dictionary) -> int:
 	return abs(int(a.get("x", 0)) - int(b.get("x", 0))) + abs(int(a.get("y", 0)) - int(b.get("y", 0)))
+
+func _has_line_of_sight(a: Dictionary, b: Dictionary) -> bool:
+	var ax := int(a.get("x", 0))
+	var ay := int(a.get("y", 0))
+	var bx := int(b.get("x", 0))
+	var by := int(b.get("y", 0))
+	if ax != bx and ay != by:
+		return false
+	if ax == bx:
+		var y_step := 1 if by >= ay else -1
+		for y in range(ay + y_step, by, y_step):
+			if blockers.has(_coord_key({"x": ax, "y": y})):
+				return false
+	else:
+		var x_step := 1 if bx >= ax else -1
+		for x in range(ax + x_step, bx, x_step):
+			if blockers.has(_coord_key({"x": x, "y": ay})):
+				return false
+	return true

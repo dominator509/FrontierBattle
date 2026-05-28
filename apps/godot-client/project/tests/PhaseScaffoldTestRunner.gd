@@ -10,6 +10,7 @@ func _init() -> void:
 	_test_combat_board_and_result_evidence_pipeline()
 	_test_combat_initiative_targeting_status_death_runtime()
 	_test_phase10_tactical_combat_view_scene()
+	_test_phase10_expanded_encounter_fixture_scene()
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
 	_test_phase14_visual_debug_overlay_scene()
@@ -31,7 +32,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 26 checks")
+		print("Godot phase scaffold tests passed: 27 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -206,6 +207,38 @@ func _test_phase10_tactical_combat_view_scene() -> void:
 	_expect(summary.get("last_result", {}).get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "phase10 tactical scene result remains unvalidated summary")
 	_expect(int(summary.get("units", {}).get("beta", {}).get("hp", -1)) == 2, "phase10 tactical scene applies attack damage")
 	view.free()
+
+func _test_phase10_expanded_encounter_fixture_scene() -> void:
+	var loader = _load_repo_script("engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd").new()
+	var fixture: Dictionary = _read_repo_json("content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json")
+	var loaded: Dictionary = loader.load_fixture(fixture)
+	_expect(loaded.get("ok") == true, "phase10 expanded encounter fixture validates")
+	_expect(loaded.get("authority") == "encounter_fixture_validation_only", "phase10 encounter fixture remains validation-only")
+	_expect(loaded.get("canonical_authority") == false, "phase10 encounter fixture is not canonical authority")
+	_expect(loaded.get("settlement_authority") == false, "phase10 encounter fixture is not settlement authority")
+	_expect(int(loaded.get("unit_count", 0)) == 4, "phase10 expanded encounter fixture covers multiple units")
+	_expect(int(loaded.get("team_count", 0)) == 2, "phase10 expanded encounter fixture covers opposing teams")
+	_expect(int(loaded.get("objective_count", 0)) == 2, "phase10 expanded encounter fixture covers objective variants")
+	_expect(loaded.get("risk_flags", []).has("validator_required_for_rewards"), "phase10 encounter fixture keeps reward validation flag")
+
+	var view = load("res://src/combat/phase10_tactical_combat_view_20260527.gd").new()
+	view.load_encounter(loader.to_view_encounter(fixture))
+	_expect(view.select_unit("alpha_scout"), "phase10 expanded encounter scene selects fixture unit")
+	var move_keys := _coord_keys(view.legal_moves("alpha_scout"))
+	_expect(not move_keys.has("2:1"), "phase10 expanded encounter movement excludes fixture blocker")
+	_expect(not move_keys.has("4:1"), "phase10 expanded encounter movement excludes occupied enemy")
+	var blocked_forecast: Dictionary = view.forecast_basic_attack("alpha_scout", "raider_rifle")
+	_expect(blocked_forecast.get("legal") == false, "phase10 expanded encounter blocks attack through wall")
+	_expect(blocked_forecast.get("reason") == "line_of_sight_blocked", "phase10 expanded encounter reports line-of-sight blocker")
+	view.free()
+
+	var unsafe := fixture.duplicate(true)
+	unsafe["canonical_authority"] = true
+	unsafe["units"].append(fixture.get("units", [])[0].duplicate(true))
+	var unsafe_loaded: Dictionary = loader.load_fixture(unsafe)
+	_expect(not unsafe_loaded.get("ok", true), "phase10 encounter loader rejects unsafe fixture")
+	_expect(unsafe_loaded.get("errors", []).has("fixture_claims_canonical_authority"), "phase10 encounter loader rejects canonical fixture claim")
+	_expect(unsafe_loaded.get("errors", []).has("duplicate_unit_id:alpha_scout"), "phase10 encounter loader rejects duplicate unit ids")
 
 func _test_phase11_progression_view_scene() -> void:
 	var view = load("res://src/rpg/phase11_progression_view_20260527.gd").new()

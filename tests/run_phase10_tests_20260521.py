@@ -23,8 +23,10 @@ required = [
     'engine/combat-runtime/phase10_death_state_machine_20260521.gd',
     'engine/combat-runtime/phase10_combat_command_log_20260521.gd',
     'engine/combat-runtime/phase10_combat_result_formatter_20260521.gd',
+    'engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd',
     'content/schemas/combat_result_phase10_20260521.schema.json',
     'content/combat-fixtures/dev_combat_result_phase10_20260521.json',
+    'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json',
 ]
 for rel in required:
     if not (ROOT/rel).exists(): errors.append(f'Missing required file: {rel}')
@@ -67,6 +69,34 @@ for key in ['starting_state_hash','command_log_hash','final_state_hash']:
         errors.append(f'Fixture {key} must be content-addressed sha256')
 if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(fixture.get('canon_package_hash',''))):
     errors.append('Fixture canon_package_hash must be content-addressed sha256')
+
+encounter_fixture=json.loads((ROOT/'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json').read_text())
+if encounter_fixture.get('schema_version') != 'phase10_encounter_fixture_20260527':
+    errors.append('Encounter fixture must use phase10_encounter_fixture_20260527 schema')
+if encounter_fixture.get('canonical_authority') is not False:
+    errors.append('Encounter fixture must not claim canonical authority')
+if encounter_fixture.get('settlement_authority') is not False:
+    errors.append('Encounter fixture must not claim settlement authority')
+if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(encounter_fixture.get('canon_package_hash',''))):
+    errors.append('Encounter fixture canon_package_hash must be content-addressed sha256')
+if len(encounter_fixture.get('units', [])) < 4:
+    errors.append('Encounter fixture must expand beyond the two-unit smoke fixture')
+if len({unit.get('team_id') for unit in encounter_fixture.get('units', [])}) < 2:
+    errors.append('Encounter fixture must cover opposing teams')
+if not encounter_fixture.get('win_conditions'):
+    errors.append('Encounter fixture must define data-driven win conditions')
+if 'validator_required_for_rewards' not in encounter_fixture.get('risk_flags', []):
+    errors.append('Encounter fixture must keep reward validation explicit')
+
+loader_source=(ROOT/'engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd').read_text(encoding='utf-8')
+for phrase in ['fixture_claims_canonical_authority', 'duplicate_unit_id', 'unsupported_win_condition']:
+    if phrase not in loader_source:
+        errors.append(f'Encounter loader missing validation phrase: {phrase}')
+
+view_source=(ROOT/'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd').read_text(encoding='utf-8')
+for phrase in ['line_of_sight_blocked', '_has_line_of_sight']:
+    if phrase not in view_source:
+        errors.append(f'Tactical combat view missing line-of-sight runtime phrase: {phrase}')
 
 if errors:
     print('Phase 10 validation failed:')
