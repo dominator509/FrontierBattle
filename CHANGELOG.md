@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Postgres Restore Drill CLI
+- Added `npm run indexer:restore-drill` to execute an indexer PostgreSQL backup SQL file against a configured restore database target and verify required Phase 08 tables plus row counts.
+- The command blocks before database execution when restore URL or backup SQL is missing, redacts restore database URLs, and warns that the target must be an isolated restore database.
+- Expanded Vitest coverage to 136 tests for restore execution reporting, pre-connection blocking, CLI persistence, and secret-safe output.
+
 ## 2026-05-31 - Phase 21 Indexer Monitor CLI
 - Added `npm run indexer:monitor` to probe deployed/local indexer health, Phase 08 canon sync, and Phase 21 settlement sync endpoints from one operator command.
 - The command measures latency, routes existing health/query telemetry through the alert router, redacts target URLs, and keeps the monitor non-canonical.

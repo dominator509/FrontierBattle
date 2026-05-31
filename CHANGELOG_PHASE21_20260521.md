@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Postgres Restore Drill CLI
+- Added `tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts` and `npm run indexer:restore-drill`.
+- The command reads a backup SQL artifact, executes it against a configured restore database target, verifies the required Phase 08 Postgres tables, and reports restored table row counts.
+- Reports redact restore database URLs, keep `canonicalAuthority: false`, and block before database execution when restore URL or backup SQL evidence is missing.
+- Expanded Vitest coverage from 133 to 136 tests for restore execution reporting, missing-input blocking, CLI persistence, and secret-safe output while keeping real production disaster-recovery evidence external.
+
 ## 2026-05-31 - Indexer Monitor CLI
 - Added `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor`.
 - The command probes the deployed/local indexer health endpoint plus Phase 08 canon sync and Phase 21 settlement sync endpoints, measures latency, and routes accepted telemetry through the existing alert router.

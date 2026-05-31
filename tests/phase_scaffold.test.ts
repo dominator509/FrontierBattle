@@ -234,6 +234,10 @@ import {
   type Phase21IndexerMonitorHttpResponse,
 } from "../tools/indexer/phase21_indexer_monitor_cli_20260531";
 import {
+  buildPhase21IndexerPostgresRestoreDrillReport,
+  runPhase21IndexerPostgresRestoreDrillCli,
+} from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
+import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
 } from "../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
@@ -1787,6 +1791,115 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.checks).toEqual([]);
       expect(report.backup).toBeUndefined();
       expect(report.restored).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs a Phase 21 Postgres restore drill against an isolated restore target", async () => {
+    const backupSql = [
+      "CREATE TABLE phase08_verified_records (record_id text);",
+      "CREATE TABLE phase08_indexer_cursor (chain_id integer);",
+      "CREATE TABLE phase08_indexer_metadata (key text);",
+      "CREATE TABLE phase08_schema_migrations (migration_id text);",
+      "INSERT INTO phase08_verified_records (record_id) VALUES ('restore-region');",
+    ].join("\n");
+    const executed: { url: string; sql: string }[] = [];
+    const report = await buildPhase21IndexerPostgresRestoreDrillReport(
+      {
+        restoreDatabaseUrl: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require",
+        backupSqlPath: "backup.sql",
+      },
+      {
+        readText: async () => backupSql,
+        executeRestore: async ({ restoreDatabaseUrl, backupSql: sql, requiredTables }) => {
+          executed.push({ url: restoreDatabaseUrl, sql });
+          return {
+            restoredTables: [...requiredTables],
+            rowCounts: Object.fromEntries(
+              requiredTables.map((table) => [table, table === "phase08_verified_records" ? 1 : 0]),
+            ),
+          };
+        },
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.indexer_postgres_restore_drill.v1",
+      authority: "non_canonical_indexer_postgres_restore_drill",
+      canonicalAuthority: false,
+      status: "passed",
+      restoreDatabaseUrlRedacted: "postgres://<redacted>@db.example/frontier_restore?sslmode=<redacted>",
+      backupSqlPath: "backup.sql",
+      backupSqlBytes: Buffer.byteLength(backupSql, "utf8"),
+      blockers: [],
+    });
+    expect(report.checks).toEqual([
+      "restore_database_url_configured",
+      "backup_sql_loaded",
+      "backup_sql_non_empty",
+      "required_restore_tables_present",
+      "backup_sql_executed",
+      ...PHASE08_REQUIRED_POSTGRES_TABLES.map((table) => `restored_table_counted:${table}`),
+    ]);
+    expect(report.rowCounts.phase08_verified_records).toBe(1);
+    expect(executed).toEqual([
+      { url: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require", sql: backupSql },
+    ]);
+    expect(JSON.stringify(report)).not.toContain("restore-secret");
+  });
+
+  it("blocks Postgres restore drills before opening a database without restore inputs", async () => {
+    let executions = 0;
+    const report = await buildPhase21IndexerPostgresRestoreDrillReport(
+      {},
+      {
+        readText: async () => {
+          throw new Error("backup should not be read");
+        },
+        executeRestore: async () => {
+          executions++;
+          throw new Error("restore should not execute");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["restore_database_url_not_configured", "backup_sql_path_not_configured"]);
+    expect(report.backupSqlBytes).toBe(0);
+    expect(report.restoredTables).toEqual([]);
+    expect(executions).toBe(0);
+  });
+
+  it("runs the Postgres restore drill CLI with persisted redacted report output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-postgres-restore-drill-"));
+    const backupPath = join(tempDir, "backup.sql");
+    const outputPath = join(tempDir, "restore-report.json");
+    const backupSql = "CREATE TABLE phase08_verified_records (record_id text);";
+    try {
+      await writeFile(backupPath, backupSql, "utf8");
+      const report = await runPhase21IndexerPostgresRestoreDrillCli(
+        ["--backup-sql", backupPath, "--out", outputPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            INDEXER_RESTORE_DATABASE_URL: "postgres://restore:cli-secret@db.example/frontier_restore",
+          },
+          executeRestore: async ({ requiredTables }) => ({
+            restoredTables: [...requiredTables],
+            rowCounts: Object.fromEntries(requiredTables.map((table) => [table, 0])),
+          }),
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(persisted).toContain("phase21.indexer_postgres_restore_drill.v1");
+      expect(persisted).toContain("postgres://<redacted>@db.example/frontier_restore");
+      expect(persisted).not.toContain("cli-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
