@@ -187,6 +187,7 @@ import {
   type Phase08PostgresTransactionClient,
   type Phase08PostgresTransactionRunner,
 } from "../indexer/persistence/phase08_postgres_verified_record_writer_20260524";
+import { Phase21PostgresSettlementWriter } from "../indexer/persistence/phase21_postgres_settlement_writer_20260531";
 import {
   checksumMigration,
   Phase08PostgresMigrationExecutor,
@@ -215,6 +216,8 @@ import { Phase08ChainEventListener } from "../indexer/world-indexer/phase08_chai
 
 const PHASE08_POSTGRES_MIGRATION_PATH =
   "indexer/persistence/migrations/20260524_phase08_verified_indexer_postgres.sql";
+const PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH =
+  "indexer/persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql";
 const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
 const PHASE06_CANON_MANIFEST_PATH = "content/manifests/dev_seed_manifest_phase06.json";
@@ -3597,6 +3600,80 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates the Phase 21 settlement PostgreSQL persistence contract", () => {
+    const migrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata");
+    expect(migrationSql).toContain("non_canonical_settlement_indexer_mirror");
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_records");
+    expect(migrationSql).toContain("CREATE UNIQUE INDEX IF NOT EXISTS phase21_settlement_records_session_idx");
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_economy_balances");
+    expect(migrationSql).toContain("PRIMARY KEY (chain_id, account, asset_id)");
+  });
+
+  it("persists Phase 21 settlement reconciliation diffs through one Postgres transaction", async () => {
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase21PostgresSettlementWriter(runner);
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const diff: Phase21SettlementIndexerDiff = {
+      schemaVersion: "phase21.settlement_indexer_diff.v1",
+      authority: "non_canonical_settlement_indexer_mirror",
+      chainId: settlementPackage.chainId,
+      fromVersion: "phase21-settlement-empty",
+      toVersion: "phase21-settlement-1-1-300-1",
+      changedSettlements: [
+        {
+          settlementId: "0x" + "e".repeat(64),
+          sessionId: settlementPackage.settlementInput.sessionId,
+          settlementKind: settlementPackage.settlementKind,
+          validator: settlementPackage.settlementInput.validator,
+          finalBalanceRoot: settlementPackage.finalBalanceRoot,
+          participantCount: 2,
+          balanceDeltaCount: 2,
+          sourceBlockNumber: 300,
+          sourceLogIndex: 0,
+          sourceTransactionHash: "0x" + "f".repeat(64),
+          status: "RECORDED",
+          canonicalAuthority: false,
+        },
+      ],
+      changedBalances: [
+        {
+          account: settlementPackage.balanceDeltas[0].account,
+          assetId: settlementPackage.balanceDeltas[0].assetId,
+          balance: "105",
+          lastSettlementId: "0x" + "e".repeat(64),
+          lastReasonHash: settlementPackage.balanceDeltas[0].reasonHash,
+          sourceBlockNumber: 300,
+          sourceLogIndex: 1,
+          canonicalAuthority: false,
+        },
+      ],
+      warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+      canonicalAuthority: false,
+    };
+
+    const result = await writer.writeSettlementDiff(diff);
+
+    expect(result).toMatchObject({
+      authority: "non_canonical_settlement_indexer_mirror",
+      chainId: 84532,
+      settlementCount: 1,
+      balanceCount: 1,
+      statementLabels: [
+        "upsert_phase21_settlement_metadata",
+        "upsert_phase21_settlement",
+        "upsert_phase21_economy_balance",
+      ],
+    });
+    expect(runner.transactions).toHaveLength(1);
+    expect(runner.transactions[0].map((statement) => statement.label)).toEqual(result.statementLabels);
+    expect(runner.transactions[0][1].text).toContain("INSERT INTO phase21_settlement_records");
+    expect(runner.transactions[0][2].text).toContain("INSERT INTO phase21_economy_balances");
+    expect(runner.transactions[0][1].values).toContain(settlementPackage.settlementInput.sessionId);
+    expect(runner.transactions[0][2].values).toContain("105");
   });
 
   it("redacts telemetry payloads with secret markers", () => {

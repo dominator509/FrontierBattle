@@ -40,8 +40,9 @@
 - Added `tools/settlement/phase21_settlement_validator_cli_20260531.ts`, `npm run settlement:validate`, and an example policy JSON so operators can run the approve/quarantine/reject path against package, policy, and indexer-diff artifacts outside the test suite.
 - Added `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts` and `npm run settlement:broadcast` to convert approved validator decisions plus settlement packages into `cast call` dry runs or `cast send` Base Sepolia `recordSettlement` submissions with redacted execution receipts.
 - Added `tools/settlement/phase21_settlement_confirm_cli_20260531.ts` and `npm run settlement:confirm` to fetch transaction receipts with `cast receipt`, decode SettlementRegistry logs, and emit settlement/economy indexer reconciliation diffs.
+- Added Phase 21 settlement/economy PostgreSQL tables and `Phase21PostgresSettlementWriter` so reconciliation diffs can be idempotently persisted in one transaction.
 - The service approves clean packages, rejects duplicate indexed sessions, blocked accounts/assets, unapproved validators, wrong chain/registry, non-participant deltas, and package/root mismatches, and quarantines high-value economy changes for validator review.
-- Expanded Vitest coverage from 96 to 103 tests while keeping hosted validator services, real funded Base Sepolia credentials, production persistence, audit, and approvals open.
+- Expanded Vitest coverage from 96 to 105 tests while keeping hosted validator services, real funded Base Sepolia credentials, deployed database execution, audit, and approvals open.
 
 ## 2026-05-31 - Phase 12 World Runtime Handoffs
 - Expanded the mounted Phase 12 Godot world-map view with local content-addressed asset package verification, unsafe asset rejection, non-canonical Phase 10 combat-session handoff previews, and loaded-chunk memory-budget estimates.

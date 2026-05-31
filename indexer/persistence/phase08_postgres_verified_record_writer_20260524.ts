@@ -14,7 +14,10 @@ export type Phase08PostgresStatementLabel =
   | "upsert_cursor"
   | "execute_migration"
   | "guard_migration_checksum"
-  | "journal_migration";
+  | "journal_migration"
+  | "upsert_phase21_settlement_metadata"
+  | "upsert_phase21_settlement"
+  | "upsert_phase21_economy_balance";
 
 export interface Phase08PostgresStatement {
   label: Phase08PostgresStatementLabel;

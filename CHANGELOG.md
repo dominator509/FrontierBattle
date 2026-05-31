@@ -478,8 +478,9 @@
 - Added `npm run settlement:validate` for operator execution against settlement package, policy, and indexer-diff JSON artifacts.
 - Added `npm run settlement:broadcast` for approved decision plus settlement package execution through `cast call` dry-run or `cast send` Base Sepolia modes with redacted receipts.
 - Added `npm run settlement:confirm` to fetch transaction receipts, decode SettlementRegistry logs, and produce settlement/economy indexer reconciliation diffs.
-- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, CLI decision artifact writing, dry-run execution plumbing, blocked Base Sepolia submission, and receipt confirmation in Vitest.
-- Kept hosted validator services, real funded Base Sepolia credentials, deployed persistence, audit, and approvals open.
+- Added Phase 21 settlement/economy PostgreSQL migration and writer for transactional reconciliation persistence.
+- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, CLI decision artifact writing, dry-run execution plumbing, blocked Base Sepolia submission, receipt confirmation, and Postgres persistence in Vitest.
+- Kept hosted validator services, real funded Base Sepolia credentials, deployed database execution, audit, and approvals open.
 
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
