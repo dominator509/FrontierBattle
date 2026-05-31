@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Settlement Read Endpoints
+- Added non-canonical Phase 21 settlement/economy read endpoints for settlement diffs and account/asset balance lookup.
+- Mounted the endpoints in the existing indexer HTTP runtime, backed by the Phase 21 PostgreSQL settlement/economy tables and startup migration path.
+- Expanded Vitest settlement coverage to 109 tests for read endpoint authority boundaries, diff output, balance lookup, and method validation.
+
 ## 2026-05-31 - Phase 21 Settlement Persistence CLI
 - Added `npm run settlement:persist` to persist successful `settlement:confirm` artifacts into the Phase 21 PostgreSQL settlement/economy mirror with redacted database reporting.
 - The CLI blocks failed confirmations, missing database URLs, and empty decoded diffs before opening Postgres, then uses the live transaction runner, retry wrapper, and `Phase21PostgresSettlementWriter` for idempotent writes.

@@ -11,6 +11,13 @@ import {
   type Phase08VerifiedCanonSyncHttpRequest,
 } from "../api/phase08_verified_canon_sync_endpoint_20260524";
 import {
+  PHASE21_ECONOMY_BALANCE_PATH,
+  PHASE21_SETTLEMENT_SYNC_PATH,
+  Phase21SettlementSyncEndpoint,
+  type Phase21SettlementReadProvider,
+  type Phase21SettlementSyncHttpRequest,
+} from "../api/phase21_settlement_sync_endpoint_20260531";
+import {
   type ClientSyncDiff,
   type VerifiedCanonRecord,
 } from "../cache/phase08_verified_universe_cache_20260521";
@@ -34,11 +41,23 @@ import {
   FetchJsonRpcTransport,
   Phase08JsonRpcChainEventSource,
 } from "../rpc/phase08_json_rpc_chain_event_source_20260523";
+import type {
+  Phase21IndexedEconomyBalance,
+  Phase21IndexedSettlementRecord,
+  Phase21SettlementIndexerDiff,
+} from "../settlement/phase21_settlement_event_indexer_20260531";
 import { Phase08LiveIndexerWorker } from "./phase08_live_indexer_worker_20260526";
 import type { EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
 
 const JSON_LIMIT_BYTES = 1_000_000;
-const MIGRATION_SQL_PATH = new URL("../persistence/migrations/20260524_phase08_verified_indexer_postgres.sql", import.meta.url);
+const PHASE08_MIGRATION_SQL_PATH = new URL(
+  "../persistence/migrations/20260524_phase08_verified_indexer_postgres.sql",
+  import.meta.url,
+);
+const PHASE21_SETTLEMENT_MIGRATION_SQL_PATH = new URL(
+  "../persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql",
+  import.meta.url,
+);
 
 export interface Phase08IndexerHttpServerOptions {
   env: Record<string, string | undefined>;
@@ -76,7 +95,9 @@ export async function startPhase08IndexerHttpServer(
   await runMigrations(pool);
 
   const readModel = new Phase08PostgresReadModel(pool, runtime.config);
+  const settlementReadModel = new Phase21PostgresSettlementReadModel(pool, runtime.config.chainId);
   await readModel.refresh();
+  await settlementReadModel.refresh();
   const transactionRunner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
   const eventSource = new Phase08JsonRpcChainEventSource({
     rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
@@ -100,6 +121,7 @@ export async function startPhase08IndexerHttpServer(
   });
 
   const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
+  const settlementEndpoint = new Phase21SettlementSyncEndpoint(settlementReadModel);
   const healthEndpoint = new Phase08IndexerHealthEndpoint(
     new Phase08LiveHealthProvider(readModel, runtime.config, options.env),
     () => options.now?.().getTime() ?? Date.now(),
@@ -116,6 +138,18 @@ export async function startPhase08IndexerHttpServer(
           path,
           body,
         } satisfies Phase08VerifiedCanonSyncHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
+      if (path === PHASE21_SETTLEMENT_SYNC_PATH || path === PHASE21_ECONOMY_BALANCE_PATH) {
+        const body = await readJsonBody(request);
+        await settlementReadModel.refresh();
+        const result = settlementEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+          body,
+        } satisfies Phase21SettlementSyncHttpRequest);
         writeJson(response, result.statusCode, result.headers, result.body);
         return;
       }
@@ -262,6 +296,116 @@ class Phase08PostgresReadModel implements Phase08DiffProvider {
   }
 }
 
+class Phase21PostgresSettlementReadModel implements Phase21SettlementReadProvider {
+  private settlements: Phase21IndexedSettlementRecord[] = [];
+  private balances: Phase21IndexedEconomyBalance[] = [];
+
+  constructor(
+    private readonly pool: Pool,
+    private readonly configuredChainId: number,
+  ) {}
+
+  async refresh(): Promise<void> {
+    const [settlements, balances] = await Promise.all([this.readSettlements(), this.readBalances()]);
+    this.settlements = settlements;
+    this.balances = balances;
+  }
+
+  createSettlementDiff(fromVersion: string, chainId: number): Phase21SettlementIndexerDiff {
+    const changedSettlements = chainId === this.configuredChainId ? this.settlements : [];
+    const changedBalances = chainId === this.configuredChainId ? this.balances : [];
+    const warnings = ["settlement_indexer_is_rebuildable_not_canonical"];
+    if (chainId !== this.configuredChainId) warnings.push("requested_chain_id_does_not_match_indexer_chain");
+    return {
+      schemaVersion: "phase21.settlement_indexer_diff.v1",
+      authority: "non_canonical_settlement_indexer_mirror",
+      chainId,
+      fromVersion,
+      toVersion: this.version(),
+      changedSettlements,
+      changedBalances,
+      warnings,
+      canonicalAuthority: false,
+    };
+  }
+
+  getBalance(chainId: number, account: string, assetId: string): Phase21IndexedEconomyBalance | undefined {
+    if (chainId !== this.configuredChainId) return undefined;
+    const key = `${account.toLowerCase()}:${assetId.toLowerCase()}`;
+    return this.balances.find((balance) => `${balance.account}:${balance.assetId}` === key);
+  }
+
+  private version(): string {
+    const latest = [...this.settlements, ...this.balances].sort(compareSourceOrder).at(-1);
+    if (!latest) return `phase21-settlement-postgres-${this.configuredChainId}-empty`;
+    return `phase21-settlement-postgres-${this.configuredChainId}-${this.settlements.length}-${this.balances.length}-${latest.sourceBlockNumber}-${latest.sourceLogIndex}`;
+  }
+
+  private async readSettlements(): Promise<Phase21IndexedSettlementRecord[]> {
+    const result = await this.pool.query<SettlementRow>(
+      `
+        SELECT settlement_id,
+               session_id,
+               settlement_kind,
+               validator,
+               final_balance_root,
+               participant_count,
+               balance_delta_count,
+               status,
+               source_block_number,
+               source_log_index,
+               source_transaction_hash
+        FROM phase21_settlement_records
+        WHERE chain_id = $1
+        ORDER BY source_block_number ASC, source_log_index ASC, settlement_id ASC
+      `,
+      [this.configuredChainId],
+    );
+    return result.rows.map((row) => ({
+      settlementId: row.settlement_id,
+      sessionId: row.session_id,
+      settlementKind: row.settlement_kind,
+      validator: row.validator,
+      finalBalanceRoot: row.final_balance_root,
+      participantCount: row.participant_count,
+      balanceDeltaCount: row.balance_delta_count,
+      status: row.status,
+      sourceBlockNumber: Number(row.source_block_number),
+      sourceLogIndex: row.source_log_index,
+      sourceTransactionHash: row.source_transaction_hash,
+      canonicalAuthority: false,
+    }));
+  }
+
+  private async readBalances(): Promise<Phase21IndexedEconomyBalance[]> {
+    const result = await this.pool.query<EconomyBalanceRow>(
+      `
+        SELECT account,
+               asset_id,
+               balance,
+               last_settlement_id,
+               last_reason_hash,
+               source_block_number,
+               source_log_index
+        FROM phase21_economy_balances
+        WHERE chain_id = $1
+        ORDER BY account ASC, asset_id ASC
+      `,
+      [this.configuredChainId],
+    );
+    return result.rows.map((row) => ({
+      account: row.account,
+      assetId: row.asset_id,
+      balance: String(row.balance),
+      lastSettlementId: row.last_settlement_id,
+      lastReasonHash: row.last_reason_hash,
+      sourceBlockNumber: Number(row.source_block_number),
+      sourceLogIndex: row.source_log_index,
+      canonicalAuthority: false,
+    }));
+  }
+}
+
 class Phase08RpcHeadReader {
   private readonly transport: FetchJsonRpcTransport;
 
@@ -332,9 +476,43 @@ interface CursorRow extends QueryResultRow {
   last_processed_log_index: number;
 }
 
+interface SettlementRow extends QueryResultRow {
+  settlement_id: string;
+  session_id: string;
+  settlement_kind: string;
+  validator: string;
+  final_balance_root: string;
+  participant_count: number;
+  balance_delta_count: number;
+  status: Phase21IndexedSettlementRecord["status"];
+  source_block_number: string;
+  source_log_index: number;
+  source_transaction_hash: string;
+}
+
+interface EconomyBalanceRow extends QueryResultRow {
+  account: string;
+  asset_id: string;
+  balance: string;
+  last_settlement_id: string;
+  last_reason_hash: string;
+  source_block_number: string;
+  source_log_index: number;
+}
+
 async function runMigrations(pool: Pool): Promise<void> {
-  const migrationSql = await import("node:fs/promises").then((fs) => fs.readFile(MIGRATION_SQL_PATH, "utf8"));
-  await new Phase08PostgresMigrationExecutor(new Phase08NodePostgresTransactionRunner(pool)).execute(migrationSql);
+  const fs = await import("node:fs/promises");
+  const runner = new Phase08NodePostgresTransactionRunner(pool);
+  for (const path of [PHASE08_MIGRATION_SQL_PATH, PHASE21_SETTLEMENT_MIGRATION_SQL_PATH]) {
+    await new Phase08PostgresMigrationExecutor(runner).execute(await fs.readFile(path, "utf8"));
+  }
+}
+
+function compareSourceOrder(
+  left: Pick<Phase21IndexedSettlementRecord | Phase21IndexedEconomyBalance, "sourceBlockNumber" | "sourceLogIndex">,
+  right: Pick<Phase21IndexedSettlementRecord | Phase21IndexedEconomyBalance, "sourceBlockNumber" | "sourceLogIndex">,
+): number {
+  return left.sourceBlockNumber - right.sourceBlockNumber || left.sourceLogIndex - right.sourceLogIndex;
 }
 
 function parsePath(request: IncomingMessage): string {

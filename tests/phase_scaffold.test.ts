@@ -141,6 +141,11 @@ import {
   Phase08VerifiedCanonSyncEndpoint,
 } from "../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
 import {
+  PHASE21_ECONOMY_BALANCE_PATH,
+  PHASE21_SETTLEMENT_SYNC_PATH,
+  Phase21SettlementSyncEndpoint,
+} from "../indexer/api/phase21_settlement_sync_endpoint_20260531";
+import {
   buildPhase08DevCanonRegisteredEvent,
   Phase08FixtureChainEventSource,
 } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
@@ -3206,6 +3211,109 @@ describe("Phase scaffold authority boundaries", () => {
     await expect(store.acceptVerifiedEvent(orphanBalanceEvent!)).rejects.toThrow(
       "Economy balance event references unknown settlement",
     );
+  });
+
+  it("serves Phase 21 settlement and economy reads without canonical authority", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "d".repeat(64);
+    const account = settlementPackage.balanceDeltas[0].account;
+    const assetId = settlementPackage.balanceDeltas[0].assetId;
+    const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+    const store = new Phase21SettlementEventStore();
+    await store.acceptVerifiedEvent(
+      decodePhase21SettlementRegistryLog(
+        {
+          address: settlementPackage.settlementRegistryAddress,
+          blockNumber: "0x140",
+          transactionHash: "0x" + "f".repeat(64),
+          logIndex: "0x0",
+          topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+          data: abiWords([
+            abiAddress(settlementPackage.settlementInput.validator),
+            settlementPackage.finalBalanceRoot,
+            abiUint(2),
+            abiUint(2),
+          ]),
+        },
+        { chainId: 84532 },
+      )!,
+    );
+    await store.acceptVerifiedEvent(
+      decodePhase21SettlementRegistryLog(
+        {
+          address: settlementPackage.settlementRegistryAddress,
+          blockNumber: "0x140",
+          transactionHash: "0x" + "f".repeat(64),
+          logIndex: "0x1",
+          topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+          data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+        },
+        { chainId: 84532 },
+      )!,
+    );
+    const endpoint = new Phase21SettlementSyncEndpoint({
+      createSettlementDiff: (fromVersion, chainId) => store.createDiff(fromVersion, chainId),
+      getBalance: (chainId, requestedAccount, requestedAssetId) =>
+        chainId === 84532 ? store.getBalance(requestedAccount, requestedAssetId) : undefined,
+    });
+
+    const syncResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE21_SETTLEMENT_SYNC_PATH,
+      body: { chainId: 84532, fromVersion: "phase21-settlement-empty" },
+    });
+    const balanceResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE21_ECONOMY_BALANCE_PATH,
+      body: { chainId: 84532, account, assetId },
+    });
+    const invalidResponse = endpoint.handle({
+      method: "GET",
+      path: PHASE21_SETTLEMENT_SYNC_PATH,
+      body: { chainId: 84532 },
+    });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(syncResponse).toMatchObject({
+      statusCode: 200,
+      headers: {
+        "x-phase21-authority": "non_canonical_settlement_indexer_api",
+        "x-canonical-authority": "false",
+      },
+      body: {
+        authority: "non_canonical_settlement_indexer_api",
+        endpoint: PHASE21_SETTLEMENT_SYNC_PATH,
+        diff: {
+          schemaVersion: "phase21.settlement_indexer_diff.v1",
+          authority: "non_canonical_settlement_indexer_mirror",
+          canonicalAuthority: false,
+          changedSettlements: [{ settlementId }],
+          changedBalances: [{ account, assetId, balance: "105", canonicalAuthority: false }],
+        },
+      },
+    });
+    expect(balanceResponse).toMatchObject({
+      statusCode: 200,
+      body: {
+        authority: "non_canonical_settlement_indexer_api",
+        endpoint: PHASE21_ECONOMY_BALANCE_PATH,
+        found: true,
+        canonicalAuthority: false,
+        balance: {
+          account,
+          assetId,
+          balance: "105",
+          lastSettlementId: settlementId,
+        },
+      },
+    });
+    expect(invalidResponse).toMatchObject({
+      statusCode: 405,
+      body: {
+        ok: false,
+        errors: ["phase21_settlement_sync_requires_post"],
+      },
+    });
   });
 
   it("approves clean Phase 21 settlement packages through validator anti-fraud policy", () => {
