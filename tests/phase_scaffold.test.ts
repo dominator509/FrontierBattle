@@ -45,6 +45,10 @@ import {
   runPhase21BaseSepoliaDeploymentArtifactCli,
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
+  buildPhase21BaseSepoliaPostDeployReport,
+  runPhase21BaseSepoliaPostDeployCheckCli,
+} from "../tools/contracts/phase21_base_sepolia_post_deploy_check_20260531";
+import {
   collectPhase21SecretScanFiles,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
@@ -5421,6 +5425,189 @@ keystore/release_password="not-empty"
       expect(persisted).toContain("<redacted-etherscan-api-key>");
       expect(persisted).toContain("\"releaseManifestContractAddresses\"");
       expect(persisted).not.toContain("sk_live");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("checks Base Sepolia post-deploy bytecode and authority wiring through JSON-RPC", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "d".repeat(64),
+      buildRef: "phase21-post-deploy-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const calls: string[][] = [];
+    const report = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://user:secret@example.invalid/base-sepolia?apikey=secret",
+      exec: async (command, args) => {
+        expect(command).toBe("cast");
+        calls.push([...args]);
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_post_deploy_check.v1",
+      authority: "non_canonical_chain_post_deploy_observation",
+      canonicalAuthority: false,
+      status: "passed",
+      chainId: 84532,
+      observedChainId: 84532,
+      deploymentArtifactHash: artifact.artifactHash,
+      releaseManifestContractAddresses: artifact.releaseManifestContractAddresses,
+      blockers: [],
+      failures: [],
+      checks: [
+        "base_sepolia_chain_id_observed",
+        "registry_bytecode_present",
+        "registry_governance_matches_artifact",
+        "registry_guardian_matches_artifact",
+        "registries_unpaused",
+        "title_registry_settlement_operator_matches_settlement_registry",
+      ],
+    });
+    expect(report.observations).toHaveLength(5);
+    expect(report.observations.find((entry) => entry.contractName === "TitleRegistry")).toMatchObject({
+      settlementOperator: deployment.settlementRegistry,
+    });
+    expect(report.commandPlan[0]).toMatchObject({ label: "chain-id", command: "cast" });
+    expect(JSON.stringify(report.commandPlan)).not.toContain("secret");
+    expect(calls.some((args) => args.includes("settlementOperator()(address)"))).toBe(true);
+  });
+
+  it("blocks Base Sepolia post-deploy checks before RPC execution when evidence is missing", async () => {
+    const blockedArtifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: {
+        ...buildReadyPhase21BaseSepoliaDeployment(),
+        chainId: 31337,
+      },
+      buildRef: "phase21-blocked",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    let execCount = 0;
+    const report = await buildPhase21BaseSepoliaPostDeployReport(blockedArtifact, {
+      exec: async () => {
+        execCount++;
+        return { stdout: "", stderr: "" };
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "base_sepolia_chain_id_required",
+      "deployment_artifact_not_ready",
+      "deployment_block_missing",
+      "deployment_transaction_hash_missing",
+      "rpc_url_missing",
+    ]);
+    expect(report.observations).toEqual([]);
+    expect(execCount).toBe(0);
+  });
+
+  it("reports failed Base Sepolia post-deploy wiring mismatches without claiming source verification", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "c".repeat(64),
+      buildRef: "phase21-post-deploy-fail-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://example.invalid/base-sepolia",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: args[1] === deployment.definitionRegistry ? "0x\n" : "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress("0x" + "8".repeat(40))}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.failures).toEqual([
+      "DefinitionRegistry:bytecode_missing",
+      "TitleRegistry:settlement_operator_mismatch",
+    ]);
+    expect(report.checks).toEqual([]);
+    expect(report.warnings).toContain("post_deploy_check_is_not_source_verification_audit_or_finality_evidence");
+  });
+
+  it("runs the Base Sepolia post-deploy check CLI with redacted RPC output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-post-deploy-check-"));
+    try {
+      const deployment = buildReadyPhase21BaseSepoliaDeployment();
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment,
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "b".repeat(64),
+        buildRef: "phase21-post-deploy-cli-sha",
+        generatedAtIso: "2026-05-31T00:00:00.000Z",
+      });
+      const artifactPath = join(tempDir, "artifact.json");
+      const reportPath = join(tempDir, "post-deploy.json");
+      await writeFile(artifactPath, JSON.stringify(artifact), "utf8");
+
+      const report = await runPhase21BaseSepoliaPostDeployCheckCli(
+        ["--deployment-artifact", artifactPath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: { BASE_SEPOLIA_RPC_URL: "https://user:secret@example.invalid/rpc?apikey=secret" },
+          exec: async (_command, args) => {
+            if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+            if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+            if (args[0] === "call" && args[2] === "governance()(address)") {
+              return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+            }
+            if (args[0] === "call" && args[2] === "guardian()(address)") {
+              return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+            }
+            if (args[0] === "call" && args[2] === "paused()(bool)") {
+              return { stdout: `${abiUint(0)}\n`, stderr: "" };
+            }
+            if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+              return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+            }
+            throw new Error(`unexpected cast args ${args.join(" ")}`);
+          },
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_post_deploy_check.v1\"");
+      expect(persisted).toContain("<redacted>");
+      expect(persisted).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

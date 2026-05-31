@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Base Sepolia Post-Deploy Check
+- Added `npm run contracts:post-deploy-check` to probe a Base Sepolia deployment artifact over JSON-RPC with redacted `cast` command plans.
+- The check verifies observed chain ID, deployed bytecode, governance/guardian wiring, unpaused bootstrap state, and `TitleRegistry` settlement-operator wiring without claiming source verification or audit evidence.
+- Expanded Vitest coverage to 120 tests for successful post-deploy observation, pre-RPC blocking, mismatch reporting, CLI output, and RPC secret redaction.
+
 ## 2026-05-31 - Phase 21 Base Sepolia Deployment Artifact
 - Added `npm run contracts:deployment-artifact` to convert guarded Base Sepolia registry deployment outputs into a redacted deployment artifact.
 - The artifact captures registry addresses, chain evidence, release-manifest settlement/title addresses, and forge source-verification command plans without storing API keys.
