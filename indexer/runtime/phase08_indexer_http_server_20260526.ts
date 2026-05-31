@@ -31,6 +31,7 @@ import { evaluatePhase08IndexerHealth } from "../observability/phase08_indexer_h
 import { Phase08NodePostgresTransactionRunner } from "../persistence/phase08_node_postgres_transaction_runner_20260524";
 import { Phase08PostgresMigrationExecutor } from "../persistence/phase08_postgres_migration_executor_20260524";
 import { Phase08PostgresVerifiedRecordWriter } from "../persistence/phase08_postgres_verified_record_writer_20260524";
+import { Phase21SettlementPostgresMigrationExecutor } from "../persistence/phase21_settlement_postgres_migration_executor_20260531";
 import { Phase21PostgresSettlementWriter } from "../persistence/phase21_postgres_settlement_writer_20260531";
 import { Phase08RetryingTransactionRunner } from "../persistence/phase08_retrying_transaction_runner_20260524";
 import {
@@ -566,9 +567,10 @@ interface EconomyBalanceRow extends QueryResultRow {
 async function runMigrations(pool: Pool): Promise<void> {
   const fs = await import("node:fs/promises");
   const runner = new Phase08NodePostgresTransactionRunner(pool);
-  for (const path of [PHASE08_MIGRATION_SQL_PATH, PHASE21_SETTLEMENT_MIGRATION_SQL_PATH]) {
-    await new Phase08PostgresMigrationExecutor(runner).execute(await fs.readFile(path, "utf8"));
-  }
+  await new Phase08PostgresMigrationExecutor(runner).execute(await fs.readFile(PHASE08_MIGRATION_SQL_PATH, "utf8"));
+  await new Phase21SettlementPostgresMigrationExecutor(runner).execute(
+    await fs.readFile(PHASE21_SETTLEMENT_MIGRATION_SQL_PATH, "utf8"),
+  );
 }
 
 function compareSourceOrder(

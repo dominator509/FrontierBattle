@@ -1,0 +1,138 @@
+import type { Phase21SettlementIndexerDiff } from "../settlement/phase21_settlement_event_indexer_20260531";
+import type {
+  Phase08PostgresStatementLabel,
+  Phase08PostgresTransactionRunner,
+} from "./phase08_postgres_verified_record_writer_20260524";
+import { Phase21PostgresSettlementWriter, type Phase21PostgresSettlementWriteResult } from "./phase21_postgres_settlement_writer_20260531";
+import {
+  validatePhase21SettlementPostgresMigration,
+  type Phase21SettlementPostgresMigrationValidation,
+} from "./phase21_settlement_database_readiness_20260531";
+import {
+  Phase21SettlementPostgresMigrationExecutor,
+  type Phase21SettlementPostgresMigrationExecutionResult,
+} from "./phase21_settlement_postgres_migration_executor_20260531";
+
+const NON_CANONICAL_AUTHORITY = "non_canonical_settlement_indexer_database_dry_run";
+
+export type Phase21SettlementPostgresDatabaseDryRunStatus = "passed" | "blocked" | "failed";
+
+export interface Phase21SettlementPostgresDatabaseDryRunInput {
+  migrationSql: string;
+  databaseUrlConfigured: boolean;
+  migrationRunnerConfigured: boolean;
+  backupsConfigured: boolean;
+  runner: Phase08PostgresTransactionRunner;
+  probeDiff: Phase21SettlementIndexerDiff;
+}
+
+export interface Phase21SettlementDatabaseReadinessReport {
+  status: "ready_for_dry_run" | "blocked";
+  authority: "non_canonical_settlement_indexer_mirror";
+  migration: Phase21SettlementPostgresMigrationValidation;
+  blockers: string[];
+  checks: string[];
+}
+
+export interface Phase21SettlementPostgresDatabaseDryRunResult {
+  authority: typeof NON_CANONICAL_AUTHORITY;
+  status: Phase21SettlementPostgresDatabaseDryRunStatus;
+  readiness: Phase21SettlementDatabaseReadinessReport;
+  checks: string[];
+  blockers: string[];
+  statementLabels: readonly Phase08PostgresStatementLabel[];
+  migration?: Phase21SettlementPostgresMigrationExecutionResult;
+  probeWrite?: Phase21PostgresSettlementWriteResult;
+  failureCode?: "phase21_settlement_database_dry_run_failed";
+}
+
+export class Phase21SettlementPostgresDatabaseDryRun {
+  constructor(private readonly input: Phase21SettlementPostgresDatabaseDryRunInput) {}
+
+  async run(): Promise<Phase21SettlementPostgresDatabaseDryRunResult> {
+    const readiness = evaluatePhase21SettlementDatabaseReadiness(this.input);
+    const checks = [...readiness.checks];
+    const blockers = [...readiness.blockers];
+    if (readiness.status === "blocked") {
+      return {
+        authority: NON_CANONICAL_AUTHORITY,
+        status: "blocked",
+        readiness,
+        checks,
+        blockers,
+        statementLabels: [],
+      };
+    }
+
+    try {
+      assertProbeDiff(this.input.probeDiff);
+      const migration = await new Phase21SettlementPostgresMigrationExecutor(this.input.runner).execute(
+        this.input.migrationSql,
+      );
+      checks.push("phase21_settlement_postgres_migration_dry_run_executed");
+      const probeWrite = await new Phase21PostgresSettlementWriter(this.input.runner).writeSettlementDiff(
+        this.input.probeDiff,
+      );
+      checks.push("phase21_settlement_probe_write_dry_run_executed");
+      return {
+        authority: NON_CANONICAL_AUTHORITY,
+        status: "passed",
+        readiness,
+        checks,
+        blockers,
+        statementLabels: [...migration.statementLabels, ...probeWrite.statementLabels],
+        migration,
+        probeWrite,
+      };
+    } catch {
+      return {
+        authority: NON_CANONICAL_AUTHORITY,
+        status: "failed",
+        readiness,
+        checks,
+        blockers: [...blockers, "phase21_settlement_database_dry_run_failed"],
+        statementLabels: [],
+        failureCode: "phase21_settlement_database_dry_run_failed",
+      };
+    }
+  }
+
+  isCanonicalAuthority(): false {
+    return false;
+  }
+}
+
+export function evaluatePhase21SettlementDatabaseReadiness(
+  input: Pick<
+    Phase21SettlementPostgresDatabaseDryRunInput,
+    "migrationSql" | "databaseUrlConfigured" | "migrationRunnerConfigured" | "backupsConfigured"
+  >,
+): Phase21SettlementDatabaseReadinessReport {
+  const migration = validatePhase21SettlementPostgresMigration(input.migrationSql);
+  const blockers: string[] = [];
+  const checks: string[] = [];
+  if (!migration.passed) blockers.push("phase21_settlement_postgres_migration_contract_failed");
+  else checks.push("phase21_settlement_postgres_migration_contract_passed");
+  if (!input.databaseUrlConfigured) blockers.push("production_database_url_not_configured");
+  else checks.push("production_database_url_configured");
+  if (!input.migrationRunnerConfigured) blockers.push("migration_runner_not_configured");
+  else checks.push("migration_runner_configured");
+  if (!input.backupsConfigured) blockers.push("database_backups_not_configured");
+  else checks.push("database_backups_configured");
+  return {
+    status: blockers.length === 0 ? "ready_for_dry_run" : "blocked",
+    authority: "non_canonical_settlement_indexer_mirror",
+    migration,
+    blockers,
+    checks,
+  };
+}
+
+function assertProbeDiff(diff: Phase21SettlementIndexerDiff): void {
+  if (diff.authority !== "non_canonical_settlement_indexer_mirror" || diff.canonicalAuthority !== false) {
+    throw new Error("Phase 21 settlement database dry run probe diff must be non-canonical settlement mirror data");
+  }
+  if (diff.changedSettlements.length === 0 || diff.changedBalances.length === 0) {
+    throw new Error("Phase 21 settlement database dry run probe diff must include settlement and balance rows");
+  }
+}

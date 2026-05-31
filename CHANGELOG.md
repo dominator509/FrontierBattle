@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Settlement Database Dry Run
+- Added Phase 21 settlement PostgreSQL migration validation, checksum-journaled execution, and a database dry-run harness over migration plus probe settlement/economy writes.
+- Added `phase21_settlement_schema_migrations` to the Phase 21 settlement migration and switched the HTTP runtime to execute that migration through the Phase 21-specific executor.
+- Expanded Vitest coverage to 113 tests for Phase 21 settlement migration validation, journaling, dry-run writes, and pre-transaction blocking.
+
 ## 2026-05-31 - Phase 21 Settlement Live Indexer Wiring
 - Wired the indexer HTTP runtime with a Phase 21 live SettlementRegistry log worker using the existing JSON-RPC event source, finalized-block polling, and Postgres retry transaction path.
 - Settlement live ingestion filters `SettlementRecorded` and `EconomyBalanceChanged` topics, decodes them through the Phase 21 settlement indexer bridge, and writes rebuildable settlement/economy mirror records through `Phase21PostgresSettlementWriter`.

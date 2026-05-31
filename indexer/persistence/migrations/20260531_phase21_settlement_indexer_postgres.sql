@@ -3,6 +3,12 @@
 
 BEGIN;
 
+CREATE TABLE IF NOT EXISTS phase21_settlement_schema_migrations (
+  migration_id text PRIMARY KEY,
+  applied_at timestamptz NOT NULL DEFAULT now(),
+  checksum_sha256 text NOT NULL CHECK (checksum_sha256 LIKE 'sha256:%')
+);
+
 CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata (
   key text PRIMARY KEY,
   value text NOT NULL,

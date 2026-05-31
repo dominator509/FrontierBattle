@@ -187,6 +187,10 @@ import {
   validatePhase08PostgresMigration,
 } from "../indexer/persistence/phase08_database_readiness_gate_20260524";
 import {
+  PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+  validatePhase21SettlementPostgresMigration,
+} from "../indexer/persistence/phase21_settlement_database_readiness_20260531";
+import {
   Phase08PostgresVerifiedRecordWriter,
   type Phase08PostgresStatement,
   type Phase08PostgresStatementLabel,
@@ -198,7 +202,12 @@ import {
   checksumMigration,
   Phase08PostgresMigrationExecutor,
 } from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
+import { Phase21SettlementPostgresMigrationExecutor } from "../indexer/persistence/phase21_settlement_postgres_migration_executor_20260531";
 import { Phase08PostgresDatabaseDryRun } from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
+import {
+  evaluatePhase21SettlementDatabaseReadiness,
+  Phase21SettlementPostgresDatabaseDryRun,
+} from "../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
 import {
   Phase08NodePostgresTransactionRunner,
   type Phase08PgLikeClient,
@@ -3782,13 +3791,128 @@ describe("Phase scaffold authority boundaries", () => {
 
   it("validates the Phase 21 settlement PostgreSQL persistence contract", () => {
     const migrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const validation = validatePhase21SettlementPostgresMigration(migrationSql);
 
+    expect(validation).toMatchObject({
+      migrationId: PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+      passed: true,
+      authority: "non_canonical_settlement_indexer_mirror",
+      findings: [],
+    });
+    expect(validation.requiredTables).toEqual([
+      "phase21_settlement_schema_migrations",
+      "phase21_settlement_indexer_metadata",
+      "phase21_settlement_records",
+      "phase21_economy_balances",
+    ]);
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_schema_migrations");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata");
     expect(migrationSql).toContain("non_canonical_settlement_indexer_mirror");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_records");
     expect(migrationSql).toContain("CREATE UNIQUE INDEX IF NOT EXISTS phase21_settlement_records_session_idx");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_economy_balances");
     expect(migrationSql).toContain("PRIMARY KEY (chain_id, account, asset_id)");
+  });
+
+  it("executes the Phase 21 settlement migration body and journals its checksum", async () => {
+    const migrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const executor = new Phase21SettlementPostgresMigrationExecutor(runner);
+
+    const result = await executor.execute(migrationSql);
+
+    expect(executor.isCanonicalAuthority()).toBe(false);
+    expect(result).toMatchObject({
+      authority: "non_canonical_settlement_indexer_mirror",
+      migrationId: PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+      checksumSha256: checksumMigration(migrationSql),
+      statementLabels: ["execute_migration", "guard_migration_checksum", "journal_migration"],
+    });
+    expect(runner.transactions).toHaveLength(1);
+    expect(runner.transactions[0].map((statement) => statement.label)).toEqual([
+      "execute_migration",
+      "guard_migration_checksum",
+      "journal_migration",
+    ]);
+    expect(runner.transactions[0][0].text).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_records");
+    expect(runner.transactions[0][1].text).toContain("phase21_settlement_schema_migrations");
+    expect(runner.transactions[0][2].values).toEqual([PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID, result.checksumSha256]);
+  });
+
+  it("runs a Phase 21 settlement database dry run through migration and probe writes", async () => {
+    const migrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const dryRun = new Phase21SettlementPostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+      runner,
+      probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
+    });
+
+    const result = await dryRun.run();
+
+    expect(dryRun.isCanonicalAuthority()).toBe(false);
+    expect(result).toMatchObject({
+      authority: "non_canonical_settlement_indexer_database_dry_run",
+      status: "passed",
+      blockers: [],
+      migration: {
+        migrationId: PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+        checksumSha256: checksumMigration(migrationSql),
+      },
+      probeWrite: {
+        settlementCount: 1,
+        balanceCount: 1,
+      },
+    });
+    expect(result.readiness.checks).toContain("phase21_settlement_postgres_migration_contract_passed");
+    expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
+    expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
+    expect(result.statementLabels).toEqual([
+      "execute_migration",
+      "guard_migration_checksum",
+      "journal_migration",
+      "upsert_phase21_settlement_metadata",
+      "upsert_phase21_settlement",
+      "upsert_phase21_economy_balance",
+    ]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
+    ]);
+  });
+
+  it("blocks Phase 21 settlement database dry runs before opening transactions when operations are incomplete", async () => {
+    const migrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const readiness = evaluatePhase21SettlementDatabaseReadiness({
+      migrationSql,
+      databaseUrlConfigured: false,
+      migrationRunnerConfigured: false,
+      backupsConfigured: false,
+    });
+    const dryRun = new Phase21SettlementPostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: false,
+      migrationRunnerConfigured: false,
+      backupsConfigured: false,
+      runner,
+      probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
+    });
+
+    const result = await dryRun.run();
+
+    expect(readiness.status).toBe("blocked");
+    expect(result.status).toBe("blocked");
+    expect(result.statementLabels).toEqual([]);
+    expect(result.blockers).toEqual([
+      "production_database_url_not_configured",
+      "migration_runner_not_configured",
+      "database_backups_not_configured",
+    ]);
+    expect(runner.transactions).toEqual([]);
   });
 
   it("persists Phase 21 settlement reconciliation diffs through one Postgres transaction", async () => {
