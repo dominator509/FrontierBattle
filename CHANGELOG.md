@@ -5,6 +5,11 @@
 - Wired `TitleRegistry` settlement-operator transfers for validated at-risk title movement and deployed the settlement registry in the local/Base Sepolia deployment bundle.
 - Added deterministic TypeScript settlement packages, final-balance exports, release export manifests, and Ed25519 manifest signing/verification helpers; expanded Vitest to 94 tests and Foundry to 33 tests.
 
+## 2026-05-31 - Phase 21 Settlement Indexer Bridge
+- Added a non-canonical SettlementRegistry event indexer for `SettlementRecorded` and `EconomyBalanceChanged` logs.
+- The local indexer mirror now decodes settlement records, final-balance roots, validator addresses, and economy balance updates into rebuildable client sync records without granting canonical authority.
+- Expanded Vitest coverage to 96 tests for settlement/economy event decoding, idempotent store updates, client diffs, and orphan balance-event rejection.
+
 ## 2026-05-31 - Phase 15 Anti-Cheat Replay Enforcement
 - Added a local non-canonical Phase 15 anti-cheat replay enforcer that recomputes command-log/replay hashes, checks session/ruleset/pre-state binding, command sequence, previous-hash chain, risk confirmations, allowed command types, character authorization, movement limits, and cooldowns.
 - Enforcement decisions now gate replay outcomes into advisory/no-settlement, validator review, reward quarantine, or replay rejection while preserving `settlementAuthority: false`, `canonicalAuthority: false`, and `clientSettlementAllowed: false`.

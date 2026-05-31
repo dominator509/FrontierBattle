@@ -101,6 +101,13 @@ import {
   type Phase21ReleaseExportTarget,
 } from "../tools/release/phase21_release_export_signing_20260531";
 import {
+  decodePhase21SettlementRegistryLog,
+  ECONOMY_BALANCE_CHANGED_TOPIC0,
+  isPhase21SettlementIndexerCanonicalAuthority,
+  Phase21SettlementEventStore,
+  SETTLEMENT_RECORDED_TOPIC0,
+} from "../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
@@ -3071,6 +3078,122 @@ describe("Phase scaffold authority boundaries", () => {
     ).toBe(false);
   });
 
+  it("indexes Phase 21 SettlementRegistry events into non-canonical settlement and balance records", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "a".repeat(64);
+    const sessionId = settlementPackage.settlementInput.sessionId;
+    const account = settlementPackage.balanceDeltas[0].account;
+    const assetId = settlementPackage.balanceDeltas[0].assetId;
+    const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+    const settlementLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x7b",
+      transactionHash: "0x" + "b".repeat(64),
+      logIndex: "0x0",
+      topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, sessionId, abiTopicUint(2)],
+      data: abiWords([
+        abiAddress(settlementPackage.settlementInput.validator),
+        settlementPackage.finalBalanceRoot,
+        abiUint(2),
+        abiUint(2),
+      ]),
+    };
+    const balanceLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x7b",
+      transactionHash: "0x" + "b".repeat(64),
+      logIndex: "0x1",
+      topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+      data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+    };
+
+    const settlementEvent = decodePhase21SettlementRegistryLog(settlementLog, { chainId: 84532 });
+    const balanceEvent = decodePhase21SettlementRegistryLog(balanceLog, { chainId: 84532 });
+    expect(settlementEvent).toMatchObject({
+      kind: "SETTLEMENT_RECORDED",
+      recordId: settlementId,
+      manifestHash: `sha256:${settlementPackage.finalBalanceRoot.slice(2)}`,
+      payload: {
+        settlementKind: "PvPResult",
+        validator: settlementPackage.settlementInput.validator,
+        finalBalanceRoot: settlementPackage.finalBalanceRoot,
+        participantCount: "2",
+        balanceDeltaCount: "2",
+      },
+    });
+    expect(balanceEvent).toMatchObject({
+      kind: "ECONOMY_BALANCE_CHANGED",
+      recordId: settlementId,
+      manifestHash: `sha256:${reasonHash.slice(2)}`,
+      payload: {
+        account,
+        assetId,
+        amount: "100",
+        finalBalance: "105",
+        reasonHash,
+      },
+    });
+
+    const store = new Phase21SettlementEventStore();
+    expect(isPhase21SettlementIndexerCanonicalAuthority()).toBe(false);
+    await store.acceptVerifiedEvent(settlementEvent!);
+    await store.acceptVerifiedEvent(balanceEvent!);
+    const indexedSettlement = store.getSettlement(settlementId);
+    const indexedBalance = store.getBalance(account, assetId);
+    expect(indexedSettlement).toMatchObject({
+      settlementId,
+      sessionId,
+      settlementKind: "PvPResult",
+      validator: settlementPackage.settlementInput.validator,
+      finalBalanceRoot: settlementPackage.finalBalanceRoot,
+      participantCount: 2,
+      balanceDeltaCount: 2,
+      canonicalAuthority: false,
+    });
+    expect(indexedBalance).toMatchObject({
+      account,
+      assetId,
+      balance: "105",
+      lastSettlementId: settlementId,
+      lastReasonHash: reasonHash,
+      canonicalAuthority: false,
+    });
+    const diff = store.createDiff("phase21-settlement-empty", 84532);
+    expect(diff).toMatchObject({
+      schemaVersion: "phase21.settlement_indexer_diff.v1",
+      authority: "non_canonical_settlement_indexer_mirror",
+      chainId: 84532,
+      changedSettlements: [indexedSettlement],
+      changedBalances: [indexedBalance],
+      canonicalAuthority: false,
+    });
+    expect(diff.warnings).toContain("settlement_indexer_is_rebuildable_not_canonical");
+  });
+
+  it("rejects Phase 21 economy balance events before their settlement record is indexed", async () => {
+    const store = new Phase21SettlementEventStore();
+    const orphanBalanceEvent = decodePhase21SettlementRegistryLog(
+      {
+        address: "0x" + "5".repeat(40),
+        blockNumber: "0x7b",
+        transactionHash: "0x" + "c".repeat(64),
+        logIndex: "0x0",
+        topics: [
+          ECONOMY_BALANCE_CHANGED_TOPIC0,
+          "0x" + "d".repeat(64),
+          abiAddress("0x" + "a".repeat(40)),
+          "0x" + "1".repeat(64),
+        ],
+        data: abiWords([abiInt(1), abiUint(1), "0x" + "2".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+
+    await expect(store.acceptVerifiedEvent(orphanBalanceEvent!)).rejects.toThrow(
+      "Economy balance event references unknown settlement",
+    );
+  });
+
   it("redacts telemetry payloads with secret markers", () => {
     const result = acceptTelemetryReport({
       schema_version: "phase18_20260521",
@@ -4358,6 +4481,28 @@ function buildReadyPhase21SettlementPackageInput(): Phase21OnChainSettlementPack
     evidenceUri: "ipfs://phase21-validator-evidence",
     salt: "phase21-settlement-package",
   };
+}
+
+function abiWords(words: string[]): string {
+  return `0x${words.map((word) => word.replace(/^0x/, "").padStart(64, "0")).join("")}`;
+}
+
+function abiAddress(address: string): string {
+  return `0x${address.replace(/^0x/, "").toLowerCase().padStart(64, "0")}`;
+}
+
+function abiTopicUint(value: number): string {
+  return abiUint(value);
+}
+
+function abiUint(value: number | bigint): string {
+  return `0x${BigInt(value).toString(16).padStart(64, "0")}`;
+}
+
+function abiInt(value: number | bigint): string {
+  const asBigInt = BigInt(value);
+  const encoded = asBigInt >= 0n ? asBigInt : (1n << 256n) + asBigInt;
+  return `0x${encoded.toString(16).padStart(64, "0")}`;
 }
 
 function buildPersistedPhase08Record(options: {
