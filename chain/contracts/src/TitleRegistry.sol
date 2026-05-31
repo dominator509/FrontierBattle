@@ -10,6 +10,7 @@ import {CanonicalTypes} from "./CanonicalTypes.sol";
 contract TitleRegistry is UniverseAccess {
     mapping(bytes32 => CanonicalTypes.TitleRecord) internal titles;
     mapping(bytes32 => bool) public titleExists;
+    address public settlementOperator;
 
     event TitleCreated(
         bytes32 indexed titleId,
@@ -19,17 +20,49 @@ contract TitleRegistry is UniverseAccess {
         bool transferable
     );
     event TitleTransferred(bytes32 indexed titleId, address indexed previousOwner, address indexed newOwner);
+    event TitleSettlementTransferred(
+        bytes32 indexed titleId,
+        address indexed previousOwner,
+        address indexed newOwner,
+        bytes32 settlementId
+    );
     event TitleRiskStatusChanged(bytes32 indexed titleId, bool atRisk);
     event TitleLocationUpdated(bytes32 indexed titleId, bytes32 indexed locationId);
+    event SettlementOperatorUpdated(address indexed previousOperator, address indexed newOperator);
 
     error TitleNotFound(bytes32 titleId);
     error TitleAlreadyExists(bytes32 titleId);
     error NotTitleOwner(bytes32 titleId, address caller);
+    error NotSettlementOperatorOrGovernance(address caller);
     error NotTransferable(bytes32 titleId);
     error EmptyManifestHash();
-    constructor(address initialGovernance, address initialGuardian)
+    error EmptySettlementId();
+    constructor(
+        address initialGovernance,
+        address initialGuardian,
+        address initialSettlementOperator
+    )
         UniverseAccess(initialGovernance, initialGuardian)
-    {}
+    {
+        settlementOperator = initialSettlementOperator;
+        if (initialSettlementOperator != address(0)) {
+            emit SettlementOperatorUpdated(address(0), initialSettlementOperator);
+        }
+    }
+
+    modifier onlySettlementOperatorOrGovernance() {
+        if (msg.sender != governance && msg.sender != settlementOperator) {
+            revert NotSettlementOperatorOrGovernance(msg.sender);
+        }
+        _;
+    }
+
+    function setSettlementOperator(address nextSettlementOperator) external onlyGovernance {
+        if (nextSettlementOperator == address(0)) revert ZeroAddress();
+        address previous = settlementOperator;
+        settlementOperator = nextSettlementOperator;
+        emit SettlementOperatorUpdated(previous, nextSettlementOperator);
+    }
 
     function createTitle(
         CanonicalTypes.TitleKind kind,
@@ -67,10 +100,22 @@ contract TitleRegistry is UniverseAccess {
         CanonicalTypes.TitleRecord storage title = titles[titleId];
         if (msg.sender != title.owner) revert NotTitleOwner(titleId, msg.sender);
         if (!title.transferable) revert NotTransferable(titleId);
-        address previous = title.owner;
-        title.owner = newOwner;
-        title.updatedAt = uint64(block.timestamp);
+        address previous = _transferTitle(title, newOwner);
         emit TitleTransferred(titleId, previous, newOwner);
+    }
+
+    function settleTitleTransfer(bytes32 titleId, address newOwner, bytes32 settlementId)
+        external
+        onlySettlementOperatorOrGovernance
+        whenNotPaused
+    {
+        if (!titleExists[titleId]) revert TitleNotFound(titleId);
+        if (newOwner == address(0)) revert ZeroAddress();
+        if (settlementId == bytes32(0)) revert EmptySettlementId();
+        CanonicalTypes.TitleRecord storage title = titles[titleId];
+        if (!title.transferable && !title.atRisk) revert NotTransferable(titleId);
+        address previous = _transferTitle(title, newOwner);
+        emit TitleSettlementTransferred(titleId, previous, newOwner, settlementId);
     }
 
     function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance {
@@ -90,5 +135,14 @@ contract TitleRegistry is UniverseAccess {
     function getTitle(bytes32 titleId) external view returns (CanonicalTypes.TitleRecord memory) {
         if (!titleExists[titleId]) revert TitleNotFound(titleId);
         return titles[titleId];
+    }
+
+    function _transferTitle(CanonicalTypes.TitleRecord storage title, address newOwner)
+        internal
+        returns (address previous)
+    {
+        previous = title.owner;
+        title.owner = newOwner;
+        title.updatedAt = uint64(block.timestamp);
     }
 }

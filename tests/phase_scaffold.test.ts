@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { generateKeyPairSync } from "node:crypto";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
@@ -85,6 +86,20 @@ import {
   isPhase21WorldSettlementHandoffCanonicalAuthority,
   type Phase21WorldSettlementIntent,
 } from "../tools/world/phase21_world_settlement_handoff_20260527";
+import {
+  buildPhase21OnChainSettlementPackage,
+  isPhase21OnChainSettlementPackageCanonicalAuthority,
+  type Phase21EconomyBalanceDelta,
+  type Phase21OnChainSettlementPackageInput,
+} from "../tools/settlement/phase21_on_chain_settlement_package_20260531";
+import {
+  buildPhase21ReleaseExportManifest,
+  isPhase21ReleaseExportSigningCanonicalAuthority,
+  signPhase21ReleaseExportManifest,
+  verifyPhase21ReleaseExportManifestSignature,
+  type Phase21ReleaseExportArtifact,
+  type Phase21ReleaseExportTarget,
+} from "../tools/release/phase21_release_export_signing_20260531";
 import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
@@ -2933,6 +2948,129 @@ describe("Phase scaffold authority boundaries", () => {
     expect(handoff.blockers).toContain("settlement_target_unmapped");
   });
 
+  it("builds Phase 21 on-chain settlement packages with final balance exports", () => {
+    const packageInput = buildReadyPhase21SettlementPackageInput();
+    const settlementPackage = buildPhase21OnChainSettlementPackage(packageInput);
+
+    expect(isPhase21OnChainSettlementPackageCanonicalAuthority()).toBe(false);
+    expect(settlementPackage).toMatchObject({
+      schemaVersion: "phase21.on_chain_settlement_package.v1",
+      authority: "settlement_execution_package_not_broadcast_authority",
+      canonicalAuthority: false,
+      clientSettlementAllowed: false,
+      readyForBroadcast: true,
+      settlementKind: "PvPResult",
+      settlementRegistryAddress: packageInput.settlementRegistryAddress.toLowerCase(),
+    });
+    expect(settlementPackage.blockers).toEqual([]);
+    expect(settlementPackage.checks).toContain("settlement_registry_record_call_ready");
+    expect(settlementPackage.checks).toContain("economy_balance_deltas_ready");
+    expect(settlementPackage.checks).toContain("final_balance_export_ready");
+    expect(settlementPackage.settlementInput.kind).toBe(2);
+    expect(settlementPackage.settlementInput.commandLogHash).toBe(
+      packageInput.replayEvidence.command_log_hash.replace("sha256:", "0x"),
+    );
+    expect(settlementPackage.settlementInput.replayHash).toBe(
+      packageInput.replayEvidence.replay_hash.replace("sha256:", "0x"),
+    );
+    expect(settlementPackage.finalBalanceRoot).toMatch(/^0x[a-f0-9]{64}$/);
+    expect(settlementPackage.finalBalances).toEqual([
+      {
+        account: packageInput.participants[0].account.toLowerCase(),
+        assetId: "0x" + "1".repeat(64),
+        finalBalance: "105",
+      },
+      {
+        account: packageInput.participants[1].account.toLowerCase(),
+        assetId: "0x" + "2".repeat(64),
+        finalBalance: "1",
+      },
+    ]);
+    expect(settlementPackage.contractCall).toMatchObject({
+      target: packageInput.settlementRegistryAddress.toLowerCase(),
+      method: "recordSettlement",
+    });
+    expect(settlementPackage.exports.finalBalancesJson).toContain("\"finalBalance\":\"105\"");
+    expect(settlementPackage.exports.finalBalancesHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(settlementPackage.exports.settlementPackageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 21 on-chain settlement packages for quarantined replay or negative balances", () => {
+    const packageInput = buildReadyPhase21SettlementPackageInput();
+    const blockedPackage = buildPhase21OnChainSettlementPackage({
+      ...packageInput,
+      replayDecision: {
+        ...packageInput.replayDecision,
+        replayDeterministic: false,
+        enforcementAction: "quarantine_rewards",
+        settlementGate: "quarantine",
+      },
+      startingBalances: [],
+      balanceDeltas: [
+        {
+          account: packageInput.participants[0].account,
+          assetId: "0x" + "1".repeat(64),
+          amount: "-1",
+          reasonHash: "0x" + "3".repeat(64),
+        },
+      ],
+    });
+
+    expect(blockedPackage.readyForBroadcast).toBe(false);
+    expect(blockedPackage.blockers).toContain("replay_not_allowed_for_validator_review");
+    expect(blockedPackage.blockers).toContain("settlement_gate_not_validator_review:quarantine");
+    expect(blockedPackage.blockers).toContain("replay_not_deterministic");
+    expect(blockedPackage.blockers).toContain(
+      `final_balance_negative:${packageInput.participants[0].account.toLowerCase()}:0x${"1".repeat(64)}`,
+    );
+  });
+
+  it("builds and verifies signed Phase 21 release export manifests", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const artifacts: Phase21ReleaseExportArtifact[] = targets.map((target, index) => ({
+      target,
+      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      sha256: `sha256:${String(index + 1).repeat(64)}`,
+      sizeBytes: 1024 + index,
+      signed: true,
+    }));
+
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-signed-export",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "d29bd3e",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts,
+      settlementPackage,
+    });
+    const { publicKey, privateKey: signingKey } = generateKeyPairSync("ed25519");
+    const signed = signPhase21ReleaseExportManifest(
+      manifest,
+      signingKey,
+      publicKey,
+      "release/signatures/frontierbattle-phase21-release.sig",
+    );
+
+    expect(isPhase21ReleaseExportSigningCanonicalAuthority()).toBe(false);
+    expect(manifest.blockers).toEqual([]);
+    expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
+    expect(manifest.settlementPackageHash).toBe(settlementPackage.exports.settlementPackageHash);
+    expect(manifest.finalBalancesHash).toBe(settlementPackage.exports.finalBalancesHash);
+    expect(signed.signatureAlgorithm).toBe("ed25519");
+    expect(signed.signatureBase64.length).toBeGreaterThan(40);
+    expect(verifyPhase21ReleaseExportManifestSignature(manifest, signed, publicKey)).toBe(true);
+    expect(
+      verifyPhase21ReleaseExportManifestSignature({ ...manifest, version: "tampered" }, signed, publicKey),
+    ).toBe(false);
+  });
+
   it("redacts telemetry payloads with secret markers", () => {
     const result = acceptTelemetryReport({
       schema_version: "phase18_20260521",
@@ -3305,12 +3443,15 @@ describe("Phase scaffold authority boundaries", () => {
       "proposal_vote_lifecycle_guards",
       "title_transfer_risk_location_lifecycle",
       "guardian_pause_access_controls",
+      "settlement_record_final_balances",
+      "settlement_duplicate_replay_guards",
+      "settlement_title_operator_transfer",
       "registry_bundle_deployment",
     ]);
     expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
     expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-      gasUsed: 10_446_340,
-      maxGas: 12_000_000,
+      gasUsed: 13_178_923,
+      maxGas: 15_000_000,
       category: "deployment",
     });
   });
@@ -3377,7 +3518,7 @@ describe("Phase scaffold authority boundaries", () => {
       status: "blocked",
       canonicalAuthority: false,
       reviewedBudgetCount: 0,
-      scaffoldMeasurementCount: 7,
+      scaffoldMeasurementCount: 10,
     });
     expect(report.checks).toEqual(["scaffold_gas_budget_gate_passed"]);
     expect(report.warnings).toEqual(["formal_gas_review_readiness_gate_is_not_audit_approval"]);
@@ -3429,8 +3570,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report).toMatchObject({
       status: "ready_for_release_review",
       blockers: [],
-      reviewedBudgetCount: 7,
-      scaffoldMeasurementCount: 7,
+      reviewedBudgetCount: 10,
+      scaffoldMeasurementCount: 10,
       canonicalAuthority: false,
     });
     expect(report.checks).toEqual([
@@ -4121,6 +4262,103 @@ keystore/release_password="not-empty"
     ]);
   });
 });
+
+function buildReadyPhase21SettlementPackageInput(): Phase21OnChainSettlementPackageInput {
+  const session = {
+    sessionId: "phase21-on-chain-settlement-clean",
+    sessionType: "lootable_arena" as const,
+    participants: ["alpha", "beta"],
+    canonManifestHash: "sha256:" + "a".repeat(64),
+    rulesetHash: "sha256:" + "b".repeat(64),
+    preStateHash: "sha256:" + "c".repeat(64),
+    reconnectGraceMs: 30_000,
+    requiredRiskConfirmations: ["lootable_match", "at_risk_inventory"],
+    createdAtMs: 10_000,
+  };
+  const runtime = new Phase15SessionRuntime(session);
+  const move = {
+    session_id: session.sessionId,
+    participant_id: "alpha",
+    character_id: "alpha-char",
+    sequence: 1,
+    command_type: "MOVE_UNIT",
+    payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+    client_timestamp_ms: 10_100,
+    previous_hash: session.preStateHash,
+    risk_confirmations: ["lootable_match", "at_risk_inventory"],
+  };
+  expect(runtime.submitCommand(move, 10_110).accepted).toBe(true);
+  const attack = {
+    session_id: session.sessionId,
+    participant_id: "alpha",
+    character_id: "alpha-char",
+    sequence: 2,
+    command_type: "BASIC_ATTACK",
+    payload: { target: "beta-char" },
+    client_timestamp_ms: 10_900,
+    previous_hash: phase15StableHash(move),
+    risk_confirmations: ["lootable_match", "at_risk_inventory"],
+  };
+  expect(runtime.submitCommand(attack, 10_920).accepted).toBe(true);
+
+  const replayEvidence = runtime.assembleReplayEvidence({
+    alpha: "sha256:" + "d".repeat(64),
+    beta: "sha256:" + "d".repeat(64),
+  });
+  const replayDecision = enforcePhase15AntiCheatReplay({
+    session,
+    replayEvidence,
+    commandLog: runtime.commandLog(),
+    highValueRewardAttempt: true,
+    rules: {
+      allowedCommandTypes: ["MOVE_UNIT", "BASIC_ATTACK"],
+      maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+      validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+    },
+  });
+  expect(replayDecision.settlementGate).toBe("validator_review");
+
+  const alphaAccount = "0x" + "a".repeat(40);
+  const betaAccount = "0x" + "b".repeat(40);
+  const deltas: Phase21EconomyBalanceDelta[] = [
+    {
+      account: alphaAccount,
+      assetId: "0x" + "1".repeat(64),
+      amount: "100",
+      reasonHash: "0x" + "3".repeat(64),
+    },
+    {
+      account: betaAccount,
+      assetId: "0x" + "2".repeat(64),
+      amount: "1",
+      reasonHash: "0x" + "4".repeat(64),
+    },
+  ];
+
+  return {
+    chainId: 84532,
+    settlementRegistryAddress: "0x" + "5".repeat(40),
+    titleRegistryAddress: "0x" + "6".repeat(40),
+    validatorAddress: "0x" + "7".repeat(40),
+    settlementKind: "PvPResult",
+    replayDecision,
+    replayEvidence,
+    participants: [
+      { participantId: "alpha", account: alphaAccount },
+      { participantId: "beta", account: betaAccount },
+    ],
+    postStateHash: "sha256:" + "8".repeat(64),
+    resultHash: "sha256:" + "9".repeat(64),
+    rewards: [
+      { account: alphaAccount, assetId: deltas[0].assetId, amount: "100" },
+      { account: betaAccount, assetId: deltas[1].assetId, amount: "1" },
+    ],
+    balanceDeltas: deltas,
+    startingBalances: [{ account: alphaAccount, assetId: deltas[0].assetId, balance: "5" }],
+    evidenceUri: "ipfs://phase21-validator-evidence",
+    salt: "phase21-settlement-package",
+  };
+}
 
 function buildPersistedPhase08Record(options: {
   recordId: string;

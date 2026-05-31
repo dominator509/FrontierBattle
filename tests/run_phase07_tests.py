@@ -17,6 +17,7 @@ required = [
     "chain/contracts/src/CanonManifestRegistry.sol",
     "chain/contracts/src/DefinitionRegistry.sol",
     "chain/contracts/src/TitleRegistry.sol",
+    "chain/contracts/src/SettlementRegistry.sol",
     "chain/contracts/src/UniverseRegistry.sol",
     "chain/contracts/src/GovernanceProposalRegistry.sol",
 ]
@@ -25,7 +26,7 @@ missing = [path for path in required if not (ROOT / path).exists()]
 assert not missing, f"Missing Phase 07 artifacts: {missing}"
 
 canonical_types = (ROOT / "chain/contracts/src/CanonicalTypes.sol").read_text(encoding="utf-8")
-for term in ["UniverseRoot", "Zone", "LawRuleset", "TitleKind", "GovernanceConfig"]:
+for term in ["UniverseRoot", "Zone", "LawRuleset", "TitleKind", "GovernanceConfig", "SettlementKind", "BalanceDelta", "SettlementRecord"]:
     assert term in canonical_types, f"CanonicalTypes missing {term}"
 
 canon_registry = (ROOT / "chain/contracts/src/CanonManifestRegistry.sol").read_text(encoding="utf-8")
@@ -34,6 +35,12 @@ for term in ["CanonRecordRegistered", "CanonRecordStatusChanged", "CanonRecordSu
 
 title_registry = (ROOT / "chain/contracts/src/TitleRegistry.sol").read_text(encoding="utf-8")
 assert "not a final ERC-721/ERC-1155 implementation" in title_registry
+for term in ["settlementOperator", "settleTitleTransfer", "TitleSettlementTransferred"]:
+    assert term in title_registry, f"TitleRegistry missing settlement transfer term {term}"
+
+settlement_registry = (ROOT / "chain/contracts/src/SettlementRegistry.sol").read_text(encoding="utf-8")
+for term in ["SettlementRecorded", "EconomyBalanceChanged", "FinalBalanceRootMismatch", "SessionAlreadySettled"]:
+    assert term in settlement_registry, f"SettlementRegistry missing settlement/economy term {term}"
 
 schema = json.loads((ROOT / "content/schemas/on_chain_record_phase07.schema.json").read_text(encoding="utf-8"))
 for status in ["Draft", "Proposed", "Validated", "UnderReview", "Approved", "Timelocked", "Active", "Paused", "Deprecated", "Superseded", "Rejected"]:

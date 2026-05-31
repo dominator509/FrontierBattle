@@ -6,6 +6,7 @@ import {CanonicalTypes} from "../src/CanonicalTypes.sol";
 import {CanonManifestRegistry} from "../src/CanonManifestRegistry.sol";
 import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
 import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
+import {SettlementRegistry} from "../src/SettlementRegistry.sol";
 import {TitleRegistry} from "../src/TitleRegistry.sol";
 import {UniverseAccess} from "../src/UniverseAccess.sol";
 import {UniverseRegistry} from "../src/UniverseRegistry.sol";
@@ -20,11 +21,13 @@ contract RegistryLifecycleTest is Test {
     DefinitionRegistry internal definitions;
     TitleRegistry internal titles;
     GovernanceProposalRegistry internal proposals;
+    SettlementRegistry internal settlements;
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
         definitions = new DefinitionRegistry(address(this), GUARDIAN);
-        titles = new TitleRegistry(address(this), GUARDIAN);
+        settlements = new SettlementRegistry(address(this), GUARDIAN);
+        titles = new TitleRegistry(address(this), GUARDIAN, address(settlements));
         proposals = new GovernanceProposalRegistry(address(this), GUARDIAN);
     }
 

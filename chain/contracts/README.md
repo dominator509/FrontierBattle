@@ -19,9 +19,10 @@ forge snapshot --check .gas-snapshot --no-match-test "(testFuzz|invariant)" --fu
 forge script script/DeployPhase07Local.s.sol:DeployPhase07Local
 ```
 
-The local deployment script is a dry-run gate. It deploys the Phase 07 registry bundle in the local
-Foundry script VM and returns the registry, governance, guardian, and chain-id values without
-broadcasting transactions.
+The local deployment script is a dry-run gate. It deploys the Phase 07 registry bundle plus the
+SettlementRegistry in the local Foundry script VM and returns the registry, governance, guardian,
+and chain-id values without broadcasting transactions. The TitleRegistry is wired to the
+SettlementRegistry as its settlement operator for validated title transfers.
 
 The gas snapshot is a scaffold drift gate. It excludes fuzz and invariant tests from the snapshot
 while the full fuzz/property and invariant coverage still runs in `forge test -vvv`. See

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Settlement, Economy, Exports, And Signing
+- Added `SettlementRegistry` for validator/governance-recorded settlements, duplicate session blocking, economy balance deltas, final-balance root verification, and compact replay/result/evidence hashes.
+- Wired `TitleRegistry` settlement-operator transfers for validated at-risk title movement and deployed the settlement registry in the local/Base Sepolia deployment bundle.
+- Added deterministic TypeScript settlement packages, final-balance exports, release export manifests, and Ed25519 manifest signing/verification helpers; expanded Vitest to 94 tests and Foundry to 33 tests.
+
 ## 2026-05-31 - Phase 15 Anti-Cheat Replay Enforcement
 - Added a local non-canonical Phase 15 anti-cheat replay enforcer that recomputes command-log/replay hashes, checks session/ruleset/pre-state binding, command sequence, previous-hash chain, risk confirmations, allowed command types, character authorization, movement limits, and cooldowns.
 - Enforcement decisions now gate replay outcomes into advisory/no-settlement, validator review, reward quarantine, or replay rejection while preserving `settlementAuthority: false`, `canonicalAuthority: false`, and `clientSettlementAllowed: false`.

@@ -4,7 +4,7 @@ export interface Phase21ContractGasBudget {
   budgetId: string;
   snapshotName: string;
   maxGas: number;
-  category: "canon_registry" | "governance" | "title" | "access_control" | "deployment";
+  category: "canon_registry" | "governance" | "title" | "settlement" | "economy" | "access_control" | "deployment";
   productionBlocker: string;
 }
 

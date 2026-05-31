@@ -721,7 +721,7 @@ contract TitleRegistryInvariantTest is Test {
 
     function setUp() public {
         handler = new TitleRegistryInvariantHandler();
-        titles = new TitleRegistry(address(handler), address(this));
+        titles = new TitleRegistry(address(handler), address(this), address(0));
         handler.bindRegistry(titles);
 
         bytes4[] memory selectors = new bytes4[](9);

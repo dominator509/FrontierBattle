@@ -17,6 +17,7 @@ contract DeploymentScriptTest is Test {
         assertTrue(deployment.universeRegistry != address(0));
         assertTrue(deployment.definitionRegistry != address(0));
         assertTrue(deployment.governanceProposalRegistry != address(0));
+        assertTrue(deployment.settlementRegistry != address(0));
         assertTrue(deployment.titleRegistry != address(0));
         assertEq(deployment.governance, GOVERNANCE);
         assertEq(deployment.guardian, GUARDIAN);
@@ -25,6 +26,7 @@ contract DeploymentScriptTest is Test {
         _assertAuthority(deployment.universeRegistry);
         _assertAuthority(deployment.definitionRegistry);
         _assertAuthority(deployment.governanceProposalRegistry);
+        _assertAuthority(deployment.settlementRegistry);
         _assertAuthority(deployment.titleRegistry);
     }
 

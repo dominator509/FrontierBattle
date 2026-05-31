@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Script} from "forge-std/Script.sol";
 import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
 import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
+import {SettlementRegistry} from "../src/SettlementRegistry.sol";
 import {TitleRegistry} from "../src/TitleRegistry.sol";
 import {UniverseRegistry} from "../src/UniverseRegistry.sol";
 
@@ -18,6 +19,7 @@ contract DeployPhase07Registries is Script {
         address universeRegistry;
         address definitionRegistry;
         address governanceProposalRegistry;
+        address settlementRegistry;
         address titleRegistry;
         address governance;
         address guardian;
@@ -28,6 +30,7 @@ contract DeployPhase07Registries is Script {
         address indexed universeRegistry,
         address indexed definitionRegistry,
         address indexed governanceProposalRegistry,
+        address settlementRegistry,
         address titleRegistry,
         address governance,
         address guardian,
@@ -61,12 +64,14 @@ contract DeployPhase07Registries is Script {
         UniverseRegistry universe = new UniverseRegistry(governance, guardian);
         DefinitionRegistry definitions = new DefinitionRegistry(governance, guardian);
         GovernanceProposalRegistry proposals = new GovernanceProposalRegistry(governance, guardian);
-        TitleRegistry titles = new TitleRegistry(governance, guardian);
+        SettlementRegistry settlements = new SettlementRegistry(governance, guardian);
+        TitleRegistry titles = new TitleRegistry(governance, guardian, address(settlements));
 
         deployment = Deployment({
             universeRegistry: address(universe),
             definitionRegistry: address(definitions),
             governanceProposalRegistry: address(proposals),
+            settlementRegistry: address(settlements),
             titleRegistry: address(titles),
             governance: governance,
             guardian: guardian,
@@ -77,6 +82,7 @@ contract DeployPhase07Registries is Script {
             deployment.universeRegistry,
             deployment.definitionRegistry,
             deployment.governanceProposalRegistry,
+            deployment.settlementRegistry,
             deployment.titleRegistry,
             governance,
             guardian,

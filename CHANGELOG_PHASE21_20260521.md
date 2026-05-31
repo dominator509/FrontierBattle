@@ -21,6 +21,14 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Settlement, Economy, Exports, And Signing
+- Added `chain/contracts/src/SettlementRegistry.sol` for compact validated settlement records, approved validator/governance submission, duplicate session blocking, economy balance deltas, final-balance root verification, and on-chain replay/result/evidence hash anchoring.
+- Wired `TitleRegistry` with a settlement operator path for validated at-risk title transfers and included `SettlementRegistry` in the deployment helper bundle.
+- Added `tools/settlement/phase21_on_chain_settlement_package_20260531.ts` to bind clean anti-cheat replay enforcement, final balances, reward roots, and SettlementRegistry call args into deterministic packages.
+- Added `tools/release/phase21_release_export_signing_20260531.ts` for release export manifests and Ed25519 signing/verification without committed signing material.
+- Expanded Foundry, Vitest, Phase 07 validation, and gas budget coverage for settlement, final balances, title settlement transfer, and signed export manifests.
+- Real Base Sepolia broadcast, source verification, external validators, live indexer records, production signing keys, executed platform exports, audits, and approvals remain external production evidence.
+
 ## 2026-05-31 - Phase 12 World Runtime Handoffs
 - Expanded the mounted Phase 12 Godot world-map view with local content-addressed asset package verification, unsafe asset rejection, non-canonical Phase 10 combat-session handoff previews, and loaded-chunk memory-budget estimates.
 - Tightened Phase 12 validation markers and Godot scaffold coverage for asset hash/path/reference checks, validator-review handoff boundaries, zone warning preservation, and non-canonical authority.

@@ -49,10 +49,31 @@
       "productionBlocker": "formal_gas_review_required_before_mainnet"
     },
     {
+      "budgetId": "settlement_record_final_balances",
+      "snapshotName": "SettlementRegistryTest:testValidatorRecordsSettlementAndAppliesFinalBalances()",
+      "category": "settlement",
+      "maxGas": 700000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "settlement_duplicate_replay_guards",
+      "snapshotName": "SettlementRegistryTest:testSettlementRejectsDuplicateSessionsAndReplayIds()",
+      "category": "settlement",
+      "maxGas": 650000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
+      "budgetId": "settlement_title_operator_transfer",
+      "snapshotName": "SettlementRegistryTest:testTitleSettlementOperatorTransfersValidatedAtRiskTitles()",
+      "category": "title",
+      "maxGas": 300000,
+      "productionBlocker": "formal_gas_review_required_before_mainnet"
+    },
+    {
       "budgetId": "registry_bundle_deployment",
       "snapshotName": "DeploymentScriptTest:testDeployForTestingWiresAllRegistryAuthorities()",
       "category": "deployment",
-      "maxGas": 12000000,
+      "maxGas": 15000000,
       "productionBlocker": "deployment_gas_review_required_before_base_sepolia"
     }
   ]

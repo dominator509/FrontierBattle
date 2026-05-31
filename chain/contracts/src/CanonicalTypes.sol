@@ -65,6 +65,18 @@ library CanonicalTypes {
         RelicTitle
     }
 
+    enum SettlementKind {
+        Unknown,
+        PvEResult,
+        PvPResult,
+        LootTransfer,
+        BountyClaim,
+        HardcoreDeath,
+        TitleTransfer,
+        EconomyReward,
+        CanonActivation
+    }
+
     struct CanonRecord {
         bytes32 recordId;
         ContentKind kind;
@@ -92,6 +104,32 @@ library CanonicalTypes {
         bool active;
         uint64 createdAt;
         uint64 updatedAt;
+    }
+
+    struct BalanceDelta {
+        address account;
+        bytes32 assetId;
+        int256 amount;
+        bytes32 reasonHash;
+    }
+
+    struct SettlementRecord {
+        bytes32 settlementId;
+        SettlementKind kind;
+        bytes32 sessionId;
+        bytes32 rulesetHash;
+        bytes32 preStateHash;
+        bytes32 commandLogHash;
+        bytes32 replayHash;
+        bytes32 resultHash;
+        bytes32 rewardRoot;
+        bytes32 finalBalanceRoot;
+        bytes32 validatorEvidenceHash;
+        address validator;
+        string evidenceUri;
+        uint64 recordedAt;
+        uint256 participantCount;
+        uint256 balanceDeltaCount;
     }
 
     struct ProposalRecord {
