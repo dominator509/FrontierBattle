@@ -221,6 +221,10 @@ import {
 import { Phase21SettlementPostgresMigrationExecutor } from "../indexer/persistence/phase21_settlement_postgres_migration_executor_20260531";
 import { Phase08PostgresDatabaseDryRun } from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
 import {
+  buildPhase21IndexerDatabaseDryRunReport,
+  runPhase21IndexerDatabaseDryRunCli,
+} from "../tools/indexer/phase21_indexer_database_dry_run_cli_20260531";
+import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
 } from "../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
@@ -3929,6 +3933,117 @@ describe("Phase scaffold authority boundaries", () => {
       "database_backups_not_configured",
     ]);
     expect(runner.transactions).toEqual([]);
+  });
+
+  it("runs a combined Phase 08 and Phase 21 indexer database dry run through the operator report", async () => {
+    const phase08MigrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const phase21MigrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const report = await buildPhase21IndexerDatabaseDryRunReport({
+      databaseUrl: "postgres://frontier:super-secret@db.example/frontier?sslmode=require",
+      backupsConfigured: true,
+      migrationRunnerConfigured: true,
+      runner,
+      phase08MigrationSql,
+      phase21MigrationSql,
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.indexer_database_dry_run.v1",
+      authority: "non_canonical_indexer_database_dry_run",
+      canonicalAuthority: false,
+      status: "passed",
+      blockers: [],
+    });
+    expect(report.phase08.status).toBe("passed");
+    expect(report.phase21.status).toBe("passed");
+    expect(report.checks).toEqual([
+      "phase08_postgres_database_dry_run_passed",
+      "phase21_settlement_postgres_database_dry_run_passed",
+    ]);
+    expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example/frontier?sslmode=<redacted>");
+    expect(JSON.stringify(report)).not.toContain("super-secret");
+    expect(report.statementLabels).toEqual([
+      "execute_migration",
+      "guard_migration_checksum",
+      "journal_migration",
+      "upsert_metadata",
+      "upsert_verified_record",
+      "upsert_cursor",
+      "execute_migration",
+      "guard_migration_checksum",
+      "journal_migration",
+      "upsert_phase21_settlement_metadata",
+      "upsert_phase21_settlement",
+      "upsert_phase21_economy_balance",
+    ]);
+    expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
+      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
+      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
+    ]);
+  });
+
+  it("blocks the combined indexer database dry run before transactions when database operations are incomplete", async () => {
+    const phase08MigrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const phase21MigrationSql = readFileSync(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const report = await buildPhase21IndexerDatabaseDryRunReport({
+      backupsConfigured: false,
+      migrationRunnerConfigured: false,
+      runner,
+      phase08MigrationSql,
+      phase21MigrationSql,
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.checks).toEqual([]);
+    expect(report.blockers).toEqual([
+      "phase08:database_backups_not_configured",
+      "phase08:migration_runner_not_configured",
+      "phase08:production_database_url_not_configured",
+      "phase21:database_backups_not_configured",
+      "phase21:migration_runner_not_configured",
+      "phase21:production_database_url_not_configured",
+    ]);
+    expect(report.statementLabels).toEqual([]);
+    expect(runner.transactions).toEqual([]);
+    expect(runner.commits).toEqual([]);
+  });
+
+  it("runs the indexer database dry-run CLI with environment redaction and closes its runner", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-indexer-database-dry-run-"));
+    const outputPath = join(tempDir, "dry-run-report.json");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    let closeCount = 0;
+    try {
+      const report = await runPhase21IndexerDatabaseDryRunCli(["--out", outputPath, "--pretty"], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          DATABASE_URL: "postgres://frontier:env-secret@db.example/frontier",
+          DATABASE_BACKUPS_CONFIGURED: "true",
+        },
+        createRunner: async () => ({
+          runner,
+          close: async () => {
+            closeCount++;
+          },
+        }),
+      });
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(closeCount).toBe(1);
+      expect(persisted).toContain("phase21.indexer_database_dry_run.v1");
+      expect(persisted).toContain("postgres://<redacted>@db.example/frontier");
+      expect(persisted).not.toContain("env-secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("persists Phase 21 settlement reconciliation diffs through one Postgres transaction", async () => {

@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Indexer Database Dry Run CLI
+- Added `tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts` and `npm run indexer:database-dry-run`.
+- The command executes the existing Phase 08 canon-indexer and Phase 21 settlement/economy PostgreSQL dry-run harnesses against one configured Postgres runner, including migrations, checksum journals, and probe writes.
+- Reports redact database URLs, keep `canonicalAuthority: false`, and block before opening transactions when database URLs, migration runners, or backup evidence are missing.
+- Expanded Vitest coverage from 127 to 130 tests for combined dry-run execution, operational blocking, CLI persistence, runner cleanup, and secret-safe output while keeping real deployed database evidence external.
+
 ## 2026-05-31 - Base Sepolia Indexer Handoff
 - Added `tools/contracts/phase21_base_sepolia_indexer_handoff_20260531.ts` and `npm run contracts:indexer-handoff`.
 - The command consumes a ready Base Sepolia deployment artifact, derives Phase 08 indexer runtime env values from deployment block/address evidence, wires `PHASE21_SETTLEMENT_REGISTRY_ADDRESSES`, and validates the result through the existing runtime config evaluator.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Indexer Database Dry Run CLI
+- Added `npm run indexer:database-dry-run` to run the Phase 08 canon-record and Phase 21 settlement/economy PostgreSQL migration plus probe-write dry runs through one operator command.
+- The command uses the real Postgres transaction runner when `DATABASE_URL` or `PHASE08_INDEXER_DATABASE_URL` is configured, requires backup evidence via flag/env, redacts database URLs in reports, and preserves the non-canonical indexer mirror boundary.
+- Expanded Vitest coverage to 130 tests for combined dry-run success, pre-transaction operational blocking, CLI output persistence, runner cleanup, and secret-safe reporting.
+
 ## 2026-05-31 - Phase 21 Base Sepolia Indexer Handoff
 - Added `npm run contracts:indexer-handoff` to derive Phase 08/21 indexer runtime environment from a ready Base Sepolia deployment artifact.
 - The handoff uses deployment block evidence as the runtime start block, wires deployed registry addresses plus `PHASE21_SETTLEMENT_REGISTRY_ADDRESSES`, validates through the existing runtime config evaluator, and redacts RPC/database URLs.
