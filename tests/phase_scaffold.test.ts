@@ -90,8 +90,14 @@ import {
   buildPhase21OnChainSettlementPackage,
   isPhase21OnChainSettlementPackageCanonicalAuthority,
   type Phase21EconomyBalanceDelta,
+  type Phase21OnChainSettlementPackage,
   type Phase21OnChainSettlementPackageInput,
 } from "../tools/settlement/phase21_on_chain_settlement_package_20260531";
+import {
+  evaluatePhase21SettlementValidatorService,
+  isPhase21SettlementValidatorServiceCanonicalAuthority,
+  type Phase21SettlementValidatorPolicy,
+} from "../tools/settlement/phase21_settlement_validator_service_20260531";
 import {
   buildPhase21ReleaseExportManifest,
   isPhase21ReleaseExportSigningCanonicalAuthority,
@@ -106,6 +112,7 @@ import {
   isPhase21SettlementIndexerCanonicalAuthority,
   Phase21SettlementEventStore,
   SETTLEMENT_RECORDED_TOPIC0,
+  type Phase21SettlementIndexerDiff,
 } from "../indexer/settlement/phase21_settlement_event_indexer_20260531";
 import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
@@ -3194,6 +3201,111 @@ describe("Phase scaffold authority boundaries", () => {
     );
   });
 
+  it("approves clean Phase 21 settlement packages through validator anti-fraud policy", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const decision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+    });
+
+    expect(isPhase21SettlementValidatorServiceCanonicalAuthority()).toBe(false);
+    expect(decision).toMatchObject({
+      schemaVersion: "phase21.settlement_validator_decision.v1",
+      authority: "non_canonical_settlement_validator_prebroadcast",
+      canonicalAuthority: false,
+      clientSettlementAllowed: false,
+      broadcastAllowed: true,
+      status: "approved_for_broadcast",
+      sessionId: settlementPackage.settlementInput.sessionId,
+      settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+      validatorAddress: settlementPackage.settlementInput.validator,
+    });
+    expect(decision.blockers).toEqual([]);
+    expect(decision.riskFlags).toEqual([]);
+    expect(decision.checks).toContain("validator_policy_approved");
+    expect(decision.checks).toContain("economy_blocklist_clear");
+    expect(decision.checks).toContain("final_balance_root_bound_to_contract_input");
+    expect(decision.checks).toContain("indexed_session_uniqueness_checked");
+    expect(decision.validatorAttestationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("rejects duplicate or blocked Phase 21 settlements before broadcast", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const duplicateDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: {
+        ...buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+        changedSettlements: [
+          {
+            settlementId: "0x" + "c".repeat(64),
+            sessionId: settlementPackage.settlementInput.sessionId,
+            settlementKind: settlementPackage.settlementKind,
+            validator: settlementPackage.settlementInput.validator,
+            finalBalanceRoot: settlementPackage.finalBalanceRoot,
+            participantCount: settlementPackage.settlementInput.participants.length,
+            balanceDeltaCount: settlementPackage.balanceDeltas.length,
+            sourceBlockNumber: 101,
+            sourceLogIndex: 0,
+            sourceTransactionHash: "0x" + "d".repeat(64),
+            status: "RECORDED",
+            canonicalAuthority: false,
+          },
+        ],
+      },
+    });
+
+    expect(duplicateDecision.broadcastAllowed).toBe(false);
+    expect(duplicateDecision.status).toBe("rejected");
+    expect(duplicateDecision.blockers).toContain(
+      `duplicate_indexed_session:${settlementPackage.settlementInput.sessionId}`,
+    );
+
+    const blockedDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: {
+        ...buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        blockedAccounts: [settlementPackage.balanceDeltas[0].account],
+      },
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+    });
+
+    expect(blockedDecision.status).toBe("rejected");
+    expect(blockedDecision.broadcastAllowed).toBe(false);
+    expect(blockedDecision.blockers).toContain(`blocked_account:${settlementPackage.balanceDeltas[0].account}`);
+  });
+
+  it("quarantines high-value Phase 21 economy settlements for validator review", () => {
+    const packageInput = buildReadyPhase21SettlementPackageInput();
+    const settlementPackage = buildPhase21OnChainSettlementPackage({
+      ...packageInput,
+      balanceDeltas: [
+        {
+          account: packageInput.participants[0].account,
+          assetId: "0x" + "1".repeat(64),
+          amount: "1000000",
+          reasonHash: "0x" + "3".repeat(64),
+        },
+      ],
+    });
+    const decision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+    });
+
+    expect(decision.status).toBe("quarantine_for_review");
+    expect(decision.broadcastAllowed).toBe(false);
+    expect(decision.blockers).toEqual([]);
+    expect(decision.riskFlags).toContain(
+      `positive_delta_exceeds_policy:${settlementPackage.balanceDeltas[0].account}:0x${"1".repeat(64)}:1000000:500`,
+    );
+    expect(decision.riskFlags).toContain(
+      `final_balance_exceeds_policy:${settlementPackage.balanceDeltas[0].account}:0x${"1".repeat(64)}:1000005:1000`,
+    );
+  });
+
   it("redacts telemetry payloads with secret markers", () => {
     const result = acceptTelemetryReport({
       schema_version: "phase18_20260521",
@@ -4480,6 +4592,44 @@ function buildReadyPhase21SettlementPackageInput(): Phase21OnChainSettlementPack
     startingBalances: [{ account: alphaAccount, assetId: deltas[0].assetId, balance: "5" }],
     evidenceUri: "ipfs://phase21-validator-evidence",
     salt: "phase21-settlement-package",
+  };
+}
+
+function buildReadyPhase21SettlementValidatorPolicy(
+  settlementPackage: Phase21OnChainSettlementPackage,
+): Phase21SettlementValidatorPolicy {
+  return {
+    chainId: settlementPackage.chainId,
+    settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
+    approvedValidators: [settlementPackage.settlementInput.validator],
+    maxBalanceDeltaCount: 4,
+    maxPositiveDeltaByAsset: {
+      ["0x" + "1".repeat(64)]: "500",
+      ["0x" + "2".repeat(64)]: "50",
+    },
+    maxNegativeDeltaAbsByAsset: {
+      ["0x" + "1".repeat(64)]: "50",
+      ["0x" + "2".repeat(64)]: "50",
+    },
+    maxFinalBalanceByAsset: {
+      ["0x" + "1".repeat(64)]: "1000",
+      ["0x" + "2".repeat(64)]: "100",
+    },
+    requireIndexedSessionUniqueness: true,
+  };
+}
+
+function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21SettlementIndexerDiff {
+  return {
+    schemaVersion: "phase21.settlement_indexer_diff.v1",
+    authority: "non_canonical_settlement_indexer_mirror",
+    chainId,
+    fromVersion: "phase21-settlement-empty",
+    toVersion: "phase21-settlement-empty",
+    changedSettlements: [],
+    changedBalances: [],
+    warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+    canonicalAuthority: false,
   };
 }
 

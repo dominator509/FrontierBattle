@@ -473,6 +473,11 @@
 - Wired the mounted Phase 11 progression scene to produce review handoffs that preserve result hashes, require validator/indexer review, reject local-only progression and client settlement, and block client-applied official progression.
 - Kept deployed validator/indexer services, anti-cheat replay enforcement, on-chain settlement, production economy integration, final balance, and platform QA open.
 
+## 2026-05-31 - Settlement Validator Anti-Fraud Service
+- Added a local non-canonical Phase 21 settlement validator/economy anti-fraud service for prebroadcast approve/quarantine/reject decisions.
+- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, and high-value economy quarantine in Vitest.
+- Kept hosted validator services, live anti-fraud policy, broadcast execution, deployed persistence, audit, and approvals open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
