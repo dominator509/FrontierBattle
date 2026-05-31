@@ -475,7 +475,8 @@
 
 ## 2026-05-31 - Settlement Validator Anti-Fraud Service
 - Added a local non-canonical Phase 21 settlement validator/economy anti-fraud service for prebroadcast approve/quarantine/reject decisions.
-- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, and high-value economy quarantine in Vitest.
+- Added `npm run settlement:validate` for operator execution against settlement package, policy, and indexer-diff JSON artifacts.
+- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, and CLI decision artifact writing in Vitest.
 - Kept hosted validator services, live anti-fraud policy, broadcast execution, deployed persistence, audit, and approvals open.
 
 ## 2026-05-20 - Phase 00 Initialization

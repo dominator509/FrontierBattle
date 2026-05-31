@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { generateKeyPairSync } from "node:crypto";
@@ -98,6 +98,7 @@ import {
   isPhase21SettlementValidatorServiceCanonicalAuthority,
   type Phase21SettlementValidatorPolicy,
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
+import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   buildPhase21ReleaseExportManifest,
   isPhase21ReleaseExportSigningCanonicalAuthority,
@@ -3304,6 +3305,56 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.riskFlags).toContain(
       `final_balance_exceeds_policy:${settlementPackage.balanceDeltas[0].account}:0x${"1".repeat(64)}:1000005:1000`,
     );
+  });
+
+  it("runs Phase 21 settlement validator as an operator CLI artifact writer", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-validator-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const packagePath = join(tempDir, "settlement-package.json");
+      const policyPath = join(tempDir, "validator-policy.json");
+      const diffPath = join(tempDir, "settlement-indexer-diff.json");
+      const decisionPath = join(tempDir, "validator-decision.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
+      await writeFile(diffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
+
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      const result = await runPhase21SettlementValidatorCli(
+        [
+          "--package",
+          packagePath,
+          "--policy",
+          policyPath,
+          "--indexer-diff",
+          diffPath,
+          "--out",
+          decisionPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: (text) => stdout.push(text),
+          stderr: (text) => stderr.push(text),
+        },
+      );
+
+      const persistedDecision = JSON.parse(await readFile(decisionPath, "utf8"));
+      expect(result.exitCode).toBe(0);
+      expect(stdout).toEqual([]);
+      expect(stderr).toEqual([]);
+      expect(persistedDecision).toMatchObject({
+        schemaVersion: "phase21.settlement_validator_decision.v1",
+        status: "approved_for_broadcast",
+        broadcastAllowed: true,
+        settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+        canonicalAuthority: false,
+      });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("redacts telemetry payloads with secret markers", () => {
