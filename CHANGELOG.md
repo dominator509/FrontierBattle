@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Base Sepolia Indexer Handoff
+- Added `npm run contracts:indexer-handoff` to derive Phase 08/21 indexer runtime environment from a ready Base Sepolia deployment artifact.
+- The handoff uses deployment block evidence as the runtime start block, wires deployed registry addresses plus `PHASE21_SETTLEMENT_REGISTRY_ADDRESSES`, validates through the existing runtime config evaluator, and redacts RPC/database URLs.
+- Expanded Vitest coverage to 127 tests for ready handoff generation, blocker reporting, environment fallbacks, and secret-safe persisted output.
+
 ## 2026-05-31 - Phase 21 Base Sepolia Source Verification CLI
 - Added `npm run contracts:verify-source` to execute the deployment artifact's `forge verify-contract` plan from `chain/contracts`.
 - The CLI ABI-encodes constructor addresses, redacts explorer API keys, supports plan-only output, and blocks before `forge` when deployment artifacts or verifier credentials are missing.

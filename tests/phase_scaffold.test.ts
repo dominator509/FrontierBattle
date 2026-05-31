@@ -45,6 +45,10 @@ import {
   runPhase21BaseSepoliaDeploymentArtifactCli,
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
+  buildPhase21BaseSepoliaIndexerHandoffReport,
+  runPhase21BaseSepoliaIndexerHandoffCli,
+} from "../tools/contracts/phase21_base_sepolia_indexer_handoff_20260531";
+import {
   buildPhase21BaseSepoliaPostDeployReport,
   runPhase21BaseSepoliaPostDeployCheckCli,
 } from "../tools/contracts/phase21_base_sepolia_post_deploy_check_20260531";
@@ -5759,6 +5763,125 @@ keystore/release_password="not-empty"
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_source_verification.v1\"");
       expect(persisted).toContain("<redacted-etherscan-api-key>");
       expect(persisted).not.toContain("basescan-secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds a Base Sepolia indexer runtime handoff from deployment block evidence", () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "7".repeat(64),
+      buildRef: "phase21-indexer-handoff",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+      rpcUrl: "https://user:secret@example.invalid/base-sepolia?apikey=secret",
+      databaseUrl: "postgres://user:secret@db.example.invalid/frontier?sslmode=require",
+      healthPort: "8787",
+      confirmationDepth: "24",
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_indexer_handoff.v1",
+      authority: "non_canonical_indexer_deployment_handoff",
+      canonicalAuthority: false,
+      status: "ready_for_runtime",
+      chainId: 84532,
+      deploymentArtifactHash: artifact.artifactHash,
+      deploymentStartBlock: 12_345_678,
+      settlementRegistryAddress: deployment.settlementRegistry,
+      runtimeConfigStatus: "ready_for_dry_run",
+      runtimeConfigBlockers: [],
+      blockers: [],
+      checks: [
+        "base_sepolia_deployment_artifact_ready",
+        "indexer_deployment_start_block_derived",
+        "phase08_registry_addresses_derived",
+        "phase21_settlement_registry_address_derived",
+        "runtime_config_ready_for_dry_run",
+      ],
+    });
+    expect(report.runtimeEnv).toMatchObject({
+      PHASE08_INDEXER_CHAIN_ID: "84532",
+      PHASE08_INDEXER_DEPLOYMENT_START_BLOCK: "12345678",
+      PHASE08_INDEXER_CONFIRMATION_DEPTH: "24",
+      PHASE08_INDEXER_HEALTH_PORT: "8787",
+      PHASE21_SETTLEMENT_REGISTRY_ADDRESSES: deployment.settlementRegistry,
+    });
+    expect(report.runtimeEnv.PHASE08_INDEXER_CONTRACT_ADDRESSES.split(",")).toEqual([
+      deployment.universeRegistry,
+      deployment.definitionRegistry,
+      deployment.governanceProposalRegistry,
+      deployment.settlementRegistry,
+      deployment.titleRegistry,
+    ]);
+    expect(report.redactedRuntimeEnv.PHASE08_INDEXER_RPC_URL).toContain("<redacted>");
+    expect(report.redactedRuntimeEnv.PHASE08_INDEXER_DATABASE_URL).toContain("<redacted>");
+    expect(JSON.stringify(report.redactedRuntimeEnv)).not.toContain("secret");
+    expect(report.warnings).toContain("indexer_handoff_is_not_deployed_service_or_chain_finality_evidence");
+  });
+
+  it("blocks Base Sepolia indexer handoff until artifact and runtime endpoints are ready", () => {
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: {
+        ...buildReadyPhase21BaseSepoliaDeployment(),
+        chainId: 31337,
+      },
+      buildRef: "phase21-indexer-handoff-blocked",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {});
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "base_sepolia_chain_id_required",
+      "deployment_artifact_not_ready",
+      "deployment_block_missing",
+      "runtime:missing_phase08_indexer_database_url",
+      "runtime:missing_phase08_indexer_deployment_start_block",
+      "runtime:missing_phase08_indexer_rpc_url",
+    ]);
+    expect(report.checks).toEqual([]);
+    expect(report.runtimeConfigStatus).toBe("blocked");
+  });
+
+  it("runs the Base Sepolia indexer handoff CLI with env fallbacks and redaction", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-handoff-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "6".repeat(64),
+        buildRef: "phase21-indexer-handoff-cli",
+        generatedAtIso: "2026-05-31T00:00:00.000Z",
+      });
+      const artifactPath = join(tempDir, "artifact.json");
+      const reportPath = join(tempDir, "indexer-handoff.json");
+      await writeFile(artifactPath, JSON.stringify(artifact), "utf8");
+
+      const report = await runPhase21BaseSepoliaIndexerHandoffCli(
+        ["--deployment-artifact", artifactPath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            BASE_SEPOLIA_RPC_URL: "https://user:secret@example.invalid/rpc?apikey=secret",
+            DATABASE_URL: "postgres://user:secret@db.example.invalid/frontier",
+          },
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_runtime");
+      expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_indexer_handoff.v1\"");
+      expect(persisted).toContain("PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
+      expect(persisted).toContain("<redacted>");
+      expect(persisted).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
