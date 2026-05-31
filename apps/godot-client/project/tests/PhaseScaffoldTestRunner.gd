@@ -261,16 +261,28 @@ func _test_phase11_progression_view_scene() -> void:
 		"quest_state": {"quest_id": "restore_relay", "completed_objectives": []},
 		"reputation_tracks": {"settlement": 2}
 	})
-	var result: Dictionary = view.preview_progression_from_source("sha256:combat_result_fixture", 25)
+	var combat_result_hash := "sha256:" + "c".repeat(64)
+	var result: Dictionary = view.preview_progression_from_source(combat_result_hash, 25)
 	_expect(result.get("schema_version") == "progression_result_phase11_20260521", "phase11 progression scene emits result schema")
-	_expect(result.get("source_event_hash") == "sha256:combat_result_fixture", "phase11 progression scene binds source event hash")
+	_expect(result.get("source_event_hash") == combat_result_hash, "phase11 progression scene binds source event hash")
 	_expect(result.get("authority_classification") == "session_verified", "phase11 progression scene preserves validation authority")
 	_expect(int(result.get("level_after_candidate", 0)) == 2, "phase11 progression scene previews level gain")
 	_expect(result.get("skill_unlock_candidates", [])[0].get("can_unlock") == true, "phase11 progression scene previews skill unlock")
 	_expect(result.get("anti_cheat_flags", []).has("requires_session_validation"), "phase11 progression scene keeps validation flag")
+	var review_handoff: Dictionary = view.build_validator_indexer_review_handoff({
+		"session_evidence_hash": "sha256:" + "d".repeat(64),
+		"command_log_hash": "sha256:" + "e".repeat(64),
+		"replay_hash": "sha256:" + "f".repeat(64)
+	})
+	_expect(review_handoff.get("ok") == true, "phase11 progression scene builds validator/indexer review handoff")
+	_expect(review_handoff.get("requires_validator_review") == true, "phase11 progression review requires validator review")
+	_expect(review_handoff.get("requires_indexer_review") == true, "phase11 progression review requires indexer review")
+	_expect(review_handoff.get("settlement_authority") == false, "phase11 progression review is not settlement authority")
+	_expect(review_handoff.get("review_targets", []).has("xp_award_review"), "phase11 progression review targets XP award review")
 	var snapshot: Dictionary = view.progression_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_PREVIEW_NOT_CANONICAL", "phase11 progression scene declares non-canonical preview authority")
 	_expect(snapshot.get("inventory_summary", {}).get("at_risk", []).has("field_tool"), "phase11 progression scene surfaces inventory risk")
+	_expect(snapshot.get("review_handoff", {}).get("authority") == "PROGRESSION_REVIEW_HANDOFF_ONLY", "phase11 progression snapshot exposes review handoff boundary")
 	view.free()
 
 func _test_phase12_world_map_view_scene() -> void:
@@ -518,6 +530,7 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	var formatted: Dictionary = formatter.format_progression_result({
 		"character_id": "unit:a",
 		"authority_classification": "session_verified",
+		"source_event_hash": "sha256:" + "4".repeat(64),
 		"before_state_hash": hasher.stable_hash(character),
 		"after_state_hash_candidate": result_hash,
 		"result_hash": result_hash,
@@ -530,6 +543,25 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(build_result.get("legal") == true, "RPG build validator accepts matching class/species rules")
 	_expect(formatted.get("authority_classification") == "session_verified", "RPG result preserves validation authority")
 	_expect(str(formatted.get("result_hash", "")).begins_with("sha256:"), "RPG result includes candidate hash")
+	var review_handoff = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
+		formatted,
+		{
+			"session_evidence_hash": "sha256:" + "1".repeat(64),
+			"command_log_hash": "sha256:" + "2".repeat(64),
+			"replay_hash": "sha256:" + "3".repeat(64)
+		}
+	)
+	_expect(review_handoff.get("ok") == true, "RPG review handoff accepts valid session-verified progression")
+	_expect(review_handoff.get("requires_validator_review") == true, "RPG review handoff requires validator review")
+	_expect(review_handoff.get("requires_indexer_review") == true, "RPG review handoff requires indexer review")
+	_expect(review_handoff.get("client_can_apply_official_progression") == false, "RPG review handoff blocks client official progression")
+	var unsafe_review = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
+		{"schema_version": "progression_result_phase11_20260521", "authority_classification": "local_only", "source_event_hash": "bad"},
+		{"settlement_requested_by_client": true}
+	)
+	_expect(not unsafe_review.get("ok", true), "RPG review handoff rejects unsafe progression review")
+	_expect(unsafe_review.get("errors", []).has("local_only_progression_not_reviewable"), "RPG review handoff rejects local-only progression")
+	_expect(unsafe_review.get("errors", []).has("client_requested_settlement_forbidden"), "RPG review handoff rejects client settlement request")
 	var fallback_formatted: Dictionary = formatter.format_progression_result({
 		"character_id": "unit:a",
 		"authority_classification": "session_verified",

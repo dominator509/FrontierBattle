@@ -18,12 +18,13 @@
 - Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd`.
 - The mounted Phase 11 progression view binds a Phase 10-style source event hash into a deterministic progression preview, XP/level candidate, skill unlock candidate, quest/reputation/stat deltas, inventory risk summary, and `progression_result_phase11_20260521` result package while preserving `CLIENT_PREVIEW_NOT_CANONICAL` authority.
 - Status update 2026-05-27 reconciliation pass: `engine/rpg-runtime/phase11_progression_result_formatter_20260521.gd` and the mounted progression view now derive deterministic SHA-256 fallback result hashes instead of placeholder hash strings, and Phase 11 validation requires content-addressed hashes in RPG fixtures.
-- Remaining work: editor visual polish, production balance data, validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
+- Status update 2026-05-31: `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` and the mounted progression view now build a local non-canonical validator/indexer review handoff for session-verified progression results, including source/before/after/result hash checks, review targets, validator/indexer review requirements, and client settlement rejection.
+- Remaining work: editor visual polish, production balance data, deployed validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas are provisional scaffold values only.
 - Skill tree, class, and species balance are not final.
 - Inventory/equipment hooks are not final NFT item implementation.
 - Quest/reputation hooks are not full quest/event scripting.
-- No production anti-cheat, validator replay service, or session verification exists yet.
+- No production anti-cheat, deployed validator replay service, or live session verification exists yet.
 - No on-chain progression settlement exists yet.
 - No marketplace, shop, land/base, vehicle, locker, or crafting economy implementation exists yet.
 - No PvP anti-farm XP validation exists yet.
@@ -32,7 +33,6 @@
 - Broaden Godot runtime tests and fixtures for RPG progression scenes.
 - Continue hardening deterministic hashing for progression state across production fixtures.
 - Build JSON schema validation in CI.
-- Continue connecting progression candidates to Phase 10 combat results through validator/indexer review paths.
-- Build validator/indexer review path for session-verified progression.
+- Extend the local validator/indexer review handoff into deployed validator/indexer services when live service infrastructure exists.
 - Add property-based tests for XP/level edge cases.
 - Add build legality tests for class/species/equipment/skill interactions.

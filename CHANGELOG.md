@@ -453,6 +453,11 @@
 - Tightened Phase 12 validation markers and Godot scaffold coverage for asset hash/path/reference checks, validator-review handoff boundaries, zone warning preservation, and non-canonical authority.
 - Kept durable production asset fetching, performance-tested streaming, production combat launch/return flow, canonical location settlement, and platform/device memory QA open.
 
+## 2026-05-31 - Phase 11 Progression Review Handoff
+- Added a local non-canonical Phase 11 progression review handoff runtime for validator/indexer review of session-verified progression result packages.
+- Wired the mounted Phase 11 progression scene to produce review handoffs that preserve result hashes, require validator/indexer review, reject local-only progression and client settlement, and block client-applied official progression.
+- Kept deployed validator/indexer services, anti-cheat replay enforcement, on-chain settlement, production economy integration, final balance, and platform QA open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.

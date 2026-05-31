@@ -34,6 +34,7 @@ required_runtime = [
     "phase11_quest_progress_model_20260521.gd",
     "phase11_progression_save_model_20260521.gd",
     "phase11_progression_result_formatter_20260521.gd",
+    "phase11_progression_review_handoff_20260521.gd",
 ]
 errors=[]
 for rel in required:
@@ -86,6 +87,19 @@ if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash"
     errors.append("character fixture build_hash must be content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
+review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
+for marker in [
+    "PROGRESSION_REVIEW_HANDOFF_ONLY",
+    "requires_validator_review",
+    "requires_indexer_review",
+    "client_can_apply_official_progression",
+    "client_requested_settlement_forbidden",
+]:
+    if marker not in review_handoff:
+        errors.append(f"progression review handoff missing marker: {marker}")
+progression_view = (ROOT/"apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd").read_text(encoding="utf-8")
+if "build_validator_indexer_review_handoff" not in progression_view:
+    errors.append("mounted Phase 11 progression view missing validator/indexer review handoff")
 if errors:
     print("Phase 11 validation failed:")
     for e in errors:

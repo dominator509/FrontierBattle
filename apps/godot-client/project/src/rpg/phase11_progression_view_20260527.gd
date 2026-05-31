@@ -57,6 +57,7 @@ var last_quest_candidate: Dictionary = {}
 var last_reputation_candidate: Dictionary = {}
 var last_inventory_summary: Dictionary = {}
 var last_result_package: Dictionary = {}
+var last_review_handoff: Dictionary = {}
 
 var _hasher := DeterministicStateHasher.new()
 var _layout: VBoxContainer
@@ -81,6 +82,7 @@ func load_character(next_character: Dictionary) -> void:
 	last_reputation_candidate = {}
 	last_inventory_summary = {}
 	last_result_package = {}
+	last_review_handoff = {}
 	_redraw()
 
 func preview_progression_from_source(source_hash: String, xp_delta: int = 25) -> Dictionary:
@@ -127,6 +129,12 @@ func preview_progression_from_source(source_hash: String, xp_delta: int = 25) ->
 	_redraw()
 	return last_result_package.duplicate(true)
 
+func build_validator_indexer_review_handoff(session_evidence: Dictionary = {}) -> Dictionary:
+	var ProgressionReviewHandoff = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").simplify_path())
+	last_review_handoff = ProgressionReviewHandoff.build_review_handoff(last_result_package, session_evidence)
+	_redraw()
+	return last_review_handoff.duplicate(true)
+
 func progression_snapshot() -> Dictionary:
 	return {
 		"character_id": character_state.get("character_id", ""),
@@ -137,6 +145,7 @@ func progression_snapshot() -> Dictionary:
 		"reputation_candidate": last_reputation_candidate.duplicate(true),
 		"inventory_summary": last_inventory_summary.duplicate(true),
 		"result_package": last_result_package.duplicate(true),
+		"review_handoff": last_review_handoff.duplicate(true),
 		"authority": "CLIENT_PREVIEW_NOT_CANONICAL"
 	}
 

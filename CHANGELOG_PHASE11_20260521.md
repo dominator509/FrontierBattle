@@ -22,9 +22,14 @@
 - Phase 11 separates local-only, session-verified, hybrid, and canonical progression authority.
 - Phase 11 keeps Phase 12 as the next phase.
 
+## 2026-05-31 - Progression Review Handoff
+- Added `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` for local non-canonical validator/indexer review handoffs from session-verified progression results.
+- Wired the mounted Phase 11 progression view to build review handoffs with validator/indexer review requirements, review targets, hash preservation, and client settlement rejection.
+- Kept deployed validator services, anti-cheat replay enforcement, on-chain settlement, and economy integrations open.
+
 ## Not Done
-- No Godot runtime/editor validation.
-- No GDScript compilation validation.
+- No final Godot runtime/editor validation.
+- No production GDScript platform/device validation.
 - No real validator/session server.
 - No live smart-contract settlement.
 - No final balance pass.
