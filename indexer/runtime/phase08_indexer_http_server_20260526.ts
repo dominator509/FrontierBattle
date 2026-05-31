@@ -31,6 +31,7 @@ import { evaluatePhase08IndexerHealth } from "../observability/phase08_indexer_h
 import { Phase08NodePostgresTransactionRunner } from "../persistence/phase08_node_postgres_transaction_runner_20260524";
 import { Phase08PostgresMigrationExecutor } from "../persistence/phase08_postgres_migration_executor_20260524";
 import { Phase08PostgresVerifiedRecordWriter } from "../persistence/phase08_postgres_verified_record_writer_20260524";
+import { Phase21PostgresSettlementWriter } from "../persistence/phase21_postgres_settlement_writer_20260531";
 import { Phase08RetryingTransactionRunner } from "../persistence/phase08_retrying_transaction_runner_20260524";
 import {
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
@@ -46,8 +47,14 @@ import type {
   Phase21IndexedSettlementRecord,
   Phase21SettlementIndexerDiff,
 } from "../settlement/phase21_settlement_event_indexer_20260531";
+import {
+  decodePhase21SettlementRegistryLog,
+  ECONOMY_BALANCE_CHANGED_TOPIC0,
+  Phase21SettlementEventStore,
+  SETTLEMENT_RECORDED_TOPIC0,
+} from "../settlement/phase21_settlement_event_indexer_20260531";
 import { Phase08LiveIndexerWorker } from "./phase08_live_indexer_worker_20260526";
-import type { EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
+import type { ChainEventEnvelope, ChainEventSink, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
 
 const JSON_LIMIT_BYTES = 1_000_000;
 const PHASE08_MIGRATION_SQL_PATH = new URL(
@@ -104,10 +111,21 @@ export async function startPhase08IndexerHttpServer(
     chainId: runtime.config.chainId,
     contractAddresses: runtime.config.contractAddresses,
   });
+  const settlementEventSource = new Phase08JsonRpcChainEventSource({
+    rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
+    chainId: runtime.config.chainId,
+    contractAddresses: settlementRegistryAddresses(options.env, runtime.config.contractAddresses),
+    topic0: [SETTLEMENT_RECORDED_TOPIC0, ECONOMY_BALANCE_CHANGED_TOPIC0],
+    decodeLog: decodePhase21SettlementRegistryLog,
+  });
   const eventWriter = new Phase08PostgresVerifiedRecordWriter(transactionRunner, {
     finalizedBlockLag: runtime.config.confirmationDepth,
     clock: options.now,
   });
+  const settlementEventWriter = new Phase21LiveSettlementPostgresSink(
+    new Phase21PostgresSettlementWriter(transactionRunner),
+    runtime.config.chainId,
+  );
   const liveIndexer = new Phase08LiveIndexerWorker({
     chainId: runtime.config.chainId,
     deploymentStartBlock: runtime.config.deploymentStartBlock,
@@ -117,6 +135,17 @@ export async function startPhase08IndexerHttpServer(
     source: eventSource,
     sink: eventWriter,
     cursorReader: readModel,
+    headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
+  });
+  const liveSettlementIndexer = new Phase08LiveIndexerWorker({
+    chainId: runtime.config.chainId,
+    deploymentStartBlock: runtime.config.deploymentStartBlock,
+    confirmationDepth: runtime.config.confirmationDepth,
+    batchSize: optionalPositiveInteger(options.env.PHASE21_SETTLEMENT_INDEXER_BATCH_SIZE, 500),
+    pollIntervalMs: optionalPositiveInteger(options.env.PHASE21_SETTLEMENT_INDEXER_POLL_INTERVAL_MS, 5_000),
+    source: settlementEventSource,
+    sink: settlementEventWriter,
+    cursorReader: settlementReadModel,
     headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
   });
 
@@ -179,12 +208,18 @@ export async function startPhase08IndexerHttpServer(
   liveIndexer.start((error) => {
     process.stderr.write(`Phase 08 live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`);
   });
+  liveSettlementIndexer.start((error) => {
+    process.stderr.write(
+      `Phase 21 settlement live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+  });
   return {
     server,
     pool,
     port: runtime.config.healthPort,
     close: async () => {
       liveIndexer.stop();
+      liveSettlementIndexer.stop();
       await closeServer(server);
       await pool.end();
     },
@@ -335,6 +370,18 @@ class Phase21PostgresSettlementReadModel implements Phase21SettlementReadProvide
     return this.balances.find((balance) => `${balance.account}:${balance.assetId}` === key);
   }
 
+  async getCursor(): Promise<EventCursor | undefined> {
+    await this.refresh();
+    const latest = [...this.settlements, ...this.balances].sort(compareSourceOrder).at(-1);
+    if (!latest) return undefined;
+    return {
+      chainId: this.configuredChainId,
+      lastFinalizedBlock: Math.max(0, latest.sourceBlockNumber),
+      lastProcessedBlock: latest.sourceBlockNumber,
+      lastProcessedLogIndex: latest.sourceLogIndex,
+    };
+  }
+
   private version(): string {
     const latest = [...this.settlements, ...this.balances].sort(compareSourceOrder).at(-1);
     if (!latest) return `phase21-settlement-postgres-${this.configuredChainId}-empty`;
@@ -403,6 +450,22 @@ class Phase21PostgresSettlementReadModel implements Phase21SettlementReadProvide
       sourceLogIndex: row.source_log_index,
       canonicalAuthority: false,
     }));
+  }
+}
+
+class Phase21LiveSettlementPostgresSink implements ChainEventSink {
+  private readonly store = new Phase21SettlementEventStore();
+
+  constructor(
+    private readonly writer: Phase21PostgresSettlementWriter,
+    private readonly chainId: number,
+  ) {}
+
+  async acceptVerifiedEvent(event: ChainEventEnvelope): Promise<void> {
+    if (event.chainId !== this.chainId) throw new Error("Phase 21 settlement event chainId mismatch");
+    await this.store.acceptVerifiedEvent(event);
+    const diff = this.store.createDiff("phase21-live-settlement-worker", this.chainId);
+    await this.writer.writeSettlementDiff(diff);
   }
 }
 
@@ -571,6 +634,15 @@ function optionalPositiveInteger(value: string | undefined, fallback: number): n
     throw new Error("Phase 08 indexer optional numeric runtime setting must be a positive integer");
   }
   return parsed;
+}
+
+function settlementRegistryAddresses(env: Record<string, string | undefined>, fallback: readonly string[]): string[] {
+  const configured = env.PHASE21_SETTLEMENT_REGISTRY_ADDRESSES?.trim();
+  if (!configured) return [...fallback];
+  return configured
+    .split(",")
+    .map((address) => address.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

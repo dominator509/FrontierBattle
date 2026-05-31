@@ -1123,6 +1123,75 @@ describe("Phase scaffold authority boundaries", () => {
     expect(store.getRecord(recordId)?.contentUri).toBe("cid://rpc/world");
   });
 
+  it("ingests Phase 21 SettlementRegistry logs through the JSON-RPC boundary", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "9".repeat(64);
+    const account = settlementPackage.balanceDeltas[0].account;
+    const assetId = settlementPackage.balanceDeltas[0].assetId;
+    const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+    const rawSettlementLog: Phase08JsonRpcLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x150",
+      transactionHash: "0x" + "f".repeat(64),
+      logIndex: "0x0",
+      topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+      data: abiWords([
+        abiAddress(settlementPackage.settlementInput.validator),
+        settlementPackage.finalBalanceRoot,
+        abiUint(2),
+        abiUint(2),
+      ]),
+    };
+    const rawBalanceLog: Phase08JsonRpcLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x150",
+      transactionHash: "0x" + "f".repeat(64),
+      logIndex: "0x1",
+      topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+      data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+    };
+    const transport = new FakeJsonRpcTransport([rawBalanceLog, rawSettlementLog]);
+    const source = new Phase08JsonRpcChainEventSource({
+      contractAddresses: [settlementPackage.settlementRegistryAddress],
+      transport,
+      topic0: [SETTLEMENT_RECORDED_TOPIC0, ECONOMY_BALANCE_CHANGED_TOPIC0],
+      decodeLog: decodePhase21SettlementRegistryLog,
+    });
+    const store = new Phase21SettlementEventStore();
+    const listener = new Phase08ChainEventListener(source, store);
+
+    await expect(listener.ingestRange(336, 336)).resolves.toBe(2);
+
+    expect(transport.calls).toEqual([
+      { method: "eth_chainId", params: [] },
+      {
+        method: "eth_getLogs",
+        params: [
+          {
+            address: settlementPackage.settlementRegistryAddress,
+            fromBlock: "0x150",
+            toBlock: "0x150",
+            topics: [[SETTLEMENT_RECORDED_TOPIC0, ECONOMY_BALANCE_CHANGED_TOPIC0]],
+          },
+        ],
+      },
+    ]);
+    expect(store.isCanonicalAuthority()).toBe(false);
+    expect(store.getSettlement(settlementId)).toMatchObject({
+      settlementId,
+      settlementKind: "PvPResult",
+      finalBalanceRoot: settlementPackage.finalBalanceRoot,
+      canonicalAuthority: false,
+    });
+    expect(store.getBalance(account, assetId)).toMatchObject({
+      account,
+      assetId,
+      balance: "105",
+      lastSettlementId: settlementId,
+      canonicalAuthority: false,
+    });
+  });
+
   it("detects Phase 08 JSON-RPC block hash changes before reorg repair", async () => {
     const blockNumber = 105;
     const initialBlock = buildRpcBlock("0x" + "6".repeat(64), "0x" + "5".repeat(64));
@@ -5348,13 +5417,16 @@ function buildPersistedPhase08Record(options: {
 
 class FakeJsonRpcTransport implements JsonRpcTransport {
   readonly calls: { method: string; params: readonly unknown[] }[] = [];
+  private readonly logs: Phase08JsonRpcLog[];
 
-  constructor(private readonly log: Phase08JsonRpcLog) {}
+  constructor(logs: Phase08JsonRpcLog | Phase08JsonRpcLog[]) {
+    this.logs = Array.isArray(logs) ? logs : [logs];
+  }
 
   async request(method: string, params: readonly unknown[]): Promise<unknown> {
     this.calls.push({ method, params });
     if (method === "eth_chainId") return "0x14a34";
-    if (method === "eth_getLogs") return [this.log];
+    if (method === "eth_getLogs") return this.logs;
     throw new Error(`Unexpected JSON-RPC method ${method}`);
   }
 }

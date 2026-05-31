@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Settlement Live Indexer Wiring
+- Wired the indexer HTTP runtime with a Phase 21 live SettlementRegistry log worker using the existing JSON-RPC event source, finalized-block polling, and Postgres retry transaction path.
+- Settlement live ingestion filters `SettlementRecorded` and `EconomyBalanceChanged` topics, decodes them through the Phase 21 settlement indexer bridge, and writes rebuildable settlement/economy mirror records through `Phase21PostgresSettlementWriter`.
+- Expanded Vitest coverage to 110 tests for SettlementRegistry JSON-RPC ingestion through the live event-source boundary.
+
 ## 2026-05-31 - Phase 21 Settlement Read Endpoints
 - Added non-canonical Phase 21 settlement/economy read endpoints for settlement diffs and account/asset balance lookup.
 - Mounted the endpoints in the existing indexer HTTP runtime, backed by the Phase 21 PostgreSQL settlement/economy tables and startup migration path.
