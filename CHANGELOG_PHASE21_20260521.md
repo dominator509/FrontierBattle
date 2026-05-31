@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Base Sepolia Source Verification CLI
+- Added `tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts` and `npm run contracts:verify-source`.
+- The command consumes a ready Base Sepolia deployment artifact, ABI-encodes constructor address arguments, and runs `forge verify-contract` from `chain/contracts` when a real Basescan/Etherscan API key is provided.
+- Reports preserve redacted verifier command arguments, support plan-only output, and block before `forge` when artifact evidence or verifier credentials are missing.
+- Expanded Vitest coverage from 120 to 124 tests for command execution, constructor encoding, missing-evidence blocking, plan-only output, CLI persistence, and API-key redaction while keeping live explorer verification evidence external.
+
 ## 2026-05-31 - Base Sepolia Post-Deploy Check
 - Added `tools/contracts/phase21_base_sepolia_post_deploy_check_20260531.ts` and `npm run contracts:post-deploy-check`.
 - The command consumes a ready Base Sepolia deployment artifact and probes JSON-RPC with `cast` to verify chain ID, registry bytecode, governance/guardian wiring, unpaused bootstrap state, and `TitleRegistry` settlement-operator wiring.
@@ -77,7 +83,7 @@
 - Added `tools/settlement/phase21_settlement_confirm_cli_20260531.ts` and `npm run settlement:confirm` to fetch transaction receipts with `cast receipt`, decode SettlementRegistry logs, and emit settlement/economy indexer reconciliation diffs.
 - Added Phase 21 settlement/economy PostgreSQL tables and `Phase21PostgresSettlementWriter` so reconciliation diffs can be idempotently persisted in one transaction.
 - The service approves clean packages, rejects duplicate indexed sessions, blocked accounts/assets, unapproved validators, wrong chain/registry, non-participant deltas, and package/root mismatches, and quarantines high-value economy changes for validator review.
-- Expanded Vitest coverage from 96 to 120 tests while keeping hosted validator services, real funded Base Sepolia credentials, deployed database execution, audit, and approvals open.
+- Expanded Vitest coverage from 96 to 124 tests while keeping hosted validator services, real funded Base Sepolia credentials, deployed database execution, audit, and approvals open.
 
 ## 2026-05-31 - Phase 12 World Runtime Handoffs
 - Expanded the mounted Phase 12 Godot world-map view with local content-addressed asset package verification, unsafe asset rejection, non-canonical Phase 10 combat-session handoff previews, and loaded-chunk memory-budget estimates.

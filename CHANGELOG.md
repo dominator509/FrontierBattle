@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Base Sepolia Source Verification CLI
+- Added `npm run contracts:verify-source` to execute the deployment artifact's `forge verify-contract` plan from `chain/contracts`.
+- The CLI ABI-encodes constructor addresses, redacts explorer API keys, supports plan-only output, and blocks before `forge` when deployment artifacts or verifier credentials are missing.
+- Expanded Vitest coverage to 124 tests for verification command execution, constructor encoding, missing-evidence blocking, plan-only output, CLI persistence, and API-key redaction.
+
 ## 2026-05-31 - Phase 21 Base Sepolia Post-Deploy Check
 - Added `npm run contracts:post-deploy-check` to probe a Base Sepolia deployment artifact over JSON-RPC with redacted `cast` command plans.
 - The check verifies observed chain ID, deployed bytecode, governance/guardian wiring, unpaused bootstrap state, and `TitleRegistry` settlement-operator wiring without claiming source verification or audit evidence.

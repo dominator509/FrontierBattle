@@ -12,6 +12,7 @@
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
     "contracts:deployment-artifact": "tsx tools/contracts/phase21_base_sepolia_deployment_artifact_20260531.ts",
     "contracts:post-deploy-check": "tsx tools/contracts/phase21_base_sepolia_post_deploy_check_20260531.ts",
+    "contracts:verify-source": "tsx tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts",
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "settlement:broadcast": "tsx tools/settlement/phase21_settlement_broadcast_cli_20260531.ts",
     "settlement:confirm": "tsx tools/settlement/phase21_settlement_confirm_cli_20260531.ts",

@@ -49,6 +49,10 @@ import {
   runPhase21BaseSepoliaPostDeployCheckCli,
 } from "../tools/contracts/phase21_base_sepolia_post_deploy_check_20260531";
 import {
+  buildPhase21BaseSepoliaSourceVerificationReport,
+  runPhase21BaseSepoliaSourceVerificationCli,
+} from "../tools/contracts/phase21_base_sepolia_source_verification_cli_20260531";
+import {
   collectPhase21SecretScanFiles,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
@@ -5608,6 +5612,153 @@ keystore/release_password="not-empty"
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_post_deploy_check.v1\"");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs Base Sepolia source verification commands with encoded constructor args and redaction", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "a".repeat(64),
+      buildRef: "phase21-source-verify-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const calls: string[][] = [];
+    const report = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async (command, args) => {
+        expect(command).toBe("forge");
+        calls.push([...args]);
+        return { stdout: `Pass - Verified ${args[1]}\n`, stderr: "" };
+      },
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_source_verification.v1",
+      authority: "external_explorer_source_verification",
+      canonicalAuthority: false,
+      status: "verified",
+      chainId: 84532,
+      deploymentArtifactHash: artifact.artifactHash,
+      verifiedContractCount: 5,
+      plannedContractCount: 5,
+      blockers: [],
+      failures: [],
+    });
+    expect(report.results).toHaveLength(5);
+    expect(report.results[0]).toMatchObject({
+      contractName: "UniverseRegistry",
+      executed: true,
+      status: "verified",
+      constructorArgsEncoded: `${abiAddress(deployment.governance)}${abiAddress(deployment.guardian).slice(2)}`,
+    });
+    expect(report.results[4]).toMatchObject({
+      contractName: "TitleRegistry",
+      constructorArgsEncoded: `${abiAddress(deployment.governance)}${abiAddress(deployment.guardian).slice(2)}${abiAddress(deployment.settlementRegistry).slice(2)}`,
+    });
+    expect(calls).toHaveLength(5);
+    expect(calls[0]).toEqual([
+      "verify-contract",
+      deployment.universeRegistry,
+      "src/UniverseRegistry.sol:UniverseRegistry",
+      "--chain",
+      "84532",
+      "--constructor-args",
+      report.results[0].constructorArgsEncoded,
+      "--etherscan-api-key",
+      "basescan-secret",
+      "--watch",
+    ]);
+    expect(JSON.stringify(report)).not.toContain("basescan-secret");
+    expect(JSON.stringify(report.results[0].commandArgsRedacted)).toContain("<redacted-etherscan-api-key>");
+    expect(report.warnings).toContain("source_verification_report_is_not_audit_or_mainnet_deployment_approval");
+  });
+
+  it("blocks Base Sepolia source verification before forge when artifact or API key evidence is missing", async () => {
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: {
+        ...buildReadyPhase21BaseSepoliaDeployment(),
+        chainId: 31337,
+      },
+      buildRef: "phase21-source-verify-blocked",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    let execCount = 0;
+    const report = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      exec: async () => {
+        execCount++;
+        return { stdout: "", stderr: "" };
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "base_sepolia_chain_id_required",
+      "deployment_artifact_not_ready",
+      "deployment_block_missing",
+      "deployment_transaction_hash_missing",
+      "etherscan_api_key_missing",
+    ]);
+    expect(report.verifiedContractCount).toBe(0);
+    expect(report.results.every((result) => result.executed === false && result.status === "blocked")).toBe(true);
+    expect(execCount).toBe(0);
+  });
+
+  it("plans Base Sepolia source verification without executing forge", async () => {
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: buildReadyPhase21BaseSepoliaDeployment(),
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "9".repeat(64),
+      buildRef: "phase21-source-verify-plan",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      planOnly: true,
+      exec: async () => {
+        throw new Error("plan-only must not execute");
+      },
+    });
+
+    expect(report.status).toBe("planned");
+    expect(report.blockers).toEqual([]);
+    expect(report.results.every((result) => result.status === "planned" && result.executed === false)).toBe(true);
+    expect(JSON.stringify(report)).toContain("<redacted-etherscan-api-key>");
+  });
+
+  it("runs the Base Sepolia source verification CLI with env API key redaction", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-source-verification-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "8".repeat(64),
+        buildRef: "phase21-source-verify-cli",
+        generatedAtIso: "2026-05-31T00:00:00.000Z",
+      });
+      const artifactPath = join(tempDir, "artifact.json");
+      const reportPath = join(tempDir, "source-verification.json");
+      await writeFile(artifactPath, JSON.stringify(artifact), "utf8");
+
+      const report = await runPhase21BaseSepoliaSourceVerificationCli(
+        ["--deployment-artifact", artifactPath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: { BASESCAN_API_KEY: "basescan-secret" },
+          exec: async (_command, args) => ({ stdout: `already verified ${args[1]}\n`, stderr: "" }),
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("verified");
+      expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_source_verification.v1\"");
+      expect(persisted).toContain("<redacted-etherscan-api-key>");
+      expect(persisted).not.toContain("basescan-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
