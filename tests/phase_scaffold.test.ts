@@ -99,6 +99,7 @@ import {
   type Phase21SettlementValidatorPolicy,
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
 import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
+import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   buildPhase21ReleaseExportManifest,
@@ -3463,6 +3464,136 @@ describe("Phase scaffold authority boundaries", () => {
       expect(receipt.blockers).toContain("private_key_missing_for_base_sepolia_broadcast");
       expect(receipt.blockers).toContain("rpc_url_missing");
       expect(receipt.commandArgsRedacted).toContain("<redacted-private-key>");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("confirms Phase 21 settlement broadcasts into indexer reconciliation diffs", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-confirm-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const settlementId = "0x" + "e".repeat(64);
+      const transactionHash = "0x" + "f".repeat(64);
+      const account = settlementPackage.balanceDeltas[0].account;
+      const assetId = settlementPackage.balanceDeltas[0].assetId;
+      const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+      const broadcastReceiptPath = join(tempDir, "broadcast-receipt.json");
+      const confirmationPath = join(tempDir, "confirmation.json");
+      await writeFile(
+        broadcastReceiptPath,
+        JSON.stringify({
+          schemaVersion: "phase21.settlement_broadcast_receipt.v1",
+          authority: "settlement_registry_transaction_execution",
+          canonicalAuthority: false,
+          mode: "base-sepolia",
+          chainId: settlementPackage.chainId,
+          settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
+          settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+          validatorDecisionHash: "sha256:" + "1".repeat(64),
+          method: "recordSettlement",
+          command: "cast",
+          commandArgsRedacted: [],
+          executed: true,
+          status: "submitted",
+          stdout: `transactionHash ${transactionHash}`,
+          stderr: "",
+          blockers: [],
+        }),
+        "utf8",
+      );
+      const execCalls: Array<{ command: string; args: readonly string[] }> = [];
+      const artifact = await runPhase21SettlementConfirmCli(
+        [
+          "--broadcast-receipt",
+          broadcastReceiptPath,
+          "--rpc-url",
+          "https://base-sepolia.example.invalid",
+          "--out",
+          confirmationPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async (command, args) => {
+            execCalls.push({ command, args });
+            return {
+              stdout: JSON.stringify({
+                status: "0x1",
+                transactionHash,
+                logs: [
+                  {
+                    address: settlementPackage.settlementRegistryAddress,
+                    blockNumber: "0x12c",
+                    transactionHash,
+                    logIndex: "0x0",
+                    topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+                    data: abiWords([
+                      abiAddress(settlementPackage.settlementInput.validator),
+                      settlementPackage.finalBalanceRoot,
+                      abiUint(2),
+                      abiUint(2),
+                    ]),
+                  },
+                  {
+                    address: settlementPackage.settlementRegistryAddress,
+                    blockNumber: "0x12c",
+                    transactionHash,
+                    logIndex: "0x1",
+                    topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+                    data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+                  },
+                ],
+              }),
+              stderr: "",
+            };
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = JSON.parse(await readFile(confirmationPath, "utf8"));
+
+      expect(execCalls).toEqual([
+        {
+          command: "cast",
+          args: ["receipt", transactionHash, "--rpc-url", "https://base-sepolia.example.invalid", "--json"],
+        },
+      ]);
+      expect(artifact).toMatchObject({
+        schemaVersion: "phase21.settlement_confirmation.v1",
+        authority: "non_canonical_settlement_confirmation_indexer_handoff",
+        canonicalAuthority: false,
+        chainId: 84532,
+        transactionHash,
+        receiptStatus: "success",
+        decodedLogCount: 2,
+        ignoredLogCount: 0,
+        blockers: [],
+      });
+      expect(persisted.indexerDiff).toMatchObject({
+        schemaVersion: "phase21.settlement_indexer_diff.v1",
+        changedSettlements: [
+          {
+            settlementId,
+            sessionId: settlementPackage.settlementInput.sessionId,
+            settlementKind: "PvPResult",
+            validator: settlementPackage.settlementInput.validator,
+          },
+        ],
+        changedBalances: [
+          {
+            account,
+            assetId,
+            balance: "105",
+            lastSettlementId: settlementId,
+            lastReasonHash: reasonHash,
+          },
+        ],
+        canonicalAuthority: false,
+      });
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
