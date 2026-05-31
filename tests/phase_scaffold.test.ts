@@ -21,7 +21,10 @@ import {
   enforcePhase15AntiCheatReplay,
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
-import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
+import {
+  acceptTelemetryReport,
+  type Phase18TelemetryReport,
+} from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
@@ -224,6 +227,12 @@ import {
   buildPhase21IndexerDatabaseDryRunReport,
   runPhase21IndexerDatabaseDryRunCli,
 } from "../tools/indexer/phase21_indexer_database_dry_run_cli_20260531";
+import {
+  buildPhase21IndexerMonitorReport,
+  runPhase21IndexerMonitorCli,
+  type Phase21IndexerMonitorHttpRequest,
+  type Phase21IndexerMonitorHttpResponse,
+} from "../tools/indexer/phase21_indexer_monitor_cli_20260531";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -846,6 +855,144 @@ describe("Phase scaffold authority boundaries", () => {
       "telemetry_report_rejected_by_privacy_gate:PHASE08_INDEXER_HEALTH",
       "unsupported_telemetry_classification:UNRELATED_TELEMETRY",
     ]);
+  });
+
+  it("monitors live indexer health and sync endpoints through a redacted operator report", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 188,
+        lastProcessedBlock: 200,
+        lastProcessedLogIndex: 2,
+      },
+      currentHeadBlock: 205,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "monitor-region", status: "ACTIVE", blockNumber: 200 })],
+    });
+    const calls: Phase21IndexerMonitorHttpRequest[] = [];
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer:secret-token@indexer.example/frontier/",
+        chainId: 84532,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "info",
+      },
+      {
+        now: steppedClock([1_000, 1_040, 2_000, 2_045]),
+        requestJson: async (request) => {
+          calls.push(request);
+          return monitorResponseForRequest(request, healthReport.telemetry);
+        },
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.indexer_monitor.v1",
+      authority: "non_canonical_indexer_monitor",
+      canonicalAuthority: false,
+      status: "passed",
+      targetBaseUrlRedacted: "https://<redacted>@indexer.example/frontier",
+      routedAlertCount: 3,
+    });
+    expect(report.health).toMatchObject({
+      endpoint: PHASE08_INDEXER_HEALTH_PATH,
+      statusCode: 200,
+      readyForTraffic: true,
+      healthStatus: "healthy",
+      telemetryAccepted: true,
+    });
+    expect(report.phase08CanonSyncLatency?.status).toBe("passed");
+    expect(report.phase21SettlementSyncLatency?.status).toBe("passed");
+    expect(report.alertRouting.status).toBe("ready");
+    expect(report.alertRouting.routedAlerts.map((alert) => alert.contextSummary.queryPath).filter(Boolean)).toEqual([
+      PHASE08_VERIFIED_CANON_SYNC_PATH,
+      PHASE21_SETTLEMENT_SYNC_PATH,
+    ]);
+    expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
+      "/frontier/phase08/indexer/health",
+      "/frontier/phase08/verified-canon/sync",
+      "/frontier/phase21/settlement/sync",
+    ]);
+    expect(JSON.stringify(report)).not.toContain("secret-token");
+  });
+
+  it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
+    let calls = 0;
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        chainId: 84532,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: () => 0,
+        requestJson: async () => {
+          calls++;
+          throw new Error("network should not be called");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["indexer_base_url_not_configured"]);
+    expect(report.health.blockers).toEqual(["health_endpoint_not_checked"]);
+    expect(report.routedAlertCount).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  it("runs the indexer monitor CLI with output persistence and target URL redaction", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-indexer-monitor-"));
+    const outputPath = join(tempDir, "monitor-report.json");
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-region", status: "ACTIVE", blockNumber: 100 })],
+    });
+    try {
+      const report = await runPhase21IndexerMonitorCli(
+        ["--out", outputPath, "--pretty", "--alert-min-severity", "info"],
+        {
+          requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
+          },
+          now: steppedClock([3_000, 3_010, 4_000, 4_011]),
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(persisted).toContain("phase21.indexer_monitor.v1");
+      expect(persisted).toContain("https://<redacted>@indexer.example");
+      expect(persisted).not.toContain("monitor-secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {
@@ -6248,6 +6395,51 @@ function buildPersistedPhase08Record(options: {
     sourceBlockNumber: options.blockNumber,
     sourceLogIndex: 0,
     sourceTransactionHash: "0x" + "1".repeat(64),
+  };
+}
+
+function monitorResponseForRequest(
+  request: Phase21IndexerMonitorHttpRequest,
+  healthTelemetry: Phase18TelemetryReport,
+): Phase21IndexerMonitorHttpResponse {
+  const path = new URL(request.url).pathname;
+  if (path.endsWith(PHASE08_INDEXER_HEALTH_PATH)) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_indexer_health_endpoint",
+        endpoint: PHASE08_INDEXER_HEALTH_PATH,
+        status: "healthy",
+        readyForTraffic: true,
+        endpointLatencyMs: 5,
+        report: {
+          schemaVersion: "phase08.indexer.health.v1",
+          authority: "non_canonical_indexer_observability",
+          status: "healthy",
+          checks: [],
+          blockers: [],
+          warnings: [],
+          metrics: { recordCount: 1, activeRecordCount: 1, removedOrPausedRecordCount: 0 },
+          telemetry: healthTelemetry,
+        },
+      },
+    };
+  }
+  if (path.endsWith(PHASE08_VERIFIED_CANON_SYNC_PATH) || path.endsWith(PHASE21_SETTLEMENT_SYNC_PATH)) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_indexer_api",
+        ok: true,
+      },
+    };
+  }
+  return {
+    statusCode: 404,
+    headers: { "content-type": "application/json" },
+    body: { ok: false, errors: ["unexpected_monitor_path"] },
   };
 }
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Indexer Monitor CLI
+- Added `npm run indexer:monitor` to probe deployed/local indexer health, Phase 08 canon sync, and Phase 21 settlement sync endpoints from one operator command.
+- The command measures latency, routes existing health/query telemetry through the alert router, redacts target URLs, and keeps the monitor non-canonical.
+- Expanded Vitest coverage to 133 tests for successful endpoint monitoring, missing target blocking, CLI report persistence, alert routing, and secret-safe output.
+
 ## 2026-05-31 - Phase 21 Indexer Database Dry Run CLI
 - Added `npm run indexer:database-dry-run` to run the Phase 08 canon-record and Phase 21 settlement/economy PostgreSQL migration plus probe-write dry runs through one operator command.
 - The command uses the real Postgres transaction runner when `DATABASE_URL` or `PHASE08_INDEXER_DATABASE_URL` is configured, requires backup evidence via flag/env, redacts database URLs in reports, and preserves the non-canonical indexer mirror boundary.

@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Indexer Monitor CLI
+- Added `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor`.
+- The command probes the deployed/local indexer health endpoint plus Phase 08 canon sync and Phase 21 settlement sync endpoints, measures latency, and routes accepted telemetry through the existing alert router.
+- Reports redact target URLs, keep `canonicalAuthority: false`, and block before network calls when `INDEXER_BASE_URL` or `--base-url` is missing.
+- Expanded Vitest coverage from 130 to 133 tests for successful monitoring, missing-target blocking, CLI persistence, alert routing, and target secret redaction while keeping real deployed monitoring evidence external.
+
 ## 2026-05-31 - Indexer Database Dry Run CLI
 - Added `tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts` and `npm run indexer:database-dry-run`.
 - The command executes the existing Phase 08 canon-indexer and Phase 21 settlement/economy PostgreSQL dry-run harnesses against one configured Postgres runner, including migrations, checksum journals, and probe writes.

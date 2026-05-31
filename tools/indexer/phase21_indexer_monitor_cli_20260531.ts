@@ -1,0 +1,456 @@
+import { writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import {
+  PHASE08_VERIFIED_CANON_SYNC_PATH,
+  type Phase08VerifiedCanonSyncHttpRequest,
+  type Phase08VerifiedCanonSyncHttpResponse,
+} from "../../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
+import { PHASE21_SETTLEMENT_SYNC_PATH } from "../../indexer/api/phase21_settlement_sync_endpoint_20260531";
+import {
+  PHASE08_INDEXER_HEALTH_PATH,
+  type Phase08IndexerHealthResponseBody,
+} from "../../indexer/observability/phase08_indexer_health_endpoint_20260524";
+import {
+  Phase08IndexerQueryLatencyProbe,
+  type Phase08IndexerQueryLatencyReport,
+} from "../../indexer/observability/phase08_indexer_query_latency_probe_20260524";
+import {
+  routePhase08IndexerAlerts,
+  type Phase08IndexerAlertRoutingResult,
+} from "../../indexer/observability/phase08_indexer_alert_router_20260524";
+import { acceptTelemetryReport, type Phase18TelemetryReport, type Phase18TelemetrySeverity } from "../../telemetry/backend/phase18_telemetry_ingest_api_20260521";
+
+export interface Phase21IndexerMonitorReport {
+  schemaVersion: "phase21.indexer_monitor.v1";
+  authority: "non_canonical_indexer_monitor";
+  canonicalAuthority: false;
+  status: "passed" | "degraded" | "failed" | "blocked";
+  targetBaseUrlRedacted: string;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  health: Phase21IndexerHealthProbeReport;
+  phase08CanonSyncLatency?: Phase08IndexerQueryLatencyReport;
+  phase21SettlementSyncLatency?: Phase08IndexerQueryLatencyReport;
+  alertRouting: Phase08IndexerAlertRoutingResult;
+  routedAlertCount: number;
+}
+
+export interface Phase21IndexerHealthProbeReport {
+  endpoint: typeof PHASE08_INDEXER_HEALTH_PATH;
+  statusCode: number;
+  readyForTraffic: boolean;
+  healthStatus?: string;
+  telemetryAccepted: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  telemetry?: Phase18TelemetryReport;
+}
+
+export interface Phase21IndexerMonitorIo {
+  requestJson(request: Phase21IndexerMonitorHttpRequest): Promise<Phase21IndexerMonitorHttpResponse>;
+  writeText(path: string, text: string): Promise<void>;
+  stdout(text: string): void;
+  stderr(text: string): void;
+  env: Record<string, string | undefined>;
+  now(): number;
+}
+
+export interface Phase21IndexerMonitorHttpRequest {
+  method: string;
+  url: string;
+  body?: unknown;
+}
+
+export interface Phase21IndexerMonitorHttpResponse {
+  statusCode: number;
+  headers: Record<string, string>;
+  body: unknown;
+}
+
+interface ParsedArgs {
+  baseUrl?: string;
+  chainId: number;
+  warnAfterMs: number;
+  failAfterMs: number;
+  alertRouteId: string;
+  alertMinimumSeverity: Phase18TelemetrySeverity;
+  outputPath?: string;
+  pretty: boolean;
+}
+
+const DEFAULT_CHAIN_ID = 84532;
+const DEFAULT_WARN_AFTER_MS = 500;
+const DEFAULT_FAIL_AFTER_MS = 2_000;
+const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
+const USAGE = [
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--out <report.json>] [--pretty]",
+  "",
+  "Environment fallback:",
+  "  INDEXER_BASE_URL",
+].join("\n");
+const SEVERITIES = new Set<Phase18TelemetrySeverity>(["info", "warning", "error", "critical", "fatal"]);
+
+export async function runPhase21IndexerMonitorCli(
+  args: readonly string[],
+  io: Phase21IndexerMonitorIo = nodeIo,
+): Promise<Phase21IndexerMonitorReport> {
+  const parsed = parseArgs(args, io.env);
+  const baseUrl = parsed.baseUrl ?? io.env.INDEXER_BASE_URL;
+  const report = await buildPhase21IndexerMonitorReport(
+    {
+      baseUrl,
+      chainId: parsed.chainId,
+      warnAfterMs: parsed.warnAfterMs,
+      failAfterMs: parsed.failAfterMs,
+      alertRouteId: parsed.alertRouteId,
+      alertMinimumSeverity: parsed.alertMinimumSeverity,
+    },
+    io,
+  );
+  const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
+  if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
+  else io.stdout(json);
+  if (report.status !== "passed") {
+    io.stderr(`Phase 21 indexer monitor ${report.status}: ${report.blockers.join(", ")}\n`);
+  }
+  return report;
+}
+
+export async function buildPhase21IndexerMonitorReport(
+  input: {
+    baseUrl?: string;
+    chainId: number;
+    warnAfterMs: number;
+    failAfterMs: number;
+    alertRouteId: string;
+    alertMinimumSeverity: Phase18TelemetrySeverity;
+  },
+  io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
+): Promise<Phase21IndexerMonitorReport> {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings: string[] = ["indexer_monitor_is_not_canonical_chain_or_database_authority"];
+  const telemetryReports: Phase18TelemetryReport[] = [];
+
+  if (!input.baseUrl) {
+    blockers.push("indexer_base_url_not_configured");
+    const alertRouting = routePhase08IndexerAlerts({
+      alertingConfigured: false,
+      routes: [],
+      telemetryReports: [],
+    });
+    return {
+      schemaVersion: "phase21.indexer_monitor.v1",
+      authority: "non_canonical_indexer_monitor",
+      canonicalAuthority: false,
+      status: "blocked",
+      targetBaseUrlRedacted: "",
+      checks,
+      blockers,
+      warnings,
+      health: emptyHealthReport("health_endpoint_not_checked"),
+      alertRouting,
+      routedAlertCount: 0,
+    };
+  }
+
+  checks.push("indexer_base_url_configured");
+  const baseUrl = normalizeBaseUrl(input.baseUrl);
+  const health = await probeHealth(baseUrl, io);
+  checks.push(...health.checks);
+  blockers.push(...health.blockers);
+  warnings.push(...health.warnings);
+  if (health.telemetry) telemetryReports.push(health.telemetry);
+
+  const phase08CanonSyncLatency = await probeQueryLatency({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE08_VERIFIED_CANON_SYNC_PATH,
+      body: {
+        clientVersion: "phase21-indexer-monitor",
+        schemaVersion: "phase08.sync.v1",
+        localCanonVersion: "phase08-empty",
+        chainId: input.chainId,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase08CanonSyncLatency.telemetry);
+
+  const phase21SettlementSyncLatency = await probeQueryLatency({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE21_SETTLEMENT_SYNC_PATH,
+      body: {
+        chainId: input.chainId,
+        fromVersion: "phase21-settlement-empty",
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase21SettlementSyncLatency.telemetry);
+
+  const alertRouting = routePhase08IndexerAlerts({
+    alertingConfigured: true,
+    routes: [
+      {
+        routeId: input.alertRouteId,
+        minimumSeverity: input.alertMinimumSeverity,
+        enabled: true,
+      },
+    ],
+    telemetryReports,
+  });
+
+  blockers.push(...alertRouting.blockers.map((blocker) => `alert:${blocker}`));
+  warnings.push(...alertRouting.warnings.map((warning) => `alert:${warning}`));
+  collectLatencyStatus("phase08_canon_sync", phase08CanonSyncLatency, checks, blockers, warnings);
+  collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncLatency, checks, blockers, warnings);
+
+  return {
+    schemaVersion: "phase21.indexer_monitor.v1",
+    authority: "non_canonical_indexer_monitor",
+    canonicalAuthority: false,
+    status: chooseStatus(blockers, warnings, [phase08CanonSyncLatency.status, phase21SettlementSyncLatency.status]),
+    targetBaseUrlRedacted: redactUrl(baseUrl),
+    checks,
+    blockers,
+    warnings,
+    health,
+    phase08CanonSyncLatency,
+    phase21SettlementSyncLatency,
+    alertRouting,
+    routedAlertCount: alertRouting.routedAlerts.length,
+  };
+}
+
+async function probeHealth(
+  baseUrl: string,
+  io: Pick<Phase21IndexerMonitorIo, "requestJson">,
+): Promise<Phase21IndexerHealthProbeReport> {
+  const response = await io.requestJson({ method: "GET", url: joinUrl(baseUrl, PHASE08_INDEXER_HEALTH_PATH) });
+  const checks = ["health_endpoint_responded"];
+  const blockers: string[] = [];
+  const warnings: string[] = [];
+  const body = isHealthResponseBody(response.body) ? response.body : undefined;
+  const telemetry = body?.report.telemetry;
+  const telemetryAccepted = telemetry ? acceptTelemetryReport(telemetry).accepted : false;
+
+  if (!body) blockers.push("health_report_missing");
+  else if (body.readyForTraffic) checks.push("health_endpoint_ready_for_traffic");
+  else blockers.push(`health_endpoint_not_ready:${body.status}`);
+
+  if (telemetryAccepted) checks.push("health_telemetry_accepted");
+  else blockers.push("health_telemetry_rejected_or_missing");
+
+  return {
+    endpoint: PHASE08_INDEXER_HEALTH_PATH,
+    statusCode: response.statusCode,
+    readyForTraffic: body?.readyForTraffic ?? false,
+    healthStatus: body?.status,
+    telemetryAccepted,
+    checks,
+    blockers,
+    warnings,
+    telemetry,
+  };
+}
+
+async function probeQueryLatency(input: {
+  baseUrl: string;
+  io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">;
+  request: Phase08VerifiedCanonSyncHttpRequest;
+  warnAfterMs: number;
+  failAfterMs: number;
+}): Promise<Phase08IndexerQueryLatencyReport> {
+  const endpoint = {
+    handle: async (request: Phase08VerifiedCanonSyncHttpRequest): Promise<Phase08VerifiedCanonSyncHttpResponse> => {
+      const response = await input.io.requestJson({
+        method: request.method,
+        url: joinUrl(input.baseUrl, request.path),
+        body: request.body,
+      });
+      return {
+        statusCode: response.statusCode,
+        headers: response.headers,
+        body: response.body as Phase08VerifiedCanonSyncHttpResponse["body"],
+      };
+    },
+  };
+  return new Phase08IndexerQueryLatencyProbe({
+    endpoint,
+    request: input.request,
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+    now: input.io.now,
+  }).run();
+}
+
+function collectLatencyStatus(
+  prefix: string,
+  report: Phase08IndexerQueryLatencyReport,
+  checks: string[],
+  blockers: string[],
+  warnings: string[],
+): void {
+  if (report.status === "passed") checks.push(`${prefix}_latency_passed`);
+  else if (report.status === "degraded") warnings.push(`${prefix}_latency_degraded`);
+  else blockers.push(`${prefix}_latency_failed`);
+}
+
+function emptyHealthReport(reason: string): Phase21IndexerHealthProbeReport {
+  return {
+    endpoint: PHASE08_INDEXER_HEALTH_PATH,
+    statusCode: 0,
+    readyForTraffic: false,
+    telemetryAccepted: false,
+    checks: [],
+    blockers: [reason],
+    warnings: [],
+  };
+}
+
+function chooseStatus(
+  blockers: readonly string[],
+  warnings: readonly string[],
+  latencyStatuses: readonly ("passed" | "degraded" | "failed")[],
+): "passed" | "degraded" | "failed" | "blocked" {
+  if (blockers.includes("indexer_base_url_not_configured")) return "blocked";
+  if (blockers.length > 0 || latencyStatuses.includes("failed")) return "failed";
+  if (warnings.length > 1 || latencyStatuses.includes("degraded")) return "degraded";
+  return "passed";
+}
+
+function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {
+  const parsed: ParsedArgs = {
+    baseUrl: env.INDEXER_BASE_URL,
+    chainId: DEFAULT_CHAIN_ID,
+    warnAfterMs: DEFAULT_WARN_AFTER_MS,
+    failAfterMs: DEFAULT_FAIL_AFTER_MS,
+    alertRouteId: DEFAULT_ALERT_ROUTE_ID,
+    alertMinimumSeverity: "warning",
+    pretty: false,
+  };
+
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
+    if (arg === "--pretty") {
+      parsed.pretty = true;
+      continue;
+    }
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
+    if (arg === "--base-url") parsed.baseUrl = value;
+    else if (arg === "--chain-id") parsed.chainId = parsePositiveInteger(value, "chain-id");
+    else if (arg === "--warn-after-ms") parsed.warnAfterMs = parseNonNegativeInteger(value, "warn-after-ms");
+    else if (arg === "--fail-after-ms") parsed.failAfterMs = parseNonNegativeInteger(value, "fail-after-ms");
+    else if (arg === "--alert-route-id") parsed.alertRouteId = value;
+    else if (arg === "--alert-min-severity") parsed.alertMinimumSeverity = parseSeverity(value);
+    else if (arg === "--out") parsed.outputPath = value;
+    else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
+    index++;
+  }
+
+  if (parsed.failAfterMs < parsed.warnAfterMs) {
+    throw new CliUsageError("fail-after-ms must be greater than or equal to warn-after-ms");
+  }
+  return parsed;
+}
+
+function parseSeverity(value: string): Phase18TelemetrySeverity {
+  if (!SEVERITIES.has(value as Phase18TelemetrySeverity)) {
+    throw new CliUsageError(`Invalid alert severity: ${value}`);
+  }
+  return value as Phase18TelemetrySeverity;
+}
+
+function parsePositiveInteger(value: string, name: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) throw new CliUsageError(`${name} must be a positive integer`);
+  return parsed;
+}
+
+function parseNonNegativeInteger(value: string, name: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) throw new CliUsageError(`${name} must be a non-negative integer`);
+  return parsed;
+}
+
+function isHealthResponseBody(value: unknown): value is Phase08IndexerHealthResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase08IndexerHealthResponseBody>;
+  return (
+    body.authority === "non_canonical_indexer_health_endpoint" &&
+    body.endpoint === PHASE08_INDEXER_HEALTH_PATH &&
+    typeof body.status === "string" &&
+    typeof body.readyForTraffic === "boolean" &&
+    typeof body.report === "object" &&
+    body.report !== null
+  );
+}
+
+function normalizeBaseUrl(value: string): string {
+  const url = new URL(value);
+  url.pathname = url.pathname.replace(/\/+$/, "");
+  url.search = "";
+  url.hash = "";
+  return url.toString().replace(/\/$/, "");
+}
+
+function joinUrl(baseUrl: string, path: string): string {
+  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function redactUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    const auth = url.username || url.password ? "<redacted>@" : "";
+    return `${url.protocol}//${auth}${url.host}${url.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return "<redacted-url>";
+  }
+}
+
+class CliUsageError extends Error {}
+
+const nodeIo: Phase21IndexerMonitorIo = {
+  requestJson: async (request) => {
+    const response = await fetch(request.url, {
+      method: request.method,
+      headers: request.body === undefined ? undefined : { "content-type": "application/json" },
+      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+    });
+    const text = await response.text();
+    return {
+      statusCode: response.status,
+      headers: Object.fromEntries(response.headers.entries()),
+      body: text ? (JSON.parse(text) as unknown) : {},
+    };
+  },
+  writeText: (path, text) => writeFile(path, text, "utf8"),
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+  env: process.env,
+  now: () => Date.now(),
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21IndexerMonitorCli(process.argv.slice(2)).then(
+    (report) => {
+      process.exitCode = report.status === "passed" || report.status === "degraded" ? 0 : 2;
+    },
+    (error) => {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exitCode = error instanceof CliUsageError ? 2 : 1;
+    },
+  );
+}

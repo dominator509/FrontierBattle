@@ -16,6 +16,7 @@
     "contracts:verify-source": "tsx tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts",
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "indexer:database-dry-run": "tsx tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts",
+    "indexer:monitor": "tsx tools/indexer/phase21_indexer_monitor_cli_20260531.ts",
     "settlement:broadcast": "tsx tools/settlement/phase21_settlement_broadcast_cli_20260531.ts",
     "settlement:confirm": "tsx tools/settlement/phase21_settlement_confirm_cli_20260531.ts",
     "settlement:persist": "tsx tools/settlement/phase21_settlement_persist_cli_20260531.ts",
