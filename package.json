@@ -11,6 +11,7 @@
     "build:contracts": "cd chain/contracts && forge build",
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
+    "settlement:broadcast": "tsx tools/settlement/phase21_settlement_broadcast_cli_20260531.ts",
     "settlement:validate": "tsx tools/settlement/phase21_settlement_validator_cli_20260531.ts",
     "start:indexer": "tsx indexer/runtime/phase08_indexer_http_server_20260526.ts",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",

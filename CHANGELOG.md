@@ -476,8 +476,9 @@
 ## 2026-05-31 - Settlement Validator Anti-Fraud Service
 - Added a local non-canonical Phase 21 settlement validator/economy anti-fraud service for prebroadcast approve/quarantine/reject decisions.
 - Added `npm run settlement:validate` for operator execution against settlement package, policy, and indexer-diff JSON artifacts.
-- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, and CLI decision artifact writing in Vitest.
-- Kept hosted validator services, live anti-fraud policy, broadcast execution, deployed persistence, audit, and approvals open.
+- Added `npm run settlement:broadcast` for approved decision plus settlement package execution through `cast call` dry-run or `cast send` Base Sepolia modes with redacted receipts.
+- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, CLI decision artifact writing, dry-run execution plumbing, and blocked Base Sepolia submission in Vitest.
+- Kept hosted validator services, real funded Base Sepolia credentials, deployed persistence, audit, and approvals open.
 
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.

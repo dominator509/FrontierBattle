@@ -98,6 +98,7 @@ import {
   isPhase21SettlementValidatorServiceCanonicalAuthority,
   type Phase21SettlementValidatorPolicy,
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
+import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   buildPhase21ReleaseExportManifest,
@@ -3352,6 +3353,116 @@ describe("Phase scaffold authority boundaries", () => {
         settlementPackageHash: settlementPackage.exports.settlementPackageHash,
         canonicalAuthority: false,
       });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("executes Phase 21 settlement dry-run broadcast plumbing with cast call", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-broadcast-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const decision = evaluatePhase21SettlementValidatorService({
+        settlementPackage,
+        policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      });
+      const packagePath = join(tempDir, "settlement-package.json");
+      const decisionPath = join(tempDir, "validator-decision.json");
+      const receiptPath = join(tempDir, "broadcast-receipt.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(decisionPath, JSON.stringify(decision), "utf8");
+      const execCalls: Array<{ command: string; args: readonly string[] }> = [];
+
+      const receipt = await runPhase21SettlementBroadcastCli(
+        [
+          "--package",
+          packagePath,
+          "--decision",
+          decisionPath,
+          "--mode",
+          "dry-run",
+          "--out",
+          receiptPath,
+          "--rpc-url",
+          "https://base-sepolia.example.invalid",
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async (command, args) => {
+            execCalls.push({ command, args });
+            return { stdout: "0x" + "e".repeat(64), stderr: "" };
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persistedReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
+
+      expect(receipt).toMatchObject({
+        schemaVersion: "phase21.settlement_broadcast_receipt.v1",
+        mode: "dry-run",
+        status: "simulated",
+        executed: true,
+        settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+        validatorDecisionHash: decision.validatorAttestationHash,
+        blockers: [],
+      });
+      expect(persistedReceipt.commandArgsRedacted[0]).toBe("call");
+      expect(execCalls).toHaveLength(1);
+      expect(execCalls[0]).toMatchObject({ command: "cast" });
+      expect(execCalls[0].args).toContain("recordSettlement((uint8,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,address[],address,string,bytes32),(address,bytes32,int256,bytes32)[])");
+      expect(execCalls[0].args).toContain("--from");
+      expect(execCalls[0].args).toContain(settlementPackage.settlementInput.validator);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement Base Sepolia broadcast unless validator approval and secrets are present", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-broadcast-blocked-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const decision = {
+        ...evaluatePhase21SettlementValidatorService({
+          settlementPackage,
+          policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+          indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+        }),
+        broadcastAllowed: false,
+        status: "quarantine_for_review" as const,
+        riskFlags: ["manual_review_required"],
+      };
+      const packagePath = join(tempDir, "settlement-package.json");
+      const decisionPath = join(tempDir, "validator-decision.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(decisionPath, JSON.stringify(decision), "utf8");
+      let executed = false;
+
+      const receipt = await runPhase21SettlementBroadcastCli(
+        ["--package", packagePath, "--decision", decisionPath, "--mode", "base-sepolia"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(receipt.status).toBe("blocked");
+      expect(receipt.blockers).toContain("validator_decision_not_approved:quarantine_for_review");
+      expect(receipt.blockers).toContain("private_key_missing_for_base_sepolia_broadcast");
+      expect(receipt.blockers).toContain("rpc_url_missing");
+      expect(receipt.commandArgsRedacted).toContain("<redacted-private-key>");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
