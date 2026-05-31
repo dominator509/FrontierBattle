@@ -70,6 +70,7 @@ var selected_chunk_key := ""
 var selected_encounter_anchor: Dictionary = {}
 var last_travel_preview: Dictionary = {}
 var minimap_summaries: Array[Dictionary] = []
+var verified_asset_packages: Dictionary = {}
 
 var _layout: VBoxContainer
 var _title_label: Label
@@ -91,11 +92,13 @@ func load_region_manifest(next_manifest: Dictionary) -> Dictionary:
 		region_manifest = {}
 		loaded_chunks = {}
 		selected_chunk_key = ""
+		verified_asset_packages = {}
 		_redraw()
 		return validation
 	region_manifest = next_manifest.duplicate(true)
 	loaded_chunks = {}
 	minimap_summaries = []
+	verified_asset_packages = {}
 	for chunk in region_manifest.get("chunks", []):
 		var chunk_key := str(chunk.get("chunk_key", ""))
 		loaded_chunks[chunk_key] = chunk.duplicate(true)
@@ -159,6 +162,116 @@ func select_first_encounter_anchor() -> Dictionary:
 	_redraw()
 	return selected_encounter_anchor.duplicate(true)
 
+func verify_content_addressed_asset_package(package_manifest: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	var package_id := str(package_manifest.get("package_id", ""))
+	var package_hash := str(package_manifest.get("package_hash", ""))
+	if package_id == "":
+		errors.append("missing_package_id")
+	if not _is_sha256_hash(package_hash):
+		errors.append("invalid_package_hash")
+	if bool(package_manifest.get("canonical_authority", false)):
+		errors.append("asset_package_claims_canonical_authority")
+	if bool(package_manifest.get("settlement_authority", false)):
+		errors.append("asset_package_claims_settlement_authority")
+	var checked_assets: Array[Dictionary] = []
+	for asset in package_manifest.get("assets", []):
+		var asset_path := str(asset.get("path", ""))
+		var asset_hash := str(asset.get("hash", ""))
+		var chunk_key := str(asset.get("chunk_key", ""))
+		if asset_path == "" or asset_path.begins_with("/") or asset_path.contains(".."):
+			errors.append("unsafe_asset_path:" + asset_path)
+		if not _is_sha256_hash(asset_hash):
+			errors.append("invalid_asset_hash:" + asset_path)
+		if chunk_key != "" and not loaded_chunks.has(chunk_key):
+			errors.append("asset_references_unloaded_chunk:" + chunk_key)
+		checked_assets.append({
+			"path": asset_path,
+			"hash": asset_hash,
+			"chunk_key": chunk_key,
+			"verified_shape_only": _is_sha256_hash(asset_hash)
+		})
+	var ok := errors.is_empty()
+	if ok:
+		verified_asset_packages[package_id] = {
+			"package_hash": package_hash,
+			"asset_count": checked_assets.size(),
+			"authority": "CLIENT_ASSET_CACHE_NOT_CANONICAL"
+		}
+	return {
+		"ok": ok,
+		"errors": errors,
+		"package_id": package_id,
+		"package_hash": package_hash,
+		"asset_count": checked_assets.size(),
+		"checked_assets": checked_assets,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"authority": "CONTENT_ADDRESSED_ASSET_VERIFICATION_ONLY"
+	}
+
+func build_combat_session_handoff(anchor: Dictionary = {}) -> Dictionary:
+	var selected_anchor := anchor
+	if selected_anchor.is_empty():
+		selected_anchor = selected_encounter_anchor
+	if selected_anchor.is_empty():
+		return {
+			"ok": false,
+			"errors": ["missing_encounter_anchor"],
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"authority": "COMBAT_HANDOFF_PREVIEW_ONLY"
+		}
+	var errors: Array[String] = []
+	for key in ["encounter_id", "anchor_id", "zone_id", "combat_board_ref", "reward_authority_class"]:
+		if str(selected_anchor.get(key, "")) == "":
+			errors.append("missing_anchor_field:" + key)
+	if selected_anchor.get("reward_authority_class", "") == "client_authoritative":
+		errors.append("client_authoritative_rewards_forbidden")
+	var zone := _zone_by_id(str(selected_anchor.get("zone_id", "")))
+	var warnings: Array[String] = []
+	if not zone.is_empty():
+		warnings = evaluate_travel_to_zone(str(zone.get("zone_id", ""))).get("warnings", [])
+	return {
+		"ok": errors.is_empty(),
+		"errors": errors,
+		"schema_version": "phase12_combat_handoff_20260521",
+		"encounter_id": selected_anchor.get("encounter_id", ""),
+		"anchor_id": selected_anchor.get("anchor_id", ""),
+		"zone_id": selected_anchor.get("zone_id", ""),
+		"combat_board_ref": selected_anchor.get("combat_board_ref", ""),
+		"phase10_result_schema": "phase10_20260521",
+		"reward_authority_class": selected_anchor.get("reward_authority_class", ""),
+		"requires_validator_review": true,
+		"canonical_location_settlement": false,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"warnings": warnings,
+		"authority": "COMBAT_HANDOFF_PREVIEW_ONLY"
+	}
+
+func estimate_streaming_memory_budget(platform_profile: Dictionary = {}) -> Dictionary:
+	var bytes_per_tile := int(platform_profile.get("bytes_per_tile", 96))
+	var bytes_per_anchor := int(platform_profile.get("bytes_per_anchor", 256))
+	var budget_bytes := int(platform_profile.get("budget_bytes", 1024 * 1024))
+	var tile_count := 0
+	var anchor_count := 0
+	for chunk in loaded_chunks.values():
+		tile_count += chunk.get("tiles", []).size()
+		anchor_count += chunk.get("poi_anchors", []).size()
+		anchor_count += chunk.get("encounter_anchors", []).size()
+		anchor_count += chunk.get("event_anchors", []).size()
+	var estimated_bytes := (tile_count * bytes_per_tile) + (anchor_count * bytes_per_anchor)
+	return {
+		"ok": estimated_bytes <= budget_bytes,
+		"estimated_bytes": estimated_bytes,
+		"budget_bytes": budget_bytes,
+		"tile_count": tile_count,
+		"anchor_count": anchor_count,
+		"loaded_chunk_count": loaded_chunks.size(),
+		"authority": "LOCAL_MEMORY_BUDGET_ESTIMATE_ONLY"
+	}
+
 func world_snapshot() -> Dictionary:
 	return {
 		"schema_version": region_manifest.get("schema_version", ""),
@@ -169,6 +282,7 @@ func world_snapshot() -> Dictionary:
 		"minimap_summaries": minimap_summaries.duplicate(true),
 		"last_travel_preview": last_travel_preview.duplicate(true),
 		"selected_encounter_anchor": selected_encounter_anchor.duplicate(true),
+		"verified_asset_packages": verified_asset_packages.duplicate(true),
 		"authority": "CLIENT_CACHE_NOT_CANONICAL"
 	}
 
@@ -252,6 +366,8 @@ func _validate_region_manifest(manifest: Dictionary) -> Dictionary:
 					errors.append("Missing encounter anchor field: %s" % anchor_key)
 			if anchor.get("reward_authority_class", "") == "client_authoritative":
 				errors.append("Encounter anchors cannot be client_authoritative for rewards")
+		if chunk.has("content_hash") and not _is_sha256_hash(str(chunk.get("content_hash", ""))):
+			errors.append("Chunk content_hash must be sha256:<64 hex>")
 	return {"ok": errors.is_empty(), "errors": errors, "authority": "REGION_MANIFEST_REQUIRES_CANON_VERIFICATION"}
 
 func _normalize_tile(tile: Dictionary) -> Dictionary:
@@ -299,3 +415,17 @@ func _tile_text(tile: Dictionary) -> String:
 	if interaction == "travel" or interaction == "route":
 		return ">"
 	return terrain.substr(0, min(3, terrain.length()))
+
+func _is_sha256_hash(value: String) -> bool:
+	if not value.begins_with("sha256:"):
+		return false
+	if value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		var is_upper_hex := code >= 65 and code <= 70
+		if not (is_digit or is_lower_hex or is_upper_hex):
+			return false
+	return true

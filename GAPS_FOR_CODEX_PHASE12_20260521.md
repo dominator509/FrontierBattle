@@ -9,16 +9,16 @@
 
 ### Runtime / Godot
 - Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`.
-- The mounted Phase 12 world map view loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings for dangerous zone transitions, and exposes validation-bound encounter anchors as non-canonical client cache state.
-- Remaining work: editor visual polish, production region content breadth, real content-addressed asset package loading in the client scene, performance-tested chunk streaming, production minimap rendering, combat-session handoff, networked/canonical location settlement, and platform memory-budget testing.
+- The mounted Phase 12 world map view loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings for dangerous zone transitions, exposes validation-bound encounter anchors as non-canonical client cache state, verifies content-addressed asset package references for local client loading, builds non-canonical Phase 10 combat-session handoff previews, and estimates loaded-chunk memory budgets.
+- Remaining work: editor visual polish, production region content breadth, real asset fetching from durable content-addressed storage, performance-tested chunk streaming, production minimap rendering, production combat-session launch/return flow, networked/canonical location settlement, and platform/device memory-budget testing.
 - No performance-tested chunk streaming.
 - No production minimap rendering.
-- No mobile/web memory budget testing.
+- No mobile/web memory budget testing beyond local loaded-chunk estimate coverage.
 
 ### Data / Content
 - Region/chunk/proposal schemas remain first-pass scaffolds, but the reconciliation pass now requires content-addressed `sha256:<64 hex>` hashes for chunk, region, and proposal hash fields covered by the Phase 12 schemas and validation.
 - No final terrain taxonomy, biome catalog, POI taxonomy, dungeon format, or city/base/ship layout format.
-- No production content-addressed asset fetcher.
+- No production content-addressed asset fetcher; the Godot scene currently validates asset package hash/path/reference shape only.
 - No final procedural generator implementation.
 
 ### Blockchain / Indexer
@@ -32,7 +32,7 @@
 - Consensus/voting/timelock/curation rules are deferred to Phase 13.
 
 ### Gameplay
-- World encounters are now surfaced by the mounted Phase 12 world map scene as validation-bound encounter anchors, but they do not yet trigger production combat sessions.
+- World encounters are now surfaced by the mounted Phase 12 world map scene as validation-bound encounter anchors with non-canonical Phase 10 combat-session handoff previews, but they do not yet trigger production combat sessions.
 - Travel previews now surface warning requirements, but travel does not yet perform networked/canonical location settlement.
 - Map events are runtime hints unless future validation requires settlement.
 

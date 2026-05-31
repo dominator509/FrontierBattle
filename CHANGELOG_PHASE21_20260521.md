@@ -20,3 +20,8 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
+
+## 2026-05-31 - Phase 12 World Runtime Handoffs
+- Expanded the mounted Phase 12 Godot world-map view with local content-addressed asset package verification, unsafe asset rejection, non-canonical Phase 10 combat-session handoff previews, and loaded-chunk memory-budget estimates.
+- Tightened Phase 12 validation markers and Godot scaffold coverage for asset hash/path/reference checks, validator-review handoff boundaries, zone warning preservation, and non-canonical authority.
+- Kept durable production asset fetching, performance-tested streaming, production combat launch/return flow, canonical location settlement, and platform/device memory QA open.

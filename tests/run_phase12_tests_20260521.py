@@ -40,6 +40,17 @@ spec = (ROOT / f"LARGE_WORLD_MAP_SYSTEM_PHASE12_{VER}.md").read_text(encoding="u
 for phrase in ["client cache is never canonical authority", "Encounter anchors do not mint loot or XP", "No legacy maps"]:
     assert phrase in spec, f"Large world spec missing authority/clean-room phrase: {phrase}"
 
+world_map_view = (ROOT / "apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd").read_text(encoding="utf-8")
+for marker in [
+    "verify_content_addressed_asset_package",
+    "build_combat_session_handoff",
+    "estimate_streaming_memory_budget",
+    "CONTENT_ADDRESSED_ASSET_VERIFICATION_ONLY",
+    "COMBAT_HANDOFF_PREVIEW_ONLY",
+    "LOCAL_MEMORY_BUDGET_ESTIMATE_ONLY",
+]:
+    assert marker in world_map_view, f"Phase 12 Godot world map view missing marker: {marker}"
+
 source_log = (ROOT / f"PHASE_12_SOURCE_REVIEW_LOG_PHASE12_{VER}.md").read_text(encoding="utf-8")
 assert "Markdown files reviewed:" in source_log
 assert "clean_room_blockchain_tactical_rpg_master_prompt.md" in source_log

@@ -292,6 +292,7 @@ func _test_phase12_world_map_view_scene() -> void:
 				"width": 2,
 				"height": 2,
 				"safety": "safe",
+				"content_hash": "sha256:" + "7".repeat(64),
 				"tiles": [
 					{"x": 0, "y": 0, "terrain": "road", "movement_cost": 1, "blocked": false, "interaction": "travel"},
 					{"x": 1, "y": 0, "terrain": "wall", "movement_cost": -1, "blocked": true},
@@ -307,6 +308,7 @@ func _test_phase12_world_map_view_scene() -> void:
 				"width": 2,
 				"height": 2,
 				"safety": "hardcore",
+				"content_hash": "sha256:" + "8".repeat(64),
 				"tiles": [
 					{"x": 0, "y": 0, "terrain": "trail", "movement_cost": 1, "blocked": false, "interaction": "encounter"},
 					{"x": 1, "y": 0, "terrain": "ruins", "movement_cost": 2, "blocked": false},
@@ -329,9 +331,41 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(travel.get("warnings", []).has("hardcore_zone_warning_required"), "phase12 world map scene previews hardcore travel warning")
 	var anchor: Dictionary = view.select_first_encounter_anchor()
 	_expect(anchor.get("reward_authority_class") == "session_verified", "phase12 world map scene keeps encounter rewards validation-bound")
+	var asset_check: Dictionary = view.verify_content_addressed_asset_package({
+		"package_id": "phase12-hardcore-field",
+		"package_hash": "sha256:" + "9".repeat(64),
+		"assets": [
+			{
+				"path": "world/hardcore_field/chunk_1_0.tiles.json",
+				"hash": "sha256:" + "a".repeat(64),
+				"chunk_key": "phase12/hardcore_field/1/0"
+			}
+		]
+	})
+	_expect(asset_check.get("ok") == true, "phase12 world map scene verifies content-addressed asset package shape")
+	_expect(asset_check.get("canonical_authority") == false, "phase12 asset package verification is not canonical authority")
+	var unsafe_asset_check: Dictionary = view.verify_content_addressed_asset_package({
+		"package_id": "unsafe",
+		"package_hash": "sha256:" + "b".repeat(64),
+		"canonical_authority": true,
+		"assets": [{"path": "../unsafe.bin", "hash": "bad", "chunk_key": "missing/chunk"}]
+	})
+	_expect(not unsafe_asset_check.get("ok", true), "phase12 world map scene rejects unsafe asset package claims")
+	_expect(unsafe_asset_check.get("errors", []).has("asset_package_claims_canonical_authority"), "phase12 asset package rejects canonical authority claim")
+	_expect(unsafe_asset_check.get("errors", []).has("unsafe_asset_path:../unsafe.bin"), "phase12 asset package rejects unsafe paths")
+	var handoff: Dictionary = view.build_combat_session_handoff(anchor)
+	_expect(handoff.get("ok") == true, "phase12 world map scene builds combat-session handoff")
+	_expect(handoff.get("phase10_result_schema") == "phase10_20260521", "phase12 combat handoff targets Phase 10 result schema")
+	_expect(handoff.get("requires_validator_review") == true, "phase12 combat handoff requires validator review")
+	_expect(handoff.get("settlement_authority") == false, "phase12 combat handoff is not settlement authority")
+	_expect(handoff.get("warnings", []).has("hardcore_zone_warning_required"), "phase12 combat handoff preserves zone warnings")
+	var memory_budget: Dictionary = view.estimate_streaming_memory_budget({"budget_bytes": 2048})
+	_expect(memory_budget.get("ok") == true, "phase12 world map scene estimates chunk memory budget")
+	_expect(int(memory_budget.get("loaded_chunk_count", 0)) == 2, "phase12 memory budget counts loaded chunks")
 	var snapshot: Dictionary = view.world_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
+	_expect(snapshot.get("verified_asset_packages", {}).has("phase12-hardcore-field"), "phase12 world map scene records verified local asset package")
 	view.free()
 
 func _test_phase14_visual_debug_overlay_scene() -> void:

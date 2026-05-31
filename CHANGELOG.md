@@ -448,6 +448,11 @@
 - Expanded TypeScript scaffold coverage from 70 to 72 tests while keeping actual executed exports, signing/notarization, platform smoke tests, and approvals as production blockers.
 - Captured passing remote CI proof for `phase20-ci-plan-scaffold` run `26442510152` on commit `dbbee307548eacf16cab9dfb554ee92cee1f5b9b`.
 
+## 2026-05-31 - Phase 12 World Runtime Handoffs
+- Expanded the mounted Phase 12 Godot world-map view with local content-addressed asset package verification, unsafe asset rejection, non-canonical Phase 10 combat-session handoff previews, and loaded-chunk memory-budget estimates.
+- Tightened Phase 12 validation markers and Godot scaffold coverage for asset hash/path/reference checks, validator-review handoff boundaries, zone warning preservation, and non-canonical authority.
+- Kept durable production asset fetching, performance-tested streaming, production combat launch/return flow, canonical location settlement, and platform/device memory QA open.
+
 ## 2026-05-20 - Phase 00 Initialization
 - Adopted the clean-room tactical/RPG engine + autonomous blockchain world protocol starter prompt.
 - Confirmed engine/client and blockchain world protocol separation.
