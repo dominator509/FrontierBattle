@@ -6,11 +6,20 @@ import { tmpdir } from "node:os";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
-import { Phase15SessionRuntime, phase15StableHash } from "../networking/session-runtime/phase15_session_runtime_20260527";
+import {
+  Phase15SessionRuntime,
+  phase15StableHash,
+  type Phase15ReplayEvidence,
+} from "../networking/session-runtime/phase15_session_runtime_20260527";
 import {
   buildPhase15NetworkIntegrityReview,
   isPhase15NetworkIntegrityReviewCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_network_integrity_monitor_20260521";
+import {
+  buildPhase15CommandLogHash,
+  enforcePhase15AntiCheatReplay,
+  isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
+} from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
 import { acceptTelemetryReport } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
   evaluatePhase18TelemetryPrivacyTriage,
@@ -2584,6 +2593,244 @@ describe("Phase scaffold authority boundaries", () => {
     expect(review.flags).toContain("duplicate_device_session_risk");
     expect(review.flags).toContain("reward_quarantine_required");
     expect(review.settlementAuthority).toBe(false);
+  });
+
+  it("enforces clean Phase 15 replay evidence before validator settlement review", () => {
+    const session = {
+      sessionId: "lootable-enforcement-clean",
+      sessionType: "lootable_arena" as const,
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      reconnectGraceMs: 30_000,
+      requiredRiskConfirmations: ["lootable_match", "at_risk_inventory"],
+      createdAtMs: 1_000,
+    };
+    const runtime = new Phase15SessionRuntime(session);
+    const move = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 1 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: session.preStateHash,
+      risk_confirmations: ["lootable_match", "at_risk_inventory"],
+    };
+    expect(runtime.submitCommand(move, 1_120).accepted).toBe(true);
+    const attack = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 2,
+      command_type: "BASIC_ATTACK",
+      payload: { target: "beta-char" },
+      client_timestamp_ms: 1_900,
+      previous_hash: phase15StableHash(move),
+      risk_confirmations: ["lootable_match", "at_risk_inventory"],
+    };
+    expect(runtime.submitCommand(attack, 1_930).accepted).toBe(true);
+    const evidence = runtime.assembleReplayEvidence({
+      alpha: "sha256:" + "d".repeat(64),
+      beta: "sha256:" + "d".repeat(64),
+    });
+    const commandLog = runtime.commandLog();
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence: evidence,
+      commandLog,
+      highValueRewardAttempt: true,
+      rules: {
+        allowedCommandTypes: ["MOVE_UNIT", "BASIC_ATTACK"],
+        maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+        validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+      },
+    });
+
+    expect(isPhase15AntiCheatReplayEnforcementCanonicalAuthority()).toBe(false);
+    expect(buildPhase15CommandLogHash(commandLog)).toBe(evidence.command_log_hash);
+    expect(decision).toMatchObject({
+      schemaVersion: "phase15.anti_cheat_replay_enforcement.v1",
+      authority: "non_canonical_anti_cheat_replay_enforcement",
+      replayDeterministic: true,
+      commandLogHashMatches: true,
+      replayHashMatches: true,
+      strictMode: true,
+      enforcementAction: "allow_validator_review",
+      settlementGate: "validator_review",
+      settlementAuthority: false,
+      canonicalAuthority: false,
+      clientSettlementAllowed: false,
+    });
+    expect(decision.blockers).toEqual([]);
+    expect(decision.checks).toContain("deterministic_replay_hashes_verified");
+    expect(decision.checks).toContain("settlement_candidate_requires_validator_review");
+    expect(decision.integrityReview.settlementAuthority).toBe(false);
+  });
+
+  it("quarantines high-value Phase 15 replay rewards on impossible movement", () => {
+    const session = {
+      sessionId: "hostile-enforcement-quarantine",
+      sessionType: "hostile_zone_pvp" as const,
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "1".repeat(64),
+      rulesetHash: "sha256:" + "2".repeat(64),
+      preStateHash: "sha256:" + "3".repeat(64),
+      reconnectGraceMs: 5_000,
+      createdAtMs: 2_000,
+    };
+    const runtime = new Phase15SessionRuntime(session);
+    const impossibleMove = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 8, y: 0 } },
+      client_timestamp_ms: 2_100,
+      previous_hash: session.preStateHash,
+    };
+    expect(runtime.submitCommand(impossibleMove, 2_150).accepted).toBe(true);
+    const evidence = runtime.assembleReplayEvidence({
+      alpha: "sha256:" + "4".repeat(64),
+      beta: "sha256:" + "4".repeat(64),
+    });
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence: evidence,
+      commandLog: runtime.commandLog(),
+      highValueRewardAttempt: true,
+      repeatedPairEvents: 3,
+      rules: {
+        allowedCommandTypes: ["MOVE_UNIT"],
+        maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+        validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+      },
+    });
+
+    expect(decision.commandLogHashMatches).toBe(true);
+    expect(decision.replayHashMatches).toBe(true);
+    expect(decision.enforcementAction).toBe("quarantine_rewards");
+    expect(decision.settlementGate).toBe("quarantine");
+    expect(decision.flags).toContain("impossible_movement:alpha:1");
+    expect(decision.flags).toContain("repeated_kill_or_loot_pattern");
+    expect(decision.flags).toContain("reward_quarantine_required");
+    expect(decision.checks).toContain("settlement_quarantined_pending_replay_review");
+    expect(decision.clientSettlementAllowed).toBe(false);
+  });
+
+  it("rejects forged Phase 15 replay evidence before settlement handoff", () => {
+    const session = {
+      sessionId: "ranked-enforcement-reject",
+      sessionType: "ranked_pvp" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "5".repeat(64),
+      rulesetHash: "sha256:" + "6".repeat(64),
+      preStateHash: "sha256:" + "7".repeat(64),
+      reconnectGraceMs: 10_000,
+      createdAtMs: 3_000,
+    };
+    const runtime = new Phase15SessionRuntime(session);
+    const command = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "BASIC_ATTACK",
+      payload: { target: "beta-char" },
+      client_timestamp_ms: 3_200,
+      previous_hash: session.preStateHash,
+    };
+    expect(runtime.submitCommand(command, 3_220).accepted).toBe(true);
+    const evidence = runtime.assembleReplayEvidence({ alpha: "sha256:" + "8".repeat(64) });
+    const forgedEvidence = {
+      ...evidence,
+      command_log_hash: "sha256:" + "0".repeat(64),
+    };
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence: forgedEvidence,
+      commandLog: runtime.commandLog(),
+      highValueRewardAttempt: true,
+      rules: { allowedCommandTypes: ["BASIC_ATTACK"], validCharactersByParticipant: { alpha: ["alpha-char"] } },
+    });
+
+    expect(decision.commandLogHashMatches).toBe(false);
+    expect(decision.enforcementAction).toBe("reject_replay");
+    expect(decision.settlementGate).toBe("blocked");
+    expect(decision.blockers).toContain("command_log_hash_mismatch");
+    expect(decision.checks).toContain("settlement_blocked_by_replay_enforcement");
+    expect(decision.settlementAuthority).toBe(false);
+  });
+
+  it("rejects Phase 15 replay commands that bypass required risk confirmations", () => {
+    const session = {
+      sessionId: "lootable-enforcement-risk-reject",
+      sessionType: "lootable_arena" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "9".repeat(64),
+      rulesetHash: "sha256:" + "a".repeat(64),
+      preStateHash: "sha256:" + "b".repeat(64),
+      reconnectGraceMs: 10_000,
+      requiredRiskConfirmations: ["lootable_match", "at_risk_inventory"],
+      createdAtMs: 4_000,
+    };
+    const commandLog = [
+      {
+        session_id: session.sessionId,
+        participant_id: "alpha",
+        character_id: "alpha-char",
+        sequence: 1,
+        command_type: "MOVE_UNIT",
+        payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+        client_timestamp_ms: 4_100,
+        previous_hash: session.preStateHash,
+        risk_confirmations: ["lootable_match"],
+      },
+    ];
+    const commandLogHash = buildPhase15CommandLogHash(commandLog);
+    const postStateHashes = { alpha: "sha256:" + "c".repeat(64) };
+    const replayEvidence: Phase15ReplayEvidence = {
+      schemaVersion: "phase15.session_runtime_replay.v1",
+      authority: "non_canonical_session_runtime",
+      session_id: session.sessionId,
+      session_type: session.sessionType,
+      canon_manifest_hash: session.canonManifestHash,
+      ruleset_hash: session.rulesetHash,
+      pre_state_hash: session.preStateHash,
+      command_log_hash: commandLogHash,
+      replay_hash: phase15StableHash({
+        session_id: session.sessionId,
+        command_log_hash: commandLogHash,
+        post_state_hashes: postStateHashes,
+      }),
+      participant_cursors: { alpha: 1 },
+      post_state_hashes: postStateHashes,
+      desync_detected: false,
+      disconnected_participants: [],
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      risk_workflows: ["lootable_arena_at_risk_inventory_review"],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    };
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence,
+      commandLog,
+      highValueRewardAttempt: true,
+      rules: { allowedCommandTypes: ["MOVE_UNIT"], maxMovementDistanceByCommandType: { MOVE_UNIT: 3 } },
+    });
+
+    expect(decision.commandLogHashMatches).toBe(true);
+    expect(decision.replayHashMatches).toBe(true);
+    expect(decision.enforcementAction).toBe("reject_replay");
+    expect(decision.settlementGate).toBe("blocked");
+    expect(decision.blockers).toContain("missing_risk_confirmation:alpha:1:at_risk_inventory");
+    expect(decision.flags).toContain("illegal_action:alpha:1");
+    expect(decision.clientSettlementAllowed).toBe(false);
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

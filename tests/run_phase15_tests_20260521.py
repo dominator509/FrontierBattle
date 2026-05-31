@@ -35,6 +35,7 @@ runtime = [
     "phase15_settlement_pipeline_client_20260521.gd",
 ]
 ts_files = [
+    "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
@@ -88,6 +89,18 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in integrity, f"integrity monitor missing anti-cheat handoff term: {term}"
+replay_enforcer = (ROOT / f"networking/anti-cheat/phase15_anti_cheat_replay_enforcer_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "non_canonical_anti_cheat_replay_enforcement",
+    "deterministic_replay_hashes_verified",
+    "settlement_blocked_by_replay_enforcement",
+    "settlement_quarantined_pending_replay_review",
+    "command_log_hash_mismatch",
+    "replay_hash_mismatch",
+    "clientSettlementAllowed: false",
+    "settlementAuthority: false",
+]:
+    assert term in replay_enforcer, f"anti-cheat replay enforcer missing enforcement term: {term}"
 settlement = (ROOT / "engine/network-runtime" / f"phase15_settlement_pipeline_client_{DATE}.gd").read_text(encoding="utf-8")
 assert "canonical_change" in settlement and "false" in settlement.lower()
 

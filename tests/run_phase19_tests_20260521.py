@@ -78,6 +78,15 @@ for term in [
     'reward_quarantine_required',
 ]:
     assert term in integrity_monitor, f'Missing anti-cheat integrity monitor term: {term}'
+replay_enforcer = (ROOT / f'networking/anti-cheat/phase15_anti_cheat_replay_enforcer_{DATE}.ts').read_text()
+for term in [
+    'non_canonical_anti_cheat_replay_enforcement',
+    'deterministic_replay_hashes_verified',
+    'settlement_quarantined_pending_replay_review',
+    'settlement_blocked_by_replay_enforcement',
+    'clientSettlementAllowed: false',
+]:
+    assert term in replay_enforcer, f'Missing anti-cheat replay enforcement term: {term}'
 test_registry = (ROOT / f'tools/testing/phase19_test_registry_{DATE}.ts').read_text()
 for term in ['REQUIRED_PHASE19_TEST_DOMAINS', 'do not directly settle canon', 'hardcore death']:
     assert term in test_registry, f'Missing test registry term: {term}'

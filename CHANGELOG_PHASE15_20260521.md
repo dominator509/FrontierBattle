@@ -15,9 +15,14 @@
 - Phase 15 validation tests and report.
 - Versioned control docs for roadmap status, decisions, gaps, changelog, and build roadmap.
 
+## 2026-05-31 - Anti-Cheat Replay Enforcement
+- Added `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` for local non-canonical replay enforcement over Phase 15 replay evidence and command logs.
+- The enforcer verifies command-log/replay hashes, session/ruleset/pre-state binding, participant sequence, previous-hash chain, risk confirmations, command authorization, movement limits, and cooldowns before assigning validator-review, quarantine, replay-rejection, or no-settlement gates.
+- Kept live validator service execution, deployed transport enforcement, account graph analysis, legal policy, and settlement transactions open.
+
 ## Not Added
 - No production dedicated server.
 - No live matchmaking deployment.
 - No live multiplayer gameplay validation.
-- No production anti-cheat enforcement.
+- No deployed production anti-cheat service enforcement.
 - No decentralized hosting implementation; this remains Phase 16.

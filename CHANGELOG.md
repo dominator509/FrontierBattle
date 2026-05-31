@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 15 Anti-Cheat Replay Enforcement
+- Added a local non-canonical Phase 15 anti-cheat replay enforcer that recomputes command-log/replay hashes, checks session/ruleset/pre-state binding, command sequence, previous-hash chain, risk confirmations, allowed command types, character authorization, movement limits, and cooldowns.
+- Enforcement decisions now gate replay outcomes into advisory/no-settlement, validator review, reward quarantine, or replay rejection while preserving `settlementAuthority: false`, `canonicalAuthority: false`, and `clientSettlementAllowed: false`.
+- Added Vitest coverage for clean lootable-arena replay enforcement, hostile-zone impossible-movement quarantine, forged ranked replay rejection, and risk-confirmation bypass rejection; expanded Phase 15/19 validation markers for replay enforcement.
+
 ## 2026-05-28 - Phase 15 Anti-Cheat Integrity Review
 - Expanded the Phase 15 network integrity monitor from a simple risk score into a non-canonical anti-cheat review package for command timing, impossible movement/action, cooldown, invalid hash, desync, disconnect, repeated kill/loot, duplicate device/session, and reward-quarantine signals.
 - Added Vitest coverage for clean high-risk review and quarantined anomaly review while preserving `settlementAuthority: false`.

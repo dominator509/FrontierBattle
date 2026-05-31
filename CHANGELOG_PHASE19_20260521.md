@@ -16,6 +16,12 @@
 - Roadmap status now marks Phase 19 complete and Phase 20 next.
 - Control docs continue versioned-only artifact discipline.
 
+## 2026-05-31 - Anti-Cheat Replay Enforcement
+
+- Added local non-canonical Phase 15 replay enforcement for deterministic command-log/replay hash verification, command legality boundaries, reward quarantine, and replay rejection before settlement handoff.
+- Expanded Phase 19 validation markers so anti-cheat coverage requires the replay enforcement layer as well as the integrity review layer.
+- Kept production account graph analysis, legal policy, device lab review, deployed validator service execution, and real transport/session enforcement open.
+
 ## Not Added
 
 - No production security audit.

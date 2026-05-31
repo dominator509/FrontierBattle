@@ -30,3 +30,8 @@
 - Added a local non-canonical Phase 11 progression review handoff runtime for validator/indexer review of session-verified progression result packages.
 - Wired the mounted Phase 11 progression scene to produce review handoffs that preserve result hashes, require validator/indexer review, reject local-only progression and client settlement, and block client-applied official progression.
 - Kept deployed validator/indexer services, anti-cheat replay enforcement, on-chain settlement, production economy integration, final balance, and platform QA open.
+
+## 2026-05-31 - Phase 15 Anti-Cheat Replay Enforcement
+- Added a local non-canonical Phase 15 replay enforcement layer that recomputes command-log/replay hashes and checks session, ruleset, pre-state, participant, sequence, previous-hash, risk-confirmation, command authorization, movement, and cooldown boundaries.
+- Enforcement decisions gate replay outcomes into advisory/no-settlement, validator review, reward quarantine, or replay rejection while preserving no canonical or settlement authority.
+- Kept deployed validator services, real transport/session enforcement, account graph analysis, legal policy, device lab review, settlement transactions, and live high-risk tests open.
