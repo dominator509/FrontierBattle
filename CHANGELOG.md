@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Base Sepolia Deployment Artifact
+- Added `npm run contracts:deployment-artifact` to convert guarded Base Sepolia registry deployment outputs into a redacted deployment artifact.
+- The artifact captures registry addresses, chain evidence, release-manifest settlement/title addresses, and forge source-verification command plans without storing API keys.
+- Expanded Vitest coverage to 116 tests for address capture, blocker handling, release-manifest address handoff, and redacted verification output.
+
 ## 2026-05-31 - Phase 21 Settlement Database Dry Run
 - Added Phase 21 settlement PostgreSQL migration validation, checksum-journaled execution, and a database dry-run harness over migration plus probe settlement/economy writes.
 - Added `phase21_settlement_schema_migrations` to the Phase 21 settlement migration and switched the HTTP runtime to execute that migration through the Phase 21-specific executor.

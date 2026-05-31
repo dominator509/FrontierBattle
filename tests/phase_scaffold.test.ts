@@ -41,6 +41,10 @@ import {
   type Phase21ContractGasBudgetManifest,
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
 import {
+  buildPhase21BaseSepoliaDeploymentArtifact,
+  runPhase21BaseSepoliaDeploymentArtifactCli,
+} from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
+import {
   collectPhase21SecretScanFiles,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
@@ -5302,6 +5306,125 @@ keystore/release_password="not-empty"
       "platform_legal_security_privacy_approvals_present",
     ]);
   });
+
+  it("captures Base Sepolia registry deployment addresses for release and verification handoff", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "f".repeat(64),
+      buildRef: "phase21-deploy-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+
+    expect(artifact).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_deployment_artifact.v1",
+      authority: "deployment_address_capture_requires_chain_evidence",
+      canonicalAuthority: false,
+      status: "ready_for_source_verification",
+      chainId: 84532,
+      network: "base-sepolia",
+      releaseManifestContractAddresses: {
+        settlementRegistry: deployment.settlementRegistry,
+        titleRegistry: deployment.titleRegistry,
+      },
+      blockers: [],
+      checks: [
+        "base_sepolia_chain_id_confirmed",
+        "registry_addresses_captured",
+        "release_manifest_contract_addresses_ready",
+        "source_verification_plan_ready",
+      ],
+    });
+    expect(artifact.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(artifact.sourceVerificationPlan.map((entry) => entry.contractName)).toEqual([
+      "UniverseRegistry",
+      "DefinitionRegistry",
+      "GovernanceProposalRegistry",
+      "SettlementRegistry",
+      "TitleRegistry",
+    ]);
+    expect(artifact.sourceVerificationPlan[3]).toMatchObject({
+      address: deployment.settlementRegistry,
+      constructorArgs: [deployment.governance, deployment.guardian],
+      commandArgsRedacted: expect.arrayContaining(["<redacted-etherscan-api-key>"]),
+    });
+    expect(artifact.sourceVerificationPlan[4].constructorArgs).toEqual([
+      deployment.governance,
+      deployment.guardian,
+      deployment.settlementRegistry,
+    ]);
+    expect(JSON.stringify(artifact)).not.toContain("ETHERSCAN_API_KEY");
+  });
+
+  it("blocks deployment address artifacts until Base Sepolia chain evidence exists", () => {
+    const blocked = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: {
+        ...buildReadyPhase21BaseSepoliaDeployment(),
+        chainId: 31337,
+        titleRegistry: "0x" + "4".repeat(40),
+      },
+      buildRef: "",
+      generatedAtIso: "not-a-date",
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual([
+      "base_sepolia_chain_id_required",
+      "build_ref_missing",
+      "deployment_block_missing",
+      "deployment_transaction_hash_missing",
+      "generated_at_invalid",
+      "registry_addresses_must_be_unique",
+    ]);
+    expect(blocked.warnings).toContain("deployment_artifact_is_not_chain_finality_or_source_verification_evidence");
+  });
+
+  it("runs the Base Sepolia deployment artifact CLI with redacted verification output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-deployment-artifact-"));
+    try {
+      const inputPath = join(tempDir, "deployment.json");
+      const outputPath = join(tempDir, "artifact.json");
+      await writeFile(
+        inputPath,
+        JSON.stringify({
+          deployment: buildReadyPhase21BaseSepoliaDeployment(),
+          deploymentBlock: 12_345_678,
+          deploymentTransactionHash: "0x" + "e".repeat(64),
+        }),
+        "utf8",
+      );
+
+      const artifact = await runPhase21BaseSepoliaDeploymentArtifactCli(
+        [
+          "--deployment-json",
+          inputPath,
+          "--build-ref",
+          "phase21-cli-sha",
+          "--generated-at",
+          "2026-05-31T00:00:00.000Z",
+          "--out",
+          outputPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(artifact.status).toBe("ready_for_source_verification");
+      expect(persisted).toContain("<redacted-etherscan-api-key>");
+      expect(persisted).toContain("\"releaseManifestContractAddresses\"");
+      expect(persisted).not.toContain("sk_live");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
 });
 
 function buildReadyPhase21SettlementPackageInput(): Phase21OnChainSettlementPackageInput {
@@ -5495,6 +5618,19 @@ function buildReadyPhase21SettlementConfirmation() {
     warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
     indexerDiff: diff,
   } as const;
+}
+
+function buildReadyPhase21BaseSepoliaDeployment() {
+  return {
+    universeRegistry: "0x" + "1".repeat(40),
+    definitionRegistry: "0x" + "2".repeat(40),
+    governanceProposalRegistry: "0x" + "3".repeat(40),
+    settlementRegistry: "0x" + "4".repeat(40),
+    titleRegistry: "0x" + "5".repeat(40),
+    governance: "0x" + "6".repeat(40),
+    guardian: "0x" + "7".repeat(40),
+    chainId: 84532,
+  };
 }
 
 function abiWords(words: string[]): string {
