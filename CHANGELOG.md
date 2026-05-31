@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Settlement Persistence CLI
+- Added `npm run settlement:persist` to persist successful `settlement:confirm` artifacts into the Phase 21 PostgreSQL settlement/economy mirror with redacted database reporting.
+- The CLI blocks failed confirmations, missing database URLs, and empty decoded diffs before opening Postgres, then uses the live transaction runner, retry wrapper, and `Phase21PostgresSettlementWriter` for idempotent writes.
+- Expanded Vitest settlement coverage to 108 tests for persistence success, rollback on statement failure, pre-connection blocking, and database URL redaction.
+
 ## 2026-05-31 - Phase 21 Settlement, Economy, Exports, And Signing
 - Added `SettlementRegistry` for validator/governance-recorded settlements, duplicate session blocking, economy balance deltas, final-balance root verification, and compact replay/result/evidence hashes.
 - Wired `TitleRegistry` settlement-operator transfers for validated at-risk title movement and deployed the settlement registry in the local/Base Sepolia deployment bundle.
@@ -479,7 +484,7 @@
 - Added `npm run settlement:broadcast` for approved decision plus settlement package execution through `cast call` dry-run or `cast send` Base Sepolia modes with redacted receipts.
 - Added `npm run settlement:confirm` to fetch transaction receipts, decode SettlementRegistry logs, and produce settlement/economy indexer reconciliation diffs.
 - Added Phase 21 settlement/economy PostgreSQL migration and writer for transactional reconciliation persistence.
-- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, CLI decision artifact writing, dry-run execution plumbing, blocked Base Sepolia submission, receipt confirmation, and Postgres persistence in Vitest.
+- Covered clean package approval, duplicate indexed-session rejection, blocked-account rejection, high-value economy quarantine, CLI decision artifact writing, dry-run execution plumbing, blocked Base Sepolia submission, receipt confirmation, Postgres persistence, and settlement persist CLI execution in Vitest.
 - Kept hosted validator services, real funded Base Sepolia credentials, deployed database execution, audit, and approvals open.
 
 ## 2026-05-20 - Phase 00 Initialization

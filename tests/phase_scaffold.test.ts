@@ -100,6 +100,7 @@ import {
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
 import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
+import { runPhase21SettlementPersistCli } from "../tools/settlement/phase21_settlement_persist_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   buildPhase21ReleaseExportManifest,
@@ -3676,6 +3677,140 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.transactions[0][2].values).toContain("105");
   });
 
+  it("persists Phase 21 settlement confirmations through the operator Postgres CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-persist-"));
+    try {
+      const confirmation = buildReadyPhase21SettlementConfirmation();
+      const confirmationPath = join(tempDir, "confirmation.json");
+      const reportPath = join(tempDir, "persist-report.json");
+      const databaseUrl = "postgresql://indexer:secret-password@db.example.invalid:5432/frontier?sslmode=require";
+      await writeFile(confirmationPath, JSON.stringify(confirmation), "utf8");
+      const pool = new FakePhase08PgPool();
+      const createdPools: string[] = [];
+
+      const report = await runPhase21SettlementPersistCli(
+        ["--confirmation", confirmationPath, "--database-url", databaseUrl, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          createPool: (url) => {
+            createdPools.push(url);
+            return pool;
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(createdPools).toEqual([databaseUrl]);
+      expect(persisted).not.toContain("secret-password");
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.settlement_persist_report.v1",
+        authority: "non_canonical_settlement_persistence_operator",
+        canonicalAuthority: false,
+        status: "persisted",
+        chainId: 84532,
+        transactionHash: confirmation.transactionHash,
+        databaseUrlRedacted: "<redacted-database-url>",
+        settlementCount: 1,
+        balanceCount: 1,
+        settlementIds: [confirmation.indexerDiff.changedSettlements[0]!.settlementId],
+        economyBalanceKeys: [
+          `${confirmation.indexerDiff.changedBalances[0]!.account}:${confirmation.indexerDiff.changedBalances[0]!.assetId}`,
+        ],
+        statementLabels: [
+          "upsert_phase21_settlement_metadata",
+          "upsert_phase21_settlement",
+          "upsert_phase21_economy_balance",
+        ],
+      });
+      expect(pool.client.queries.map((query) => query.text)).toEqual([
+        "BEGIN",
+        expect.stringContaining("phase21_settlement_indexer_metadata"),
+        expect.stringContaining("phase21_settlement_records"),
+        expect.stringContaining("phase21_economy_balances"),
+        "COMMIT",
+      ]);
+      expect(pool.client.releaseErrors).toEqual([undefined]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rolls back Phase 21 settlement persistence on statement failure", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-persist-fail-"));
+    try {
+      const confirmationPath = join(tempDir, "confirmation.json");
+      await writeFile(confirmationPath, JSON.stringify(buildReadyPhase21SettlementConfirmation()), "utf8");
+      const pool = new FakePhase08PgPool("phase21_economy_balances");
+
+      await expect(
+        runPhase21SettlementPersistCli(["--confirmation", confirmationPath, "--database-url", "postgresql://db.example/frontier"], {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          createPool: () => pool,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        }),
+      ).rejects.toThrow("Injected live Postgres failure for phase21_economy_balances");
+
+      expect(pool.client.queries.map((query) => query.text)).toEqual([
+        "BEGIN",
+        expect.stringContaining("phase21_settlement_indexer_metadata"),
+        expect.stringContaining("phase21_settlement_records"),
+        expect.stringContaining("phase21_economy_balances"),
+        "ROLLBACK",
+      ]);
+      expect(pool.client.releaseErrors[0]?.message).toContain("phase21_economy_balances");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement persistence before opening Postgres for invalid confirmations", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-persist-blocked-"));
+    try {
+      const confirmationPath = join(tempDir, "confirmation.json");
+      const reportPath = join(tempDir, "persist-report.json");
+      await writeFile(
+        confirmationPath,
+        JSON.stringify({
+          ...buildReadyPhase21SettlementConfirmation(),
+          receiptStatus: "failed",
+          blockers: ["transaction_receipt_failed"],
+        }),
+        "utf8",
+      );
+      let openedPool = false;
+
+      const report = await runPhase21SettlementPersistCli(["--confirmation", confirmationPath, "--out", reportPath], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        createPool: () => {
+          openedPool = true;
+          return new FakePhase08PgPool();
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+
+      expect(openedPool).toBe(false);
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toEqual([
+        "confirmation_blocked:transaction_receipt_failed",
+        "confirmation_receipt_not_success:failed",
+        "database_url_missing",
+      ]);
+      expect(await readFile(reportPath, "utf8")).toContain("<missing-database-url>");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("redacts telemetry payloads with secret markers", () => {
     const result = acceptTelemetryReport({
       schema_version: "phase18_20260521",
@@ -5001,6 +5136,64 @@ function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21Settlem
     warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
   };
+}
+
+function buildReadyPhase21SettlementConfirmation() {
+  const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+  const settlementId = "0x" + "e".repeat(64);
+  const transactionHash = "0x" + "f".repeat(64);
+  const diff: Phase21SettlementIndexerDiff = {
+    schemaVersion: "phase21.settlement_indexer_diff.v1",
+    authority: "non_canonical_settlement_indexer_mirror",
+    chainId: settlementPackage.chainId,
+    fromVersion: "phase21-settlement-empty",
+    toVersion: "phase21-settlement-84532-300-1",
+    changedSettlements: [
+      {
+        settlementId,
+        sessionId: settlementPackage.settlementInput.sessionId,
+        settlementKind: settlementPackage.settlementKind,
+        validator: settlementPackage.settlementInput.validator,
+        finalBalanceRoot: settlementPackage.finalBalanceRoot,
+        participantCount: 2,
+        balanceDeltaCount: 2,
+        sourceBlockNumber: 300,
+        sourceLogIndex: 0,
+        sourceTransactionHash: transactionHash,
+        status: "RECORDED",
+        canonicalAuthority: false,
+      },
+    ],
+    changedBalances: [
+      {
+        account: settlementPackage.balanceDeltas[0].account,
+        assetId: settlementPackage.balanceDeltas[0].assetId,
+        balance: "105",
+        lastSettlementId: settlementId,
+        lastReasonHash: settlementPackage.balanceDeltas[0].reasonHash,
+        sourceBlockNumber: 300,
+        sourceLogIndex: 1,
+        canonicalAuthority: false,
+      },
+    ],
+    warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+    canonicalAuthority: false,
+  };
+
+  return {
+    schemaVersion: "phase21.settlement_confirmation.v1",
+    authority: "non_canonical_settlement_confirmation_indexer_handoff",
+    canonicalAuthority: false,
+    chainId: settlementPackage.chainId,
+    transactionHash,
+    receiptStatus: "success",
+    settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
+    decodedLogCount: 2,
+    ignoredLogCount: 0,
+    blockers: [],
+    warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+    indexerDiff: diff,
+  } as const;
 }
 
 function abiWords(words: string[]): string {
