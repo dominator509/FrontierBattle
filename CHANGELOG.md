@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-01 - Phase 21 Validator Risk Policy Wiring
+- Wired Phase 15 account/device/session risk-policy decisions into the Phase 21 settlement validator service, CLI, and hosted HTTP boundary.
+- Settlement validation now binds risk decisions to the settlement session, rejects authority violations, propagates risk-policy blockers, and quarantines high-risk or missing-risk-decision packages when policy requires that evidence.
+- Expanded Vitest coverage to 150 tests for CLI risk-decision input and hosted quarantine responses without granting client or validator canonical authority.
+
 ## 2026-05-31 - Phase 21 Public Verification Bundle CLI
 - Added `npm run release:verification-bundle` to turn complete signed-artifact evidence into deterministic public verification instructions plus a hashable operator report.
 - The command validates required signed artifacts through the existing Phase 21 evidence model, writes verification instructions, and keeps actual publication, hosting, and release approval external.

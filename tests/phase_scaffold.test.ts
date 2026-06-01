@@ -4340,10 +4340,12 @@ describe("Phase scaffold authority boundaries", () => {
       const packagePath = join(tempDir, "settlement-package.json");
       const policyPath = join(tempDir, "validator-policy.json");
       const diffPath = join(tempDir, "settlement-indexer-diff.json");
+      const riskPath = join(tempDir, "risk-policy-decision.json");
       const decisionPath = join(tempDir, "validator-decision.json");
       await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
       await writeFile(diffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
+      await writeFile(riskPath, JSON.stringify(buildCleanPhase15RiskPolicyDecision(settlementPackage)), "utf8");
 
       const stdout: string[] = [];
       const stderr: string[] = [];
@@ -4355,6 +4357,8 @@ describe("Phase scaffold authority boundaries", () => {
           policyPath,
           "--indexer-diff",
           diffPath,
+          "--risk-policy-decision",
+          riskPath,
           "--out",
           decisionPath,
           "--pretty",
@@ -4378,6 +4382,8 @@ describe("Phase scaffold authority boundaries", () => {
         settlementPackageHash: settlementPackage.exports.settlementPackageHash,
         canonicalAuthority: false,
       });
+      expect(persistedDecision.checks).toContain("phase15_risk_policy_decision_checked");
+      expect(persistedDecision.checks).toContain("phase15_risk_policy_session_bound");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -4441,6 +4447,54 @@ describe("Phase scaffold authority boundaries", () => {
         ok: false,
         errors: ["phase21_settlement_validator_requires_post"],
         canonicalAuthority: false,
+      },
+    });
+  });
+
+  it("quarantines Phase 21 settlement validation when Phase 15 risk policy requires review", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const riskPolicyDecision = buildHighRiskPhase15RiskPolicyDecision(settlementPackage);
+    const serviceDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: {
+        ...buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        requireRiskPolicyDecision: true,
+      },
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      riskPolicyDecision,
+    });
+    const httpService = new Phase21SettlementValidatorHttpService({
+      policyProvider: async () => ({
+        ...buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        requireRiskPolicyDecision: true,
+      }),
+    });
+    const httpDecision = await httpService.handle({
+      method: "POST",
+      path: PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+      body: {
+        settlementPackage,
+        indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+        riskPolicyDecision,
+      },
+    });
+
+    expect(serviceDecision.status).toBe("quarantine_for_review");
+    expect(serviceDecision.broadcastAllowed).toBe(false);
+    expect(serviceDecision.blockers).toEqual([]);
+    expect(serviceDecision.checks).toContain("phase15_risk_policy_decision_checked");
+    expect(serviceDecision.checks).toContain("phase15_risk_policy_session_bound");
+    expect(serviceDecision.riskFlags).toContain("risk_policy:duplicate_device_session_risk");
+    expect(serviceDecision.riskFlags).toContain("risk_policy:risk_confirmation_missing");
+    expect(serviceDecision.riskFlags).toContain("risk_policy_recommends_quarantine");
+    expect(httpDecision).toMatchObject({
+      statusCode: 202,
+      body: {
+        decision: {
+          status: "quarantine_for_review",
+          broadcastAllowed: false,
+          canonicalAuthority: false,
+        },
       },
     });
   });
@@ -7295,6 +7349,84 @@ function buildReadyPhase21SettlementValidatorPolicy(
     },
     requireIndexedSessionUniqueness: true,
   };
+}
+
+function buildCleanPhase15RiskPolicyDecision(settlementPackage: Phase21OnChainSettlementPackage) {
+  return evaluatePhase15AccountDeviceSessionRiskPolicy(
+    {
+      highValueRewardThreshold: 500,
+      repeatedPairEventThreshold: 3,
+      blockedAccounts: [],
+      requiredConfirmationsBySessionType: {
+        lootable_arena: ["lootable_match", "at_risk_inventory"],
+      },
+    },
+    {
+      sessionId: settlementPackage.settlementInput.sessionId,
+      sessionType: "lootable_arena",
+      participants: settlementPackage.settlementInput.participants.map((account, index) => ({
+        participantId: index === 0 ? "alpha" : "beta",
+        account,
+        deviceId: `device-${index + 1}`,
+        trustTier: "standard",
+        activeSessionIds: [settlementPackage.settlementInput.sessionId],
+      })),
+      rewardAttemptValue: 100,
+      recentPairEvents: 0,
+      pairEvents: [],
+      commandConfirmations: [
+        {
+          participantId: "alpha",
+          sequence: 1,
+          confirmations: ["lootable_match", "at_risk_inventory"],
+        },
+      ],
+    },
+  );
+}
+
+function buildHighRiskPhase15RiskPolicyDecision(settlementPackage: Phase21OnChainSettlementPackage) {
+  return evaluatePhase15AccountDeviceSessionRiskPolicy(
+    {
+      highValueRewardThreshold: 500,
+      repeatedPairEventThreshold: 3,
+      blockedAccounts: [],
+      requiredConfirmationsBySessionType: {
+        lootable_arena: ["lootable_match", "at_risk_inventory"],
+      },
+    },
+    {
+      sessionId: settlementPackage.settlementInput.sessionId,
+      sessionType: "lootable_arena",
+      participants: settlementPackage.settlementInput.participants.map((account, index) => ({
+        participantId: index === 0 ? "alpha" : "beta",
+        account,
+        deviceId: "shared-device",
+        trustTier: index === 0 ? "new" : "restricted",
+        activeSessionIds:
+          index === 0
+            ? [settlementPackage.settlementInput.sessionId, "parallel-risk-session"]
+            : [settlementPackage.settlementInput.sessionId],
+      })),
+      rewardAttemptValue: 1_250,
+      recentPairEvents: 4,
+      pairEvents: [
+        {
+          sourceAccount: settlementPackage.settlementInput.participants[0]!,
+          targetAccount: settlementPackage.settlementInput.participants[1]!,
+          eventType: "loot",
+          count: 4,
+        },
+      ],
+      commandConfirmations: [
+        {
+          participantId: "alpha",
+          sequence: 1,
+          confirmations: ["lootable_match"],
+        },
+      ],
+    },
+  );
 }
 
 function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21SettlementIndexerDiff {

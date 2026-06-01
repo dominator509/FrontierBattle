@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-01 - Validator Risk Policy Wiring
+- Wired `Phase15RiskPolicyDecision` input into `evaluatePhase21SettlementValidatorService`, `npm run settlement:validate`, and the hosted settlement-validator HTTP service.
+- Validator decisions now check that risk-policy evidence is non-canonical, non-settlement-authority, bound to the same session, and either clean or quarantined according to policy; `requireRiskPolicyDecision` can force quarantine when live risk evidence is absent.
+- Updated the example validator policy and expanded Vitest coverage from 149 to 150 tests for CLI risk-decision input and hosted quarantine responses while keeping live risk feeds and hosted deployment external.
+
 ## 2026-05-31 - Public Verification Bundle CLI
 - Added `tools/release/phase21_public_verification_bundle_cli_20260531.ts` and `npm run release:verification-bundle`.
 - The command consumes complete Phase 21 signed-artifact evidence, validates it through the existing signed-artifact evidence model, writes deterministic public verification instructions, and emits a hashable operator report.

@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
 import {
   evaluatePhase21SettlementValidatorService,
@@ -136,6 +137,7 @@ export class Phase21SettlementValidatorHttpService {
       settlementPackage: parsed.request.settlementPackage,
       policy,
       indexedSettlementDiff: parsed.request.indexedSettlementDiff,
+      riskPolicyDecision: parsed.request.riskPolicyDecision,
     });
     return {
       statusCode: decision.status === "approved_for_broadcast" ? 200 : decision.status === "quarantine_for_review" ? 202 : 409,
@@ -220,6 +222,7 @@ type ParsedValidateBody =
       request: {
         settlementPackage: Phase21OnChainSettlementPackage;
         indexedSettlementDiff?: Phase21SettlementIndexerDiff;
+        riskPolicyDecision?: Phase15RiskPolicyDecision;
       };
     }
   | { ok: false; errors: string[] };
@@ -239,6 +242,13 @@ function parseValidateBody(body: unknown): ParsedValidateBody {
   ) {
     errors.push("indexedSettlementDiff must be an object when supplied");
   }
+  const riskPolicyDecision = value.riskPolicyDecision;
+  if (
+    riskPolicyDecision !== undefined &&
+    (typeof riskPolicyDecision !== "object" || riskPolicyDecision === null || Array.isArray(riskPolicyDecision))
+  ) {
+    errors.push("riskPolicyDecision must be an object when supplied");
+  }
   return errors.length > 0
     ? { ok: false, errors }
     : {
@@ -246,6 +256,7 @@ function parseValidateBody(body: unknown): ParsedValidateBody {
         request: {
           settlementPackage: settlementPackage as Phase21OnChainSettlementPackage,
           indexedSettlementDiff: indexedSettlementDiff as Phase21SettlementIndexerDiff | undefined,
+          riskPolicyDecision: riskPolicyDecision as Phase15RiskPolicyDecision | undefined,
         },
       };
 }

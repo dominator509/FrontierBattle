@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
 
 export type Phase21SettlementValidatorDecisionStatus =
@@ -18,12 +19,14 @@ export interface Phase21SettlementValidatorPolicy {
   maxNegativeDeltaAbsByAsset?: Readonly<Record<string, bigint | number | string>>;
   maxFinalBalanceByAsset?: Readonly<Record<string, bigint | number | string>>;
   requireIndexedSessionUniqueness?: boolean;
+  requireRiskPolicyDecision?: boolean;
 }
 
 export interface Phase21SettlementValidatorInput {
   settlementPackage: Phase21OnChainSettlementPackage;
   policy: Phase21SettlementValidatorPolicy;
   indexedSettlementDiff?: Phase21SettlementIndexerDiff;
+  riskPolicyDecision?: Phase15RiskPolicyDecision;
 }
 
 export interface Phase21SettlementValidatorDecision {
@@ -137,6 +140,21 @@ export function evaluatePhase21SettlementValidatorService(
     riskFlags.add("indexed_session_uniqueness_not_proven");
   }
 
+  const riskDecision = input.riskPolicyDecision;
+  if (riskDecision) {
+    checks.add("phase15_risk_policy_decision_checked");
+    if (riskDecision.canonicalAuthority !== false) blockers.add("risk_policy_decision_claims_canonical_authority");
+    if (riskDecision.settlementAuthority !== false) blockers.add("risk_policy_decision_claims_settlement_authority");
+    if (riskDecision.sessionId !== settlementPackage.settlementInput.sessionId) blockers.add("risk_policy_session_mismatch");
+    else checks.add("phase15_risk_policy_session_bound");
+    for (const blocker of riskDecision.blockers) blockers.add(`risk_policy_blocker:${blocker}`);
+    for (const flag of riskDecision.riskFlags) riskFlags.add(`risk_policy:${flag}`);
+    if (riskDecision.missingRiskConfirmations.length > 0) riskFlags.add("risk_policy_missing_confirmations");
+    if (riskDecision.recommendedValidationMode === "quarantine") riskFlags.add("risk_policy_recommends_quarantine");
+  } else if (policy.requireRiskPolicyDecision) {
+    riskFlags.add("risk_policy_decision_not_proven");
+  }
+
   if (settlementPackage.settlementInput.finalBalanceRoot === settlementPackage.finalBalanceRoot) {
     checks.add("final_balance_root_bound_to_contract_input");
   } else {
@@ -187,6 +205,7 @@ interface NormalizedPolicy {
   maxNegativeDeltaAbsByAsset: Map<string, bigint>;
   maxFinalBalanceByAsset: Map<string, bigint>;
   requireIndexedSessionUniqueness: boolean;
+  requireRiskPolicyDecision: boolean;
 }
 
 function normalizePolicy(policy: Phase21SettlementValidatorPolicy): NormalizedPolicy {
@@ -201,6 +220,7 @@ function normalizePolicy(policy: Phase21SettlementValidatorPolicy): NormalizedPo
     maxNegativeDeltaAbsByAsset: normalizeAssetCaps(policy.maxNegativeDeltaAbsByAsset),
     maxFinalBalanceByAsset: normalizeAssetCaps(policy.maxFinalBalanceByAsset),
     requireIndexedSessionUniqueness: policy.requireIndexedSessionUniqueness ?? true,
+    requireRiskPolicyDecision: policy.requireRiskPolicyDecision ?? false,
   };
 }
 

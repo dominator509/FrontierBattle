@@ -14,5 +14,6 @@
   "maxFinalBalanceByAsset": {
     "0x1111111111111111111111111111111111111111111111111111111111111111": "1000000000000000000000000"
   },
-  "requireIndexedSessionUniqueness": true
+  "requireIndexedSessionUniqueness": true,
+  "requireRiskPolicyDecision": true
 }
