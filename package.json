@@ -18,6 +18,7 @@
     "indexer:database-dry-run": "tsx tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts",
     "indexer:monitor": "tsx tools/indexer/phase21_indexer_monitor_cli_20260531.ts",
     "indexer:restore-drill": "tsx tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts",
+    "release:godot-export": "tsx tools/release/phase21_godot_export_execution_cli_20260531.ts",
     "settlement:broadcast": "tsx tools/settlement/phase21_settlement_broadcast_cli_20260531.ts",
     "settlement:confirm": "tsx tools/settlement/phase21_settlement_confirm_cli_20260531.ts",
     "settlement:persist": "tsx tools/settlement/phase21_settlement_persist_cli_20260531.ts",

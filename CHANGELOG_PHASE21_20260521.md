@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Godot Export Execution CLI
+- Added `tools/release/phase21_godot_export_execution_cli_20260531.ts` and `npm run release:godot-export`.
+- The command reads committed dev/unsigned Godot export presets, runs `godot --headless --export-release` for selected targets, hashes produced artifacts, and persists command/artifact evidence.
+- Reports keep `canonicalAuthority: false` and preserve the distinction between executed unsigned dev exports and missing production signing, notarization, platform review, and release approval.
+- Expanded Vitest coverage from 136 to 139 tests for export command execution, artifact hashing, readiness blocking, CLI persistence, and production-boundary reporting while keeping real signed/platform-approved export evidence external.
+
 ## 2026-05-31 - Postgres Restore Drill CLI
 - Added `tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts` and `npm run indexer:restore-drill`.
 - The command reads a backup SQL artifact, executes it against a configured restore database target, verifies the required Phase 08 Postgres tables, and reports restored table row counts.

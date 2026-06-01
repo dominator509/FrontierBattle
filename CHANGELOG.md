@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Godot Export Execution CLI
+- Added `npm run release:godot-export` to execute committed Godot dev/unsigned export presets, hash produced artifacts, and persist an export execution report.
+- The command blocks on unsafe export readiness, records Godot command plans, separates executed artifact evidence from signing/notarization/platform-review blockers, and keeps the report non-canonical.
+- Expanded Vitest coverage to 139 tests for export command execution, artifact hashing, readiness blocking, CLI persistence, and unsigned production-boundary reporting.
+
 ## 2026-05-31 - Phase 21 Postgres Restore Drill CLI
 - Added `npm run indexer:restore-drill` to execute an indexer PostgreSQL backup SQL file against a configured restore database target and verify required Phase 08 tables plus row counts.
 - The command blocks before database execution when restore URL or backup SQL is missing, redacts restore database URLs, and warns that the target must be an isolated restore database.

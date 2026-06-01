@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { generateKeyPairSync } from "node:crypto";
 import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
@@ -94,6 +94,10 @@ import {
   type Phase21PlatformExportArtifact,
   type Phase21PlatformExportTarget,
 } from "../tools/release/phase21_platform_export_execution_gate_20260526";
+import {
+  buildPhase21GodotExportExecutionReport,
+  runPhase21GodotExportExecutionCli,
+} from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   isPhase21SignedArtifactEvidenceCanonicalAuthority,
@@ -5417,6 +5421,165 @@ keystore/release_password="not-empty"
       "telemetry_redaction_export_smoke_passed",
       "platform_exports_ready_for_review",
     ]);
+  });
+
+  it("executes a Godot dev export command and hashes the produced artifact", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      const commands: { command: string; args: readonly string[] }[] = [];
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (command, args) => {
+            commands.push({ command, args });
+            const artifactPath = String(args[args.length - 1]);
+            await mkdir(dirname(artifactPath), { recursive: true });
+            await writeFile(artifactPath, "frontierbattle web export", "utf8");
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.godot_export_execution_cli.v1",
+        authority: "non_canonical_godot_export_executor",
+        canonicalAuthority: false,
+        status: "passed",
+        selectedTargets: ["web"],
+      });
+      expect(commands).toHaveLength(1);
+      expect(commands[0]?.command).toBe("godot-test");
+      expect(commands[0]?.args).toContain("--export-release");
+      expect(commands[0]?.args).toContain("web_dev_unsigned");
+      expect(report.checks).toContain("godot_export_executed:web");
+      expect(report.checks).toContain("godot_export_artifact_hashed:web");
+      expect(report.artifacts).toHaveLength(1);
+      expect(report.artifacts[0]).toMatchObject({
+        target: "web",
+        unsignedDevProfile: true,
+        executedExport: true,
+        smokeTestPassed: true,
+        signingEvidencePresent: false,
+        platformPolicyReviewPresent: false,
+        secretsBundled: false,
+      });
+      expect(report.artifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.platformReview.status).toBe("blocked");
+      expect(report.platformReview.blockers).toContain("export_platform_policy_review_missing:web");
+      expect(report.warnings).toContain(
+        "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Godot export execution before commands when export readiness fails", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-blocked-"));
+    const projectPath = join(tempDir, "project");
+    let commands = 0;
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        `[preset.0]
+name="web_production"
+platform="Web"
+runnable=true
+export_path="../../../../build/exports/production/index.html"
+`,
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), "", "utf8");
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          mkdir: async () => undefined,
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async () => {
+            commands++;
+            return { exitCode: 0, stdout: "", stderr: "" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain("readiness:export_profile_must_not_be_runnable:web_production");
+      expect(report.blockers).toContain("readiness:export_profile_not_marked_dev_unsigned:web_production");
+      expect(report.exportCommands).toEqual([]);
+      expect(commands).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the Godot export execution CLI with persisted report output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-cli-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    const outputPath = join(tempDir, "export-report.json");
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+
+      const report = await runPhase21GodotExportExecutionCli(
+        ["--project-path", projectPath, "--godot-bin", "godot-test", "--target", "linux", "--out", outputPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (_command, args) => {
+            const artifactPath = String(args[args.length - 1]);
+            await mkdir(dirname(artifactPath), { recursive: true });
+            await writeFile(artifactPath, "frontierbattle linux export", "utf8");
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.artifacts[0]?.target).toBe("linux");
+      expect(persisted).toContain("phase21.godot_export_execution_cli.v1");
+      expect(persisted).toContain("linux_desktop_dev_unsigned");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("blocks Phase 21 signed artifact evidence until signatures and approvals are present", () => {
