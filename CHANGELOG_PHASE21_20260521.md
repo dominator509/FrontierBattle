@@ -69,6 +69,12 @@
 - Reports persist redacted RPC/database URLs only and keep the boundary that indexer handoff is not deployed-service or chain-finality evidence.
 - Expanded Vitest coverage from 124 to 127 tests for ready handoff generation, missing endpoint/artifact blockers, env fallback handling, and secret-safe persisted output while keeping real deployed runtime evidence external.
 
+## 2026-06-01 - Hosted Settlement Validator HTTP Service
+- Added `tools/settlement/phase21_settlement_validator_http_server_20260531.ts` and `npm run start:settlement-validator`.
+- The service exposes `GET /phase21/settlement-validator/health` and `POST /phase21/settlement-validator/validate`, loads policy from `SETTLEMENT_VALIDATOR_POLICY_PATH`/`PHASE21_SETTLEMENT_VALIDATOR_POLICY_PATH`, and preserves the non-canonical prebroadcast validator boundary.
+- Validation reuses the existing Phase 21 settlement validator/economy anti-fraud service and returns HTTP 200 for approved decisions, 202 for quarantine, 409 for rejected packages, 503 when hosted policy is missing, and secret-free health output for deployment probes.
+- Expanded Vitest coverage from 145 to 147 tests for hosted service health, approval responses, method validation, missing-policy blocking, and external policy loading while keeping real hosted deployment and live anti-fraud/risk feeds external.
+
 ## 2026-05-31 - Base Sepolia Source Verification CLI
 - Added `tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts` and `npm run contracts:verify-source`.
 - The command consumes a ready Base Sepolia deployment artifact, ABI-encodes constructor address arguments, and runs `forge verify-contract` from `chain/contracts` when a real Basescan/Etherscan API key is provided.

@@ -140,6 +140,12 @@ import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_sett
 import { runPhase21SettlementPersistCli } from "../tools/settlement/phase21_settlement_persist_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
+  PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+  PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+  Phase21SettlementValidatorHttpService,
+  loadPhase21SettlementValidatorPolicyFromEnv,
+} from "../tools/settlement/phase21_settlement_validator_http_server_20260531";
+import {
   buildPhase21ReleaseExportManifest,
   isPhase21ReleaseExportSigningCanonicalAuthority,
   signPhase21ReleaseExportManifest,
@@ -4076,6 +4082,106 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("serves Phase 21 settlement validator decisions over hosted HTTP service boundary", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const service = new Phase21SettlementValidatorHttpService({
+      policyProvider: async () => buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+    });
+
+    const health = await service.handle({
+      method: "GET",
+      path: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+    });
+    const decision = await service.handle({
+      method: "POST",
+      path: PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+      body: {
+        settlementPackage,
+        indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      },
+    });
+    const invalid = await service.handle({
+      method: "GET",
+      path: PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+    });
+
+    expect(service.isCanonicalAuthority()).toBe(false);
+    expect(health).toMatchObject({
+      statusCode: 200,
+      headers: {
+        "x-phase21-authority": "non_canonical_settlement_validator_http_service",
+        "x-canonical-authority": "false",
+      },
+      body: {
+        authority: "non_canonical_settlement_validator_http_service",
+        endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+        readyForTraffic: true,
+        policyLoaded: true,
+        canonicalAuthority: false,
+      },
+    });
+    expect(decision).toMatchObject({
+      statusCode: 200,
+      body: {
+        authority: "non_canonical_settlement_validator_http_service",
+        endpoint: PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+        canonicalAuthority: false,
+        decision: {
+          status: "approved_for_broadcast",
+          broadcastAllowed: true,
+          settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+          canonicalAuthority: false,
+        },
+      },
+    });
+    expect(invalid).toMatchObject({
+      statusCode: 405,
+      body: {
+        ok: false,
+        errors: ["phase21_settlement_validator_requires_post"],
+        canonicalAuthority: false,
+      },
+    });
+  });
+
+  it("blocks Phase 21 hosted settlement validator when external policy is not configured", async () => {
+    const service = new Phase21SettlementValidatorHttpService({
+      policyProvider: async () => undefined,
+    });
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+
+    const health = await service.handle({
+      method: "GET",
+      path: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+    });
+    const decision = await service.handle({
+      method: "POST",
+      path: PHASE21_SETTLEMENT_VALIDATOR_VALIDATE_PATH,
+      body: { settlementPackage },
+    });
+    const loadedPolicy = await loadPhase21SettlementValidatorPolicyFromEnv(
+      { SETTLEMENT_VALIDATOR_POLICY_PATH: "validator-policy.json" },
+      async () => JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)),
+    );
+
+    expect(health).toMatchObject({
+      statusCode: 503,
+      body: {
+        readyForTraffic: false,
+        policyLoaded: false,
+        blockers: ["settlement_validator_policy_not_configured"],
+      },
+    });
+    expect(decision).toMatchObject({
+      statusCode: 503,
+      body: {
+        ok: false,
+        errors: ["settlement_validator_policy_not_configured"],
+      },
+    });
+    expect(loadedPolicy?.settlementRegistryAddress).toBe(settlementPackage.settlementRegistryAddress);
   });
 
   it("executes Phase 21 settlement dry-run broadcast plumbing with cast call", async () => {

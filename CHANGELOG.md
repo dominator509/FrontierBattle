@@ -488,6 +488,12 @@
 - The gate blocks deployment rehearsal until RPC configuration, deployment block, ABI/schema pinning, rebuild/reorg evidence, backup/restore, cache rebuild, health/rate-limit/monitoring, reindex/diff/client-hash, and client-secret checks are present.
 - Added `npm run test:indexer-deployment` and expanded TypeScript scaffold coverage from 60 to 62 tests while keeping production RPC credentials, deployed database dry runs, service hosting, monitoring, disaster recovery, and deployment approval open.
 
+## 2026-06-01 - Hosted Settlement Validator HTTP Service
+- Added `tools/settlement/phase21_settlement_validator_http_server_20260531.ts` and `npm run start:settlement-validator`.
+- The hosted service boundary exposes health and validation endpoints over the existing Phase 21 settlement validator/economy anti-fraud decision service.
+- Covered ready policy loading, clean package approval, invalid method rejection, and missing external policy blocking in Vitest, expanding scaffold coverage from 145 to 147 tests.
+- Kept real hosted deployment, live anti-fraud/risk feeds, funded Base Sepolia execution, audits, and approvals external.
+
 ## 2026-05-26 - Godot Runtime Evidence Expansion
 - Expanded the Godot headless scaffold runner from 15 to 19 checks with Phase 16 hosting fallback/migration, Phase 08 world-sync/cache-repair, Phase 18 telemetry privacy runtime, and Phase 19 determinism replay-order coverage.
 - Fixed the Phase 19 Godot determinism harness so replay fingerprints preserve ordered command evidence.

@@ -26,6 +26,7 @@
     "settlement:confirm": "tsx tools/settlement/phase21_settlement_confirm_cli_20260531.ts",
     "settlement:persist": "tsx tools/settlement/phase21_settlement_persist_cli_20260531.ts",
     "settlement:validate": "tsx tools/settlement/phase21_settlement_validator_cli_20260531.ts",
+    "start:settlement-validator": "tsx tools/settlement/phase21_settlement_validator_http_server_20260531.ts",
     "start:indexer": "tsx indexer/runtime/phase08_indexer_http_server_20260526.ts",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",
     "test:contracts:gas-review": "vitest run --testNamePattern \"Phase 21 contract gas\"",
