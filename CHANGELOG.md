@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Public Verification Bundle CLI
+- Added `npm run release:verification-bundle` to turn complete signed-artifact evidence into deterministic public verification instructions plus a hashable operator report.
+- The command validates required signed artifacts through the existing Phase 21 evidence model, writes verification instructions, and keeps actual publication, hosting, and release approval external.
+- Expanded Vitest coverage to 145 tests for verification-bundle generation, instruction hashing, CLI persistence, and pre-read blocking.
+
 ## 2026-05-31 - Phase 21 Canon Package Signing CLI
 - Added `npm run release:sign-canon-package` to verify the Phase 06 canon package hash declared by its manifest, sign the verified package/manifest binding with external Ed25519 key files, and verify the signature before reporting success.
 - The command refuses missing paths, hash mismatches, invalid signature paths, and unsafe output before producing signature evidence; reports redact key paths and keep canon approval external.

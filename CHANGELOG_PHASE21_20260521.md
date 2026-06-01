@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Public Verification Bundle CLI
+- Added `tools/release/phase21_public_verification_bundle_cli_20260531.ts` and `npm run release:verification-bundle`.
+- The command consumes complete Phase 21 signed-artifact evidence, validates it through the existing signed-artifact evidence model, writes deterministic public verification instructions, and emits a hashable operator report.
+- Reports keep `canonicalAuthority: false` and status `ready_for_publication`; actual public hosting, publication proof, and release approval remain external evidence.
+- Expanded Vitest coverage from 143 to 145 tests for verification instruction generation, instruction hashing, CLI persistence, and pre-read blocking.
+
 ## 2026-05-31 - Canon Package Signing CLI
 - Added `tools/release/phase21_canon_package_sign_cli_20260531.ts` and `npm run release:sign-canon-package`.
 - The command verifies a canon package against the Phase 06 manifest hash, signs the verified package/manifest binding with external Ed25519 key files, verifies the signature, and can write a detached signature file.

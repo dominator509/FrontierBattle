@@ -108,6 +108,11 @@ import {
   runPhase21ReleaseManifestSignCli,
 } from "../tools/release/phase21_release_manifest_sign_cli_20260531";
 import {
+  buildPhase21PublicVerificationBundleReport,
+  isPhase21PublicVerificationBundleCanonicalAuthority,
+  runPhase21PublicVerificationBundleCli,
+} from "../tools/release/phase21_public_verification_bundle_cli_20260531";
+import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   isPhase21SignedArtifactEvidenceCanonicalAuthority,
   type Phase21SignedArtifactEvidence,
@@ -5921,6 +5926,106 @@ export_path="../../../../build/exports/production/index.html"
       "public_verification_instructions_published",
       "signed_artifacts_ready_for_review",
     ]);
+  });
+
+  it("generates public verification instructions from complete signed artifact evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-verification-bundle-"));
+    const evidencePath = join(tempDir, "signed-artifact-evidence.json");
+    const instructionsOut = join(tempDir, "VERIFY_PHASE21_RELEASE.md");
+    const reportOut = join(tempDir, "verification-bundle-report.json");
+    const targets: Phase21SignedArtifactTarget[] = [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web",
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidence = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256: `sha256:${String(index + 1).repeat(64)}`,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: false,
+    };
+
+    try {
+      await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
+      const report = await runPhase21PublicVerificationBundleCli(
+        [
+          "--evidence",
+          evidencePath,
+          "--instructions-out",
+          instructionsOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const instructions = await readFile(instructionsOut, "utf8");
+      const persisted = await readFile(reportOut, "utf8");
+
+      expect(isPhase21PublicVerificationBundleCanonicalAuthority()).toBe(false);
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.public_verification_bundle.v1",
+        authority: "non_canonical_public_verification_bundle_generator",
+        canonicalAuthority: false,
+        status: "ready_for_publication",
+        artifactCount: targets.length,
+      });
+      expect(report.checks).toEqual([
+        "signed_artifact_evidence_loaded",
+        "signed_artifact_evidence_valid_for_public_instructions",
+        "public_verification_instructions_written",
+      ]);
+      expect(report.blockers).toEqual([]);
+      expect(report.instructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.evidenceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(instructions).toContain("FrontierBattle Phase 21 Release Verification");
+      expect(instructions).toContain("Artifact SHA-256");
+      expect(instructions).toContain("release approval requires the external signoffs");
+      expect(persisted).toContain("phase21.public_verification_bundle.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks public verification bundle generation before reads when outputs are missing", async () => {
+    let reads = 0;
+    const report = await buildPhase21PublicVerificationBundleReport(
+      {},
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read evidence");
+        },
+        writeText: async () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["evidence_path_missing", "instructions_output_missing", "report_output_missing"]);
+    expect(report.artifactCount).toBe(0);
+    expect(reads).toBe(0);
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {
