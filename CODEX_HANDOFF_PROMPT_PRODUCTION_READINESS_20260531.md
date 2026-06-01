@@ -65,12 +65,12 @@ The user has been very clear:
 - Branch: `main`
 - Remote: `https://github.com/dominator509/FrontierBattle.git`
 - GitHub repo: `dominator509/FrontierBattle`
-- Latest pushed code commit before this handoff file:
-  - `abaedd6106e04f3609cf55e47e26faf00a3624f2`
-  - `Persist settlement reconciliation diffs`
-- Latest known remote CI proof before this handoff file:
-  - GitHub Actions run `26718123845`
-  - URL: `https://github.com/dominator509/FrontierBattle/actions/runs/26718123845`
+- Latest pushed code commit before the settlement-validator monitor probe patch:
+  - `36ed6ac50a4cc332dc7222045de6408338f8c5fb`
+  - `Wire risk policy into settlement validator`
+- Latest known remote CI proof before the settlement-validator monitor probe patch:
+  - GitHub Actions run `26766181803`
+  - URL: `https://github.com/dominator509/FrontierBattle/actions/runs/26766181803`
   - Conclusion: success
 - If this handoff file has been committed, inspect `git log --oneline -5` and `gh run list` for the newer exact commit/run.
 
@@ -86,10 +86,16 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed after the latest settlement/economy persistence work:
+These passed after the latest validator-risk-policy work and the settlement-validator monitor probe focused check:
 
 ```powershell
 rtk npm run typecheck
+rtk npx vitest run tests/phase_scaffold.test.ts
+```
+
+Full gates should still be rerun before pushing a new commit:
+
+```powershell
 rtk npm test
 rtk npm run release:local
 ```
@@ -105,9 +111,9 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 105 tests passing.
+- Vitest: 151 tests passing in `tests/phase_scaffold.test.ts` after the settlement-validator monitor probe.
 - Foundry: 33 tests passing in full contract run.
-- Godot phase scaffold: 27 checks passing.
+- Godot phase scaffold: 28 checks passing.
 
 Foundry may emit source-parser or Etherscan config warnings during local dry-run workflows, but the current gate exits 0 when healthy.
 
@@ -117,6 +123,13 @@ The last implementation lane focused on on-chain settlement, production economy 
 
 Recent commits:
 
+- `36ed6ac` - `Wire risk policy into settlement validator`
+- `0710991` - `Add Phase 15 risk and export evidence cleanup`
+- `c7d98ab` - `Add hosted settlement validator service`
+- `97cdea9` - `Record Phase 21 external evidence attempt`
+- `d0aad09` - `Add public verification bundle CLI`
+- `9a39e36` - `Add canon package signing CLI`
+- `87cdf59` - `Add release manifest signing CLI`
 - `abaedd6` - `Persist settlement reconciliation diffs`
 - `b3b6123` - `Add settlement confirmation reconciliation CLI`
 - `962a37e` - `Add settlement broadcast execution CLI`
@@ -142,6 +155,7 @@ Settlement/economy tooling:
 - `tools/settlement/phase21_on_chain_settlement_package_20260531.ts`
 - `tools/settlement/phase21_settlement_validator_service_20260531.ts`
 - `tools/settlement/phase21_settlement_validator_cli_20260531.ts`
+- `tools/settlement/phase21_settlement_validator_http_server_20260531.ts`
 - `tools/settlement/phase21_settlement_validator_policy.example.json`
 - `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`
 - `tools/settlement/phase21_settlement_confirm_cli_20260531.ts`
@@ -158,6 +172,7 @@ Indexer and persistence:
 
 Runtime/API areas to inspect before wiring more:
 
+- `tools/indexer/phase21_indexer_monitor_cli_20260531.ts`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
 - `indexer/runtime/phase08_indexer_service_runtime_20260524.ts`
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
@@ -249,53 +264,20 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 ## Recommended Next Roadmap-Backed Step
 
-Implement `settlement:persist` first unless the user gives a newer direction.
+If the settlement-validator monitor probe patch is not committed yet, finish that patch first:
 
-Why this is the best next step:
-
-- `settlement:validate`, `settlement:broadcast`, and `settlement:confirm` already exist.
-- `Phase21PostgresSettlementWriter` and the Phase 21 SQL migration already exist.
-- The missing executable connection is an operator/runtime command that takes `confirmation.json` and writes the decoded settlement/economy diff through the real Postgres transaction runner.
-- This directly advances the documented gaps around deployed database dry run, production persisted settlement records, and live Indexer/API database/service wiring.
-
-Suggested implementation:
-
-- Add a CLI at `tools/settlement/phase21_settlement_persist_cli_20260531.ts`.
-- Add npm script:
-
-```json
-"settlement:persist": "tsx tools/settlement/phase21_settlement_persist_cli_20260531.ts"
-```
-
-- Inputs:
-  - `--confirmation confirmation.json`
-  - `--database-url <url>` or `DATABASE_URL`
-  - optional `--out persist-report.json`
-  - optional `--pretty`
-- Use:
-  - `Phase08NodePostgresTransactionRunner`
-  - `Phase08RetryingTransactionRunner`
-  - `Phase21PostgresSettlementWriter`
-- Behavior:
-  - Refuse missing/failed confirmation.
-  - Refuse empty decoded settlement/economy diff unless explicitly allowed for diagnostics.
-  - Redact database URL in all reports.
-  - Run one idempotent transaction per diff.
-  - Emit counts, statement labels if useful, settlement IDs, economy balance keys, and non-canonical mirror warning.
-- Tests in `tests/phase_scaffold.test.ts`:
-  - persists a decoded confirmation through a fake Postgres pool/client.
-  - rolls back on statement failure.
-  - refuses failed confirmation or missing database URL before opening a transaction.
-  - redacts database URL in report.
+- `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` now supports optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL`.
+- It probes `GET /phase21/settlement-validator/health`, redacts validator credentials, and fails when a configured hosted validator is not ready or lacks policy.
+- Focused local validation already passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push.
 
 After that, next best roadmap-backed steps are:
 
-1. Wire Phase 21 settlement/economy read endpoints into the existing indexer HTTP runtime.
-2. Add live indexer SettlementRegistry event source wiring so confirmed chain logs can flow into the Phase 21 writer.
-3. Add migration execution/dry-run support for the Phase 21 settlement SQL migration using the existing Phase 08 migration patterns.
-4. Harden Base Sepolia deployment/source verification scripts and address capture.
-5. Run real Base Sepolia deploy/broadcast/confirm/persist only if credentials and funds are available.
-6. Continue broader Godot production runtime validation, actual export execution/signing, and formal gas/governance/audit work as roadmap docs rank them.
+1. Complete the remaining iOS export credential path up to the Apple Team ID boundary without fabricating signed export evidence.
+2. Turn scaffold gas budgets into a stronger executable formal gas-review package while keeping formal reviewer approval external.
+3. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
+4. Run real Postgres database dry run / restore drill only if a production-like database target is available.
+5. Harden Base Sepolia deployment/source verification and run deploy/broadcast/confirm/persist only if funded RPC credentials and keys are available.
+6. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
 

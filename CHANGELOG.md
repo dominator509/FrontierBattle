@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-01 - Phase 21 Settlement Validator Monitor Probe
+- Extended `npm run indexer:monitor` with optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL` support so one operator report can probe indexer health/sync plus hosted settlement-validator health.
+- Monitor reports now redact the validator URL, preserve the prebroadcast non-canonical validator boundary, and fail when a configured hosted validator is not ready or lacks policy.
+- Expanded Vitest coverage to 151 tests for validator health monitoring, unhealthy-validator failure, and secret-safe persisted monitor reports.
+
 ## 2026-06-01 - Phase 21 Validator Risk Policy Wiring
 - Wired Phase 15 account/device/session risk-policy decisions into the Phase 21 settlement validator service, CLI, and hosted HTTP boundary.
 - Settlement validation now binds risk decisions to the settlement session, rejects authority violations, propagates risk-policy blockers, and quarantines high-risk or missing-risk-decision packages when policy requires that evidence.

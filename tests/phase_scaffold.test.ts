@@ -1023,6 +1023,7 @@ describe("Phase scaffold authority boundaries", () => {
     const report = await buildPhase21IndexerMonitorReport(
       {
         baseUrl: "https://indexer:secret-token@indexer.example/frontier/",
+        settlementValidatorBaseUrl: "https://validator:validator-secret@validator.example/ops/",
         chainId: 84532,
         warnAfterMs: 50,
         failAfterMs: 100,
@@ -1044,6 +1045,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       status: "passed",
       targetBaseUrlRedacted: "https://<redacted>@indexer.example/frontier",
+      settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
       routedAlertCount: 3,
     });
     expect(report.health).toMatchObject({
@@ -1055,6 +1057,12 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.phase08CanonSyncLatency?.status).toBe("passed");
     expect(report.phase21SettlementSyncLatency?.status).toBe("passed");
+    expect(report.settlementValidatorHealth).toMatchObject({
+      endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+      statusCode: 200,
+      readyForTraffic: true,
+      policyLoaded: true,
+    });
     expect(report.alertRouting.status).toBe("ready");
     expect(report.alertRouting.routedAlerts.map((alert) => alert.contextSummary.queryPath).filter(Boolean)).toEqual([
       PHASE08_VERIFIED_CANON_SYNC_PATH,
@@ -1062,10 +1070,12 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       "/frontier/phase08/indexer/health",
+      "/ops/phase21/settlement-validator/health",
       "/frontier/phase08/verified-canon/sync",
       "/frontier/phase21/settlement/sync",
     ]);
     expect(JSON.stringify(report)).not.toContain("secret-token");
+    expect(JSON.stringify(report)).not.toContain("validator-secret");
   });
 
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
@@ -1124,6 +1134,7 @@ describe("Phase scaffold authority boundaries", () => {
           stderr: () => undefined,
           env: {
             INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
+            SETTLEMENT_VALIDATOR_BASE_URL: "https://validator-user:validator-secret@validator.example",
           },
           now: steppedClock([3_000, 3_010, 4_000, 4_011]),
         },
@@ -1133,10 +1144,73 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.status).toBe("passed");
       expect(persisted).toContain("phase21.indexer_monitor.v1");
       expect(persisted).toContain("https://<redacted>@indexer.example");
+      expect(persisted).toContain("https://<redacted>@validator.example");
       expect(persisted).not.toContain("monitor-secret");
+      expect(persisted).not.toContain("validator-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("fails the indexer monitor when configured hosted settlement validator health is not ready", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "validator-monitor-region", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        settlementValidatorBaseUrl: "https://validator.example",
+        chainId: 84532,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011]),
+        requestJson: async (request) => {
+          if (new URL(request.url).pathname.endsWith(PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH)) {
+            return {
+              statusCode: 503,
+              headers: { "content-type": "application/json" },
+              body: {
+                authority: "non_canonical_settlement_validator_http_service",
+                endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+                readyForTraffic: false,
+                policyLoaded: false,
+                canonicalAuthority: false,
+                checks: ["settlement_validator_http_service_non_canonical"],
+                blockers: ["settlement_validator_policy_not_configured"],
+                warnings: ["settlement_validator_http_service_is_prebroadcast_not_chain_authority"],
+              },
+            };
+          }
+          return monitorResponseForRequest(request, healthReport.telemetry);
+        },
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toEqual([
+      "settlement_validator_not_ready_for_traffic",
+      "settlement_validator_policy_not_configured",
+    ]);
+    expect(report.settlementValidatorHealth?.statusCode).toBe(503);
   });
 
   it("rebuilds Phase 08 indexer mirror from chain events in deterministic batches", async () => {
@@ -7581,6 +7655,22 @@ function monitorResponseForRequest(
           metrics: { recordCount: 1, activeRecordCount: 1, removedOrPausedRecordCount: 0 },
           telemetry: healthTelemetry,
         },
+      },
+    };
+  }
+  if (path.endsWith(PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH)) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_settlement_validator_http_service",
+        endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
+        readyForTraffic: true,
+        policyLoaded: true,
+        canonicalAuthority: false,
+        checks: ["settlement_validator_http_service_non_canonical", "settlement_validator_policy_loaded"],
+        blockers: [],
+        warnings: ["settlement_validator_http_service_is_prebroadcast_not_chain_authority"],
       },
     };
   }

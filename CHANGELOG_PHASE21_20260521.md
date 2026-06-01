@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-01 - Settlement Validator Monitor Probe
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor` with optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL` support.
+- The monitor now probes `GET /phase21/settlement-validator/health` alongside indexer health, Phase 08 canon sync, and Phase 21 settlement sync, redacts validator credentials, and fails when a configured hosted validator is not ready or lacks loaded policy.
+- Expanded Vitest coverage from 150 to 151 tests for combined indexer/validator monitoring, unhealthy-validator failure, and secret-safe persisted reports while keeping real hosted deployment evidence external.
+
 ## 2026-06-01 - Validator Risk Policy Wiring
 - Wired `Phase15RiskPolicyDecision` input into `evaluatePhase21SettlementValidatorService`, `npm run settlement:validate`, and the hosted settlement-validator HTTP service.
 - Validator decisions now check that risk-policy evidence is non-canonical, non-settlement-authority, bound to the same session, and either clean or quarantined according to policy; `requireRiskPolicyDecision` can force quarantine when live risk evidence is absent.
