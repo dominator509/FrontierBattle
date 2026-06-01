@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Release Manifest Signing CLI
+- Added `tools/release/phase21_release_manifest_sign_cli_20260531.ts` and `npm run release:sign-manifest`.
+- The command signs ready Phase 21 release export manifests with external Ed25519 key files, verifies the signature, can write a detached signature file, and redacts key paths in reports.
+- Reports keep `canonicalAuthority: false` and block when manifest blockers, missing key paths, invalid signature paths, or missing outputs would make signing evidence unsafe.
+- Expanded Vitest coverage from 139 to 141 tests for CLI signing, verification, signature persistence, pre-read blocking, and key-material-safe output while keeping production signing credentials and approvals external.
+
 ## 2026-05-31 - Godot Export Execution CLI
 - Added `tools/release/phase21_godot_export_execution_cli_20260531.ts` and `npm run release:godot-export`.
 - The command reads committed dev/unsigned Godot export presets, runs `godot --headless --export-release` for selected targets, hashes produced artifacts, and persists command/artifact evidence.

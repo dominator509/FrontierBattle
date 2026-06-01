@@ -99,6 +99,10 @@ import {
   runPhase21GodotExportExecutionCli,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import {
+  buildPhase21ReleaseManifestSignReport,
+  runPhase21ReleaseManifestSignCli,
+} from "../tools/release/phase21_release_manifest_sign_cli_20260531";
+import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   isPhase21SignedArtifactEvidenceCanonicalAuthority,
   type Phase21SignedArtifactEvidence,
@@ -3457,6 +3461,128 @@ describe("Phase scaffold authority boundaries", () => {
     expect(
       verifyPhase21ReleaseExportManifestSignature({ ...manifest, version: "tampered" }, signed, publicKey),
     ).toBe(false);
+  });
+
+  it("signs and verifies Phase 21 release export manifests through an operator CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-sign-"));
+    const manifestPath = join(tempDir, "release-manifest.json");
+    const privateKeyPath = join(tempDir, "private-release-key.pem");
+    const publicKeyPath = join(tempDir, "public-release-key.pem");
+    const signedManifestOut = join(tempDir, "signed-release-manifest.json");
+    const signatureOut = join(tempDir, "frontierbattle-phase21-release.sig");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-signed-export-cli",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "2b7eddb",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    try {
+      await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+      await writeFile(
+        privateKeyPath,
+        privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+        "utf8",
+      );
+      await writeFile(
+        publicKeyPath,
+        publicKey.export({ type: "spki", format: "pem" }).toString(),
+        "utf8",
+      );
+
+      const report = await runPhase21ReleaseManifestSignCli(
+        [
+          "--manifest",
+          manifestPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-phase21-release.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          signedManifestOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(signedManifestOut, "utf8");
+      const signatureFile = await readFile(signatureOut, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.release_manifest_sign_cli.v1",
+        authority: "non_canonical_release_manifest_signer",
+        canonicalAuthority: false,
+        status: "signed",
+        manifestHash: manifest.manifestHash,
+        verificationPassed: true,
+      });
+      expect(report.checks).toEqual([
+        "manifest_loaded",
+        "private_key_loaded_from_external_path",
+        "public_key_loaded_from_external_path",
+        "release_manifest_signed",
+        "release_manifest_signature_verified",
+        "signature_file_written",
+      ]);
+      expect(report.privateKeyPathRedacted).toBe("<external-key:private-release-key.pem>");
+      expect(report.publicKeyPathRedacted).toBe("<external-key:public-release-key.pem>");
+      expect(report.signedManifest?.signatureBase64).toBeTruthy();
+      expect(signatureFile.trim()).toBe(report.signedManifest?.signatureBase64);
+      expect(persisted).toContain("phase21.release_manifest_sign_cli.v1");
+      expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks release manifest signing before key reads when required inputs are missing", async () => {
+    let reads = 0;
+    const report = await buildPhase21ReleaseManifestSignReport(
+      {},
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "manifest_path_missing",
+      "private_key_path_missing",
+      "public_key_path_missing",
+      "signature_path_missing",
+      "signed_manifest_output_missing",
+    ]);
+    expect(report.verificationPassed).toBe(false);
+    expect(reads).toBe(0);
   });
 
   it("indexes Phase 21 SettlementRegistry events into non-canonical settlement and balance records", async () => {

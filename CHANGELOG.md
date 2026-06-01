@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Release Manifest Signing CLI
+- Added `npm run release:sign-manifest` to sign a ready Phase 21 release export manifest with external Ed25519 key files and verify the signature before reporting success.
+- The command refuses incomplete manifests or missing key/output paths, writes optional detached signature output, redacts key paths, and keeps signing evidence separate from release approval.
+- Expanded Vitest coverage to 141 tests for CLI signing, verification, signature-file persistence, pre-read blocking, and key-material-safe output.
+
 ## 2026-05-31 - Phase 21 Godot Export Execution CLI
 - Added `npm run release:godot-export` to execute committed Godot dev/unsigned export presets, hash produced artifacts, and persist an export execution report.
 - The command blocks on unsafe export readiness, records Godot command plans, separates executed artifact evidence from signing/notarization/platform-review blockers, and keeps the report non-canonical.
