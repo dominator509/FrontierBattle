@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-01 - Phase 21 Contract Gas Review Package CLI
+- Added `npm run contracts:gas-review-package` to package the current Foundry gas snapshot, Phase 21 gas budget manifest, and optional formal gas-review evidence into a deterministic operator report.
+- The report includes scaffold budget measurements, headroom summaries, formal-review readiness blockers, and non-canonical warnings without claiming audit, reviewer, or mainnet approval.
+- Expanded Vitest coverage to 155 tests for packaging incomplete evidence, complete evidence persistence, and gas measurement summaries.
+
 ## 2026-06-01 - Phase 21 iOS Export Credential Boundary
 - Extended `npm run release:godot-export` with `--ios-team-id`, `--ios-provisioning-profile-uuid`, and `--ios-codesign-identity` plus environment fallbacks for Apple/Godot iOS signing metadata.
 - iOS export execution now blocks before invoking Godot when the Apple Team ID is absent, and temporarily patches/restores the local export preset when credentials are supplied without committing signing metadata.

@@ -86,11 +86,11 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed after the latest settlement-validator monitor probe and iOS export credential boundary focused checks:
+These passed after the latest iOS export credential boundary and contract gas-review package focused checks:
 
 ```powershell
 rtk npm run typecheck
-rtk npx vitest run tests/phase_scaffold.test.ts
+rtk npm run test:contracts:gas-review
 ```
 
 Full gates should still be rerun before pushing a new commit:
@@ -111,7 +111,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 153 tests passing in `tests/phase_scaffold.test.ts` after the iOS export credential boundary.
+- Vitest: 155 tests in `tests/phase_scaffold.test.ts`; focused gas-review command passes 4 matching tests.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -174,6 +174,7 @@ Runtime/API areas to inspect before wiring more:
 
 - `tools/indexer/phase21_indexer_monitor_cli_20260531.ts`
 - `tools/release/phase21_godot_export_execution_cli_20260531.ts`
+- `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
 - `indexer/runtime/phase08_indexer_service_runtime_20260524.ts`
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
@@ -278,13 +279,18 @@ If the iOS export credential boundary patch is not committed yet, finish that pa
 - When metadata is supplied, the executor temporarily patches `export_presets.cfg` for the Godot command and restores the committed dev/unsigned preset afterward; reports redact the supplied values.
 - Focused local validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push if this patch is uncommitted.
 
+If the contract gas-review package patch is not committed yet, finish that patch next:
+
+- `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts` and `npm run contracts:gas-review-package` package `.gas-snapshot`, `GAS_BUDGETS_PHASE21_20260524.json`, and optional formal-review evidence JSON.
+- The report includes scaffold gas-budget status, per-budget gas/headroom summaries, formal-review readiness status, and remaining external blockers without claiming audit or reviewer approval.
+- Focused validation passed with `rtk npm run typecheck` and `rtk npm run test:contracts:gas-review`; full gates still need to pass before push if this patch is uncommitted.
+
 After that, next best roadmap-backed steps are:
 
-1. Turn scaffold gas budgets into a stronger executable formal gas-review package while keeping formal reviewer approval external.
-2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
-3. Run real Postgres database dry run / restore drill only if a production-like database target is available.
-4. Harden Base Sepolia deployment/source verification and run deploy/broadcast/confirm/persist only if funded RPC credentials and keys are available.
-5. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
+1. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
+2. Run real Postgres database dry run / restore drill only if a production-like database target is available.
+3. Harden Base Sepolia deployment/source verification and run deploy/broadcast/confirm/persist only if funded RPC credentials and keys are available.
+4. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
 

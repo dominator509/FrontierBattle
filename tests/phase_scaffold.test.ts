@@ -46,8 +46,13 @@ import {
   evaluatePhase21ContractGasBudgets,
   evaluatePhase21FormalGasReviewReadiness,
   isPhase21ContractGasBudgetCanonicalAuthority,
+  type Phase21FormalGasReviewEvidence,
   type Phase21ContractGasBudgetManifest,
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
+import {
+  buildPhase21ContractGasReviewPackageReport,
+  runPhase21ContractGasReviewPackageCli,
+} from "../tools/contracts/phase21_contract_gas_review_package_cli_20260601";
 import {
   buildPhase21BaseSepoliaDeploymentArtifact,
   runPhase21BaseSepoliaDeploymentArtifactCli,
@@ -5799,6 +5804,103 @@ describe("Phase scaffold authority boundaries", () => {
       "timelock_or_storage_change_reapproval_present",
       "independent_audit_complete",
     ]);
+  });
+
+  it("packages Phase 21 contract gas measurements for external review while preserving formal blockers", async () => {
+    const report = await buildPhase21ContractGasReviewPackageReport(
+      {
+        snapshotPath: PHASE21_CONTRACT_GAS_SNAPSHOT_PATH,
+        budgetManifestPath: PHASE21_CONTRACT_GAS_BUDGETS_PATH,
+      },
+      {
+        readText: (path) => readFile(path, "utf8"),
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.contract.gas_review_package.v1",
+      authority: "non_canonical_contract_gas_review_package",
+      canonicalAuthority: false,
+      status: "packaged_for_external_review",
+    });
+    expect(report.scaffoldReport.status).toBe("passed");
+    expect(report.formalReviewReadiness.status).toBe("blocked");
+    expect(report.formalReviewReadiness.blockers).toContain("missing_base_mainnet_fee_assumption");
+    expect(report.measurementSummary).toHaveLength(10);
+    expect(report.checks).toContain("formal_gas_review_readiness_evaluated");
+    expect(report.warnings).toContain("formal_gas_review_evidence_incomplete_or_external");
+  });
+
+  it("runs the Phase 21 contract gas review package CLI with evidence persistence and path redaction", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-gas-review-package-"));
+    const snapshotPath = join(tempDir, "user", "gas", ".gas-snapshot");
+    const manifestPath = join(tempDir, "user", "gas", "budgets.json");
+    const evidencePath = join(tempDir, "user", "gas", "formal-evidence.json");
+    const outputPath = join(tempDir, "gas-review-report.json");
+    try {
+      await mkdir(dirname(snapshotPath), { recursive: true });
+      const manifest = JSON.parse(
+        readFileSync(PHASE21_CONTRACT_GAS_BUDGETS_PATH, "utf8"),
+      ) as Phase21ContractGasBudgetManifest;
+      const scaffoldReport = evaluatePhase21ContractGasBudgets({
+        manifest,
+        snapshotText: readFileSync(PHASE21_CONTRACT_GAS_SNAPSHOT_PATH, "utf8"),
+      });
+      const evidence: Phase21FormalGasReviewEvidence = {
+        baseSepoliaFeeAssumptionGwei: 0.25,
+        baseMainnetFeeAssumptionGwei: 0.5,
+        deploymentGasReportPresent: true,
+        coreWriteGasReportPresent: true,
+        accessControlChangeReapproval: true,
+        timelockOrStorageChangeReapproval: true,
+        independentAuditComplete: true,
+        reviewedBudgets: scaffoldReport.measurements.map((measurement) => ({
+          budgetId: measurement.budgetId,
+          reviewedMaxGas: measurement.maxGas,
+          baseSepoliaMaxFeeGwei: 0.25,
+          baseMainnetMaxFeeGwei: 0.5,
+          reviewer: "external-gas-reviewer",
+          approvedAtIso: "2026-06-01T00:00:00.000Z",
+        })),
+      };
+      await writeFile(snapshotPath, readFileSync(PHASE21_CONTRACT_GAS_SNAPSHOT_PATH, "utf8"), "utf8");
+      await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+      await writeFile(evidencePath, JSON.stringify(evidence), "utf8");
+
+      const report = await runPhase21ContractGasReviewPackageCli(
+        [
+          "--snapshot",
+          snapshotPath,
+          "--budgets",
+          manifestPath,
+          "--evidence",
+          evidencePath,
+          "--out",
+          outputPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("packaged_for_external_review");
+      expect(report.formalReviewReadiness.status).toBe("ready_for_release_review");
+      expect(report.measurementSummary.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
+        gasUsed: 13_178_923,
+        maxGas: 15_000_000,
+      });
+      expect(persisted).toContain("phase21.contract.gas_review_package.v1");
+      expect(persisted).toContain("ready_for_release_review");
+      expect(persisted).not.toContain("external-gas-reviewer-secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("classifies Phase 21 secret scan findings without treating docs or vendored fixtures as leaks", () => {

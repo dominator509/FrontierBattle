@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-01 - Contract Gas Review Package CLI
+- Added `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts` and `npm run contracts:gas-review-package`.
+- The command reads the current Foundry `.gas-snapshot`, the Phase 21 gas budget manifest, and optional formal-review evidence JSON, then emits a deterministic non-canonical review package with scaffold measurements, headroom summaries, formal-review readiness status, and external blocker details.
+- Expanded Vitest coverage from 153 to 155 tests for incomplete-evidence packaging, complete-evidence CLI persistence, and gas summary output while keeping formal reviewer approval, governance/timelock review, source verification, Base Sepolia execution, and independent audit external.
+
 ## 2026-06-01 - iOS Export Credential Boundary
 - Extended `tools/release/phase21_godot_export_execution_cli_20260531.ts` and `npm run release:godot-export` with iOS Apple Team ID, provisioning-profile UUID, and codesign-identity inputs via CLI flags or environment fallbacks.
 - The export executor now blocks iOS before invoking Godot when `APPLE_DEVELOPER_TEAM_ID` / `--ios-team-id` is absent, and when configured it temporarily patches `export_presets.cfg` for the command and restores the committed unsigned preset afterward.
