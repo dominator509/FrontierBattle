@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-05-31 - Canon Package Signing CLI
+- Added `tools/release/phase21_canon_package_sign_cli_20260531.ts` and `npm run release:sign-canon-package`.
+- The command verifies a canon package against the Phase 06 manifest hash, signs the verified package/manifest binding with external Ed25519 key files, verifies the signature, and can write a detached signature file.
+- Reports keep `canonicalAuthority: false`, redact key paths, and block missing inputs, package hash mismatches, invalid signature paths, or missing report output without treating a signature as canon approval.
+- Expanded Vitest coverage from 141 to 143 tests for CLI signing, signature persistence, pre-read blocking, and key-material-safe output while keeping production signing credentials and approvals external.
+
 ## 2026-05-31 - Release Manifest Signing CLI
 - Added `tools/release/phase21_release_manifest_sign_cli_20260531.ts` and `npm run release:sign-manifest`.
 - The command signs ready Phase 21 release export manifests with external Ed25519 key files, verifies the signature, can write a detached signature file, and redacts key paths in reports.

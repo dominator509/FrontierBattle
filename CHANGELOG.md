@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-05-31 - Phase 21 Canon Package Signing CLI
+- Added `npm run release:sign-canon-package` to verify the Phase 06 canon package hash declared by its manifest, sign the verified package/manifest binding with external Ed25519 key files, and verify the signature before reporting success.
+- The command refuses missing paths, hash mismatches, invalid signature paths, and unsafe output before producing signature evidence; reports redact key paths and keep canon approval external.
+- Expanded Vitest coverage to 143 tests for CLI signing, detached signature persistence, pre-read blocking, and key-material-safe output.
+
 ## 2026-05-31 - Phase 21 Release Manifest Signing CLI
 - Added `npm run release:sign-manifest` to sign a ready Phase 21 release export manifest with external Ed25519 key files and verify the signature before reporting success.
 - The command refuses incomplete manifests or missing key/output paths, writes optional detached signature output, redacts key paths, and keeps signing evidence separate from release approval.

@@ -99,6 +99,11 @@ import {
   runPhase21GodotExportExecutionCli,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import {
+  buildPhase21CanonPackageSignReport,
+  isPhase21CanonPackageSigningCanonicalAuthority,
+  runPhase21CanonPackageSignCli,
+} from "../tools/release/phase21_canon_package_sign_cli_20260531";
+import {
   buildPhase21ReleaseManifestSignReport,
   runPhase21ReleaseManifestSignCli,
 } from "../tools/release/phase21_release_manifest_sign_cli_20260531";
@@ -428,6 +433,115 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(storePath, { recursive: true, force: true });
     }
+  });
+
+  it("signs and verifies Phase 06 canon packages through a Phase 21 operator CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-canon-package-sign-"));
+    const privateKeyPath = join(tempDir, "canon-private-key.pem");
+    const publicKeyPath = join(tempDir, "canon-public-key.pem");
+    const reportOut = join(tempDir, "canon-package-sign-report.json");
+    const signatureOut = join(tempDir, "frontierbattle-canon-package.sig");
+    const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+
+    try {
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }).toString(), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }).toString(), "utf8");
+
+      const report = await runPhase21CanonPackageSignCli(
+        [
+          "--manifest",
+          PHASE06_CANON_MANIFEST_PATH,
+          "--package",
+          manifest.package_path,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-canon-package.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readBinary: (path) => readFile(path),
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(reportOut, "utf8");
+      const signatureFile = await readFile(signatureOut, "utf8");
+
+      expect(isPhase21CanonPackageSigningCanonicalAuthority()).toBe(false);
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.canon_package_sign_cli.v1",
+        authority: "non_canonical_canon_package_signer",
+        canonicalAuthority: false,
+        status: "signed",
+        packageSha256: `sha256:${manifest.package_sha256}`,
+        verificationPassed: true,
+      });
+      expect(report.checks).toEqual([
+        "canon_package_manifest_loaded",
+        "canon_package_file_loaded",
+        "private_key_loaded_from_external_path",
+        "public_key_loaded_from_external_path",
+        "canon_package_hash_matches_manifest",
+        "canon_package_signed",
+        "canon_package_signature_verified",
+        "signature_file_written",
+      ]);
+      expect(report.privateKeyPathRedacted).toBe("<external-key:canon-private-key.pem>");
+      expect(report.publicKeyPathRedacted).toBe("<external-key:canon-public-key.pem>");
+      expect(report.signedCanonPackage).toMatchObject({
+        schemaVersion: "phase21.signed_canon_package.v1",
+        canonicalAuthority: false,
+        manifestId: manifest.manifest_id,
+        packageSha256: `sha256:${manifest.package_sha256}`,
+        signaturePath: "release/signatures/frontierbattle-canon-package.sig",
+      });
+      expect(signatureFile.trim()).toBe(report.signedCanonPackage?.signatureBase64);
+      expect(persisted).toContain("phase21.canon_package_sign_cli.v1");
+      expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks canon package signing before input reads when required paths are missing", async () => {
+    let reads = 0;
+    const report = await buildPhase21CanonPackageSignReport(
+      {},
+      {
+        readBinary: async () => {
+          reads++;
+          throw new Error("should not read package");
+        },
+        readText: async () => {
+          reads++;
+          throw new Error("should not read text");
+        },
+        writeText: async () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "manifest_path_missing",
+      "package_path_missing",
+      "private_key_path_missing",
+      "public_key_path_missing",
+      "signature_path_missing",
+      "report_output_missing",
+    ]);
+    expect(report.verificationPassed).toBe(false);
+    expect(reads).toBe(0);
   });
 
   it("fetches Phase 08 content-addressed packages from local CAS and verifies hashes", async () => {
