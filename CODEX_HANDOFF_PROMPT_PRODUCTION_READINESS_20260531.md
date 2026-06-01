@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed after the latest validator-risk-policy work and the settlement-validator monitor probe focused check:
+These passed after the latest settlement-validator monitor probe and iOS export credential boundary focused checks:
 
 ```powershell
 rtk npm run typecheck
@@ -111,7 +111,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 151 tests passing in `tests/phase_scaffold.test.ts` after the settlement-validator monitor probe.
+- Vitest: 153 tests passing in `tests/phase_scaffold.test.ts` after the iOS export credential boundary.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -173,6 +173,7 @@ Indexer and persistence:
 Runtime/API areas to inspect before wiring more:
 
 - `tools/indexer/phase21_indexer_monitor_cli_20260531.ts`
+- `tools/release/phase21_godot_export_execution_cli_20260531.ts`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
 - `indexer/runtime/phase08_indexer_service_runtime_20260524.ts`
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
@@ -270,14 +271,20 @@ If the settlement-validator monitor probe patch is not committed yet, finish tha
 - It probes `GET /phase21/settlement-validator/health`, redacts validator credentials, and fails when a configured hosted validator is not ready or lacks policy.
 - Focused local validation already passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push.
 
+If the iOS export credential boundary patch is not committed yet, finish that patch next:
+
+- `tools/release/phase21_godot_export_execution_cli_20260531.ts` now supports `--ios-team-id`, `--ios-provisioning-profile-uuid`, `--ios-codesign-identity`, and matching environment fallbacks.
+- iOS export blocks before command execution when Apple Team ID metadata is missing.
+- When metadata is supplied, the executor temporarily patches `export_presets.cfg` for the Godot command and restores the committed dev/unsigned preset afterward; reports redact the supplied values.
+- Focused local validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push if this patch is uncommitted.
+
 After that, next best roadmap-backed steps are:
 
-1. Complete the remaining iOS export credential path up to the Apple Team ID boundary without fabricating signed export evidence.
-2. Turn scaffold gas budgets into a stronger executable formal gas-review package while keeping formal reviewer approval external.
-3. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
-4. Run real Postgres database dry run / restore drill only if a production-like database target is available.
-5. Harden Base Sepolia deployment/source verification and run deploy/broadcast/confirm/persist only if funded RPC credentials and keys are available.
-6. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
+1. Turn scaffold gas budgets into a stronger executable formal gas-review package while keeping formal reviewer approval external.
+2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
+3. Run real Postgres database dry run / restore drill only if a production-like database target is available.
+4. Harden Base Sepolia deployment/source verification and run deploy/broadcast/confirm/persist only if funded RPC credentials and keys are available.
+5. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
 

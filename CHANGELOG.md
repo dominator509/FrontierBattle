@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-01 - Phase 21 iOS Export Credential Boundary
+- Extended `npm run release:godot-export` with `--ios-team-id`, `--ios-provisioning-profile-uuid`, and `--ios-codesign-identity` plus environment fallbacks for Apple/Godot iOS signing metadata.
+- iOS export execution now blocks before invoking Godot when the Apple Team ID is absent, and temporarily patches/restores the local export preset when credentials are supplied without committing signing metadata.
+- Expanded Vitest coverage to 153 tests for missing-Team-ID blocking, temporary iOS preset patching/restoration, and secret-safe export reports.
+
 ## 2026-06-01 - Phase 21 Settlement Validator Monitor Probe
 - Extended `npm run indexer:monitor` with optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL` support so one operator report can probe indexer health/sync plus hosted settlement-validator health.
 - Monitor reports now redact the validator URL, preserve the prebroadcast non-canonical validator boundary, and fail when a configured hosted validator is not ready or lacks policy.

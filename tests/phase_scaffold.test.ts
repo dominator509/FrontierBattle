@@ -6316,6 +6316,114 @@ export_path="../../../../build/exports/production/index.html"
     }
   });
 
+  it("blocks iOS Godot export execution before commands when Apple Team ID is missing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-ios-export-blocked-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    let commands = 0;
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["ios"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async () => {
+            commands++;
+            return { exitCode: 0, stdout: "", stderr: "" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain("ios_export_apple_team_id_missing");
+      expect(report.iosCredentialBoundary).toMatchObject({
+        requiredForSelectedExport: true,
+        appleTeamIdConfigured: false,
+        exportPresetPatchedForExecution: false,
+      });
+      expect(report.exportCommands).toEqual([]);
+      expect(commands).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("patches and restores iOS Godot export credentials for execution without leaking them in the report", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-ios-export-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    const exportPresetPath = join(projectPath, "export_presets.cfg");
+    const originalPresets = readFileSync("apps/godot-client/project/export_presets.cfg", "utf8");
+    const commands: { args: readonly string[]; patchedPreset: string }[] = [];
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(exportPresetPath, originalPresets, "utf8");
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["ios"],
+          iosTeamId: "ABCDE12345",
+          iosProvisioningProfileUuid: "11111111-2222-3333-4444-555555555555",
+          iosCodeSignIdentity: "Apple Development: Frontier Battle",
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (_command, args) => {
+            commands.push({ args, patchedPreset: await readFile(exportPresetPath, "utf8") });
+            const artifactPath = String(args[args.length - 1]);
+            await mkdir(dirname(artifactPath), { recursive: true });
+            await writeFile(artifactPath, "frontierbattle ios export", "utf8");
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+      const restoredPreset = await readFile(exportPresetPath, "utf8");
+      const serializedReport = JSON.stringify(report);
+
+      expect(report.status).toBe("passed");
+      expect(report.iosCredentialBoundary).toMatchObject({
+        requiredForSelectedExport: true,
+        appleTeamIdConfigured: true,
+        appleTeamIdRedacted: "AB...45",
+        provisioningProfileUuidConfigured: true,
+        codeSignIdentityConfigured: true,
+        exportPresetPatchedForExecution: true,
+      });
+      expect(commands).toHaveLength(1);
+      expect(commands[0]?.args).toContain("ios_dev_unsigned");
+      expect(commands[0]?.patchedPreset).toContain('codesign/team_id="ABCDE12345"');
+      expect(commands[0]?.patchedPreset).toContain('codesign/provisioning_profile_uuid_release="11111111-2222-3333-4444-555555555555"');
+      expect(restoredPreset).toBe(originalPresets);
+      expect(serializedReport).not.toContain("ABCDE12345");
+      expect(serializedReport).not.toContain("11111111-2222-3333-4444-555555555555");
+      expect(serializedReport).not.toContain("Apple Development: Frontier Battle");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("runs the Godot export execution CLI with persisted report output", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-cli-"));
     const projectPath = join(tempDir, "apps", "godot-client", "project");

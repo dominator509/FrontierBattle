@@ -21,6 +21,7 @@ export interface Phase21GodotExportExecutionCliReport {
   status: "passed" | "blocked" | "failed";
   projectPath: string;
   selectedTargets: Phase21PlatformExportTarget[];
+  iosCredentialBoundary?: Phase21IosExportCredentialBoundary;
   exportCommands: Phase21GodotExportCommandPlan[];
   artifacts: Phase21PlatformExportArtifact[];
   platformReview: ReturnType<typeof evaluatePhase21PlatformExportExecutionReadiness>;
@@ -35,6 +36,20 @@ export interface Phase21GodotExportCommandPlan {
   artifactPath: string;
   command: string[];
   exitCode?: number;
+}
+
+export interface Phase21IosExportCredentialBoundary {
+  requiredForSelectedExport: boolean;
+  appleTeamIdConfigured: boolean;
+  appleTeamIdRedacted?: string;
+  provisioningProfileUuidConfigured: boolean;
+  provisioningProfileUuidRedacted?: string;
+  codeSignIdentityConfigured: boolean;
+  codeSignIdentityRedacted?: string;
+  exportPresetPatchedForExecution: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
 }
 
 export interface Phase21GodotExportExecutionIo {
@@ -54,6 +69,9 @@ interface ParsedArgs {
   projectPath: string;
   godotBin: string;
   targets?: Phase21PlatformExportTarget[];
+  iosTeamId?: string;
+  iosProvisioningProfileUuid?: string;
+  iosCodeSignIdentity?: string;
   outputPath?: string;
   pretty: boolean;
 }
@@ -62,9 +80,10 @@ const DEFAULT_PROJECT_PATH = "apps/godot-client/project";
 const DEFAULT_GODOT_BIN = "godot";
 const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const USAGE = [
-  "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--ios-team-id <team>] [--ios-provisioning-profile-uuid <uuid>] [--ios-codesign-identity <identity>] [--out <report.json>] [--pretty]",
   "",
   "Targets: android, ios, windows, macos, linux, web. Omit --target to run all committed dev/unsigned presets.",
+  "Environment fallback: APPLE_DEVELOPER_TEAM_ID, GODOT_IOS_PROVISIONING_PROFILE_UUID, GODOT_IOS_CODESIGN_IDENTITY.",
 ].join("\n");
 
 export async function runPhase21GodotExportExecutionCli(
@@ -87,8 +106,12 @@ export async function buildPhase21GodotExportExecutionReport(
     projectPath: string;
     godotBin: string;
     targets?: readonly Phase21PlatformExportTarget[];
+    iosTeamId?: string;
+    iosProvisioningProfileUuid?: string;
+    iosCodeSignIdentity?: string;
   },
-  io: Pick<Phase21GodotExportExecutionIo, "readText" | "mkdir" | "readBinary" | "fileSize" | "runCommand" | "collectProjectFiles">,
+  io: Pick<Phase21GodotExportExecutionIo, "readText" | "mkdir" | "readBinary" | "fileSize" | "runCommand" | "collectProjectFiles"> &
+    Partial<Pick<Phase21GodotExportExecutionIo, "writeText">>,
 ): Promise<Phase21GodotExportExecutionCliReport> {
   const projectPath = normalizePath(input.projectPath);
   const exportPresetsPath = resolve(projectPath, "export_presets.cfg");
@@ -112,6 +135,16 @@ export async function buildPhase21GodotExportExecutionReport(
     (target) => !readiness.profiles.some((profile) => targetFromProfile(profile) === target),
   );
   blockers.push(...missingTargets.map((target) => `export_profile_missing:${target}`));
+  const iosCredentialBoundary = buildIosCredentialBoundary({
+    selectedTargets: selectedTargetSet,
+    iosTeamId: input.iosTeamId,
+    iosProvisioningProfileUuid: input.iosProvisioningProfileUuid,
+    iosCodeSignIdentity: input.iosCodeSignIdentity,
+    canPatchExportPresets: typeof io.writeText === "function",
+  });
+  checks.push(...iosCredentialBoundary.checks);
+  blockers.push(...iosCredentialBoundary.blockers);
+  warnings.push(...iosCredentialBoundary.warnings);
 
   if (blockers.length > 0) {
     const platformReview = evaluatePhase21PlatformExportExecutionReadiness({
@@ -129,6 +162,7 @@ export async function buildPhase21GodotExportExecutionReport(
       status: "blocked",
       projectPath,
       selectedTargets: [...selectedTargetSet],
+      iosCredentialBoundary,
       exportCommands: [],
       artifacts: [],
       platformReview,
@@ -140,46 +174,61 @@ export async function buildPhase21GodotExportExecutionReport(
 
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
   const artifacts: Phase21PlatformExportArtifact[] = [];
-  for (const profile of profiles) {
-    const target = targetFromProfile(profile);
-    const absoluteArtifactPath = resolve(projectPath, profile.exportPath);
-    const artifactPath = normalizePath(relative(process.cwd(), absoluteArtifactPath));
-    await io.mkdir(dirname(absoluteArtifactPath));
-    const command = [input.godotBin, "--headless", "--path", projectPath, "--export-release", profile.name, absoluteArtifactPath];
-    const result = await io.runCommand(input.godotBin, command.slice(1), process.cwd());
-    const plan: Phase21GodotExportCommandPlan = {
-      target,
-      presetName: profile.name,
-      artifactPath,
-      command,
-      exitCode: result.exitCode,
-    };
-    exportCommands.push(plan);
-    if (result.exitCode !== 0) {
-      blockers.push(`godot_export_command_failed:${target}`);
-      warnings.push(`godot_export_stderr:${target}:${redactCommandOutput(result.stderr)}`);
-      continue;
-    }
-    try {
-      const bytes = await io.readBinary(absoluteArtifactPath);
-      const size = await io.fileSize(absoluteArtifactPath);
-      if (size <= 0) blockers.push(`godot_export_artifact_empty:${target}`);
-      artifacts.push({
-        target,
-        artifactPath,
-        sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
-        unsignedDevProfile: true,
-        executedExport: true,
-        smokeTestPassed: size > 0,
-        signingEvidencePresent: false,
-        notarizationEvidencePresent: false,
-        platformPolicyReviewPresent: false,
-        secretsBundled: false,
+  const originalExportPresetsText = exportPresetsText;
+  let exportPresetsPatched = false;
+  try {
+    if (selectedTargetSet.has("ios")) {
+      const patchedExportPresetsText = patchIosExportPresetCredentials(originalExportPresetsText, {
+        iosTeamId: input.iosTeamId,
+        iosProvisioningProfileUuid: input.iosProvisioningProfileUuid,
+        iosCodeSignIdentity: input.iosCodeSignIdentity,
       });
-      checks.push(`godot_export_executed:${target}`, `godot_export_artifact_hashed:${target}`);
-    } catch (error) {
-      blockers.push(`godot_export_artifact_missing:${target}:${messageFromError(error)}`);
+      await io.writeText?.(exportPresetsPath, patchedExportPresetsText);
+      exportPresetsPatched = true;
     }
+    for (const profile of profiles) {
+      const target = targetFromProfile(profile);
+      const absoluteArtifactPath = resolve(projectPath, profile.exportPath);
+      const artifactPath = normalizePath(relative(process.cwd(), absoluteArtifactPath));
+      await io.mkdir(dirname(absoluteArtifactPath));
+      const command = [input.godotBin, "--headless", "--path", projectPath, "--export-release", profile.name, absoluteArtifactPath];
+      const result = await io.runCommand(input.godotBin, command.slice(1), process.cwd());
+      const plan: Phase21GodotExportCommandPlan = {
+        target,
+        presetName: profile.name,
+        artifactPath,
+        command,
+        exitCode: result.exitCode,
+      };
+      exportCommands.push(plan);
+      if (result.exitCode !== 0) {
+        blockers.push(`godot_export_command_failed:${target}`);
+        warnings.push(`godot_export_stderr:${target}:${redactCommandOutput(result.stderr)}`);
+        continue;
+      }
+      try {
+        const bytes = await io.readBinary(absoluteArtifactPath);
+        const size = await io.fileSize(absoluteArtifactPath);
+        if (size <= 0) blockers.push(`godot_export_artifact_empty:${target}`);
+        artifacts.push({
+          target,
+          artifactPath,
+          sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+          unsignedDevProfile: true,
+          executedExport: true,
+          smokeTestPassed: size > 0,
+          signingEvidencePresent: false,
+          notarizationEvidencePresent: false,
+          platformPolicyReviewPresent: false,
+          secretsBundled: false,
+        });
+        checks.push(`godot_export_executed:${target}`, `godot_export_artifact_hashed:${target}`);
+      } catch (error) {
+        blockers.push(`godot_export_artifact_missing:${target}:${messageFromError(error)}`);
+      }
+    }
+  } finally {
+    if (exportPresetsPatched) await io.writeText?.(exportPresetsPath, originalExportPresetsText);
   }
 
   const platformReview = evaluatePhase21PlatformExportExecutionReadiness({
@@ -199,6 +248,7 @@ export async function buildPhase21GodotExportExecutionReport(
     status: blockers.length === 0 ? "passed" : "failed",
     projectPath,
     selectedTargets: [...selectedTargetSet],
+    iosCredentialBoundary: { ...iosCredentialBoundary, exportPresetPatchedForExecution: exportPresetsPatched },
     exportCommands,
     artifacts,
     platformReview,
@@ -212,6 +262,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   const parsed: ParsedArgs = {
     projectPath: env.GODOT_PROJECT_PATH ?? DEFAULT_PROJECT_PATH,
     godotBin: env.GODOT_BIN ?? DEFAULT_GODOT_BIN,
+    iosTeamId: env.APPLE_DEVELOPER_TEAM_ID,
+    iosProvisioningProfileUuid: env.GODOT_IOS_PROVISIONING_PROFILE_UUID,
+    iosCodeSignIdentity: env.GODOT_IOS_CODESIGN_IDENTITY,
     pretty: false,
   };
   const targets: Phase21PlatformExportTarget[] = [];
@@ -227,6 +280,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     if (arg === "--project-path") parsed.projectPath = value;
     else if (arg === "--godot-bin") parsed.godotBin = value;
     else if (arg === "--target") targets.push(parseTarget(value));
+    else if (arg === "--ios-team-id") parsed.iosTeamId = value;
+    else if (arg === "--ios-provisioning-profile-uuid") parsed.iosProvisioningProfileUuid = value;
+    else if (arg === "--ios-codesign-identity") parsed.iosCodeSignIdentity = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
@@ -250,6 +306,73 @@ function parseTarget(value: string): Phase21PlatformExportTarget {
     return value as Phase21PlatformExportTarget;
   }
   throw new CliUsageError(`Unknown export target: ${value}`);
+}
+
+function buildIosCredentialBoundary(input: {
+  selectedTargets: ReadonlySet<Phase21PlatformExportTarget>;
+  iosTeamId?: string;
+  iosProvisioningProfileUuid?: string;
+  iosCodeSignIdentity?: string;
+  canPatchExportPresets: boolean;
+}): Phase21IosExportCredentialBoundary {
+  const requiredForSelectedExport = input.selectedTargets.has("ios");
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["ios_export_still_requires_apple_signing_assets_and_platform_review"];
+
+  if (!requiredForSelectedExport) checks.push("ios_export_credentials_not_required_for_selected_targets");
+  else {
+    checks.push("ios_export_credentials_required_for_selected_targets");
+    if (!input.iosTeamId) blockers.push("ios_export_apple_team_id_missing");
+    else checks.push("ios_export_apple_team_id_configured");
+    if (!input.canPatchExportPresets) blockers.push("ios_export_preset_patch_writer_unavailable");
+    else checks.push("ios_export_preset_patch_writer_available");
+    if (input.iosProvisioningProfileUuid) checks.push("ios_export_provisioning_profile_uuid_configured");
+    else warnings.push("ios_export_provisioning_profile_uuid_not_configured");
+    if (input.iosCodeSignIdentity) checks.push("ios_export_codesign_identity_configured");
+    else warnings.push("ios_export_codesign_identity_not_configured");
+  }
+
+  return {
+    requiredForSelectedExport,
+    appleTeamIdConfigured: Boolean(input.iosTeamId),
+    appleTeamIdRedacted: input.iosTeamId ? redactCredential(input.iosTeamId) : undefined,
+    provisioningProfileUuidConfigured: Boolean(input.iosProvisioningProfileUuid),
+    provisioningProfileUuidRedacted: input.iosProvisioningProfileUuid
+      ? redactCredential(input.iosProvisioningProfileUuid)
+      : undefined,
+    codeSignIdentityConfigured: Boolean(input.iosCodeSignIdentity),
+    codeSignIdentityRedacted: input.iosCodeSignIdentity ? redactCredential(input.iosCodeSignIdentity) : undefined,
+    exportPresetPatchedForExecution: false,
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+function patchIosExportPresetCredentials(
+  exportPresetsText: string,
+  credentials: {
+    iosTeamId?: string;
+    iosProvisioningProfileUuid?: string;
+    iosCodeSignIdentity?: string;
+  },
+): string {
+  return exportPresetsText
+    .replace(/(codesign\/team_id=)"[^"]*"/, `$1"${escapeGodotString(credentials.iosTeamId ?? "")}"`)
+    .replace(
+      /(codesign\/provisioning_profile_uuid_release=)"[^"]*"/,
+      `$1"${escapeGodotString(credentials.iosProvisioningProfileUuid ?? "")}"`,
+    )
+    .replace(/(codesign\/identity=)"[^"]*"/, `$1"${escapeGodotString(credentials.iosCodeSignIdentity ?? "")}"`);
+}
+
+function escapeGodotString(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function redactCredential(value: string): string {
+  return value.length <= 4 ? "<redacted>" : `${value.slice(0, 2)}...${value.slice(-2)}`;
 }
 
 function redactCommandOutput(value: string): string {

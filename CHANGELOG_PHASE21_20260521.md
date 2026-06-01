@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-01 - iOS Export Credential Boundary
+- Extended `tools/release/phase21_godot_export_execution_cli_20260531.ts` and `npm run release:godot-export` with iOS Apple Team ID, provisioning-profile UUID, and codesign-identity inputs via CLI flags or environment fallbacks.
+- The export executor now blocks iOS before invoking Godot when `APPLE_DEVELOPER_TEAM_ID` / `--ios-team-id` is absent, and when configured it temporarily patches `export_presets.cfg` for the command and restores the committed unsigned preset afterward.
+- Expanded Vitest coverage from 151 to 153 tests for missing-Team-ID blocking, temporary iOS preset patching/restoration, and secret-safe reports while keeping actual Apple signing assets, platform review, and signed export evidence external.
+
 ## 2026-06-01 - Settlement Validator Monitor Probe
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor` with optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL` support.
 - The monitor now probes `GET /phase21/settlement-validator/health` alongside indexer health, Phase 08 canon sync, and Phase 21 settlement sync, redacts validator credentials, and fails when a configured hosted validator is not ready or lacks loaded policy.
