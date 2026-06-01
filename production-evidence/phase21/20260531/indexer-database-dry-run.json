@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "phase21.indexer_database_dry_run.v1",
+  "authority": "non_canonical_indexer_database_dry_run",
+  "canonicalAuthority": false,
+  "status": "blocked",
+  "databaseUrlRedacted": "",
+  "phase08": {
+    "authority": "non_canonical_indexer_database_dry_run",
+    "status": "blocked",
+    "readiness": {
+      "status": "blocked",
+      "authority": "non_canonical_indexer_mirror",
+      "migration": {
+        "migrationId": "20260524_phase08_verified_indexer_postgres",
+        "passed": true,
+        "authority": "non_canonical_indexer_mirror",
+        "requiredTables": [
+          "phase08_schema_migrations",
+          "phase08_indexer_metadata",
+          "phase08_indexer_cursor",
+          "phase08_block_anchors",
+          "phase08_verified_records",
+          "phase08_reorg_repairs"
+        ],
+        "findings": []
+      },
+      "blockers": [
+        "production_database_url_not_configured",
+        "migration_runner_not_configured",
+        "database_backups_not_configured"
+      ],
+      "checks": [
+        "postgres_migration_contract_passed"
+      ]
+    },
+    "checks": [
+      "postgres_migration_contract_passed"
+    ],
+    "blockers": [
+      "production_database_url_not_configured",
+      "migration_runner_not_configured",
+      "database_backups_not_configured"
+    ],
+    "statementLabels": []
+  },
+  "phase21": {
+    "authority": "non_canonical_settlement_indexer_database_dry_run",
+    "status": "blocked",
+    "readiness": {
+      "status": "blocked",
+      "authority": "non_canonical_settlement_indexer_mirror",
+      "migration": {
+        "migrationId": "20260531_phase21_settlement_indexer_postgres",
+        "passed": true,
+        "authority": "non_canonical_settlement_indexer_mirror",
+        "requiredTables": [
+          "phase21_settlement_schema_migrations",
+          "phase21_settlement_indexer_metadata",
+          "phase21_settlement_records",
+          "phase21_economy_balances"
+        ],
+        "findings": []
+      },
+      "blockers": [
+        "production_database_url_not_configured",
+        "migration_runner_not_configured",
+        "database_backups_not_configured"
+      ],
+      "checks": [
+        "phase21_settlement_postgres_migration_contract_passed"
+      ]
+    },
+    "checks": [
+      "phase21_settlement_postgres_migration_contract_passed"
+    ],
+    "blockers": [
+      "production_database_url_not_configured",
+      "migration_runner_not_configured",
+      "database_backups_not_configured"
+    ],
+    "statementLabels": []
+  },
+  "checks": [],
+  "blockers": [
+    "phase08:database_backups_not_configured",
+    "phase08:migration_runner_not_configured",
+    "phase08:production_database_url_not_configured",
+    "phase21:database_backups_not_configured",
+    "phase21:migration_runner_not_configured",
+    "phase21:production_database_url_not_configured"
+  ],
+  "statementLabels": [],
+  "warnings": [
+    "database_dry_run_is_not_production_deployment_or_backup_restore_evidence"
+  ]
+}

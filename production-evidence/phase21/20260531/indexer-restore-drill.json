@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "phase21.indexer_postgres_restore_drill.v1",
+  "authority": "non_canonical_indexer_postgres_restore_drill",
+  "canonicalAuthority": false,
+  "status": "blocked",
+  "restoreDatabaseUrlRedacted": "",
+  "backupSqlBytes": 0,
+  "requiredTables": [
+    "phase08_schema_migrations",
+    "phase08_indexer_metadata",
+    "phase08_indexer_cursor",
+    "phase08_block_anchors",
+    "phase08_verified_records",
+    "phase08_reorg_repairs"
+  ],
+  "restoredTables": [],
+  "rowCounts": {},
+  "checks": [],
+  "blockers": [
+    "restore_database_url_not_configured",
+    "backup_sql_path_not_configured"
+  ],
+  "warnings": [
+    "restore_drill_must_target_isolated_database_not_primary_production",
+    "restore_drill_is_not_external_disaster_recovery_approval"
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "phase21.godot_export_execution_cli.v1",
+  "authority": "non_canonical_godot_export_executor",
+  "canonicalAuthority": false,
+  "status": "failed",
+  "projectPath": "apps/godot-client/project",
+  "selectedTargets": [
+    "android",
+    "ios",
+    "windows",
+    "macos",
+    "linux",
+    "web"
+  ],
+  "exportCommands": [
+    {
+      "target": "android",
+      "presetName": "android_dev_unsigned",
+      "artifactPath": "../build/exports/android/frontierbattle-android-dev-unsigned.apk",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "android_dev_unsigned",
+        "C:\\dev\\build\\exports\\android\\frontierbattle-android-dev-unsigned.apk"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "ios",
+      "presetName": "ios_dev_unsigned",
+      "artifactPath": "../build/exports/ios/frontierbattle-ios-dev-unsigned.zip",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "ios_dev_unsigned",
+        "C:\\dev\\build\\exports\\ios\\frontierbattle-ios-dev-unsigned.zip"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "windows",
+      "presetName": "windows_desktop_dev_unsigned",
+      "artifactPath": "../build/exports/windows/frontierbattle-windows-dev-unsigned.exe",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "windows_desktop_dev_unsigned",
+        "C:\\dev\\build\\exports\\windows\\frontierbattle-windows-dev-unsigned.exe"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "macos",
+      "presetName": "macos_desktop_dev_unsigned",
+      "artifactPath": "../build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "macos_desktop_dev_unsigned",
+        "C:\\dev\\build\\exports\\macos\\frontierbattle-macos-dev-unsigned.zip"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "linux",
+      "presetName": "linux_desktop_dev_unsigned",
+      "artifactPath": "../build/exports/linux/frontierbattle-linux-dev-unsigned.x86_64",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "linux_desktop_dev_unsigned",
+        "C:\\dev\\build\\exports\\linux\\frontierbattle-linux-dev-unsigned.x86_64"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "web",
+      "presetName": "web_dev_unsigned",
+      "artifactPath": "../build/exports/web/index.html",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "web_dev_unsigned",
+        "C:\\dev\\build\\exports\\web\\index.html"
+      ],
+      "exitCode": 1
+    }
+  ],
+  "artifacts": [],
+  "platformReview": {
+    "schemaVersion": "phase21.platform_export_execution.v1",
+    "authority": "non_canonical_platform_export_execution_gate",
+    "status": "blocked",
+    "checks": [],
+    "blockers": [
+      "export_artifact_missing:android",
+      "export_artifact_missing:ios",
+      "export_artifact_missing:windows",
+      "export_artifact_missing:macos",
+      "export_artifact_missing:linux",
+      "export_artifact_missing:web",
+      "godot_export_templates_missing",
+      "release_manifest_export_update_missing",
+      "platform_export_hashes_missing",
+      "deterministic_replay_export_smoke_missing",
+      "telemetry_redaction_export_smoke_missing"
+    ],
+    "warnings": [
+      "platform_export_execution_gate_is_not_store_or_release_approval"
+    ],
+    "requiredTargets": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web"
+    ],
+    "canonicalAuthority": false
+  },
+  "checks": [
+    "godot_export_presets_loaded",
+    "readiness:godot_export_presets_parsed",
+    "readiness:godot_export_expected_platforms_present",
+    "readiness:godot_export_profiles_are_dev_unsigned_scaffolds",
+    "readiness:godot_export_signing_material_absent",
+    "readiness:godot_web_export_gdscript_first",
+    "readiness:godot_export_profile_count_matches_checklists"
+  ],
+  "blockers": [
+    "godot_export_command_failed:android",
+    "godot_export_command_failed:ios",
+    "godot_export_command_failed:windows",
+    "godot_export_command_failed:macos",
+    "godot_export_command_failed:linux",
+    "godot_export_command_failed:web"
+  ],
+  "warnings": [
+    "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
+    "readiness:export_profile_not_production_ready:android_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:ios_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:windows_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:macos_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:linux_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:web_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "godot_export_stderr:android:Unable to open Android 'build-tools' directory.\r\nUnable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"android_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/android_debug.apk\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/android_release.apk\r\nA valid Java SDK path is required in Editor Settings.\r\nInvalid Android SDK path in Editor Settings. Missing 'platform-tools' directory!\r\nUnable to find Android SDK platform-tools' adb command. Please check in the Android SDK directory specified in Editor Settings.\r\nInvalid Android SDK path in Editor Settings. Missing 'build-tools' directory!\r\nUnable to find Android SDK build-tools' apksigner command. Please check in the Android SDK directory specified in Editor Settings.\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"android_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "godot_export_stderr:ios:Unable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"ios_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/ios.zip\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"ios_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "godot_export_stderr:windows:Unable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"windows_desktop_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/windows_debug_x86_64.exe\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/windows_release_x86_64.exe\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"windows_desktop_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "godot_export_stderr:macos:Unable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"macos_desktop_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/macos.zip\r\nCannot export for universal or arm64 if ETC2 ASTC texture format is disabled. Enable it in the Project Settings (Rendering > Textures > VRAM Compression > Import ETC2 ASTC).\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"macos_desktop_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "godot_export_stderr:linux:Unable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"linux_desktop_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/linux_debug.x86_64\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/linux_release.x86_64\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"linux_desktop_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "godot_export_stderr:web:Unable to open Android 'build-tools' directory.\r\nERROR: Cannot export project with preset \"web_dev_unsigned\" due to configuration errors:\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/web_nothreads_debug.zip\r\nNo export template found at the expected path:\r\nC:/Users/domin/AppData/Roaming/Godot/export_templates/4.6.3.stable/web_nothreads_release.zip\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"web_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "platform_review:platform_export_execution_gate_is_not_store_or_release_approval"
+  ]
+}

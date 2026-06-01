@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "phase21.public_verification_bundle.v1",
+  "authority": "non_canonical_public_verification_bundle_generator",
+  "canonicalAuthority": false,
+  "status": "blocked",
+  "reportOut": "production-evidence/phase21/20260531/public-verification-bundle.json",
+  "artifactCount": 0,
+  "checks": [],
+  "blockers": [
+    "evidence_path_missing",
+    "instructions_output_missing"
+  ],
+  "warnings": [
+    "verification_bundle_is_not_publication_or_release_approval",
+    "publish_location_and_manual_approval_remain_external"
+  ],
+  "artifacts": []
+}

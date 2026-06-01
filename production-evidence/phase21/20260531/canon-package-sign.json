@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "phase21.canon_package_sign_cli.v1",
+  "authority": "non_canonical_canon_package_signer",
+  "canonicalAuthority": false,
+  "status": "blocked",
+  "signaturePath": "release/signatures/frontierbattle-canon-phase21.sig",
+  "reportOut": "production-evidence/phase21/20260531/canon-package-sign.json",
+  "verificationPassed": false,
+  "checks": [],
+  "blockers": [
+    "manifest_path_missing",
+    "package_path_missing",
+    "private_key_path_missing",
+    "public_key_path_missing"
+  ],
+  "warnings": [
+    "canon_package_signature_is_not_canon_approval",
+    "signing_keys_must_remain_external_to_repository"
+  ]
+}

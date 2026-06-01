@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "phase21.indexer_monitor.v1",
+  "authority": "non_canonical_indexer_monitor",
+  "canonicalAuthority": false,
+  "status": "blocked",
+  "targetBaseUrlRedacted": "",
+  "checks": [],
+  "blockers": [
+    "indexer_base_url_not_configured"
+  ],
+  "warnings": [
+    "indexer_monitor_is_not_canonical_chain_or_database_authority"
+  ],
+  "health": {
+    "endpoint": "/phase08/indexer/health",
+    "statusCode": 0,
+    "readyForTraffic": false,
+    "telemetryAccepted": false,
+    "checks": [],
+    "blockers": [
+      "health_endpoint_not_checked"
+    ],
+    "warnings": []
+  },
+  "alertRouting": {
+    "schemaVersion": "phase08.indexer.alert_routing.v1",
+    "authority": "non_canonical_indexer_alert_router",
+    "status": "blocked",
+    "checks": [],
+    "blockers": [
+      "alerting_not_configured",
+      "alert_route_not_configured"
+    ],
+    "warnings": [],
+    "routedAlerts": [],
+    "droppedReportCount": 0
+  },
+  "routedAlertCount": 0
+}

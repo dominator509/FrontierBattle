@@ -87,3 +87,21 @@ This document records the current external production evidence status from the l
 ## Local Gate
 
 `npm run test:production-evidence` validates the non-canonical Phase 21 production evidence gate. The gate must remain blocked until the external evidence above exists.
+
+## External Evidence Attempt - 2026-05-31
+
+A fresh external-evidence completion attempt is recorded in `PRODUCTION_EXTERNAL_EVIDENCE_ATTEMPT_PHASE21_20260531.md`.
+
+Generated evidence reports:
+
+- `production-evidence/phase21/20260531/indexer-database-dry-run.json`
+- `production-evidence/phase21/20260531/indexer-monitor.json`
+- `production-evidence/phase21/20260531/indexer-restore-drill.json`
+- `production-evidence/phase21/20260531/godot-export.json`
+- `production-evidence/phase21/20260531/release-manifest-sign.json`
+- `production-evidence/phase21/20260531/canon-package-sign.json`
+- `production-evidence/phase21/20260531/public-verification-bundle.json`
+
+The attempt accounted for hosted validator services, live anti-fraud feeds, Base Sepolia execution and source verification, deployed Postgres dry run, deployed indexer/API monitoring, title settlement persistence, signing, Godot exports, monitoring/alerting, DR restore, gas/governance review, external audits, and legal/security/privacy/platform approvals.
+
+Result: all requested categories remain externally blocked or failed due absent credentials, absent deployed targets, absent export templates/toolchain configuration, or absent human/third-party approval artifacts. No production evidence was fabricated.
