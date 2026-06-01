@@ -42,6 +42,7 @@ apps/godot-client/project/.godot/
 apps/godot-client/project/.import/
 apps/godot-client/project/export_presets.cfg
 apps/godot-client/project/export_credentials.cfg
+*.uid
 *.import
 *.pck
 *.zip

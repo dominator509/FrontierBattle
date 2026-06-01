@@ -11,6 +11,7 @@ import {
   Phase15SessionRuntime,
   phase15StableHash,
   type Phase15ReplayEvidence,
+  type Phase15RuntimeCommand,
 } from "../networking/session-runtime/phase15_session_runtime_20260527";
 import {
   buildPhase15NetworkIntegrityReview,
@@ -21,6 +22,10 @@ import {
   enforcePhase15AntiCheatReplay,
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
+import {
+  evaluatePhase15AccountDeviceSessionRiskPolicy,
+  isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
+} from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
   acceptTelemetryReport,
   type Phase18TelemetryReport,
@@ -292,6 +297,8 @@ const PHASE21_SETTLEMENT_POSTGRES_MIGRATION_PATH =
   "indexer/persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql";
 const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
   "indexer/operations/PHASE08_INDEXER_OPERATIONS_RUNBOOK_20260524.md";
+const PHASE21_VALIDATOR_INDEXER_RUNBOOK_PATH =
+  "indexer/operations/PHASE21_VALIDATOR_INDEXER_DEPLOYMENT_RUNBOOK_20260601.md";
 const PHASE06_CANON_MANIFEST_PATH = "content/manifests/dev_seed_manifest_phase06.json";
 const PHASE17_EDITOR_CONTENT_PACK_PATH = "content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json";
 const PHASE17_CONTENT_VALIDATION_REPORT_PATH =
@@ -2066,6 +2073,37 @@ describe("Phase scaffold authority boundaries", () => {
     expect(JSON.stringify(report)).not.toContain("secret-password");
   });
 
+  it("covers the Phase 21 validator/indexer deployment runbook procedures", () => {
+    const runbookMarkdown = readFileSync(PHASE21_VALIDATOR_INDEXER_RUNBOOK_PATH, "utf8").toLowerCase();
+    for (const section of [
+      "authority boundary",
+      "deployment prerequisites",
+      "service deployment order",
+      "validator service",
+      "indexer and settlement api",
+      "database migration and dry run",
+      "monitoring and alerting",
+      "rollback and disaster recovery",
+      "evidence capture",
+    ]) {
+      expect(runbookMarkdown).toContain(section);
+    }
+    for (const command of [
+      "npm run start:settlement-validator",
+      "npm run start:indexer",
+      "npm run indexer:database-dry-run",
+      "npm run settlement:validate",
+      "npm run settlement:broadcast",
+      "npm run settlement:confirm",
+      "npm run settlement:persist",
+    ]) {
+      expect(runbookMarkdown).toContain(command);
+    }
+    expect(runbookMarkdown).toContain("non-canonical");
+    expect(runbookMarkdown).not.toContain("private_key");
+    expect(runbookMarkdown).not.toContain("bearer ");
+  });
+
   it("blocks Phase 08 indexer operations readiness until production evidence exists", () => {
     const runbookMarkdown = readFileSync(PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH, "utf8");
     const report = evaluatePhase08IndexerOperationsReadiness({
@@ -3363,6 +3401,267 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.blockers).toContain("missing_risk_confirmation:alpha:1:at_risk_inventory");
     expect(decision.flags).toContain("illegal_action:alpha:1");
     expect(decision.clientSettlementAllowed).toBe(false);
+  });
+
+  it("exercises Phase 15 high-risk PvP/co-op fixtures through risk policy and replay enforcement", () => {
+    const matrixFixture = JSON.parse(
+      readFileSync("content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json", "utf8"),
+    ) as {
+      canonical_authority: boolean;
+      settlement_authority: boolean;
+      risk_policy: {
+        high_value_reward_threshold: number;
+        repeated_pair_event_threshold: number;
+        blocked_accounts: string[];
+        required_confirmations_by_session_type: Record<string, string[]>;
+      };
+      sessions: Array<{
+        session_id: string;
+        session_type: "co_op_pve" | "lootable_arena";
+        participants: Array<{
+          participant_id: string;
+          account: string;
+          device_id: string;
+          character_id: string;
+          active_session_ids: string[];
+          trust_tier: "trusted" | "standard" | "new" | "restricted";
+        }>;
+        settlement_targets: string[];
+        reward_attempt_value: number;
+        recent_pair_events: number;
+        account_pair_events: Array<{
+          source_account: string;
+          target_account: string;
+          event_type: "kill" | "loot" | "bounty_claim" | "trade" | "assist";
+          count: number;
+        }>;
+        commands: Array<{
+          participant_id: string;
+          sequence: number;
+          command_type: string;
+          risk_confirmations: string[];
+          distance_moved: number;
+        }>;
+        expected_policy_result: {
+          duplicate_device_session_risk: boolean;
+          high_value_reward_attempt: boolean;
+          minimum_validation_mode: "standard" | "quarantine";
+        };
+      }>;
+    };
+    const riskMatrix = {
+      highValueRewardThreshold: matrixFixture.risk_policy.high_value_reward_threshold,
+      repeatedPairEventThreshold: matrixFixture.risk_policy.repeated_pair_event_threshold,
+      blockedAccounts: matrixFixture.risk_policy.blocked_accounts,
+      requiredConfirmationsBySessionType: matrixFixture.risk_policy.required_confirmations_by_session_type,
+    };
+    const sessions = new Map(matrixFixture.sessions.map((session) => [session.session_type, session]));
+    const coOp = sessions.get("co_op_pve")!;
+    const lootable = sessions.get("lootable_arena")!;
+
+    expect(matrixFixture.canonical_authority).toBe(false);
+    expect(matrixFixture.settlement_authority).toBe(false);
+    expect(isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority()).toBe(false);
+
+    const coOpDecision = evaluatePhase15AccountDeviceSessionRiskPolicy(riskMatrix, {
+      sessionId: coOp.session_id,
+      sessionType: coOp.session_type,
+      participants: coOp.participants.map((participant) => ({
+        participantId: participant.participant_id,
+        account: participant.account,
+        deviceId: participant.device_id,
+        characterId: participant.character_id,
+        activeSessionIds: participant.active_session_ids,
+        trustTier: participant.trust_tier,
+      })),
+      rewardAttemptValue: coOp.reward_attempt_value,
+      recentPairEvents: coOp.recent_pair_events,
+      pairEvents: coOp.account_pair_events.map((event) => ({
+        sourceAccount: event.source_account,
+        targetAccount: event.target_account,
+        eventType: event.event_type,
+        count: event.count,
+      })),
+      commandConfirmations: coOp.commands.map((command) => ({
+        participantId: command.participant_id,
+        sequence: command.sequence,
+        confirmations: command.risk_confirmations,
+      })),
+    });
+    expect(coOpDecision).toMatchObject({
+      duplicateDeviceSessionRisk: false,
+      highValueRewardAttempt: false,
+      repeatedPairEvents: 1,
+      recommendedValidationMode: "standard",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+    });
+    expect(coOpDecision.checks).toContain("account_pair_event_graph_evaluated");
+    expect(coOpDecision.checks).toContain("risk_confirmations_complete");
+
+    const coOpRuntime = new Phase15SessionRuntime({
+      sessionId: coOp.session_id,
+      sessionType: coOp.session_type,
+      participants: coOp.participants.map((participant) => participant.participant_id),
+      canonManifestHash: "sha256:" + "1".repeat(64),
+      rulesetHash: "sha256:" + "2".repeat(64),
+      preStateHash: "sha256:" + "3".repeat(64),
+      reconnectGraceMs: 20_000,
+      requiredRiskConfirmations: riskMatrix.requiredConfirmationsBySessionType.co_op_pve,
+      createdAtMs: 10_000,
+    });
+    for (const command of coOp.commands) {
+      expect(
+        coOpRuntime.submitCommand({
+          session_id: coOp.session_id,
+          participant_id: command.participant_id,
+          character_id: coOp.participants.find((participant) => participant.participant_id === command.participant_id)!.character_id,
+          sequence: command.sequence,
+          command_type: command.command_type,
+          payload: { distanceMoved: command.distance_moved },
+          client_timestamp_ms: 10_000 + command.sequence * 100,
+          previous_hash: "sha256:" + "3".repeat(64),
+          risk_confirmations: command.risk_confirmations,
+        }).accepted,
+      ).toBe(true);
+    }
+    const coOpEvidence = coOpRuntime.assembleReplayEvidence({
+      alpha: "sha256:" + "4".repeat(64),
+      beta: "sha256:" + "4".repeat(64),
+    });
+    expect(coOpEvidence.validation_mode).toBe("standard");
+    expect(coOpEvidence.settlement_targets).toEqual(coOp.settlement_targets);
+
+    const lootableDecision = evaluatePhase15AccountDeviceSessionRiskPolicy(riskMatrix, {
+      sessionId: lootable.session_id,
+      sessionType: lootable.session_type,
+      participants: lootable.participants.map((participant) => ({
+        participantId: participant.participant_id,
+        account: participant.account,
+        deviceId: participant.device_id,
+        characterId: participant.character_id,
+        activeSessionIds: participant.active_session_ids,
+        trustTier: participant.trust_tier,
+      })),
+      rewardAttemptValue: lootable.reward_attempt_value,
+      recentPairEvents: lootable.recent_pair_events,
+      pairEvents: lootable.account_pair_events.map((event) => ({
+        sourceAccount: event.source_account,
+        targetAccount: event.target_account,
+        eventType: event.event_type,
+        count: event.count,
+      })),
+      commandConfirmations: lootable.commands.map((command) => ({
+        participantId: command.participant_id,
+        sequence: command.sequence,
+        confirmations: command.risk_confirmations,
+      })),
+    });
+    expect(lootableDecision).toMatchObject({
+      duplicateDeviceSessionRisk: true,
+      highValueRewardAttempt: true,
+      repeatedPairEvents: 4,
+      recommendedValidationMode: "quarantine",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+    });
+    expect(lootableDecision.activeSessionConflicts).toContain(
+      "alpha:lootable_arena_dupe_device_20260601,ranked_pvp_parallel_20260601",
+    );
+    expect(lootableDecision.missingRiskConfirmations).toContain("alpha:2:at_risk_inventory");
+    expect(lootableDecision.riskFlags).toEqual(
+      expect.arrayContaining([
+        "duplicate_device_session_risk",
+        "high_value_reward_attempt",
+        "multi_session_device_graph_conflict",
+        "repeated_pair_events_threshold_exceeded",
+        "restricted_trust_tier_present",
+        "risk_confirmation_missing",
+      ]),
+    );
+
+    const lootableSession = {
+      sessionId: lootable.session_id,
+      sessionType: lootable.session_type,
+      participants: lootable.participants.map((participant) => participant.participant_id),
+      canonManifestHash: "sha256:" + "5".repeat(64),
+      rulesetHash: "sha256:" + "6".repeat(64),
+      preStateHash: "sha256:" + "7".repeat(64),
+      reconnectGraceMs: 15_000,
+      requiredRiskConfirmations: riskMatrix.requiredConfirmationsBySessionType.lootable_arena,
+      createdAtMs: 20_000,
+    };
+    const commandLog: Phase15RuntimeCommand[] = [];
+    for (const command of lootable.commands) {
+      const previousAlpha = commandLog.find(
+        (entry) => entry.participant_id === command.participant_id && entry.sequence === command.sequence - 1,
+      );
+      commandLog.push({
+        session_id: lootable.session_id,
+        participant_id: command.participant_id,
+        character_id: lootable.participants.find((participant) => participant.participant_id === command.participant_id)!.character_id,
+        sequence: command.sequence,
+        command_type: command.command_type,
+        payload: { from: { x: 0, y: 0 }, to: { x: command.distance_moved, y: 0 } },
+        client_timestamp_ms: 20_000 + command.sequence * 100,
+        previous_hash: previousAlpha ? phase15StableHash(previousAlpha) : lootableSession.preStateHash,
+        risk_confirmations: command.risk_confirmations,
+      });
+    }
+    const commandLogHash = buildPhase15CommandLogHash(commandLog);
+    const postStateHashes = { alpha: "sha256:" + "8".repeat(64), beta: "sha256:" + "8".repeat(64) };
+    const replayEvidence: Phase15ReplayEvidence = {
+      schemaVersion: "phase15.session_runtime_replay.v1",
+      authority: "non_canonical_session_runtime",
+      session_id: lootable.session_id,
+      session_type: lootable.session_type,
+      canon_manifest_hash: lootableSession.canonManifestHash,
+      ruleset_hash: lootableSession.rulesetHash,
+      pre_state_hash: lootableSession.preStateHash,
+      command_log_hash: commandLogHash,
+      replay_hash: phase15StableHash({
+        session_id: lootable.session_id,
+        command_log_hash: commandLogHash,
+        post_state_hashes: postStateHashes,
+      }),
+      participant_cursors: { alpha: 2, beta: 1 },
+      post_state_hashes: postStateHashes,
+      desync_detected: false,
+      disconnected_participants: [],
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      risk_workflows: ["lootable_arena_at_risk_inventory_review"],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    };
+    const replayDecision = enforcePhase15AntiCheatReplay({
+      session: lootableSession,
+      replayEvidence,
+      commandLog,
+      duplicateDeviceSessionRisk: lootableDecision.duplicateDeviceSessionRisk,
+      repeatedPairEvents: lootableDecision.repeatedPairEvents,
+      highValueRewardAttempt: lootableDecision.highValueRewardAttempt,
+      rules: {
+        allowedCommandTypes: ["MOVE_UNIT", "BASIC_ATTACK"],
+        maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+        requiredRiskConfirmations: riskMatrix.requiredConfirmationsBySessionType.lootable_arena,
+        validCharactersByParticipant: {
+          alpha: ["alpha-duelist"],
+          beta: ["beta-raider"],
+        },
+      },
+    });
+    expect(replayDecision.settlementGate).toBe("blocked");
+    expect(replayDecision.blockers).toContain("missing_risk_confirmation:alpha:2:at_risk_inventory");
+    expect(replayDecision.flags).toEqual(
+      expect.arrayContaining([
+        "duplicate_device_session_risk",
+        "impossible_movement:beta:1",
+        "repeated_kill_or_loot_pattern",
+        "reward_quarantine_required",
+      ]),
+    );
+    expect(replayDecision.clientSettlementAllowed).toBe(false);
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

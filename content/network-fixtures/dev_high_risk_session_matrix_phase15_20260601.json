@@ -1,0 +1,143 @@
+{
+  "schema_version": "phase15.high_risk_session_matrix.20260601",
+  "authority": "local_fixture_not_canonical",
+  "canonical_authority": false,
+  "settlement_authority": false,
+  "risk_policy": {
+    "high_value_reward_threshold": 500,
+    "repeated_pair_event_threshold": 3,
+    "blocked_accounts": ["0xffffffffffffffffffffffffffffffffffffffff"],
+    "required_confirmations_by_session_type": {
+      "co_op_pve": ["shared_loot"],
+      "lootable_arena": ["lootable_match", "at_risk_inventory"],
+      "hostile_zone_pvp": ["hostile_zone", "corpse_ghost_risk"],
+      "bounty_pursuit": ["bounty_exception", "pvp_exposure"],
+      "hardcore_zone": ["hardcore_death", "resurrection_window"]
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "co_op_elite_patrol_20260601",
+      "session_type": "co_op_pve",
+      "risk_tier": "standard_review",
+      "participants": [
+        {
+          "participant_id": "alpha",
+          "account": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "device_id": "device-alpha",
+          "character_id": "alpha-medic",
+          "active_session_ids": ["co_op_elite_patrol_20260601"],
+          "trust_tier": "standard"
+        },
+        {
+          "participant_id": "beta",
+          "account": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "device_id": "device-beta",
+          "character_id": "beta-vanguard",
+          "active_session_ids": ["co_op_elite_patrol_20260601"],
+          "trust_tier": "trusted"
+        }
+      ],
+      "settlement_targets": ["xp_progression_settlement", "pve_loot_settlement"],
+      "reward_attempt_value": 250,
+      "recent_pair_events": 0,
+      "account_pair_events": [
+        {
+          "source_account": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "target_account": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "event_type": "assist",
+          "count": 1
+        }
+      ],
+      "commands": [
+        {
+          "participant_id": "alpha",
+          "sequence": 1,
+          "command_type": "HEAL_ALLY",
+          "risk_confirmations": ["shared_loot"],
+          "distance_moved": 1
+        },
+        {
+          "participant_id": "beta",
+          "sequence": 1,
+          "command_type": "BASIC_ATTACK",
+          "risk_confirmations": ["shared_loot"],
+          "distance_moved": 2
+        }
+      ],
+      "expected_policy_result": {
+        "duplicate_device_session_risk": false,
+        "high_value_reward_attempt": false,
+        "minimum_validation_mode": "standard"
+      }
+    },
+    {
+      "session_id": "lootable_arena_dupe_device_20260601",
+      "session_type": "lootable_arena",
+      "risk_tier": "high_review_required",
+      "participants": [
+        {
+          "participant_id": "alpha",
+          "account": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "device_id": "shared-device",
+          "character_id": "alpha-duelist",
+          "active_session_ids": ["lootable_arena_dupe_device_20260601", "ranked_pvp_parallel_20260601"],
+          "trust_tier": "new"
+        },
+        {
+          "participant_id": "beta",
+          "account": "0xcccccccccccccccccccccccccccccccccccccccc",
+          "device_id": "shared-device",
+          "character_id": "beta-raider",
+          "active_session_ids": ["lootable_arena_dupe_device_20260601"],
+          "trust_tier": "restricted"
+        }
+      ],
+      "settlement_targets": ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      "reward_attempt_value": 1250,
+      "recent_pair_events": 4,
+      "account_pair_events": [
+        {
+          "source_account": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "target_account": "0xcccccccccccccccccccccccccccccccccccccccc",
+          "event_type": "kill",
+          "count": 4
+        },
+        {
+          "source_account": "0xcccccccccccccccccccccccccccccccccccccccc",
+          "target_account": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_type": "loot",
+          "count": 4
+        }
+      ],
+      "commands": [
+        {
+          "participant_id": "alpha",
+          "sequence": 1,
+          "command_type": "MOVE_UNIT",
+          "risk_confirmations": ["lootable_match", "at_risk_inventory"],
+          "distance_moved": 3
+        },
+        {
+          "participant_id": "alpha",
+          "sequence": 2,
+          "command_type": "BASIC_ATTACK",
+          "risk_confirmations": ["lootable_match"],
+          "distance_moved": 0
+        },
+        {
+          "participant_id": "beta",
+          "sequence": 1,
+          "command_type": "MOVE_UNIT",
+          "risk_confirmations": ["lootable_match", "at_risk_inventory"],
+          "distance_moved": 8
+        }
+      ],
+      "expected_policy_result": {
+        "duplicate_device_session_risk": true,
+        "high_value_reward_attempt": true,
+        "minimum_validation_mode": "quarantine"
+      }
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "phase21.godot_export_execution_cli.v1",
+  "authority": "non_canonical_godot_export_executor",
+  "canonicalAuthority": false,
+  "status": "failed",
+  "projectPath": "apps/godot-client/project",
+  "selectedTargets": [
+    "android",
+    "ios",
+    "windows",
+    "macos",
+    "linux",
+    "web"
+  ],
+  "exportCommands": [
+    {
+      "target": "android",
+      "presetName": "android_dev_unsigned",
+      "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "android_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\android\\frontierbattle-android-dev-unsigned.apk"
+      ],
+      "exitCode": 0
+    },
+    {
+      "target": "ios",
+      "presetName": "ios_dev_unsigned",
+      "artifactPath": "build/exports/ios/frontierbattle-ios-dev-unsigned.zip",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "ios_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\ios\\frontierbattle-ios-dev-unsigned.zip"
+      ],
+      "exitCode": 1
+    },
+    {
+      "target": "windows",
+      "presetName": "windows_desktop_dev_unsigned",
+      "artifactPath": "build/exports/windows/frontierbattle-windows-dev-unsigned.exe",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "windows_desktop_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\windows\\frontierbattle-windows-dev-unsigned.exe"
+      ],
+      "exitCode": 0
+    },
+    {
+      "target": "macos",
+      "presetName": "macos_desktop_dev_unsigned",
+      "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "macos_desktop_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\macos\\frontierbattle-macos-dev-unsigned.zip"
+      ],
+      "exitCode": 0
+    },
+    {
+      "target": "linux",
+      "presetName": "linux_desktop_dev_unsigned",
+      "artifactPath": "build/exports/linux/frontierbattle-linux-dev-unsigned.x86_64",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "linux_desktop_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\linux\\frontierbattle-linux-dev-unsigned.x86_64"
+      ],
+      "exitCode": 0
+    },
+    {
+      "target": "web",
+      "presetName": "web_dev_unsigned",
+      "artifactPath": "build/exports/web/index.html",
+      "command": [
+        "godot",
+        "--headless",
+        "--path",
+        "apps/godot-client/project",
+        "--export-release",
+        "web_dev_unsigned",
+        "C:\\dev\\FrontierBattle\\build\\exports\\web\\index.html"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "target": "android",
+      "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
+      "sha256": "sha256:54c7b3e937b185c2e5f6f81c996333a622a8d9ac5899a20c0c3cce63c9f30b6a",
+      "unsignedDevProfile": true,
+      "executedExport": true,
+      "smokeTestPassed": true,
+      "signingEvidencePresent": false,
+      "notarizationEvidencePresent": false,
+      "platformPolicyReviewPresent": false,
+      "secretsBundled": false
+    },
+    {
+      "target": "windows",
+      "artifactPath": "build/exports/windows/frontierbattle-windows-dev-unsigned.exe",
+      "sha256": "sha256:bcd7383e5da5d6e2c9089472e16a1f7c58cb3f7e5d5a960cfce975bc9ddc5e59",
+      "unsignedDevProfile": true,
+      "executedExport": true,
+      "smokeTestPassed": true,
+      "signingEvidencePresent": false,
+      "notarizationEvidencePresent": false,
+      "platformPolicyReviewPresent": false,
+      "secretsBundled": false
+    },
+    {
+      "target": "macos",
+      "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
+      "sha256": "sha256:3e90cada8a50b2b6a492570004980965fe0aa47edd05be019cbb5d66ec92b813",
+      "unsignedDevProfile": true,
+      "executedExport": true,
+      "smokeTestPassed": true,
+      "signingEvidencePresent": false,
+      "notarizationEvidencePresent": false,
+      "platformPolicyReviewPresent": false,
+      "secretsBundled": false
+    },
+    {
+      "target": "linux",
+      "artifactPath": "build/exports/linux/frontierbattle-linux-dev-unsigned.x86_64",
+      "sha256": "sha256:2c78919325d7f29fa7607287c7c1eeac367ea4c94e7b8b6f5f4c6b20492f73d0",
+      "unsignedDevProfile": true,
+      "executedExport": true,
+      "smokeTestPassed": true,
+      "signingEvidencePresent": false,
+      "notarizationEvidencePresent": false,
+      "platformPolicyReviewPresent": false,
+      "secretsBundled": false
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.html",
+      "sha256": "sha256:9b4afb669dfd45a041bdada4f2021fd40b9c6932ac89714eae89bd55f9df8274",
+      "unsignedDevProfile": true,
+      "executedExport": true,
+      "smokeTestPassed": true,
+      "signingEvidencePresent": false,
+      "notarizationEvidencePresent": false,
+      "platformPolicyReviewPresent": false,
+      "secretsBundled": false
+    }
+  ],
+  "platformReview": {
+    "schemaVersion": "phase21.platform_export_execution.v1",
+    "authority": "non_canonical_platform_export_execution_gate",
+    "status": "blocked",
+    "checks": [
+      "platform_export_artifacts_parsed",
+      "godot_export_templates_installed"
+    ],
+    "blockers": [
+      "export_signing_evidence_missing:android",
+      "export_platform_policy_review_missing:android",
+      "export_signing_evidence_missing:windows",
+      "export_signing_evidence_missing:macos",
+      "export_notarization_evidence_missing:macos",
+      "export_platform_policy_review_missing:web",
+      "export_artifact_missing:ios",
+      "release_manifest_export_update_missing",
+      "platform_export_hashes_missing",
+      "deterministic_replay_export_smoke_missing",
+      "telemetry_redaction_export_smoke_missing"
+    ],
+    "warnings": [
+      "platform_export_execution_gate_is_not_store_or_release_approval",
+      "export_uses_unsigned_dev_profile:android",
+      "export_uses_unsigned_dev_profile:windows",
+      "export_uses_unsigned_dev_profile:macos",
+      "export_uses_unsigned_dev_profile:linux",
+      "export_uses_unsigned_dev_profile:web"
+    ],
+    "requiredTargets": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web"
+    ],
+    "canonicalAuthority": false
+  },
+  "checks": [
+    "godot_export_presets_loaded",
+    "readiness:godot_export_presets_parsed",
+    "readiness:godot_export_expected_platforms_present",
+    "readiness:godot_export_profiles_are_dev_unsigned_scaffolds",
+    "readiness:godot_export_signing_material_absent",
+    "readiness:godot_web_export_gdscript_first",
+    "readiness:godot_export_profile_count_matches_checklists",
+    "godot_export_executed:android",
+    "godot_export_artifact_hashed:android",
+    "godot_export_executed:windows",
+    "godot_export_artifact_hashed:windows",
+    "godot_export_executed:macos",
+    "godot_export_artifact_hashed:macos",
+    "godot_export_executed:linux",
+    "godot_export_artifact_hashed:linux",
+    "godot_export_executed:web",
+    "godot_export_artifact_hashed:web"
+  ],
+  "blockers": [
+    "godot_export_command_failed:ios"
+  ],
+  "warnings": [
+    "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
+    "readiness:export_profile_not_production_ready:android_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:ios_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:windows_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:macos_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:linux_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "readiness:export_profile_not_production_ready:web_dev_unsigned:platform_export_execution_signing_and_store_review_required",
+    "godot_export_stderr:ios:ERROR: Cannot export project with preset \"ios_dev_unsigned\" due to configuration errors:\r\nApp Store Team ID not specified.\r\n\r\n\r\n   at: _fs_changed (editor/editor_node.cpp:1332)\r\nERROR: Project export for preset \"ios_dev_unsigned\" failed.\r\n   at: _fs_changed (editor/editor_node.cpp:1348)\r\n",
+    "platform_review:platform_export_execution_gate_is_not_store_or_release_approval",
+    "platform_review:export_uses_unsigned_dev_profile:android",
+    "platform_review:export_uses_unsigned_dev_profile:windows",
+    "platform_review:export_uses_unsigned_dev_profile:macos",
+    "platform_review:export_uses_unsigned_dev_profile:linux",
+    "platform_review:export_uses_unsigned_dev_profile:web"
+  ]
+}

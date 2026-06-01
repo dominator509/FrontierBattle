@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_network_session_replay_desync_boundaries()
+	_test_phase15_high_risk_session_matrix_fixture()
 	_test_phase16_hosting_reconnect_fallback_migration_boundaries()
 	_test_phase08_world_sync_cache_repair_boundaries()
 	_test_phase09_gui_update_overlay_states()
@@ -32,7 +33,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 27 checks")
+		print("Godot phase scaffold tests passed: 28 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -732,6 +733,58 @@ func _test_network_session_replay_desync_boundaries() -> void:
 	var quarantine: Dictionary = settlement.recommend_settlement({"valid": true, "suspicious": true})
 	_expect(quarantine.get("recommendation") == "quarantine_review", "network settlement suspicious result is quarantined")
 	_expect(quarantine.get("canonical_change") == false, "network settlement client cannot make canonical change")
+
+func _test_phase15_high_risk_session_matrix_fixture() -> void:
+	var risk_gate = _load_repo_script("engine/network-runtime/phase15_network_risk_gate_20260521.gd").new()
+	var session_state = _load_repo_script("engine/network-runtime/phase15_session_state_20260521.gd").new()
+	var settlement = _load_repo_script("engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd").new()
+	var matrix: Dictionary = _read_repo_json("content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json")
+	var risk_policy: Dictionary = matrix.get("risk_policy", {})
+	var sessions: Array = matrix.get("sessions", [])
+	var co_op: Dictionary = {}
+	var lootable: Dictionary = {}
+
+	for entry in sessions:
+		if entry is Dictionary:
+			if entry.get("session_type", "") == "co_op_pve":
+				co_op = entry
+			if entry.get("session_type", "") == "lootable_arena":
+				lootable = entry
+
+	_expect(matrix.get("canonical_authority") == false, "phase15 high-risk matrix is not canonical authority")
+	_expect(matrix.get("settlement_authority") == false, "phase15 high-risk matrix is not settlement authority")
+	_expect(not co_op.is_empty(), "phase15 matrix includes co-op PvE fixture")
+	_expect(not lootable.is_empty(), "phase15 matrix includes lootable PvP fixture")
+	_expect(co_op.get("settlement_targets", []).has("xp_progression_settlement"), "co-op fixture targets XP settlement review")
+	_expect(co_op.get("settlement_targets", []).has("pve_loot_settlement"), "co-op fixture targets PvE loot settlement review")
+	_expect(int(co_op.get("recent_pair_events", -1)) == 0, "co-op fixture starts from clean pair-event graph")
+
+	var required_warnings: Array[String] = risk_gate.required_warnings(lootable.get("session_type", ""))
+	_expect(required_warnings.has("lootable_match"), "lootable matrix requires lootable warning")
+	_expect(required_warnings.has("at_risk_inventory"), "lootable matrix requires inventory warning")
+	_expect(risk_gate.is_confirmation_required(lootable.get("session_type", "")), "lootable matrix requires confirmation")
+	_expect(int(lootable.get("reward_attempt_value", 0)) > int(risk_policy.get("high_value_reward_threshold", 0)), "lootable matrix covers high-value reward attempts")
+	_expect(int(lootable.get("recent_pair_events", 0)) >= int(risk_policy.get("repeated_pair_event_threshold", 0)), "lootable matrix covers repeated pair events")
+
+	var participants: Array = lootable.get("participants", [])
+	_expect(participants.size() == 2, "lootable matrix covers two PvP participants")
+	if participants.size() == 2:
+		_expect(participants[0].get("device_id", "") == participants[1].get("device_id", ""), "lootable matrix covers shared-device risk")
+		_expect(participants[0].get("active_session_ids", []).size() > 1, "lootable matrix covers active-session graph conflict")
+
+	var commands: Array = lootable.get("commands", [])
+	_expect(commands.size() == 3, "lootable matrix covers multiple command-risk cases")
+	session_state.session_id = lootable.get("session_id", "")
+	session_state.session_type = lootable.get("session_type", "")
+	_expect(session_state.advance_cursor(int(commands[0].get("sequence", 0))), "lootable matrix cursor accepts first command")
+	_expect(session_state.advance_cursor(int(commands[1].get("sequence", 0))), "lootable matrix cursor accepts next command")
+	_expect(not session_state.advance_cursor(int(commands[1].get("sequence", 0))), "lootable matrix cursor rejects duplicate command")
+	_expect(not commands[1].get("risk_confirmations", []).has("at_risk_inventory"), "lootable matrix includes missing confirmation case")
+	_expect(int(commands[2].get("distance_moved", 0)) > 3, "lootable matrix includes impossible movement case")
+
+	var quarantine: Dictionary = settlement.recommend_settlement({"valid": true, "suspicious": true})
+	_expect(quarantine.get("recommendation") == "quarantine_review", "lootable matrix suspicious result is quarantined")
+	_expect(quarantine.get("canonical_change") == false, "lootable matrix settlement client remains non-canonical")
 
 func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
 	var host_manifest_model = _load_repo_script("engine/hosting-runtime/phase16_host_manifest_model_20260521.gd").new()

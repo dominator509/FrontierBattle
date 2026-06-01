@@ -184,7 +184,7 @@ export async function buildPhase21GodotExportExecutionReport(
 
   const platformReview = evaluatePhase21PlatformExportExecutionReadiness({
     artifacts,
-    exportTemplatesInstalled: blockers.length === 0,
+    exportTemplatesInstalled: exportCommands.length > 0,
     releaseManifestUpdated: false,
     artifactHashesRecorded: artifacts.length === profiles.length,
     deterministicReplaySmokePassed: artifacts.length === profiles.length,

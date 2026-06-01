@@ -21,6 +21,7 @@ required = [
     f"content/network-fixtures/dev_network_session_phase15_{DATE}.json",
     f"content/network-fixtures/dev_network_command_phase15_{DATE}.json",
     f"content/network-fixtures/dev_network_match_result_phase15_{DATE}.json",
+    "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json",
 ]
 runtime = [
     "phase15_authoritative_validation_client_20260521.gd",
@@ -36,6 +37,7 @@ runtime = [
 ]
 ts_files = [
     "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
+    "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
@@ -70,6 +72,20 @@ result_fixture = json.loads((ROOT / f"content/network-fixtures/dev_network_match
 assert_matches_schema(result_fixture, result_schema, "Phase 15 network match result fixture")
 assert result_fixture["evidence_only"] is True
 assert result_fixture["settlement_recommendation"] in result_schema["properties"]["settlement_recommendation"]["enum"]
+matrix_fixture = json.loads((ROOT / "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json").read_text(encoding="utf-8"))
+assert matrix_fixture["canonical_authority"] is False
+assert matrix_fixture["settlement_authority"] is False
+matrix_sessions = {session["session_type"]: session for session in matrix_fixture["sessions"]}
+assert "co_op_pve" in matrix_sessions and "lootable_arena" in matrix_sessions
+assert "xp_progression_settlement" in matrix_sessions["co_op_pve"]["settlement_targets"]
+assert "pve_loot_settlement" in matrix_sessions["co_op_pve"]["settlement_targets"]
+lootable_matrix = matrix_sessions["lootable_arena"]
+assert lootable_matrix["participants"][0]["device_id"] == lootable_matrix["participants"][1]["device_id"]
+assert len(lootable_matrix["participants"][0]["active_session_ids"]) > 1
+assert lootable_matrix["recent_pair_events"] >= matrix_fixture["risk_policy"]["repeated_pair_event_threshold"]
+assert lootable_matrix["reward_attempt_value"] >= matrix_fixture["risk_policy"]["high_value_reward_threshold"]
+assert any("at_risk_inventory" not in command["risk_confirmations"] for command in lootable_matrix["commands"])
+assert any(command["distance_moved"] > 3 for command in lootable_matrix["commands"])
 
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
@@ -101,6 +117,18 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in replay_enforcer, f"anti-cheat replay enforcer missing enforcement term: {term}"
+risk_policy = (ROOT / "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts").read_text(encoding="utf-8")
+for term in [
+    "non_canonical_local_risk_policy_fixture",
+    "activeSessionConflicts",
+    "command_level_confirmations_evaluated",
+    "account_pair_event_graph_evaluated",
+    "duplicate_device_session_risk",
+    "high_value_reward_attempt",
+    "multi_session_device_graph_conflict",
+    "settlementAuthority: false",
+]:
+    assert term in risk_policy, f"risk policy missing local graph fixture term: {term}"
 settlement = (ROOT / "engine/network-runtime" / f"phase15_settlement_pipeline_client_{DATE}.gd").read_text(encoding="utf-8")
 assert "canonical_change" in settlement and "false" in settlement.lower()
 
