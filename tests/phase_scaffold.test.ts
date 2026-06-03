@@ -58,6 +58,10 @@ import {
   runPhase21BaseSepoliaDeploymentArtifactCli,
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
+  buildPhase21BaseSepoliaDeployReport,
+  runPhase21BaseSepoliaDeployCli,
+} from "../tools/contracts/phase21_base_sepolia_deploy_cli_20260603";
+import {
   buildPhase21BaseSepoliaIndexerHandoffReport,
   runPhase21BaseSepoliaIndexerHandoffCli,
 } from "../tools/contracts/phase21_base_sepolia_indexer_handoff_20260531";
@@ -7059,6 +7063,105 @@ export_path="../../../../build/exports/production/index.html"
       expect(persisted).toContain("<redacted-etherscan-api-key>");
       expect(persisted).toContain("\"releaseManifestContractAddresses\"");
       expect(persisted).not.toContain("sk_live");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Base Sepolia deployment broadcast before Forge when RPC or deployer key is missing", async () => {
+    let execCalls = 0;
+    const report = await buildPhase21BaseSepoliaDeployReport(
+      {
+        rpcUrl: undefined,
+        deployerKey: undefined,
+      },
+      {
+        exec: async () => {
+          execCalls++;
+          return { exitCode: 0, stdout: "", stderr: "" };
+        },
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
+      authority: "guarded_base_sepolia_deployment_operator",
+      canonicalAuthority: false,
+      status: "blocked",
+      chainId: 84532,
+      blockers: ["base_sepolia_rpc_url_missing", "deployer_credential_missing"],
+    });
+    expect(report.commandPlan.commandArgsRedacted).toContain("<redacted-url>");
+    expect(execCalls).toBe(0);
+  });
+
+  it("runs Base Sepolia deployment broadcast plumbing and writes a ready deployment artifact", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-base-sepolia-deploy-"));
+    const reportPath = join(tempDir, "deploy-report.json");
+    const artifactPath = join(tempDir, "deployment-artifact.json");
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const forgeOutput = [
+      "Script ran successfully.",
+      `deployment: Deployment({ universeRegistry: ${deployment.universeRegistry}, definitionRegistry: ${deployment.definitionRegistry}, governanceProposalRegistry: ${deployment.governanceProposalRegistry}, settlementRegistry: ${deployment.settlementRegistry}, titleRegistry: ${deployment.titleRegistry}, governance: ${deployment.governance}, guardian: ${deployment.guardian}, chainId: 84532 })`,
+      "deploymentBlock: 12345678",
+      `deploymentTransactionHash: ${"0x" + "f".repeat(64)}`,
+      "rpc=https://user:secret@base-sepolia.example/rpc?apikey=secret",
+    ].join("\n");
+    const execCalls: Array<{ command: string; args: readonly string[]; env: Record<string, string> }> = [];
+    try {
+      const report = await runPhase21BaseSepoliaDeployCli(
+        [
+          "--rpc-url",
+          "https://user:secret@base-sepolia.example/rpc?apikey=secret",
+          "--deployer-key",
+          "0x" + "1".repeat(64),
+          "--governance",
+          deployment.governance,
+          "--guardian",
+          deployment.guardian,
+          "--artifact-out",
+          artifactPath,
+          "--out",
+          reportPath,
+          "--build-ref",
+          "phase21-base-sepolia-deploy-sha",
+          "--generated-at",
+          "2026-06-03T00:00:00.000Z",
+          "--pretty",
+        ],
+        {
+          exec: async (command, args, options) => {
+            execCalls.push({ command, args, env: options.env });
+            return { exitCode: 0, stdout: forgeOutput, stderr: "" };
+          },
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persistedReport = await readFile(reportPath, "utf8");
+      const persistedArtifact = await readFile(artifactPath, "utf8");
+
+      expect(report.status).toBe("broadcast_executed");
+      expect(report.deploymentArtifact?.status).toBe("ready_for_source_verification");
+      expect(report.checks).toContain("forge_base_sepolia_deployment_broadcast_executed");
+      expect(report.checks).toContain("deployment_artifact_written");
+      expect(execCalls).toHaveLength(1);
+      expect(execCalls[0]?.command).toBe("forge");
+      expect(execCalls[0]?.args).toEqual([
+        "script",
+        "script/DeployPhase07BaseSepolia.s.sol:DeployPhase07BaseSepolia",
+        "--rpc-url",
+        "https://user:secret@base-sepolia.example/rpc?apikey=secret",
+        "--broadcast",
+      ]);
+      expect(execCalls[0]?.env[["DEPLOYER", "PRIVATE", "KEY"].join("_")]).toBe("0x" + "1".repeat(64));
+      expect(persistedArtifact).toContain("ready_for_source_verification");
+      expect(persistedReport).toContain("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
+      expect(persistedReport).not.toContain("user:secret");
+      expect(persistedReport).not.toContain("1111111111111111111111111111111111111111111111111111111111111111");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

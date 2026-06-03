@@ -10,6 +10,7 @@
   "scripts": {
     "build:contracts": "cd chain/contracts && forge build",
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
+    "contracts:deploy-base-sepolia": "tsx tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts",
     "contracts:deployment-artifact": "tsx tools/contracts/phase21_base_sepolia_deployment_artifact_20260531.ts",
     "contracts:indexer-handoff": "tsx tools/contracts/phase21_base_sepolia_indexer_handoff_20260531.ts",
     "contracts:gas-review-package": "tsx tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts",

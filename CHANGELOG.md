@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-03 - Phase 21 Base Sepolia Deploy CLI
+- Added `npm run contracts:deploy-base-sepolia` to execute the guarded Base Sepolia Foundry deployment script when RPC/deployer credentials are supplied.
+- The command blocks before Forge when RPC or deployer key inputs are missing, redacts RPC/key material, parses deployment addresses plus block/transaction evidence, and writes the existing deployment artifact shape for source verification and post-deploy checks.
+- Expanded Vitest coverage to 157 tests for pre-broadcast blocking and deployment-artifact persistence from broadcast output.
+
 ## 2026-06-01 - Phase 21 Contract Gas Review Package CLI
 - Added `npm run contracts:gas-review-package` to package the current Foundry gas snapshot, Phase 21 gas budget manifest, and optional formal gas-review evidence into a deterministic operator report.
 - The report includes scaffold budget measurements, headroom summaries, formal-review readiness blockers, and non-canonical warnings without claiming audit, reviewer, or mainnet approval.

@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-03 - Base Sepolia Deploy CLI
+- Added `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` and `npm run contracts:deploy-base-sepolia`.
+- The command runs `script/DeployPhase07BaseSepolia.s.sol:DeployPhase07BaseSepolia` with `forge script --broadcast` only when Base Sepolia RPC and deployer key inputs are configured, redacts RPC/key material, and captures deployment addresses plus block/transaction evidence into the existing Phase 21 deployment artifact shape.
+- Expanded Vitest coverage from 155 to 157 tests for pre-broadcast blocking and deployment-artifact persistence while keeping funded RPC/key access, actual Base Sepolia execution, source verification, post-deploy checks, audit, and production approval external.
+
 ## 2026-06-01 - Contract Gas Review Package CLI
 - Added `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts` and `npm run contracts:gas-review-package`.
 - The command reads the current Foundry `.gas-snapshot`, the Phase 21 gas budget manifest, and optional formal-review evidence JSON, then emits a deterministic non-canonical review package with scaffold measurements, headroom summaries, formal-review readiness status, and external blocker details.
