@@ -25,7 +25,7 @@ Continue turning scaffold gates into executable production gates: use the Base S
 ## Patch 2026-06-04 Indexer Container Package
 
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, and `npm run indexer:container-package` so the supervised Phase 08/21 indexer/API runtime has a concrete container packaging path.
-- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only when operator RPC/database inputs are unredacted, and emits redacted docker build/run commands without granting canonical authority.
+- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only when operator RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres via `--compose-postgres`.
 - This reduces the hosted/deployed service packaging software gap. It does not replace hosted service execution, production Postgres migration/dry-run evidence, deployed monitoring, external DR approval, or release approval.
 
 ## Patch 2026-06-04 Indexer Rebuild Script CLI

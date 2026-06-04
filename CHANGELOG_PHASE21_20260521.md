@@ -23,7 +23,7 @@
 
 ## 2026-06-04 - Indexer Container Package
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`, and `npm run indexer:container-package`.
-- The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, and emits redacted docker build/run commands.
+- The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres.
 - Reports keep `canonicalAuthority: false` and explicitly preserve that the package is not hosted deployment, production database, monitoring, or release approval evidence.
 - Expanded Vitest coverage from 178 to 180 tests for ready container package generation and blocked non-deployable inputs.
 

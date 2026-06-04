@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Phase21BaseSepoliaIndexerHandoffReport } from "../contracts/phase21_base_sepolia_indexer_handoff_20260531";
 import {
@@ -14,10 +15,12 @@ export interface Phase21IndexerContainerPackageReport {
   handoffPath: string;
   dockerfilePath: string;
   envOutputPath?: string;
+  composeOutputPath?: string;
   imageName: string;
   runtimeEnvRedacted: Record<string, string>;
   dockerBuildCommand: string;
   dockerRunCommand: string;
+  dockerComposeCommand?: string;
   runtimeConfigStatus: "ready_for_dry_run" | "blocked";
   runtimeConfigBlockers: readonly string[];
   checks: readonly string[];
@@ -37,19 +40,22 @@ interface ParsedArgs {
   handoffPath: string;
   dockerfilePath: string;
   envOutputPath?: string;
+  composeOutputPath?: string;
   reportPath?: string;
   rpcUrl?: string;
   databaseUrl?: string;
   healthPort?: string;
   confirmationDepth?: string;
   imageName: string;
+  composePostgres: boolean;
   pretty: boolean;
 }
 
 const DEFAULT_DOCKERFILE_PATH = "deploy/indexer/Dockerfile";
 const DEFAULT_IMAGE_NAME = "frontierbattle-indexer:phase21";
+const COMPOSE_DATABASE_URL = "postgres://frontierbattle:frontierbattle@frontierbattle-indexer-postgres:5432/frontierbattle";
 const USAGE = [
-  "Usage: npm run indexer:container-package -- --handoff <base-sepolia-indexer-handoff.json> --env-out <indexer.env> [--dockerfile <path>] [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--image-name <name>] [--pretty]",
+  "Usage: npm run indexer:container-package -- --handoff <base-sepolia-indexer-handoff.json> --env-out <indexer.env> [--compose-out <compose.yml>] [--compose-postgres] [--dockerfile <path>] [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--image-name <name>] [--pretty]",
   "",
   "Environment fallbacks:",
   "  BASE_SEPOLIA_RPC_URL or PHASE08_INDEXER_RPC_URL or RPC_URL",
@@ -68,6 +74,9 @@ export async function runPhase21IndexerContainerPackageCli(
   if (report.status === "ready_for_container_build" && parsed.envOutputPath) {
     await io.writeText(parsed.envOutputPath, renderEnvFile(buildRuntimeEnv(handoff, parsed, io.env)));
   }
+  if (report.status === "ready_for_container_build" && parsed.composeOutputPath) {
+    await io.writeText(parsed.composeOutputPath, renderComposeFile(report));
+  }
 
   const reportJson = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.reportPath) await io.writeText(parsed.reportPath, reportJson);
@@ -85,11 +94,13 @@ export function buildPhase21IndexerContainerPackageReport(
     handoffPath: string;
     dockerfilePath: string;
     envOutputPath?: string;
+    composeOutputPath?: string;
     rpcUrl?: string;
     databaseUrl?: string;
     healthPort?: string;
     confirmationDepth?: string;
     imageName: string;
+    composePostgres: boolean;
   },
   env: Record<string, string | undefined>,
 ): Phase21IndexerContainerPackageReport {
@@ -113,10 +124,14 @@ export function buildPhase21IndexerContainerPackageReport(
     handoffPath: options.handoffPath,
     dockerfilePath: options.dockerfilePath,
     envOutputPath: options.envOutputPath,
+    composeOutputPath: options.composeOutputPath,
     imageName: options.imageName,
     runtimeEnvRedacted: redactRuntimeEnv(runtimeEnv),
     dockerBuildCommand: `docker build -f ${options.dockerfilePath} -t ${options.imageName} .`,
     dockerRunCommand: `docker run --rm --env-file ${options.envOutputPath ?? "<env-file>"} -p ${healthPort}:${healthPort} ${options.imageName}`,
+    dockerComposeCommand: options.composeOutputPath
+      ? `docker compose -f ${options.composeOutputPath} up --build frontierbattle-indexer`
+      : undefined,
     runtimeConfigStatus: runtimeConfig.status,
     runtimeConfigBlockers: runtimeConfig.blockers,
     checks:
@@ -126,6 +141,7 @@ export function buildPhase21IndexerContainerPackageReport(
             "indexer_dockerfile_validated",
             "runtime_env_validated",
             "container_env_file_ready",
+            ...(options.composeOutputPath ? ["container_compose_file_ready"] : []),
             "container_package_report_redacted",
           ]
         : [],
@@ -133,6 +149,7 @@ export function buildPhase21IndexerContainerPackageReport(
     warnings: [
       "container_package_is_operator_setup_not_hosted_deployment_evidence",
       "indexer_api_is_rebuildable_not_canonical",
+      ...(options.composePostgres ? ["compose_postgres_is_local_rehearsal_not_production_database_evidence"] : []),
       "hosted_service_url_monitoring_and_production_database_evidence_remain_external",
     ],
   };
@@ -145,6 +162,7 @@ function buildRuntimeEnv(
     databaseUrl?: string;
     healthPort?: string;
     confirmationDepth?: string;
+    composePostgres?: boolean;
   },
   env: Record<string, string | undefined>,
 ): Record<string, string> {
@@ -161,6 +179,7 @@ function buildRuntimeEnv(
       options.databaseUrl ??
       env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl] ??
       env.DATABASE_URL ??
+      (isComposePostgresOption(options) ? COMPOSE_DATABASE_URL : undefined) ??
       handoff.runtimeEnv[PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl] ??
       "",
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort]:
@@ -174,6 +193,10 @@ function buildRuntimeEnv(
       handoff.runtimeEnv[PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth] ??
       "",
   };
+}
+
+function isComposePostgresOption(options: { composePostgres?: boolean }): boolean {
+  return options.composePostgres === true;
 }
 
 function validateHandoff(handoff: Phase21BaseSepoliaIndexerHandoffReport): string[] {
@@ -215,6 +238,47 @@ function renderEnvFile(runtimeEnv: Record<string, string>): string {
     .join("\n")}\n`;
 }
 
+function renderComposeFile(report: Phase21IndexerContainerPackageReport): string {
+  const healthPort = report.runtimeEnvRedacted[PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort] || "8080";
+  const usesComposePostgres =
+    report.runtimeEnvRedacted[PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl]?.includes("frontierbattle-indexer-postgres") ??
+    false;
+  return [
+    "services:",
+    "  frontierbattle-indexer:",
+    `    image: ${report.imageName}`,
+    "    env_file:",
+    `      - ${resolve(report.envOutputPath ?? "indexer.env")}`,
+    "    ports:",
+    `      - \"${healthPort}:${healthPort}\"`,
+    ...(usesComposePostgres
+      ? [
+          "    depends_on:",
+          "      frontierbattle-indexer-postgres:",
+          "        condition: service_healthy",
+          "",
+          "  frontierbattle-indexer-postgres:",
+          "    image: postgres:16-alpine",
+          "    environment:",
+          "      POSTGRES_USER: frontierbattle",
+          "      POSTGRES_PASSWORD: frontierbattle",
+          "      POSTGRES_DB: frontierbattle",
+          "    healthcheck:",
+          "      test: [\"CMD-SHELL\", \"pg_isready -U frontierbattle -d frontierbattle\"]",
+          "      interval: 5s",
+          "      timeout: 5s",
+          "      retries: 12",
+          "    volumes:",
+          "      - frontierbattle-indexer-postgres-data:/var/lib/postgresql/data",
+          "",
+          "volumes:",
+          "  frontierbattle-indexer-postgres-data:",
+        ]
+      : []),
+    "",
+  ].join("\n");
+}
+
 function escapeEnvValue(value: string): string {
   if (/^[A-Za-z0-9_./:@,?&=%+-]+$/.test(value)) return value;
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -251,6 +315,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
   const parsed: Partial<ParsedArgs> = {
     dockerfilePath: DEFAULT_DOCKERFILE_PATH,
     imageName: DEFAULT_IMAGE_NAME,
+    composePostgres: false,
     pretty: false,
   };
   for (let index = 0; index < args.length; index++) {
@@ -260,11 +325,16 @@ function parseArgs(args: readonly string[]): ParsedArgs {
       parsed.pretty = true;
       continue;
     }
+    if (arg === "--compose-postgres") {
+      parsed.composePostgres = true;
+      continue;
+    }
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--handoff") parsed.handoffPath = value;
     else if (arg === "--dockerfile") parsed.dockerfilePath = value;
     else if (arg === "--env-out") parsed.envOutputPath = value;
+    else if (arg === "--compose-out") parsed.composeOutputPath = value;
     else if (arg === "--report") parsed.reportPath = value;
     else if (arg === "--rpc-url") parsed.rpcUrl = value;
     else if (arg === "--database-url") parsed.databaseUrl = value;

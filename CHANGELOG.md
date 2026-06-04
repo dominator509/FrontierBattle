@@ -2,7 +2,7 @@
 
 ## 2026-06-04 - Phase 21 Indexer Container Package
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, and `npm run indexer:container-package` for packaging the supervised Phase 08/21 indexer/API runtime as a container.
-- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only with unredacted operator RPC/database inputs, and emits a secret-redacted non-canonical report with docker build/run commands.
+- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only with unredacted operator RPC/database inputs, and can emit a Docker Compose rehearsal file with local Postgres when `--compose-postgres` is set.
 - Expanded Vitest coverage to 180 tests for ready container package generation and blocked non-deployable inputs while keeping hosted deployment, production database, and monitoring evidence external.
 
 ## 2026-06-04 - Phase 21 Indexer Rebuild Script CLI

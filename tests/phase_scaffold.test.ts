@@ -8711,6 +8711,7 @@ export_path="../../../../build/exports/production/index.html"
       });
       const handoffPath = join(tempDir, "handoff.json");
       const envPath = join(tempDir, "indexer.env");
+      const composePath = join(tempDir, "indexer-compose.yml");
       const reportPath = join(tempDir, "indexer-container-report.json");
       await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
 
@@ -8720,12 +8721,13 @@ export_path="../../../../build/exports/production/index.html"
           handoffPath,
           "--env-out",
           envPath,
+          "--compose-out",
+          composePath,
+          "--compose-postgres",
           "--report",
           reportPath,
           "--rpc-url",
           "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
-          "--database-url",
-          "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
           "--health-port",
           "8787",
           "--image-name",
@@ -8741,6 +8743,7 @@ export_path="../../../../build/exports/production/index.html"
         },
       );
       const envFile = await readFile(envPath, "utf8");
+      const composeFile = await readFile(composePath, "utf8");
       const persistedReport = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_container_build");
@@ -8748,19 +8751,27 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
       expect(report.checks).toContain("indexer_dockerfile_validated");
       expect(report.checks).toContain("container_env_file_ready");
+      expect(report.checks).toContain("container_compose_file_ready");
       expect(report.dockerBuildCommand).toContain("docker build -f deploy/indexer/Dockerfile");
       expect(report.dockerRunCommand).toContain("--env-file");
       expect(report.dockerRunCommand).toContain("-p 8787:8787");
+      expect(report.dockerComposeCommand).toContain("docker compose");
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
         "https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>",
       );
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_DATABASE_URL).toBe(
-        "postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>",
+        "postgres://<redacted>@frontierbattle-indexer-postgres:5432/frontierbattle",
       );
       expect(envFile).toContain("PHASE08_INDEXER_CHAIN_ID=84532");
+      expect(envFile).toContain(
+        "PHASE08_INDEXER_DATABASE_URL=postgres://frontierbattle:frontierbattle@frontierbattle-indexer-postgres:5432/frontierbattle",
+      );
       expect(envFile).toContain("PHASE08_INDEXER_HEALTH_PORT=8787");
       expect(envFile).toContain("PHASE08_INDEXER_CONTRACT_ADDRESSES=");
       expect(envFile).toContain("secret");
+      expect(composeFile).toContain("frontierbattle-indexer-postgres:");
+      expect(composeFile).toContain("condition: service_healthy");
+      expect(composeFile).toContain(`- ${envPath}`);
       expect(persistedReport).toContain("<redacted>");
       expect(persistedReport).not.toContain("operator:");
       expect(persistedReport).not.toContain("secret");
