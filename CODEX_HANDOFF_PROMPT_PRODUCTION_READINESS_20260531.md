@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest indexer startup-smoke wiring work:
+These passed during the latest supervised indexer start wiring work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 167 tests passing.
+- Vitest: 169 tests passing.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -180,6 +180,7 @@ Indexer and persistence:
 
 Runtime/API areas to inspect before wiring more:
 
+- `tools/indexer/phase21_indexer_start_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_monitor_cli_20260531.ts`
@@ -288,6 +289,7 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - `npm run indexer:runtime-env` can now combine that handoff with real operator RPC/database inputs and write a PowerShell env script ending in `rtk npm run start:indexer`.
 - Runtime-env reports redact RPC/database secrets and block redacted connection strings before writing startup scripts.
 - `npm run indexer:startup-smoke` can validate the exact runtime env before startup by probing JSON-RPC `eth_chainId`/`eth_blockNumber` and Postgres `SELECT 1`, with redacted reports and chain-ID mismatch failure.
+- `npm run start:indexer` now runs the supervised start path: startup smoke must pass before the Phase 08/21 HTTP runtime launches. `npm run start:indexer:http` remains available as the raw HTTP runtime entry for diagnostics.
 - The deployer key used during this manual run was exposed in chat by the user and must not be treated as production key custody evidence.
 
 ## Current Docker Postgres Database Evidence
@@ -323,7 +325,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, and Phase 21 settlement/economy routes.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, and Phase 21 settlement/economy routes.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.

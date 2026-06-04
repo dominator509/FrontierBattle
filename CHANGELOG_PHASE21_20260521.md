@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Supervised Indexer Start
+- Added `tools/indexer/phase21_indexer_start_cli_20260604.ts` and changed `npm run start:indexer` to run startup smoke before launching the HTTP indexer runtime.
+- Added `npm run start:indexer:http` as the raw HTTP runtime entry for diagnostics.
+- The supervised start blocks before server launch when startup smoke fails and records redacted non-canonical start evidence.
+- Expanded Vitest coverage from 167 to 169 tests for supervised start success and smoke-failure blocking.
+
 ## 2026-06-04 - Indexer Startup Smoke CLI
 - Added `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts` and `npm run indexer:startup-smoke`.
 - The command validates runtime env, probes JSON-RPC chain ID/head block, probes Postgres with `SELECT 1`, emits redacted non-canonical startup evidence, and fails on chain mismatch or unavailable dependencies.

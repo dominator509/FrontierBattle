@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Supervised Indexer Start
+- Replaced `start:indexer` with a Phase 21 start supervisor that runs startup smoke probes before launching the Phase 08/21 HTTP runtime.
+- Kept the raw HTTP runtime available as `start:indexer:http` for diagnostics while the normal start path now blocks before server launch on RPC/database/runtime failures.
+- Expanded Vitest coverage to 169 tests for supervised start success and smoke-failure blocking before server startup.
+
 ## 2026-06-04 - Phase 21 Indexer Startup Smoke CLI
 - Added `npm run indexer:startup-smoke` to validate the exact indexer runtime environment before launching `start:indexer`.
 - The command probes JSON-RPC `eth_chainId`/`eth_blockNumber`, runs a Postgres `SELECT 1`, redacts RPC/database endpoints, and blocks or fails on runtime config, chain ID, RPC, or database problems.
