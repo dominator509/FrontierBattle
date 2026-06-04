@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Settlement Execute CLI
+- Added `tools/settlement/phase21_settlement_execute_cli_20260604.ts` and `npm run settlement:execute`.
+- The command composes package validation, policy/risk/indexer evidence, `settlement:broadcast`, delayed `settlement:confirm` polling, and optional `settlement:persist` into one operator flow for Base Sepolia or dry-run modes.
+- Confirmation polling tolerates delayed receipt/log availability without treating missing logs as final failure until configured attempts are exhausted, while reports redact private-key arguments and preserve non-canonical validator/indexer boundaries.
+- Expanded Vitest coverage from 159 to 161 tests for delayed confirmation polling and validation-blocked prebroadcast execution.
+
 ## 2026-06-04 - Docker Postgres Dry Run And Restore Evidence
 - Hardened `phase08_postgres_migration_executor_20260524.ts` and `phase21_settlement_postgres_migration_executor_20260531.ts` so checksum drift guards run before migration execution and tolerate a fresh database with no migration journal table.
 - Hardened `phase21_indexer_postgres_restore_drill_cli_20260531.ts` to accept real `pg_dump --inserts` artifacts with psql meta-command lines, schema-qualify restored row-count checks after dump replay, and require both Phase 08 and Phase 21 Postgres tables.

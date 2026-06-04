@@ -29,6 +29,12 @@ Continue turning scaffold gates into executable production gates: use the Base S
 - Captured local Docker evidence under `production-evidence/phase21/20260604/`: `indexer-database-dry-run-docker.json` passed, `indexer-database-docker-backup.sql` was generated from the dry-run database, and `indexer-restore-drill-docker.json` passed with all required Phase 08/21 tables present and counted.
 - This reduces the local database execution and restore-drill software gap. Deployed production Postgres migration, deployed indexer/API runtime proof, production backup/restore approval, hosted monitoring, and production data-retention/legal approvals remain external.
 
+## Patch 2026-06-04 Settlement Execute CLI
+
+- Added `npm run settlement:execute` as a single operator command for validation, Base Sepolia/dry-run broadcast, delayed confirmation polling, and optional Postgres persistence.
+- The command uses the existing settlement validator, broadcast, confirm, and persist components; it retries confirmation when receipt/log availability lags after broadcast and emits one redacted report with validator decision, broadcast receipt, confirmation, and persistence sections.
+- This reduces the live settlement-operator plumbing gap and directly supports Base Sepolia transaction execution once RPC/key inputs are configured. It does not replace hosted validator deployment, live anti-fraud feeds, production key custody, deployed database/runtime evidence, audit, or release approval.
+
 ## Patch 2026-06-01 Local Runtime, Contract, Risk Policy, and Export Update
 
 - Added a Phase 15 high-risk PvP/co-op session matrix fixture and a non-canonical account/device/session risk policy evaluator covering command-level risk confirmations, active-session conflicts, shared-device risk, repeated account-pair events, high-value rewards, restricted trust tiers, and blocked accounts.

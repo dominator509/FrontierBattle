@@ -276,6 +276,7 @@ function isRedactionOrScannerRulePath(path: string): boolean {
     path.includes("phase21_canon_package_sign_cli") ||
     path.includes("phase21_release_manifest_sign_cli") ||
     path.includes("phase21_settlement_broadcast_cli") ||
+    path.includes("phase21_settlement_execute_cli") ||
     path.includes("phase21_secret_scan_classifier")
   );
 }

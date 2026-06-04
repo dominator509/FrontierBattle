@@ -151,6 +151,7 @@ import {
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
 import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
+import { runPhase21SettlementExecuteCli } from "../tools/settlement/phase21_settlement_execute_cli_20260604";
 import { runPhase21SettlementPersistCli } from "../tools/settlement/phase21_settlement_persist_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
@@ -4879,6 +4880,168 @@ describe("Phase scaffold authority boundaries", () => {
         ],
         canonicalAuthority: false,
       });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("executes Phase 21 settlement orchestration with delayed Base Sepolia confirmation polling", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-execute-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const settlementId = "0x" + "e".repeat(64);
+      const transactionHash = "0x" + "f".repeat(64);
+      const account = settlementPackage.balanceDeltas[0].account;
+      const assetId = settlementPackage.balanceDeltas[0].assetId;
+      const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+      const packagePath = join(tempDir, "settlement-package.json");
+      const policyPath = join(tempDir, "validator-policy.json");
+      const indexerDiffPath = join(tempDir, "indexer-diff.json");
+      const reportPath = join(tempDir, "execute-report.json");
+      const privateKey = "0xabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabca";
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
+      await writeFile(indexerDiffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
+      const execCalls: Array<{ command: string; args: readonly string[] }> = [];
+      const sleeps: number[] = [];
+
+      const report = await runPhase21SettlementExecuteCli(
+        [
+          "--package",
+          packagePath,
+          "--policy",
+          policyPath,
+          "--indexer-diff",
+          indexerDiffPath,
+          "--mode",
+          "base-sepolia",
+          "--rpc-url",
+          "https://base-sepolia.example.invalid",
+          "--private-key",
+          privateKey,
+          "--confirmation-attempts",
+          "3",
+          "--confirmation-delay-ms",
+          "1",
+          "--out",
+          reportPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async (command, args) => {
+            execCalls.push({ command, args });
+            if (args[0] === "send") return { stdout: `transactionHash ${transactionHash}`, stderr: "" };
+            if (execCalls.filter((call) => call.args[0] === "receipt").length === 1) {
+              throw new Error("receipt not indexed yet");
+            }
+            return {
+              stdout: JSON.stringify({
+                status: "0x1",
+                transactionHash,
+                logs: [
+                  {
+                    address: settlementPackage.settlementRegistryAddress,
+                    blockNumber: "0x12c",
+                    transactionHash,
+                    logIndex: "0x0",
+                    topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+                    data: abiWords([
+                      abiAddress(settlementPackage.settlementInput.validator),
+                      settlementPackage.finalBalanceRoot,
+                      abiUint(2),
+                      abiUint(2),
+                    ]),
+                  },
+                  {
+                    address: settlementPackage.settlementRegistryAddress,
+                    blockNumber: "0x12c",
+                    transactionHash,
+                    logIndex: "0x1",
+                    topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+                    data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+                  },
+                ],
+              }),
+              stderr: "",
+            };
+          },
+          createPool: () => {
+            throw new Error("persistence should be skipped without database URL");
+          },
+          sleep: async (ms) => {
+            sleeps.push(ms);
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = JSON.parse(await readFile(reportPath, "utf8"));
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.settlement_execute_report.v1",
+        authority: "non_canonical_settlement_operator_orchestration",
+        canonicalAuthority: false,
+        status: "confirmed",
+        mode: "base-sepolia",
+        confirmationAttempts: 2,
+        blockers: [],
+      });
+      expect(report.broadcastReceipt?.commandArgsRedacted).toContain("<redacted-private-key>");
+      expect(report.confirmation?.decodedLogCount).toBe(2);
+      expect(report.confirmation?.indexerDiff.changedSettlements[0].settlementId).toBe(settlementId);
+      expect(report.warnings).toContain("database_url_missing_persistence_skipped");
+      expect(sleeps).toEqual([1]);
+      expect(execCalls.map((call) => call.args[0])).toEqual(["send", "receipt", "receipt"]);
+      expect(JSON.stringify(persisted)).not.toContain(privateKey);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement orchestration before broadcast when validation rejects the package", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-execute-blocked-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const packagePath = join(tempDir, "settlement-package.json");
+      const policyPath = join(tempDir, "validator-policy.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(
+        policyPath,
+        JSON.stringify({
+          ...buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+          approvedValidators: [],
+        }),
+        "utf8",
+      );
+      let executed = false;
+
+      const report = await runPhase21SettlementExecuteCli(
+        ["--package", packagePath, "--policy", policyPath, "--mode", "base-sepolia", "--confirmation-delay-ms", "0"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          createPool: () => {
+            throw new Error("persistence should not run");
+          },
+          sleep: async () => undefined,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(report.status).toBe("validation_blocked");
+      expect(report.blockers).toContain("validator_not_approved");
+      expect(report.broadcastReceipt).toBeUndefined();
+      expect(report.confirmationAttempts).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

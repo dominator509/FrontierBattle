@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Settlement Execute CLI
+- Added `npm run settlement:execute` to orchestrate settlement validation, `cast` broadcast, delayed confirmation polling, and optional Postgres persistence from one operator command.
+- The command retries settlement confirmation for delayed Base Sepolia receipt/log availability, redacts private-key arguments, and preserves the boundary that validator decisions and indexer persistence are non-canonical while on-chain `recordSettlement` confirmation is the settlement finality source.
+- Expanded Vitest coverage to 161 tests for delayed confirmation polling and pre-broadcast validation blocking.
+
 ## 2026-06-04 - Phase 21 Docker Postgres Dry Run And Restore Evidence
 - Hardened Phase 08 and Phase 21 Postgres migration checksum guards so fresh databases skip drift checks until the migration journal table exists, while existing journals still reject checksum drift before migration execution.
 - Hardened `indexer:restore-drill` for real `pg_dump --inserts` artifacts by stripping psql-only meta-command lines, schema-qualifying verification row-count queries after dump replay, and requiring Phase 21 settlement/economy tables in restore verification.

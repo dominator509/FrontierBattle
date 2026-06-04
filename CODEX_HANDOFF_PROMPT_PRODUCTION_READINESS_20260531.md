@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 159 tests passing.
+- Vitest: 161 tests passing.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -240,6 +240,15 @@ rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confir
    - Migration: `indexer/persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql`.
    - CLI: `npm run settlement:persist`.
    - Runtime ingestion also writes confirmed SettlementRegistry logs through the Phase 21 Postgres settlement writer when deployed runtime env is configured.
+
+7. Orchestrate validation, broadcast, delayed confirmation polling, and optional persistence.
+
+```powershell
+rtk npm run settlement:execute -- --package settlement-package.json --policy validator-policy.json --indexer-diff settlement-indexer-diff.json --mode base-sepolia --rpc-url <rpc> --private-key <key> --confirmation-attempts 12 --confirmation-delay-ms 5000 --out settlement-execute-report.json --pretty
+```
+
+- The command validates, broadcasts, polls confirmation for delayed receipt/log availability, and optionally persists when `--database-url`, `DATABASE_URL`, or `PHASE08_INDEXER_DATABASE_URL` is configured.
+- It preserves that validator decisions are prebroadcast evidence and indexer persistence is a rebuildable mirror; on-chain `SettlementRegistry.recordSettlement` confirmation remains the settlement finality source.
 
 ## Authority Boundaries To Preserve
 
