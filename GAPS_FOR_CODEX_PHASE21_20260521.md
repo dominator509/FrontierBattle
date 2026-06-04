@@ -22,6 +22,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Expected Next Fix
 Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work.
 
+## Patch 2026-06-04 Settlement Service Runtime Wiring
+
+- Extended `Phase08IndexerServiceRuntime` so the service-runtime dispatcher mounts and handles `/phase21/settlement/sync` and `/phase21/economy/balance` alongside Phase 08 canon sync and health.
+- Added fixture-backed Vitest coverage proving settlement diff and economy balance requests dispatch through the service runtime without granting canonical authority to the indexer/API.
+- This reduces the local live indexer/API deployment wiring gap. Deployed service execution, production Postgres target, live RPC credentials, hosted monitor evidence, production backup/restore approval, and release approval remain external.
+
 ## Patch 2026-06-04 Docker Postgres Dry Run And Restore Evidence
 
 - Fixed Phase 08 and Phase 21 Postgres migration execution so checksum guards run before migration bodies and tolerate fresh databases with no migration journal table, matching real Postgres behavior.

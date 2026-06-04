@@ -2348,6 +2348,7 @@ describe("Phase scaffold authority boundaries", () => {
             },
           }),
       }),
+      settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -2483,6 +2484,7 @@ describe("Phase scaffold authority boundaries", () => {
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint,
       healthEndpoint,
+      settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -2850,6 +2852,7 @@ describe("Phase scaffold authority boundaries", () => {
             },
           }),
       }),
+      settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
     });
 
     const startup = runtime.startupReport();
@@ -2869,7 +2872,12 @@ describe("Phase scaffold authority boundaries", () => {
       schemaVersion: "phase08.indexer.service_runtime.v1",
       authority: "non_canonical_indexer_service_runtime",
       status: "blocked",
-      mountedRoutes: [PHASE08_VERIFIED_CANON_SYNC_PATH, PHASE08_INDEXER_HEALTH_PATH],
+      mountedRoutes: [
+        PHASE08_VERIFIED_CANON_SYNC_PATH,
+        PHASE08_INDEXER_HEALTH_PATH,
+        PHASE21_SETTLEMENT_SYNC_PATH,
+        PHASE21_ECONOMY_BALANCE_PATH,
+      ],
       blockers: [
         "missing_phase08_indexer_rpc_url",
         "missing_phase08_indexer_database_url",
@@ -2893,6 +2901,43 @@ describe("Phase scaffold authority boundaries", () => {
   it("dispatches Phase 08 service runtime requests through mounted fixture endpoints", async () => {
     const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
     await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "e".repeat(64);
+    const account = settlementPackage.balanceDeltas[0]!.account;
+    const assetId = settlementPackage.balanceDeltas[0]!.assetId;
+    const reasonHash = settlementPackage.balanceDeltas[0]!.reasonHash;
+    const settlementStore = new Phase21SettlementEventStore();
+    await settlementStore.acceptVerifiedEvent(
+      decodePhase21SettlementRegistryLog(
+        {
+          address: settlementPackage.settlementRegistryAddress,
+          blockNumber: "0x140",
+          transactionHash: "0x" + "f".repeat(64),
+          logIndex: "0x0",
+          topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+          data: abiWords([
+            abiAddress(settlementPackage.settlementInput.validator),
+            settlementPackage.finalBalanceRoot,
+            abiUint(2),
+            abiUint(2),
+          ]),
+        },
+        { chainId: 84532 },
+      )!,
+    );
+    await settlementStore.acceptVerifiedEvent(
+      decodePhase21SettlementRegistryLog(
+        {
+          address: settlementPackage.settlementRegistryAddress,
+          blockNumber: "0x140",
+          transactionHash: "0x" + "f".repeat(64),
+          logIndex: "0x1",
+          topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+          data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+        },
+        { chainId: 84532 },
+      )!,
+    );
     const runtime = new Phase08IndexerServiceRuntime({
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
@@ -2911,6 +2956,11 @@ describe("Phase scaffold authority boundaries", () => {
             },
           }),
       }),
+      settlementEndpoint: new Phase21SettlementSyncEndpoint({
+        createSettlementDiff: (fromVersion, chainId) => settlementStore.createDiff(fromVersion, chainId),
+        getBalance: (chainId, requestedAccount, requestedAssetId) =>
+          chainId === 84532 ? settlementStore.getBalance(requestedAccount, requestedAssetId) : undefined,
+      }),
     });
 
     const startup = runtime.startupReport();
@@ -2925,13 +2975,31 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     const healthResponse = await runtime.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    const settlementResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE21_SETTLEMENT_SYNC_PATH,
+      body: { chainId: 84532, fromVersion: "phase21-settlement-empty" },
+    });
+    const economyBalanceResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE21_ECONOMY_BALANCE_PATH,
+      body: { chainId: 84532, account, assetId },
+    });
     const missingResponse = await runtime.handle({ method: "GET", path: "/phase08/missing" });
 
     expect(startup.status).toBe("ready_for_dry_run");
     expect(startup.blockers).toEqual([]);
     expect(startup.runtimeConfig.config?.healthPort).toBe(8080);
+    expect(startup.mountedRoutes).toEqual([
+      PHASE08_VERIFIED_CANON_SYNC_PATH,
+      PHASE08_INDEXER_HEALTH_PATH,
+      PHASE21_SETTLEMENT_SYNC_PATH,
+      PHASE21_ECONOMY_BALANCE_PATH,
+    ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
+    expect("diff" in settlementResponse.body ? settlementResponse.body.diff.changedSettlements : []).toHaveLength(1);
+    expect("balance" in economyBalanceResponse.body ? economyBalanceResponse.body.balance?.balance : undefined).toBe("105");
     expect(missingResponse).toMatchObject({
       statusCode: 404,
       body: {
@@ -8163,6 +8231,16 @@ function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21Settlem
     warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
   };
+}
+
+function buildEmptyPhase21SettlementEndpoint(): Phase21SettlementSyncEndpoint {
+  return new Phase21SettlementSyncEndpoint({
+    createSettlementDiff: (fromVersion, chainId) => ({
+      ...buildEmptyPhase21SettlementIndexerDiff(chainId),
+      fromVersion,
+    }),
+    getBalance: () => undefined,
+  });
 }
 
 function buildReadyPhase21SettlementConfirmation() {

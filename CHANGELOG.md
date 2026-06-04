@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Settlement Service Runtime Wiring
+- Wired `Phase08IndexerServiceRuntime` to mount and dispatch the Phase 21 settlement sync and economy balance endpoints in addition to Phase 08 canon sync and health.
+- Added service-runtime coverage proving settlement/economy requests flow through the deployable runtime dispatcher while preserving non-canonical indexer/API authority.
+- This reduces the local live indexer/API wiring gap without claiming hosted service, production database, or live monitor evidence.
+
 ## 2026-06-04 - Phase 21 Settlement Package CLI
 - Added `npm run settlement:package` to generate deterministic Phase 21 on-chain settlement packages from JSON input artifacts.
 - The command writes package JSON plus an optional redacted report, blocks malformed package inputs before validation/broadcast, and preserves the non-canonical/not-broadcast authority boundary.

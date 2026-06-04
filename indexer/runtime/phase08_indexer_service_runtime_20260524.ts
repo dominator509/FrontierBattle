@@ -11,6 +11,13 @@ import {
   type Phase08IndexerHealthHttpResponse,
 } from "../observability/phase08_indexer_health_endpoint_20260524";
 import {
+  PHASE21_ECONOMY_BALANCE_PATH,
+  PHASE21_SETTLEMENT_SYNC_PATH,
+  type Phase21SettlementSyncEndpoint,
+  type Phase21SettlementSyncHttpRequest,
+  type Phase21SettlementSyncHttpResponse,
+} from "../api/phase21_settlement_sync_endpoint_20260531";
+import {
   evaluatePhase08IndexerRuntimeConfig,
   type Phase08IndexerRuntimeConfigReport,
 } from "./phase08_indexer_runtime_config_20260524";
@@ -18,16 +25,21 @@ import {
 const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_service_runtime";
 
 export type Phase08IndexerServiceRuntimeStatus = "ready_for_dry_run" | "blocked";
-export type Phase08IndexerServiceRuntimeRequest = Phase08VerifiedCanonSyncHttpRequest | Phase08IndexerHealthHttpRequest;
+export type Phase08IndexerServiceRuntimeRequest =
+  | Phase08VerifiedCanonSyncHttpRequest
+  | Phase08IndexerHealthHttpRequest
+  | Phase21SettlementSyncHttpRequest;
 export type Phase08IndexerServiceRuntimeResponse =
   | Phase08VerifiedCanonSyncHttpResponse
   | Phase08IndexerHealthHttpResponse
+  | Phase21SettlementSyncHttpResponse
   | Phase08IndexerServiceRuntimeErrorResponse;
 
 export interface Phase08IndexerServiceRuntimeOptions {
   env: Record<string, string | undefined>;
   syncEndpoint: Phase08VerifiedCanonSyncEndpoint;
   healthEndpoint: Phase08IndexerHealthEndpoint;
+  settlementEndpoint: Phase21SettlementSyncEndpoint;
 }
 
 export interface Phase08IndexerServiceRuntimeReport {
@@ -52,7 +64,12 @@ export interface Phase08IndexerServiceRuntimeErrorResponse {
 
 export class Phase08IndexerServiceRuntime {
   private readonly runtimeConfig: Phase08IndexerRuntimeConfigReport;
-  private readonly mountedRoutes = [PHASE08_VERIFIED_CANON_SYNC_PATH, PHASE08_INDEXER_HEALTH_PATH] as const;
+  private readonly mountedRoutes = [
+    PHASE08_VERIFIED_CANON_SYNC_PATH,
+    PHASE08_INDEXER_HEALTH_PATH,
+    PHASE21_SETTLEMENT_SYNC_PATH,
+    PHASE21_ECONOMY_BALANCE_PATH,
+  ] as const;
 
   constructor(private readonly options: Phase08IndexerServiceRuntimeOptions) {
     this.runtimeConfig = evaluatePhase08IndexerRuntimeConfig(options.env);
@@ -79,6 +96,9 @@ export class Phase08IndexerServiceRuntime {
     }
     if (request.path === PHASE08_INDEXER_HEALTH_PATH) {
       return this.options.healthEndpoint.handle(request as Phase08IndexerHealthHttpRequest);
+    }
+    if (request.path === PHASE21_SETTLEMENT_SYNC_PATH || request.path === PHASE21_ECONOMY_BALANCE_PATH) {
+      return this.options.settlementEndpoint.handle(request as Phase21SettlementSyncHttpRequest);
     }
     return this.error(404, ["phase08_indexer_service_route_not_found"]);
   }

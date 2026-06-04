@@ -124,6 +124,11 @@ The last implementation lane focused on on-chain settlement, production economy 
 
 Recent commits:
 
+- `59406fd` - `Add settlement package operator CLI`
+- `4726859` - `Add settlement execution orchestration CLI`
+- `e72b431` - `Add Docker Postgres dry-run evidence`
+- `7fd64f3` - `Add Base Sepolia indexer handoff evidence`
+- `e909070` - `Record Base Sepolia deployment evidence`
 - `36ed6ac` - `Wire risk policy into settlement validator`
 - `0710991` - `Add Phase 15 risk and export evidence cleanup`
 - `c7d98ab` - `Add hosted settlement validator service`
@@ -160,6 +165,8 @@ Settlement/economy tooling:
 - `tools/settlement/phase21_settlement_validator_policy.example.json`
 - `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`
 - `tools/settlement/phase21_settlement_confirm_cli_20260531.ts`
+- `tools/settlement/phase21_settlement_execute_cli_20260604.ts`
+- `tools/settlement/phase21_settlement_package_cli_20260604.ts`
 - `tools/release/phase21_release_export_signing_20260531.ts`
 
 Indexer and persistence:
@@ -182,8 +189,9 @@ Runtime/API areas to inspect before wiring more:
 - `production-evidence/phase21/20260604/base-sepolia-post-deploy-check.json`
 - `production-evidence/phase21/20260604/base-sepolia-source-verification.json`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
-- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts`
+- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts` (now dispatches Phase 08 canon/health plus Phase 21 settlement/economy routes)
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
+- `indexer/api/phase21_settlement_sync_endpoint_20260531.ts`
 - `indexer/api/phase08_verified_canon_sync_endpoint_20260524.ts`
 - `indexer/observability/phase08_indexer_health_endpoint_20260524.ts`
 
@@ -310,7 +318,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local service-runtime dispatch already covers Phase 08 canon/health plus Phase 21 settlement/economy routes.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.

@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Settlement Service Runtime Wiring
+- Extended `Phase08IndexerServiceRuntime` so the deployable service dispatcher mounts `/phase21/settlement/sync` and `/phase21/economy/balance` next to the existing Phase 08 canon sync and health routes.
+- Added Vitest coverage for service-runtime settlement diff and economy balance dispatch through an in-memory Phase 21 settlement event store.
+- This keeps the indexer/API rebuildable and non-canonical while reducing the local deployed-runtime wiring gap; hosted service, production database, live monitor, and production approval evidence remain external.
+
 ## 2026-06-04 - Settlement Package CLI
 - Added `tools/settlement/phase21_settlement_package_cli_20260604.ts` and `npm run settlement:package`.
 - The command turns Phase 21 settlement package input JSON into deterministic broadcast-ready package JSON and an optional report for the validator/executor path.
