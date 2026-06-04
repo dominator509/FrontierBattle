@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest supervised indexer start wiring work:
+These passed during the latest TitleRegistry mirror persistence work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 169 tests passing.
+- Vitest: 170 tests passing.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -124,6 +124,9 @@ The last implementation lane focused on on-chain settlement, production economy 
 
 Recent commits:
 
+- `80d1c57` - `Add supervised indexer start`
+- `6f3e129` - `Add indexer startup smoke CLI`
+- `2f065c7` - `Add indexer runtime env CLI`
 - `59406fd` - `Add settlement package operator CLI`
 - `4726859` - `Add settlement execution orchestration CLI`
 - `e72b431` - `Add Docker Postgres dry-run evidence`
@@ -172,8 +175,10 @@ Settlement/economy tooling:
 Indexer and persistence:
 
 - `indexer/settlement/phase21_settlement_event_indexer_20260531.ts`
+- `indexer/title/phase21_title_event_indexer_20260604.ts`
 - `indexer/persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql`
 - `indexer/persistence/phase21_postgres_settlement_writer_20260531.ts`
+- `indexer/persistence/phase21_postgres_title_writer_20260604.ts`
 - `indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts`
 - `indexer/persistence/phase08_node_postgres_transaction_runner_20260524.ts`
 - `indexer/persistence/phase08_retrying_transaction_runner_20260524.ts`
@@ -192,7 +197,7 @@ Runtime/API areas to inspect before wiring more:
 - `production-evidence/phase21/20260604/base-sepolia-post-deploy-check.json`
 - `production-evidence/phase21/20260604/base-sepolia-source-verification.json`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
-- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts` (now dispatches Phase 08 canon/health plus Phase 21 settlement/economy routes)
+- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts` (dispatches Phase 08 canon/health plus Phase 21 settlement/economy routes)
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
 - `indexer/api/phase21_settlement_sync_endpoint_20260531.ts`
 - `indexer/api/phase08_verified_canon_sync_endpoint_20260524.ts`
@@ -250,11 +255,13 @@ or:
 rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confirmation.json --pretty
 ```
 
-6. Persist decoded settlement/economy diff.
+6. Persist decoded settlement/economy diff and live title mirrors.
    - Library: `Phase21PostgresSettlementWriter`.
+   - Title mirror library: `Phase21PostgresTitleWriter`.
    - Migration: `indexer/persistence/migrations/20260531_phase21_settlement_indexer_postgres.sql`.
    - CLI: `npm run settlement:persist`.
    - Runtime ingestion also writes confirmed SettlementRegistry logs through the Phase 21 Postgres settlement writer when deployed runtime env is configured.
+   - Runtime ingestion also watches TitleRegistry logs, refreshes `getTitle(titleId)` at the event block, and writes full non-canonical title rows into `phase21_title_records`.
 
 7. Orchestrate validation, broadcast, delayed confirmation polling, and optional persistence.
 
@@ -295,11 +302,11 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 ## Current Docker Postgres Database Evidence
 
 - Local isolated Docker Postgres evidence exists under `production-evidence/phase21/20260604/`.
-- `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes.
+- `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes from the earlier schema state; rerun it before claiming evidence for the newer `phase21_title_records` table.
 - `indexer-database-docker-backup.sql` is a `pg_dump --inserts` backup generated from the dry-run database.
 - `indexer-restore-drill-docker.json` reports `status: "passed"` with all required Phase 08/21 tables present and counted.
 - The migration executors now guard checksum drift before migration execution and tolerate fresh databases with no journal table.
-- The restore drill now strips psql-only dump meta-command lines, schema-qualifies verification counts, and requires Phase 21 settlement/economy tables.
+- The restore drill now strips psql-only dump meta-command lines and schema-qualifies verification counts. Rerun it against the current schema before claiming deployed or Docker restore evidence for title mirror tables.
 - This is local Docker proof only, not deployed production database or external DR approval evidence.
 
 ## Remaining External Evidence Gaps
@@ -310,7 +317,7 @@ These are still incomplete unless a future run proves otherwise:
 - Live production anti-fraud policy inputs such as account/device/session/risk graph feeds.
 - Production deployed Postgres migration/dry run.
 - Deployed indexer/client settlement APIs.
-- Production persisted title records.
+- Production persisted title records from a deployed runtime/database target.
 - Real external signing keys and generated production signatures.
 - Executed Godot platform exports.
 - Deployed monitoring/alerting.
@@ -325,7 +332,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, and Phase 21 settlement/economy routes.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy routes, and live title mirror persistence.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.

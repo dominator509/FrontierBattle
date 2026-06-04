@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Title Registry Mirror Persistence
+- Added `indexer/title/phase21_title_event_indexer_20260604.ts` and `indexer/persistence/phase21_postgres_title_writer_20260604.ts`.
+- The live indexer runtime now watches TitleRegistry lifecycle/transfer/risk/location topics, refreshes full title records through `getTitle(titleId)` at the event block, and persists them into `phase21_title_records`.
+- Extended the Phase 21 Postgres migration/readiness contract with title ownership, location, risk, transferability, settlement-link, and source-order columns while keeping the database mirror non-canonical.
+- Expanded Vitest coverage from 169 to 170 tests for TitleRegistry state persistence and migration-table coverage.
+
 ## 2026-06-04 - Supervised Indexer Start
 - Added `tools/indexer/phase21_indexer_start_cli_20260604.ts` and changed `npm run start:indexer` to run startup smoke before launching the HTTP indexer runtime.
 - Added `npm run start:indexer:http` as the raw HTTP runtime entry for diagnostics.

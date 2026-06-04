@@ -33,6 +33,7 @@ import { Phase08PostgresMigrationExecutor } from "../persistence/phase08_postgre
 import { Phase08PostgresVerifiedRecordWriter } from "../persistence/phase08_postgres_verified_record_writer_20260524";
 import { Phase21SettlementPostgresMigrationExecutor } from "../persistence/phase21_settlement_postgres_migration_executor_20260531";
 import { Phase21PostgresSettlementWriter } from "../persistence/phase21_postgres_settlement_writer_20260531";
+import { Phase21PostgresTitleWriter } from "../persistence/phase21_postgres_title_writer_20260604";
 import { Phase08RetryingTransactionRunner } from "../persistence/phase08_retrying_transaction_runner_20260524";
 import {
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
@@ -54,6 +55,18 @@ import {
   Phase21SettlementEventStore,
   SETTLEMENT_RECORDED_TOPIC0,
 } from "../settlement/phase21_settlement_event_indexer_20260531";
+import {
+  decodePhase21TitleRegistryLog,
+  Phase21TitleEventStore,
+  Phase21TitleRegistryStateReader,
+  TITLE_CREATED_TOPIC0,
+  TITLE_LOCATION_UPDATED_TOPIC0,
+  TITLE_RISK_STATUS_CHANGED_TOPIC0,
+  TITLE_SETTLEMENT_TRANSFERRED_TOPIC0,
+  TITLE_TRANSFERRED_TOPIC0,
+  type Phase21IndexedTitleEventKind,
+  type Phase21IndexedTitleRecord,
+} from "../title/phase21_title_event_indexer_20260604";
 import { Phase08LiveIndexerWorker } from "./phase08_live_indexer_worker_20260526";
 import type { ChainEventEnvelope, ChainEventSink, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
 
@@ -104,6 +117,7 @@ export async function startPhase08IndexerHttpServer(
 
   const readModel = new Phase08PostgresReadModel(pool, runtime.config);
   const settlementReadModel = new Phase21PostgresSettlementReadModel(pool, runtime.config.chainId);
+  const titleCursorReadModel = new Phase21PostgresTitleCursorReadModel(pool, runtime.config.chainId);
   await readModel.refresh();
   await settlementReadModel.refresh();
   const transactionRunner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
@@ -119,12 +133,30 @@ export async function startPhase08IndexerHttpServer(
     topic0: [SETTLEMENT_RECORDED_TOPIC0, ECONOMY_BALANCE_CHANGED_TOPIC0],
     decodeLog: decodePhase21SettlementRegistryLog,
   });
+  const titleEventSource = new Phase08JsonRpcChainEventSource({
+    rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
+    chainId: runtime.config.chainId,
+    contractAddresses: titleRegistryAddresses(options.env, runtime.config.contractAddresses),
+    topic0: [
+      TITLE_CREATED_TOPIC0,
+      TITLE_TRANSFERRED_TOPIC0,
+      TITLE_SETTLEMENT_TRANSFERRED_TOPIC0,
+      TITLE_RISK_STATUS_CHANGED_TOPIC0,
+      TITLE_LOCATION_UPDATED_TOPIC0,
+    ],
+    decodeLog: decodePhase21TitleRegistryLog,
+  });
   const eventWriter = new Phase08PostgresVerifiedRecordWriter(transactionRunner, {
     finalizedBlockLag: runtime.config.confirmationDepth,
     clock: options.now,
   });
   const settlementEventWriter = new Phase21LiveSettlementPostgresSink(
     new Phase21PostgresSettlementWriter(transactionRunner),
+    runtime.config.chainId,
+  );
+  const titleEventWriter = new Phase21LiveTitlePostgresSink(
+    new Phase21PostgresTitleWriter(transactionRunner),
+    new Phase21TitleRegistryStateReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
     runtime.config.chainId,
   );
   const liveIndexer = new Phase08LiveIndexerWorker({
@@ -147,6 +179,17 @@ export async function startPhase08IndexerHttpServer(
     source: settlementEventSource,
     sink: settlementEventWriter,
     cursorReader: settlementReadModel,
+    headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
+  });
+  const liveTitleIndexer = new Phase08LiveIndexerWorker({
+    chainId: runtime.config.chainId,
+    deploymentStartBlock: runtime.config.deploymentStartBlock,
+    confirmationDepth: runtime.config.confirmationDepth,
+    batchSize: optionalPositiveInteger(options.env.PHASE21_TITLE_INDEXER_BATCH_SIZE, 500),
+    pollIntervalMs: optionalPositiveInteger(options.env.PHASE21_TITLE_INDEXER_POLL_INTERVAL_MS, 5_000),
+    source: titleEventSource,
+    sink: titleEventWriter,
+    cursorReader: titleCursorReadModel,
     headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
   });
 
@@ -214,6 +257,9 @@ export async function startPhase08IndexerHttpServer(
       `Phase 21 settlement live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`,
     );
   });
+  liveTitleIndexer.start((error) => {
+    process.stderr.write(`Phase 21 title live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`);
+  });
   return {
     server,
     pool,
@@ -221,6 +267,7 @@ export async function startPhase08IndexerHttpServer(
     close: async () => {
       liveIndexer.stop();
       liveSettlementIndexer.stop();
+      liveTitleIndexer.stop();
       await closeServer(server);
       await pool.end();
     },
@@ -470,6 +517,54 @@ class Phase21LiveSettlementPostgresSink implements ChainEventSink {
   }
 }
 
+class Phase21PostgresTitleCursorReadModel {
+  constructor(
+    private readonly pool: Pool,
+    private readonly configuredChainId: number,
+  ) {}
+
+  async getCursor(): Promise<EventCursor | undefined> {
+    const result = await this.pool.query<TitleCursorRow>(
+      `
+        SELECT source_block_number,
+               source_log_index
+        FROM phase21_title_records
+        WHERE chain_id = $1
+        ORDER BY source_block_number DESC, source_log_index DESC
+        LIMIT 1
+      `,
+      [this.configuredChainId],
+    );
+    const latest = result.rows[0];
+    if (!latest) return undefined;
+    return {
+      chainId: this.configuredChainId,
+      lastFinalizedBlock: Number(latest.source_block_number),
+      lastProcessedBlock: Number(latest.source_block_number),
+      lastProcessedLogIndex: latest.source_log_index,
+    };
+  }
+}
+
+class Phase21LiveTitlePostgresSink implements ChainEventSink {
+  private readonly store: Phase21TitleEventStore;
+
+  constructor(
+    private readonly writer: Phase21PostgresTitleWriter,
+    titleReader: Phase21TitleRegistryStateReader,
+    private readonly chainId: number,
+  ) {
+    this.store = new Phase21TitleEventStore(titleReader);
+  }
+
+  async acceptVerifiedEvent(event: ChainEventEnvelope): Promise<void> {
+    if (event.chainId !== this.chainId) throw new Error("Phase 21 title event chainId mismatch");
+    await this.store.acceptVerifiedEvent(event);
+    const diff = this.store.createDiff("phase21-live-title-worker", this.chainId);
+    await this.writer.writeTitleDiff(diff);
+  }
+}
+
 class Phase08RpcHeadReader {
   private readonly transport: FetchJsonRpcTransport;
 
@@ -564,6 +659,11 @@ interface EconomyBalanceRow extends QueryResultRow {
   source_log_index: number;
 }
 
+interface TitleCursorRow extends QueryResultRow {
+  source_block_number: string;
+  source_log_index: number;
+}
+
 async function runMigrations(pool: Pool): Promise<void> {
   const fs = await import("node:fs/promises");
   const runner = new Phase08NodePostgresTransactionRunner(pool);
@@ -640,6 +740,15 @@ function optionalPositiveInteger(value: string | undefined, fallback: number): n
 
 function settlementRegistryAddresses(env: Record<string, string | undefined>, fallback: readonly string[]): string[] {
   const configured = env.PHASE21_SETTLEMENT_REGISTRY_ADDRESSES?.trim();
+  if (!configured) return [...fallback];
+  return configured
+    .split(",")
+    .map((address) => address.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function titleRegistryAddresses(env: Record<string, string | undefined>, fallback: readonly string[]): string[] {
+  const configured = env.PHASE21_TITLE_REGISTRY_ADDRESSES?.trim();
   if (!configured) return [...fallback];
   return configured
     .split(",")

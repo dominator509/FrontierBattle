@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Title Registry Mirror Persistence
+- Added a Phase 21 TitleRegistry event indexer that decodes title lifecycle/transfer/risk/location logs and refreshes full title state through `getTitle(titleId)` at the event block before persistence.
+- Extended the Phase 21 Postgres migration and runtime with a rebuildable `phase21_title_records` mirror plus live title worker wiring alongside settlement/economy indexing.
+- Expanded Vitest coverage to 170 tests for non-canonical TitleRegistry state persistence and migration-table coverage.
+
 ## 2026-06-04 - Phase 21 Supervised Indexer Start
 - Replaced `start:indexer` with a Phase 21 start supervisor that runs startup smoke probes before launching the Phase 08/21 HTTP runtime.
 - Kept the raw HTTP runtime available as `start:indexer:http` for diagnostics while the normal start path now blocks before server launch on RPC/database/runtime failures.

@@ -21,6 +21,7 @@ This document records the current external production evidence status from the l
   - `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes against an isolated local Postgres 16 container.
   - `indexer-database-docker-backup.sql` is a `pg_dump --inserts` backup captured from that dry-run database.
   - `indexer-restore-drill-docker.json` reports `status: "passed"`, all required Phase 08/21 tables present, and row counts including one verified record, one settlement record, and one economy balance.
+  - This evidence predates the `phase21_title_records` mirror table added on 2026-06-04; rerun the Docker dry-run/restore drill before claiming current-schema title mirror database evidence.
   - This proves local Docker database execution and isolated restore replay only; it is not deployed production Postgres migration evidence, hosted service evidence, external disaster-recovery approval, or production data-retention approval.
 - GitHub CLI authentication is present for `dominator509`.
 - This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.
@@ -93,10 +94,10 @@ This document records the current external production evidence status from the l
 - Live RPC credentials are blocked until production/testnet RPC configuration is provided through secret storage.
 - Managed-secret storage is locally specified by the non-canonical `npm run test:managed-secrets` gate, but real secret records are still absent until configured in the chosen secret manager/hosting platform.
 - External scan/audit integration is locally specified by the non-canonical `npm run test:external-audit` gate, but live external scan service runs and completed independent audit evidence remain absent.
-- Deployed production database dry run is still blocked until a real hosted target database and migration runner are available; local Docker Postgres dry-run evidence has passed.
+- Deployed production database dry run is still blocked until a real hosted target database and migration runner are available; local Docker Postgres dry-run evidence has passed for the prior settlement/economy schema and must be rerun for the current title mirror schema.
 - Hosted service deployment is blocked until a hosting target and environment are configured.
 - Deployed monitoring and alerting are blocked until live endpoints and routes exist.
-- Production disaster-recovery restore is still blocked until a production database backup/restore target and approval process exist; local Docker restore-drill evidence has passed.
+- Production disaster-recovery restore is still blocked until a production database backup/restore target and approval process exist; local Docker restore-drill evidence has passed for the prior settlement/economy schema and must be rerun for the current title mirror schema.
 - Platform export execution is locally specified by the non-canonical `npm run test:export-execution` gate, but actual export artifacts, hashes from executed builds, signing/notarization evidence, device/browser smoke evidence, and platform approvals remain absent.
 - Signed-artifact evidence is locally specified by the non-canonical `npm run test:signed-artifacts` gate, but actual generated signatures, signing credentials, release-manifest signature, canon-package signature, notarized/signed platform artifacts, public verification publication, and signing approvals remain absent.
 - Base Sepolia execution and source verification are blocked until deployer credentials, RPC URL, and verification API credentials are available.

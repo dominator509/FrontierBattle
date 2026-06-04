@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata (
 INSERT INTO phase21_settlement_indexer_metadata (key, value)
 VALUES
   ('authority', 'non_canonical_settlement_indexer_mirror'),
+  ('title_authority', 'non_canonical_title_indexer_mirror'),
   ('schema_version', 'phase21.settlement.postgres.v1')
 ON CONFLICT (key) DO UPDATE
 SET value = EXCLUDED.value,
@@ -65,5 +66,45 @@ CREATE TABLE IF NOT EXISTS phase21_economy_balances (
 
 CREATE INDEX IF NOT EXISTS phase21_economy_balances_settlement_idx
 ON phase21_economy_balances (chain_id, last_settlement_id);
+
+CREATE TABLE IF NOT EXISTS phase21_title_records (
+  chain_id integer NOT NULL CHECK (chain_id > 0),
+  title_id char(66) NOT NULL CHECK (title_id ~ '^0x[0-9a-f]{64}$'),
+  title_kind text NOT NULL CHECK (length(trim(title_kind)) > 0),
+  definition_id char(66) NOT NULL CHECK (definition_id ~ '^0x[0-9a-f]{64}$'),
+  location_id char(66) NOT NULL CHECK (location_id ~ '^0x[0-9a-f]{64}$'),
+  owner char(42) NOT NULL CHECK (owner ~ '^0x[0-9a-f]{40}$'),
+  manifest_hash char(66) NOT NULL CHECK (manifest_hash ~ '^0x[0-9a-f]{64}$'),
+  transferable boolean NOT NULL,
+  at_risk boolean NOT NULL,
+  active boolean NOT NULL,
+  created_at_chain numeric(78, 0) NOT NULL CHECK (created_at_chain >= 0),
+  updated_at_chain numeric(78, 0) NOT NULL CHECK (updated_at_chain >= 0),
+  last_event_kind text NOT NULL CHECK (
+    last_event_kind IN (
+      'TITLE_CREATED',
+      'TITLE_TRANSFERRED',
+      'TITLE_SETTLEMENT_TRANSFERRED',
+      'TITLE_RISK_STATUS_CHANGED',
+      'TITLE_LOCATION_UPDATED'
+    )
+  ),
+  last_settlement_id char(66) CHECK (last_settlement_id IS NULL OR last_settlement_id ~ '^0x[0-9a-f]{64}$'),
+  source_block_number bigint NOT NULL CHECK (source_block_number >= 0),
+  source_log_index integer NOT NULL CHECK (source_log_index >= 0),
+  source_transaction_hash char(66) NOT NULL CHECK (source_transaction_hash ~ '^0x[0-9a-f]{64}$'),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (chain_id, title_id)
+);
+
+CREATE INDEX IF NOT EXISTS phase21_title_records_owner_idx
+ON phase21_title_records (chain_id, owner);
+
+CREATE INDEX IF NOT EXISTS phase21_title_records_settlement_idx
+ON phase21_title_records (chain_id, last_settlement_id)
+WHERE last_settlement_id IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS phase21_title_records_source_order_idx
+ON phase21_title_records (chain_id, source_block_number, source_log_index);
 
 COMMIT;

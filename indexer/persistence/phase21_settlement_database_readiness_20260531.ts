@@ -7,6 +7,7 @@ export const PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES = [
   "phase21_settlement_indexer_metadata",
   "phase21_settlement_records",
   "phase21_economy_balances",
+  "phase21_title_records",
 ] as const;
 
 export type Phase21SettlementRequiredPostgresTable = (typeof PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES)[number];
@@ -53,6 +54,19 @@ export function validatePhase21SettlementPostgresMigration(
     "last_settlement_id",
     "last_reason_hash",
     "phase21_economy_balances_settlement_idx",
+  ]);
+  requireTokens(normalized, findings, "title_records", [
+    "non_canonical_title_indexer_mirror",
+    "title_id",
+    "title_kind",
+    "definition_id",
+    "location_id",
+    "manifest_hash",
+    "last_event_kind",
+    "last_settlement_id",
+    "phase21_title_records_owner_idx",
+    "phase21_title_records_settlement_idx",
+    "phase21_title_records_source_order_idx",
   ]);
   requireTokens(normalized, findings, "migration_journal", ["migration_id", "checksum_sha256"]);
 

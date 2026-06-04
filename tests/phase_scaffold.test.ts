@@ -178,6 +178,13 @@ import {
   type Phase21SettlementIndexerDiff,
 } from "../indexer/settlement/phase21_settlement_event_indexer_20260531";
 import {
+  decodePhase21TitleRegistryLog,
+  isPhase21TitleIndexerCanonicalAuthority,
+  Phase21TitleEventStore,
+  TITLE_SETTLEMENT_TRANSFERRED_TOPIC0,
+  type Phase21IndexedTitleRecord,
+} from "../indexer/title/phase21_title_event_indexer_20260604";
+import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
   runPhase06LocalCanonPackageFlow,
   type Phase06CanonManifest,
@@ -258,6 +265,7 @@ import {
   type Phase08PostgresTransactionRunner,
 } from "../indexer/persistence/phase08_postgres_verified_record_writer_20260524";
 import { Phase21PostgresSettlementWriter } from "../indexer/persistence/phase21_postgres_settlement_writer_20260531";
+import { Phase21PostgresTitleWriter } from "../indexer/persistence/phase21_postgres_title_writer_20260604";
 import {
   checksumMigration,
   Phase08PostgresMigrationExecutor,
@@ -4486,6 +4494,90 @@ describe("Phase scaffold authority boundaries", () => {
     });
   });
 
+  it("persists Phase 21 TitleRegistry state refreshes without canonical authority", async () => {
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase21PostgresTitleWriter(runner);
+    const titleId = "0x" + "7".repeat(64);
+    const settlementId = "0x" + "8".repeat(64);
+    const titleRecord: Phase21IndexedTitleRecord = {
+      titleId,
+      kind: "LandDeed",
+      definitionId: "0x" + "1".repeat(64),
+      locationId: "0x" + "2".repeat(64),
+      owner: "0x" + "a".repeat(40),
+      manifestHash: "0x" + "3".repeat(64),
+      transferable: true,
+      atRisk: false,
+      active: true,
+      createdAt: "1700000000",
+      updatedAt: "1700000100",
+      lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+      lastSettlementId: settlementId,
+      sourceBlockNumber: 42410100,
+      sourceLogIndex: 4,
+      sourceTransactionHash: "0x" + "9".repeat(64),
+      canonicalAuthority: false,
+    };
+    const store = new Phase21TitleEventStore({
+      readTitle: async (event) => ({
+        ...titleRecord,
+        titleId: event.recordId,
+        lastEventKind: event.kind as Phase21IndexedTitleRecord["lastEventKind"],
+        lastSettlementId: String(event.payload.settlementId),
+        sourceBlockNumber: event.blockNumber,
+        sourceLogIndex: event.logIndex,
+        sourceTransactionHash: event.transactionHash,
+      }),
+    });
+    const event = decodePhase21TitleRegistryLog(
+      {
+        address: "0x" + "4".repeat(40),
+        blockNumber: "0x2872414",
+        transactionHash: titleRecord.sourceTransactionHash,
+        logIndex: "0x4",
+        topics: [
+          TITLE_SETTLEMENT_TRANSFERRED_TOPIC0,
+          titleId,
+          abiAddress("0x" + "b".repeat(40)),
+          abiAddress(titleRecord.owner),
+        ],
+        data: abiWords([settlementId]),
+      },
+      { chainId: 84532 },
+    );
+
+    expect(isPhase21TitleIndexerCanonicalAuthority()).toBe(false);
+    await store.acceptVerifiedEvent(event!);
+    const diff = store.createDiff("phase21-title-empty", 84532);
+    const result = await writer.writeTitleDiff(diff);
+
+    expect(diff).toMatchObject({
+      schemaVersion: "phase21.title_indexer_diff.v1",
+      authority: "non_canonical_title_indexer_mirror",
+      canonicalAuthority: false,
+      changedTitles: [
+        {
+          titleId,
+          owner: titleRecord.owner,
+          lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+          lastSettlementId: settlementId,
+          canonicalAuthority: false,
+        },
+      ],
+      warnings: ["title_indexer_is_rebuildable_not_canonical"],
+    });
+    expect(result).toMatchObject({
+      authority: "non_canonical_title_indexer_mirror",
+      chainId: 84532,
+      titleCount: 1,
+      statementLabels: ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
+    });
+    expect(runner.transactions).toHaveLength(1);
+    expect(runner.transactions[0][1].text).toContain("INSERT INTO phase21_title_records");
+    expect(runner.transactions[0][1].values).toContain(titleId);
+    expect(runner.transactions[0][1].values).toContain(settlementId);
+  });
+
   it("approves clean Phase 21 settlement packages through validator anti-fraud policy", () => {
     const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
     const decision = evaluatePhase21SettlementValidatorService({
@@ -5212,6 +5304,7 @@ describe("Phase scaffold authority boundaries", () => {
       "phase21_settlement_indexer_metadata",
       "phase21_settlement_records",
       "phase21_economy_balances",
+      "phase21_title_records",
     ]);
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_schema_migrations");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata");
@@ -5220,6 +5313,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(migrationSql).toContain("CREATE UNIQUE INDEX IF NOT EXISTS phase21_settlement_records_session_idx");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_economy_balances");
     expect(migrationSql).toContain("PRIMARY KEY (chain_id, account, asset_id)");
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_title_records");
+    expect(migrationSql).toContain("non_canonical_title_indexer_mirror");
+    expect(migrationSql).toContain("phase21_title_records_owner_idx");
   });
 
   it("executes the Phase 21 settlement migration body and journals its checksum", async () => {
