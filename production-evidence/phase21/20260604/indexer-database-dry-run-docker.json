@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "phase21.indexer_database_dry_run.v1",
+  "authority": "non_canonical_indexer_database_dry_run",
+  "canonicalAuthority": false,
+  "status": "passed",
+  "databaseUrlRedacted": "postgres://<redacted>@localhost:55433/frontierbattle",
+  "phase08": {
+    "authority": "non_canonical_indexer_database_dry_run",
+    "status": "passed",
+    "readiness": {
+      "status": "ready_for_dry_run",
+      "authority": "non_canonical_indexer_mirror",
+      "migration": {
+        "migrationId": "20260524_phase08_verified_indexer_postgres",
+        "passed": true,
+        "authority": "non_canonical_indexer_mirror",
+        "requiredTables": [
+          "phase08_schema_migrations",
+          "phase08_indexer_metadata",
+          "phase08_indexer_cursor",
+          "phase08_block_anchors",
+          "phase08_verified_records",
+          "phase08_reorg_repairs"
+        ],
+        "findings": []
+      },
+      "blockers": [],
+      "checks": [
+        "postgres_migration_contract_passed",
+        "production_database_url_configured",
+        "migration_runner_configured",
+        "database_backups_configured"
+      ]
+    },
+    "checks": [
+      "postgres_migration_contract_passed",
+      "production_database_url_configured",
+      "migration_runner_configured",
+      "database_backups_configured",
+      "postgres_migration_dry_run_executed",
+      "postgres_probe_write_dry_run_executed"
+    ],
+    "blockers": [],
+    "statementLabels": [
+      "guard_migration_checksum",
+      "execute_migration",
+      "journal_migration",
+      "upsert_metadata",
+      "upsert_verified_record",
+      "upsert_cursor"
+    ],
+    "migration": {
+      "authority": "non_canonical_indexer_mirror",
+      "migrationId": "20260524_phase08_verified_indexer_postgres",
+      "checksumSha256": "sha256:c08d8f5b8ce62d12ea46632cffadd60543be490397bf45d14ac0f1cb558da608",
+      "statementLabels": [
+        "guard_migration_checksum",
+        "execute_migration",
+        "journal_migration"
+      ]
+    },
+    "probeWrite": {
+      "authority": "non_canonical_indexer_mirror",
+      "cursor": {
+        "chainId": 84532,
+        "lastFinalizedBlock": 12345666,
+        "lastProcessedBlock": 12345678,
+        "lastProcessedLogIndex": 0
+      },
+      "record": {
+        "recordId": "phase21-indexer-database-dry-run-canon",
+        "recordType": "Region",
+        "status": "ACTIVE",
+        "manifestHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "contentUri": "cid://dev/region",
+        "schemaVersion": "phase08.sync.v1",
+        "rulesetVersion": "phase08-dev-rules",
+        "verifiedAtIso": "2026-05-31T00:00:00.000Z",
+        "sourceBlockNumber": 12345678,
+        "sourceLogIndex": 0,
+        "sourceTransactionHash": "0x8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "statementLabels": [
+        "upsert_metadata",
+        "upsert_verified_record",
+        "upsert_cursor"
+      ]
+    },
+    "probeCursor": {
+      "chainId": 84532,
+      "lastFinalizedBlock": 12345666,
+      "lastProcessedBlock": 12345678,
+      "lastProcessedLogIndex": 0
+    }
+  },
+  "phase21": {
+    "authority": "non_canonical_settlement_indexer_database_dry_run",
+    "status": "passed",
+    "readiness": {
+      "status": "ready_for_dry_run",
+      "authority": "non_canonical_settlement_indexer_mirror",
+      "migration": {
+        "migrationId": "20260531_phase21_settlement_indexer_postgres",
+        "passed": true,
+        "authority": "non_canonical_settlement_indexer_mirror",
+        "requiredTables": [
+          "phase21_settlement_schema_migrations",
+          "phase21_settlement_indexer_metadata",
+          "phase21_settlement_records",
+          "phase21_economy_balances"
+        ],
+        "findings": []
+      },
+      "blockers": [],
+      "checks": [
+        "phase21_settlement_postgres_migration_contract_passed",
+        "production_database_url_configured",
+        "migration_runner_configured",
+        "database_backups_configured"
+      ]
+    },
+    "checks": [
+      "phase21_settlement_postgres_migration_contract_passed",
+      "production_database_url_configured",
+      "migration_runner_configured",
+      "database_backups_configured",
+      "phase21_settlement_postgres_migration_dry_run_executed",
+      "phase21_settlement_probe_write_dry_run_executed"
+    ],
+    "blockers": [],
+    "statementLabels": [
+      "guard_migration_checksum",
+      "execute_migration",
+      "journal_migration",
+      "upsert_phase21_settlement_metadata",
+      "upsert_phase21_settlement",
+      "upsert_phase21_economy_balance"
+    ],
+    "migration": {
+      "authority": "non_canonical_settlement_indexer_mirror",
+      "migrationId": "20260531_phase21_settlement_indexer_postgres",
+      "checksumSha256": "sha256:1492c27a66d1fd5558d5778647f312fc211c381dd45368bac96928a2bd269adf",
+      "statementLabels": [
+        "guard_migration_checksum",
+        "execute_migration",
+        "journal_migration"
+      ]
+    },
+    "probeWrite": {
+      "authority": "non_canonical_settlement_indexer_mirror",
+      "chainId": 84532,
+      "settlementCount": 1,
+      "balanceCount": 1,
+      "statementLabels": [
+        "upsert_phase21_settlement_metadata",
+        "upsert_phase21_settlement",
+        "upsert_phase21_economy_balance"
+      ]
+    }
+  },
+  "checks": [
+    "phase08_postgres_database_dry_run_passed",
+    "phase21_settlement_postgres_database_dry_run_passed"
+  ],
+  "blockers": [],
+  "statementLabels": [
+    "guard_migration_checksum",
+    "execute_migration",
+    "journal_migration",
+    "upsert_metadata",
+    "upsert_verified_record",
+    "upsert_cursor",
+    "guard_migration_checksum",
+    "execute_migration",
+    "journal_migration",
+    "upsert_phase21_settlement_metadata",
+    "upsert_phase21_settlement",
+    "upsert_phase21_economy_balance"
+  ],
+  "warnings": [
+    "database_dry_run_is_not_production_deployment_or_backup_restore_evidence"
+  ]
+}

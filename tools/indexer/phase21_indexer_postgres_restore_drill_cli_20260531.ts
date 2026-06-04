@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
 import { PHASE08_REQUIRED_POSTGRES_TABLES } from "../../indexer/persistence/phase08_database_readiness_gate_20260524";
+import { PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES } from "../../indexer/persistence/phase21_settlement_database_readiness_20260531";
 
 export interface Phase21IndexerPostgresRestoreDrillReport {
   schemaVersion: "phase21.indexer_postgres_restore_drill.v1";
@@ -86,7 +87,7 @@ export async function buildPhase21IndexerPostgresRestoreDrillReport(
     "restore_drill_must_target_isolated_database_not_primary_production",
     "restore_drill_is_not_external_disaster_recovery_approval",
   ];
-  const requiredTables = [...PHASE08_REQUIRED_POSTGRES_TABLES];
+  const requiredTables = [...PHASE08_REQUIRED_POSTGRES_TABLES, ...PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES];
 
   if (!input.restoreDatabaseUrl?.trim()) blockers.push("restore_database_url_not_configured");
   else checks.push("restore_database_url_configured");
@@ -239,6 +240,13 @@ function messageFromError(error: unknown): string {
 
 class CliUsageError extends Error {}
 
+export function sanitizePostgresDumpForPgClient(backupSql: string): string {
+  return backupSql
+    .split(/\r?\n/)
+    .filter((line) => !line.trimStart().startsWith("\\"))
+    .join("\n");
+}
+
 const nodeIo: Phase21IndexerPostgresRestoreDrillIo = {
   readText: (path) => readFile(path, "utf8"),
   writeText: (path, text) => writeFile(path, text, "utf8"),
@@ -250,7 +258,7 @@ const nodeIo: Phase21IndexerPostgresRestoreDrillIo = {
     try {
       const client = await pool.connect();
       try {
-        await client.query(backupSql);
+        await client.query(sanitizePostgresDumpForPgClient(backupSql));
         const tableResult = await client.query<{ table_name: string }>(
           `
             SELECT table_name
@@ -264,7 +272,9 @@ const nodeIo: Phase21IndexerPostgresRestoreDrillIo = {
         const restoredTables = tableResult.rows.map((row) => row.table_name);
         const rowCounts: Record<string, number> = {};
         for (const table of restoredTables) {
-          const countResult = await client.query<{ count: string }>(`SELECT count(*)::text AS count FROM "${table}"`);
+          const countResult = await client.query<{ count: string }>(
+            `SELECT count(*)::text AS count FROM public.${quoteIdentifier(table)}`,
+          );
           rowCounts[table] = Number(countResult.rows[0]?.count ?? 0);
         }
         return { restoredTables, rowCounts };
@@ -276,6 +286,10 @@ const nodeIo: Phase21IndexerPostgresRestoreDrillIo = {
     }
   },
 };
+
+function quoteIdentifier(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   runPhase21IndexerPostgresRestoreDrillCli(process.argv.slice(2)).then(

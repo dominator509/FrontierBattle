@@ -29,8 +29,8 @@ export class Phase21SettlementPostgresMigrationExecutor {
 
     const checksumSha256 = checksumMigration(migrationSql);
     const statements = [
-      buildMigrationExecutionStatement(migrationSql),
       buildPhase21SettlementMigrationChecksumGuardStatement(checksumSha256),
+      buildMigrationExecutionStatement(migrationSql),
       buildPhase21SettlementMigrationJournalStatement(checksumSha256),
     ] as const;
 
@@ -59,18 +59,27 @@ export function buildPhase21SettlementMigrationChecksumGuardStatement(
   return {
     label: "guard_migration_checksum",
     text: `
-      SELECT CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM phase21_settlement_schema_migrations
-          WHERE migration_id = $1
-            AND checksum_sha256 <> $2
-        )
-        THEN 1 / 0
-        ELSE 1
+      DO $$
+      DECLARE
+        existing_checksum text;
+      BEGIN
+        IF to_regclass('phase21_settlement_schema_migrations') IS NULL THEN
+          RETURN;
+        END IF;
+
+        EXECUTE 'SELECT checksum_sha256 FROM phase21_settlement_schema_migrations WHERE migration_id = $1'
+          INTO existing_checksum
+          USING ${sqlLiteral(PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID)};
+
+        IF existing_checksum IS NOT NULL AND existing_checksum <> ${sqlLiteral(checksumSha256)} THEN
+          RAISE EXCEPTION 'Phase 21 settlement Postgres migration checksum drift for %', ${sqlLiteral(
+            PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+          )};
+        END IF;
       END
+      $$;
     `,
-    values: [PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID, checksumSha256],
+    values: [],
   };
 }
 
@@ -84,4 +93,8 @@ export function buildPhase21SettlementMigrationJournalStatement(checksumSha256: 
     `,
     values: [PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID, checksumSha256],
   };
+}
+
+function sqlLiteral(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`;
 }

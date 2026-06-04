@@ -29,8 +29,8 @@ export class Phase08PostgresMigrationExecutor {
 
     const checksumSha256 = checksumMigration(migrationSql);
     const statements = [
-      buildMigrationExecutionStatement(migrationSql),
       buildMigrationChecksumGuardStatement(checksumSha256),
+      buildMigrationExecutionStatement(migrationSql),
       buildMigrationJournalStatement(checksumSha256),
     ] as const;
 
@@ -65,18 +65,27 @@ export function buildMigrationChecksumGuardStatement(checksumSha256: string): Ph
   return {
     label: "guard_migration_checksum",
     text: `
-      SELECT CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM phase08_schema_migrations
-          WHERE migration_id = $1
-            AND checksum_sha256 <> $2
-        )
-        THEN 1 / 0
-        ELSE 1
+      DO $$
+      DECLARE
+        existing_checksum text;
+      BEGIN
+        IF to_regclass('phase08_schema_migrations') IS NULL THEN
+          RETURN;
+        END IF;
+
+        EXECUTE 'SELECT checksum_sha256 FROM phase08_schema_migrations WHERE migration_id = $1'
+          INTO existing_checksum
+          USING ${sqlLiteral(PHASE08_POSTGRES_MIGRATION_ID)};
+
+        IF existing_checksum IS NOT NULL AND existing_checksum <> ${sqlLiteral(checksumSha256)} THEN
+          RAISE EXCEPTION 'Phase 08 Postgres migration checksum drift for %', ${sqlLiteral(
+            PHASE08_POSTGRES_MIGRATION_ID,
+          )};
+        END IF;
       END
+      $$;
     `,
-    values: [PHASE08_POSTGRES_MIGRATION_ID, checksumSha256],
+    values: [],
   };
 }
 
@@ -101,4 +110,8 @@ function stripTransactionWrapper(migrationSql: string): string {
     .replace(/^\s*begin\s*;\s*/i, "")
     .replace(/\s*commit\s*;\s*$/i, "")
     .trim();
+}
+
+function sqlLiteral(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`;
 }

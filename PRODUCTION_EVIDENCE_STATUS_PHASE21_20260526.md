@@ -17,6 +17,11 @@ This document records the current external production evidence status from the l
   - `base-sepolia-post-deploy-check.json` reports `status: "passed"` with chain id `84532`, bytecode present, expected governance/guardian, unpaused registries, and TitleRegistry settlement operator bound to SettlementRegistry.
   - `base-sepolia-indexer-handoff.json` reports `status: "ready_for_runtime"` with log lookback `24` and `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK` set to `42410046` to re-read before the deployment block during indexer startup.
   - This proves Base Sepolia testnet deployment/source/post-deploy evidence only; it is not mainnet deployment, audit, production key custody approval, governance/timelock approval, or production release approval.
+- Docker Postgres dry-run and restore-drill evidence exists for the Phase 08/21 indexer database path under `production-evidence/phase21/20260604/`.
+  - `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes against an isolated local Postgres 16 container.
+  - `indexer-database-docker-backup.sql` is a `pg_dump --inserts` backup captured from that dry-run database.
+  - `indexer-restore-drill-docker.json` reports `status: "passed"`, all required Phase 08/21 tables present, and row counts including one verified record, one settlement record, and one economy balance.
+  - This proves local Docker database execution and isolated restore replay only; it is not deployed production Postgres migration evidence, hosted service evidence, external disaster-recovery approval, or production data-retention approval.
 - GitHub CLI authentication is present for `dominator509`.
 - This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.
 - The local branch is `main` and tracks `origin/main`.
@@ -88,10 +93,10 @@ This document records the current external production evidence status from the l
 - Live RPC credentials are blocked until production/testnet RPC configuration is provided through secret storage.
 - Managed-secret storage is locally specified by the non-canonical `npm run test:managed-secrets` gate, but real secret records are still absent until configured in the chosen secret manager/hosting platform.
 - External scan/audit integration is locally specified by the non-canonical `npm run test:external-audit` gate, but live external scan service runs and completed independent audit evidence remain absent.
-- Deployed database dry run is blocked until a real target database and migration runner are available.
+- Deployed production database dry run is still blocked until a real hosted target database and migration runner are available; local Docker Postgres dry-run evidence has passed.
 - Hosted service deployment is blocked until a hosting target and environment are configured.
 - Deployed monitoring and alerting are blocked until live endpoints and routes exist.
-- Production disaster-recovery restore is blocked until a production database backup/restore target exists.
+- Production disaster-recovery restore is still blocked until a production database backup/restore target and approval process exist; local Docker restore-drill evidence has passed.
 - Platform export execution is locally specified by the non-canonical `npm run test:export-execution` gate, but actual export artifacts, hashes from executed builds, signing/notarization evidence, device/browser smoke evidence, and platform approvals remain absent.
 - Signed-artifact evidence is locally specified by the non-canonical `npm run test:signed-artifacts` gate, but actual generated signatures, signing credentials, release-manifest signature, canon-package signature, notarized/signed platform artifacts, public verification publication, and signing approvals remain absent.
 - Base Sepolia execution and source verification are blocked until deployer credentials, RPC URL, and verification API credentials are available.

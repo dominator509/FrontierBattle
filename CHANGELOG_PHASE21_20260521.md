@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Docker Postgres Dry Run And Restore Evidence
+- Hardened `phase08_postgres_migration_executor_20260524.ts` and `phase21_settlement_postgres_migration_executor_20260531.ts` so checksum drift guards run before migration execution and tolerate a fresh database with no migration journal table.
+- Hardened `phase21_indexer_postgres_restore_drill_cli_20260531.ts` to accept real `pg_dump --inserts` artifacts with psql meta-command lines, schema-qualify restored row-count checks after dump replay, and require both Phase 08 and Phase 21 Postgres tables.
+- Captured `production-evidence/phase21/20260604/indexer-database-dry-run-docker.json`, `indexer-database-docker-backup.sql`, and `indexer-restore-drill-docker.json` from an isolated Docker Postgres target; dry-run and restore reports both pass.
+- Expanded Vitest coverage from 158 to 159 tests while keeping deployed production database execution, hosted service deployment, and external disaster-recovery approval open.
+
 ## 2026-06-04 - Base Sepolia Deployment Evidence
 - Executed the guarded Base Sepolia deployment for the Phase 21 registry set and captured the ready deployment artifact, post-deploy JSON-RPC report, source-verification report, and artifact rebuild input under `production-evidence/phase21/20260604/`.
 - Deployment evidence records block `42410070`, transaction `0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468`, governance/guardian `0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df`, SettlementRegistry `0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a`, and TitleRegistry `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`.

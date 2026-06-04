@@ -245,6 +245,7 @@ import {
 } from "../indexer/persistence/phase08_database_readiness_gate_20260524";
 import {
   PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
+  PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES,
   validatePhase21SettlementPostgresMigration,
 } from "../indexer/persistence/phase21_settlement_database_readiness_20260531";
 import {
@@ -274,6 +275,7 @@ import {
 import {
   buildPhase21IndexerPostgresRestoreDrillReport,
   runPhase21IndexerPostgresRestoreDrillCli,
+  sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
@@ -1893,15 +1895,15 @@ describe("Phase scaffold authority boundaries", () => {
       lastProcessedLogIndex: 2,
     });
     expect(result.statementLabels).toEqual([
-      "execute_migration",
       "guard_migration_checksum",
+      "execute_migration",
       "journal_migration",
       "upsert_metadata",
       "upsert_verified_record",
       "upsert_cursor",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
-      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
     ]);
   });
@@ -2021,13 +2023,16 @@ describe("Phase scaffold authority boundaries", () => {
 
   it("runs a Phase 21 Postgres restore drill against an isolated restore target", async () => {
     const backupSql = [
+      "\\restrict 2LqV7u2VZ6m5M0tckc8oFqX6f2GSkugTgYas6iGjdjK1yXFvVzATgT9qYB8trwm",
       "CREATE TABLE phase08_verified_records (record_id text);",
       "CREATE TABLE phase08_indexer_cursor (chain_id integer);",
       "CREATE TABLE phase08_indexer_metadata (key text);",
       "CREATE TABLE phase08_schema_migrations (migration_id text);",
       "INSERT INTO phase08_verified_records (record_id) VALUES ('restore-region');",
+      "\\unrestrict 2LqV7u2VZ6m5M0tckc8oFqX6f2GSkugTgYas6iGjdjK1yXFvVzATgT9qYB8trwm",
     ].join("\n");
     const executed: { url: string; sql: string }[] = [];
+    const allRequiredTables = [...PHASE08_REQUIRED_POSTGRES_TABLES, ...PHASE21_SETTLEMENT_REQUIRED_POSTGRES_TABLES];
     const report = await buildPhase21IndexerPostgresRestoreDrillReport(
       {
         restoreDatabaseUrl: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require",
@@ -2063,13 +2068,31 @@ describe("Phase scaffold authority boundaries", () => {
       "backup_sql_non_empty",
       "required_restore_tables_present",
       "backup_sql_executed",
-      ...PHASE08_REQUIRED_POSTGRES_TABLES.map((table) => `restored_table_counted:${table}`),
+      ...allRequiredTables.map((table) => `restored_table_counted:${table}`),
     ]);
     expect(report.rowCounts.phase08_verified_records).toBe(1);
     expect(executed).toEqual([
       { url: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require", sql: backupSql },
     ]);
     expect(JSON.stringify(report)).not.toContain("restore-secret");
+  });
+
+  it("strips psql-only pg_dump meta commands before pg-client restore execution", () => {
+    expect(
+      sanitizePostgresDumpForPgClient(
+        [
+          "\\restrict 123",
+          "CREATE TABLE phase08_schema_migrations (migration_id text);",
+          "  \\unrestrict 123",
+          "INSERT INTO phase08_schema_migrations VALUES ('x');",
+        ].join("\n"),
+      ),
+    ).toBe(
+      [
+        "CREATE TABLE phase08_schema_migrations (migration_id text);",
+        "INSERT INTO phase08_schema_migrations VALUES ('x');",
+      ].join("\n"),
+    );
   });
 
   it("blocks Postgres restore drills before opening a database without restore inputs", async () => {
@@ -2590,10 +2613,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.authority).toBe("non_canonical_indexer_mirror");
     expect(result.migrationId).toBe(PHASE08_POSTGRES_MIGRATION_ID);
     expect(result.checksumSha256).toBe(checksumMigration(migrationSql));
-    expect(result.statementLabels).toEqual(["execute_migration", "guard_migration_checksum", "journal_migration"]);
+    expect(result.statementLabels).toEqual(["guard_migration_checksum", "execute_migration", "journal_migration"]);
     expect(runner.commits).toEqual([true]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
-      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["guard_migration_checksum", "execute_migration", "journal_migration"],
     ]);
 
     const migrationStatement = runner.transactions[0]?.find((statement) => statement.label === "execute_migration");
@@ -2605,8 +2628,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(journalStatement?.values).toEqual([PHASE08_POSTGRES_MIGRATION_ID, result.checksumSha256]);
 
     const guardStatement = runner.transactions[0]?.find((statement) => statement.label === "guard_migration_checksum");
-    expect(guardStatement?.text).toContain("checksum_sha256 <> $2");
-    expect(guardStatement?.values).toEqual([PHASE08_POSTGRES_MIGRATION_ID, result.checksumSha256]);
+    expect(guardStatement?.text).toContain("to_regclass('phase08_schema_migrations')");
+    expect(guardStatement?.text).toContain("checksum drift");
+    expect(guardStatement?.values).toEqual([]);
   });
 
   it("rejects invalid Phase 08 Postgres migrations before opening a transaction", async () => {
@@ -4897,16 +4921,18 @@ describe("Phase scaffold authority boundaries", () => {
       authority: "non_canonical_settlement_indexer_mirror",
       migrationId: PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID,
       checksumSha256: checksumMigration(migrationSql),
-      statementLabels: ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      statementLabels: ["guard_migration_checksum", "execute_migration", "journal_migration"],
     });
     expect(runner.transactions).toHaveLength(1);
     expect(runner.transactions[0].map((statement) => statement.label)).toEqual([
-      "execute_migration",
       "guard_migration_checksum",
+      "execute_migration",
       "journal_migration",
     ]);
-    expect(runner.transactions[0][0].text).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_records");
-    expect(runner.transactions[0][1].text).toContain("phase21_settlement_schema_migrations");
+    expect(runner.transactions[0][0].text).toContain("phase21_settlement_schema_migrations");
+    expect(runner.transactions[0][0].text).toContain("checksum drift");
+    expect(runner.transactions[0][0].values).toEqual([]);
+    expect(runner.transactions[0][1].text).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_records");
     expect(runner.transactions[0][2].values).toEqual([PHASE21_SETTLEMENT_POSTGRES_MIGRATION_ID, result.checksumSha256]);
   });
 
@@ -4942,15 +4968,15 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
     expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
     expect(result.statementLabels).toEqual([
-      "execute_migration",
       "guard_migration_checksum",
+      "execute_migration",
       "journal_migration",
       "upsert_phase21_settlement_metadata",
       "upsert_phase21_settlement",
       "upsert_phase21_economy_balance",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
-      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
     ]);
   });
@@ -5015,23 +5041,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example/frontier?sslmode=<redacted>");
     expect(JSON.stringify(report)).not.toContain("super-secret");
     expect(report.statementLabels).toEqual([
-      "execute_migration",
       "guard_migration_checksum",
+      "execute_migration",
       "journal_migration",
       "upsert_metadata",
       "upsert_verified_record",
       "upsert_cursor",
-      "execute_migration",
       "guard_migration_checksum",
+      "execute_migration",
       "journal_migration",
       "upsert_phase21_settlement_metadata",
       "upsert_phase21_settlement",
       "upsert_phase21_economy_balance",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
-      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
-      ["execute_migration", "guard_migration_checksum", "journal_migration"],
+      ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
     ]);
   });

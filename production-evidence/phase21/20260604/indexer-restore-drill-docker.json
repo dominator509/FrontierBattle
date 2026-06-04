@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "phase21.indexer_postgres_restore_drill.v1",
+  "authority": "non_canonical_indexer_postgres_restore_drill",
+  "canonicalAuthority": false,
+  "status": "passed",
+  "restoreDatabaseUrlRedacted": "postgres://<redacted>@localhost:55433/frontierbattle_restore",
+  "backupSqlPath": "production-evidence/phase21/20260604/indexer-database-docker-backup.sql",
+  "backupSqlBytes": 17807,
+  "requiredTables": [
+    "phase08_schema_migrations",
+    "phase08_indexer_metadata",
+    "phase08_indexer_cursor",
+    "phase08_block_anchors",
+    "phase08_verified_records",
+    "phase08_reorg_repairs",
+    "phase21_settlement_schema_migrations",
+    "phase21_settlement_indexer_metadata",
+    "phase21_settlement_records",
+    "phase21_economy_balances"
+  ],
+  "restoredTables": [
+    "phase08_block_anchors",
+    "phase08_indexer_cursor",
+    "phase08_indexer_metadata",
+    "phase08_reorg_repairs",
+    "phase08_schema_migrations",
+    "phase08_verified_records",
+    "phase21_economy_balances",
+    "phase21_settlement_indexer_metadata",
+    "phase21_settlement_records",
+    "phase21_settlement_schema_migrations"
+  ],
+  "rowCounts": {
+    "phase08_block_anchors": 0,
+    "phase08_indexer_cursor": 1,
+    "phase08_indexer_metadata": 2,
+    "phase08_reorg_repairs": 0,
+    "phase08_schema_migrations": 1,
+    "phase08_verified_records": 1,
+    "phase21_economy_balances": 1,
+    "phase21_settlement_indexer_metadata": 2,
+    "phase21_settlement_records": 1,
+    "phase21_settlement_schema_migrations": 1
+  },
+  "checks": [
+    "restore_database_url_configured",
+    "backup_sql_loaded",
+    "backup_sql_non_empty",
+    "required_restore_tables_present",
+    "backup_sql_executed",
+    "restored_table_counted:phase08_block_anchors",
+    "restored_table_counted:phase08_indexer_cursor",
+    "restored_table_counted:phase08_indexer_metadata",
+    "restored_table_counted:phase08_reorg_repairs",
+    "restored_table_counted:phase08_schema_migrations",
+    "restored_table_counted:phase08_verified_records",
+    "restored_table_counted:phase21_economy_balances",
+    "restored_table_counted:phase21_settlement_indexer_metadata",
+    "restored_table_counted:phase21_settlement_records",
+    "restored_table_counted:phase21_settlement_schema_migrations"
+  ],
+  "blockers": [],
+  "warnings": [
+    "restore_drill_must_target_isolated_database_not_primary_production",
+    "restore_drill_is_not_external_disaster_recovery_approval"
+  ]
+}

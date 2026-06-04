@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Docker Postgres Dry Run And Restore Evidence
+- Hardened Phase 08 and Phase 21 Postgres migration checksum guards so fresh databases skip drift checks until the migration journal table exists, while existing journals still reject checksum drift before migration execution.
+- Hardened `indexer:restore-drill` for real `pg_dump --inserts` artifacts by stripping psql-only meta-command lines, schema-qualifying verification row-count queries after dump replay, and requiring Phase 21 settlement/economy tables in restore verification.
+- Captured Docker Postgres evidence under `production-evidence/phase21/20260604/`: combined Phase 08/21 database dry-run passed, insert-form backup SQL was generated, and isolated restore drill passed with all Phase 08/21 tables present and counted.
+- Expanded Vitest coverage to 159 tests for migration ordering, restore dump sanitation, and Phase 21 restore-table requirements while keeping deployed production database/DR approval external.
+
 ## 2026-06-04 - Phase 21 Base Sepolia Deployment Evidence
 - Executed the guarded Base Sepolia registry deployment at block `42410070` and captured deployment/source/post-deploy evidence under `production-evidence/phase21/20260604/`.
 - Verified all five deployed contracts on Base Sepolia and passed JSON-RPC post-deploy bytecode/authority checks for the registry set.
