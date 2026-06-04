@@ -22,6 +22,13 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Expected Next Fix
 Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work.
 
+## Patch 2026-06-04 Title-Aware Database Dry Run Evidence
+
+- Extended the combined indexer database dry-run so Phase 21 migration proof includes settlement, economy, and title mirror probe writes.
+- Captured fresh local Docker Postgres evidence for the current schema: `indexer-database-dry-run-docker-title.json`, `indexer-database-docker-backup-title.sql`, and `indexer-restore-drill-docker-title.json`.
+- The restore drill now proves `phase21_title_records` is present and replayed with one row in the isolated Docker restore target.
+- This reduces the local current-schema database/restore software evidence gap. It does not replace deployed production Postgres migration evidence, hosted service evidence, external disaster-recovery approval, production title data-retention/legal review, or release approval.
+
 ## Patch 2026-06-04 Title Mirror Read Endpoints
 
 - Added non-canonical Phase 21 title mirror read endpoints for `titleId` lookup and owner title listing.

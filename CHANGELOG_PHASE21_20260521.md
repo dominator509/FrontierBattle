@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Title-Aware Database Dry Run Evidence
+- Extended `Phase21SettlementPostgresDatabaseDryRun` and `npm run indexer:database-dry-run` to write a non-canonical title mirror probe row through `Phase21PostgresTitleWriter`.
+- Added current-schema Docker evidence under `production-evidence/phase21/20260604/`: `indexer-database-dry-run-docker-title.json`, `indexer-database-docker-backup-title.sql`, and `indexer-restore-drill-docker-title.json`.
+- The restore drill reports `phase21_title_records` present with one restored row, alongside Phase 08 canon, settlement, and economy mirror rows.
+- This updates local database/restore proof for the title mirror schema without claiming deployed production database or external DR approval.
+
 ## 2026-06-04 - Title Mirror Read Endpoints
 - Added `indexer/api/phase21_title_sync_endpoint_20260604.ts` for `/phase21/title/get` and `/phase21/title/by-owner`.
 - Wired the Phase 08/21 HTTP runtime and service-runtime dispatcher to mount title mirror reads from `phase21_title_records`.

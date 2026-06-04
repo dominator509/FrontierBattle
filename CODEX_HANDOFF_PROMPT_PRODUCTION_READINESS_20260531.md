@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest title mirror read endpoint work:
+These passed during the latest title-aware database dry-run evidence work:
 
 ```powershell
 rtk npm run typecheck
@@ -303,11 +303,14 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 ## Current Docker Postgres Database Evidence
 
 - Local isolated Docker Postgres evidence exists under `production-evidence/phase21/20260604/`.
-- `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes from the earlier schema state; rerun it before claiming evidence for the newer `phase21_title_records` table.
+- `indexer-database-dry-run-docker.json` reports `status: "passed"` for combined Phase 08 canon-record and Phase 21 settlement/economy migrations plus probe writes from the earlier schema state.
 - `indexer-database-docker-backup.sql` is a `pg_dump --inserts` backup generated from the dry-run database.
 - `indexer-restore-drill-docker.json` reports `status: "passed"` with all required Phase 08/21 tables present and counted.
+- `indexer-database-dry-run-docker-title.json` reports `status: "passed"` for the current schema with `phase21_title_probe_write_dry_run_executed`.
+- `indexer-database-docker-backup-title.sql` is a fresh insert-form dump from the title-aware dry-run database.
+- `indexer-restore-drill-docker-title.json` reports `status: "passed"` with `phase21_title_records` present and `rowCounts.phase21_title_records: 1`.
 - The migration executors now guard checksum drift before migration execution and tolerate fresh databases with no journal table.
-- The restore drill now strips psql-only dump meta-command lines and schema-qualifies verification counts. Rerun it against the current schema before claiming deployed or Docker restore evidence for title mirror tables.
+- The restore drill now strips psql-only dump meta-command lines and schema-qualifies verification counts.
 - This is local Docker proof only, not deployed production database or external DR approval evidence.
 
 ## Remaining External Evidence Gaps

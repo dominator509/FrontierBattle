@@ -14,6 +14,7 @@ import {
 } from "../../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
 import { buildPhase08DevCanonRegisteredEvent } from "../../indexer/rpc/phase08_fixture_chain_event_source_20260523";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase21TitleIndexerDiff } from "../../indexer/title/phase21_title_event_indexer_20260604";
 
 export interface Phase21IndexerDatabaseDryRunReport {
   schemaVersion: "phase21.indexer_database_dry_run.v1";
@@ -133,6 +134,7 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
     backupsConfigured: input.backupsConfigured,
     runner: input.runner,
     probeDiff: buildProbeSettlementDiff(),
+    probeTitleDiff: buildProbeTitleDiff(),
   }).run();
   const status = deriveStatus([phase08.status, phase21.status]);
   const blockers = [
@@ -153,6 +155,7 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
         ? [
             "phase08_postgres_database_dry_run_passed",
             "phase21_settlement_postgres_database_dry_run_passed",
+            "phase21_title_postgres_probe_write_passed",
           ]
         : [],
     blockers,
@@ -198,6 +201,39 @@ function buildProbeSettlementDiff(): Phase21SettlementIndexerDiff {
       },
     ],
     warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+    canonicalAuthority: false,
+  };
+}
+
+function buildProbeTitleDiff(): Phase21TitleIndexerDiff {
+  return {
+    schemaVersion: "phase21.title_indexer_diff.v1",
+    authority: "non_canonical_title_indexer_mirror",
+    chainId: 84532,
+    fromVersion: "phase21-title-database-dry-run-empty",
+    toVersion: "phase21-title-database-dry-run-12345678-3",
+    changedTitles: [
+      {
+        titleId: "0x" + "2".repeat(64),
+        kind: "LandDeed",
+        definitionId: "0x" + "3".repeat(64),
+        locationId: "0x" + "4".repeat(64),
+        owner: "0x" + "5".repeat(40),
+        manifestHash: "0x" + "6".repeat(64),
+        transferable: true,
+        atRisk: false,
+        active: true,
+        createdAt: "1700000000",
+        updatedAt: "1700000100",
+        lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+        lastSettlementId: "0x" + "9".repeat(64),
+        sourceBlockNumber: 12_345_678,
+        sourceLogIndex: 3,
+        sourceTransactionHash: "0x" + "7".repeat(64),
+        canonicalAuthority: false,
+      },
+    ],
+    warnings: ["title_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
   };
 }

@@ -1,9 +1,11 @@
 import type { Phase21SettlementIndexerDiff } from "../settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase21TitleIndexerDiff } from "../title/phase21_title_event_indexer_20260604";
 import type {
   Phase08PostgresStatementLabel,
   Phase08PostgresTransactionRunner,
 } from "./phase08_postgres_verified_record_writer_20260524";
 import { Phase21PostgresSettlementWriter, type Phase21PostgresSettlementWriteResult } from "./phase21_postgres_settlement_writer_20260531";
+import { Phase21PostgresTitleWriter, type Phase21PostgresTitleWriteResult } from "./phase21_postgres_title_writer_20260604";
 import {
   validatePhase21SettlementPostgresMigration,
   type Phase21SettlementPostgresMigrationValidation,
@@ -24,6 +26,7 @@ export interface Phase21SettlementPostgresDatabaseDryRunInput {
   backupsConfigured: boolean;
   runner: Phase08PostgresTransactionRunner;
   probeDiff: Phase21SettlementIndexerDiff;
+  probeTitleDiff: Phase21TitleIndexerDiff;
 }
 
 export interface Phase21SettlementDatabaseReadinessReport {
@@ -43,6 +46,7 @@ export interface Phase21SettlementPostgresDatabaseDryRunResult {
   statementLabels: readonly Phase08PostgresStatementLabel[];
   migration?: Phase21SettlementPostgresMigrationExecutionResult;
   probeWrite?: Phase21PostgresSettlementWriteResult;
+  probeTitleWrite?: Phase21PostgresTitleWriteResult;
   failureCode?: "phase21_settlement_database_dry_run_failed";
 }
 
@@ -66,6 +70,7 @@ export class Phase21SettlementPostgresDatabaseDryRun {
 
     try {
       assertProbeDiff(this.input.probeDiff);
+      assertProbeTitleDiff(this.input.probeTitleDiff);
       const migration = await new Phase21SettlementPostgresMigrationExecutor(this.input.runner).execute(
         this.input.migrationSql,
       );
@@ -74,15 +79,20 @@ export class Phase21SettlementPostgresDatabaseDryRun {
         this.input.probeDiff,
       );
       checks.push("phase21_settlement_probe_write_dry_run_executed");
+      const probeTitleWrite = await new Phase21PostgresTitleWriter(this.input.runner).writeTitleDiff(
+        this.input.probeTitleDiff,
+      );
+      checks.push("phase21_title_probe_write_dry_run_executed");
       return {
         authority: NON_CANONICAL_AUTHORITY,
         status: "passed",
         readiness,
         checks,
         blockers,
-        statementLabels: [...migration.statementLabels, ...probeWrite.statementLabels],
+        statementLabels: [...migration.statementLabels, ...probeWrite.statementLabels, ...probeTitleWrite.statementLabels],
         migration,
         probeWrite,
+        probeTitleWrite,
       };
     } catch {
       return {
@@ -134,5 +144,14 @@ function assertProbeDiff(diff: Phase21SettlementIndexerDiff): void {
   }
   if (diff.changedSettlements.length === 0 || diff.changedBalances.length === 0) {
     throw new Error("Phase 21 settlement database dry run probe diff must include settlement and balance rows");
+  }
+}
+
+function assertProbeTitleDiff(diff: Phase21TitleIndexerDiff): void {
+  if (diff.authority !== "non_canonical_title_indexer_mirror" || diff.canonicalAuthority !== false) {
+    throw new Error("Phase 21 title database dry run probe diff must be non-canonical title mirror data");
+  }
+  if (diff.changedTitles.length === 0) {
+    throw new Error("Phase 21 title database dry run probe diff must include title rows");
   }
 }

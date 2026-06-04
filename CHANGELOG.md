@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Title-Aware Database Dry Run Evidence
+- Extended the Phase 21 indexer database dry-run to execute a title mirror probe write after the settlement/economy probe.
+- Captured current-schema Docker Postgres evidence with `phase21_title_records` included in migration validation, dry-run statement labels, backup SQL, and restore row counts.
+- Kept the evidence non-canonical and local-only; it does not claim deployed production Postgres execution or external disaster-recovery approval.
+
 ## 2026-06-04 - Phase 21 Title Mirror Read Endpoints
 - Added Phase 21 non-canonical title mirror read endpoints for title lookup by `titleId` and title listing by owner.
 - Wired the HTTP indexer runtime and service-runtime dispatcher to serve title reads from `phase21_title_records` alongside Phase 08 canon/health and Phase 21 settlement/economy routes.

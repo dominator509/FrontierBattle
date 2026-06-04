@@ -183,6 +183,7 @@ import {
   Phase21TitleEventStore,
   TITLE_SETTLEMENT_TRANSFERRED_TOPIC0,
   type Phase21IndexedTitleRecord,
+  type Phase21TitleIndexerDiff,
 } from "../indexer/title/phase21_title_event_indexer_20260604";
 import {
   isPhase06LocalCanonPackageFlowCanonicalAuthority,
@@ -5486,6 +5487,7 @@ describe("Phase scaffold authority boundaries", () => {
       backupsConfigured: true,
       runner,
       probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
+      probeTitleDiff: buildReadyPhase21TitleIndexerDiff(),
     });
 
     const result = await dryRun.run();
@@ -5503,10 +5505,14 @@ describe("Phase scaffold authority boundaries", () => {
         settlementCount: 1,
         balanceCount: 1,
       },
+      probeTitleWrite: {
+        titleCount: 1,
+      },
     });
     expect(result.readiness.checks).toContain("phase21_settlement_postgres_migration_contract_passed");
     expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
     expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
+    expect(result.checks).toContain("phase21_title_probe_write_dry_run_executed");
     expect(result.statementLabels).toEqual([
       "guard_migration_checksum",
       "execute_migration",
@@ -5514,10 +5520,13 @@ describe("Phase scaffold authority boundaries", () => {
       "upsert_phase21_settlement_metadata",
       "upsert_phase21_settlement",
       "upsert_phase21_economy_balance",
+      "upsert_phase21_title_metadata",
+      "upsert_phase21_title_record",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
+      ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
     ]);
   });
 
@@ -5537,6 +5546,7 @@ describe("Phase scaffold authority boundaries", () => {
       backupsConfigured: false,
       runner,
       probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
+      probeTitleDiff: buildReadyPhase21TitleIndexerDiff(),
     });
 
     const result = await dryRun.run();
@@ -5577,6 +5587,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toEqual([
       "phase08_postgres_database_dry_run_passed",
       "phase21_settlement_postgres_database_dry_run_passed",
+      "phase21_title_postgres_probe_write_passed",
     ]);
     expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example/frontier?sslmode=<redacted>");
     expect(JSON.stringify(report)).not.toContain("super-secret");
@@ -5593,12 +5604,15 @@ describe("Phase scaffold authority boundaries", () => {
       "upsert_phase21_settlement_metadata",
       "upsert_phase21_settlement",
       "upsert_phase21_economy_balance",
+      "upsert_phase21_title_metadata",
+      "upsert_phase21_title_record",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_metadata", "upsert_verified_record", "upsert_cursor"],
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
+      ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
     ]);
   });
 
@@ -8746,6 +8760,39 @@ function buildEmptyPhase21TitleEndpoint(): Phase21TitleSyncEndpoint {
     getTitle: () => undefined,
     listTitlesByOwner: () => [],
   });
+}
+
+function buildReadyPhase21TitleIndexerDiff() {
+  return {
+    schemaVersion: "phase21.title_indexer_diff.v1",
+    authority: "non_canonical_title_indexer_mirror",
+    chainId: 84532,
+    fromVersion: "phase21-title-empty",
+    toVersion: "phase21-title-84532-300-2",
+    changedTitles: [
+      {
+        titleId: "0x" + "7".repeat(64),
+        kind: "LandDeed",
+        definitionId: "0x" + "1".repeat(64),
+        locationId: "0x" + "2".repeat(64),
+        owner: "0x" + "a".repeat(40),
+        manifestHash: "0x" + "3".repeat(64),
+        transferable: true,
+        atRisk: false,
+        active: true,
+        createdAt: "1700000000",
+        updatedAt: "1700000100",
+        lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+        lastSettlementId: "0x" + "e".repeat(64),
+        sourceBlockNumber: 300,
+        sourceLogIndex: 2,
+        sourceTransactionHash: "0x" + "f".repeat(64),
+        canonicalAuthority: false,
+      },
+    ],
+    warnings: ["title_indexer_is_rebuildable_not_canonical"],
+    canonicalAuthority: false,
+  } satisfies Phase21TitleIndexerDiff;
 }
 
 function buildReadyPhase21SettlementConfirmation() {
