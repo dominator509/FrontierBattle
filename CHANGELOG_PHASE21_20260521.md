@@ -26,6 +26,7 @@
 - Deployment evidence records block `42410070`, transaction `0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468`, governance/guardian `0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df`, SettlementRegistry `0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a`, and TitleRegistry `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`.
 - Source verification reports `verified` for all five contracts, and post-deploy checks report `passed`; this is still not mainnet deployment, audit, governance/timelock approval, or production release approval.
 - Hardened `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` to read Foundry broadcast JSON evidence when stdout omits deployment block/transaction fields, expanding Vitest coverage from 157 to 158 tests.
+- Hardened `tools/contracts/phase21_base_sepolia_indexer_handoff_20260531.ts` with `--log-lookback-blocks` / `PHASE21_INDEXER_LOG_LOOKBACK_BLOCKS`, then captured `base-sepolia-indexer-handoff.json` with runtime start block `42410046` for delayed RPC/log availability.
 
 ## 2026-06-03 - Base Sepolia Deploy CLI
 - Added `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` and `npm run contracts:deploy-base-sepolia`.

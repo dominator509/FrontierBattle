@@ -7583,14 +7583,16 @@ export_path="../../../../build/exports/production/index.html"
       status: "ready_for_runtime",
       chainId: 84532,
       deploymentArtifactHash: artifact.artifactHash,
-      deploymentStartBlock: 12_345_678,
+      deploymentBlock: 12_345_678,
+      deploymentStartBlock: 12_345_666,
+      logLookbackBlocks: 12,
       settlementRegistryAddress: deployment.settlementRegistry,
       runtimeConfigStatus: "ready_for_dry_run",
       runtimeConfigBlockers: [],
       blockers: [],
       checks: [
         "base_sepolia_deployment_artifact_ready",
-        "indexer_deployment_start_block_derived",
+        "indexer_deployment_start_block_derived_with_log_lookback",
         "phase08_registry_addresses_derived",
         "phase21_settlement_registry_address_derived",
         "runtime_config_ready_for_dry_run",
@@ -7598,7 +7600,7 @@ export_path="../../../../build/exports/production/index.html"
     });
     expect(report.runtimeEnv).toMatchObject({
       PHASE08_INDEXER_CHAIN_ID: "84532",
-      PHASE08_INDEXER_DEPLOYMENT_START_BLOCK: "12345678",
+      PHASE08_INDEXER_DEPLOYMENT_START_BLOCK: "12345666",
       PHASE08_INDEXER_CONFIRMATION_DEPTH: "24",
       PHASE08_INDEXER_HEALTH_PORT: "8787",
       PHASE21_SETTLEMENT_REGISTRY_ADDRESSES: deployment.settlementRegistry,
@@ -7655,7 +7657,7 @@ export_path="../../../../build/exports/production/index.html"
       await writeFile(artifactPath, JSON.stringify(artifact), "utf8");
 
       const report = await runPhase21BaseSepoliaIndexerHandoffCli(
-        ["--deployment-artifact", artifactPath, "--out", reportPath, "--pretty"],
+        ["--deployment-artifact", artifactPath, "--log-lookback-blocks", "24", "--out", reportPath, "--pretty"],
         {
           readText: (path) => readFile(path, "utf8"),
           writeText: (path, text) => writeFile(path, text, "utf8"),
@@ -7670,6 +7672,8 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_runtime");
+      expect(report.deploymentStartBlock).toBe(12_345_654);
+      expect(report.logLookbackBlocks).toBe(24);
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_indexer_handoff.v1\"");
       expect(persisted).toContain("PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(persisted).toContain("<redacted>");

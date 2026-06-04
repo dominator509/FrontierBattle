@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "phase21.base_sepolia_indexer_handoff.v1",
+  "authority": "non_canonical_indexer_deployment_handoff",
+  "canonicalAuthority": false,
+  "status": "ready_for_runtime",
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "deploymentArtifactHash": "sha256:927d200a40c9b210c32ba036c0312bce58973681119f2c691add011f8da74c25",
+  "deploymentBlock": 42410070,
+  "deploymentStartBlock": 42410046,
+  "logLookbackBlocks": 24,
+  "settlementRegistryAddress": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+  "runtimeEnv": {
+    "PHASE08_INDEXER_RPC_URL": "https://sepolia.base.org/",
+    "PHASE08_INDEXER_DATABASE_URL": "postgres://<redacted>@localhost:5432/frontierbattle",
+    "PHASE08_INDEXER_CHAIN_ID": "84532",
+    "PHASE08_INDEXER_CONTRACT_ADDRESSES": "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd,0xe1cda6065537a24a1b33bc21ae40a20f4d434b48,0x27792d5c3abef5a007d42b210746a35f0f51277d,0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a,0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+    "PHASE08_INDEXER_DEPLOYMENT_START_BLOCK": "42410046",
+    "PHASE08_INDEXER_CONFIRMATION_DEPTH": "12",
+    "PHASE08_INDEXER_HEALTH_PORT": "8080",
+    "PHASE21_SETTLEMENT_REGISTRY_ADDRESSES": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a"
+  },
+  "redactedRuntimeEnv": {
+    "PHASE08_INDEXER_RPC_URL": "https://sepolia.base.org/",
+    "PHASE08_INDEXER_DATABASE_URL": "postgres://<redacted>@localhost:5432/frontierbattle",
+    "PHASE08_INDEXER_CHAIN_ID": "84532",
+    "PHASE08_INDEXER_CONTRACT_ADDRESSES": "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd,0xe1cda6065537a24a1b33bc21ae40a20f4d434b48,0x27792d5c3abef5a007d42b210746a35f0f51277d,0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a,0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+    "PHASE08_INDEXER_DEPLOYMENT_START_BLOCK": "42410046",
+    "PHASE08_INDEXER_CONFIRMATION_DEPTH": "12",
+    "PHASE08_INDEXER_HEALTH_PORT": "8080",
+    "PHASE21_SETTLEMENT_REGISTRY_ADDRESSES": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a"
+  },
+  "runtimeConfigStatus": "ready_for_dry_run",
+  "runtimeConfigBlockers": [],
+  "checks": [
+    "base_sepolia_deployment_artifact_ready",
+    "indexer_deployment_start_block_derived_with_log_lookback",
+    "phase08_registry_addresses_derived",
+    "phase21_settlement_registry_address_derived",
+    "runtime_config_ready_for_dry_run"
+  ],
+  "blockers": [],
+  "warnings": [
+    "indexer_handoff_is_not_deployed_service_or_chain_finality_evidence"
+  ]
+}

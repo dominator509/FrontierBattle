@@ -15,6 +15,7 @@ This document records the current external production evidence status from the l
   - TitleRegistry: `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`
   - `base-sepolia-source-verification.json` reports `status: "verified"` and `verifiedContractCount: 5`.
   - `base-sepolia-post-deploy-check.json` reports `status: "passed"` with chain id `84532`, bytecode present, expected governance/guardian, unpaused registries, and TitleRegistry settlement operator bound to SettlementRegistry.
+  - `base-sepolia-indexer-handoff.json` reports `status: "ready_for_runtime"` with log lookback `24` and `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK` set to `42410046` to re-read before the deployment block during indexer startup.
   - This proves Base Sepolia testnet deployment/source/post-deploy evidence only; it is not mainnet deployment, audit, production key custody approval, governance/timelock approval, or production release approval.
 - GitHub CLI authentication is present for `dominator509`.
 - This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.

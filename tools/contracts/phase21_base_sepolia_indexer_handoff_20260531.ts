@@ -14,7 +14,9 @@ export interface Phase21BaseSepoliaIndexerHandoffReport {
   chainId: number;
   network: "base-sepolia";
   deploymentArtifactHash: string;
+  deploymentBlock?: number;
   deploymentStartBlock?: number;
+  logLookbackBlocks: number;
   settlementRegistryAddress?: string;
   runtimeEnv: Record<string, string>;
   redactedRuntimeEnv: Record<string, string>;
@@ -40,14 +42,16 @@ interface ParsedArgs {
   databaseUrl?: string;
   healthPort?: string;
   confirmationDepth?: string;
+  logLookbackBlocks?: string;
   pretty: boolean;
 }
 
 const BASE_SEPOLIA_CHAIN_ID = 84532;
 const DEFAULT_HEALTH_PORT = "8080";
 const DEFAULT_CONFIRMATION_DEPTH = "12";
+const DEFAULT_LOG_LOOKBACK_BLOCKS = "12";
 const USAGE = [
-  "Usage: npm run contracts:indexer-handoff -- --deployment-artifact <artifact.json> [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--out <report.json>] [--pretty]",
+  "Usage: npm run contracts:indexer-handoff -- --deployment-artifact <artifact.json> [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--log-lookback-blocks <blocks>] [--out <report.json>] [--pretty]",
   "",
   "Environment fallbacks:",
   "  BASE_SEPOLIA_RPC_URL or PHASE08_INDEXER_RPC_URL or RPC_URL",
@@ -77,6 +81,7 @@ export async function runPhase21BaseSepoliaIndexerHandoffCli(
       parsed.confirmationDepth ??
       io.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth] ??
       DEFAULT_CONFIRMATION_DEPTH,
+    logLookbackBlocks: parsed.logLookbackBlocks ?? io.env.PHASE21_INDEXER_LOG_LOOKBACK_BLOCKS ?? DEFAULT_LOG_LOOKBACK_BLOCKS,
   });
   const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
@@ -94,10 +99,12 @@ export function buildPhase21BaseSepoliaIndexerHandoffReport(
     databaseUrl?: string;
     healthPort?: string;
     confirmationDepth?: string;
+    logLookbackBlocks?: string;
   },
 ): Phase21BaseSepoliaIndexerHandoffReport {
   const blockers = validateArtifact(artifact);
-  const runtimeEnv = buildRuntimeEnv(artifact, options);
+  const logLookbackBlocks = parseLookbackBlocks(options.logLookbackBlocks, blockers);
+  const runtimeEnv = buildRuntimeEnv(artifact, options, logLookbackBlocks);
   const redactedRuntimeEnv = redactRuntimeEnv(runtimeEnv);
   const runtimeConfig = evaluatePhase08IndexerRuntimeConfig(runtimeEnv);
   const runtimeBlockers = runtimeConfig.blockers.map((blocker) => `runtime:${blocker}`);
@@ -106,7 +113,7 @@ export function buildPhase21BaseSepoliaIndexerHandoffReport(
     allBlockers.length === 0
       ? [
           "base_sepolia_deployment_artifact_ready",
-          "indexer_deployment_start_block_derived",
+          "indexer_deployment_start_block_derived_with_log_lookback",
           "phase08_registry_addresses_derived",
           "phase21_settlement_registry_address_derived",
           "runtime_config_ready_for_dry_run",
@@ -121,7 +128,9 @@ export function buildPhase21BaseSepoliaIndexerHandoffReport(
     chainId: BASE_SEPOLIA_CHAIN_ID,
     network: "base-sepolia",
     deploymentArtifactHash: artifact.artifactHash,
-    deploymentStartBlock: artifact.deploymentBlock,
+    deploymentBlock: artifact.deploymentBlock,
+    deploymentStartBlock: deriveIndexerStartBlock(artifact.deploymentBlock, logLookbackBlocks),
+    logLookbackBlocks,
     settlementRegistryAddress: artifact.contractAddresses?.settlementRegistry,
     runtimeEnv: redactedRuntimeEnv,
     redactedRuntimeEnv,
@@ -141,6 +150,7 @@ function buildRuntimeEnv(
     healthPort?: string;
     confirmationDepth?: string;
   },
+  logLookbackBlocks: number,
 ): Record<string, string> {
   const contractAddresses = artifact.contractAddresses
     ? [
@@ -156,11 +166,26 @@ function buildRuntimeEnv(
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl]: options.databaseUrl ?? "",
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.chainId]: String(BASE_SEPOLIA_CHAIN_ID),
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.contractAddresses]: contractAddresses,
-    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.deploymentStartBlock]: String(artifact.deploymentBlock ?? ""),
+    [PHASE08_INDEXER_RUNTIME_ENV_KEYS.deploymentStartBlock]: String(deriveIndexerStartBlock(artifact.deploymentBlock, logLookbackBlocks) ?? ""),
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth]: options.confirmationDepth ?? DEFAULT_CONFIRMATION_DEPTH,
     [PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort]: options.healthPort ?? DEFAULT_HEALTH_PORT,
     PHASE21_SETTLEMENT_REGISTRY_ADDRESSES: artifact.contractAddresses?.settlementRegistry ?? "",
   };
+}
+
+function deriveIndexerStartBlock(deploymentBlock: number | undefined, logLookbackBlocks: number): number | undefined {
+  if (deploymentBlock === undefined) return undefined;
+  return Math.max(0, deploymentBlock - logLookbackBlocks);
+}
+
+function parseLookbackBlocks(value: string | undefined, blockers: string[]): number {
+  const raw = value ?? DEFAULT_LOG_LOOKBACK_BLOCKS;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 0 || String(parsed) !== raw) {
+    blockers.push("log_lookback_blocks_invalid");
+    return Number.parseInt(DEFAULT_LOG_LOOKBACK_BLOCKS, 10);
+  }
+  return parsed;
 }
 
 function validateArtifact(artifact: Phase21BaseSepoliaDeploymentArtifact): string[] {
@@ -218,6 +243,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--database-url") parsed.databaseUrl = value;
     else if (arg === "--health-port") parsed.healthPort = value;
     else if (arg === "--confirmation-depth") parsed.confirmationDepth = value;
+    else if (arg === "--log-lookback-blocks") parsed.logLookbackBlocks = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;

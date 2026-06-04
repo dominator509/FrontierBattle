@@ -86,11 +86,11 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed after the latest Base Sepolia deployment evidence and deploy CLI broadcast-artifact parsing fix:
+These passed after the latest Base Sepolia indexer handoff lookback fix:
 
 ```powershell
 rtk npm run typecheck
-rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia deployment"
+rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia indexer handoff|Base Sepolia deployment"
 ```
 
 Before pushing a future commit, rerun the full gates:
@@ -111,7 +111,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 158 tests in `tests/phase_scaffold.test.ts`; focused Base Sepolia deployment command passes 4 matching tests.
+- Vitest: 158 tests in `tests/phase_scaffold.test.ts`; focused Base Sepolia deployment/indexer handoff command passes 6 matching tests.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -177,6 +177,7 @@ Runtime/API areas to inspect before wiring more:
 - `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts`
 - `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts`
 - `production-evidence/phase21/20260604/base-sepolia-deployment-artifact.json`
+- `production-evidence/phase21/20260604/base-sepolia-indexer-handoff.json`
 - `production-evidence/phase21/20260604/base-sepolia-post-deploy-check.json`
 - `production-evidence/phase21/20260604/base-sepolia-source-verification.json`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
@@ -258,6 +259,7 @@ rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confir
 - TitleRegistry: `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`.
 - `base-sepolia-source-verification.json` reports `status: "verified"` with all five contracts verified.
 - `base-sepolia-post-deploy-check.json` reports `status: "passed"`.
+- `base-sepolia-indexer-handoff.json` reports `status: "ready_for_runtime"`, uses log lookback `24`, and sets `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK` to `42410046`.
 - The deployer key used during this manual run was exposed in chat by the user and must not be treated as production key custody evidence.
 
 ## Remaining External Evidence Gaps
@@ -281,17 +283,17 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 ## Recommended Next Roadmap-Backed Step
 
-If the Base Sepolia evidence patch is not committed yet, finish and push it first:
+If the Base Sepolia indexer handoff patch is not committed yet, finish and push it first:
 
-- `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` now reads Foundry `run-latest.json` broadcast evidence when stdout omits deployment block/transaction fields.
-- `production-evidence/phase21/20260604/` contains the real Base Sepolia deployment artifact, source-verification report, post-deploy report, and deployment input used to rebuild the artifact.
-- Focused validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia deployment"`.
+- `tools/contracts/phase21_base_sepolia_indexer_handoff_20260531.ts` now supports `--log-lookback-blocks` / `PHASE21_INDEXER_LOG_LOOKBACK_BLOCKS`.
+- `production-evidence/phase21/20260604/base-sepolia-indexer-handoff.json` derives runtime env from the real deployment artifact with deployment block `42410070`, lookback `24`, and runtime start block `42410046`.
+- Focused validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia indexer handoff|Base Sepolia deployment"`.
 
 After that, next best roadmap-backed steps are:
 
-1. Wire the Base Sepolia deployment artifact into indexer/runtime environment evidence and run any available live indexer handoff checks.
+1. Run real Postgres database dry run / restore drill only if a production-like database target is available.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
-3. Run real Postgres database dry run / restore drill only if a production-like database target is available.
+3. Wire the ready Base Sepolia indexer handoff into deployed service env when a hosting target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
