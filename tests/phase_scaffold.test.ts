@@ -212,6 +212,11 @@ import {
   Phase21SettlementSyncEndpoint,
 } from "../indexer/api/phase21_settlement_sync_endpoint_20260531";
 import {
+  PHASE21_TITLES_BY_OWNER_PATH,
+  PHASE21_TITLE_GET_PATH,
+  Phase21TitleSyncEndpoint,
+} from "../indexer/api/phase21_title_sync_endpoint_20260604";
+import {
   buildPhase08DevCanonRegisteredEvent,
   Phase08FixtureChainEventSource,
 } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
@@ -2360,6 +2365,7 @@ describe("Phase scaffold authority boundaries", () => {
           }),
       }),
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
+      titleEndpoint: buildEmptyPhase21TitleEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -2496,6 +2502,7 @@ describe("Phase scaffold authority boundaries", () => {
       syncEndpoint,
       healthEndpoint,
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
+      titleEndpoint: buildEmptyPhase21TitleEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -2864,6 +2871,7 @@ describe("Phase scaffold authority boundaries", () => {
           }),
       }),
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
+      titleEndpoint: buildEmptyPhase21TitleEndpoint(),
     });
 
     const startup = runtime.startupReport();
@@ -2888,6 +2896,8 @@ describe("Phase scaffold authority boundaries", () => {
         PHASE08_INDEXER_HEALTH_PATH,
         PHASE21_SETTLEMENT_SYNC_PATH,
         PHASE21_ECONOMY_BALANCE_PATH,
+        PHASE21_TITLE_GET_PATH,
+        PHASE21_TITLES_BY_OWNER_PATH,
       ],
       blockers: [
         "missing_phase08_indexer_rpc_url",
@@ -2949,6 +2959,27 @@ describe("Phase scaffold authority boundaries", () => {
         { chainId: 84532 },
       )!,
     );
+    const titleId = "0x" + "7".repeat(64);
+    const titleOwner = "0x" + "a".repeat(40);
+    const titleRecord: Phase21IndexedTitleRecord = {
+      titleId,
+      kind: "LandDeed",
+      definitionId: "0x" + "1".repeat(64),
+      locationId: "0x" + "2".repeat(64),
+      owner: titleOwner,
+      manifestHash: "0x" + "3".repeat(64),
+      transferable: true,
+      atRisk: false,
+      active: true,
+      createdAt: "1700000000",
+      updatedAt: "1700000100",
+      lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+      lastSettlementId: settlementId,
+      sourceBlockNumber: 320,
+      sourceLogIndex: 2,
+      sourceTransactionHash: "0x" + "8".repeat(64),
+      canonicalAuthority: false,
+    };
     const runtime = new Phase08IndexerServiceRuntime({
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
@@ -2971,6 +3002,11 @@ describe("Phase scaffold authority boundaries", () => {
         createSettlementDiff: (fromVersion, chainId) => settlementStore.createDiff(fromVersion, chainId),
         getBalance: (chainId, requestedAccount, requestedAssetId) =>
           chainId === 84532 ? settlementStore.getBalance(requestedAccount, requestedAssetId) : undefined,
+      }),
+      titleEndpoint: new Phase21TitleSyncEndpoint({
+        getTitle: (chainId, requestedTitleId) =>
+          chainId === 84532 && requestedTitleId === titleId ? titleRecord : undefined,
+        listTitlesByOwner: (chainId, owner) => (chainId === 84532 && owner === titleOwner ? [titleRecord] : []),
       }),
     });
 
@@ -2996,6 +3032,16 @@ describe("Phase scaffold authority boundaries", () => {
       path: PHASE21_ECONOMY_BALANCE_PATH,
       body: { chainId: 84532, account, assetId },
     });
+    const titleGetResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE21_TITLE_GET_PATH,
+      body: { chainId: 84532, titleId },
+    });
+    const titlesByOwnerResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE21_TITLES_BY_OWNER_PATH,
+      body: { chainId: 84532, owner: titleOwner },
+    });
     const missingResponse = await runtime.handle({ method: "GET", path: "/phase08/missing" });
 
     expect(startup.status).toBe("ready_for_dry_run");
@@ -3006,11 +3052,17 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE08_INDEXER_HEALTH_PATH,
       PHASE21_SETTLEMENT_SYNC_PATH,
       PHASE21_ECONOMY_BALANCE_PATH,
+      PHASE21_TITLE_GET_PATH,
+      PHASE21_TITLES_BY_OWNER_PATH,
     ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
     expect("diff" in settlementResponse.body ? settlementResponse.body.diff.changedSettlements : []).toHaveLength(1);
     expect("balance" in economyBalanceResponse.body ? economyBalanceResponse.body.balance?.balance : undefined).toBe("105");
+    expect("title" in titleGetResponse.body ? titleGetResponse.body.title?.titleId : undefined).toBe(titleId);
+    expect("titles" in titlesByOwnerResponse.body ? titlesByOwnerResponse.body.titles.map((title) => title.titleId) : []).toEqual([
+      titleId,
+    ]);
     expect(missingResponse).toMatchObject({
       statusCode: 404,
       body: {
@@ -4576,6 +4628,85 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.transactions[0][1].text).toContain("INSERT INTO phase21_title_records");
     expect(runner.transactions[0][1].values).toContain(titleId);
     expect(runner.transactions[0][1].values).toContain(settlementId);
+  });
+
+  it("serves Phase 21 title mirror reads without canonical authority", () => {
+    const titleId = "0x" + "7".repeat(64);
+    const owner = "0x" + "a".repeat(40);
+    const title: Phase21IndexedTitleRecord = {
+      titleId,
+      kind: "LandDeed",
+      definitionId: "0x" + "1".repeat(64),
+      locationId: "0x" + "2".repeat(64),
+      owner,
+      manifestHash: "0x" + "3".repeat(64),
+      transferable: true,
+      atRisk: false,
+      active: true,
+      createdAt: "1700000000",
+      updatedAt: "1700000100",
+      lastEventKind: "TITLE_LOCATION_UPDATED",
+      sourceBlockNumber: 42410112,
+      sourceLogIndex: 6,
+      sourceTransactionHash: "0x" + "9".repeat(64),
+      canonicalAuthority: false,
+    };
+    const endpoint = new Phase21TitleSyncEndpoint({
+      getTitle: (chainId, requestedTitleId) => (chainId === 84532 && requestedTitleId === titleId ? title : undefined),
+      listTitlesByOwner: (chainId, requestedOwner) => (chainId === 84532 && requestedOwner === owner ? [title] : []),
+    });
+
+    const titleResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE21_TITLE_GET_PATH,
+      body: { chainId: 84532, titleId },
+    });
+    const ownerResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE21_TITLES_BY_OWNER_PATH,
+      body: { chainId: 84532, owner },
+    });
+    const invalidResponse = endpoint.handle({
+      method: "GET",
+      path: PHASE21_TITLE_GET_PATH,
+      body: { chainId: 84532, titleId },
+    });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(titleResponse).toMatchObject({
+      statusCode: 200,
+      headers: {
+        "x-phase21-authority": "non_canonical_title_indexer_api",
+        "x-canonical-authority": "false",
+      },
+      body: {
+        authority: "non_canonical_title_indexer_api",
+        endpoint: PHASE21_TITLE_GET_PATH,
+        found: true,
+        canonicalAuthority: false,
+        title: {
+          titleId,
+          owner,
+          canonicalAuthority: false,
+        },
+      },
+    });
+    expect(ownerResponse).toMatchObject({
+      statusCode: 200,
+      body: {
+        authority: "non_canonical_title_indexer_api",
+        endpoint: PHASE21_TITLES_BY_OWNER_PATH,
+        canonicalAuthority: false,
+        titles: [{ titleId, owner }],
+      },
+    });
+    expect(invalidResponse).toMatchObject({
+      statusCode: 405,
+      body: {
+        ok: false,
+        errors: ["phase21_title_get_requires_post"],
+      },
+    });
   });
 
   it("approves clean Phase 21 settlement packages through validator anti-fraud policy", () => {
@@ -8607,6 +8738,13 @@ function buildEmptyPhase21SettlementEndpoint(): Phase21SettlementSyncEndpoint {
       fromVersion,
     }),
     getBalance: () => undefined,
+  });
+}
+
+function buildEmptyPhase21TitleEndpoint(): Phase21TitleSyncEndpoint {
+  return new Phase21TitleSyncEndpoint({
+    getTitle: () => undefined,
+    listTitlesByOwner: () => [],
   });
 }
 

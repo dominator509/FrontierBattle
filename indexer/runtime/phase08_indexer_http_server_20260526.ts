@@ -18,6 +18,13 @@ import {
   type Phase21SettlementSyncHttpRequest,
 } from "../api/phase21_settlement_sync_endpoint_20260531";
 import {
+  PHASE21_TITLES_BY_OWNER_PATH,
+  PHASE21_TITLE_GET_PATH,
+  Phase21TitleSyncEndpoint,
+  type Phase21TitleReadProvider,
+  type Phase21TitleSyncHttpRequest,
+} from "../api/phase21_title_sync_endpoint_20260604";
+import {
   type ClientSyncDiff,
   type VerifiedCanonRecord,
 } from "../cache/phase08_verified_universe_cache_20260521";
@@ -117,9 +124,10 @@ export async function startPhase08IndexerHttpServer(
 
   const readModel = new Phase08PostgresReadModel(pool, runtime.config);
   const settlementReadModel = new Phase21PostgresSettlementReadModel(pool, runtime.config.chainId);
-  const titleCursorReadModel = new Phase21PostgresTitleCursorReadModel(pool, runtime.config.chainId);
+  const titleReadModel = new Phase21PostgresTitleReadModel(pool, runtime.config.chainId);
   await readModel.refresh();
   await settlementReadModel.refresh();
+  await titleReadModel.refresh();
   const transactionRunner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
   const eventSource = new Phase08JsonRpcChainEventSource({
     rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
@@ -189,12 +197,13 @@ export async function startPhase08IndexerHttpServer(
     pollIntervalMs: optionalPositiveInteger(options.env.PHASE21_TITLE_INDEXER_POLL_INTERVAL_MS, 5_000),
     source: titleEventSource,
     sink: titleEventWriter,
-    cursorReader: titleCursorReadModel,
+    cursorReader: titleReadModel,
     headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
   });
 
   const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
   const settlementEndpoint = new Phase21SettlementSyncEndpoint(settlementReadModel);
+  const titleEndpoint = new Phase21TitleSyncEndpoint(titleReadModel);
   const healthEndpoint = new Phase08IndexerHealthEndpoint(
     new Phase08LiveHealthProvider(readModel, runtime.config, options.env),
     () => options.now?.().getTime() ?? Date.now(),
@@ -223,6 +232,18 @@ export async function startPhase08IndexerHttpServer(
           path,
           body,
         } satisfies Phase21SettlementSyncHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
+      if (path === PHASE21_TITLE_GET_PATH || path === PHASE21_TITLES_BY_OWNER_PATH) {
+        const body = await readJsonBody(request);
+        await titleReadModel.refresh();
+        const result = titleEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+          body,
+        } satisfies Phase21TitleSyncHttpRequest);
         writeJson(response, result.statusCode, result.headers, result.body);
         return;
       }
@@ -517,33 +538,91 @@ class Phase21LiveSettlementPostgresSink implements ChainEventSink {
   }
 }
 
-class Phase21PostgresTitleCursorReadModel {
+class Phase21PostgresTitleReadModel implements Phase21TitleReadProvider {
+  private titles: Phase21IndexedTitleRecord[] = [];
+
   constructor(
     private readonly pool: Pool,
     private readonly configuredChainId: number,
   ) {}
 
+  async refresh(): Promise<void> {
+    this.titles = await this.readTitles();
+  }
+
+  getTitle(chainId: number, titleId: string): Phase21IndexedTitleRecord | undefined {
+    if (chainId !== this.configuredChainId) return undefined;
+    const normalizedTitleId = titleId.toLowerCase();
+    return this.titles.find((title) => title.titleId === normalizedTitleId);
+  }
+
+  listTitlesByOwner(chainId: number, owner: string): Phase21IndexedTitleRecord[] {
+    if (chainId !== this.configuredChainId) return [];
+    const normalizedOwner = owner.toLowerCase();
+    return this.titles.filter((title) => title.owner === normalizedOwner);
+  }
+
   async getCursor(): Promise<EventCursor | undefined> {
-    const result = await this.pool.query<TitleCursorRow>(
-      `
-        SELECT source_block_number,
-               source_log_index
-        FROM phase21_title_records
-        WHERE chain_id = $1
-        ORDER BY source_block_number DESC, source_log_index DESC
-        LIMIT 1
-      `,
-      [this.configuredChainId],
-    );
-    const latest = result.rows[0];
+    await this.refresh();
+    const latest = [...this.titles].sort(compareTitleSourceOrder).at(-1);
     if (!latest) return undefined;
     return {
       chainId: this.configuredChainId,
-      lastFinalizedBlock: Number(latest.source_block_number),
-      lastProcessedBlock: Number(latest.source_block_number),
-      lastProcessedLogIndex: latest.source_log_index,
+      lastFinalizedBlock: Number(latest.sourceBlockNumber),
+      lastProcessedBlock: Number(latest.sourceBlockNumber),
+      lastProcessedLogIndex: latest.sourceLogIndex,
     };
   }
+
+  private async readTitles(): Promise<Phase21IndexedTitleRecord[]> {
+    const result = await this.pool.query<TitleRow>(
+      `
+        SELECT title_id,
+               title_kind,
+               definition_id,
+               location_id,
+               owner,
+               manifest_hash,
+               transferable,
+               at_risk,
+               active,
+               created_at_chain,
+               updated_at_chain,
+               last_event_kind,
+               last_settlement_id,
+               source_block_number,
+               source_log_index,
+               source_transaction_hash
+        FROM phase21_title_records
+        WHERE chain_id = $1
+        ORDER BY source_block_number ASC, source_log_index ASC, title_id ASC
+      `,
+      [this.configuredChainId],
+    );
+    return result.rows.map((row) => ({
+      titleId: row.title_id,
+      kind: row.title_kind,
+      definitionId: row.definition_id,
+      locationId: row.location_id,
+      owner: row.owner,
+      manifestHash: row.manifest_hash,
+      transferable: row.transferable,
+      atRisk: row.at_risk,
+      active: row.active,
+      createdAt: String(row.created_at_chain),
+      updatedAt: String(row.updated_at_chain),
+      lastEventKind: row.last_event_kind,
+      lastSettlementId: row.last_settlement_id ?? undefined,
+      sourceBlockNumber: Number(row.source_block_number),
+      sourceLogIndex: row.source_log_index,
+      sourceTransactionHash: row.source_transaction_hash,
+      canonicalAuthority: false,
+    }));
+  }
+}
+
+function compareTitleSourceOrder(left: Phase21IndexedTitleRecord, right: Phase21IndexedTitleRecord): number {
+  return left.sourceBlockNumber - right.sourceBlockNumber || left.sourceLogIndex - right.sourceLogIndex;
 }
 
 class Phase21LiveTitlePostgresSink implements ChainEventSink {
@@ -659,9 +738,23 @@ interface EconomyBalanceRow extends QueryResultRow {
   source_log_index: number;
 }
 
-interface TitleCursorRow extends QueryResultRow {
+interface TitleRow extends QueryResultRow {
+  title_id: string;
+  title_kind: string;
+  definition_id: string;
+  location_id: string;
+  owner: string;
+  manifest_hash: string;
+  transferable: boolean;
+  at_risk: boolean;
+  active: boolean;
+  created_at_chain: string;
+  updated_at_chain: string;
+  last_event_kind: Phase21IndexedTitleEventKind;
+  last_settlement_id: string | null;
   source_block_number: string;
   source_log_index: number;
+  source_transaction_hash: string;
 }
 
 async function runMigrations(pool: Pool): Promise<void> {

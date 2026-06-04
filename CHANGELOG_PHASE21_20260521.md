@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Title Mirror Read Endpoints
+- Added `indexer/api/phase21_title_sync_endpoint_20260604.ts` for `/phase21/title/get` and `/phase21/title/by-owner`.
+- Wired the Phase 08/21 HTTP runtime and service-runtime dispatcher to mount title mirror reads from `phase21_title_records`.
+- The endpoints validate request bodies, return no-store non-canonical headers, and never treat indexer title mirrors as chain authority.
+- Expanded Vitest coverage from 170 to 171 tests for title read validation and runtime dispatch.
+
 ## 2026-06-04 - Title Registry Mirror Persistence
 - Added `indexer/title/phase21_title_event_indexer_20260604.ts` and `indexer/persistence/phase21_postgres_title_writer_20260604.ts`.
 - The live indexer runtime now watches TitleRegistry lifecycle/transfer/risk/location topics, refreshes full title records through `getTitle(titleId)` at the event block, and persists them into `phase21_title_records`.

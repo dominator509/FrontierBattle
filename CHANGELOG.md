@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Title Mirror Read Endpoints
+- Added Phase 21 non-canonical title mirror read endpoints for title lookup by `titleId` and title listing by owner.
+- Wired the HTTP indexer runtime and service-runtime dispatcher to serve title reads from `phase21_title_records` alongside Phase 08 canon/health and Phase 21 settlement/economy routes.
+- Expanded Vitest coverage to 171 tests for title endpoint validation and runtime dispatch.
+
 ## 2026-06-04 - Phase 21 Title Registry Mirror Persistence
 - Added a Phase 21 TitleRegistry event indexer that decodes title lifecycle/transfer/risk/location logs and refreshes full title state through `getTitle(titleId)` at the event block before persistence.
 - Extended the Phase 21 Postgres migration and runtime with a rebuildable `phase21_title_records` mirror plus live title worker wiring alongside settlement/economy indexing.

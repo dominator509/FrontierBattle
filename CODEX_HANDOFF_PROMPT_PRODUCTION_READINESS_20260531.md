@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest TitleRegistry mirror persistence work:
+These passed during the latest title mirror read endpoint work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 170 tests passing.
+- Vitest: 171 tests passing.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -197,8 +197,9 @@ Runtime/API areas to inspect before wiring more:
 - `production-evidence/phase21/20260604/base-sepolia-post-deploy-check.json`
 - `production-evidence/phase21/20260604/base-sepolia-source-verification.json`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
-- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts` (dispatches Phase 08 canon/health plus Phase 21 settlement/economy routes)
+- `indexer/runtime/phase08_indexer_service_runtime_20260524.ts` (dispatches Phase 08 canon/health plus Phase 21 settlement/economy/title routes)
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
+- `indexer/api/phase21_title_sync_endpoint_20260604.ts`
 - `indexer/api/phase21_settlement_sync_endpoint_20260531.ts`
 - `indexer/api/phase08_verified_canon_sync_endpoint_20260524.ts`
 - `indexer/observability/phase08_indexer_health_endpoint_20260524.ts`
@@ -332,7 +333,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy routes, and live title mirror persistence.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, and live title mirror persistence.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
