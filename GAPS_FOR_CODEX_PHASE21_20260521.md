@@ -22,6 +22,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Expected Next Fix
 Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work.
 
+## Patch 2026-06-04 Indexer Runtime Env CLI
+
+- Added `npm run indexer:runtime-env` so operators can combine the ready Base Sepolia indexer handoff with real RPC/database inputs and generate a PowerShell env script for `rtk npm run start:indexer`.
+- The command validates the resulting Phase 08/21 runtime env, blocks redacted RPC/database values before writing the startup script, and emits a secret-redacted non-canonical setup report.
+- This reduces the Base Sepolia handoff-to-runtime startup gap. It does not replace deployed hosting, production Postgres execution, live monitor evidence, production backup/restore approval, key custody, or release approval.
+
 ## Patch 2026-06-04 Settlement Service Runtime Wiring
 
 - Extended `Phase08IndexerServiceRuntime` so the service-runtime dispatcher mounts and handles `/phase21/settlement/sync` and `/phase21/economy/balance` alongside Phase 08 canon sync and health.

@@ -279,6 +279,7 @@ import {
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
+import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -8014,6 +8015,102 @@ export_path="../../../../build/exports/production/index.html"
       expect(persisted).toContain("PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("generates a Phase 21 indexer runtime env script from Base Sepolia handoff evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-runtime-env-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "7".repeat(64),
+        buildRef: "phase21-indexer-runtime-env",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+        logLookbackBlocks: "24",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const scriptPath = join(tempDir, "indexer-runtime-env.ps1");
+      const reportPath = join(tempDir, "indexer-runtime-env-report.json");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerRuntimeEnvCli(
+        ["--handoff", handoffPath, "--out", scriptPath, "--report", reportPath, "--health-port", "8787", "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            BASE_SEPOLIA_RPC_URL: "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
+            DATABASE_URL: "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
+          },
+        },
+      );
+      const script = await readFile(scriptPath, "utf8");
+      const persistedReport = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_start_indexer");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
+      expect(report.checks).toContain("start_indexer_env_script_ready");
+      expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
+        "https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>",
+      );
+      expect(report.runtimeEnvRedacted.PHASE08_INDEXER_DATABASE_URL).toBe(
+        "postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>",
+      );
+      expect(script).toContain("$env:PHASE08_INDEXER_CHAIN_ID = '84532'");
+      expect(script).toContain("$env:PHASE08_INDEXER_HEALTH_PORT = '8787'");
+      expect(script).toContain("$env:PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
+      expect(script).toContain("rtk npm run start:indexer");
+      expect(persistedReport).toContain("<redacted>");
+      expect(persistedReport).not.toContain("secret");
+      expect(persistedReport).not.toContain("operator:");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 indexer runtime env script generation without unredacted database input", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-runtime-env-blocked-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "8".repeat(64),
+        buildRef: "phase21-indexer-runtime-env-blocked",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const scriptPath = join(tempDir, "indexer-runtime-env.ps1");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerRuntimeEnvCli(["--handoff", handoffPath, "--out", scriptPath], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          BASE_SEPOLIA_RPC_URL: "https://base-sepolia.example/rpc",
+        },
+      });
+
+      await expect(readFile(scriptPath, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("blocked");
+      expect(report.checks).toEqual([]);
+      expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

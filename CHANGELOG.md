@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Indexer Runtime Env CLI
+- Added `npm run indexer:runtime-env` to turn a ready Base Sepolia indexer handoff plus real operator RPC/database inputs into a PowerShell environment script for `start:indexer`.
+- The command validates the resulting Phase 08/21 runtime env, blocks redacted connection strings before writing a startup script, and keeps reports redacted/non-canonical.
+- Expanded Vitest coverage to 165 tests for runtime-env script generation and blocked redacted database input.
+
 ## 2026-06-04 - Phase 21 Settlement Service Runtime Wiring
 - Wired `Phase08IndexerServiceRuntime` to mount and dispatch the Phase 21 settlement sync and economy balance endpoints in addition to Phase 08 canon sync and health.
 - Added service-runtime coverage proving settlement/economy requests flow through the deployable runtime dispatcher while preserving non-canonical indexer/API authority.

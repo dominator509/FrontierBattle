@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Indexer Runtime Env CLI
+- Added `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts` and `npm run indexer:runtime-env`.
+- The command consumes a ready Base Sepolia indexer handoff plus real operator RPC/database inputs, validates the resulting runtime config, and writes a PowerShell env script that ends with `rtk npm run start:indexer`.
+- Reports redact RPC/database secrets and block redacted connection strings before startup-script generation.
+- Expanded Vitest coverage from 163 to 165 tests for ready runtime-env generation and blocked redacted database input.
+
 ## 2026-06-04 - Settlement Service Runtime Wiring
 - Extended `Phase08IndexerServiceRuntime` so the deployable service dispatcher mounts `/phase21/settlement/sync` and `/phase21/economy/balance` next to the existing Phase 08 canon sync and health routes.
 - Added Vitest coverage for service-runtime settlement diff and economy balance dispatch through an in-memory Phase 21 settlement event store.
