@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Phase21BaseSepoliaIndexerHandoffReport } from "../contracts/phase21_base_sepolia_indexer_handoff_20260531";
+import { FetchJsonRpcTransport, type JsonRpcTransport } from "../../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
 import { PHASE08_INDEXER_RUNTIME_ENV_KEYS } from "../../indexer/runtime/phase08_indexer_runtime_config_20260524";
 
 export interface Phase21IndexerRebuildScriptReport {
@@ -13,6 +14,9 @@ export interface Phase21IndexerRebuildScriptReport {
   chainId: number;
   fromBlock: number;
   toBlock: number;
+  toBlockSource: "argument" | "rpc_finalized_head" | "missing";
+  confirmationDepth: number;
+  rpcHeadBlock?: number;
   settlementRegistryAddress: string;
   titleRegistryAddress: string;
   rpcUrlRedacted: string;
@@ -28,6 +32,7 @@ export interface Phase21IndexerRebuildScriptIo {
   stdout(text: string): void;
   stderr(text: string): void;
   env: Record<string, string | undefined>;
+  createRpcTransport(rpcUrl: string): JsonRpcTransport;
 }
 
 interface ParsedArgs {
@@ -37,13 +42,15 @@ interface ParsedArgs {
   rpcUrl?: string;
   databaseUrl?: string;
   toBlock?: number;
+  confirmationDepth?: number;
   batchSize?: number;
   pretty: boolean;
 }
 
 const DEFAULT_BATCH_SIZE = 500;
+const DEFAULT_CONFIRMATION_DEPTH = 12;
 const USAGE = [
-  "Usage: npm run indexer:rebuild-script -- --handoff <base-sepolia-indexer-handoff.json> --to-block <n> --out <indexer-rebuild.ps1> [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--batch-size <n>] [--pretty]",
+  "Usage: npm run indexer:rebuild-script -- --handoff <base-sepolia-indexer-handoff.json> --out <indexer-rebuild.ps1> [--to-block <n>] [--confirmation-depth <n>] [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--batch-size <n>] [--pretty]",
   "",
   "Environment fallbacks:",
   "  BASE_SEPOLIA_RPC_URL or PHASE08_INDEXER_RPC_URL or RPC_URL",
@@ -56,7 +63,9 @@ export async function runPhase21IndexerRebuildScriptCli(
 ): Promise<Phase21IndexerRebuildScriptReport> {
   const parsed = parseArgs(args);
   const handoff = await readJsonFile<Phase21BaseSepoliaIndexerHandoffReport>(io, parsed.handoffPath, "indexer handoff");
-  const report = buildPhase21IndexerRebuildScriptReport(handoff, parsed, io.env);
+  const report = await buildPhase21IndexerRebuildScriptReport(handoff, parsed, io.env, {
+    createRpcTransport: io.createRpcTransport,
+  });
 
   if (report.status === "ready_for_rebuild" && parsed.outputPath) {
     await io.writeText(parsed.outputPath, renderPowerShellRebuildScript(report, resolvedRuntime(parsed, handoff, io.env)));
@@ -71,7 +80,7 @@ export async function runPhase21IndexerRebuildScriptCli(
   return report;
 }
 
-export function buildPhase21IndexerRebuildScriptReport(
+export async function buildPhase21IndexerRebuildScriptReport(
   handoff: Phase21BaseSepoliaIndexerHandoffReport,
   options: {
     handoffPath: string;
@@ -79,19 +88,37 @@ export function buildPhase21IndexerRebuildScriptReport(
     rpcUrl?: string;
     databaseUrl?: string;
     toBlock?: number;
+    confirmationDepth?: number;
     batchSize?: number;
   },
   env: Record<string, string | undefined>,
-): Phase21IndexerRebuildScriptReport {
+  probes: {
+    createRpcTransport(rpcUrl: string): JsonRpcTransport;
+  },
+): Promise<Phase21IndexerRebuildScriptReport> {
   const runtime = resolvedRuntime(options, handoff, env);
   const blockers = validateHandoff(handoff);
-  if (!Number.isInteger(options.toBlock) || options.toBlock === undefined || options.toBlock < 0) blockers.push("to_block_invalid");
+  const confirmationDepth = resolveConfirmationDepth(options, handoff, blockers);
+  let rpcHeadBlock: number | undefined;
+  let toBlock = options.toBlock;
+  let toBlockSource: Phase21IndexerRebuildScriptReport["toBlockSource"] =
+    options.toBlock === undefined ? "missing" : "argument";
+  if (toBlock === undefined && runtime.rpcUrl && !containsRedaction(runtime.rpcUrl)) {
+    try {
+      rpcHeadBlock = parseRpcQuantity(await probes.createRpcTransport(runtime.rpcUrl).request("eth_blockNumber", []), "eth_blockNumber");
+      toBlock = Math.max(0, rpcHeadBlock - confirmationDepth);
+      toBlockSource = "rpc_finalized_head";
+    } catch (error) {
+      blockers.push(`rpc_head_block_failed:${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (!Number.isInteger(toBlock) || toBlock === undefined || toBlock < 0) blockers.push("to_block_invalid");
   if (!Number.isInteger(options.batchSize ?? DEFAULT_BATCH_SIZE) || (options.batchSize ?? DEFAULT_BATCH_SIZE) <= 0) {
     blockers.push("batch_size_invalid");
   }
   if (!Number.isInteger(handoff.deploymentStartBlock) || handoff.deploymentStartBlock === undefined) {
     blockers.push("deployment_start_block_missing");
-  } else if (Number.isInteger(options.toBlock) && options.toBlock! < handoff.deploymentStartBlock) {
+  } else if (Number.isInteger(toBlock) && toBlock! < handoff.deploymentStartBlock) {
     blockers.push("block_range_invalid");
   }
   if (!runtime.rpcUrl) blockers.push("rpc_url_missing");
@@ -111,7 +138,10 @@ export function buildPhase21IndexerRebuildScriptReport(
     outputPath: options.outputPath,
     chainId: handoff.chainId ?? 0,
     fromBlock: handoff.deploymentStartBlock ?? 0,
-    toBlock: options.toBlock ?? 0,
+    toBlock: toBlock ?? 0,
+    toBlockSource,
+    confirmationDepth,
+    rpcHeadBlock,
     settlementRegistryAddress: runtime.settlementRegistryAddress,
     titleRegistryAddress: runtime.titleRegistryAddress,
     rpcUrlRedacted: redactUrl(runtime.rpcUrl),
@@ -120,6 +150,7 @@ export function buildPhase21IndexerRebuildScriptReport(
       uniqueBlockers.length === 0
         ? [
             "base_sepolia_handoff_ready",
+            toBlockSource === "rpc_finalized_head" ? "rpc_finalized_to_block_derived" : "argument_to_block_accepted",
             "settlement_rebuild_command_ready",
             "title_rebuild_command_ready",
             "rebuild_script_redacted_report_ready",
@@ -166,6 +197,21 @@ function resolvedRuntime(
     titleRegistryAddress: contractAddresses[4] ?? "",
     batchSize: options.batchSize ?? DEFAULT_BATCH_SIZE,
   };
+}
+
+function resolveConfirmationDepth(
+  options: { confirmationDepth?: number },
+  handoff: Phase21BaseSepoliaIndexerHandoffReport,
+  blockers: string[],
+): number {
+  if (options.confirmationDepth !== undefined) return options.confirmationDepth;
+  const raw = handoff.runtimeEnv?.[PHASE08_INDEXER_RUNTIME_ENV_KEYS.confirmationDepth] ?? String(DEFAULT_CONFIRMATION_DEPTH);
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 0 || String(parsed) !== raw) {
+    blockers.push("confirmation_depth_invalid");
+    return DEFAULT_CONFIRMATION_DEPTH;
+  }
+  return parsed;
 }
 
 function validateHandoff(handoff: Phase21BaseSepoliaIndexerHandoffReport): string[] {
@@ -216,6 +262,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--rpc-url") parsed.rpcUrl = value;
     else if (arg === "--database-url") parsed.databaseUrl = value;
     else if (arg === "--to-block") parsed.toBlock = parseInteger(value, "to-block");
+    else if (arg === "--confirmation-depth") parsed.confirmationDepth = parseInteger(value, "confirmation-depth");
     else if (arg === "--batch-size") parsed.batchSize = parseInteger(value, "batch-size");
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
@@ -227,6 +274,13 @@ function parseArgs(args: readonly string[]): ParsedArgs {
 function parseInteger(value: string, field: string): number {
   if (!/^\d+$/.test(value)) throw new CliUsageError(`Invalid ${field}: expected a non-negative integer\n\n${USAGE}`);
   return Number.parseInt(value, 10);
+}
+
+function parseRpcQuantity(value: unknown, label: string): number {
+  if (typeof value !== "string" || !value.startsWith("0x")) throw new Error(`invalid_${label}_response`);
+  const parsed = Number.parseInt(value.slice(2), 16);
+  if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error(`invalid_${label}_quantity`);
+  return parsed;
 }
 
 async function readJsonFile<T>(io: Phase21IndexerRebuildScriptIo, path: string, label: string): Promise<T> {
@@ -269,6 +323,7 @@ const nodeIo: Phase21IndexerRebuildScriptIo = {
   stdout: (text) => process.stdout.write(text),
   stderr: (text) => process.stderr.write(text),
   env: process.env,
+  createRpcTransport: (rpcUrl) => new FetchJsonRpcTransport(rpcUrl),
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

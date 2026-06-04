@@ -8737,6 +8737,11 @@ export_path="../../../../build/exports/production/index.html"
             BASE_SEPOLIA_RPC_URL: "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
             DATABASE_URL: "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
           },
+          createRpcTransport: () => ({
+            request: async () => {
+              throw new Error("should not read rpc head when to-block is explicit");
+            },
+          }),
         },
       );
       const script = await readFile(scriptPath, "utf8");
@@ -8750,6 +8755,8 @@ export_path="../../../../build/exports/production/index.html"
         chainId: 84532,
         fromBlock: 12_345_654,
         toBlock: 12_345_999,
+        toBlockSource: "argument",
+        confirmationDepth: 12,
         settlementRegistryAddress: deployment.settlementRegistry,
         titleRegistryAddress: deployment.titleRegistry,
         blockers: [],
@@ -8766,6 +8773,64 @@ export_path="../../../../build/exports/production/index.html"
       expect(persistedReport).toContain("<redacted>");
       expect(persistedReport).not.toContain("secret");
       expect(persistedReport).not.toContain("operator:");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("derives a finalized Phase 21 indexer rebuild target block from RPC head", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-rebuild-script-rpc-head-"));
+    try {
+      const deployment = buildReadyPhase21BaseSepoliaDeployment();
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment,
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "b".repeat(64),
+        buildRef: "phase21-indexer-rebuild-script-rpc-head",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+        logLookbackBlocks: "24",
+        confirmationDepth: "12",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const scriptPath = join(tempDir, "indexer-rebuild.ps1");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+      const rpcCalls: { method: string; params: readonly unknown[] }[] = [];
+
+      const report = await runPhase21IndexerRebuildScriptCli(
+        ["--handoff", handoffPath, "--confirmation-depth", "18", "--out", scriptPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            BASE_SEPOLIA_RPC_URL: "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
+            DATABASE_URL: "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
+          },
+          createRpcTransport: () => ({
+            request: async (method, params) => {
+              rpcCalls.push({ method, params });
+              if (method === "eth_blockNumber") return "0xbc6219";
+              throw new Error(`Unexpected RPC method ${method}`);
+            },
+          }),
+        },
+      );
+      const script = await readFile(scriptPath, "utf8");
+
+      expect(report.status).toBe("ready_for_rebuild");
+      expect(report.toBlockSource).toBe("rpc_finalized_head");
+      expect(report.rpcHeadBlock).toBe(12_345_881);
+      expect(report.confirmationDepth).toBe(18);
+      expect(report.toBlock).toBe(12_345_863);
+      expect(report.checks).toContain("rpc_finalized_to_block_derived");
+      expect(rpcCalls).toEqual([{ method: "eth_blockNumber", params: [] }]);
+      expect(script).toContain("--from-block 12345654 --to-block 12345863");
+      expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -8799,6 +8864,11 @@ export_path="../../../../build/exports/production/index.html"
           env: {
             BASE_SEPOLIA_RPC_URL: "https://base-sepolia.example/rpc",
           },
+          createRpcTransport: () => ({
+            request: async () => {
+              throw new Error("should not read rpc head when explicit to-block is blocked");
+            },
+          }),
         },
       );
 

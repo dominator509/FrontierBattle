@@ -2,8 +2,8 @@
 
 ## 2026-06-04 - Phase 21 Indexer Rebuild Script CLI
 - Added `npm run indexer:rebuild-script` to turn the Base Sepolia indexer handoff into a runnable PowerShell recovery script for settlement/economy and title mirror rebuilds.
-- The command derives registry addresses and deployment start blocks from handoff evidence, requires an explicit `--to-block`, blocks redacted RPC/database inputs, and emits a secret-redacted report.
-- Expanded Vitest coverage to 177 tests for successful script generation and blocked non-executable handoff inputs.
+- The command derives registry addresses and deployment start blocks from handoff evidence, accepts an explicit `--to-block` or derives a finalized target block from RPC head minus confirmation depth, blocks redacted RPC/database inputs, and emits a secret-redacted report.
+- Expanded Vitest coverage to 178 tests for successful script generation, RPC-derived delayed-log-safe target blocks, and blocked non-executable handoff inputs.
 
 ## 2026-06-04 - Phase 21 Settlement Rebuild From Chain CLI
 - Added `npm run indexer:settlement-rebuild` to replay SettlementRegistry logs over JSON-RPC for a requested block range and persist settlement/economy mirror rows through the existing Postgres writer.

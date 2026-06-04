@@ -25,7 +25,7 @@ Continue turning scaffold gates into executable production gates: use the Base S
 ## Patch 2026-06-04 Indexer Rebuild Script CLI
 
 - Added `npm run indexer:rebuild-script` so operators can derive both settlement/economy and title rebuild commands from the Base Sepolia indexer handoff instead of copying registry addresses and deployment start blocks by hand.
-- The command writes a runnable PowerShell script for `indexer:settlement-rebuild` and `indexer:title-rebuild`, requires an explicit `--to-block`, blocks redacted RPC/database placeholders, and emits a secret-redacted non-canonical report.
+- The command writes a runnable PowerShell script for `indexer:settlement-rebuild` and `indexer:title-rebuild`, accepts an explicit `--to-block` or derives a finalized target block from RPC head minus confirmation depth, blocks redacted RPC/database placeholders, and emits a secret-redacted non-canonical report.
 - This reduces the delayed-log/recovery operator plumbing gap. It does not replace deployed service execution, production RPC/database evidence, hosted monitoring, external DR approval, or release approval.
 
 ## Patch 2026-06-04 Settlement Rebuild From Chain CLI

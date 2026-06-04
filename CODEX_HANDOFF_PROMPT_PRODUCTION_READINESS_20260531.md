@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 177 tests passing.
+- Vitest: 178 tests passing.
 - Foundry: 36 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -275,8 +275,10 @@ rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confir
 The preferred Base Sepolia recovery setup is to generate both rebuild commands from the handoff:
 
 ```powershell
-rtk npm run indexer:rebuild-script -- --handoff production-evidence/phase21/20260604/base-sepolia-indexer-handoff.json --to-block <latest-safe-block> --rpc-url <rpc> --database-url <postgres-url> --out indexer-rebuild.ps1 --report indexer-rebuild-report.json --pretty
+rtk npm run indexer:rebuild-script -- --handoff production-evidence/phase21/20260604/base-sepolia-indexer-handoff.json --rpc-url <rpc> --database-url <postgres-url> --confirmation-depth 12 --out indexer-rebuild.ps1 --report indexer-rebuild-report.json --pretty
 ```
+
+Add `--to-block <latest-safe-block>` to override RPC-head derivation. When `--to-block` is omitted, the command probes `eth_blockNumber` and uses `head - confirmationDepth` so delayed Base Sepolia logs are not treated as immediately final.
 
 ```powershell
 rtk npm run indexer:settlement-rebuild -- --rpc-url <rpc> --settlement-registry <address> --chain-id 84532 --from-block <start> --to-block <end> --database-url <postgres-url> --out settlement-rebuild-report.json --pretty
@@ -320,7 +322,7 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - Runtime-env reports redact RPC/database secrets and block redacted connection strings before writing startup scripts.
 - `npm run indexer:startup-smoke` can validate the exact runtime env before startup by probing JSON-RPC `eth_chainId`/`eth_blockNumber` and Postgres `SELECT 1`, with redacted reports and chain-ID mismatch failure.
 - `npm run start:indexer` now runs the supervised start path: startup smoke must pass before the Phase 08/21 HTTP runtime launches. `npm run start:indexer:http` remains available as the raw HTTP runtime entry for diagnostics.
-- `npm run indexer:rebuild-script` can use the Base Sepolia indexer handoff plus a latest safe block to generate both registry replay commands without hand-copying deployment addresses.
+- `npm run indexer:rebuild-script` can use the Base Sepolia indexer handoff plus either an explicit latest safe block or RPC-head-minus-confirmation-depth derivation to generate both registry replay commands without hand-copying deployment addresses.
 - `npm run indexer:settlement-rebuild` can use the SettlementRegistry address plus deployment start block/lookback to replay delayed or historical SettlementRegistry logs into the rebuildable Postgres settlement/economy mirrors.
 - `npm run indexer:title-rebuild` can use the TitleRegistry address plus deployment start block/lookback to replay delayed or historical TitleRegistry logs into the rebuildable Postgres title mirror.
 - The deployer key used during this manual run was exposed in chat by the user and must not be treated as production key custody evidence.
