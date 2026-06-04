@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Settlement Package CLI
+- Added `tools/settlement/phase21_settlement_package_cli_20260604.ts` and `npm run settlement:package`.
+- The command turns Phase 21 settlement package input JSON into deterministic broadcast-ready package JSON and an optional report for the validator/executor path.
+- Reports keep `canonicalAuthority: false`, `clientSettlementAllowed: false`, and block malformed package inputs before validation or broadcast.
+- Expanded Vitest coverage from 161 to 163 tests for package artifact writing and blocked package input reporting.
+
 ## 2026-06-04 - Settlement Execute CLI
 - Added `tools/settlement/phase21_settlement_execute_cli_20260604.ts` and `npm run settlement:execute`.
 - The command composes package validation, policy/risk/indexer evidence, `settlement:broadcast`, delayed `settlement:confirm` polling, and optional `settlement:persist` into one operator flow for Base Sepolia or dry-run modes.

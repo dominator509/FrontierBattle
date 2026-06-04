@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 161 tests passing.
+- Vitest: 163 tests passing.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -204,6 +204,10 @@ The executable path now exists locally/operator-side:
 1. Build deterministic settlement package in TypeScript.
    - Library: `buildPhase21OnChainSettlementPackage`.
    - Produces SettlementRegistry call args, final balances, final balance root, replay/result/evidence hashes, and package hash.
+
+```powershell
+rtk npm run settlement:package -- --input settlement-package-input.json --out settlement-package.json --report settlement-package-report.json --pretty
+```
 
 2. Validate package against validator/economy anti-fraud policy and optional indexer mirror.
 

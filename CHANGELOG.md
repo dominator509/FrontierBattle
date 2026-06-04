@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Settlement Package CLI
+- Added `npm run settlement:package` to generate deterministic Phase 21 on-chain settlement packages from JSON input artifacts.
+- The command writes package JSON plus an optional redacted report, blocks malformed package inputs before validation/broadcast, and preserves the non-canonical/not-broadcast authority boundary.
+- Expanded Vitest coverage to 163 tests for package generation and blocked package input reporting.
+
 ## 2026-06-04 - Phase 21 Settlement Execute CLI
 - Added `npm run settlement:execute` to orchestrate settlement validation, `cast` broadcast, delayed confirmation polling, and optional Postgres persistence from one operator command.
 - The command retries settlement confirmation for delayed Base Sepolia receipt/log availability, redacts private-key arguments, and preserves the boundary that validator decisions and indexer persistence are non-canonical while on-chain `recordSettlement` confirmation is the settlement finality source.

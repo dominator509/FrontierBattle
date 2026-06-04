@@ -144,6 +144,7 @@ import {
   type Phase21OnChainSettlementPackage,
   type Phase21OnChainSettlementPackageInput,
 } from "../tools/settlement/phase21_on_chain_settlement_package_20260531";
+import { runPhase21SettlementPackageCli } from "../tools/settlement/phase21_settlement_package_cli_20260604";
 import {
   evaluatePhase21SettlementValidatorService,
   isPhase21SettlementValidatorServiceCanonicalAuthority,
@@ -3917,6 +3918,84 @@ describe("Phase scaffold authority boundaries", () => {
     expect(settlementPackage.exports.finalBalancesJson).toContain("\"finalBalance\":\"105\"");
     expect(settlementPackage.exports.finalBalancesHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(settlementPackage.exports.settlementPackageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("runs Phase 21 settlement package generation as an operator CLI artifact writer", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-package-cli-"));
+    try {
+      const inputPath = join(tempDir, "settlement-package-input.json");
+      const outputPath = join(tempDir, "settlement-package.json");
+      const reportPath = join(tempDir, "settlement-package-report.json");
+      const packageInput = buildReadyPhase21SettlementPackageInput();
+      await writeFile(inputPath, JSON.stringify(packageInput), "utf8");
+
+      const report = await runPhase21SettlementPackageCli(
+        ["--input", inputPath, "--out", outputPath, "--report", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persistedPackage = JSON.parse(await readFile(outputPath, "utf8"));
+      const persistedReport = JSON.parse(await readFile(reportPath, "utf8"));
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.settlement_package_cli_report.v1",
+        authority: "settlement_execution_package_not_broadcast_authority",
+        canonicalAuthority: false,
+        clientSettlementAllowed: false,
+        status: "ready_for_validation",
+        readyForBroadcast: true,
+        blockers: [],
+      });
+      expect(report.settlementPackage).toBeUndefined();
+      expect(persistedPackage).toMatchObject({
+        schemaVersion: "phase21.on_chain_settlement_package.v1",
+        readyForBroadcast: true,
+        settlementRegistryAddress: packageInput.settlementRegistryAddress.toLowerCase(),
+      });
+      expect(persistedReport.packageHash).toBe(persistedPackage.exports.settlementPackageHash);
+      expect(persistedReport.settlementPackage).toBeUndefined();
+      expect(JSON.stringify(persistedReport)).not.toContain("private");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("reports blocked Phase 21 settlement package inputs before validation or broadcast", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-package-cli-blocked-"));
+    try {
+      const inputPath = join(tempDir, "settlement-package-input.json");
+      const packageInput = buildReadyPhase21SettlementPackageInput();
+      await writeFile(
+        inputPath,
+        JSON.stringify({
+          ...packageInput,
+          settlementRegistryAddress: "0x0",
+          participants: [],
+          balanceDeltas: [],
+        }),
+        "utf8",
+      );
+
+      const report = await runPhase21SettlementPackageCli(["--input", inputPath], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+
+      expect(report.status).toBe("blocked");
+      expect(report.readyForBroadcast).toBe(false);
+      expect(report.blockers).toContain("settlement_registry_address");
+      expect(report.blockers).toContain("settlement_participants_missing");
+      expect(report.blockers).toContain("balance_deltas_missing");
+      expect(report.settlementPackage?.readyForBroadcast).toBe(false);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("blocks Phase 21 on-chain settlement packages for quarantined replay or negative balances", () => {

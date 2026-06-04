@@ -35,6 +35,12 @@ Continue turning scaffold gates into executable production gates: use the Base S
 - The command uses the existing settlement validator, broadcast, confirm, and persist components; it retries confirmation when receipt/log availability lags after broadcast and emits one redacted report with validator decision, broadcast receipt, confirmation, and persistence sections.
 - This reduces the live settlement-operator plumbing gap and directly supports Base Sepolia transaction execution once RPC/key inputs are configured. It does not replace hosted validator deployment, live anti-fraud feeds, production key custody, deployed database/runtime evidence, audit, or release approval.
 
+## Patch 2026-06-04 Settlement Package CLI
+
+- Added `npm run settlement:package` so operators can generate deterministic Phase 21 on-chain settlement package JSON from input artifacts instead of hand-authoring the package consumed by validator/broadcast/execute commands.
+- The command writes a broadcast-ready package plus optional report, blocks malformed package inputs before validation or broadcast, and preserves the non-canonical/not-broadcast package authority boundary.
+- This reduces the settlement operator artifact-generation gap. It does not replace live replay evidence production, hosted validator service evidence, Base Sepolia transaction execution, production key custody, deployed database/runtime evidence, or audit approval.
+
 ## Patch 2026-06-01 Local Runtime, Contract, Risk Policy, and Export Update
 
 - Added a Phase 15 high-risk PvP/co-op session matrix fixture and a non-canonical account/device/session risk policy evaluator covering command-level risk confirmations, active-session conflicts, shared-device risk, repeated account-pair events, high-value rewards, restricted trust tiers, and blocked accounts.
