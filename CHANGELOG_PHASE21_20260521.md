@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Settlement Rebuild From Chain CLI
+- Added `tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts` and `npm run indexer:settlement-rebuild`.
+- The command replays SettlementRegistry settlement/economy logs over JSON-RPC for an explicit block range and writes the rebuildable `phase21_settlement_records` and `phase21_economy_balances` mirrors through `Phase21PostgresSettlementWriter`.
+- Reports redact RPC/database endpoints, block incomplete configuration before RPC or Postgres work, and keep `canonicalAuthority: false`.
+- Expanded Vitest coverage from 173 to 175 tests for successful replay/persistence and preflight blocking.
+
 ## 2026-06-04 - Title Rebuild From Chain CLI
 - Added `tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts` and `npm run indexer:title-rebuild`.
 - The command replays TitleRegistry lifecycle/transfer/risk/location logs over JSON-RPC for an explicit block range, refreshes title state with `getTitle(titleId)`, and writes the rebuildable `phase21_title_records` mirror through `Phase21PostgresTitleWriter`.

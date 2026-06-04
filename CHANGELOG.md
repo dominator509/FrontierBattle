@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Settlement Rebuild From Chain CLI
+- Added `npm run indexer:settlement-rebuild` to replay SettlementRegistry logs over JSON-RPC for a requested block range and persist settlement/economy mirror rows through the existing Postgres writer.
+- The command blocks on incomplete RPC/database/settlement-registry/range configuration before opening Postgres, redacts RPC/database endpoints, and preserves the rebuildable non-canonical indexer authority boundary.
+- Expanded Vitest coverage to 175 tests for successful settlement/economy replay persistence and early blocking before RPC/database work.
+
 ## 2026-06-04 - Phase 21 Title Rebuild From Chain CLI
 - Added `npm run indexer:title-rebuild` to replay TitleRegistry logs over JSON-RPC for a requested block range and persist refreshed title mirror rows through the existing Postgres writer.
 - The command blocks on incomplete RPC/database/title-registry/range configuration before opening Postgres, redacts RPC/database endpoints, and preserves the rebuildable non-canonical indexer authority boundary.

@@ -296,6 +296,7 @@ import {
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
 import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
+import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
 import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
@@ -4546,6 +4547,178 @@ describe("Phase scaffold authority boundaries", () => {
         errors: ["phase21_settlement_sync_requires_post"],
       },
     });
+  });
+
+  it("rebuilds Phase 21 settlement and economy mirrors from chain into Postgres without canonical authority", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "d".repeat(64);
+    const account = settlementPackage.balanceDeltas[0].account;
+    const assetId = settlementPackage.balanceDeltas[0].assetId;
+    const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
+    const pool = new FakePhase08PgPool();
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const sourceCalls: { fromBlock: number; toBlock: number }[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase21SettlementRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--settlement-registry",
+        settlementPackage.settlementRegistryAddress,
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "320",
+        "--to-block",
+        "320",
+        "--out",
+        "settlement-rebuild-report.json",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          return pool;
+        },
+        createSource: () => ({
+          readEvents: async (fromBlock, toBlock) => {
+            sourceCalls.push({ fromBlock, toBlock });
+            return [
+              decodePhase21SettlementRegistryLog(
+                {
+                  address: settlementPackage.settlementRegistryAddress,
+                  blockNumber: "0x140",
+                  transactionHash: "0x" + "f".repeat(64),
+                  logIndex: "0x0",
+                  topics: [
+                    SETTLEMENT_RECORDED_TOPIC0,
+                    settlementId,
+                    settlementPackage.settlementInput.sessionId,
+                    abiTopicUint(2),
+                  ],
+                  data: abiWords([
+                    abiAddress(settlementPackage.settlementInput.validator),
+                    settlementPackage.finalBalanceRoot,
+                    abiUint(2),
+                    abiUint(2),
+                  ]),
+                },
+                { chainId: 84532 },
+              )!,
+              decodePhase21SettlementRegistryLog(
+                {
+                  address: settlementPackage.settlementRegistryAddress,
+                  blockNumber: "0x140",
+                  transactionHash: "0x" + "f".repeat(64),
+                  logIndex: "0x1",
+                  topics: [ECONOMY_BALANCE_CHANGED_TOPIC0, settlementId, abiAddress(account), assetId],
+                  data: abiWords([abiInt(100), abiUint(105), reasonHash]),
+                },
+                { chainId: 84532 },
+              )!,
+            ];
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.settlement_rebuild_from_chain_report.v1",
+      authority: "non_canonical_settlement_rebuild_operator",
+      canonicalAuthority: false,
+      status: "rebuilt",
+      chainId: 84532,
+      fromBlock: 320,
+      toBlock: 320,
+      batchesProcessed: 1,
+      eventsIngested: 2,
+      settlementCount: 1,
+      balanceCount: 1,
+      settlementIds: [settlementId],
+      economyBalanceKeys: [`${account}:${assetId}`],
+      statementLabels: [
+        "upsert_phase21_settlement_metadata",
+        "upsert_phase21_settlement",
+        "upsert_phase21_economy_balance",
+      ],
+      blockers: [],
+    });
+    expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
+    expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.warnings).toContain("settlement_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority");
+    expect(report.warnings).toContain("settlement_indexer_is_rebuildable_not_canonical");
+    expect(sourceCalls).toEqual([{ fromBlock: 320, toBlock: 320 }]);
+    expect(poolCreates).toBe(1);
+    expect(pool.client.queries.map((query) => query.text)).toEqual([
+      "BEGIN",
+      expect.stringContaining("INSERT INTO phase21_settlement_indexer_metadata"),
+      expect.stringContaining("INSERT INTO phase21_settlement_records"),
+      expect.stringContaining("INSERT INTO phase21_economy_balances"),
+      "COMMIT",
+    ]);
+    expect(pool.client.queries[2]?.values).toContain(settlementId);
+    expect(pool.client.queries[3]?.values).toContain("105");
+    expect(stderr).toEqual([]);
+    expect(stdout.join("")).toContain("<redacted-database-url>");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+  });
+
+  it("blocks Phase 21 settlement chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
+    let poolCreates = 0;
+    let sourceCreates = 0;
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+
+    const report = await runPhase21SettlementRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--settlement-registry",
+        "0x" + "4".repeat(40),
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "321",
+        "--to-block",
+        "320",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool");
+        },
+        createSource: () => {
+          sourceCreates++;
+          throw new Error("should not read chain");
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
+    expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(poolCreates).toBe(0);
+    expect(sourceCreates).toBe(0);
+    expect(stderr.join("")).toContain("Phase 21 settlement rebuild blocked");
+    expect(stdout.join("")).not.toContain("rpc-secret");
   });
 
   it("persists Phase 21 TitleRegistry state refreshes without canonical authority", async () => {
