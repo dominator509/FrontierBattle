@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest indexer rebuild-script work:
+These passed during the latest indexer container/compose rehearsal work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 180 tests passing.
+- Vitest: 181 tests passing.
 - Foundry: 36 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -192,6 +192,7 @@ Runtime/API areas to inspect before wiring more:
 - `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`
+- `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts`
 - `deploy/indexer/Dockerfile`
 - `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts`
 - `tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts`
@@ -322,7 +323,7 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - `base-sepolia-indexer-handoff.json` reports `status: "ready_for_runtime"`, uses log lookback `24`, and sets `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK` to `42410046`.
 - `npm run indexer:runtime-env` can now combine that handoff with real operator RPC/database inputs and write a PowerShell env script ending in `rtk npm run start:indexer`.
 - Runtime-env reports redact RPC/database secrets and block redacted connection strings before writing startup scripts.
-- `npm run indexer:container-package` can validate `deploy/indexer/Dockerfile`, combine the handoff with real operator RPC/database inputs, and write a container env-file plus redacted docker build/run report for the supervised indexer runtime. Add `--compose-out <compose.yml> --compose-postgres` for a local Docker Compose rehearsal with Postgres; this remains local rehearsal evidence, not deployed production database or hosted service proof.
+- `npm run indexer:container-package` can validate `deploy/indexer/Dockerfile`, combine the handoff with real operator RPC/database inputs, and write a container env-file plus redacted docker build/run report for the supervised indexer runtime. Add `--compose-out <compose.yml> --compose-postgres --compose-mock-rpc` for a local Docker Compose rehearsal with Postgres and an empty-log Base Sepolia mock RPC; this remains local rehearsal evidence, not live Base Sepolia log evidence, deployed production database proof, or hosted service proof.
 - `npm run indexer:startup-smoke` can validate the exact runtime env before startup by probing JSON-RPC `eth_chainId`/`eth_blockNumber` and Postgres `SELECT 1`, with redacted reports and chain-ID mismatch failure.
 - `npm run start:indexer` now runs the supervised start path: startup smoke must pass before the Phase 08/21 HTTP runtime launches. `npm run start:indexer:http` remains available as the raw HTTP runtime entry for diagnostics.
 - `npm run indexer:rebuild-script` can use the Base Sepolia indexer handoff plus either an explicit latest safe block or RPC-head-minus-confirmation-depth derivation to generate both registry replay commands without hand-copying deployment addresses.

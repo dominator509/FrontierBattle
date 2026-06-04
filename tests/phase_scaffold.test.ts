@@ -294,6 +294,7 @@ import {
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
 import { runPhase21IndexerContainerPackageCli } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
+import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
 import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
@@ -8724,10 +8725,9 @@ export_path="../../../../build/exports/production/index.html"
           "--compose-out",
           composePath,
           "--compose-postgres",
+          "--compose-mock-rpc",
           "--report",
           reportPath,
-          "--rpc-url",
-          "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
           "--health-port",
           "8787",
           "--image-name",
@@ -8757,18 +8757,22 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.dockerRunCommand).toContain("-p 8787:8787");
       expect(report.dockerComposeCommand).toContain("docker compose");
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
-        "https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>",
+        "http://frontierbattle-base-sepolia-rpc:8545/",
       );
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_DATABASE_URL).toBe(
         "postgres://<redacted>@frontierbattle-indexer-postgres:5432/frontierbattle",
       );
       expect(envFile).toContain("PHASE08_INDEXER_CHAIN_ID=84532");
+      expect(envFile).toContain("PHASE08_INDEXER_RPC_URL=http://frontierbattle-base-sepolia-rpc:8545");
       expect(envFile).toContain(
         "PHASE08_INDEXER_DATABASE_URL=postgres://frontierbattle:frontierbattle@frontierbattle-indexer-postgres:5432/frontierbattle",
       );
       expect(envFile).toContain("PHASE08_INDEXER_HEALTH_PORT=8787");
       expect(envFile).toContain("PHASE08_INDEXER_CONTRACT_ADDRESSES=");
-      expect(envFile).toContain("secret");
+      expect(envFile).toContain("frontierbattle");
+      expect(composeFile).toContain("frontierbattle-base-sepolia-rpc:");
+      expect(composeFile).toContain("start:mock-base-sepolia-rpc");
+      expect(composeFile).toContain("disable: true");
       expect(composeFile).toContain("frontierbattle-indexer-postgres:");
       expect(composeFile).toContain("condition: service_healthy");
       expect(composeFile).toContain(`- ${envPath}`);
@@ -8778,6 +8782,24 @@ export_path="../../../../build/exports/production/index.html"
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("serves a local Phase 21 mock Base Sepolia RPC for compose rehearsals", () => {
+    expect(handleMockBaseSepoliaJsonRpc({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] })).toEqual({
+      jsonrpc: "2.0",
+      id: 1,
+      result: "0x14a34",
+    });
+    expect(handleMockBaseSepoliaJsonRpc({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{}] })).toEqual({
+      jsonrpc: "2.0",
+      id: 2,
+      result: [],
+    });
+    expect(handleMockBaseSepoliaJsonRpc({ jsonrpc: "2.0", id: 3, method: "unsupported", params: [] })).toMatchObject({
+      jsonrpc: "2.0",
+      id: 3,
+      error: { code: -32601 },
+    });
   });
 
   it("blocks Phase 21 indexer container packages before writing env files when inputs are not deployable", async () => {

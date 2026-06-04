@@ -22,10 +22,10 @@
 - Versioned-file-only discipline for current outputs.
 
 ## 2026-06-04 - Indexer Container Package
-- Added `deploy/indexer/Dockerfile`, `.dockerignore`, `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`, and `npm run indexer:container-package`.
-- The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres.
+- Added `deploy/indexer/Dockerfile`, `.dockerignore`, `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`, `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts`, `npm run indexer:container-package`, and `npm run start:mock-base-sepolia-rpc`.
+- The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres plus a local empty-log Base Sepolia mock RPC.
 - Reports keep `canonicalAuthority: false` and explicitly preserve that the package is not hosted deployment, production database, monitoring, or release approval evidence.
-- Expanded Vitest coverage from 178 to 180 tests for ready container package generation and blocked non-deployable inputs.
+- Expanded Vitest coverage from 178 to 181 tests for ready container package generation, mock RPC behavior, and blocked non-deployable inputs.
 
 ## 2026-06-04 - Indexer Rebuild Script CLI
 - Added `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts` and `npm run indexer:rebuild-script`.

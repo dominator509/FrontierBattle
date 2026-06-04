@@ -25,8 +25,9 @@ Continue turning scaffold gates into executable production gates: use the Base S
 ## Patch 2026-06-04 Indexer Container Package
 
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, and `npm run indexer:container-package` so the supervised Phase 08/21 indexer/API runtime has a concrete container packaging path.
-- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only when operator RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres via `--compose-postgres`.
-- This reduces the hosted/deployed service packaging software gap. It does not replace hosted service execution, production Postgres migration/dry-run evidence, deployed monitoring, external DR approval, or release approval.
+- The command consumes the Base Sepolia indexer handoff, validates the Dockerfile and runtime env, writes a deployable env-file only when operator RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres via `--compose-postgres` plus a local empty-log Base Sepolia mock RPC via `--compose-mock-rpc`.
+- Added `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` and `npm run start:mock-base-sepolia-rpc`; Docker Compose rehearsal was run locally with the indexer container healthy, Postgres healthy, mock RPC up, and startup smoke passing against chain id `84532`.
+- This reduces the hosted/deployed service packaging and local dependency rehearsal software gap. It does not replace live Base Sepolia RPC/log evidence, hosted service execution, production Postgres migration/dry-run evidence, deployed monitoring, external DR approval, or release approval.
 
 ## Patch 2026-06-04 Indexer Rebuild Script CLI
 
