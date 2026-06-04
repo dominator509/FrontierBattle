@@ -296,6 +296,7 @@ import {
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
 import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
+import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -4629,6 +4630,165 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.transactions[0][1].text).toContain("INSERT INTO phase21_title_records");
     expect(runner.transactions[0][1].values).toContain(titleId);
     expect(runner.transactions[0][1].values).toContain(settlementId);
+  });
+
+  it("rebuilds Phase 21 title mirrors from chain into Postgres without canonical authority", async () => {
+    const titleId = "0x" + "7".repeat(64);
+    const settlementId = "0x" + "8".repeat(64);
+    const pool = new FakePhase08PgPool();
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const sourceCalls: { fromBlock: number; toBlock: number }[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase21TitleRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--title-registry",
+        "0x" + "4".repeat(40),
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "300",
+        "--to-block",
+        "300",
+        "--out",
+        "title-rebuild-report.json",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          return pool;
+        },
+        createSource: () => ({
+          readEvents: async (fromBlock, toBlock) => {
+            sourceCalls.push({ fromBlock, toBlock });
+            return [
+              {
+                chainId: 84532,
+                blockNumber: 300,
+                transactionHash: "0x" + "9".repeat(64),
+                logIndex: 2,
+                contractAddress: "0x" + "4".repeat(40),
+                kind: "TITLE_SETTLEMENT_TRANSFERRED",
+                recordId: titleId,
+                manifestHash: `sha256:${titleId.slice(2)}`,
+                schemaVersion: "phase21.title_event.v1",
+                payload: { settlementId },
+              },
+            ];
+          },
+        }),
+        createTitleReader: () => ({
+          readTitle: async (event) => ({
+            ...buildReadyPhase21TitleIndexerDiff().changedTitles[0],
+            titleId: event.recordId,
+            lastEventKind: "TITLE_SETTLEMENT_TRANSFERRED",
+            lastSettlementId: settlementId,
+            sourceBlockNumber: event.blockNumber,
+            sourceLogIndex: event.logIndex,
+            sourceTransactionHash: event.transactionHash,
+          }),
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.title_rebuild_from_chain_report.v1",
+      authority: "non_canonical_title_rebuild_operator",
+      canonicalAuthority: false,
+      status: "rebuilt",
+      chainId: 84532,
+      fromBlock: 300,
+      toBlock: 300,
+      batchesProcessed: 1,
+      eventsIngested: 1,
+      titleCount: 1,
+      titleIds: [titleId],
+      statementLabels: ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
+      blockers: [],
+    });
+    expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
+    expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.warnings).toContain("title_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority");
+    expect(report.warnings).toContain("title_indexer_is_rebuildable_not_canonical");
+    expect(sourceCalls).toEqual([{ fromBlock: 300, toBlock: 300 }]);
+    expect(poolCreates).toBe(1);
+    expect(pool.client.queries.map((query) => query.text)).toEqual([
+      "BEGIN",
+      expect.stringContaining("INSERT INTO phase21_settlement_indexer_metadata"),
+      expect.stringContaining("INSERT INTO phase21_title_records"),
+      "COMMIT",
+    ]);
+    expect(pool.client.queries[2]?.values).toContain(titleId);
+    expect(pool.client.queries[2]?.values).toContain(settlementId);
+    expect(stderr).toEqual([]);
+    expect(stdout.join("")).toContain("<redacted-database-url>");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+  });
+
+  it("blocks Phase 21 title chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
+    let poolCreates = 0;
+    let sourceCreates = 0;
+    let readerCreates = 0;
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+
+    const report = await runPhase21TitleRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--title-registry",
+        "0x" + "4".repeat(40),
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "301",
+        "--to-block",
+        "300",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool");
+        },
+        createSource: () => {
+          sourceCreates++;
+          throw new Error("should not read chain");
+        },
+        createTitleReader: () => {
+          readerCreates++;
+          throw new Error("should not create title reader");
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
+    expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(poolCreates).toBe(0);
+    expect(sourceCreates).toBe(0);
+    expect(readerCreates).toBe(0);
+    expect(stderr.join("")).toContain("Phase 21 title rebuild blocked");
+    expect(stdout.join("")).not.toContain("rpc-secret");
   });
 
   it("serves Phase 21 title mirror reads without canonical authority", () => {

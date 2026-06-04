@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Title Rebuild From Chain CLI
+- Added `npm run indexer:title-rebuild` to replay TitleRegistry logs over JSON-RPC for a requested block range and persist refreshed title mirror rows through the existing Postgres writer.
+- The command blocks on incomplete RPC/database/title-registry/range configuration before opening Postgres, redacts RPC/database endpoints, and preserves the rebuildable non-canonical indexer authority boundary.
+- Expanded Vitest coverage to 173 tests for successful title replay/persistence and early blocking before RPC/database work.
+
 ## 2026-06-04 - Phase 21 Title-Aware Database Dry Run Evidence
 - Extended the Phase 21 indexer database dry-run to execute a title mirror probe write after the settlement/economy probe.
 - Captured current-schema Docker Postgres evidence with `phase21_title_records` included in migration validation, dry-run statement labels, backup SQL, and restore row counts.

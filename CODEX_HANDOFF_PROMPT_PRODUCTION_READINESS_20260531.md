@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest title-aware database dry-run evidence work:
+These passed during the latest title rebuild-from-chain work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,8 +112,8 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 171 tests passing.
-- Foundry: 33 tests passing in full contract run.
+- Vitest: 173 tests passing.
+- Foundry: 36 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
 Foundry may emit source-parser or Etherscan config warnings during local dry-run workflows, but the current gate exits 0 when healthy.
@@ -125,6 +125,9 @@ The last implementation lane focused on on-chain settlement, production economy 
 Recent commits:
 
 - `80d1c57` - `Add supervised indexer start`
+- `bafae07` - `Add title-aware database dry-run evidence`
+- `17f9f7f` - `Add title mirror read endpoints`
+- `66d4f05` - `Persist title registry mirrors`
 - `6f3e129` - `Add indexer startup smoke CLI`
 - `2f065c7` - `Add indexer runtime env CLI`
 - `59406fd` - `Add settlement package operator CLI`
@@ -188,6 +191,7 @@ Runtime/API areas to inspect before wiring more:
 - `tools/indexer/phase21_indexer_start_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts`
+- `tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_monitor_cli_20260531.ts`
 - `tools/release/phase21_godot_export_execution_cli_20260531.ts`
 - `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts`
@@ -263,6 +267,11 @@ rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confir
    - CLI: `npm run settlement:persist`.
    - Runtime ingestion also writes confirmed SettlementRegistry logs through the Phase 21 Postgres settlement writer when deployed runtime env is configured.
    - Runtime ingestion also watches TitleRegistry logs, refreshes `getTitle(titleId)` at the event block, and writes full non-canonical title rows into `phase21_title_records`.
+   - `npm run indexer:title-rebuild` can replay TitleRegistry logs over an explicit block range and recover the rebuildable title mirror into Postgres.
+
+```powershell
+rtk npm run indexer:title-rebuild -- --rpc-url <rpc> --title-registry <address> --chain-id 84532 --from-block <start> --to-block <end> --database-url <postgres-url> --out title-rebuild-report.json --pretty
+```
 
 7. Orchestrate validation, broadcast, delayed confirmation polling, and optional persistence.
 
@@ -298,6 +307,7 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - Runtime-env reports redact RPC/database secrets and block redacted connection strings before writing startup scripts.
 - `npm run indexer:startup-smoke` can validate the exact runtime env before startup by probing JSON-RPC `eth_chainId`/`eth_blockNumber` and Postgres `SELECT 1`, with redacted reports and chain-ID mismatch failure.
 - `npm run start:indexer` now runs the supervised start path: startup smoke must pass before the Phase 08/21 HTTP runtime launches. `npm run start:indexer:http` remains available as the raw HTTP runtime entry for diagnostics.
+- `npm run indexer:title-rebuild` can use the TitleRegistry address plus deployment start block/lookback to replay delayed or historical TitleRegistry logs into the rebuildable Postgres title mirror.
 - The deployer key used during this manual run was exposed in chat by the user and must not be treated as production key custody evidence.
 
 ## Current Docker Postgres Database Evidence
@@ -336,7 +346,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, and live title mirror persistence.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, `indexer:title-rebuild`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, live title mirror persistence, and title mirror chain recovery.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
