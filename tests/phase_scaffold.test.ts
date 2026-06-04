@@ -293,6 +293,7 @@ import {
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
+import { runPhase21IndexerContainerPackageCli } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
 import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
@@ -8684,6 +8685,119 @@ export_path="../../../../build/exports/production/index.html"
       });
 
       await expect(readFile(scriptPath, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("blocked");
+      expect(report.checks).toEqual([]);
+      expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(JSON.stringify(report)).not.toContain("secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("generates a Phase 21 indexer container package from Base Sepolia handoff evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-container-package-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "c".repeat(64),
+        buildRef: "phase21-indexer-container-package",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+        logLookbackBlocks: "24",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const envPath = join(tempDir, "indexer.env");
+      const reportPath = join(tempDir, "indexer-container-report.json");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerContainerPackageCli(
+        [
+          "--handoff",
+          handoffPath,
+          "--env-out",
+          envPath,
+          "--report",
+          reportPath,
+          "--rpc-url",
+          "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
+          "--database-url",
+          "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
+          "--health-port",
+          "8787",
+          "--image-name",
+          "frontierbattle-indexer:test",
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const envFile = await readFile(envPath, "utf8");
+      const persistedReport = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_container_build");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
+      expect(report.checks).toContain("indexer_dockerfile_validated");
+      expect(report.checks).toContain("container_env_file_ready");
+      expect(report.dockerBuildCommand).toContain("docker build -f deploy/indexer/Dockerfile");
+      expect(report.dockerRunCommand).toContain("--env-file");
+      expect(report.dockerRunCommand).toContain("-p 8787:8787");
+      expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
+        "https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>",
+      );
+      expect(report.runtimeEnvRedacted.PHASE08_INDEXER_DATABASE_URL).toBe(
+        "postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>",
+      );
+      expect(envFile).toContain("PHASE08_INDEXER_CHAIN_ID=84532");
+      expect(envFile).toContain("PHASE08_INDEXER_HEALTH_PORT=8787");
+      expect(envFile).toContain("PHASE08_INDEXER_CONTRACT_ADDRESSES=");
+      expect(envFile).toContain("secret");
+      expect(persistedReport).toContain("<redacted>");
+      expect(persistedReport).not.toContain("operator:");
+      expect(persistedReport).not.toContain("secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 indexer container packages before writing env files when inputs are not deployable", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-container-package-blocked-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "d".repeat(64),
+        buildRef: "phase21-indexer-container-package-blocked",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const envPath = join(tempDir, "indexer.env");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerContainerPackageCli(["--handoff", handoffPath, "--env-out", envPath], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          BASE_SEPOLIA_RPC_URL: "https://base-sepolia.example/rpc",
+        },
+      });
+
+      await expect(readFile(envPath, "utf8")).rejects.toThrow();
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");

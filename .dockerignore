@@ -1,0 +1,9 @@
+node_modules
+chain/contracts/out
+chain/contracts/cache
+build
+coverage
+production-evidence
+.git
+*.log
+*.tmp

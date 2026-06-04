@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Indexer Container Package
+- Added `deploy/indexer/Dockerfile`, `.dockerignore`, `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`, and `npm run indexer:container-package`.
+- The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, and emits redacted docker build/run commands.
+- Reports keep `canonicalAuthority: false` and explicitly preserve that the package is not hosted deployment, production database, monitoring, or release approval evidence.
+- Expanded Vitest coverage from 178 to 180 tests for ready container package generation and blocked non-deployable inputs.
+
 ## 2026-06-04 - Indexer Rebuild Script CLI
 - Added `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts` and `npm run indexer:rebuild-script`.
 - The command consumes the Base Sepolia indexer handoff, derives SettlementRegistry and TitleRegistry rebuild command arguments, accepts an explicit target block or derives a finalized target from RPC head minus confirmation depth, and writes a runnable PowerShell script for both mirror recovery commands.

@@ -112,7 +112,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 178 tests passing.
+- Vitest: 180 tests passing.
 - Foundry: 36 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -191,6 +191,8 @@ Runtime/API areas to inspect before wiring more:
 - `tools/indexer/phase21_indexer_start_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts`
 - `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts`
+- `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`
+- `deploy/indexer/Dockerfile`
 - `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts`
 - `tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts`
 - `tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts`
@@ -320,6 +322,7 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - `base-sepolia-indexer-handoff.json` reports `status: "ready_for_runtime"`, uses log lookback `24`, and sets `PHASE08_INDEXER_DEPLOYMENT_START_BLOCK` to `42410046`.
 - `npm run indexer:runtime-env` can now combine that handoff with real operator RPC/database inputs and write a PowerShell env script ending in `rtk npm run start:indexer`.
 - Runtime-env reports redact RPC/database secrets and block redacted connection strings before writing startup scripts.
+- `npm run indexer:container-package` can validate `deploy/indexer/Dockerfile`, combine the handoff with real operator RPC/database inputs, and write a container env-file plus redacted docker build/run report for the supervised indexer runtime.
 - `npm run indexer:startup-smoke` can validate the exact runtime env before startup by probing JSON-RPC `eth_chainId`/`eth_blockNumber` and Postgres `SELECT 1`, with redacted reports and chain-ID mismatch failure.
 - `npm run start:indexer` now runs the supervised start path: startup smoke must pass before the Phase 08/21 HTTP runtime launches. `npm run start:indexer:http` remains available as the raw HTTP runtime entry for diagnostics.
 - `npm run indexer:rebuild-script` can use the Base Sepolia indexer handoff plus either an explicit latest safe block or RPC-head-minus-confirmation-depth derivation to generate both registry replay commands without hand-copying deployment addresses.
@@ -363,7 +366,7 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 Next best roadmap-backed steps are:
 
-1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:startup-smoke`, supervised `start:indexer`, `indexer:rebuild-script`, `indexer:settlement-rebuild`, `indexer:title-rebuild`, and service-runtime dispatch already cover startup env generation, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, live mirror persistence, and chain recovery.
+1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:container-package`, `indexer:startup-smoke`, supervised `start:indexer`, `indexer:rebuild-script`, `indexer:settlement-rebuild`, `indexer:title-rebuild`, and service-runtime dispatch already cover startup env generation, container packaging, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, live mirror persistence, and chain recovery.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
 4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
