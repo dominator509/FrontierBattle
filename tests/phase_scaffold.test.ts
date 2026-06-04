@@ -293,6 +293,7 @@ import {
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
+import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
 import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
 import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
@@ -8686,6 +8687,125 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(JSON.stringify(report)).not.toContain("secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("generates a Phase 21 indexer rebuild script from Base Sepolia handoff evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-rebuild-script-"));
+    try {
+      const deployment = buildReadyPhase21BaseSepoliaDeployment();
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment,
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "9".repeat(64),
+        buildRef: "phase21-indexer-rebuild-script",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+        logLookbackBlocks: "24",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const scriptPath = join(tempDir, "indexer-rebuild.ps1");
+      const reportPath = join(tempDir, "indexer-rebuild-report.json");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerRebuildScriptCli(
+        [
+          "--handoff",
+          handoffPath,
+          "--to-block",
+          "12345999",
+          "--batch-size",
+          "250",
+          "--out",
+          scriptPath,
+          "--report",
+          reportPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            BASE_SEPOLIA_RPC_URL: "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
+            DATABASE_URL: "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
+          },
+        },
+      );
+      const script = await readFile(scriptPath, "utf8");
+      const persistedReport = await readFile(reportPath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.indexer_rebuild_script.v1",
+        authority: "non_canonical_indexer_rebuild_operator_setup",
+        canonicalAuthority: false,
+        status: "ready_for_rebuild",
+        chainId: 84532,
+        fromBlock: 12_345_654,
+        toBlock: 12_345_999,
+        settlementRegistryAddress: deployment.settlementRegistry,
+        titleRegistryAddress: deployment.titleRegistry,
+        blockers: [],
+      });
+      expect(report.checks).toContain("settlement_rebuild_command_ready");
+      expect(report.checks).toContain("title_rebuild_command_ready");
+      expect(report.rpcUrlRedacted).toBe("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
+      expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>");
+      expect(script).toContain("rtk npm run indexer:settlement-rebuild");
+      expect(script).toContain("rtk npm run indexer:title-rebuild");
+      expect(script).toContain(`--settlement-registry ${deployment.settlementRegistry}`);
+      expect(script).toContain(`--title-registry ${deployment.titleRegistry}`);
+      expect(script).toContain("--from-block 12345654 --to-block 12345999 --batch-size 250");
+      expect(persistedReport).toContain("<redacted>");
+      expect(persistedReport).not.toContain("secret");
+      expect(persistedReport).not.toContain("operator:");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 indexer rebuild scripts before writing commands when handoff inputs are not executable", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-rebuild-script-blocked-"));
+    try {
+      const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+        deployment: buildReadyPhase21BaseSepoliaDeployment(),
+        deploymentBlock: 12_345_678,
+        deploymentTransactionHash: "0x" + "a".repeat(64),
+        buildRef: "phase21-indexer-rebuild-script-blocked",
+        generatedAtIso: "2026-06-04T00:00:00.000Z",
+      });
+      const handoff = buildPhase21BaseSepoliaIndexerHandoffReport(artifact, {
+        rpcUrl: "https://base-sepolia.example/rpc",
+        databaseUrl: "postgres://<redacted>@db.example.invalid/frontier",
+      });
+      const handoffPath = join(tempDir, "handoff.json");
+      const scriptPath = join(tempDir, "indexer-rebuild.ps1");
+      await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+
+      const report = await runPhase21IndexerRebuildScriptCli(
+        ["--handoff", handoffPath, "--to-block", "12345600", "--out", scriptPath],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {
+            BASE_SEPOLIA_RPC_URL: "https://base-sepolia.example/rpc",
+          },
+        },
+      );
+
+      await expect(readFile(scriptPath, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("blocked");
+      expect(report.checks).toEqual([]);
+      expect(report.blockers).toEqual(["block_range_invalid", "database_url_requires_unredacted_operator_input"]);
       expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });

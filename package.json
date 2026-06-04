@@ -20,6 +20,7 @@
     "indexer:database-dry-run": "tsx tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts",
     "indexer:monitor": "tsx tools/indexer/phase21_indexer_monitor_cli_20260531.ts",
     "indexer:restore-drill": "tsx tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts",
+    "indexer:rebuild-script": "tsx tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts",
     "indexer:runtime-env": "tsx tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts",
     "indexer:settlement-rebuild": "tsx tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts",
     "indexer:startup-smoke": "tsx tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts",

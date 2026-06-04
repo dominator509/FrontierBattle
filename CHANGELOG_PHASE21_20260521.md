@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Indexer Rebuild Script CLI
+- Added `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts` and `npm run indexer:rebuild-script`.
+- The command consumes the Base Sepolia indexer handoff, derives SettlementRegistry and TitleRegistry rebuild command arguments, requires an explicit target block, and writes a runnable PowerShell script for both mirror recovery commands.
+- Reports redact RPC/database endpoints, block redacted handoff placeholders before script writing, and keep `canonicalAuthority: false`.
+- Expanded Vitest coverage from 175 to 177 tests for successful script generation and blocked non-executable inputs.
+
 ## 2026-06-04 - Settlement Rebuild From Chain CLI
 - Added `tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts` and `npm run indexer:settlement-rebuild`.
 - The command replays SettlementRegistry settlement/economy logs over JSON-RPC for an explicit block range and writes the rebuildable `phase21_settlement_records` and `phase21_economy_balances` mirrors through `Phase21PostgresSettlementWriter`.
