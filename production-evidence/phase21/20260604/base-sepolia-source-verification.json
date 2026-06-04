@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "phase21.base_sepolia_source_verification.v1",
+  "authority": "external_explorer_source_verification",
+  "canonicalAuthority": false,
+  "status": "verified",
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "deploymentArtifactHash": "sha256:927d200a40c9b210c32ba036c0312bce58973681119f2c691add011f8da74c25",
+  "deploymentBlock": 42410070,
+  "deploymentTransactionHash": "0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468",
+  "verifiedContractCount": 5,
+  "plannedContractCount": 5,
+  "results": [
+    {
+      "contractName": "UniverseRegistry",
+      "address": "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+      "contractPath": "src/UniverseRegistry.sol:UniverseRegistry",
+      "constructorArgsEncoded": "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+      "executed": true,
+      "status": "verified",
+      "stdout": "Start verifying contract `0x4BBe92F049AD534adF32eCd7Ce57Ba8b3604b5Bd` deployed on base-sepolia\nConstructor args: 0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df\n\nSubmitting verification for [src/UniverseRegistry.sol:UniverseRegistry] 0x4BBe92F049AD534adF32eCd7Ce57Ba8b3604b5Bd.\nSubmitted contract for verification:\n\tResponse: `OK`\n\tGUID: `gbeylljtsixi15q1d71dtkif7glktzwicj9vuwrnrsyw1etrik`\n\tURL: https://sepolia.basescan.org/address/0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd\nContract verification status:\nResponse: `NOTOK`\nDetails: `Pending in queue`\nContract verification status:\nResponse: `OK`\nDetails: `Pass - Verified`\nContract successfully verified\n",
+      "stderr": "ETHERSCAN_API_KEY is set, defaulting to Etherscan verifier. Unset it or pass `--verifier sourcify` (or another provider) to override.\nWarning: Verification is still pending...; waiting 15 seconds before trying again (7 tries remaining)\n",
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+        "src/UniverseRegistry.sol:UniverseRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "DefinitionRegistry",
+      "address": "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+      "contractPath": "src/DefinitionRegistry.sol:DefinitionRegistry",
+      "constructorArgsEncoded": "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+      "executed": true,
+      "status": "verified",
+      "stdout": "Start verifying contract `0xe1cda6065537a24a1B33bC21aE40a20f4D434b48` deployed on base-sepolia\nConstructor args: 0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df\n\nSubmitting verification for [src/DefinitionRegistry.sol:DefinitionRegistry] 0xe1cda6065537a24a1B33bC21aE40a20f4D434b48.\nSubmitted contract for verification:\n\tResponse: `OK`\n\tGUID: `esgqmwtzsw1azspnggwvyghccbnlespmtzjd3mydtw4wnrs68c`\n\tURL: https://sepolia.basescan.org/address/0xe1cda6065537a24a1b33bc21ae40a20f4d434b48\nContract verification status:\nResponse: `NOTOK`\nDetails: `Pending in queue`\nContract verification status:\nResponse: `OK`\nDetails: `Pass - Verified`\nContract successfully verified\n",
+      "stderr": "ETHERSCAN_API_KEY is set, defaulting to Etherscan verifier. Unset it or pass `--verifier sourcify` (or another provider) to override.\nWarning: Verification is still pending...; waiting 15 seconds before trying again (7 tries remaining)\n",
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+        "src/DefinitionRegistry.sol:DefinitionRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "GovernanceProposalRegistry",
+      "address": "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+      "contractPath": "src/GovernanceProposalRegistry.sol:GovernanceProposalRegistry",
+      "constructorArgsEncoded": "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+      "executed": true,
+      "status": "verified",
+      "stdout": "Start verifying contract `0x27792D5C3abeF5A007d42b210746A35F0F51277D` deployed on base-sepolia\nConstructor args: 0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df\n\nSubmitting verification for [src/GovernanceProposalRegistry.sol:GovernanceProposalRegistry] 0x27792D5C3abeF5A007d42b210746A35F0F51277D.\nSubmitted contract for verification:\n\tResponse: `OK`\n\tGUID: `zlunmzaudcahkzff8syclt9ju4dlqkige3j4s5lltz9kelj4g8`\n\tURL: https://sepolia.basescan.org/address/0x27792d5c3abef5a007d42b210746a35f0f51277d\nContract verification status:\nResponse: `NOTOK`\nDetails: `Pending in queue`\nContract verification status:\nResponse: `OK`\nDetails: `Pass - Verified`\nContract successfully verified\n",
+      "stderr": "ETHERSCAN_API_KEY is set, defaulting to Etherscan verifier. Unset it or pass `--verifier sourcify` (or another provider) to override.\nWarning: Verification is still pending...; waiting 15 seconds before trying again (7 tries remaining)\n",
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+        "src/GovernanceProposalRegistry.sol:GovernanceProposalRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "SettlementRegistry",
+      "address": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+      "contractPath": "src/SettlementRegistry.sol:SettlementRegistry",
+      "constructorArgsEncoded": "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+      "executed": true,
+      "status": "verified",
+      "stdout": "Start verifying contract `0x5cBbeE1d8EAD414032Fb65e9F06fC1bA4B7C7d2A` deployed on base-sepolia\nConstructor args: 0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df\n\nSubmitting verification for [src/SettlementRegistry.sol:SettlementRegistry] 0x5cBbeE1d8EAD414032Fb65e9F06fC1bA4B7C7d2A.\nSubmitted contract for verification:\n\tResponse: `OK`\n\tGUID: `jsyvrfckujwq5iwi4hgbn3fmkdkn6ijzwgcgiidfs7a3q4urrk`\n\tURL: https://sepolia.basescan.org/address/0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a\nContract verification status:\nResponse: `NOTOK`\nDetails: `Pending in queue`\nContract verification status:\nResponse: `OK`\nDetails: `Pass - Verified`\nContract successfully verified\n",
+      "stderr": "ETHERSCAN_API_KEY is set, defaulting to Etherscan verifier. Unset it or pass `--verifier sourcify` (or another provider) to override.\nWarning: Verification is still pending...; waiting 15 seconds before trying again (7 tries remaining)\n",
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+        "src/SettlementRegistry.sol:SettlementRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "TitleRegistry",
+      "address": "0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+      "contractPath": "src/TitleRegistry.sol:TitleRegistry",
+      "constructorArgsEncoded": "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+      "executed": true,
+      "status": "verified",
+      "stdout": "Start verifying contract `0x302EC11551a1Bb21c5B33a64A75aEf2f726f6522` deployed on base-sepolia\nConstructor args: 0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a\n\nSubmitting verification for [src/TitleRegistry.sol:TitleRegistry] 0x302EC11551a1Bb21c5B33a64A75aEf2f726f6522.\nSubmitted contract for verification:\n\tResponse: `OK`\n\tGUID: `i3pfkgllbdvnfcqnupgdbk51agsdwgjtxkzhaqvwvwxqketydt`\n\tURL: https://sepolia.basescan.org/address/0x302ec11551a1bb21c5b33a64a75aef2f726f6522\nContract verification status:\nResponse: `NOTOK`\nDetails: `Pending in queue`\nContract verification status:\nResponse: `OK`\nDetails: `Pass - Verified`\nContract successfully verified\n",
+      "stderr": "ETHERSCAN_API_KEY is set, defaulting to Etherscan verifier. Unset it or pass `--verifier sourcify` (or another provider) to override.\nWarning: Verification is still pending...; waiting 15 seconds before trying again (7 tries remaining)\n",
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+        "src/TitleRegistry.sol:TitleRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "0x0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005f373beac5ce4deb8903cf629bea1bdf6e85c1df0000000000000000000000005cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    }
+  ],
+  "blockers": [],
+  "failures": [],
+  "warnings": [
+    "source_verification_report_is_not_audit_or_mainnet_deployment_approval"
+  ]
+}

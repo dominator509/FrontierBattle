@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Base Sepolia Deployment Evidence
+- Executed the guarded Base Sepolia deployment for the Phase 21 registry set and captured the ready deployment artifact, post-deploy JSON-RPC report, source-verification report, and artifact rebuild input under `production-evidence/phase21/20260604/`.
+- Deployment evidence records block `42410070`, transaction `0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468`, governance/guardian `0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df`, SettlementRegistry `0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a`, and TitleRegistry `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`.
+- Source verification reports `verified` for all five contracts, and post-deploy checks report `passed`; this is still not mainnet deployment, audit, governance/timelock approval, or production release approval.
+- Hardened `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` to read Foundry broadcast JSON evidence when stdout omits deployment block/transaction fields, expanding Vitest coverage from 157 to 158 tests.
+
 ## 2026-06-03 - Base Sepolia Deploy CLI
 - Added `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` and `npm run contracts:deploy-base-sepolia`.
 - The command runs `script/DeployPhase07BaseSepolia.s.sol:DeployPhase07BaseSepolia` with `forge script --broadcast` only when Base Sepolia RPC and deployer key inputs are configured, redacts RPC/key material, and captures deployment addresses plus block/transaction evidence into the existing Phase 21 deployment artifact shape.

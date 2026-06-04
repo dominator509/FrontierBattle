@@ -86,13 +86,11 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed after the latest contract gas-review package and Base Sepolia deploy CLI focused checks:
+These passed after the latest Base Sepolia deployment evidence and deploy CLI broadcast-artifact parsing fix:
 
 ```powershell
 rtk npm run typecheck
 rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia deployment"
-rtk npm test
-rtk npm run release:local
 ```
 
 Before pushing a future commit, rerun the full gates:
@@ -113,7 +111,7 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 157 tests in `tests/phase_scaffold.test.ts`; focused Base Sepolia deployment command passes 3 matching tests.
+- Vitest: 158 tests in `tests/phase_scaffold.test.ts`; focused Base Sepolia deployment command passes 4 matching tests.
 - Foundry: 33 tests passing in full contract run.
 - Godot phase scaffold: 28 checks passing.
 
@@ -178,6 +176,9 @@ Runtime/API areas to inspect before wiring more:
 - `tools/release/phase21_godot_export_execution_cli_20260531.ts`
 - `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts`
 - `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts`
+- `production-evidence/phase21/20260604/base-sepolia-deployment-artifact.json`
+- `production-evidence/phase21/20260604/base-sepolia-post-deploy-check.json`
+- `production-evidence/phase21/20260604/base-sepolia-source-verification.json`
 - `indexer/runtime/phase08_indexer_http_server_20260526.ts`
 - `indexer/runtime/phase08_indexer_service_runtime_20260524.ts`
 - `indexer/runtime/phase08_indexer_runtime_config_20260524.ts`
@@ -246,14 +247,25 @@ rtk npm run settlement:confirm -- --tx-hash <0x...> --rpc-url <rpc> --out confir
 - Do not commit production keys, RPC secrets, deployer keys, signing keys, audit reports that are not real, or private credentials.
 - Broadcast/confirmation receipts can be evidence, but do not mark production complete without real transaction/deployment evidence.
 
+## Current Base Sepolia Contract Evidence
+
+- A real Base Sepolia deployment exists for commit `6d7624f89eb488f2937a4deeb64967a93b672362`.
+- Evidence files are under `production-evidence/phase21/20260604/`.
+- Deployment block: `42410070`.
+- First deployment transaction: `0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468`.
+- Governance/guardian: `0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df`.
+- SettlementRegistry: `0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a`.
+- TitleRegistry: `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`.
+- `base-sepolia-source-verification.json` reports `status: "verified"` with all five contracts verified.
+- `base-sepolia-post-deploy-check.json` reports `status: "passed"`.
+- The deployer key used during this manual run was exposed in chat by the user and must not be treated as production key custody evidence.
+
 ## Remaining External Evidence Gaps
 
 These are still incomplete unless a future run proves otherwise:
 
 - Hosted validator services.
 - Live production anti-fraud policy inputs such as account/device/session/risk graph feeds.
-- Funded Base Sepolia transaction execution.
-- Base Sepolia source verification.
 - Production deployed Postgres migration/dry run.
 - Deployed indexer/client settlement APIs.
 - Production persisted title records.
@@ -269,37 +281,18 @@ Build code up to these boundaries, but do not claim the evidence exists until it
 
 ## Recommended Next Roadmap-Backed Step
 
-If the settlement-validator monitor probe patch is not committed yet, finish that patch first:
+If the Base Sepolia evidence patch is not committed yet, finish and push it first:
 
-- `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` now supports optional `--settlement-validator-base-url` / `SETTLEMENT_VALIDATOR_BASE_URL`.
-- It probes `GET /phase21/settlement-validator/health`, redacts validator credentials, and fails when a configured hosted validator is not ready or lacks policy.
-- Focused local validation already passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push.
-
-If the iOS export credential boundary patch is not committed yet, finish that patch next:
-
-- `tools/release/phase21_godot_export_execution_cli_20260531.ts` now supports `--ios-team-id`, `--ios-provisioning-profile-uuid`, `--ios-codesign-identity`, and matching environment fallbacks.
-- iOS export blocks before command execution when Apple Team ID metadata is missing.
-- When metadata is supplied, the executor temporarily patches `export_presets.cfg` for the Godot command and restores the committed dev/unsigned preset afterward; reports redact the supplied values.
-- Focused local validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts`; full gates still need to pass before push if this patch is uncommitted.
-
-If the contract gas-review package patch is not committed yet, finish that patch next:
-
-- `tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts` and `npm run contracts:gas-review-package` package `.gas-snapshot`, `GAS_BUDGETS_PHASE21_20260524.json`, and optional formal-review evidence JSON.
-- The report includes scaffold gas-budget status, per-budget gas/headroom summaries, formal-review readiness status, and remaining external blockers without claiming audit or reviewer approval.
-- Focused validation passed with `rtk npm run typecheck` and `rtk npm run test:contracts:gas-review`; full gates still need to pass before push if this patch is uncommitted.
-
-If the Base Sepolia deploy CLI patch is not committed yet, finish that patch next:
-
-- `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` and `npm run contracts:deploy-base-sepolia` execute the guarded Foundry Base Sepolia deployment only when RPC and deployer key inputs exist.
-- It blocks before Forge when required inputs are absent, redacts RPC/key material, parses deployment addresses plus block/transaction evidence, and can write the existing deployment artifact for source verification/post-deploy/indexer handoff.
-- Focused validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia deployment"`; full local validation passed with `rtk npm test` and `rtk npm run release:local`.
+- `tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts` now reads Foundry `run-latest.json` broadcast evidence when stdout omits deployment block/transaction fields.
+- `production-evidence/phase21/20260604/` contains the real Base Sepolia deployment artifact, source-verification report, post-deploy report, and deployment input used to rebuild the artifact.
+- Focused validation passed with `rtk npm run typecheck` and `rtk npx vitest run tests/phase_scaffold.test.ts --testNamePattern "Base Sepolia deployment"`.
 
 After that, next best roadmap-backed steps are:
 
-1. Run real Base Sepolia deploy/source verification/post-deploy checks only if funded RPC credentials, deployer key, and Basescan key are available.
+1. Wire the Base Sepolia deployment artifact into indexer/runtime environment evidence and run any available live indexer handoff checks.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run real Postgres database dry run / restore drill only if a production-like database target is available.
-4. Continue broader Godot production runtime validation, actual export signing, and formal governance/audit work as roadmap docs rank them.
+4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
 

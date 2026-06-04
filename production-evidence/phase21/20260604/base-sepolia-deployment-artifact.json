@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "phase21.base_sepolia_deployment_artifact.v1",
+  "authority": "deployment_address_capture_requires_chain_evidence",
+  "canonicalAuthority": false,
+  "status": "ready_for_source_verification",
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "buildRef": "6d7624f89eb488f2937a4deeb64967a93b672362",
+  "generatedAtIso": "2026-06-04T15:53:48.582Z",
+  "deploymentBlock": 42410070,
+  "deploymentTransactionHash": "0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468",
+  "contractAddresses": {
+    "universeRegistry": "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+    "definitionRegistry": "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+    "governanceProposalRegistry": "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+    "settlementRegistry": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+    "titleRegistry": "0x302ec11551a1bb21c5b33a64a75aef2f726f6522"
+  },
+  "releaseManifestContractAddresses": {
+    "settlementRegistry": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+    "titleRegistry": "0x302ec11551a1bb21c5b33a64a75aef2f726f6522"
+  },
+  "governance": "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+  "guardian": "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+  "sourceVerificationPlan": [
+    {
+      "contractName": "UniverseRegistry",
+      "contractPath": "src/UniverseRegistry.sol:UniverseRegistry",
+      "address": "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+      "constructorArgs": [
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df"
+      ],
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+        "src/UniverseRegistry.sol:UniverseRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "<abi-encoded-constructor-args>",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "DefinitionRegistry",
+      "contractPath": "src/DefinitionRegistry.sol:DefinitionRegistry",
+      "address": "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+      "constructorArgs": [
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df"
+      ],
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+        "src/DefinitionRegistry.sol:DefinitionRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "<abi-encoded-constructor-args>",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "GovernanceProposalRegistry",
+      "contractPath": "src/GovernanceProposalRegistry.sol:GovernanceProposalRegistry",
+      "address": "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+      "constructorArgs": [
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df"
+      ],
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+        "src/GovernanceProposalRegistry.sol:GovernanceProposalRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "<abi-encoded-constructor-args>",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "SettlementRegistry",
+      "contractPath": "src/SettlementRegistry.sol:SettlementRegistry",
+      "address": "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+      "constructorArgs": [
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df"
+      ],
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+        "src/SettlementRegistry.sol:SettlementRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "<abi-encoded-constructor-args>",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    },
+    {
+      "contractName": "TitleRegistry",
+      "contractPath": "src/TitleRegistry.sol:TitleRegistry",
+      "address": "0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+      "constructorArgs": [
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+        "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a"
+      ],
+      "command": "forge",
+      "commandArgsRedacted": [
+        "verify-contract",
+        "0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+        "src/TitleRegistry.sol:TitleRegistry",
+        "--chain",
+        "84532",
+        "--constructor-args",
+        "<abi-encoded-constructor-args>",
+        "--etherscan-api-key",
+        "<redacted-etherscan-api-key>",
+        "--watch"
+      ]
+    }
+  ],
+  "checks": [
+    "base_sepolia_chain_id_confirmed",
+    "registry_addresses_captured",
+    "release_manifest_contract_addresses_ready",
+    "source_verification_plan_ready"
+  ],
+  "blockers": [],
+  "warnings": [
+    "deployment_artifact_is_not_chain_finality_or_source_verification_evidence"
+  ],
+  "artifactHash": "sha256:927d200a40c9b210c32ba036c0312bce58973681119f2c691add011f8da74c25"
+}

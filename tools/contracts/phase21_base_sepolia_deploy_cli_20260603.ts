@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import {
@@ -38,6 +38,7 @@ export interface Phase21BaseSepoliaDeployIo {
     args: readonly string[],
     options: { cwd: string; env: Record<string, string> },
   ): Promise<{ exitCode: number; stdout: string; stderr: string }>;
+  readText(path: string): Promise<string>;
   writeText(path: string, text: string): Promise<void>;
   stdout(text: string): void;
   stderr(text: string): void;
@@ -102,7 +103,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
     generatedAtIso?: string;
     planOnly?: boolean;
   },
-  io: Pick<Phase21BaseSepoliaDeployIo, "exec" | "writeText">,
+  io: Pick<Phase21BaseSepoliaDeployIo, "exec" | "readText" | "writeText">,
 ): Promise<Phase21BaseSepoliaDeployReport> {
   const checks: string[] = [];
   const blockers: string[] = [];
@@ -160,9 +161,10 @@ export async function buildPhase21BaseSepoliaDeployReport(
   checks.push("forge_base_sepolia_deployment_broadcast_executed");
   const output = `${execution.stdout}\n${execution.stderr}`;
   const deployment = parseDeploymentFromOutput(output);
-  const deploymentBlock = input.deploymentBlock ?? parseDeploymentBlock(output);
+  const broadcastEvidence = await readBroadcastEvidence(output, io);
+  const deploymentBlock = input.deploymentBlock ?? parseDeploymentBlock(output) ?? broadcastEvidence?.deploymentBlock;
   const deploymentTransactionHash =
-    input.deploymentTransactionHash ?? parseDeploymentTransactionHash(output);
+    input.deploymentTransactionHash ?? parseDeploymentTransactionHash(output) ?? broadcastEvidence?.deploymentTransactionHash;
   if (!deployment) blockers.push("deployment_addresses_not_parsed_from_forge_output");
   if (!deploymentBlock) blockers.push("deployment_block_not_captured");
   if (!deploymentTransactionHash) blockers.push("deployment_transaction_hash_not_captured");
@@ -282,6 +284,44 @@ function parseDeploymentTransactionHash(output: string): string | undefined {
   return hash && BYTES32_PATTERN.test(hash) ? hash : undefined;
 }
 
+async function readBroadcastEvidence(
+  output: string,
+  io: Pick<Phase21BaseSepoliaDeployIo, "readText">,
+): Promise<{ deploymentBlock?: number; deploymentTransactionHash?: string } | undefined> {
+  const broadcastPath = parseBroadcastArtifactPath(output);
+  if (!broadcastPath) return undefined;
+  try {
+    const raw = await io.readText(broadcastPath);
+    const parsed = JSON.parse(raw) as {
+      receipts?: Array<{ blockNumber?: string; transactionHash?: string }>;
+    };
+    const receipt = parsed.receipts?.find((candidate) => candidate.blockNumber && candidate.transactionHash);
+    if (!receipt) return undefined;
+    const deploymentBlock = parseHexBlockNumber(receipt.blockNumber);
+    const deploymentTransactionHash = receipt.transactionHash?.toLowerCase();
+    return {
+      deploymentBlock,
+      deploymentTransactionHash:
+        deploymentTransactionHash && BYTES32_PATTERN.test(deploymentTransactionHash)
+          ? deploymentTransactionHash
+          : undefined,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+function parseBroadcastArtifactPath(output: string): string | undefined {
+  const match = output.match(/Transactions saved to:\s*(.+?run-latest\.json)/i);
+  return match?.[1]?.trim();
+}
+
+function parseHexBlockNumber(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  const parsed = value.startsWith("0x") ? Number.parseInt(value.slice(2), 16) : Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
+
 function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {
   const parsed: ParsedArgs = {
     rpcUrl: env.BASE_SEPOLIA_RPC_URL ?? env.RPC_URL,
@@ -367,6 +407,7 @@ const nodeIo: Phase21BaseSepoliaDeployIo = {
       };
     }
   },
+  readText: (path) => readFile(path, "utf8"),
   writeText: (path, text) => writeFile(path, text, "utf8"),
   stdout: (text) => process.stdout.write(text),
   stderr: (text) => process.stderr.write(text),

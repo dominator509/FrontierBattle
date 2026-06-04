@@ -4,6 +4,18 @@ This document records the current external production evidence status from the l
 
 ## Local Observation
 
+- Base Sepolia deployment/source/post-deploy evidence exists for the Phase 21 registry set under `production-evidence/phase21/20260604/`.
+  - deployment block: `42410070`
+  - first deployment transaction: `0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468`
+  - governance/guardian: `0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df`
+  - UniverseRegistry: `0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd`
+  - DefinitionRegistry: `0xe1cda6065537a24a1b33bc21ae40a20f4d434b48`
+  - GovernanceProposalRegistry: `0x27792d5c3abef5a007d42b210746a35f0f51277d`
+  - SettlementRegistry: `0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a`
+  - TitleRegistry: `0x302ec11551a1bb21c5b33a64a75aef2f726f6522`
+  - `base-sepolia-source-verification.json` reports `status: "verified"` and `verifiedContractCount: 5`.
+  - `base-sepolia-post-deploy-check.json` reports `status: "passed"` with chain id `84532`, bytecode present, expected governance/guardian, unpaused registries, and TitleRegistry settlement operator bound to SettlementRegistry.
+  - This proves Base Sepolia testnet deployment/source/post-deploy evidence only; it is not mainnet deployment, audit, production key custody approval, governance/timelock approval, or production release approval.
 - GitHub CLI authentication is present for `dominator509`.
 - This checkout is connected to `origin` at `https://github.com/dominator509/FrontierBattle.git`.
 - The local branch is `main` and tracks `origin/main`.

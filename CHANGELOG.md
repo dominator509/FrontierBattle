@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Base Sepolia Deployment Evidence
+- Executed the guarded Base Sepolia registry deployment at block `42410070` and captured deployment/source/post-deploy evidence under `production-evidence/phase21/20260604/`.
+- Verified all five deployed contracts on Base Sepolia and passed JSON-RPC post-deploy bytecode/authority checks for the registry set.
+- Hardened `contracts:deploy-base-sepolia` to recover deployment block/transaction evidence from Foundry `run-latest.json` broadcast artifacts when Forge stdout omits explicit block/tx fields, expanding Vitest coverage to 158 tests.
+
 ## 2026-06-03 - Phase 21 Base Sepolia Deploy CLI
 - Added `npm run contracts:deploy-base-sepolia` to execute the guarded Base Sepolia Foundry deployment script when RPC/deployer credentials are supplied.
 - The command blocks before Forge when RPC or deployer key inputs are missing, redacts RPC/key material, parses deployment addresses plus block/transaction evidence, and writes the existing deployment artifact shape for source verification and post-deploy checks.

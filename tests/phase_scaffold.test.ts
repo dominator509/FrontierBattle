@@ -7080,6 +7080,7 @@ export_path="../../../../build/exports/production/index.html"
           execCalls++;
           return { exitCode: 0, stdout: "", stderr: "" };
         },
+        readText: (path) => readFile(path, "utf8"),
         writeText: (path, text) => writeFile(path, text, "utf8"),
       },
     );
@@ -7135,6 +7136,7 @@ export_path="../../../../build/exports/production/index.html"
             execCalls.push({ command, args, env: options.env });
             return { exitCode: 0, stdout: forgeOutput, stderr: "" };
           },
+          readText: (path) => readFile(path, "utf8"),
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,
           stderr: () => undefined,
@@ -7162,6 +7164,67 @@ export_path="../../../../build/exports/production/index.html"
       expect(persistedReport).toContain("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(persistedReport).not.toContain("user:secret");
       expect(persistedReport).not.toContain("1111111111111111111111111111111111111111111111111111111111111111");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("captures Base Sepolia deployment block and transaction hash from Foundry broadcast output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-base-sepolia-broadcast-evidence-"));
+    const reportPath = join(tempDir, "deploy-report.json");
+    const artifactPath = join(tempDir, "deployment-artifact.json");
+    const broadcastPath = join(tempDir, "run-latest.json");
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const deploymentTxHash = "0x" + "a".repeat(64);
+    try {
+      await writeFile(
+        broadcastPath,
+        JSON.stringify({
+          receipts: [
+            {
+              blockNumber: "0xbc614e",
+              transactionHash: deploymentTxHash,
+            },
+          ],
+        }),
+        "utf8",
+      );
+      const forgeOutput = [
+        "Script ran successfully.",
+        `deployment: Deployment({ universeRegistry: ${deployment.universeRegistry}, definitionRegistry: ${deployment.definitionRegistry}, governanceProposalRegistry: ${deployment.governanceProposalRegistry}, settlementRegistry: ${deployment.settlementRegistry}, titleRegistry: ${deployment.titleRegistry}, governance: ${deployment.governance}, guardian: ${deployment.guardian}, chainId: 84532 })`,
+        `Transactions saved to: ${broadcastPath}`,
+      ].join("\n");
+
+      const report = await runPhase21BaseSepoliaDeployCli(
+        [
+          "--rpc-url",
+          "https://base-sepolia.example/rpc",
+          "--deployer-key",
+          "0x" + "2".repeat(64),
+          "--artifact-out",
+          artifactPath,
+          "--out",
+          reportPath,
+          "--pretty",
+        ],
+        {
+          exec: async () => ({ exitCode: 0, stdout: forgeOutput, stderr: "" }),
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persistedArtifact = await readFile(artifactPath, "utf8");
+
+      expect(report.status).toBe("broadcast_executed");
+      expect(report.checks).toContain("deployment_block_captured");
+      expect(report.checks).toContain("deployment_transaction_hash_captured");
+      expect(report.deploymentArtifact?.deploymentBlock).toBe(12_345_678);
+      expect(report.deploymentArtifact?.deploymentTransactionHash).toBe(deploymentTxHash);
+      expect(persistedArtifact).toContain("\"status\": \"ready_for_source_verification\"");
+      expect(persistedArtifact).toContain("\"deploymentBlock\": 12345678");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

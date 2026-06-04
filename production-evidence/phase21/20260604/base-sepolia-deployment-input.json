@@ -1,0 +1,14 @@
+{
+    "deployment":  {
+                       "universeRegistry":  "0x4bbe92f049ad534adf32ecd7ce57ba8b3604b5bd",
+                       "definitionRegistry":  "0xe1cda6065537a24a1b33bc21ae40a20f4d434b48",
+                       "governanceProposalRegistry":  "0x27792d5c3abef5a007d42b210746a35f0f51277d",
+                       "settlementRegistry":  "0x5cbbee1d8ead414032fb65e9f06fc1ba4b7c7d2a",
+                       "titleRegistry":  "0x302ec11551a1bb21c5b33a64a75aef2f726f6522",
+                       "governance":  "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+                       "guardian":  "0x5f373beac5ce4deb8903cf629bea1bdf6e85c1df",
+                       "chainId":  84532
+                   },
+    "deploymentBlock":  42410070,
+    "deploymentTransactionHash":  "0x0eb85ee5b68f1c131508af48828b919dd322f185a8591a893af039cc112af468"
+}
