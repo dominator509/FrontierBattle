@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Indexer Startup Smoke CLI
+- Added `tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts` and `npm run indexer:startup-smoke`.
+- The command validates runtime env, probes JSON-RPC chain ID/head block, probes Postgres with `SELECT 1`, emits redacted non-canonical startup evidence, and fails on chain mismatch or unavailable dependencies.
+- Expanded Vitest coverage from 165 to 167 tests for passing startup probes and RPC chain-ID mismatch failure.
+
 ## 2026-06-04 - Indexer Runtime Env CLI
 - Added `tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts` and `npm run indexer:runtime-env`.
 - The command consumes a ready Base Sepolia indexer handoff plus real operator RPC/database inputs, validates the resulting runtime config, and writes a PowerShell env script that ends with `rtk npm run start:indexer`.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-04 - Phase 21 Indexer Startup Smoke CLI
+- Added `npm run indexer:startup-smoke` to validate the exact indexer runtime environment before launching `start:indexer`.
+- The command probes JSON-RPC `eth_chainId`/`eth_blockNumber`, runs a Postgres `SELECT 1`, redacts RPC/database endpoints, and blocks or fails on runtime config, chain ID, RPC, or database problems.
+- Expanded Vitest coverage to 167 tests for passing startup probes and RPC chain-ID mismatch failure.
+
 ## 2026-06-04 - Phase 21 Indexer Runtime Env CLI
 - Added `npm run indexer:runtime-env` to turn a ready Base Sepolia indexer handoff plus real operator RPC/database inputs into a PowerShell environment script for `start:indexer`.
 - The command validates the resulting Phase 08/21 runtime env, blocks redacted connection strings before writing a startup script, and keeps reports redacted/non-canonical.

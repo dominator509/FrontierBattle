@@ -22,6 +22,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Expected Next Fix
 Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work.
 
+## Patch 2026-06-04 Indexer Startup Smoke CLI
+
+- Added `npm run indexer:startup-smoke` so operators can validate the exact runtime env before launching `rtk npm run start:indexer`.
+- The command evaluates Phase 08/21 runtime config, probes JSON-RPC `eth_chainId` and `eth_blockNumber`, probes Postgres with `SELECT 1`, redacts RPC/database endpoints, and fails on chain mismatch or unavailable dependencies.
+- This reduces the live indexer startup failure-detection gap. It does not replace hosted service deployment, production database migration/dry-run evidence, deployed monitor evidence, production backup/restore approval, or release approval.
+
 ## Patch 2026-06-04 Indexer Runtime Env CLI
 
 - Added `npm run indexer:runtime-env` so operators can combine the ready Base Sepolia indexer handoff with real RPC/database inputs and generate a PowerShell env script for `rtk npm run start:indexer`.

@@ -21,6 +21,7 @@
     "indexer:monitor": "tsx tools/indexer/phase21_indexer_monitor_cli_20260531.ts",
     "indexer:restore-drill": "tsx tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts",
     "indexer:runtime-env": "tsx tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts",
+    "indexer:startup-smoke": "tsx tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts",
     "release:godot-export": "tsx tools/release/phase21_godot_export_execution_cli_20260531.ts",
     "release:sign-canon-package": "tsx tools/release/phase21_canon_package_sign_cli_20260531.ts",
     "release:sign-manifest": "tsx tools/release/phase21_release_manifest_sign_cli_20260531.ts",

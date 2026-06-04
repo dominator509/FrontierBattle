@@ -280,6 +280,7 @@ import {
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
 import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
+import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -8114,6 +8115,91 @@ export_path="../../../../build/exports/production/index.html"
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs Phase 21 indexer startup smoke probes with redacted runtime evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-startup-smoke-"));
+    try {
+      const reportPath = join(tempDir, "startup-smoke.json");
+      const report = await runPhase21IndexerStartupSmokeCli(["--out", reportPath, "--pretty"], {
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          PHASE08_INDEXER_RPC_URL: "https://operator:secret@base-sepolia.example/rpc?apikey=secret",
+          PHASE08_INDEXER_DATABASE_URL: "postgres://operator:secret@db.example.invalid/frontier?sslmode=require",
+          PHASE08_INDEXER_CHAIN_ID: "84532",
+          PHASE08_INDEXER_CONTRACT_ADDRESSES: [
+            "0x" + "1".repeat(40),
+            "0x" + "2".repeat(40),
+            "0x" + "3".repeat(40),
+            "0x" + "4".repeat(40),
+            "0x" + "5".repeat(40),
+          ].join(","),
+          PHASE08_INDEXER_DEPLOYMENT_START_BLOCK: "42410046",
+          PHASE08_INDEXER_CONFIRMATION_DEPTH: "12",
+          PHASE08_INDEXER_HEALTH_PORT: "8080",
+        },
+        createRpcTransport: () => ({
+          request: async (method) => {
+            if (method === "eth_chainId") return "0x14a34";
+            if (method === "eth_blockNumber") return "0x28723f6";
+            throw new Error(`unexpected_rpc_method:${method}`);
+          },
+        }),
+        probeDatabase: async () => undefined,
+      });
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.rpcChainId).toBe(84532);
+      expect(report.rpcHeadBlock).toBe(42410998);
+      expect(report.databaseProbePassed).toBe(true);
+      expect(report.checks).toEqual([
+        "database_select_one_passed",
+        "rpc_chain_id_matched",
+        "rpc_head_block_read",
+        "runtime_config_ready_for_dry_run",
+      ]);
+      expect(report.rpcUrlRedacted).toBe("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
+      expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>");
+      expect(persisted).toContain("<redacted>");
+      expect(persisted).not.toContain("secret");
+      expect(persisted).not.toContain("operator:");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 21 indexer startup smoke when RPC chain ID does not match runtime env", async () => {
+    const report = await runPhase21IndexerStartupSmokeCli([], {
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {
+        PHASE08_INDEXER_RPC_URL: "https://base-sepolia.example/rpc",
+        PHASE08_INDEXER_DATABASE_URL: "postgres://db.example.invalid/frontier",
+        PHASE08_INDEXER_CHAIN_ID: "84532",
+        PHASE08_INDEXER_CONTRACT_ADDRESSES: "0x" + "1".repeat(40),
+        PHASE08_INDEXER_DEPLOYMENT_START_BLOCK: "42410046",
+        PHASE08_INDEXER_CONFIRMATION_DEPTH: "12",
+        PHASE08_INDEXER_HEALTH_PORT: "8080",
+      },
+      createRpcTransport: () => ({
+        request: async (method) => {
+          if (method === "eth_chainId") return "0x2105";
+          if (method === "eth_blockNumber") return "0x28723f6";
+          throw new Error(`unexpected_rpc_method:${method}`);
+        },
+      }),
+      probeDatabase: async () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("rpc_chain_id_mismatch:8453:expected:84532");
+    expect(report.databaseProbePassed).toBe(true);
+    expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
   });
 });
 
