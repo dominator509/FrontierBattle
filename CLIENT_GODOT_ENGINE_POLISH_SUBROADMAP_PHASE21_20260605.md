@@ -43,7 +43,7 @@ Status: 1.1-1.3 implemented locally by `apps/godot-client/project/src/runtime/ph
 
 2.5. Expand beyond the happy path with lootable, hardcore, bounty, corpse/ghost, land/storage/shop/title, and unsafe-client-request scenarios.
 
-Status: 2.1-2.4 implemented locally in the integrated flow controller; 2.5 remains open.
+Status: 2.1-2.4 implemented locally in the integrated flow controller; 2.5 is partially implemented for lootable, hostile, bounty, and hardcore confirmation handoffs, while corpse/ghost, land/storage/shop/title runtime variants remain open.
 
 ### 3. Deterministic Runtime Tests Beyond Scaffold Smoke
 
@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.3 implemented as local smoke metadata; 4.4-4.5 remain open.
+Status: 4.1-4.3 implemented as local smoke metadata; 4.5 implemented locally for lootable, hostile, bounty, and hardcore high-risk confirmation UI checks; 4.4 remains open for deeper rendered layout/accessibility checks.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -85,10 +85,10 @@ Status: 5.1-5.2 implemented as local smoke metadata; 5.3-5.4 remain open.
 
 ## Next Coding Steps
 
-1. Expand the integrated flow with a high-risk lootable/hardcore warning-confirmation path.
-2. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
-3. Wire the integrated flow into an export smoke entry path once the production route is selected.
-4. Extend the integrated scene into richer production navigation and controls.
+1. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
+2. Wire the integrated flow into an export smoke entry path once the production route is selected.
+3. Extend the integrated scene into richer production navigation and controls.
+4. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
 
 ## External Boundaries
 

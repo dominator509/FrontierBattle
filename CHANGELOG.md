@@ -5,7 +5,8 @@
 - Added `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, an integrated local controller that composes the Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client.
 - Expanded the Godot scaffold runner from 28 to 29 checks to prove a deterministic combat -> RPG progression -> world handoff -> settlement candidate flow, including stable flow hashes, client non-canonical authority boundaries, UI/accessibility smoke metadata, and mobile/desktop/web viewport smoke profiles.
 - Added deterministic negative-flow validation for reordered combat commands, tampered progression payloads, unsafe settlement-authority requests, and mismatched world handoffs; each case is rejected locally without granting canonical or settlement authority.
-- This reduces the broader gameplay-scene integration and deterministic runtime-flow gaps locally. Signed/platform-approved exports, deeper rendered layout checks, high-risk confirmation UX, deployed validator/indexer proof, and production approvals remain incomplete.
+- Added high-risk confirmation UX evidence in the integrated scene for lootable arena, hostile-zone PvP, bounty pursuit, and hardcore sessions, including named confirm/cancel controls, localization keys, warning payloads, blocking-before-confirmation behavior, and non-settlement authority boundaries.
+- This reduces the broader gameplay-scene integration, deterministic runtime-flow, and high-risk confirmation gaps locally. Signed/platform-approved exports, deeper rendered layout checks, richer production navigation, deployed validator/indexer proof, and production approvals remain incomplete.
 
 ## 2026-06-04 - Phase 21 Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load `MOCK_BASE_SEPOLIA_LOGS_PATH` fixture logs and answer `eth_getLogs` with address, block-range, and topic filtering.

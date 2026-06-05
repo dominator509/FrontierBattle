@@ -5,6 +5,7 @@ const DeterministicStateHasher = preload("res://src/simulation/DeterministicStat
 const CombatView = preload("res://src/combat/phase10_tactical_combat_view_20260527.gd")
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
+const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
 
 const DEFAULT_ENCOUNTER := {
 	"match_id": "phase21_integrated_flow_match",
@@ -47,6 +48,9 @@ var _layout: VBoxContainer
 var _title_label: Label
 var _authority_label: Label
 var _flow_label: Label
+var _risk_warning_label: Label
+var _risk_confirm_button: Button
+var _risk_cancel_button: Button
 
 func _ready() -> void:
 	_build_ui()
@@ -92,6 +96,7 @@ func run_default_flow() -> Dictionary:
 		"world_handoff": world_handoff,
 		"world_return_hash": _hash(world_view.world_snapshot()),
 		"settlement_recommendation": settlement_recommendation,
+		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
 		"ui_accessibility": {},
 		"platform_smoke": {}
@@ -101,7 +106,8 @@ func run_default_flow() -> Dictionary:
 		"combat_result_hash": last_flow_summary.get("combat_result_hash", ""),
 		"progression_result_hash": last_flow_summary.get("progression_result_hash", ""),
 		"world_return_hash": last_flow_summary.get("world_return_hash", ""),
-		"settlement_recommendation": settlement_recommendation
+		"settlement_recommendation": settlement_recommendation,
+		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
 	last_flow_summary["ui_accessibility"] = ui_accessibility_snapshot()
 	last_flow_summary["platform_smoke"] = platform_smoke_snapshot()
@@ -145,6 +151,84 @@ func build_negative_flow_validation_report() -> Dictionary:
 		})
 	}
 
+func build_high_risk_confirmation_matrix() -> Dictionary:
+	var session_types := ["lootable_arena", "hostile_zone_pvp", "bounty_pursuit", "hardcore_zone"]
+	var cases: Array[Dictionary] = []
+	var all_blocked_before_confirmation := true
+	var all_allowed_after_confirmation := true
+	for session_type in session_types:
+		var pending: Dictionary = build_high_risk_confirmation_flow(session_type, [])
+		var confirmed: Dictionary = build_high_risk_confirmation_flow(session_type, pending.get("required_confirmations", []))
+		cases.append({
+			"session_type": session_type,
+			"pending": pending,
+			"confirmed": confirmed
+		})
+		all_blocked_before_confirmation = all_blocked_before_confirmation and bool(pending.get("blocks_entry", false))
+		all_allowed_after_confirmation = all_allowed_after_confirmation and bool(confirmed.get("entry_allowed_after_confirmation", false))
+	return {
+		"schema_version": "phase21.high_risk_confirmation_matrix.v1",
+		"authority": "CLIENT_CONFIRMATION_UX_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"case_count": cases.size(),
+		"cases": cases,
+		"all_blocked_before_confirmation": all_blocked_before_confirmation,
+		"all_allowed_after_confirmation": all_allowed_after_confirmation,
+		"matrix_hash": _hash(cases)
+	}
+
+func build_high_risk_confirmation_flow(session_type: String, provided_confirmations: Array = []) -> Dictionary:
+	_build_ui()
+	var required_confirmations: Array[String] = _risk_gate_required_warnings(session_type)
+	var missing_confirmations: Array[String] = []
+	for warning in required_confirmations:
+		if not provided_confirmations.has(warning):
+			missing_confirmations.append(warning)
+	var warning_payloads: Array[Dictionary] = []
+	for warning in required_confirmations:
+		warning_payloads.append(_build_warning_payload(_warning_state_for_confirmation(warning), _at_risk_items(), "phase21_gameplay_flow"))
+	var requires_confirmation := not required_confirmations.is_empty()
+	var blocks_entry := requires_confirmation and not missing_confirmations.is_empty()
+	var entry_allowed_after_confirmation := requires_confirmation and missing_confirmations.is_empty()
+	var confirmation_actions := [
+		{"control_name": "HighRiskConfirmButton", "action": "confirm_required_warnings", "enabled": requires_confirmation},
+		{"control_name": "HighRiskCancelButton", "action": "cancel_high_risk_entry", "enabled": true}
+	]
+	var report := {
+		"schema_version": "phase21.high_risk_confirmation.v1",
+		"session_type": session_type,
+		"authority": "CLIENT_CONFIRMATION_UX_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"requires_confirmation": requires_confirmation,
+		"required_confirmations": required_confirmations,
+		"provided_confirmations": provided_confirmations.duplicate(true),
+		"missing_confirmations": missing_confirmations,
+		"blocks_entry": blocks_entry,
+		"entry_allowed_after_confirmation": entry_allowed_after_confirmation,
+		"settlement_allowed": false,
+		"warning_payloads": warning_payloads,
+		"confirmation_actions": confirmation_actions,
+		"localization_keys": _high_risk_localization_keys(session_type, required_confirmations),
+		"named_controls": ["HighRiskWarningLabel", "HighRiskConfirmButton", "HighRiskCancelButton"],
+		"accessibility": {
+			"focus_order": ["HighRiskWarningLabel", "HighRiskConfirmButton", "HighRiskCancelButton"],
+			"color_only_indicators_allowed": false,
+			"min_touch_target_px": 44,
+			"confirmation_text_required": true
+		}
+	}
+	report["confirmation_hash"] = _hash({
+		"session_type": session_type,
+		"required_confirmations": required_confirmations,
+		"provided_confirmations": provided_confirmations,
+		"missing_confirmations": missing_confirmations,
+		"warning_payloads": warning_payloads
+	})
+	_redraw_high_risk_confirmation(report)
+	return report
+
 func ui_accessibility_snapshot() -> Dictionary:
 	_build_ui()
 	var labels := [_title_label, _authority_label, _flow_label]
@@ -156,7 +240,10 @@ func ui_accessibility_snapshot() -> Dictionary:
 		"localization_keys": [
 			"phase21.gameplay_flow.title",
 			"phase21.gameplay_flow.authority",
-			"phase21.gameplay_flow.status"
+			"phase21.gameplay_flow.status",
+			"phase21.gameplay_flow.high_risk_warning",
+			"phase21.gameplay_flow.confirm_high_risk",
+			"phase21.gameplay_flow.cancel_high_risk"
 		],
 		"named_label_count": named_labels.size(),
 		"focus_mode": int(focus_mode),
@@ -202,6 +289,16 @@ func _settlement_recommendation(review_handoff: Dictionary) -> Dictionary:
 		"valid": review_handoff.get("ok") == true,
 		"suspicious": false
 	})
+
+func _risk_gate_required_warnings(session_type: String) -> Array[String]:
+	var RiskGate = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/network-runtime/phase15_network_risk_gate_20260521.gd").simplify_path())
+	return RiskGate.required_warnings(session_type)
+
+func _build_warning_payload(state: String, risk_items: Array, ruleset_version: String) -> Dictionary:
+	var visual_warning = VisualWarningView.new()
+	var payload: Dictionary = visual_warning.build_warning_payload(state, risk_items, ruleset_version)
+	visual_warning.free()
+	return payload
 
 func _validate_reordered_commands(baseline: Dictionary) -> Dictionary:
 	var original_commands := _default_command_evidence()
@@ -273,6 +370,31 @@ func _default_command_evidence() -> Array[Dictionary]:
 		{"sequence": 2, "actor": "alpha", "command": "basic_attack", "target": "beta"}
 	]
 
+func _warning_state_for_confirmation(confirmation: String) -> String:
+	match confirmation:
+		"lootable_match": return "lootable_arena"
+		"at_risk_inventory": return "at_risk_inventory"
+		"hostile_zone": return "hostile_zone"
+		"corpse_ghost_risk": return "corpse_escrow"
+		"bounty_exception": return "bounty_marked"
+		"pvp_exposure": return "hostile_zone"
+		"hardcore_death": return "hardcore_zone"
+		"resurrection_window": return "ghost_guardian"
+		_: return confirmation
+
+func _at_risk_items() -> Array[String]:
+	return ["field_tool", "vault_badge"]
+
+func _high_risk_localization_keys(session_type: String, required_confirmations: Array[String]) -> Array[String]:
+	var keys: Array[String] = []
+	keys.append("phase21.gameplay_flow.high_risk_warning")
+	keys.append("phase21.gameplay_flow.confirm_high_risk")
+	keys.append("phase21.gameplay_flow.cancel_high_risk")
+	keys.append("phase21.high_risk." + session_type)
+	for warning in required_confirmations:
+		keys.append("phase21.high_risk.confirmation." + warning)
+	return keys
+
 func _build_ui() -> void:
 	if is_instance_valid(_layout):
 		return
@@ -294,6 +416,17 @@ func _build_ui() -> void:
 	_flow_label = Label.new()
 	_flow_label.name = "GameplayFlowStatusLabel"
 	_layout.add_child(_flow_label)
+	_risk_warning_label = Label.new()
+	_risk_warning_label.name = "HighRiskWarningLabel"
+	_layout.add_child(_risk_warning_label)
+	_risk_confirm_button = Button.new()
+	_risk_confirm_button.name = "HighRiskConfirmButton"
+	_risk_confirm_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_risk_confirm_button)
+	_risk_cancel_button = Button.new()
+	_risk_cancel_button.name = "HighRiskCancelButton"
+	_risk_cancel_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_risk_cancel_button)
 	combat_view = CombatView.new()
 	combat_view.name = "IntegratedCombatView"
 	_layout.add_child(combat_view)
@@ -310,6 +443,19 @@ func _redraw() -> void:
 	_title_label.text = "phase21.gameplay_flow.title"
 	_authority_label.text = "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL"
 	_flow_label.text = "phase21.gameplay_flow.status:%s" % last_flow_summary.get("flow_hash", "pending")
+	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
+
+func _redraw_high_risk_confirmation(report: Dictionary) -> void:
+	if not is_instance_valid(_risk_warning_label):
+		return
+	_risk_warning_label.text = "phase21.gameplay_flow.high_risk_warning:%s:%d" % [
+		report.get("session_type", "pending"),
+		report.get("missing_confirmations", []).size()
+	]
+	_risk_confirm_button.text = "phase21.gameplay_flow.confirm_high_risk"
+	_risk_confirm_button.disabled = not bool(report.get("requires_confirmation", false))
+	_risk_cancel_button.text = "phase21.gameplay_flow.cancel_high_risk"
+	_risk_cancel_button.disabled = false
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)
