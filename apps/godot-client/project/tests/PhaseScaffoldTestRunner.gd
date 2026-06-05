@@ -409,7 +409,9 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(indexer_readiness.get("settlement_authority") == false, "phase21 indexer readiness cannot settle")
 	_expect(indexer_readiness.get("all_required_endpoints_prepared") == true, "phase21 indexer readiness prepares required client read endpoints")
 	_expect(indexer_readiness.get("all_responses_non_canonical") == true, "phase21 indexer readiness validates non-canonical mirror responses")
+	_expect(indexer_readiness.get("http_responses_non_canonical") == true, "phase21 indexer readiness validates decoded HTTP response authority")
 	_expect(int(indexer_readiness.get("request_count", 0)) == 5, "phase21 indexer readiness covers canon settlement economy and title reads")
+	_expect(str(indexer_readiness.get("http_response_validation_hash", "")).begins_with("sha256:"), "phase21 indexer readiness emits HTTP validation hash")
 	_expect(str(indexer_readiness.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer readiness emits deterministic handoff hash")
 	var production_navigation: Dictionary = first.get("production_navigation", {})
 	_expect(production_navigation.get("schema_version") == "phase21.production_navigation_smoke.v1", "phase21 gameplay flow exposes production navigation schema")
@@ -690,6 +692,32 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	_expect(handoff.get("client_can_apply_canonical_changes") == false, "phase21 indexer adapter blocks client canonical application")
 	_expect(handoff.get("requires_deployed_indexer_for_production") == true, "phase21 indexer adapter preserves deployed-indexer evidence boundary")
 	_expect(str(handoff.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer adapter emits deterministic hash")
+	var http_validation: Dictionary = adapter.validate_http_response_batch(
+		handoff.get("requests", []),
+		adapter.build_simulated_http_results({
+			"chain_id": 84532,
+			"account": "0x1111111111111111111111111111111111111111",
+			"title_id": "0x" + "7".repeat(64)
+		})
+	)
+	_expect(http_validation.get("schema_version") == "phase21.client_indexer_http_response_batch.v1", "phase21 indexer adapter validates HTTP response batches")
+	_expect(http_validation.get("all_http_responses_ok") == true, "phase21 indexer adapter accepts complete HTTP 200 JSON responses")
+	_expect(http_validation.get("all_responses_non_canonical") == true, "phase21 indexer adapter verifies HTTP response authority")
+	_expect(http_validation.get("client_can_apply_canonical_changes") == false, "phase21 indexer HTTP validation cannot apply canonical changes")
+	_expect(str(http_validation.get("response_batch_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP validation emits deterministic hash")
+	var unsafe_http: Dictionary = adapter.build_simulated_http_results()
+	unsafe_http["phase21_settlement_sync"] = {
+		"status_code": 200,
+		"body_text": "{\"authority\":\"canonical_chain\",\"canonicalAuthority\":true}"
+	}
+	var unsafe_http_validation: Dictionary = adapter.validate_http_response_batch(handoff.get("requests", []), unsafe_http)
+	_expect(unsafe_http_validation.get("all_http_responses_ok") == false, "phase21 indexer adapter rejects unsafe HTTP authority")
+	_expect(unsafe_http_validation.get("blockers", []).has("settlement_sync_claims_canonical_authority"), "phase21 indexer adapter reports unsafe HTTP canonical authority")
+	var malformed_http: Dictionary = adapter.build_simulated_http_results()
+	malformed_http["phase21_title_get"] = {"status_code": 503, "body_text": "[]"}
+	var malformed_validation: Dictionary = adapter.validate_http_response_batch(handoff.get("requests", []), malformed_http)
+	_expect(malformed_validation.get("blockers", []).has("phase21_title_get_http_status_not_200:503"), "phase21 indexer adapter reports HTTP status blockers")
+	_expect(malformed_validation.get("blockers", []).has("phase21_title_get_http_body_not_json_object"), "phase21 indexer adapter reports malformed JSON blockers")
 	var unsafe_validation: Dictionary = adapter.validate_indexer_responses({
 		"canon_sync": {"authority": "canonical_chain", "canonicalAuthority": true}
 	})
@@ -719,6 +747,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("production_content_manifest_ok") == true, "phase21 boot route smoke carries production content manifest pass")
 	_expect(smoke.get("production_content_asset_exists") == true, "phase21 boot route smoke carries production content asset proof")
 	_expect(smoke.get("indexer_readiness_handoff_non_canonical") == true, "phase21 boot route smoke carries non-canonical indexer handoff proof")
+	_expect(smoke.get("indexer_http_responses_non_canonical") == true, "phase21 boot route smoke carries non-canonical HTTP response proof")
 	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 5, "phase21 boot route smoke carries required indexer endpoint count")
 	_expect(int(smoke.get("production_navigation_route_count", 0)) == 5, "phase21 boot route smoke carries production navigation routes")
 	_expect(int(smoke.get("production_scene_section_count", 0)) == 5, "phase21 boot route smoke carries production scene sections")
@@ -729,6 +758,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(str(smoke.get("production_scene_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production scene hash")
 	_expect(str(smoke.get("production_content_manifest_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production content manifest hash")
 	_expect(str(smoke.get("indexer_readiness_handoff_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer handoff hash")
+	_expect(str(smoke.get("indexer_http_response_validation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer HTTP validation hash")
 	_expect(smoke.get("production_content_asset_path") == "res://assets/phase21_frontier_panel.svg", "phase21 boot route smoke carries production content asset path")
 	_expect(str(smoke.get("settlement_variant_matrix_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits settlement variant matrix hash")
 	_expect(str(smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits layout hash")

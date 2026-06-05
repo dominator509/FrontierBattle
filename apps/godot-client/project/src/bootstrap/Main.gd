@@ -121,7 +121,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var scrollable_layout_export_ready: bool = _all_layout_profiles_scrollable(layout_smoke.get("profiles", []))
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
     var production_content_export_ready: bool = production_content_manifest.get("ok") == true and production_content_manifest.get("asset_exists") == true
-    var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
+    var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("http_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
     var checks := [
         "bootstrap_main_scene_loaded",
         "phase21_integrated_flow_mounted",
@@ -181,6 +181,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_scene_hash": production_scene_state.get("scene_hash", ""),
         "production_content_manifest_hash": production_content_manifest.get("manifest_hash", ""),
         "indexer_readiness_handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
+        "indexer_http_response_validation_hash": indexer_readiness_handoff.get("http_response_validation_hash", ""),
         "production_content_asset_path": production_content_manifest.get("asset_path", ""),
         "settlement_variant_matrix_hash": settlement_variant_handoffs.get("matrix_hash", ""),
         "layout_hash": layout_smoke.get("layout_hash", ""),
@@ -191,6 +192,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_content_asset_exists": production_content_manifest.get("asset_exists", false),
         "indexer_readiness_handoff_endpoint_count": indexer_readiness_handoff.get("request_count", 0),
         "indexer_readiness_handoff_non_canonical": indexer_readiness_handoff.get("all_responses_non_canonical", false),
+        "indexer_http_responses_non_canonical": indexer_readiness_handoff.get("http_responses_non_canonical", false),
         "settlement_variant_case_count": settlement_variant_handoffs.get("case_count", 0),
         "platform_profile_count": platform_smoke.get("profile_count", 0),
         "platform_safe_areas_ok": platform_smoke.get("all_safe_areas_ok", false),

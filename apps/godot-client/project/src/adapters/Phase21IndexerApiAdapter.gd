@@ -83,6 +83,65 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 		"handoff_hash": _hash({"requests": requests, "validation": validation})
 	}
 
+func validate_http_response_batch(requests: Array, http_results: Dictionary) -> Dictionary:
+	var responses := {}
+	var checks: Array[String] = []
+	var blockers: Array[String] = []
+	for request in requests:
+		var endpoint_id := str(request.get("endpoint_id", ""))
+		if endpoint_id.is_empty():
+			blockers.append("indexer_request_endpoint_id_missing")
+			continue
+		if not http_results.has(endpoint_id):
+			blockers.append("%s_http_result_missing" % endpoint_id)
+			continue
+		var parsed: Dictionary = parse_http_result(endpoint_id, http_results.get(endpoint_id, {}))
+		checks.append_array(parsed.get("checks", []))
+		blockers.append_array(parsed.get("blockers", []))
+		if parsed.get("ok") == true:
+			responses[_response_key_for_endpoint(endpoint_id)] = parsed.get("body", {})
+	var authority_validation: Dictionary = validate_indexer_responses(responses)
+	checks.append_array(authority_validation.get("checks", []))
+	blockers.append_array(authority_validation.get("blockers", []))
+	return {
+		"schema_version": "phase21.client_indexer_http_response_batch.v1",
+		"authority": "CLIENT_INDEXER_API_HTTP_RESPONSE_CHECK_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"request_count": requests.size(),
+		"http_result_count": http_results.size(),
+		"validated_response_count": int(authority_validation.get("validated_response_count", 0)),
+		"all_http_responses_ok": blockers.is_empty(),
+		"all_responses_non_canonical": authority_validation.get("all_responses_non_canonical", false),
+		"client_can_apply_canonical_changes": false,
+		"checks": checks,
+		"blockers": blockers,
+		"warnings": [
+			"http_response_validation_is_client_readiness_evidence_not_canonical_authority",
+			"deployed_indexer_endpoint_evidence_remains_external"
+		],
+		"response_batch_hash": _hash({"responses": responses, "blockers": blockers})
+	}
+
+func parse_http_result(endpoint_id: String, http_result: Dictionary) -> Dictionary:
+	var checks: Array[String] = []
+	var blockers: Array[String] = []
+	var status_code := int(http_result.get("status_code", 0))
+	if status_code != 200:
+		blockers.append("%s_http_status_not_200:%s" % [endpoint_id, status_code])
+	var text := str(http_result.get("body_text", ""))
+	if text.is_empty():
+		blockers.append("%s_http_body_empty" % endpoint_id)
+		return _parsed_http_result(endpoint_id, false, {}, checks, blockers)
+	var parsed = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		blockers.append("%s_http_body_not_json_object" % endpoint_id)
+		return _parsed_http_result(endpoint_id, false, {}, checks, blockers)
+	checks.append("%s_http_json_object_decoded" % endpoint_id)
+	if status_code == 200:
+		checks.append("%s_http_status_200" % endpoint_id)
+	return _parsed_http_result(endpoint_id, blockers.is_empty(), parsed, checks, blockers)
+
 func validate_indexer_responses(responses: Dictionary) -> Dictionary:
 	var checks: Array[String] = []
 	var blockers: Array[String] = []
@@ -114,6 +173,19 @@ func validate_indexer_responses(responses: Dictionary) -> Dictionary:
 func can_settle_canon() -> bool:
 	return false
 
+func build_simulated_http_results(input: Dictionary = {}) -> Dictionary:
+	var chain_id := int(input.get("chain_id", 84532))
+	var account := str(input.get("account", "0x1111111111111111111111111111111111111111")).to_lower()
+	var title_id := str(input.get("title_id", "0x" + "7".repeat(64))).to_lower()
+	var responses := _simulated_non_canonical_responses(chain_id, account, title_id)
+	return {
+		"phase08_verified_canon_sync": _http_ok(responses.get("canon_sync", {})),
+		"phase21_settlement_sync": _http_ok(responses.get("settlement_sync", {})),
+		"phase21_economy_balance": _http_ok(responses.get("economy_balance", {})),
+		"phase21_title_get": _http_ok(responses.get("title_get", {})),
+		"phase21_titles_by_owner": _http_ok(responses.get("titles_by_owner", {}))
+	}
+
 func _request_envelope(endpoint_id: String, path: String, body: Dictionary) -> Dictionary:
 	return {
 		"endpoint_id": endpoint_id,
@@ -124,6 +196,31 @@ func _request_envelope(endpoint_id: String, path: String, body: Dictionary) -> D
 		"canonical_authority": false,
 		"settlement_authority": false,
 		"requires_https_for_deployed_endpoint": not base_url.begins_with("http://127.0.0.1") and not base_url.begins_with("http://localhost")
+	}
+
+func _response_key_for_endpoint(endpoint_id: String) -> String:
+	var mapping := {
+		"phase08_verified_canon_sync": "canon_sync",
+		"phase21_settlement_sync": "settlement_sync",
+		"phase21_economy_balance": "economy_balance",
+		"phase21_title_get": "title_get",
+		"phase21_titles_by_owner": "titles_by_owner"
+	}
+	return str(mapping.get(endpoint_id, endpoint_id))
+
+func _parsed_http_result(endpoint_id: String, ok: bool, body: Dictionary, checks: Array[String], blockers: Array[String]) -> Dictionary:
+	return {
+		"endpoint_id": endpoint_id,
+		"ok": ok,
+		"body": body,
+		"checks": checks,
+		"blockers": blockers
+	}
+
+func _http_ok(body: Dictionary) -> Dictionary:
+	return {
+		"status_code": 200,
+		"body_text": JSON.stringify(body)
 	}
 
 func _simulated_non_canonical_responses(chain_id: int, account: String, title_id: String) -> Dictionary:

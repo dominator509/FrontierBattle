@@ -217,8 +217,20 @@ func build_indexer_readiness_handoff(world_handoff: Dictionary = {}, settlement_
 	handoff["client_runtime_flow_bound"] = true
 	handoff["source_world_handoff_hash"] = _hash(world_handoff)
 	handoff["source_settlement_recommendation_hash"] = _hash(settlement_recommendation)
+	var http_validation: Dictionary = indexer_api_adapter.validate_http_response_batch(
+		handoff.get("requests", []),
+		indexer_api_adapter.build_simulated_http_results({
+			"chain_id": handoff.get("chain_id", 84532),
+			"account": handoff.get("account", ""),
+			"title_id": handoff.get("title_id", "")
+		})
+	)
+	handoff["http_response_validation"] = http_validation
+	handoff["http_responses_non_canonical"] = http_validation.get("all_responses_non_canonical", false)
+	handoff["http_response_validation_hash"] = http_validation.get("response_batch_hash", "")
 	handoff["handoff_hash"] = _hash({
 		"requests": handoff.get("requests", []),
+		"http_response_validation": http_validation,
 		"world_handoff": world_handoff,
 		"settlement_recommendation": settlement_recommendation
 	})
