@@ -27,9 +27,11 @@
 - Expanded Godot scaffold coverage from 28 to 30 checks for stable flow hashes, validator/indexer review handoff, settlement-candidate recommendation without canonical authority, UI/accessibility smoke metadata, mobile/desktop/web viewport smoke profiles, and bootstrap/export-route smoke.
 - Added negative/tamper flow validation that rejects reordered commands, tampered progression, unsafe settlement-authority requests, and mismatched world handoffs while preserving the client non-canonical boundary.
 - Added high-risk confirmation UX coverage for lootable arena, hostile-zone PvP, bounty pursuit, and hardcore sessions with required-warning blocking, named confirm/cancel controls, localization keys, accessible warning payloads, and no settlement authority.
+- Added production-navigation smoke coverage for world, combat, progression, settlement, and variant sections with named controls, localization keys, deterministic navigation hashes, and no canonical/settlement authority.
+- Added local settlement-variant handoff coverage for corpse/ghost, land/storage, shop/title, and vehicle/title categories with deterministic handoff hashes, validator/indexer review requirements, on-chain confirmation requirements, and no client application authority.
 - Added rendered layout smoke coverage for mobile, desktop, and web profiles with key-control bounds, text-fit checks, overlap checks, touch target checks, viewport containment, deterministic layout hashes, and no canonical authority.
 - Mounted the integrated Phase 21 gameplay flow under the bootstrap main scene and added boot-route/export-smoke evidence for the main scene route, all-resources export packaging, flow/layout hashes, and non-canonical authority.
-- Remaining client gaps include richer production scenes, signed/platform-approved exports, and deployed validator/indexer proof.
+- Remaining client gaps include final production scene content, signed/platform-approved exports, and deployed validator/indexer proof.
 
 ## 2026-06-04 - Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load fixture logs from `MOCK_BASE_SEPOLIA_LOGS_PATH` and filter `eth_getLogs` by address, block range, and topic sets.

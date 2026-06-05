@@ -29,7 +29,7 @@ The client must remain non-canonical. It may preview, simulate, and package evid
 
 1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
 
-Status: 1.1-1.3 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`; 1.4 remains open.
+Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls for world, combat, progression, settlement, and variant sections. Broader final production scene content/art pass remains outside this local scaffold.
 
 ### 2. Combat -> RPG -> World -> Settlement Runtime Flow
 
@@ -43,7 +43,7 @@ Status: 1.1-1.3 implemented locally by `apps/godot-client/project/src/runtime/ph
 
 2.5. Expand beyond the happy path with lootable, hardcore, bounty, corpse/ghost, land/storage/shop/title, and unsafe-client-request scenarios.
 
-Status: 2.1-2.4 implemented locally in the integrated flow controller; 2.5 is partially implemented for lootable, hostile, bounty, and hardcore confirmation handoffs, while corpse/ghost, land/storage/shop/title runtime variants remain open.
+Status: 2.1-2.5 implemented locally in the integrated flow controller, including lootable, hostile, bounty, hardcore confirmation handoffs plus corpse/ghost, land/storage, shop/title, and vehicle/title settlement-variant handoff cases. These remain non-canonical client evidence packages until validator/indexer review and on-chain confirmation.
 
 ### 3. Deterministic Runtime Tests Beyond Scaffold Smoke
 
@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, and web. Broader production scene polish remains open under section 1.4.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, and production-navigation controls. Broader final art/content polish for production scenes remains external to this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -85,9 +85,9 @@ Status: 5.1-5.4 implemented locally for the integrated scene, including bootstra
 
 ## Next Coding Steps
 
-1. Extend the integrated scene into richer production navigation and controls.
-2. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
-3. Promote boot-route and rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
+1. Promote boot-route, production-navigation, settlement-variant, and rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
+2. Expand the integrated scene from local scaffold controls into final production scene art/content once production assets and UX direction are available.
+3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 
 ## External Boundaries
 

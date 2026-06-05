@@ -51,6 +51,11 @@ var _flow_label: Label
 var _risk_warning_label: Label
 var _risk_confirm_button: Button
 var _risk_cancel_button: Button
+var _nav_world_button: Button
+var _nav_combat_button: Button
+var _nav_progression_button: Button
+var _nav_settlement_button: Button
+var _nav_variants_button: Button
 
 func _ready() -> void:
 	_build_ui()
@@ -81,6 +86,8 @@ func run_default_flow() -> Dictionary:
 	})
 	var world_handoff: Dictionary = world_view.build_combat_session_handoff()
 	var settlement_recommendation: Dictionary = _settlement_recommendation(review_handoff)
+	var production_navigation: Dictionary = build_production_navigation_smoke("world")
+	var settlement_variant_handoffs: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
 	last_flow_summary = {
 		"schema_version": "phase21.gameplay_flow.v1",
 		"authority": "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL",
@@ -96,6 +103,8 @@ func run_default_flow() -> Dictionary:
 		"world_handoff": world_handoff,
 		"world_return_hash": _hash(world_view.world_snapshot()),
 		"settlement_recommendation": settlement_recommendation,
+		"production_navigation": production_navigation,
+		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
 		"ui_accessibility": {},
@@ -108,6 +117,8 @@ func run_default_flow() -> Dictionary:
 		"progression_result_hash": last_flow_summary.get("progression_result_hash", ""),
 		"world_return_hash": last_flow_summary.get("world_return_hash", ""),
 		"settlement_recommendation": settlement_recommendation,
+		"production_navigation": production_navigation,
+		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
 	last_flow_summary["ui_accessibility"] = ui_accessibility_snapshot()
@@ -118,6 +129,92 @@ func run_default_flow() -> Dictionary:
 
 func flow_snapshot() -> Dictionary:
 	return last_flow_summary.duplicate(true)
+
+func build_production_navigation_smoke(start_section: String = "world") -> Dictionary:
+	_build_ui()
+	var route_order: Array[String] = ["world", "combat", "progression", "settlement", "variants"]
+	var active_section := start_section if route_order.has(start_section) else "world"
+	var controls: Array[Dictionary] = [
+		_navigation_control("WorldNavButton", "phase21.gameplay_flow.nav.world", "world", active_section),
+		_navigation_control("CombatNavButton", "phase21.gameplay_flow.nav.combat", "combat", active_section),
+		_navigation_control("ProgressionNavButton", "phase21.gameplay_flow.nav.progression", "progression", active_section),
+		_navigation_control("SettlementNavButton", "phase21.gameplay_flow.nav.settlement", "settlement", active_section),
+		_navigation_control("VariantNavButton", "phase21.gameplay_flow.nav.variants", "variants", active_section)
+	]
+	var focus_order: Array[String] = []
+	for control in controls:
+		focus_order.append(str(control.get("control_name", "")))
+	return {
+		"schema_version": "phase21.production_navigation_smoke.v1",
+		"authority": "CLIENT_NAVIGATION_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"active_section": active_section,
+		"route_order": route_order,
+		"named_controls": focus_order,
+		"controls": controls,
+		"min_touch_target_px": 44,
+		"localization_keys": [
+			"phase21.gameplay_flow.nav.world",
+			"phase21.gameplay_flow.nav.combat",
+			"phase21.gameplay_flow.nav.progression",
+			"phase21.gameplay_flow.nav.settlement",
+			"phase21.gameplay_flow.nav.variants"
+		],
+		"focus_order": focus_order,
+		"navigation_hash": _hash({"active_section": active_section, "route_order": route_order, "controls": controls})
+	}
+
+func build_settlement_variant_handoff_matrix(review_handoff: Dictionary = {}, world_handoff: Dictionary = {}) -> Dictionary:
+	var cases: Array[Dictionary] = [
+		_build_settlement_variant_handoff(
+			"corpse_ghost",
+			["corpse_ghost_candidate", "corpse_escrow", "ghost_guardian"],
+			["corpse_ghost_risk", "resurrection_window"],
+			review_handoff,
+			world_handoff
+		),
+		_build_settlement_variant_handoff(
+			"land_storage",
+			["land_claim_event", "secure_storage_delta", "base_storage_review"],
+			["land_claim_review", "secure_storage_delta_review"],
+			review_handoff,
+			world_handoff
+		),
+		_build_settlement_variant_handoff(
+			"shop_title",
+			["shop_purchase_review", "title_transfer_candidate", "economy_balance_delta"],
+			["shop_economy_review", "title_registry_review"],
+			review_handoff,
+			world_handoff
+		),
+		_build_settlement_variant_handoff(
+			"vehicle_title",
+			["vehicle_title_candidate", "mount_title_candidate", "ship_title_candidate"],
+			["vehicle_title_review", "title_registry_review"],
+			review_handoff,
+			world_handoff
+		)
+	]
+	var all_review_required := true
+	var all_non_authoritative := true
+	var variant_ids: Array[String] = []
+	for item in cases:
+		variant_ids.append(str(item.get("variant_id", "")))
+		all_review_required = all_review_required and bool(item.get("requires_validator_review", false)) and bool(item.get("requires_indexer_review", false))
+		all_non_authoritative = all_non_authoritative and item.get("canonical_authority") == false and item.get("settlement_authority") == false and item.get("client_can_apply") == false
+	return {
+		"schema_version": "phase21.settlement_variant_handoff_matrix.v1",
+		"authority": "CLIENT_SETTLEMENT_VARIANT_HANDOFF_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"case_count": cases.size(),
+		"variant_ids": variant_ids,
+		"cases": cases,
+		"all_review_required": all_review_required,
+		"all_non_authoritative": all_non_authoritative,
+		"matrix_hash": _hash(cases)
+	}
 
 func build_negative_flow_validation_report() -> Dictionary:
 	var baseline: Dictionary = run_default_flow()
@@ -245,7 +342,12 @@ func ui_accessibility_snapshot() -> Dictionary:
 			"phase21.gameplay_flow.status",
 			"phase21.gameplay_flow.high_risk_warning",
 			"phase21.gameplay_flow.confirm_high_risk",
-			"phase21.gameplay_flow.cancel_high_risk"
+			"phase21.gameplay_flow.cancel_high_risk",
+			"phase21.gameplay_flow.nav.world",
+			"phase21.gameplay_flow.nav.combat",
+			"phase21.gameplay_flow.nav.progression",
+			"phase21.gameplay_flow.nav.settlement",
+			"phase21.gameplay_flow.nav.variants"
 		],
 		"named_label_count": named_labels.size(),
 		"focus_mode": int(focus_mode),
@@ -349,6 +451,11 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "GameplayFlowTitleLabel", "text_key": _title_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "GameplayFlowAuthorityLabel", "text_key": _authority_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "GameplayFlowStatusLabel", "text_key": _flow_label.text, "interactive": false, "min_height": 28},
+		{"control_name": "WorldNavButton", "text_key": _nav_world_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "CombatNavButton", "text_key": _nav_combat_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "ProgressionNavButton", "text_key": _nav_progression_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "SettlementNavButton", "text_key": _nav_settlement_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 44},
 		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 44},
 		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 44}
@@ -390,6 +497,51 @@ func _settlement_recommendation(review_handoff: Dictionary) -> Dictionary:
 		"valid": review_handoff.get("ok") == true,
 		"suspicious": false
 	})
+
+func _navigation_control(control_name: String, localization_key: String, target_section: String, active_section: String) -> Dictionary:
+	return {
+		"control_name": control_name,
+		"localization_key": localization_key,
+		"target_section": target_section,
+		"active": target_section == active_section,
+		"enabled": true,
+		"min_touch_target_px": 44,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+
+func _build_settlement_variant_handoff(
+	variant_id: String,
+	settlement_targets: Array[String],
+	review_targets: Array[String],
+	review_handoff: Dictionary,
+	world_handoff: Dictionary
+) -> Dictionary:
+	var evidence := {
+		"variant_id": variant_id,
+		"review_handoff_hash": _hash(review_handoff),
+		"world_handoff_hash": _hash(world_handoff),
+		"combat_result_hash": last_flow_summary.get("combat_result_hash", ""),
+		"progression_result_hash": last_flow_summary.get("progression_result_hash", "")
+	}
+	return {
+		"schema_version": "phase21.settlement_variant_handoff.v1",
+		"variant_id": variant_id,
+		"authority": "CLIENT_SETTLEMENT_VARIANT_HANDOFF_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"settlement_candidate_only": true,
+		"client_can_apply": false,
+		"requires_validator_review": true,
+		"requires_indexer_review": true,
+		"requires_on_chain_confirmation": true,
+		"settlement_targets": settlement_targets,
+		"review_targets": review_targets,
+		"source_world_zone": world_handoff.get("zone_id", ""),
+		"source_session_id": review_handoff.get("session_id", "phase21_integrated_flow"),
+		"evidence": evidence,
+		"handoff_hash": _hash({"variant_id": variant_id, "settlement_targets": settlement_targets, "review_targets": review_targets, "evidence": evidence})
+	}
 
 func _risk_gate_required_warnings(session_type: String) -> Array[String]:
 	var RiskGate = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/network-runtime/phase15_network_risk_gate_20260521.gd").simplify_path())
@@ -528,6 +680,26 @@ func _build_ui() -> void:
 	_risk_cancel_button.name = "HighRiskCancelButton"
 	_risk_cancel_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_risk_cancel_button)
+	_nav_world_button = Button.new()
+	_nav_world_button.name = "WorldNavButton"
+	_nav_world_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_nav_world_button)
+	_nav_combat_button = Button.new()
+	_nav_combat_button.name = "CombatNavButton"
+	_nav_combat_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_nav_combat_button)
+	_nav_progression_button = Button.new()
+	_nav_progression_button.name = "ProgressionNavButton"
+	_nav_progression_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_nav_progression_button)
+	_nav_settlement_button = Button.new()
+	_nav_settlement_button.name = "SettlementNavButton"
+	_nav_settlement_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_nav_settlement_button)
+	_nav_variants_button = Button.new()
+	_nav_variants_button.name = "VariantNavButton"
+	_nav_variants_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_nav_variants_button)
 	combat_view = CombatView.new()
 	combat_view.name = "IntegratedCombatView"
 	_layout.add_child(combat_view)
@@ -544,6 +716,11 @@ func _redraw() -> void:
 	_title_label.text = "phase21.gameplay_flow.title"
 	_authority_label.text = "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL"
 	_flow_label.text = "phase21.gameplay_flow.status:%s" % last_flow_summary.get("flow_hash", "pending")
+	_nav_world_button.text = "phase21.gameplay_flow.nav.world"
+	_nav_combat_button.text = "phase21.gameplay_flow.nav.combat"
+	_nav_progression_button.text = "phase21.gameplay_flow.nav.progression"
+	_nav_settlement_button.text = "phase21.gameplay_flow.nav.settlement"
+	_nav_variants_button.text = "phase21.gameplay_flow.nav.variants"
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
 
 func _redraw_high_risk_confirmation(report: Dictionary) -> void:
