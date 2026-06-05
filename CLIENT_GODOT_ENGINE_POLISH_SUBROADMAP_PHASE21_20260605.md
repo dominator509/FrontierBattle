@@ -29,7 +29,7 @@ The client must remain non-canonical. It may preview, simulate, and package evid
 
 1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
 
-Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls, real Godot button signal wiring for navigation/action/high-risk controls, stateful section navigation/actions, scene-facing production sections for world, combat, progression, settlement, and variant workflows, and a verified Phase 21 scene content manifest with a local production panel asset. External art approval remains outside this local scaffold.
+Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls, real Godot button signal wiring for navigation/action/high-risk controls, active navigation control-state synchronization, stateful section navigation/actions, scene-facing production sections for world, combat, progression, settlement, and variant workflows, and a verified Phase 21 scene content manifest with a local production panel asset. External art approval remains outside this local scaffold.
 
 ### 2. Combat -> RPG -> World -> Settlement Runtime Flow
 
@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, a deterministic `en_US` display catalog that fails tests on missing or empty required UI text, a verified scene content manifest with accessibility/theme tokens plus a local production panel asset, deterministic WCAG-style contrast validation for production theme pairs, and runtime application of that manifest's production theme, touch-target, focus-chain, resolved focus-link, and pressed-signal action binding settings to the live scene controls. External art/platform approval remains outside this scaffold.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, a deterministic `en_US` display catalog that fails tests on missing or empty required UI text, a verified scene content manifest with accessibility/theme tokens plus a local production panel asset, deterministic WCAG-style contrast validation for production theme pairs, and runtime application of that manifest's production theme, touch-target, focus-chain, resolved focus-link, pressed-signal action binding, active navigation toggle state, and review-bound tooltip settings to the live scene controls. External art/platform approval remains outside this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 

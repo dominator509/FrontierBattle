@@ -940,6 +940,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 	var application: Dictionary = _production_scene_application_snapshot(manifest)
 	var focus_links: Dictionary = _production_focus_link_report()
 	var action_bindings: Dictionary = production_control_action_binding_report()
+	var control_state: Dictionary = production_control_state_snapshot()
 	return {
 		"schema_version": "phase21.production_content_manifest_check.v1",
 		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
@@ -962,6 +963,8 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"focus_links_ok": focus_links.get("all_links_ok", false),
 		"action_bindings": action_bindings,
 		"action_bindings_ok": action_bindings.get("all_bindings_connected", false),
+		"control_state": control_state,
+		"control_state_ok": control_state.get("all_controls_ready", false),
 		"manifest_application_hash": application.get("application_hash", ""),
 		"required_section_count": manifest.get("required_sections", []).size(),
 		"required_control_count": manifest.get("required_controls", []).size(),
@@ -1001,6 +1004,66 @@ func production_control_action_binding_report() -> Dictionary:
 		"failed_bindings": failed_bindings,
 		"all_bindings_connected": all_bindings_connected,
 		"binding_hash": _hash(bindings)
+	}
+
+func production_control_state_snapshot() -> Dictionary:
+	_build_ui()
+	_sync_production_control_state()
+	var nav_states: Array[Dictionary] = []
+	var active_nav_count := 0
+	var all_nav_ready := true
+	for section_id in _production_route_order():
+		var button := _navigation_button_for_section(section_id)
+		var state := _button_state(button, "navigation", section_id)
+		state["active"] = is_instance_valid(button) and button.button_pressed
+		if state.get("active") == true:
+			active_nav_count += 1
+		all_nav_ready = all_nav_ready and state.get("enabled") == true and state.get("toggle_mode") == true and str(state.get("tooltip", "")).contains("Preview")
+		nav_states.append(state)
+	var action_states: Array[Dictionary] = []
+	var all_actions_ready := true
+	for section_id in _production_route_order():
+		var action_button := _section_action_button_for_section(section_id)
+		var action_state := _button_state(action_button, "section_action", section_id)
+		all_actions_ready = all_actions_ready and action_state.get("enabled") == true and str(action_state.get("tooltip", "")).contains("validator")
+		action_states.append(action_state)
+	var high_risk_states: Array[Dictionary] = [
+		_button_state(_risk_confirm_button, "confirm_high_risk", "high_risk"),
+		_button_state(_risk_cancel_button, "cancel_high_risk", "high_risk")
+	]
+	var all_high_risk_ready := true
+	for state in high_risk_states:
+		all_high_risk_ready = all_high_risk_ready and state.get("control_exists") == true and str(state.get("tooltip", "")) != ""
+	var all_controls_ready := active_nav_count == 1 and all_nav_ready and all_actions_ready and all_high_risk_ready
+	return {
+		"schema_version": "phase21.production_control_state.v1",
+		"authority": "CLIENT_CONTROL_STATE_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"active_section": active_production_section,
+		"active_nav_count": active_nav_count,
+		"nav_states": nav_states,
+		"action_states": action_states,
+		"high_risk_states": high_risk_states,
+		"all_nav_ready": all_nav_ready,
+		"all_actions_ready": all_actions_ready,
+		"all_high_risk_ready": all_high_risk_ready,
+		"all_controls_ready": all_controls_ready,
+		"state_hash": _hash({"nav": nav_states, "actions": action_states, "high_risk": high_risk_states, "active_section": active_production_section})
+	}
+
+func _button_state(button: Button, role: String, target: String) -> Dictionary:
+	return {
+		"control_name": str(button.name) if is_instance_valid(button) else "",
+		"role": role,
+		"target": target,
+		"control_exists": is_instance_valid(button),
+		"enabled": is_instance_valid(button) and not button.disabled,
+		"toggle_mode": is_instance_valid(button) and button.toggle_mode,
+		"button_pressed": is_instance_valid(button) and button.button_pressed,
+		"tooltip": str(button.tooltip_text) if is_instance_valid(button) else "",
+		"canonical_authority": false,
+		"settlement_authority": false
 	}
 
 func _action_binding(button: Button, callback: Callable, action: String, target: String) -> Dictionary:
@@ -1412,22 +1475,27 @@ func _build_ui() -> void:
 	_layout.add_child(_risk_cancel_button)
 	_nav_world_button = Button.new()
 	_nav_world_button.name = "WorldNavButton"
+	_nav_world_button.toggle_mode = true
 	_nav_world_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_world_button)
 	_nav_combat_button = Button.new()
 	_nav_combat_button.name = "CombatNavButton"
+	_nav_combat_button.toggle_mode = true
 	_nav_combat_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_combat_button)
 	_nav_progression_button = Button.new()
 	_nav_progression_button.name = "ProgressionNavButton"
+	_nav_progression_button.toggle_mode = true
 	_nav_progression_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_progression_button)
 	_nav_settlement_button = Button.new()
 	_nav_settlement_button.name = "SettlementNavButton"
+	_nav_settlement_button.toggle_mode = true
 	_nav_settlement_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_settlement_button)
 	_nav_variants_button = Button.new()
 	_nav_variants_button.name = "VariantNavButton"
+	_nav_variants_button.toggle_mode = true
 	_nav_variants_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_variants_button)
 	_world_section_label = Label.new()
@@ -1490,6 +1558,7 @@ func _redraw() -> void:
 	_nav_variants_button.text = _localized("phase21.gameplay_flow.nav.variants")
 	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
+	_sync_production_control_state()
 
 func _redraw_section_panels() -> void:
 	if not is_instance_valid(_world_section_label):
@@ -1760,6 +1829,23 @@ func _connect_production_control_actions() -> void:
 		_connect_pressed(_section_action_button_for_section(section_id), Callable(self, "_on_section_action_button_pressed").bind(section_id))
 	_connect_pressed(_risk_confirm_button, Callable(self, "_on_high_risk_confirm_button_pressed"))
 	_connect_pressed(_risk_cancel_button, Callable(self, "_on_high_risk_cancel_button_pressed"))
+
+func _sync_production_control_state() -> void:
+	for section_id in _production_route_order():
+		var nav_button := _navigation_button_for_section(section_id)
+		if is_instance_valid(nav_button):
+			nav_button.disabled = false
+			nav_button.toggle_mode = true
+			nav_button.button_pressed = section_id == active_production_section
+			nav_button.tooltip_text = "Preview %s section; client cannot mutate canon or settle." % section_id
+		var action_button := _section_action_button_for_section(section_id)
+		if is_instance_valid(action_button):
+			action_button.disabled = false
+			action_button.tooltip_text = "Package %s evidence for validator/indexer review; no canonical client effect." % section_id
+	if is_instance_valid(_risk_confirm_button):
+		_risk_confirm_button.tooltip_text = "Confirm displayed high-risk warnings for local entry preview only."
+	if is_instance_valid(_risk_cancel_button):
+		_risk_cancel_button.tooltip_text = "Cancel high-risk entry preview without settlement or canon changes."
 
 func _connect_pressed(button: Button, callback: Callable) -> void:
 	if not is_instance_valid(button):
