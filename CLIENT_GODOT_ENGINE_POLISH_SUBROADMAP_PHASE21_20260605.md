@@ -81,7 +81,7 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, and export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles.
+Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, and export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles.
 
 ## Next Coding Steps
 

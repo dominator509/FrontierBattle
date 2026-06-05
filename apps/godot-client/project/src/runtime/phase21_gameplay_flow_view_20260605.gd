@@ -655,10 +655,15 @@ func rendered_layout_smoke_snapshot() -> Dictionary:
 	_redraw()
 	var profiles: Array[Dictionary] = []
 	var all_profiles_ok := true
+	var all_safe_areas_ok := true
+	var all_compact_profiles_scroll := true
 	for viewport in _viewport_profiles():
 		var profile: Dictionary = _rendered_layout_profile(viewport)
 		profiles.append(profile)
 		all_profiles_ok = all_profiles_ok and bool(profile.get("ok", false))
+		all_safe_areas_ok = all_safe_areas_ok and bool(profile.get("safe_area_ok", false))
+		if bool(profile.get("compact_scroll_mode", false)):
+			all_compact_profiles_scroll = all_compact_profiles_scroll and bool(profile.get("scrollable_layout", false)) and int(profile.get("scroll_content_height", 0)) > int(profile.get("height", 0))
 	return {
 		"schema_version": "phase21.rendered_layout_smoke.v1",
 		"authority": "LOCAL_RENDERED_LAYOUT_SMOKE_NOT_CANONICAL",
@@ -667,41 +672,76 @@ func rendered_layout_smoke_snapshot() -> Dictionary:
 		"profile_count": profiles.size(),
 		"profiles": profiles,
 		"all_profiles_ok": all_profiles_ok,
+		"all_safe_areas_ok": all_safe_areas_ok,
+		"all_compact_profiles_scroll": all_compact_profiles_scroll,
 		"layout_hash": _hash(profiles)
 	}
 
 func platform_smoke_snapshot() -> Dictionary:
 	var checks: Array[Dictionary] = []
+	var all_profiles_ok := true
+	var all_input_modes_ok := true
+	var all_safe_areas_ok := true
 	for viewport in _viewport_profiles():
-		checks.append({
+		var safe_area: Dictionary = viewport.get("safe_area", {})
+		var profile := {
 			"profile": viewport.get("profile", ""),
 			"width": viewport.get("width", 0),
 			"height": viewport.get("height", 0),
+			"orientation": viewport.get("orientation", ""),
+			"platform_family": viewport.get("platform_family", ""),
+			"primary_input": viewport.get("primary_input", ""),
+			"keyboard_navigation_expected": bool(viewport.get("keyboard_navigation_expected", false)),
+			"controller_navigation_expected": bool(viewport.get("controller_navigation_expected", false)),
+			"safe_area": safe_area,
+			"safe_area_ok": _safe_area_ok(viewport),
+			"input_modality_ok": _input_modality_ok(viewport),
 			"min_touch_target_ok": int(viewport.get("width", 0)) >= 320 and int(viewport.get("height", 0)) >= 568,
 			"flow_summary_available": not last_flow_summary.is_empty(),
 			"authority": "LOCAL_VIEWPORT_SMOKE_ONLY"
-		})
+		}
+		if viewport.get("orientation", "") == "landscape" and viewport.get("platform_family", "") == "mobile":
+			profile["min_touch_target_ok"] = int(viewport.get("width", 0)) >= 568 and int(viewport.get("height", 0)) >= 320
+			profile["compact_scroll_expected"] = true
+		all_profiles_ok = all_profiles_ok and bool(profile.get("min_touch_target_ok", false)) and bool(profile.get("flow_summary_available", false))
+		all_input_modes_ok = all_input_modes_ok and bool(profile.get("input_modality_ok", false))
+		all_safe_areas_ok = all_safe_areas_ok and bool(profile.get("safe_area_ok", false))
+		profile["profile_hash"] = _hash(profile)
+		checks.append(profile)
 	return {
+		"schema_version": "phase21.platform_smoke.v1",
 		"profiles": checks,
+		"profile_count": checks.size(),
+		"all_profiles_ok": all_profiles_ok,
+		"all_input_modes_ok": all_input_modes_ok,
+		"all_safe_areas_ok": all_safe_areas_ok,
+		"platform_hash": _hash(checks),
 		"authority": "LOCAL_PLATFORM_SMOKE_ONLY"
 	}
 
 func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
+	var safe_area: Dictionary = viewport.get("safe_area", {})
 	var padding := 16
 	var gap := 8
-	var available_width := int(viewport.get("width", 0)) - (padding * 2)
+	var safe_left := int(safe_area.get("left", 0))
+	var safe_right := int(safe_area.get("right", 0))
+	var safe_top := int(safe_area.get("top", 0))
+	var safe_bottom := int(safe_area.get("bottom", 0))
+	var available_width := int(viewport.get("width", 0)) - (padding * 2) - safe_left - safe_right
+	var available_height := int(viewport.get("height", 0)) - safe_top - safe_bottom
 	var controls := _layout_control_specs()
 	var rows: Array[Dictionary] = []
-	var y := padding
-	var previous_bottom := padding
+	var y := padding + safe_top
+	var previous_bottom := padding + safe_top
 	var no_overlap := true
 	var all_text_fits := true
 	var all_touch_targets_ok := true
 	var all_within_viewport := true
+	var compact_scroll_mode: bool = int(viewport.get("height", 0)) < 568 or (viewport.get("platform_family", "") == "mobile" and viewport.get("orientation", "") == "landscape")
 	for spec in controls:
 		var height: int = _estimated_control_height(spec, available_width)
 		var bounds := {
-			"x": padding,
+			"x": padding + safe_left,
 			"y": y,
 			"width": available_width,
 			"height": height
@@ -709,7 +749,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= 44
 		var text_fits: bool = _text_fits_control(spec, available_width, height)
 		var scroll_content := bool(spec.get("scroll_content", false))
-		var within_viewport: bool = scroll_content or (int(bounds.get("y", 0)) >= 0 and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= int(viewport.get("height", 0)))
+		var within_viewport: bool = scroll_content or compact_scroll_mode or (int(bounds.get("y", 0)) >= safe_top and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= available_height + safe_top)
 		var overlaps_previous: bool = rows.size() > 0 and int(bounds.get("y", 0)) < previous_bottom
 		rows.append({
 			"control_name": spec.get("control_name", ""),
@@ -732,6 +772,11 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 		"profile": viewport.get("profile", ""),
 		"width": viewport.get("width", 0),
 		"height": viewport.get("height", 0),
+		"orientation": viewport.get("orientation", ""),
+		"platform_family": viewport.get("platform_family", ""),
+		"safe_area": safe_area,
+		"safe_area_ok": _safe_area_ok(viewport),
+		"compact_scroll_mode": compact_scroll_mode,
 		"control_count": rows.size(),
 		"controls": rows,
 		"no_overlap": no_overlap,
@@ -771,10 +816,27 @@ func _layout_control_specs() -> Array[Dictionary]:
 
 func _viewport_profiles() -> Array[Dictionary]:
 	return [
-		{"profile": "mobile_portrait", "width": 390, "height": 844},
-		{"profile": "desktop", "width": 1280, "height": 720},
-		{"profile": "web", "width": 1024, "height": 768}
+		{"profile": "mobile_portrait", "platform_family": "mobile", "orientation": "portrait", "primary_input": "touch", "keyboard_navigation_expected": false, "controller_navigation_expected": false, "width": 390, "height": 844, "safe_area": {"top": 44, "right": 0, "bottom": 34, "left": 0}},
+		{"profile": "mobile_landscape", "platform_family": "mobile", "orientation": "landscape", "primary_input": "touch", "keyboard_navigation_expected": false, "controller_navigation_expected": false, "width": 844, "height": 390, "safe_area": {"top": 0, "right": 44, "bottom": 21, "left": 44}},
+		{"profile": "desktop", "platform_family": "desktop", "orientation": "landscape", "primary_input": "keyboard_mouse", "keyboard_navigation_expected": true, "controller_navigation_expected": true, "width": 1280, "height": 720, "safe_area": {"top": 0, "right": 0, "bottom": 0, "left": 0}},
+		{"profile": "web", "platform_family": "web", "orientation": "landscape", "primary_input": "keyboard_mouse_touch", "keyboard_navigation_expected": true, "controller_navigation_expected": false, "width": 1024, "height": 768, "safe_area": {"top": 0, "right": 0, "bottom": 0, "left": 0}}
 	]
+
+func _safe_area_ok(viewport: Dictionary) -> bool:
+	var safe_area: Dictionary = viewport.get("safe_area", {})
+	var horizontal_padding := int(safe_area.get("left", 0)) + int(safe_area.get("right", 0))
+	var vertical_padding := int(safe_area.get("top", 0)) + int(safe_area.get("bottom", 0))
+	return int(viewport.get("width", 0)) - horizontal_padding >= 320 and int(viewport.get("height", 0)) - vertical_padding >= 300
+
+func _input_modality_ok(viewport: Dictionary) -> bool:
+	var primary_input := str(viewport.get("primary_input", ""))
+	if viewport.get("platform_family", "") == "mobile":
+		return primary_input == "touch"
+	if viewport.get("platform_family", "") == "desktop":
+		return primary_input == "keyboard_mouse" and bool(viewport.get("keyboard_navigation_expected", false)) and bool(viewport.get("controller_navigation_expected", false))
+	if viewport.get("platform_family", "") == "web":
+		return primary_input == "keyboard_mouse_touch" and bool(viewport.get("keyboard_navigation_expected", false))
+	return false
 
 func _estimated_control_height(spec: Dictionary, available_width: int) -> int:
 	var base_height := int(spec.get("min_height", 28))
