@@ -784,6 +784,38 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 		_expect(str(planned_request.get("url", "")).begins_with("http://127.0.0.1:8788/"), "phase21 indexer HTTP request plan builds executable local URL")
 		_expect(planned_request.get("headers", []).has("Content-Type: application/json"), "phase21 indexer HTTP request plan includes JSON content header")
 		_expect(str(planned_request.get("body_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP request plan hashes request body")
+	var http_client = load("res://src/adapters/Phase21IndexerHttpClient.gd").new()
+	http_client.configure({"base_url": "http://127.0.0.1:8788"})
+	var execution_plan: Dictionary = http_client.build_read_execution_plan({
+		"chain_id": 84532,
+		"zone_id": "frontier_pass",
+		"account": "0x1111111111111111111111111111111111111111",
+		"title_id": "0x" + "7".repeat(64)
+	})
+	_expect(execution_plan.get("schema_version") == "phase21.client_indexer_http_execution_plan.v1", "phase21 indexer HTTP client emits execution plan")
+	_expect(execution_plan.get("ready_for_http_request_execution") == true, "phase21 indexer HTTP client marks local execution plan ready")
+	_expect(int(execution_plan.get("executable_request_count", 0)) == 5, "phase21 indexer HTTP client covers five executable reads")
+	_expect(str(execution_plan.get("execution_plan_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP client emits execution plan hash")
+	var execution_result: Dictionary = http_client.complete_with_http_results(
+		execution_plan,
+		http_client.adapter.build_simulated_http_results({
+			"chain_id": 84532,
+			"account": "0x1111111111111111111111111111111111111111",
+			"title_id": "0x" + "7".repeat(64)
+		})
+	)
+	_expect(execution_result.get("schema_version") == "phase21.client_indexer_http_execution_result.v1", "phase21 indexer HTTP client emits execution result")
+	_expect(execution_result.get("all_http_responses_ok") == true, "phase21 indexer HTTP client validates completed HTTP responses")
+	_expect(execution_result.get("all_responses_non_canonical") == true, "phase21 indexer HTTP client preserves non-canonical response boundary")
+	_expect(execution_result.get("client_can_apply_canonical_changes") == false, "phase21 indexer HTTP client cannot apply canonical changes")
+	_expect(str(execution_result.get("execution_result_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP client emits execution result hash")
+	var blocked_http_client = load("res://src/adapters/Phase21IndexerHttpClient.gd").new()
+	blocked_http_client.configure({"base_url": "https://operator:secret@indexer.example.invalid"})
+	var blocked_execution_plan: Dictionary = blocked_http_client.build_read_execution_plan({})
+	_expect(blocked_execution_plan.get("ready_for_http_request_execution") == false, "phase21 indexer HTTP client blocks credentialed execution plan")
+	_expect(blocked_execution_plan.get("blockers", []).has("phase08_verified_canon_sync_http_request_credentialed_base_url_blocked"), "phase21 indexer HTTP client reports credentialed execution blocker")
+	http_client.free()
+	blocked_http_client.free()
 	var http_validation: Dictionary = adapter.validate_http_response_batch(
 		handoff.get("requests", []),
 		adapter.build_simulated_http_results({

@@ -7,6 +7,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
 const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAdapter.gd")
+const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpClient.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
 
 const LOCALIZATION_CATALOG := {
