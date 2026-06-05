@@ -8714,8 +8714,10 @@ export_path="../../../../build/exports/production/index.html"
       const handoffPath = join(tempDir, "handoff.json");
       const envPath = join(tempDir, "indexer.env");
       const composePath = join(tempDir, "indexer-compose.yml");
+      const mockRpcLogsPath = join(tempDir, "mock-base-sepolia-logs.json");
       const reportPath = join(tempDir, "indexer-container-report.json");
       await writeFile(handoffPath, JSON.stringify(handoff), "utf8");
+      await writeFile(mockRpcLogsPath, "[]\n", "utf8");
 
       const report = await runPhase21IndexerContainerPackageCli(
         [
@@ -8727,6 +8729,8 @@ export_path="../../../../build/exports/production/index.html"
           composePath,
           "--compose-postgres",
           "--compose-mock-rpc",
+          "--compose-mock-rpc-logs",
+          mockRpcLogsPath,
           "--report",
           reportPath,
           "--health-port",
@@ -8757,6 +8761,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.dockerRunCommand).toContain("--env-file");
       expect(report.dockerRunCommand).toContain("-p 8787:8787");
       expect(report.dockerComposeCommand).toContain("docker compose");
+      expect(report.composeMockRpcLogsPath).toBe(mockRpcLogsPath);
+      expect(report.warnings).toContain("compose_mock_rpc_uses_local_fixture_logs_not_live_chain_evidence");
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
         "http://frontierbattle-base-sepolia-rpc:8545/",
       );
@@ -8773,6 +8779,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(envFile).toContain("frontierbattle");
       expect(composeFile).toContain("frontierbattle-base-sepolia-rpc:");
       expect(composeFile).toContain("start:mock-base-sepolia-rpc");
+      expect(composeFile).toContain("MOCK_BASE_SEPOLIA_LOGS_PATH: \"/mock-rpc/logs.json\"");
+      expect(composeFile).toContain(":/mock-rpc/logs.json:ro");
       expect(composeFile).toContain("disable: true");
       expect(composeFile).toContain("frontierbattle-indexer-postgres:");
       expect(composeFile).toContain("condition: service_healthy");
@@ -8786,6 +8794,34 @@ export_path="../../../../build/exports/production/index.html"
   });
 
   it("serves a local Phase 21 mock Base Sepolia RPC for compose rehearsals", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const settlementId = "0x" + "9".repeat(64);
+    const rawSettlementLog: Phase08JsonRpcLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x150",
+      transactionHash: "0x" + "f".repeat(64),
+      logIndex: "0x0",
+      topics: [SETTLEMENT_RECORDED_TOPIC0, settlementId, settlementPackage.settlementInput.sessionId, abiTopicUint(2)],
+      data: abiWords([
+        abiAddress(settlementPackage.settlementInput.validator),
+        settlementPackage.finalBalanceRoot,
+        abiUint(2),
+        abiUint(2),
+      ]),
+    };
+    const rawBalanceLog: Phase08JsonRpcLog = {
+      address: settlementPackage.settlementRegistryAddress,
+      blockNumber: "0x151",
+      transactionHash: "0x" + "e".repeat(64),
+      logIndex: "0x1",
+      topics: [
+        ECONOMY_BALANCE_CHANGED_TOPIC0,
+        settlementId,
+        abiAddress(settlementPackage.balanceDeltas[0].account),
+        settlementPackage.balanceDeltas[0].assetId,
+      ],
+      data: abiWords([abiInt(100), abiUint(105), settlementPackage.balanceDeltas[0].reasonHash]),
+    };
     expect(handleMockBaseSepoliaJsonRpc({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] })).toEqual({
       jsonrpc: "2.0",
       id: 1,
@@ -8795,6 +8831,28 @@ export_path="../../../../build/exports/production/index.html"
       jsonrpc: "2.0",
       id: 2,
       result: [],
+    });
+    expect(
+      handleMockBaseSepoliaJsonRpc(
+        {
+          jsonrpc: "2.0",
+          id: 4,
+          method: "eth_getLogs",
+          params: [
+            {
+              address: settlementPackage.settlementRegistryAddress,
+              fromBlock: "0x150",
+              toBlock: "0x150",
+              topics: [[SETTLEMENT_RECORDED_TOPIC0, ECONOMY_BALANCE_CHANGED_TOPIC0]],
+            },
+          ],
+        },
+        [rawBalanceLog, rawSettlementLog],
+      ),
+    ).toEqual({
+      jsonrpc: "2.0",
+      id: 4,
+      result: [rawSettlementLog],
     });
     expect(handleMockBaseSepoliaJsonRpc({ jsonrpc: "2.0", id: 3, method: "unsupported", params: [] })).toMatchObject({
       jsonrpc: "2.0",

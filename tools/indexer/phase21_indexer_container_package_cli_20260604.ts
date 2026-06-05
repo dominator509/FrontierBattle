@@ -21,6 +21,7 @@ export interface Phase21IndexerContainerPackageReport {
   dockerBuildCommand: string;
   dockerRunCommand: string;
   dockerComposeCommand?: string;
+  composeMockRpcLogsPath?: string;
   runtimeConfigStatus: "ready_for_dry_run" | "blocked";
   runtimeConfigBlockers: readonly string[];
   checks: readonly string[];
@@ -49,6 +50,7 @@ interface ParsedArgs {
   imageName: string;
   composePostgres: boolean;
   composeMockRpc: boolean;
+  composeMockRpcLogsPath?: string;
   pretty: boolean;
 }
 
@@ -57,7 +59,7 @@ const DEFAULT_IMAGE_NAME = "frontierbattle-indexer:phase21";
 const COMPOSE_DATABASE_URL = "postgres://frontierbattle:frontierbattle@frontierbattle-indexer-postgres:5432/frontierbattle";
 const COMPOSE_RPC_URL = "http://frontierbattle-base-sepolia-rpc:8545";
 const USAGE = [
-  "Usage: npm run indexer:container-package -- --handoff <base-sepolia-indexer-handoff.json> --env-out <indexer.env> [--compose-out <compose.yml>] [--compose-postgres] [--compose-mock-rpc] [--dockerfile <path>] [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--image-name <name>] [--pretty]",
+  "Usage: npm run indexer:container-package -- --handoff <base-sepolia-indexer-handoff.json> --env-out <indexer.env> [--compose-out <compose.yml>] [--compose-postgres] [--compose-mock-rpc] [--compose-mock-rpc-logs <logs.json>] [--dockerfile <path>] [--report <report.json>] [--rpc-url <url>] [--database-url <url>] [--health-port <port>] [--confirmation-depth <blocks>] [--image-name <name>] [--pretty]",
   "",
   "Environment fallbacks:",
   "  BASE_SEPOLIA_RPC_URL or PHASE08_INDEXER_RPC_URL or RPC_URL",
@@ -104,6 +106,7 @@ export function buildPhase21IndexerContainerPackageReport(
     imageName: string;
     composePostgres: boolean;
     composeMockRpc: boolean;
+    composeMockRpcLogsPath?: string;
   },
   env: Record<string, string | undefined>,
 ): Phase21IndexerContainerPackageReport {
@@ -114,8 +117,17 @@ export function buildPhase21IndexerContainerPackageReport(
   const runtimeBlockers = runtimeConfig.blockers.map((blocker) => `runtime:${blocker}`);
   const secretBlockers = validateSecretInputs(runtimeEnv);
   const outputBlockers = options.envOutputPath ? [] : ["env_output_missing"];
+  const mockRpcBlockers =
+    options.composeMockRpcLogsPath && !options.composeMockRpc ? ["compose_mock_rpc_logs_requires_compose_mock_rpc"] : [];
   const blockers = [
-    ...new Set([...handoffBlockers, ...dockerfileBlockers, ...runtimeBlockers, ...secretBlockers, ...outputBlockers]),
+    ...new Set([
+      ...handoffBlockers,
+      ...dockerfileBlockers,
+      ...runtimeBlockers,
+      ...secretBlockers,
+      ...outputBlockers,
+      ...mockRpcBlockers,
+    ]),
   ].sort();
   const healthPort = runtimeEnv[PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort] || "8080";
 
@@ -135,6 +147,7 @@ export function buildPhase21IndexerContainerPackageReport(
     dockerComposeCommand: options.composeOutputPath
       ? `docker compose -f ${options.composeOutputPath} up --build frontierbattle-indexer`
       : undefined,
+    composeMockRpcLogsPath: options.composeMockRpcLogsPath,
     runtimeConfigStatus: runtimeConfig.status,
     runtimeConfigBlockers: runtimeConfig.blockers,
     checks:
@@ -153,7 +166,13 @@ export function buildPhase21IndexerContainerPackageReport(
       "container_package_is_operator_setup_not_hosted_deployment_evidence",
       "indexer_api_is_rebuildable_not_canonical",
       ...(options.composePostgres ? ["compose_postgres_is_local_rehearsal_not_production_database_evidence"] : []),
-      ...(options.composeMockRpc ? ["compose_mock_rpc_has_empty_logs_and_is_not_live_chain_evidence"] : []),
+      ...(options.composeMockRpc
+        ? [
+            options.composeMockRpcLogsPath
+              ? "compose_mock_rpc_uses_local_fixture_logs_not_live_chain_evidence"
+              : "compose_mock_rpc_has_empty_logs_and_is_not_live_chain_evidence",
+          ]
+        : []),
       "hosted_service_url_monitoring_and_production_database_evidence_remain_external",
     ],
   };
@@ -295,6 +314,10 @@ function renderComposeFile(report: Phase21IndexerContainerPackageReport): string
           "    environment:",
           "      MOCK_BASE_SEPOLIA_RPC_PORT: \"8545\"",
           "      MOCK_BASE_SEPOLIA_HEAD_BLOCK: \"42410100\"",
+          ...(report.composeMockRpcLogsPath ? ["      MOCK_BASE_SEPOLIA_LOGS_PATH: \"/mock-rpc/logs.json\""] : []),
+          ...(report.composeMockRpcLogsPath
+            ? ["    volumes:", `      - ${yamlDoubleQuoted(`${resolve(report.composeMockRpcLogsPath)}:/mock-rpc/logs.json:ro`)}`]
+            : []),
           "    healthcheck:",
           "      disable: true",
         ]
@@ -326,6 +349,10 @@ function renderComposeFile(report: Phase21IndexerContainerPackageReport): string
 
 function escapeEnvValue(value: string): string {
   if (/^[A-Za-z0-9_./:@,?&=%+-]+$/.test(value)) return value;
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+function yamlDoubleQuoted(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
@@ -391,6 +418,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--health-port") parsed.healthPort = value;
     else if (arg === "--confirmation-depth") parsed.confirmationDepth = value;
     else if (arg === "--image-name") parsed.imageName = value;
+    else if (arg === "--compose-mock-rpc-logs") parsed.composeMockRpcLogsPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
   }
