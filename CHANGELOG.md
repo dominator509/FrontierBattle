@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-05 - Phase 21 Godot Export Smoke Binding
+- Extended `release:godot-export` so export execution runs the Godot phase scaffold smoke and headless bootstrap before producing artifacts, then records that pre-export smoke evidence in the export report.
+- Captured current non-iOS dev/unsigned export evidence for Android, Windows, macOS, Linux, and Web in `production-evidence/phase21/20260605/godot-export-current-scene.json`; iOS, signing, notarization, platform policy review, and release approval remain external blockers.
+- Expanded Vitest coverage to 185 tests for successful pre-export smoke binding and failed-smoke export blocking.
+
 ## 2026-06-05 - Phase 21 Integrated Godot Gameplay Flow
 - Added `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` with a numbered coding ladder for the requested client/Godot polishing lane.
 - Added `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, an integrated local controller that composes the Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client.

@@ -22,6 +22,7 @@ export interface Phase21GodotExportExecutionCliReport {
   projectPath: string;
   selectedTargets: Phase21PlatformExportTarget[];
   iosCredentialBoundary?: Phase21IosExportCredentialBoundary;
+  preExportSmoke?: Phase21GodotPreExportSmokeReport;
   exportCommands: Phase21GodotExportCommandPlan[];
   artifacts: Phase21PlatformExportArtifact[];
   platformReview: ReturnType<typeof evaluatePhase21PlatformExportExecutionReadiness>;
@@ -36,6 +37,16 @@ export interface Phase21GodotExportCommandPlan {
   artifactPath: string;
   command: string[];
   exitCode?: number;
+}
+
+export interface Phase21GodotPreExportSmokeReport {
+  phaseScaffoldCommand: string[];
+  phaseScaffoldExitCode: number;
+  headlessBootstrapCommand: string[];
+  headlessBootstrapExitCode: number;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
 }
 
 export interface Phase21IosExportCredentialBoundary {
@@ -163,6 +174,7 @@ export async function buildPhase21GodotExportExecutionReport(
       projectPath,
       selectedTargets: [...selectedTargetSet],
       iosCredentialBoundary,
+      preExportSmoke: undefined,
       exportCommands: [],
       artifacts: [],
       platformReview,
@@ -174,6 +186,36 @@ export async function buildPhase21GodotExportExecutionReport(
 
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
   const artifacts: Phase21PlatformExportArtifact[] = [];
+  const preExportSmoke = await runPreExportGodotSmoke({ projectPath, godotBin: input.godotBin }, io);
+  checks.push(...preExportSmoke.checks);
+  blockers.push(...preExportSmoke.blockers);
+  warnings.push(...preExportSmoke.warnings);
+  if (preExportSmoke.blockers.length > 0) {
+    const platformReview = evaluatePhase21PlatformExportExecutionReadiness({
+      artifacts: [],
+      exportTemplatesInstalled: false,
+      releaseManifestUpdated: false,
+      artifactHashesRecorded: false,
+      deterministicReplaySmokePassed: false,
+      telemetryRedactionSmokePassed: false,
+    });
+    return {
+      schemaVersion: "phase21.godot_export_execution_cli.v1",
+      authority: "non_canonical_godot_export_executor",
+      canonicalAuthority: false,
+      status: "failed",
+      projectPath,
+      selectedTargets: [...selectedTargetSet],
+      iosCredentialBoundary,
+      preExportSmoke,
+      exportCommands: [],
+      artifacts: [],
+      platformReview,
+      checks,
+      blockers,
+      warnings,
+    };
+  }
   const originalExportPresetsText = exportPresetsText;
   let exportPresetsPatched = false;
   try {
@@ -236,8 +278,8 @@ export async function buildPhase21GodotExportExecutionReport(
     exportTemplatesInstalled: exportCommands.length > 0,
     releaseManifestUpdated: false,
     artifactHashesRecorded: artifacts.length === profiles.length,
-    deterministicReplaySmokePassed: artifacts.length === profiles.length,
-    telemetryRedactionSmokePassed: artifacts.length === profiles.length,
+    deterministicReplaySmokePassed: preExportSmoke.blockers.length === 0 && artifacts.length === profiles.length,
+    telemetryRedactionSmokePassed: preExportSmoke.blockers.length === 0 && artifacts.length === profiles.length,
   });
   warnings.push(...platformReview.warnings.map((warning) => `platform_review:${warning}`));
 
@@ -249,9 +291,51 @@ export async function buildPhase21GodotExportExecutionReport(
     projectPath,
     selectedTargets: [...selectedTargetSet],
     iosCredentialBoundary: { ...iosCredentialBoundary, exportPresetPatchedForExecution: exportPresetsPatched },
+    preExportSmoke,
     exportCommands,
     artifacts,
     platformReview,
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+async function runPreExportGodotSmoke(
+  input: { projectPath: string; godotBin: string },
+  io: Pick<Phase21GodotExportExecutionIo, "runCommand">,
+): Promise<Phase21GodotPreExportSmokeReport> {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings: string[] = [];
+  const phaseScaffoldCommand = [
+    input.godotBin,
+    "--headless",
+    "--path",
+    input.projectPath,
+    "--script",
+    "res://tests/PhaseScaffoldTestRunner.gd",
+  ];
+  const phaseScaffold = await io.runCommand(input.godotBin, phaseScaffoldCommand.slice(1), process.cwd());
+  if (phaseScaffold.exitCode === 0) checks.push("godot_phase_scaffold_pre_export_smoke_passed");
+  else {
+    blockers.push("godot_phase_scaffold_pre_export_smoke_failed");
+    warnings.push(`godot_phase_scaffold_pre_export_stderr:${redactCommandOutput(phaseScaffold.stderr)}`);
+  }
+
+  const headlessBootstrapCommand = [input.godotBin, "--headless", "--path", input.projectPath, "--quit"];
+  const headlessBootstrap = await io.runCommand(input.godotBin, headlessBootstrapCommand.slice(1), process.cwd());
+  if (headlessBootstrap.exitCode === 0) checks.push("godot_headless_bootstrap_pre_export_smoke_passed");
+  else {
+    blockers.push("godot_headless_bootstrap_pre_export_smoke_failed");
+    warnings.push(`godot_headless_bootstrap_pre_export_stderr:${redactCommandOutput(headlessBootstrap.stderr)}`);
+  }
+
+  return {
+    phaseScaffoldCommand,
+    phaseScaffoldExitCode: phaseScaffold.exitCode,
+    headlessBootstrapCommand,
+    headlessBootstrapExitCode: headlessBootstrap.exitCode,
     checks,
     blockers,
     warnings,

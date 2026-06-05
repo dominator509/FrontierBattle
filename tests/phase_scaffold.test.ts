@@ -7236,6 +7236,7 @@ keystore/release_password="not-empty"
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
       const commands: { command: string; args: readonly string[] }[] = [];
+      const exportCommands: { command: string; args: readonly string[] }[] = [];
       const report = await buildPhase21GodotExportExecutionReport(
         {
           projectPath,
@@ -7250,6 +7251,8 @@ keystore/release_password="not-empty"
           collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
           runCommand: async (command, args) => {
             commands.push({ command, args });
+            if (!args.includes("--export-release")) return { exitCode: 0, stdout: "ok", stderr: "" };
+            exportCommands.push({ command, args });
             const artifactPath = String(args[args.length - 1]);
             await mkdir(dirname(artifactPath), { recursive: true });
             await writeFile(artifactPath, "frontierbattle web export", "utf8");
@@ -7265,10 +7268,20 @@ keystore/release_password="not-empty"
         status: "passed",
         selectedTargets: ["web"],
       });
-      expect(commands).toHaveLength(1);
-      expect(commands[0]?.command).toBe("godot-test");
-      expect(commands[0]?.args).toContain("--export-release");
-      expect(commands[0]?.args).toContain("web_dev_unsigned");
+      expect(commands).toHaveLength(3);
+      expect(commands[0]?.args).toContain("--script");
+      expect(commands[0]?.args).toContain("res://tests/PhaseScaffoldTestRunner.gd");
+      expect(commands[1]?.args).toContain("--quit");
+      expect(exportCommands).toHaveLength(1);
+      expect(exportCommands[0]?.command).toBe("godot-test");
+      expect(exportCommands[0]?.args).toContain("--export-release");
+      expect(exportCommands[0]?.args).toContain("web_dev_unsigned");
+      expect(report.preExportSmoke).toMatchObject({
+        phaseScaffoldExitCode: 0,
+        headlessBootstrapExitCode: 0,
+      });
+      expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
+      expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_export_executed:web");
       expect(report.checks).toContain("godot_export_artifact_hashed:web");
       expect(report.artifacts).toHaveLength(1);
@@ -7287,6 +7300,49 @@ keystore/release_password="not-empty"
       expect(report.warnings).toContain(
         "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
       );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Godot export execution after failed pre-export scene smoke", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-smoke-blocked-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    let exportCommands = 0;
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (_command, args) => {
+            if (args.includes("--script")) return { exitCode: 1, stdout: "", stderr: "phase scaffold failed" };
+            if (args.includes("--export-release")) exportCommands++;
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("failed");
+      expect(report.preExportSmoke?.phaseScaffoldExitCode).toBe(1);
+      expect(report.blockers).toContain("godot_phase_scaffold_pre_export_smoke_failed");
+      expect(report.exportCommands).toEqual([]);
+      expect(exportCommands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -7391,7 +7447,7 @@ export_path="../../../../build/exports/production/index.html"
     const projectPath = join(tempDir, "apps", "godot-client", "project");
     const exportPresetPath = join(projectPath, "export_presets.cfg");
     const originalPresets = readFileSync("apps/godot-client/project/export_presets.cfg", "utf8");
-    const commands: { args: readonly string[]; patchedPreset: string }[] = [];
+      const commands: { args: readonly string[]; patchedPreset: string }[] = [];
     try {
       await mkdir(projectPath, { recursive: true });
       await writeFile(exportPresetPath, originalPresets, "utf8");
@@ -7414,6 +7470,7 @@ export_path="../../../../build/exports/production/index.html"
           fileSize: async (path) => (await stat(path)).size,
           collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
           runCommand: async (_command, args) => {
+            if (!args.includes("--export-release")) return { exitCode: 0, stdout: "ok", stderr: "" };
             commands.push({ args, patchedPreset: await readFile(exportPresetPath, "utf8") });
             const artifactPath = String(args[args.length - 1]);
             await mkdir(dirname(artifactPath), { recursive: true });
@@ -7473,6 +7530,7 @@ export_path="../../../../build/exports/production/index.html"
           fileSize: async (path) => (await stat(path)).size,
           collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
           runCommand: async (_command, args) => {
+            if (!args.includes("--export-release")) return { exitCode: 0, stdout: "ok", stderr: "" };
             const artifactPath = String(args[args.length - 1]);
             await mkdir(dirname(artifactPath), { recursive: true });
             await writeFile(artifactPath, "frontierbattle linux export", "utf8");

@@ -98,7 +98,7 @@ This document records the current external production evidence status from the l
 - Hosted service deployment is blocked until a hosting target and environment are configured.
 - Deployed monitoring and alerting are blocked until live endpoints and routes exist.
 - Production disaster-recovery restore is still blocked until a production database backup/restore target and approval process exist; local Docker restore-drill evidence has passed for the current Phase 08/21 settlement/economy/title mirror schema.
-- Platform export execution is locally specified by the non-canonical `npm run test:export-execution` gate, but actual export artifacts, hashes from executed builds, signing/notarization evidence, device/browser smoke evidence, and platform approvals remain absent.
+- Platform export execution is locally specified by the non-canonical `npm run test:export-execution` gate. Current non-iOS dev/unsigned Android/Windows/macOS/Linux/Web artifacts, hashes, and pre-export Godot phase/bootstrap smoke evidence exist in `production-evidence/phase21/20260605/godot-export-current-scene.json`, but iOS execution, signing/notarization evidence, device/browser smoke evidence, platform policy review, and platform approvals remain absent.
 - Signed-artifact evidence is locally specified by the non-canonical `npm run test:signed-artifacts` gate, but actual generated signatures, signing credentials, release-manifest signature, canon-package signature, notarized/signed platform artifacts, public verification publication, and signing approvals remain absent.
 - Base Sepolia execution and source verification are blocked until deployer credentials, RPC URL, and verification API credentials are available.
 - Formal gas/governance review, audits, platform/legal/security/privacy approvals, signing, signed artifacts, and executed exports require external review/signoff evidence.
@@ -120,6 +120,7 @@ Generated evidence reports:
 - `production-evidence/phase21/20260531/release-manifest-sign.json`
 - `production-evidence/phase21/20260531/canon-package-sign.json`
 - `production-evidence/phase21/20260531/public-verification-bundle.json`
+- `production-evidence/phase21/20260605/godot-export-current-scene.json`
 
 The attempt accounted for hosted validator services, live anti-fraud feeds, Base Sepolia execution and source verification, deployed Postgres dry run, deployed indexer/API monitoring, title settlement persistence, signing, Godot exports, monitoring/alerting, DR restore, gas/governance review, external audits, and legal/security/privacy/platform approvals.
 
