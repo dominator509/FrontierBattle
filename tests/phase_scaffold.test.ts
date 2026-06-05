@@ -9172,7 +9172,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(reads).toBe(0);
   });
 
-  it("runs the Godot promotion pipeline through manifest, signature evidence, verification, and promotion reports", async () => {
+  it("runs the Godot promotion pipeline through manifest, signature evidence, validation, verification, and promotion reports", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
@@ -9294,11 +9294,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.blockers).toEqual([]);
       expect(report.checks).toContain("release_manifest_stage_executed");
       expect(report.checks).toContain("signed_artifacts_stage_executed");
+      expect(report.checks).toContain("signed_artifact_validation_stage_executed");
       expect(report.checks).toContain("verification_bundle_stage_executed");
       expect(report.checks).toContain("platform_promotion_stage_executed");
       expect(report.checks).toContain("godot_promotion_pipeline_ready_for_platform_review");
       expect(report.manifest?.status).toBe("ready_for_signature");
       expect(report.signedArtifacts?.status).toBe("ready_for_signature_review");
+      expect(report.signedArtifactValidation?.status).toBe("ready_for_signature_review");
+      expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
       expect(promotion.status).toBe("ready_for_platform_review");

@@ -17,13 +17,23 @@ import {
   buildPhase21SignedArtifactEvidenceFromManifestReport,
   type Phase21SignedArtifactEvidenceFromManifestReport,
 } from "./phase21_signed_artifact_evidence_from_manifest_cli_20260605";
+import {
+  buildPhase21SignedArtifactEvidenceCliReport,
+  type Phase21SignedArtifactEvidenceCliReport,
+} from "./phase21_signed_artifact_evidence_cli_20260605";
 
 export interface Phase21GodotPromotionPipelineReport {
   schemaVersion: "phase21.godot_promotion_pipeline.v1";
   authority: "non_canonical_godot_promotion_pipeline";
   canonicalAuthority: false;
   status: "ready_for_platform_review" | "blocked" | "failed";
-  stage: "preflight" | "manifest" | "signed_artifacts" | "verification_bundle" | "platform_promotion";
+  stage:
+    | "preflight"
+    | "manifest"
+    | "signed_artifacts"
+    | "signed_artifact_validation"
+    | "verification_bundle"
+    | "platform_promotion";
   outputs: {
     releaseManifest?: string;
     signedArtifactEvidence?: string;
@@ -33,6 +43,7 @@ export interface Phase21GodotPromotionPipelineReport {
   };
   manifest?: Phase21ReleaseManifestFromGodotExportReport;
   signedArtifacts?: Phase21SignedArtifactEvidenceFromManifestReport;
+  signedArtifactValidation?: Phase21SignedArtifactEvidenceCliReport;
   verificationBundle?: Phase21PublicVerificationBundleReport;
   platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
   checks: string[];
@@ -155,6 +166,26 @@ export async function buildPhase21GodotPromotionPipelineReport(
       );
     }
 
+    const signedArtifactValidation = await buildPhase21SignedArtifactEvidenceCliReport(
+      {
+        evidencePath: input.signedArtifactEvidenceOut,
+        releaseManifestPath: input.manifestOut,
+      },
+      io,
+    );
+    checks.push("signed_artifact_validation_stage_executed");
+    if (signedArtifactValidation.status !== "ready_for_signature_review") {
+      return baseReport(
+        input,
+        "blocked",
+        "signed_artifact_validation",
+        checks,
+        prefixBlockers("signed_artifact_validation", signedArtifactValidation.blockers),
+        warnings,
+        { manifest, signedArtifacts, signedArtifactValidation },
+      );
+    }
+
     const verificationBundle = await buildPhase21PublicVerificationBundleReport(
       {
         evidencePath: input.signedArtifactEvidenceOut,
@@ -172,7 +203,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         checks,
         prefixBlockers("verification_bundle", verificationBundle.blockers),
         warnings,
-        { manifest, signedArtifacts, verificationBundle },
+        { manifest, signedArtifacts, signedArtifactValidation, verificationBundle },
       );
     }
     await io.writeText(input.verificationBundleReportOut as string, `${JSON.stringify(verificationBundle, null, 2)}\n`);
@@ -197,7 +228,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         checks,
         prefixBlockers("platform_promotion", platformPromotion.blockers),
         warnings,
-        { manifest, signedArtifacts, verificationBundle, platformPromotion },
+        { manifest, signedArtifacts, signedArtifactValidation, verificationBundle, platformPromotion },
       );
     }
     await io.writeText(input.platformPromotionReportOut as string, `${JSON.stringify(platformPromotion, null, 2)}\n`);
@@ -207,6 +238,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
     return baseReport(input, "ready_for_platform_review", "platform_promotion", checks, [], warnings, {
       manifest,
       signedArtifacts,
+      signedArtifactValidation,
       verificationBundle,
       platformPromotion,
     });
@@ -243,6 +275,7 @@ function baseReport(
   stages: {
     manifest?: Phase21ReleaseManifestFromGodotExportReport;
     signedArtifacts?: Phase21SignedArtifactEvidenceFromManifestReport;
+    signedArtifactValidation?: Phase21SignedArtifactEvidenceCliReport;
     verificationBundle?: Phase21PublicVerificationBundleReport;
     platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
   } = {},
@@ -262,6 +295,7 @@ function baseReport(
     },
     manifest: stages.manifest,
     signedArtifacts: stages.signedArtifacts,
+    signedArtifactValidation: stages.signedArtifactValidation,
     verificationBundle: stages.verificationBundle,
     platformPromotion: stages.platformPromotion,
     checks,
