@@ -1,9 +1,9 @@
 # CHANGELOG.md
 
 ## 2026-06-04 - Phase 21 Indexer Compose Smoke CLI
-- Added `npm run indexer:compose-smoke` to execute a generated Docker Compose indexer rehearsal end to end: `config --quiet`, `up --build -d`, container state polling, startup-smoke log verification, and automatic `down -v` teardown.
-- The command writes a redacted non-canonical report and supports `--keep-running` for operator diagnostics while defaulting to clean local teardown.
-- Expanded Vitest coverage to 184 tests and verified the command against the local mock-RPC/Postgres compose stack; this is local rehearsal evidence, not hosted deployment, live Base Sepolia log, production database, or monitoring evidence.
+- Added `npm run indexer:compose-smoke` to execute a generated Docker Compose indexer rehearsal end to end: `config --quiet`, `up --build -d`, container state polling, startup-smoke log verification, optional `--health-url` HTTP health endpoint proof, and automatic `down -v` teardown.
+- The command writes a redacted non-canonical report, supports `--keep-running` for operator diagnostics, accepts structured health endpoint 503/not-ready responses as local API reachability evidence, and records that state as a warning rather than traffic readiness.
+- Expanded Vitest coverage to 184 tests and verified the command against the local mock-RPC/Postgres compose stack with health endpoint proof; this is local rehearsal evidence, not hosted deployment, live Base Sepolia log, production database, or deployed monitoring evidence.
 
 ## 2026-06-04 - Phase 21 Indexer Container Package
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, and `npm run indexer:container-package` for packaging the supervised Phase 08/21 indexer/API runtime as a container.

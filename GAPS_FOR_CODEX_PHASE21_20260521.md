@@ -25,8 +25,8 @@ Continue turning scaffold gates into executable production gates: use the Base S
 ## Patch 2026-06-04 Indexer Compose Smoke CLI
 
 - Added `npm run indexer:compose-smoke` so a generated Phase 21 Docker Compose indexer package can be executed end to end by one operator command.
-- The command validates compose config, starts the stack with `docker compose up --build -d`, polls the indexer container, verifies the supervised startup-smoke success markers in container logs, emits a non-canonical report, and tears the stack down with `docker compose down -v` unless `--keep-running` is set.
-- Verified locally against the mock-RPC/Postgres compose package with status `passed`, two polling attempts, startup-smoke markers present, and automatic teardown.
+- The command validates compose config, starts the stack with `docker compose up --build -d`, polls the indexer container, verifies the supervised startup-smoke success markers in container logs, optionally probes `--health-url` for the expected non-canonical health endpoint body, emits a redacted non-canonical report, and tears the stack down with `docker compose down -v` unless `--keep-running` is set.
+- Verified locally against the mock-RPC/Postgres compose package with status `passed`, two polling attempts, startup-smoke markers present, health endpoint reachable with a local not-ready warning, and automatic teardown.
 - This reduces the local deployment rehearsal execution gap. It does not replace hosted service deployment, live Base Sepolia log ingestion evidence, production Postgres migration/dry-run evidence, deployed monitoring, external DR approval, or release approval.
 
 ## Patch 2026-06-04 Indexer Container Package

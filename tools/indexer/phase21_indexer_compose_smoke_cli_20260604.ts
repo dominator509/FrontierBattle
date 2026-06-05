@@ -10,6 +10,7 @@ export interface Phase21IndexerComposeSmokeReport {
   status: "passed" | "failed";
   composePath: string;
   indexerService: string;
+  healthUrlRedacted?: string;
   keepRunning: boolean;
   attempts: number;
   checks: readonly string[];
@@ -22,8 +23,19 @@ export interface Phase21IndexerComposeSmokeIo {
   readText(path: string): Promise<string>;
   writeText(path: string, text: string): Promise<void>;
   run(command: string, args: readonly string[]): Promise<CommandResult>;
+  requestJson(request: HttpRequest): Promise<HttpResponse>;
   stdout(text: string): void;
   stderr(text: string): void;
+}
+
+interface HttpRequest {
+  method: string;
+  url: string;
+}
+
+interface HttpResponse {
+  statusCode: number;
+  body: unknown;
 }
 
 interface CommandResult {
@@ -36,6 +48,7 @@ interface ParsedArgs {
   composePath: string;
   outPath?: string;
   indexerService: string;
+  healthUrl?: string;
   pollAttempts: number;
   pollDelayMs: number;
   keepRunning: boolean;
@@ -44,8 +57,9 @@ interface ParsedArgs {
 
 const execFileAsync = promisify(execFile);
 const DEFAULT_INDEXER_SERVICE = "frontierbattle-indexer";
+const INDEXER_HEALTH_PATH = "/phase08/indexer/health";
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 ].join("\n");
@@ -60,6 +74,7 @@ export async function runPhase21IndexerComposeSmokeCli(
   const commandLabels: string[] = [];
   const checks: string[] = [];
   const blockers: string[] = [...preflightBlockers];
+  const warnings: string[] = [];
   let attempts = 0;
   let stackStarted = false;
 
@@ -98,6 +113,21 @@ export async function runPhase21IndexerComposeSmokeCli(
       } else {
         blockers.push("indexer_startup_smoke_log_marker_missing");
       }
+
+      if (parsed.healthUrl) {
+        const health = await pollIndexerHealthEndpoint(io, parsed);
+        attempts = Math.max(attempts, health.attempts);
+        if (health.reachable) {
+          checks.push("indexer_health_endpoint_reachable");
+          checks.push("indexer_health_endpoint_non_canonical_body_valid");
+          if (health.readyForTraffic) checks.push("indexer_health_endpoint_ready_for_traffic");
+          else warnings.push("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
+        } else {
+          blockers.push("indexer_health_endpoint_not_reachable");
+        }
+      } else {
+        checks.push("indexer_health_endpoint_probe_not_requested");
+      }
     }
   } catch (error) {
     blockers.push(error instanceof Error ? error.message : String(error));
@@ -118,6 +148,7 @@ export async function runPhase21IndexerComposeSmokeCli(
     status: uniqueBlockers.length === 0 ? "passed" : "failed",
     composePath: parsed.composePath,
     indexerService: parsed.indexerService,
+    healthUrlRedacted: parsed.healthUrl ? redactUrl(parsed.healthUrl) : undefined,
     keepRunning: parsed.keepRunning,
     attempts,
     checks,
@@ -125,6 +156,7 @@ export async function runPhase21IndexerComposeSmokeCli(
     warnings: [
       "compose_smoke_is_local_rehearsal_not_hosted_deployment_evidence",
       "indexer_api_is_rebuildable_not_canonical",
+      ...warnings,
     ],
     commandLabels,
   };
@@ -133,6 +165,30 @@ export async function runPhase21IndexerComposeSmokeCli(
   else io.stdout(json);
   if (report.status === "failed") io.stderr(`Phase 21 indexer compose smoke failed: ${report.blockers.join(", ")}\n`);
   return report;
+}
+
+async function pollIndexerHealthEndpoint(
+  io: Phase21IndexerComposeSmokeIo,
+  parsed: ParsedArgs,
+): Promise<{ attempts: number; reachable: boolean; readyForTraffic: boolean }> {
+  if (!parsed.healthUrl) return { attempts: 0, reachable: false, readyForTraffic: false };
+  for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
+    if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
+    try {
+      const response = await io.requestJson({ method: "GET", url: parsed.healthUrl });
+      const body = response.body as { authority?: unknown; endpoint?: unknown; readyForTraffic?: unknown };
+      if (
+        body.authority === "non_canonical_indexer_health_endpoint" &&
+        body.endpoint === INDEXER_HEALTH_PATH &&
+        typeof body.readyForTraffic === "boolean"
+      ) {
+        return { attempts: attempt, reachable: true, readyForTraffic: body.readyForTraffic };
+      }
+    } catch {
+      // Keep polling until the container has bound the HTTP port.
+    }
+  }
+  return { attempts: parsed.pollAttempts, reachable: false, readyForTraffic: false };
 }
 
 async function pollIndexerStartupLogs(
@@ -237,6 +293,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     if (arg === "--compose") parsed.composePath = value;
     else if (arg === "--out") parsed.outPath = value;
     else if (arg === "--indexer-service") parsed.indexerService = value;
+    else if (arg === "--health-url") parsed.healthUrl = value;
     else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
     else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
@@ -269,6 +326,20 @@ function redactSecrets(value: string): string {
     .replace(/([?&](?:apikey|api_key|key|token|password)=)[^&\s]+/gi, "$1<redacted>");
 }
 
+function redactUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    const auth = url.username || url.password ? "<redacted>@" : "";
+    const query =
+      url.searchParams.size > 0
+        ? `?${[...url.searchParams.keys()].map((key) => `${key}=<redacted>`).join("&")}`
+        : "";
+    return `${url.protocol}//${auth}${url.host}${url.pathname}${query}`;
+  } catch {
+    return "<redacted-url>";
+  }
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -290,6 +361,14 @@ const nodeIo: Phase21IndexerComposeSmokeIo = {
         stderr: failure.stderr ?? failure.message ?? String(error),
       };
     }
+  },
+  requestJson: async (request) => {
+    const response = await fetch(request.url, { method: request.method });
+    const text = await response.text();
+    return {
+      statusCode: response.status,
+      body: text ? (JSON.parse(text) as unknown) : {},
+    };
   },
   stdout: (text) => process.stdout.write(text),
   stderr: (text) => process.stderr.write(text),

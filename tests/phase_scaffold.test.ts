@@ -8822,12 +8822,32 @@ export_path="../../../../build/exports/production/index.html"
       );
       const calls: string[] = [];
       const report = await runPhase21IndexerComposeSmokeCli(
-        ["--compose", composePath, "--poll-attempts", "2", "--poll-delay-ms", "0", "--out", outPath, "--pretty"],
+        [
+          "--compose",
+          composePath,
+          "--health-url",
+          "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+          "--poll-attempts",
+          "2",
+          "--poll-delay-ms",
+          "0",
+          "--out",
+          outPath,
+          "--pretty",
+        ],
         {
           readText: (path) => readFile(path, "utf8"),
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,
           stderr: () => undefined,
+          requestJson: async () => ({
+            statusCode: 503,
+            body: {
+              authority: "non_canonical_indexer_health_endpoint",
+              endpoint: "/phase08/indexer/health",
+              readyForTraffic: false,
+            },
+          }),
           run: async (_command, args) => {
             calls.push(args.join(" "));
             if (args.includes("config")) return { exitCode: 0, stdout: "", stderr: "" };
@@ -8854,10 +8874,15 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("compose_stack_started");
       expect(report.checks).toContain("indexer_container_running_or_healthy");
       expect(report.checks).toContain("indexer_startup_smoke_passed_in_container_logs");
+      expect(report.checks).toContain("indexer_health_endpoint_reachable");
+      expect(report.checks).toContain("indexer_health_endpoint_non_canonical_body_valid");
       expect(report.checks).toContain("compose_stack_torn_down");
+      expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
+      expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");
       expect(calls.some((call) => call.includes("down -v"))).toBe(true);
       expect(persisted).toContain("phase21.indexer_compose_smoke.v1");
+      expect(persisted).not.toContain("operator:secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -8880,6 +8905,7 @@ export_path="../../../../build/exports/production/index.html"
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,
           stderr: () => undefined,
+          requestJson: async () => ({ statusCode: 503, body: {} }),
           run: async (_command, args) => {
             calls.push(args.join(" "));
             if (args.includes("config") || args.includes("up") || args.includes("down")) {
@@ -8907,6 +8933,9 @@ export_path="../../../../build/exports/production/index.html"
       writeText: async () => undefined,
       stdout: () => undefined,
       stderr: () => undefined,
+      requestJson: async () => {
+        throw new Error("http should not be called");
+      },
       run: async () => {
         throw new Error("docker should not be called");
       },
