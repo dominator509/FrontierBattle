@@ -7,6 +7,42 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
 
+const LOCALIZATION_CATALOG := {
+	"phase21.gameplay_flow.title": "Frontier battle run",
+	"phase21.gameplay_flow.authority": "Preview only - validator and chain confirmation required",
+	"phase21.gameplay_flow.status": "Flow evidence",
+	"phase21.gameplay_flow.high_risk_warning": "High-risk session warning",
+	"phase21.gameplay_flow.confirm_high_risk": "Confirm risk",
+	"phase21.gameplay_flow.cancel_high_risk": "Cancel",
+	"phase21.gameplay_flow.nav.world": "World",
+	"phase21.gameplay_flow.nav.combat": "Combat",
+	"phase21.gameplay_flow.nav.progression": "Progression",
+	"phase21.gameplay_flow.nav.settlement": "Settlement",
+	"phase21.gameplay_flow.nav.variants": "Variants",
+	"phase21.gameplay_flow.section.world": "World handoff",
+	"phase21.gameplay_flow.section.combat": "Combat result",
+	"phase21.gameplay_flow.section.progression": "Progression preview",
+	"phase21.gameplay_flow.section.settlement": "Settlement candidate",
+	"phase21.gameplay_flow.section.variants": "Settlement variants",
+	"phase21.gameplay_flow.action.enter_zone": "Enter zone",
+	"phase21.gameplay_flow.action.resolve_attack": "Resolve attack",
+	"phase21.gameplay_flow.action.preview_progression": "Preview progression",
+	"phase21.gameplay_flow.action.package_settlement_candidate": "Package candidate",
+	"phase21.gameplay_flow.action.review_settlement_variants": "Review variants",
+	"phase21.high_risk.lootable_arena": "Lootable arena",
+	"phase21.high_risk.hostile_zone_pvp": "Hostile-zone PvP",
+	"phase21.high_risk.bounty_pursuit": "Bounty pursuit",
+	"phase21.high_risk.hardcore_zone": "Hardcore zone",
+	"phase21.high_risk.confirmation.lootable_match": "Loot may transfer",
+	"phase21.high_risk.confirmation.at_risk_inventory": "Inventory at risk",
+	"phase21.high_risk.confirmation.hostile_zone": "Hostile zone",
+	"phase21.high_risk.confirmation.corpse_ghost_risk": "Corpse and ghost risk",
+	"phase21.high_risk.confirmation.bounty_exception": "Bounty exception",
+	"phase21.high_risk.confirmation.pvp_exposure": "PvP exposure",
+	"phase21.high_risk.confirmation.hardcore_death": "Hardcore death risk",
+	"phase21.high_risk.confirmation.resurrection_window": "Resurrection window"
+}
+
 const DEFAULT_ENCOUNTER := {
 	"match_id": "phase21_integrated_flow_match",
 	"ruleset_id": "phase10_20260521",
@@ -132,6 +168,7 @@ func run_default_flow() -> Dictionary:
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
 		"ui_accessibility": {},
+		"localization_catalog": {},
 		"platform_smoke": {},
 		"rendered_layout_smoke": {}
 	}
@@ -147,6 +184,7 @@ func run_default_flow() -> Dictionary:
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
+	last_flow_summary["localization_catalog"] = localization_catalog_snapshot()
 	last_flow_summary["ui_accessibility"] = ui_accessibility_snapshot()
 	last_flow_summary["platform_smoke"] = platform_smoke_snapshot()
 	last_flow_summary["rendered_layout_smoke"] = rendered_layout_smoke_snapshot()
@@ -543,34 +581,43 @@ func ui_accessibility_snapshot() -> Dictionary:
 		if label.name != "" and label.text != "":
 			named_labels.append(label.name)
 	return {
-		"localization_keys": [
-			"phase21.gameplay_flow.title",
-			"phase21.gameplay_flow.authority",
-			"phase21.gameplay_flow.status",
-			"phase21.gameplay_flow.high_risk_warning",
-			"phase21.gameplay_flow.confirm_high_risk",
-			"phase21.gameplay_flow.cancel_high_risk",
-			"phase21.gameplay_flow.nav.world",
-			"phase21.gameplay_flow.nav.combat",
-			"phase21.gameplay_flow.nav.progression",
-			"phase21.gameplay_flow.nav.settlement",
-			"phase21.gameplay_flow.nav.variants",
-			"phase21.gameplay_flow.section.world",
-			"phase21.gameplay_flow.section.combat",
-			"phase21.gameplay_flow.section.progression",
-			"phase21.gameplay_flow.section.settlement",
-			"phase21.gameplay_flow.section.variants",
-			"phase21.gameplay_flow.action.enter_zone",
-			"phase21.gameplay_flow.action.resolve_attack",
-			"phase21.gameplay_flow.action.preview_progression",
-			"phase21.gameplay_flow.action.package_settlement_candidate",
-			"phase21.gameplay_flow.action.review_settlement_variants"
-		],
+		"localization_keys": _base_localization_keys(),
 		"named_label_count": named_labels.size(),
 		"focus_mode": int(focus_mode),
 		"authority_warning_visible": _authority_label.text.contains("NOT_CANONICAL"),
 		"touch_minimum_px": 44,
 		"authority": "CLIENT_UI_ACCESSIBILITY_SMOKE_ONLY"
+	}
+
+func localization_catalog_snapshot() -> Dictionary:
+	var required_keys: Array[String] = _base_localization_keys()
+	for session_type in ["lootable_arena", "hostile_zone_pvp", "bounty_pursuit", "hardcore_zone"]:
+		for key in _high_risk_localization_keys(session_type, _risk_gate_required_warnings(session_type)):
+			if not required_keys.has(key):
+				required_keys.append(key)
+	var missing_keys: Array[String] = []
+	var empty_keys: Array[String] = []
+	var display_pairs: Array[Dictionary] = []
+	for key in required_keys:
+		var display_text := _localized(key)
+		display_pairs.append({"key": key, "text": display_text})
+		if not LOCALIZATION_CATALOG.has(key):
+			missing_keys.append(key)
+		elif display_text.strip_edges() == "":
+			empty_keys.append(key)
+	return {
+		"schema_version": "phase21.gameplay_flow.localization_catalog.v1",
+		"authority": "CLIENT_LOCALIZATION_CATALOG_NOT_CANONICAL",
+		"locale": "en_US",
+		"required_key_count": required_keys.size(),
+		"catalog_entry_count": LOCALIZATION_CATALOG.size(),
+		"required_keys": required_keys,
+		"display_pairs": display_pairs,
+		"missing_keys": missing_keys,
+		"empty_keys": empty_keys,
+		"all_required_keys_present": missing_keys.is_empty(),
+		"all_display_text_non_empty": empty_keys.is_empty(),
+		"catalog_hash": _hash(display_pairs)
 	}
 
 func rendered_layout_smoke_snapshot() -> Dictionary:
@@ -1013,14 +1060,14 @@ func _build_ui() -> void:
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
-	_title_label.text = "phase21.gameplay_flow.title"
-	_authority_label.text = "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL"
-	_flow_label.text = "phase21.gameplay_flow.status:%s" % last_flow_summary.get("flow_hash", "pending")
-	_nav_world_button.text = "phase21.gameplay_flow.nav.world"
-	_nav_combat_button.text = "phase21.gameplay_flow.nav.combat"
-	_nav_progression_button.text = "phase21.gameplay_flow.nav.progression"
-	_nav_settlement_button.text = "phase21.gameplay_flow.nav.settlement"
-	_nav_variants_button.text = "phase21.gameplay_flow.nav.variants"
+	_title_label.text = _localized("phase21.gameplay_flow.title")
+	_authority_label.text = "%s | CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL" % _localized("phase21.gameplay_flow.authority")
+	_flow_label.text = "%s: %s" % [_localized("phase21.gameplay_flow.status"), last_flow_summary.get("flow_hash", "pending")]
+	_nav_world_button.text = _localized("phase21.gameplay_flow.nav.world")
+	_nav_combat_button.text = _localized("phase21.gameplay_flow.nav.combat")
+	_nav_progression_button.text = _localized("phase21.gameplay_flow.nav.progression")
+	_nav_settlement_button.text = _localized("phase21.gameplay_flow.nav.settlement")
+	_nav_variants_button.text = _localized("phase21.gameplay_flow.nav.variants")
 	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
 
@@ -1032,32 +1079,62 @@ func _redraw_section_panels() -> void:
 	for section in scene_state.get("sections", []):
 		sections[str(section.get("section_id", ""))] = section
 	_world_section_label.text = _section_text(sections.get("world", {}), "phase21.gameplay_flow.section.world")
-	_world_section_button.text = "phase21.gameplay_flow.action.enter_zone"
+	_world_section_button.text = _localized("phase21.gameplay_flow.action.enter_zone")
 	_combat_section_label.text = _section_text(sections.get("combat", {}), "phase21.gameplay_flow.section.combat")
-	_combat_section_button.text = "phase21.gameplay_flow.action.resolve_attack"
+	_combat_section_button.text = _localized("phase21.gameplay_flow.action.resolve_attack")
 	_progression_section_label.text = _section_text(sections.get("progression", {}), "phase21.gameplay_flow.section.progression")
-	_progression_section_button.text = "phase21.gameplay_flow.action.preview_progression"
+	_progression_section_button.text = _localized("phase21.gameplay_flow.action.preview_progression")
 	_settlement_section_label.text = _section_text(sections.get("settlement", {}), "phase21.gameplay_flow.section.settlement")
-	_settlement_section_button.text = "phase21.gameplay_flow.action.package_settlement_candidate"
+	_settlement_section_button.text = _localized("phase21.gameplay_flow.action.package_settlement_candidate")
 	_variants_section_label.text = _section_text(sections.get("variants", {}), "phase21.gameplay_flow.section.variants")
-	_variants_section_button.text = "phase21.gameplay_flow.action.review_settlement_variants"
+	_variants_section_button.text = _localized("phase21.gameplay_flow.action.review_settlement_variants")
 
 func _section_text(section: Dictionary, fallback_key: String) -> String:
 	if section.is_empty():
-		return fallback_key + ":pending"
-	return "%s:%s" % [section.get("title_key", fallback_key), section.get("section_hash", "pending")]
+		return "%s: pending" % _localized(fallback_key)
+	return "%s: %s" % [_localized(str(section.get("title_key", fallback_key))), section.get("section_hash", "pending")]
 
 func _redraw_high_risk_confirmation(report: Dictionary) -> void:
 	if not is_instance_valid(_risk_warning_label):
 		return
-	_risk_warning_label.text = "phase21.gameplay_flow.high_risk_warning:%s:%d" % [
-		report.get("session_type", "pending"),
+	var session_key := "phase21.high_risk." + str(report.get("session_type", "pending"))
+	_risk_warning_label.text = "%s: %s (%d missing)" % [
+		_localized("phase21.gameplay_flow.high_risk_warning"),
+		_localized(session_key),
 		report.get("missing_confirmations", []).size()
 	]
-	_risk_confirm_button.text = "phase21.gameplay_flow.confirm_high_risk"
+	_risk_confirm_button.text = _localized("phase21.gameplay_flow.confirm_high_risk")
 	_risk_confirm_button.disabled = not bool(report.get("requires_confirmation", false))
-	_risk_cancel_button.text = "phase21.gameplay_flow.cancel_high_risk"
+	_risk_cancel_button.text = _localized("phase21.gameplay_flow.cancel_high_risk")
 	_risk_cancel_button.disabled = false
+
+func _base_localization_keys() -> Array[String]:
+	return [
+		"phase21.gameplay_flow.title",
+		"phase21.gameplay_flow.authority",
+		"phase21.gameplay_flow.status",
+		"phase21.gameplay_flow.high_risk_warning",
+		"phase21.gameplay_flow.confirm_high_risk",
+		"phase21.gameplay_flow.cancel_high_risk",
+		"phase21.gameplay_flow.nav.world",
+		"phase21.gameplay_flow.nav.combat",
+		"phase21.gameplay_flow.nav.progression",
+		"phase21.gameplay_flow.nav.settlement",
+		"phase21.gameplay_flow.nav.variants",
+		"phase21.gameplay_flow.section.world",
+		"phase21.gameplay_flow.section.combat",
+		"phase21.gameplay_flow.section.progression",
+		"phase21.gameplay_flow.section.settlement",
+		"phase21.gameplay_flow.section.variants",
+		"phase21.gameplay_flow.action.enter_zone",
+		"phase21.gameplay_flow.action.resolve_attack",
+		"phase21.gameplay_flow.action.preview_progression",
+		"phase21.gameplay_flow.action.package_settlement_candidate",
+		"phase21.gameplay_flow.action.review_settlement_variants"
+	]
+
+func _localized(key: String) -> String:
+	return str(LOCALIZATION_CATALOG.get(key, key))
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)

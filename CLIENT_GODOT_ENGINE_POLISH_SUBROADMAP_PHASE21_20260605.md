@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, and section/action localization keys. Final art/content polish for production scenes remains external to this scaffold.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, and a deterministic `en_US` display catalog that fails tests on missing or empty required UI text. Final art/content polish for production scenes remains external to this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
