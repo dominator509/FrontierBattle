@@ -1,0 +1,102 @@
+# CLIENT / GODOT ENGINE POLISH SUB-ROADMAP - PHASE 21 - 20260605
+
+## Source Alignment
+
+This sub-roadmap implements the client lane from `ARCHITECTURE.md` sections 5.1-5.3 and the remaining Godot/client gaps in `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+The target runtime path is:
+
+```text
+indexed canon/world view
+-> local scene assembly
+-> deterministic combat
+-> RPG progression preview
+-> world return/handoff
+-> validator/indexer settlement handoff
+```
+
+The client must remain non-canonical. It may preview, simulate, and package evidence. It must not apply official progression, settle economy, or mutate canonical world state.
+
+## Numbered Coding System
+
+### 1. Broader Production Gameplay Scene Integration
+
+1.1. Add an integrated Phase 21 gameplay flow controller that composes the existing Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client.
+
+1.2. Expose deterministic summary APIs from the integrated controller so tests can assert gameplay state without relying on visual rendering only.
+
+1.3. Add a fixture-backed happy path for entering a frontier zone, starting combat, resolving an attack, previewing progression, returning to world context, and creating a settlement candidate recommendation.
+
+1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
+
+Status: 1.1-1.3 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`; 1.4 remains open.
+
+### 2. Combat -> RPG -> World -> Settlement Runtime Flow
+
+2.1. Feed Phase 10 combat result summaries into Phase 11 progression preview using stable combat result hashes.
+
+2.2. Build validator/indexer review handoff from the progression result and session evidence hashes.
+
+2.3. Carry Phase 12 world encounter handoff and warning context into the flow summary.
+
+2.4. Run the Phase 15 settlement pipeline client and preserve that the output is a settlement candidate recommendation, not finality.
+
+2.5. Expand beyond the happy path with lootable, hardcore, bounty, corpse/ghost, land/storage/shop/title, and unsafe-client-request scenarios.
+
+Status: 2.1-2.4 implemented locally in the integrated flow controller; 2.5 remains open.
+
+### 3. Deterministic Runtime Tests Beyond Scaffold Smoke
+
+3.1. Add a Godot scaffold test that runs the integrated flow twice and requires identical flow hashes.
+
+3.2. Assert stable combat, progression, and world-return hashes.
+
+3.3. Assert client authority boundaries for combat result validation, official progression application, canonical authority, and settlement finality.
+
+3.4. Add negative tests for reordered commands, tampered progression payloads, unsafe settlement requests, and mismatched world handoffs.
+
+Status: 3.1-3.3 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`; 3.4 remains open.
+
+### 4. UI / Accessibility / Localization Polish
+
+4.1. Add actual scene-facing UI labels for the integrated flow and expose named controls for testability.
+
+4.2. Use localization-key shaped text for the integrated flow labels instead of prose-only hardcoded strings.
+
+4.3. Expose accessibility smoke metadata for named labels, authority warnings, focus behavior, and minimum touch target assumptions.
+
+4.4. Replace smoke metadata with deeper rendered layout/accessibility checks for the final production scenes.
+
+4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
+
+Status: 4.1-4.3 implemented as local smoke metadata; 4.4-4.5 remain open.
+
+### 5. Mobile / Desktop / Web Smoke Coverage
+
+5.1. Add local viewport profile smoke checks for mobile portrait, desktop, and web dimensions.
+
+5.2. Assert the integrated flow summary is available across those viewport profiles.
+
+5.3. Extend smoke checks into real rendered layout checks for key controls and text overlap.
+
+5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
+
+Status: 5.1-5.2 implemented as local smoke metadata; 5.3-5.4 remain open.
+
+## Next Coding Steps
+
+1. Add negative deterministic-flow tests for tampered/reordered combat and progression data.
+2. Expand the integrated flow with a high-risk lootable/hardcore warning-confirmation path.
+3. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
+4. Wire the integrated flow into an export smoke entry path once the production route is selected.
+
+## External Boundaries
+
+The following are not complete from local code alone:
+
+- Signed/platform-approved exports.
+- iOS export execution with real Apple credentials.
+- App-store/platform approval.
+- Deployed validator/indexer service proof.
+- Live production anti-cheat/risk feeds.
+- Production settlement finality.

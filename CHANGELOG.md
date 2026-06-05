@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-05 - Phase 21 Integrated Godot Gameplay Flow
+- Added `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` with a numbered coding ladder for the requested client/Godot polishing lane.
+- Added `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, an integrated local controller that composes the Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client.
+- Expanded the Godot scaffold runner from 28 to 29 checks to prove a deterministic combat -> RPG progression -> world handoff -> settlement candidate flow, including stable flow hashes, client non-canonical authority boundaries, UI/accessibility smoke metadata, and mobile/desktop/web viewport smoke profiles.
+- This reduces the broader gameplay-scene integration and deterministic runtime-flow gaps locally. Signed/platform-approved exports, deeper rendered layout checks, high-risk confirmation UX, deployed validator/indexer proof, and production approvals remain incomplete.
+
 ## 2026-06-04 - Phase 21 Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load `MOCK_BASE_SEPOLIA_LOGS_PATH` fixture logs and answer `eth_getLogs` with address, block-range, and topic filtering.
 - Extended `npm run indexer:container-package` with `--compose-mock-rpc-logs <logs.json>` so generated Docker Compose rehearsals can mount deterministic mock-RPC logs into the sidecar.

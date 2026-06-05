@@ -13,6 +13,7 @@ func _init() -> void:
 	_test_phase10_expanded_encounter_fixture_scene()
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
+	_test_phase21_integrated_gameplay_flow_scene()
 	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
 	_test_phase17_local_mod_loader_runtime()
@@ -33,7 +34,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 28 checks")
+		print("Godot phase scaffold tests passed: 29 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -379,6 +380,34 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
 	_expect(snapshot.get("verified_asset_packages", {}).has("phase12-hardcore-field"), "phase12 world map scene records verified local asset package")
+	view.free()
+
+func _test_phase21_integrated_gameplay_flow_scene() -> void:
+	var view = load("res://src/runtime/phase21_gameplay_flow_view_20260605.gd").new()
+	var first: Dictionary = view.run_default_flow()
+	var second: Dictionary = view.run_default_flow()
+	_expect(first.get("schema_version") == "phase21.gameplay_flow.v1", "phase21 gameplay flow uses versioned schema")
+	_expect(first.get("authority") == "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL", "phase21 gameplay flow preserves client non-canonical authority")
+	_expect(first.get("canonical_authority") == false, "phase21 gameplay flow is not canonical authority")
+	_expect(first.get("settlement_authority") == false, "phase21 gameplay flow is not settlement authority")
+	_expect(first.get("combat_started") == true, "phase21 gameplay flow starts integrated combat scene")
+	_expect(first.get("combat_result", {}).get("validation_status") == "UNVALIDATED_CLIENT_SUMMARY", "phase21 gameplay flow keeps combat result unvalidated")
+	_expect(str(first.get("combat_result_hash", "")).begins_with("sha256:"), "phase21 gameplay flow creates combat result hash")
+	_expect(str(first.get("progression_result_hash", "")).begins_with("sha256:"), "phase21 gameplay flow creates progression candidate hash")
+	_expect(first.get("review_handoff", {}).get("requires_validator_review") == true, "phase21 gameplay flow requires validator review")
+	_expect(first.get("review_handoff", {}).get("client_can_apply_official_progression") == false, "phase21 gameplay flow blocks client-applied official progression")
+	_expect(first.get("world_handoff", {}).get("requires_validator_review") == true, "phase21 gameplay flow carries world combat handoff")
+	_expect(first.get("settlement_recommendation", {}).get("recommendation") == "settlement_candidate", "phase21 gameplay flow creates settlement candidate recommendation")
+	_expect(first.get("settlement_recommendation", {}).get("canonical_change") == false, "phase21 gameplay settlement recommendation is not canonical change")
+	_expect(first.get("flow_hash") == second.get("flow_hash"), "phase21 gameplay flow hash is deterministic across repeated runs")
+	_expect(first.get("ui_accessibility", {}).get("authority_warning_visible") == true, "phase21 gameplay flow exposes authority warning for UI")
+	_expect(first.get("ui_accessibility", {}).get("named_label_count") >= 3, "phase21 gameplay flow has named UI labels")
+	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.title"), "phase21 gameplay flow exposes localization keys")
+	var platform_profiles: Array = first.get("platform_smoke", {}).get("profiles", [])
+	_expect(platform_profiles.size() == 3, "phase21 gameplay flow covers mobile desktop web smoke profiles")
+	for profile in platform_profiles:
+		_expect(profile.get("min_touch_target_ok") == true, "phase21 gameplay flow viewport profile keeps minimum touch target viable")
+		_expect(profile.get("flow_summary_available") == true, "phase21 gameplay flow viewport smoke has flow summary")
 	view.free()
 
 func _test_phase14_visual_debug_overlay_scene() -> void:

@@ -114,7 +114,7 @@ Current known counts:
 
 - Vitest: 184 tests passing.
 - Foundry: 36 tests passing in full contract run.
-- Godot phase scaffold: 28 checks passing.
+- Godot phase scaffold: 29 checks passing.
 
 Foundry may emit source-parser or Etherscan config warnings during local dry-run workflows, but the current gate exits 0 when healthy.
 
@@ -347,6 +347,13 @@ rtk npm run settlement:execute -- --package settlement-package.json --policy val
 - The restore drill now strips psql-only dump meta-command lines and schema-qualifies verification counts.
 - This is local Docker proof only, not deployed production database or external DR approval evidence.
 
+## Current Client/Godot Integration Evidence
+
+- `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` records the numbered client/Godot polishing roadmap for broader scene integration, combat -> RPG -> world -> settlement handoff flow, deterministic runtime tests, UI/accessibility/localization smoke, and mobile/desktop/web smoke.
+- `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` composes the existing Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client into one deterministic local flow.
+- `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd` now proves 29 checks, including stable integrated flow hashes, validator/indexer review requirements, settlement-candidate recommendation only, client non-canonical/non-settlement authority, UI/accessibility smoke metadata, and mobile/desktop/web viewport smoke profiles.
+- This is local runtime evidence only. Richer production scenes, negative/tamper full-flow tests, final rendered layout/accessibility validation, signed/platform-approved exports, deployed validator/indexer evidence, and release approvals remain incomplete.
+
 ## Remaining External Evidence Gaps
 
 These are still incomplete unless a future run proves otherwise:
@@ -373,7 +380,7 @@ Next best roadmap-backed steps are:
 1. Wire the ready Base Sepolia indexer handoff into a hosted/deployed service environment when a hosting target exists. Local `indexer:runtime-env`, `indexer:container-package`, `indexer:compose-smoke`, `indexer:startup-smoke`, supervised `start:indexer`, `indexer:rebuild-script`, `indexer:settlement-rebuild`, `indexer:title-rebuild`, mock-RPC fixture-log filtering, expected settlement/economy mirror smoke checks, and service-runtime dispatch already cover startup env generation, container packaging, local compose execution, dependency probing, Phase 08 canon/health, Phase 21 settlement/economy/title routes, live mirror persistence, and chain recovery.
 2. Run real deployed indexer/validator monitor evidence only if hosted URLs are available.
 3. Run deployed production Postgres dry-run/restore evidence when a hosted database target exists.
-4. Continue broader Godot production runtime validation, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
+4. Continue the client/Godot polishing sub-roadmap with negative/tamper full-flow tests, high-risk confirmation UX, deeper rendered layout smoke for mobile/desktop/web, actual export signing, formal governance/timelock/gas review, and external audit work as roadmap docs rank them.
 
 ## Validation And Commit Pattern
 
