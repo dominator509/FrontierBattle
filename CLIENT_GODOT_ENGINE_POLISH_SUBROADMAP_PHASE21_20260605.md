@@ -43,7 +43,7 @@ Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/ph
 
 2.5. Expand beyond the happy path with lootable, hardcore, bounty, corpse/ghost, land/storage/shop/title, and unsafe-client-request scenarios.
 
-Status: 2.1-2.5 implemented locally in the integrated flow controller, including lootable, hostile, bounty, hardcore confirmation handoffs; corpse/ghost, land/storage, shop/title, and vehicle/title settlement-variant handoff cases; a three-case runtime fixture matrix for lootable level gain, hostile-zone progression hold, and bounty review flows; and a Phase 21 Godot `IndexerApiAdapter` handoff that prepares Phase 08 canon sync plus Phase 21 settlement, economy, and title read requests while validating HTTP-style non-canonical mirror response authority. These remain non-canonical client evidence packages until validator/indexer review and on-chain confirmation.
+Status: 2.1-2.5 implemented locally in the integrated flow controller, including lootable, hostile, bounty, hardcore confirmation handoffs; corpse/ghost, land/storage, shop/title, and vehicle/title settlement-variant handoff cases; a three-case runtime fixture matrix for lootable level gain, hostile-zone progression hold, and bounty review flows; and a Phase 21 Godot `IndexerApiAdapter` handoff that prepares executable-safe Phase 08 canon sync plus Phase 21 settlement, economy, and title HTTP POST request plans while validating HTTP-style non-canonical mirror response authority. These remain non-canonical client evidence packages until validator/indexer review and on-chain confirmation.
 
 ### 3. Deterministic Runtime Tests Beyond Scaffold Smoke
 

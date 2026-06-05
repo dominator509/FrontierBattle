@@ -757,6 +757,33 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	_expect(handoff.get("client_can_apply_canonical_changes") == false, "phase21 indexer adapter blocks client canonical application")
 	_expect(handoff.get("requires_deployed_indexer_for_production") == true, "phase21 indexer adapter preserves deployed-indexer evidence boundary")
 	_expect(str(handoff.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer adapter emits deterministic hash")
+	var credentialed_plan: Dictionary = handoff.get("http_request_plan", {})
+	_expect(credentialed_plan.get("schema_version") == "phase21.client_indexer_http_request_batch.v1", "phase21 indexer adapter emits HTTP request plan schema")
+	_expect(credentialed_plan.get("status") == "blocked", "phase21 indexer adapter blocks credentialed executable URLs")
+	_expect(credentialed_plan.get("canonical_authority") == false, "phase21 indexer HTTP request plan cannot claim canonical authority")
+	_expect(credentialed_plan.get("settlement_authority") == false, "phase21 indexer HTTP request plan cannot settle")
+	_expect(int(credentialed_plan.get("request_count", 0)) == 5, "phase21 indexer HTTP request plan covers required reads")
+	_expect(int(credentialed_plan.get("executable_request_count", 0)) == 0, "phase21 indexer HTTP request plan with credentialed URL exposes no executable requests")
+	_expect(credentialed_plan.get("blockers", []).has("phase08_verified_canon_sync_http_request_credentialed_base_url_blocked"), "phase21 indexer HTTP request plan reports credential blocker")
+	var local_adapter = load("res://src/adapters/Phase21IndexerApiAdapter.gd").new()
+	local_adapter.configure({"base_url": "http://127.0.0.1:8788"})
+	var local_handoff: Dictionary = local_adapter.build_phase21_client_readiness_handoff({
+		"chain_id": 84532,
+		"zone_id": "frontier_pass",
+		"account": "0x1111111111111111111111111111111111111111",
+		"title_id": "0x" + "7".repeat(64)
+	})
+	var local_plan: Dictionary = local_handoff.get("http_request_plan", {})
+	_expect(local_plan.get("status") == "ready", "phase21 indexer HTTP request plan is executable for local endpoint")
+	_expect(local_plan.get("all_requests_safe_for_execution") == true, "phase21 indexer HTTP request plan marks local requests safe")
+	_expect(int(local_plan.get("executable_request_count", 0)) == 5, "phase21 indexer HTTP request plan exposes all local endpoint requests")
+	_expect(local_plan.get("checks", []).has("phase21_indexer_http_request_batch_ready"), "phase21 indexer HTTP request plan emits ready check")
+	_expect(str(local_plan.get("request_batch_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP request plan emits deterministic hash")
+	for planned_request in local_plan.get("requests", []):
+		_expect(planned_request.get("method") == "POST", "phase21 indexer HTTP request plan uses POST")
+		_expect(str(planned_request.get("url", "")).begins_with("http://127.0.0.1:8788/"), "phase21 indexer HTTP request plan builds executable local URL")
+		_expect(planned_request.get("headers", []).has("Content-Type: application/json"), "phase21 indexer HTTP request plan includes JSON content header")
+		_expect(str(planned_request.get("body_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP request plan hashes request body")
 	var http_validation: Dictionary = adapter.validate_http_response_batch(
 		handoff.get("requests", []),
 		adapter.build_simulated_http_results({

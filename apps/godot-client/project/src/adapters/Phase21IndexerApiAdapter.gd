@@ -71,6 +71,7 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 		"requests": requests,
 		"validated_response_count": int(validation.get("validated_response_count", 0)),
 		"all_required_endpoints_prepared": requests.size() == 5,
+		"http_request_plan": build_http_request_batch(requests),
 		"all_responses_non_canonical": validation.get("all_responses_non_canonical", false),
 		"client_can_apply_canonical_changes": false,
 		"requires_deployed_indexer_for_production": true,
@@ -81,6 +82,66 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 			"deployed_indexer_endpoint_evidence_remains_external"
 		],
 		"handoff_hash": _hash({"requests": requests, "validation": validation})
+	}
+
+func build_http_request_batch(requests: Array) -> Dictionary:
+	var planned_requests: Array[Dictionary] = []
+	var checks: Array[String] = []
+	var blockers: Array[String] = []
+	for request in requests:
+		var endpoint_id := str(request.get("endpoint_id", ""))
+		var path := str(request.get("path", ""))
+		var body: Dictionary = request.get("body", {})
+		if endpoint_id.is_empty():
+			blockers.append("indexer_http_request_endpoint_id_missing")
+			continue
+		if not path.begins_with("/"):
+			blockers.append("%s_http_request_path_invalid" % endpoint_id)
+			continue
+		var full_url := "%s%s" % [base_url, path]
+		var request_blockers: Array[String] = []
+		if _url_contains_credentials(base_url):
+			request_blockers.append("%s_http_request_credentialed_base_url_blocked" % endpoint_id)
+		if not _is_local_base_url(base_url) and not base_url.begins_with("https://"):
+			request_blockers.append("%s_http_request_deployed_endpoint_requires_https" % endpoint_id)
+		blockers.append_array(request_blockers)
+		var body_text := JSON.stringify(body)
+		var planned := {
+			"endpoint_id": endpoint_id,
+			"method": "POST",
+			"path": path,
+			"url_redacted": _redact_url(full_url),
+			"headers": ["Accept: application/json", "Content-Type: application/json"],
+			"body_text": body_text,
+			"body_hash": _hash(body),
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"safe_for_execution": request_blockers.is_empty()
+		}
+		if request_blockers.is_empty():
+			planned["url"] = full_url
+			checks.append("%s_http_request_ready" % endpoint_id)
+		planned_requests.append(planned)
+	var all_safe := blockers.is_empty() and planned_requests.size() == requests.size()
+	if all_safe:
+		checks.append("phase21_indexer_http_request_batch_ready")
+	return {
+		"schema_version": "phase21.client_indexer_http_request_batch.v1",
+		"authority": "CLIENT_INDEXER_HTTP_REQUEST_PLAN_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"request_count": requests.size(),
+		"executable_request_count": planned_requests.filter(func(item): return item.get("safe_for_execution") == true).size(),
+		"all_requests_safe_for_execution": all_safe,
+		"status": "ready" if all_safe else "blocked",
+		"requests": planned_requests,
+		"checks": checks,
+		"blockers": blockers,
+		"warnings": [
+			"http_request_plan_is_client_read_plumbing_not_deployed_endpoint_evidence",
+			"client_indexer_reads_remain_rebuildable_non_canonical_mirror_reads"
+		],
+		"request_batch_hash": _hash({"requests": planned_requests, "blockers": blockers})
 	}
 
 func validate_http_response_batch(requests: Array, http_results: Dictionary) -> Dictionary:
@@ -274,6 +335,13 @@ func _redact_url(value: String) -> String:
 			if host_part.size() == 2:
 				return "%s://<redacted>@%s" % [scheme_split[0], host_part[1]]
 	return normalized
+
+func _url_contains_credentials(value: String) -> bool:
+	return _normalize_base_url(value).contains("@")
+
+func _is_local_base_url(value: String) -> bool:
+	var normalized := _normalize_base_url(value)
+	return normalized.begins_with("http://127.0.0.1") or normalized.begins_with("http://localhost")
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)
