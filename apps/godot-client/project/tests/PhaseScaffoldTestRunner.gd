@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
 	_test_phase21_integrated_gameplay_flow_scene()
+	_test_phase21_integrated_gameplay_boot_route_smoke()
 	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
 	_test_phase17_local_mod_loader_runtime()
@@ -34,7 +35,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 29 checks")
+		print("Godot phase scaffold tests passed: 30 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -470,6 +471,28 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(negative_report.get("world_handoff_mismatch", {}).get("reason") == "world_handoff_hash_mismatch", "phase21 negative gameplay validation identifies world handoff mismatch")
 	_expect(str(negative_report.get("report_hash", "")).begins_with("sha256:"), "phase21 negative gameplay validation emits deterministic report hash")
 	view.free()
+
+func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
+	var bootstrap = load("res://src/bootstrap/Main.gd").new()
+	bootstrap.name = "Main"
+	bootstrap._ready()
+	var smoke: Dictionary = bootstrap.phase21_boot_route_smoke_snapshot()
+	_expect(smoke.get("schema_version") == "phase21.boot_route_export_smoke.v1", "phase21 boot route smoke uses versioned schema")
+	_expect(smoke.get("authority") == "LOCAL_BOOT_ROUTE_EXPORT_SMOKE_NOT_CANONICAL", "phase21 boot route smoke is non-canonical")
+	_expect(smoke.get("canonical_authority") == false, "phase21 boot route smoke cannot claim canonical authority")
+	_expect(smoke.get("settlement_authority") == false, "phase21 boot route smoke cannot settle")
+	_expect(smoke.get("ok") == true, "phase21 boot route smoke passes local route checks")
+	_expect(smoke.get("main_scene") == "res://scenes/bootstrap.tscn", "phase21 boot route smoke points at bootstrap main scene")
+	_expect(smoke.get("integrated_flow_node") == "Phase21GameplayFlowView", "phase21 boot route smoke mounts integrated flow node")
+	_expect(smoke.get("integrated_flow_resource") == "res://src/runtime/phase21_gameplay_flow_view_20260605.gd", "phase21 boot route smoke exposes integrated flow resource")
+	_expect(smoke.get("export_filter_all_resources") == true, "phase21 boot route smoke detects all-resources export packaging")
+	_expect(smoke.get("main_scene_wired") == true, "phase21 boot route smoke detects project main scene route")
+	_expect(smoke.get("mobile_desktop_web_layout_ok") == true, "phase21 boot route smoke carries rendered layout pass")
+	_expect(str(smoke.get("flow_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits flow hash")
+	_expect(str(smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits layout hash")
+	_expect(smoke.get("checks", []).has("phase21_integrated_flow_mounted"), "phase21 boot route smoke checks integrated flow mount")
+	_expect(smoke.get("blockers", []).is_empty(), "phase21 boot route smoke has no local blockers")
+	bootstrap.free()
 
 func _test_phase14_visual_debug_overlay_scene() -> void:
 	var view = load("res://src/visual/phase14_visual_debug_overlay_20260521.gd").new()

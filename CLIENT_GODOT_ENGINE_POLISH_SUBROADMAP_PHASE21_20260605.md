@@ -81,14 +81,13 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.3 implemented locally for the integrated scene; 5.4 remains open for export/boot-route smoke.
+Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke and all-resources export packaging detection.
 
 ## Next Coding Steps
 
-1. Wire the integrated flow into an export smoke entry path once the production route is selected.
-2. Extend the integrated scene into richer production navigation and controls.
-3. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
-4. Promote rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
+1. Extend the integrated scene into richer production navigation and controls.
+2. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
+3. Promote boot-route and rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
 
 ## External Boundaries
 
