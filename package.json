@@ -32,6 +32,7 @@
     "release:manifest-from-godot-export": "tsx tools/release/phase21_release_manifest_from_godot_export_cli_20260605.ts",
     "release:sign-canon-package": "tsx tools/release/phase21_canon_package_sign_cli_20260531.ts",
     "release:sign-manifest": "tsx tools/release/phase21_release_manifest_sign_cli_20260531.ts",
+    "release:signed-artifact-evidence": "tsx tools/release/phase21_signed_artifact_evidence_cli_20260605.ts",
     "release:verification-bundle": "tsx tools/release/phase21_public_verification_bundle_cli_20260531.ts",
     "settlement:broadcast": "tsx tools/settlement/phase21_settlement_broadcast_cli_20260531.ts",
     "settlement:confirm": "tsx tools/settlement/phase21_settlement_confirm_cli_20260531.ts",
