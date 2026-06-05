@@ -117,6 +117,10 @@ import {
   runPhase21GodotWebExportSmokeCli,
 } from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
 import {
+  buildPhase21GodotWebBrowserSmokeReport,
+  runPhase21GodotWebBrowserSmokeCli,
+} from "../tools/release/phase21_godot_web_browser_smoke_cli_20260605";
+import {
   buildPhase21GodotPlatformPromotionEvidenceReport,
   runPhase21GodotPlatformPromotionEvidenceCli,
 } from "../tools/release/phase21_godot_platform_promotion_evidence_cli_20260605";
@@ -8242,6 +8246,104 @@ export_path="../../../../build/exports/production/index.html"
     expect(started).toBe(false);
     expect(report.blockers).toContain("godot_export_report_not_passed:failed");
     expect(report.blockers).toContain("godot_web_bundle_static_smoke_missing_or_blocked");
+  });
+
+  it("runs local browser smoke against a served Godot Web export when a browser executable is provided", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-web-browser-smoke-"));
+    const webRoot = join(tempDir, "build", "exports", "web");
+    const reportPath = join(tempDir, "godot-export.json");
+    const outputPath = join(tempDir, "web-browser-smoke.json");
+    let serverClosed = false;
+    try {
+      await mkdir(webRoot, { recursive: true });
+      await writeFile(join(webRoot, "index.html"), '<main>FrontierBattle</main><script src="index.js"></script><canvas></canvas>', "utf8");
+      const exportReport = {
+        ...buildPhase21GodotExportReportFixture(["web"]),
+        artifacts: [{ target: "web", artifactPath: join(webRoot, "index.html") }],
+        webBundleStaticSmoke: [{ indexHtmlPath: join(webRoot, "index.html"), blockers: [] }],
+      };
+      await writeFile(reportPath, JSON.stringify(exportReport), "utf8");
+
+      const report = await runPhase21GodotWebBrowserSmokeCli(
+        [
+          "--export-report",
+          reportPath,
+          "--browser-executable",
+          "C:/Program Files/Google/Chrome/Application/chrome.exe",
+          "--out",
+          outputPath,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          startServer: async (root) => {
+            expect(root.replace(/\\/g, "/")).toContain("/build/exports/web");
+            return {
+              url: "http://127.0.0.1:49221",
+              close: async () => {
+                serverClosed = true;
+              },
+            };
+          },
+          runBrowserSmoke: async (input) => ({
+            url: input.url,
+            statusCode: 200,
+            title: "FrontierBattle",
+            readyState: "complete",
+            scriptCount: 1,
+            canvasCount: 1,
+            bodyTextLength: 14,
+            consoleErrors: [],
+            pageErrors: [],
+          }),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.checks).toContain("godot_web_bundle_static_smoke_present");
+      expect(report.checks).toContain("godot_web_browser_page_loaded");
+      expect(report.checks).toContain("godot_web_browser_page_smoke_passed");
+      expect(report.localServer?.crossOriginOpenerPolicy).toBe("same-origin");
+      expect(report.page?.canvasCount).toBe(1);
+      expect(report.blockers).toEqual([]);
+      expect(report.warnings).toContain("godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval");
+      expect(serverClosed).toBe(true);
+      expect(persisted).toContain("phase21.godot_web_browser_smoke.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks local browser smoke before serving when the browser executable is missing", async () => {
+    let started = false;
+    let read = false;
+    const report = await buildPhase21GodotWebBrowserSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      {
+        readText: async () => {
+          read = true;
+          return "{}";
+        },
+        startServer: async () => {
+          started = true;
+          return { url: "http://127.0.0.1:1", close: async () => undefined };
+        },
+        runBrowserSmoke: async () => {
+          throw new Error("should not launch browser");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["browser_executable_path_missing"]);
+    expect(read).toBe(false);
+    expect(started).toBe(false);
   });
 
   it("fails Godot Web export smoke when local hosting omits cross-origin isolation headers", async () => {

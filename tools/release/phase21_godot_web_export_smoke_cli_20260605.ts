@@ -253,7 +253,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
   return parsed;
 }
 
-async function startStaticGodotWebServer(root: string, host: string, port: number): Promise<Phase21GodotWebSmokeServer> {
+export async function startStaticGodotWebServer(root: string, host: string, port: number): Promise<Phase21GodotWebSmokeServer> {
   const absoluteRoot = resolve(root);
   const server = createServer(async (request, response) => {
     try {
