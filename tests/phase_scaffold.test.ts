@@ -293,6 +293,7 @@ import {
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
+import { runPhase21IndexerComposeSmokeCli } from "../tools/indexer/phase21_indexer_compose_smoke_cli_20260604";
 import { runPhase21IndexerContainerPackageCli } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
 import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
 import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
@@ -8800,6 +8801,121 @@ export_path="../../../../build/exports/production/index.html"
       id: 3,
       error: { code: -32601 },
     });
+  });
+
+  it("runs a Phase 21 indexer compose smoke rehearsal and tears down the stack", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-compose-smoke-"));
+    try {
+      const composePath = join(tempDir, "indexer-compose.yml");
+      const outPath = join(tempDir, "compose-smoke-report.json");
+      await writeFile(
+        composePath,
+        [
+          "services:",
+          "  frontierbattle-indexer:",
+          "    image: frontierbattle-indexer:test",
+          "    env_file:",
+          "      - indexer.env",
+          "",
+        ].join("\n"),
+        "utf8",
+      );
+      const calls: string[] = [];
+      const report = await runPhase21IndexerComposeSmokeCli(
+        ["--compose", composePath, "--poll-attempts", "2", "--poll-delay-ms", "0", "--out", outPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          run: async (_command, args) => {
+            calls.push(args.join(" "));
+            if (args.includes("config")) return { exitCode: 0, stdout: "", stderr: "" };
+            if (args.includes("up")) return { exitCode: 0, stdout: "", stderr: "" };
+            if (args.includes("ps")) {
+              return { exitCode: 0, stdout: '{"Name":"frontierbattle-indexer","State":"running","Health":"healthy"}', stderr: "" };
+            }
+            if (args.includes("logs")) {
+              return {
+                exitCode: 0,
+                stdout: '{"status":"started","checks":["startup_smoke_passed","indexer_http_runtime_started"]}',
+                stderr: "",
+              };
+            }
+            if (args.includes("down")) return { exitCode: 0, stdout: "", stderr: "" };
+            return { exitCode: 1, stdout: "", stderr: "unexpected command" };
+          },
+        },
+      );
+
+      const persisted = await readFile(outPath, "utf8");
+      expect(report.status).toBe("passed");
+      expect(report.checks).toContain("compose_config_validated");
+      expect(report.checks).toContain("compose_stack_started");
+      expect(report.checks).toContain("indexer_container_running_or_healthy");
+      expect(report.checks).toContain("indexer_startup_smoke_passed_in_container_logs");
+      expect(report.checks).toContain("compose_stack_torn_down");
+      expect(report.commandLabels).toContain("compose_stack_torn_down");
+      expect(calls.some((call) => call.includes("down -v"))).toBe(true);
+      expect(persisted).toContain("phase21.indexer_compose_smoke.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("tears down the Phase 21 indexer compose stack when startup smoke markers are missing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-compose-smoke-failed-"));
+    try {
+      const composePath = join(tempDir, "indexer-compose.yml");
+      await writeFile(
+        composePath,
+        "services:\n  frontierbattle-indexer:\n    image: frontierbattle-indexer:test\n    env_file:\n      - indexer.env\n",
+        "utf8",
+      );
+      const calls: string[] = [];
+      const report = await runPhase21IndexerComposeSmokeCli(
+        ["--compose", composePath, "--poll-attempts", "1", "--poll-delay-ms", "0"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          run: async (_command, args) => {
+            calls.push(args.join(" "));
+            if (args.includes("config") || args.includes("up") || args.includes("down")) {
+              return { exitCode: 0, stdout: "", stderr: "" };
+            }
+            if (args.includes("ps")) return { exitCode: 0, stdout: '{"State":"running","Health":"healthy"}', stderr: "" };
+            if (args.includes("logs")) return { exitCode: 0, stdout: "started without marker", stderr: "" };
+            return { exitCode: 1, stdout: "", stderr: "unexpected command" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("indexer_startup_smoke_log_marker_missing");
+      expect(report.checks).toContain("compose_stack_torn_down");
+      expect(calls.some((call) => call.includes("down -v"))).toBe(true);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 indexer compose smoke before Docker calls when compose input is incomplete", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(["--compose", "missing-indexer.yml"], {
+      readText: async () => "services:\n  not-the-indexer:\n    image: test\n",
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+      run: async () => {
+        throw new Error("docker should not be called");
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_indexer_service_missing");
+    expect(report.blockers).toContain("compose_indexer_env_file_missing");
+    expect(report.commandLabels).toEqual([]);
   });
 
   it("blocks Phase 21 indexer container packages before writing env files when inputs are not deployable", async () => {

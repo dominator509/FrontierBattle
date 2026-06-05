@@ -1,0 +1,308 @@
+import { execFile } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import { promisify } from "node:util";
+import { pathToFileURL } from "node:url";
+
+export interface Phase21IndexerComposeSmokeReport {
+  schemaVersion: "phase21.indexer_compose_smoke.v1";
+  authority: "non_canonical_indexer_compose_smoke";
+  canonicalAuthority: false;
+  status: "passed" | "failed";
+  composePath: string;
+  indexerService: string;
+  keepRunning: boolean;
+  attempts: number;
+  checks: readonly string[];
+  blockers: readonly string[];
+  warnings: readonly string[];
+  commandLabels: readonly string[];
+}
+
+export interface Phase21IndexerComposeSmokeIo {
+  readText(path: string): Promise<string>;
+  writeText(path: string, text: string): Promise<void>;
+  run(command: string, args: readonly string[]): Promise<CommandResult>;
+  stdout(text: string): void;
+  stderr(text: string): void;
+}
+
+interface CommandResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+interface ParsedArgs {
+  composePath: string;
+  outPath?: string;
+  indexerService: string;
+  pollAttempts: number;
+  pollDelayMs: number;
+  keepRunning: boolean;
+  pretty: boolean;
+}
+
+const execFileAsync = promisify(execFile);
+const DEFAULT_INDEXER_SERVICE = "frontierbattle-indexer";
+const USAGE = [
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "",
+  "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
+].join("\n");
+
+export async function runPhase21IndexerComposeSmokeCli(
+  args: readonly string[],
+  io: Phase21IndexerComposeSmokeIo = nodeIo,
+): Promise<Phase21IndexerComposeSmokeReport> {
+  const parsed = parseArgs(args);
+  const composeText = await io.readText(parsed.composePath);
+  const preflightBlockers = validateComposeText(composeText, parsed.indexerService);
+  const commandLabels: string[] = [];
+  const checks: string[] = [];
+  const blockers: string[] = [...preflightBlockers];
+  let attempts = 0;
+  let stackStarted = false;
+
+  try {
+    if (blockers.length === 0) {
+      await runRequired(io, commandLabels, "compose_config_validated", "docker", [
+        "compose",
+        "-f",
+        parsed.composePath,
+        "config",
+        "--quiet",
+      ]);
+      checks.push("compose_config_validated");
+
+      await runRequired(io, commandLabels, "compose_stack_started", "docker", [
+        "compose",
+        "-f",
+        parsed.composePath,
+        "up",
+        "--build",
+        "-d",
+      ]);
+      stackStarted = true;
+      checks.push("compose_stack_started");
+
+      const state = await pollIndexerHealthy(io, commandLabels, parsed);
+      attempts = state.attempts;
+      if (state.ready) checks.push("indexer_container_running_or_healthy");
+      else blockers.push("indexer_container_not_running_or_healthy");
+
+      const logs = await pollIndexerStartupLogs(io, commandLabels, parsed);
+      attempts = Math.max(attempts, logs.attempts);
+      if (logs.found) {
+        checks.push("compose_indexer_logs_read");
+        checks.push("indexer_startup_smoke_passed_in_container_logs");
+      } else {
+        blockers.push("indexer_startup_smoke_log_marker_missing");
+      }
+    }
+  } catch (error) {
+    blockers.push(error instanceof Error ? error.message : String(error));
+  } finally {
+    if (stackStarted && !parsed.keepRunning) {
+      const down = await io.run("docker", ["compose", "-f", parsed.composePath, "down", "-v"]);
+      commandLabels.push("compose_stack_torn_down");
+      if (down.exitCode === 0) checks.push("compose_stack_torn_down");
+      else blockers.push(`compose_stack_teardown_failed:${redactSecrets(down.stderr || down.stdout)}`);
+    }
+  }
+
+  const uniqueBlockers = [...new Set(blockers)].sort();
+  const report: Phase21IndexerComposeSmokeReport = {
+    schemaVersion: "phase21.indexer_compose_smoke.v1",
+    authority: "non_canonical_indexer_compose_smoke",
+    canonicalAuthority: false,
+    status: uniqueBlockers.length === 0 ? "passed" : "failed",
+    composePath: parsed.composePath,
+    indexerService: parsed.indexerService,
+    keepRunning: parsed.keepRunning,
+    attempts,
+    checks,
+    blockers: uniqueBlockers,
+    warnings: [
+      "compose_smoke_is_local_rehearsal_not_hosted_deployment_evidence",
+      "indexer_api_is_rebuildable_not_canonical",
+    ],
+    commandLabels,
+  };
+  const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
+  if (parsed.outPath) await io.writeText(parsed.outPath, json);
+  else io.stdout(json);
+  if (report.status === "failed") io.stderr(`Phase 21 indexer compose smoke failed: ${report.blockers.join(", ")}\n`);
+  return report;
+}
+
+async function pollIndexerStartupLogs(
+  io: Phase21IndexerComposeSmokeIo,
+  commandLabels: string[],
+  parsed: ParsedArgs,
+): Promise<{ attempts: number; found: boolean }> {
+  for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
+    if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
+    const logs = await runRequired(io, commandLabels, "compose_indexer_logs_read", "docker", [
+      "compose",
+      "-f",
+      parsed.composePath,
+      "logs",
+      "--no-color",
+      "--tail",
+      "160",
+      parsed.indexerService,
+    ]);
+    const redactedLogs = redactSecrets(`${logs.stdout}\n${logs.stderr}`);
+    if (redactedLogs.includes('"status":"started"') && redactedLogs.includes("startup_smoke_passed")) {
+      return { attempts: attempt, found: true };
+    }
+  }
+  return { attempts: parsed.pollAttempts, found: false };
+}
+
+async function pollIndexerHealthy(
+  io: Phase21IndexerComposeSmokeIo,
+  commandLabels: string[],
+  parsed: ParsedArgs,
+): Promise<{ attempts: number; ready: boolean }> {
+  for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
+    if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
+    const result = await io.run("docker", [
+      "compose",
+      "-f",
+      parsed.composePath,
+      "ps",
+      "--format",
+      "json",
+      parsed.indexerService,
+    ]);
+    commandLabels.push("compose_indexer_ps");
+    const text = redactSecrets(`${result.stdout}\n${result.stderr}`);
+    if (result.exitCode === 0 && containerStateIsReady(text)) return { attempts: attempt, ready: true };
+  }
+  return { attempts: parsed.pollAttempts, ready: false };
+}
+
+function containerStateIsReady(text: string): boolean {
+  if (!text.trim()) return false;
+  const lower = text.toLowerCase();
+  if (lower.includes("unhealthy") || lower.includes('"state":"exited"')) return false;
+  return lower.includes('"state":"running"') || lower.includes('"health":"healthy"') || lower.includes("(healthy)");
+}
+
+async function runRequired(
+  io: Phase21IndexerComposeSmokeIo,
+  labels: string[],
+  label: string,
+  command: string,
+  args: readonly string[],
+): Promise<CommandResult> {
+  const result = await io.run(command, args);
+  labels.push(label);
+  if (result.exitCode !== 0) {
+    throw new Error(`${label}_failed:${redactSecrets(result.stderr || result.stdout)}`);
+  }
+  return result;
+}
+
+function validateComposeText(text: string, indexerService: string): string[] {
+  const blockers: string[] = [];
+  if (!text.includes("services:")) blockers.push("compose_services_missing");
+  if (!text.includes(`${indexerService}:`)) blockers.push("compose_indexer_service_missing");
+  if (!text.includes("env_file:")) blockers.push("compose_indexer_env_file_missing");
+  return blockers;
+}
+
+function parseArgs(args: readonly string[]): ParsedArgs {
+  const parsed: Partial<ParsedArgs> = {
+    indexerService: DEFAULT_INDEXER_SERVICE,
+    pollAttempts: 12,
+    pollDelayMs: 2500,
+    keepRunning: false,
+    pretty: false,
+  };
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
+    if (arg === "--pretty") {
+      parsed.pretty = true;
+      continue;
+    }
+    if (arg === "--keep-running") {
+      parsed.keepRunning = true;
+      continue;
+    }
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
+    if (arg === "--compose") parsed.composePath = value;
+    else if (arg === "--out") parsed.outPath = value;
+    else if (arg === "--indexer-service") parsed.indexerService = value;
+    else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
+    else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
+    else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
+    index++;
+  }
+  if (!parsed.composePath) throw new CliUsageError(USAGE);
+  return parsed as ParsedArgs;
+}
+
+function parsePositiveInteger(value: string, label: string): number {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0 || String(parsed) !== value) {
+    throw new CliUsageError(`${label} must be a positive integer`);
+  }
+  return parsed;
+}
+
+function parseNonNegativeInteger(value: string, label: string): number {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 0 || String(parsed) !== value) {
+    throw new CliUsageError(`${label} must be a non-negative integer`);
+  }
+  return parsed;
+}
+
+function redactSecrets(value: string): string {
+  return value
+    .replace(/(postgres(?:ql)?:\/\/)[^@\s]+@/gi, "$1<redacted>@")
+    .replace(/(https?:\/\/)[^:@/\s]+:[^@/\s]+@/gi, "$1<redacted>@")
+    .replace(/([?&](?:apikey|api_key|key|token|password)=)[^&\s]+/gi, "$1<redacted>");
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+class CliUsageError extends Error {}
+
+const nodeIo: Phase21IndexerComposeSmokeIo = {
+  readText: (path) => readFile(path, "utf8"),
+  writeText: (path, text) => writeFile(path, text, "utf8"),
+  run: async (command, args) => {
+    try {
+      const { stdout, stderr } = await execFileAsync(command, [...args], { encoding: "utf8" });
+      return { exitCode: 0, stdout, stderr };
+    } catch (error) {
+      const failure = error as { code?: number; stdout?: string; stderr?: string; message?: string };
+      return {
+        exitCode: typeof failure.code === "number" ? failure.code : 1,
+        stdout: failure.stdout ?? "",
+        stderr: failure.stderr ?? failure.message ?? String(error),
+      };
+    }
+  },
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21IndexerComposeSmokeCli(process.argv.slice(2)).then(
+    (report) => {
+      process.exitCode = report.status === "passed" ? 0 : 2;
+    },
+    (error) => {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exitCode = error instanceof CliUsageError ? 2 : 1;
+    },
+  );
+}

@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-04 - Indexer Compose Smoke CLI
+- Added `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` and `npm run indexer:compose-smoke`.
+- The command executes a generated Docker Compose indexer rehearsal end to end, validates compose config, starts the stack, polls the indexer container, verifies startup-smoke markers in container logs, and tears the stack down by default.
+- Reports keep `canonicalAuthority: false` and explicitly preserve that local compose smoke is not hosted deployment, live-chain log, production database, monitoring, or release approval evidence.
+- Expanded Vitest coverage from 181 to 184 tests for successful compose smoke, teardown after failed startup markers, and preflight blocking before Docker calls.
+
 ## 2026-06-04 - Indexer Container Package
 - Added `deploy/indexer/Dockerfile`, `.dockerignore`, `tools/indexer/phase21_indexer_container_package_cli_20260604.ts`, `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts`, `npm run indexer:container-package`, and `npm run start:mock-base-sepolia-rpc`.
 - The command consumes the Base Sepolia indexer handoff, validates the supervised indexer Dockerfile and Phase 08/21 runtime env, writes a container env-file only when RPC/database inputs are unredacted, emits redacted docker build/run commands, and can generate a Docker Compose rehearsal file with local Postgres plus a local empty-log Base Sepolia mock RPC.
