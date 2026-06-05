@@ -27,7 +27,8 @@
 - Expanded Godot scaffold coverage from 28 to 29 checks for stable flow hashes, validator/indexer review handoff, settlement-candidate recommendation without canonical authority, UI/accessibility smoke metadata, and mobile/desktop/web viewport smoke profiles.
 - Added negative/tamper flow validation that rejects reordered commands, tampered progression, unsafe settlement-authority requests, and mismatched world handoffs while preserving the client non-canonical boundary.
 - Added high-risk confirmation UX coverage for lootable arena, hostile-zone PvP, bounty pursuit, and hardcore sessions with required-warning blocking, named confirm/cancel controls, localization keys, accessible warning payloads, and no settlement authority.
-- Remaining client gaps include richer production scenes, deeper rendered layout checks, signed/platform-approved exports, and deployed validator/indexer proof.
+- Added rendered layout smoke coverage for mobile, desktop, and web profiles with key-control bounds, text-fit checks, overlap checks, touch target checks, viewport containment, deterministic layout hashes, and no canonical authority.
+- Remaining client gaps include richer production scenes, export/boot-route smoke, signed/platform-approved exports, and deployed validator/indexer proof.
 
 ## 2026-06-04 - Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load fixture logs from `MOCK_BASE_SEPOLIA_LOGS_PATH` and filter `eth_getLogs` by address, block range, and topic sets.

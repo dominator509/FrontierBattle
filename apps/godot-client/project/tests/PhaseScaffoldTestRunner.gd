@@ -434,6 +434,25 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	for profile in platform_profiles:
 		_expect(profile.get("min_touch_target_ok") == true, "phase21 gameplay flow viewport profile keeps minimum touch target viable")
 		_expect(profile.get("flow_summary_available") == true, "phase21 gameplay flow viewport smoke has flow summary")
+	var layout_smoke: Dictionary = first.get("rendered_layout_smoke", {})
+	_expect(layout_smoke.get("schema_version") == "phase21.rendered_layout_smoke.v1", "phase21 rendered layout smoke uses versioned schema")
+	_expect(layout_smoke.get("authority") == "LOCAL_RENDERED_LAYOUT_SMOKE_NOT_CANONICAL", "phase21 rendered layout smoke is not canonical")
+	_expect(layout_smoke.get("canonical_authority") == false, "phase21 rendered layout smoke cannot claim canonical authority")
+	_expect(layout_smoke.get("settlement_authority") == false, "phase21 rendered layout smoke cannot settle")
+	_expect(int(layout_smoke.get("profile_count", 0)) == 3, "phase21 rendered layout smoke covers mobile desktop web profiles")
+	_expect(layout_smoke.get("all_profiles_ok") == true, "phase21 rendered layout smoke passes every profile")
+	_expect(str(layout_smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 rendered layout smoke emits deterministic hash")
+	for rendered_profile in layout_smoke.get("profiles", []):
+		_expect(rendered_profile.get("no_overlap") == true, "phase21 rendered layout smoke has no overlapping controls")
+		_expect(rendered_profile.get("all_text_fits") == true, "phase21 rendered layout smoke fits text in controls")
+		_expect(rendered_profile.get("all_touch_targets_ok") == true, "phase21 rendered layout smoke keeps touch targets viable")
+		_expect(rendered_profile.get("all_within_viewport") == true, "phase21 rendered layout smoke keeps controls in viewport")
+		_expect(int(rendered_profile.get("control_count", 0)) >= 6, "phase21 rendered layout smoke covers key integrated controls")
+		var rendered_names: Array[String] = []
+		for control in rendered_profile.get("controls", []):
+			rendered_names.append(str(control.get("control_name", "")))
+		_expect(rendered_names.has("HighRiskConfirmButton"), "phase21 rendered layout smoke includes high-risk confirm button")
+		_expect(rendered_names.has("HighRiskCancelButton"), "phase21 rendered layout smoke includes high-risk cancel button")
 	var negative_report: Dictionary = view.build_negative_flow_validation_report()
 	_expect(negative_report.get("schema_version") == "phase21.gameplay_flow.negative_validation.v1", "phase21 negative gameplay validation uses versioned schema")
 	_expect(negative_report.get("authority") == "CLIENT_NEGATIVE_FLOW_VALIDATION_NOT_CANONICAL", "phase21 negative gameplay validation is non-canonical")

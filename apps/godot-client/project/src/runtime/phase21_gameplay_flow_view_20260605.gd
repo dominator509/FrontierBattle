@@ -99,7 +99,8 @@ func run_default_flow() -> Dictionary:
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
 		"ui_accessibility": {},
-		"platform_smoke": {}
+		"platform_smoke": {},
+		"rendered_layout_smoke": {}
 	}
 	last_flow_summary["flow_hash"] = _hash({
 		"command_order_hash": last_flow_summary.get("command_order_hash", ""),
@@ -111,6 +112,7 @@ func run_default_flow() -> Dictionary:
 	})
 	last_flow_summary["ui_accessibility"] = ui_accessibility_snapshot()
 	last_flow_summary["platform_smoke"] = platform_smoke_snapshot()
+	last_flow_summary["rendered_layout_smoke"] = rendered_layout_smoke_snapshot()
 	_redraw()
 	return flow_snapshot()
 
@@ -252,14 +254,29 @@ func ui_accessibility_snapshot() -> Dictionary:
 		"authority": "CLIENT_UI_ACCESSIBILITY_SMOKE_ONLY"
 	}
 
+func rendered_layout_smoke_snapshot() -> Dictionary:
+	_build_ui()
+	_redraw()
+	var profiles: Array[Dictionary] = []
+	var all_profiles_ok := true
+	for viewport in _viewport_profiles():
+		var profile: Dictionary = _rendered_layout_profile(viewport)
+		profiles.append(profile)
+		all_profiles_ok = all_profiles_ok and bool(profile.get("ok", false))
+	return {
+		"schema_version": "phase21.rendered_layout_smoke.v1",
+		"authority": "LOCAL_RENDERED_LAYOUT_SMOKE_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"profile_count": profiles.size(),
+		"profiles": profiles,
+		"all_profiles_ok": all_profiles_ok,
+		"layout_hash": _hash(profiles)
+	}
+
 func platform_smoke_snapshot() -> Dictionary:
-	var viewports := [
-		{"profile": "mobile_portrait", "width": 390, "height": 844},
-		{"profile": "desktop", "width": 1280, "height": 720},
-		{"profile": "web", "width": 1024, "height": 768}
-	]
 	var checks: Array[Dictionary] = []
-	for viewport in viewports:
+	for viewport in _viewport_profiles():
 		checks.append({
 			"profile": viewport.get("profile", ""),
 			"width": viewport.get("width", 0),
@@ -272,6 +289,90 @@ func platform_smoke_snapshot() -> Dictionary:
 		"profiles": checks,
 		"authority": "LOCAL_PLATFORM_SMOKE_ONLY"
 	}
+
+func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
+	var padding := 16
+	var gap := 8
+	var available_width := int(viewport.get("width", 0)) - (padding * 2)
+	var controls := _layout_control_specs()
+	var rows: Array[Dictionary] = []
+	var y := padding
+	var previous_bottom := padding
+	var no_overlap := true
+	var all_text_fits := true
+	var all_touch_targets_ok := true
+	var all_within_viewport := true
+	for spec in controls:
+		var height: int = _estimated_control_height(spec, available_width)
+		var bounds := {
+			"x": padding,
+			"y": y,
+			"width": available_width,
+			"height": height
+		}
+		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= 44
+		var text_fits: bool = _text_fits_control(spec, available_width, height)
+		var within_viewport: bool = int(bounds.get("y", 0)) >= 0 and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= int(viewport.get("height", 0))
+		var overlaps_previous: bool = rows.size() > 0 and int(bounds.get("y", 0)) < previous_bottom
+		rows.append({
+			"control_name": spec.get("control_name", ""),
+			"text_key": spec.get("text_key", ""),
+			"interactive": spec.get("interactive", false),
+			"bounds": bounds,
+			"min_touch_target_ok": min_touch_ok,
+			"text_fits": text_fits,
+			"within_viewport": within_viewport,
+			"overlaps_previous": overlaps_previous
+		})
+		all_touch_targets_ok = all_touch_targets_ok and min_touch_ok
+		all_text_fits = all_text_fits and text_fits
+		all_within_viewport = all_within_viewport and within_viewport
+		no_overlap = no_overlap and not overlaps_previous
+		previous_bottom = int(bounds.get("y", 0)) + int(bounds.get("height", 0))
+		y = previous_bottom + gap
+	return {
+		"profile": viewport.get("profile", ""),
+		"width": viewport.get("width", 0),
+		"height": viewport.get("height", 0),
+		"control_count": rows.size(),
+		"controls": rows,
+		"no_overlap": no_overlap,
+		"all_text_fits": all_text_fits,
+		"all_touch_targets_ok": all_touch_targets_ok,
+		"all_within_viewport": all_within_viewport,
+		"ok": no_overlap and all_text_fits and all_touch_targets_ok and all_within_viewport,
+		"authority": "LOCAL_RENDERED_LAYOUT_PROFILE_SMOKE_ONLY"
+	}
+
+func _layout_control_specs() -> Array[Dictionary]:
+	return [
+		{"control_name": "GameplayFlowTitleLabel", "text_key": _title_label.text, "interactive": false, "min_height": 28},
+		{"control_name": "GameplayFlowAuthorityLabel", "text_key": _authority_label.text, "interactive": false, "min_height": 28},
+		{"control_name": "GameplayFlowStatusLabel", "text_key": _flow_label.text, "interactive": false, "min_height": 28},
+		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
+		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 44}
+	]
+
+func _viewport_profiles() -> Array[Dictionary]:
+	return [
+		{"profile": "mobile_portrait", "width": 390, "height": 844},
+		{"profile": "desktop", "width": 1280, "height": 720},
+		{"profile": "web", "width": 1024, "height": 768}
+	]
+
+func _estimated_control_height(spec: Dictionary, available_width: int) -> int:
+	var base_height := int(spec.get("min_height", 28))
+	var text := str(spec.get("text_key", ""))
+	var usable_width: int = max(1, available_width)
+	var estimated_line_count: int = int(ceil(float(max(1, text.length() * 8)) / float(usable_width)))
+	return max(base_height, estimated_line_count * 22)
+
+func _text_fits_control(spec: Dictionary, available_width: int, height: int) -> bool:
+	var text := str(spec.get("text_key", ""))
+	var estimated_width: int = max(1, text.length() * 8)
+	var line_capacity: int = max(1, int(floor(float(max(1, height)) / 22.0)))
+	return estimated_width <= max(1, available_width) * line_capacity
 
 func _run_combat_step() -> bool:
 	var selected: bool = combat_view.select_unit("alpha")

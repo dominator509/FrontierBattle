@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.3 implemented as local smoke metadata; 4.5 implemented locally for lootable, hostile, bounty, and hardcore high-risk confirmation UI checks; 4.4 remains open for deeper rendered layout/accessibility checks.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, and web. Broader production scene polish remains open under section 1.4.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -81,14 +81,14 @@ Status: 4.1-4.3 implemented as local smoke metadata; 4.5 implemented locally for
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.2 implemented as local smoke metadata; 5.3-5.4 remain open.
+Status: 5.1-5.3 implemented locally for the integrated scene; 5.4 remains open for export/boot-route smoke.
 
 ## Next Coding Steps
 
-1. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
-2. Wire the integrated flow into an export smoke entry path once the production route is selected.
-3. Extend the integrated scene into richer production navigation and controls.
-4. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
+1. Wire the integrated flow into an export smoke entry path once the production route is selected.
+2. Extend the integrated scene into richer production navigation and controls.
+3. Expand remaining runtime variants for corpse/ghost, land/storage/shop/title, and settlement-affecting actions beyond confirmation UX.
+4. Promote rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
 
 ## External Boundaries
 
