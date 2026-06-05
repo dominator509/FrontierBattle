@@ -677,6 +677,9 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(layout_smoke.get("all_profiles_ok") == true, "phase21 rendered layout smoke passes every profile")
 	_expect(layout_smoke.get("all_safe_areas_ok") == true, "phase21 rendered layout smoke passes safe-area checks")
 	_expect(layout_smoke.get("all_compact_profiles_scroll") == true, "phase21 rendered layout smoke scrolls compact landscape profile")
+	_expect(int(layout_smoke.get("text_scale_profile_count", 0)) == 4, "phase21 rendered layout smoke covers scaled text profiles")
+	_expect(layout_smoke.get("all_text_scale_profiles_ok") == true, "phase21 rendered layout smoke passes scaled text profiles")
+	_expect(str(layout_smoke.get("text_scale_hash", "")).begins_with("sha256:"), "phase21 rendered layout smoke emits scaled text hash")
 	_expect(str(layout_smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 rendered layout smoke emits deterministic hash")
 	var rendered_profile_names: Array[String] = []
 	for rendered_profile in layout_smoke.get("profiles", []):
@@ -703,6 +706,12 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 		_expect(scroll_names.has("VariantsSectionActionButton"), "phase21 rendered layout smoke treats variant section action as scroll content")
 		_expect(rendered_names.has("HighRiskConfirmButton"), "phase21 rendered layout smoke includes high-risk confirm button")
 		_expect(rendered_names.has("HighRiskCancelButton"), "phase21 rendered layout smoke includes high-risk cancel button")
+	for scaled_profile in layout_smoke.get("text_scale_profiles", []):
+		_expect(float(scaled_profile.get("text_scale", 0.0)) >= 1.3, "phase21 rendered layout smoke scales accessibility text")
+		_expect(scaled_profile.get("all_text_fits") == true, "phase21 rendered layout smoke fits scaled text")
+		_expect(scaled_profile.get("all_touch_targets_ok") == true, "phase21 rendered layout smoke keeps scaled text touch targets viable")
+		_expect(scaled_profile.get("scrollable_layout") == true, "phase21 rendered layout smoke keeps scaled text surfaces scrollable")
+		_expect(str(scaled_profile.get("profile", "")).ends_with("_text_scale_130"), "phase21 rendered layout smoke names scaled text profiles")
 	_expect(rendered_profile_names.has("mobile_landscape"), "phase21 rendered layout smoke includes mobile landscape")
 	var negative_report: Dictionary = view.build_negative_flow_validation_report()
 	_expect(negative_report.get("schema_version") == "phase21.gameplay_flow.negative_validation.v1", "phase21 negative gameplay validation uses versioned schema")

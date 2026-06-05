@@ -750,9 +750,11 @@ func rendered_layout_smoke_snapshot() -> Dictionary:
 	_build_ui()
 	_redraw()
 	var profiles: Array[Dictionary] = []
+	var text_scale_profiles: Array[Dictionary] = []
 	var all_profiles_ok := true
 	var all_safe_areas_ok := true
 	var all_compact_profiles_scroll := true
+	var all_text_scale_profiles_ok := true
 	for viewport in _viewport_profiles():
 		var profile: Dictionary = _rendered_layout_profile(viewport)
 		profiles.append(profile)
@@ -760,6 +762,10 @@ func rendered_layout_smoke_snapshot() -> Dictionary:
 		all_safe_areas_ok = all_safe_areas_ok and bool(profile.get("safe_area_ok", false))
 		if bool(profile.get("compact_scroll_mode", false)):
 			all_compact_profiles_scroll = all_compact_profiles_scroll and bool(profile.get("scrollable_layout", false)) and int(profile.get("scroll_content_height", 0)) > int(profile.get("height", 0))
+	for viewport in _accessibility_text_scale_profiles():
+		var text_profile: Dictionary = _rendered_layout_profile(viewport)
+		text_scale_profiles.append(text_profile)
+		all_text_scale_profiles_ok = all_text_scale_profiles_ok and bool(text_profile.get("ok", false)) and bool(text_profile.get("all_text_fits", false)) and bool(text_profile.get("scrollable_layout", false))
 	return {
 		"schema_version": "phase21.rendered_layout_smoke.v1",
 		"authority": "LOCAL_RENDERED_LAYOUT_SMOKE_NOT_CANONICAL",
@@ -767,10 +773,14 @@ func rendered_layout_smoke_snapshot() -> Dictionary:
 		"settlement_authority": false,
 		"profile_count": profiles.size(),
 		"profiles": profiles,
+		"text_scale_profile_count": text_scale_profiles.size(),
+		"text_scale_profiles": text_scale_profiles,
 		"all_profiles_ok": all_profiles_ok,
 		"all_safe_areas_ok": all_safe_areas_ok,
 		"all_compact_profiles_scroll": all_compact_profiles_scroll,
-		"layout_hash": _hash(profiles)
+		"all_text_scale_profiles_ok": all_text_scale_profiles_ok,
+		"text_scale_hash": _hash(text_scale_profiles),
+		"layout_hash": _hash({"profiles": profiles, "text_scale_profiles": text_scale_profiles})
 	}
 
 func platform_smoke_snapshot() -> Dictionary:
@@ -825,6 +835,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 	var safe_bottom := int(safe_area.get("bottom", 0))
 	var available_width := int(viewport.get("width", 0)) - (padding * 2) - safe_left - safe_right
 	var available_height := int(viewport.get("height", 0)) - safe_top - safe_bottom
+	var text_scale := float(viewport.get("text_scale", 1.0))
 	var controls := _layout_control_specs()
 	var rows: Array[Dictionary] = []
 	var y := padding + safe_top
@@ -835,7 +846,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 	var all_within_viewport := true
 	var compact_scroll_mode: bool = int(viewport.get("height", 0)) < 568 or (viewport.get("platform_family", "") == "mobile" and viewport.get("orientation", "") == "landscape")
 	for spec in controls:
-		var height: int = _estimated_control_height(spec, available_width)
+		var height: int = _estimated_control_height(spec, available_width, text_scale)
 		var bounds := {
 			"x": padding + safe_left,
 			"y": y,
@@ -843,7 +854,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 			"height": height
 		}
 		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= 44
-		var text_fits: bool = _text_fits_control(spec, available_width, height)
+		var text_fits: bool = _text_fits_control(spec, available_width, height, text_scale)
 		var scroll_content := bool(spec.get("scroll_content", false))
 		var within_viewport: bool = scroll_content or compact_scroll_mode or (int(bounds.get("y", 0)) >= safe_top and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= available_height + safe_top)
 		var overlaps_previous: bool = rows.size() > 0 and int(bounds.get("y", 0)) < previous_bottom
@@ -852,6 +863,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 			"text_key": spec.get("text_key", ""),
 			"interactive": spec.get("interactive", false),
 			"scroll_content": scroll_content,
+			"text_scale": text_scale,
 			"bounds": bounds,
 			"min_touch_target_ok": min_touch_ok,
 			"text_fits": text_fits,
@@ -870,6 +882,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 		"height": viewport.get("height", 0),
 		"orientation": viewport.get("orientation", ""),
 		"platform_family": viewport.get("platform_family", ""),
+		"text_scale": text_scale,
 		"safe_area": safe_area,
 		"safe_area_ok": _safe_area_ok(viewport),
 		"compact_scroll_mode": compact_scroll_mode,
@@ -917,6 +930,16 @@ func _viewport_profiles() -> Array[Dictionary]:
 		{"profile": "desktop", "platform_family": "desktop", "orientation": "landscape", "primary_input": "keyboard_mouse", "keyboard_navigation_expected": true, "controller_navigation_expected": true, "width": 1280, "height": 720, "safe_area": {"top": 0, "right": 0, "bottom": 0, "left": 0}},
 		{"profile": "web", "platform_family": "web", "orientation": "landscape", "primary_input": "keyboard_mouse_touch", "keyboard_navigation_expected": true, "controller_navigation_expected": false, "width": 1024, "height": 768, "safe_area": {"top": 0, "right": 0, "bottom": 0, "left": 0}}
 	]
+
+func _accessibility_text_scale_profiles() -> Array[Dictionary]:
+	var profiles: Array[Dictionary] = []
+	for viewport in _viewport_profiles():
+		var scaled: Dictionary = viewport.duplicate(true)
+		scaled["profile"] = str(viewport.get("profile", "")) + "_text_scale_130"
+		scaled["text_scale"] = 1.3
+		scaled["accessibility_text_scale"] = true
+		profiles.append(scaled)
+	return profiles
 
 func _safe_area_ok(viewport: Dictionary) -> bool:
 	var safe_area: Dictionary = viewport.get("safe_area", {})
@@ -1143,17 +1166,19 @@ func _missing_string_values(expected: Array[String], actual: Array) -> Array[Str
 			out.append(value)
 	return out
 
-func _estimated_control_height(spec: Dictionary, available_width: int) -> int:
+func _estimated_control_height(spec: Dictionary, available_width: int, text_scale: float = 1.0) -> int:
 	var base_height := int(spec.get("min_height", 28))
 	var text := str(spec.get("text_key", ""))
 	var usable_width: int = max(1, available_width)
-	var estimated_line_count: int = int(ceil(float(max(1, text.length() * 8)) / float(usable_width)))
-	return max(base_height, estimated_line_count * 22)
+	var estimated_line_count: int = int(ceil(float(max(1, int(ceil(float(text.length() * 8) * text_scale)))) / float(usable_width)))
+	var scaled_line_height := int(ceil(22.0 * text_scale))
+	return max(base_height, estimated_line_count * scaled_line_height)
 
-func _text_fits_control(spec: Dictionary, available_width: int, height: int) -> bool:
+func _text_fits_control(spec: Dictionary, available_width: int, height: int, text_scale: float = 1.0) -> bool:
 	var text := str(spec.get("text_key", ""))
-	var estimated_width: int = max(1, text.length() * 8)
-	var line_capacity: int = max(1, int(floor(float(max(1, height)) / 22.0)))
+	var estimated_width: int = max(1, int(ceil(float(text.length() * 8) * text_scale)))
+	var scaled_line_height: float = max(1.0, 22.0 * text_scale)
+	var line_capacity: int = max(1, int(floor(float(max(1, height)) / scaled_line_height)))
 	return estimated_width <= max(1, available_width) * line_capacity
 
 func _run_combat_step() -> bool:
