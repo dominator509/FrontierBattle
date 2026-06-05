@@ -7153,6 +7153,7 @@ keystore/release_password="not-empty"
           target: "android",
           artifactPath: "build/exports/android/frontierbattle.apk",
           sha256: "sha256:" + "a".repeat(64),
+          sizeBytes: 0,
           unsignedDevProfile: true,
           executedExport: false,
           smokeTestPassed: false,
@@ -7165,6 +7166,7 @@ keystore/release_password="not-empty"
           target: "web",
           artifactPath: "tmp/web.zip",
           sha256: "abc123",
+          sizeBytes: 42,
           unsignedDevProfile: true,
           executedExport: true,
           smokeTestPassed: true,
@@ -7190,6 +7192,7 @@ keystore/release_password="not-empty"
     });
     expect(report.blockers).toContain("export_not_executed:android");
     expect(report.blockers).toContain("export_smoke_test_missing:android");
+    expect(report.blockers).toContain("export_artifact_size_invalid:android");
     expect(report.blockers).toContain("export_signing_evidence_missing:android");
     expect(report.blockers).toContain("export_platform_policy_review_missing:android");
     expect(report.blockers).toContain("export_artifact_path_invalid:web");
@@ -7210,6 +7213,7 @@ keystore/release_password="not-empty"
       target,
       artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
       sha256: `sha256:${String(index + 1).repeat(64)}`,
+      sizeBytes: 1024 + index,
       unsignedDevProfile: false,
       executedExport: true,
       smokeTestPassed: true,
@@ -7351,6 +7355,7 @@ keystore/release_password="not-empty"
       expect(report.artifacts).toHaveLength(1);
       expect(report.artifacts[0]).toMatchObject({
         target: "web",
+        sizeBytes: Buffer.byteLength("frontierbattle web export", "utf8"),
         unsignedDevProfile: true,
         executedExport: true,
         smokeTestPassed: true,

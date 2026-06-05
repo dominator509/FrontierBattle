@@ -322,6 +322,7 @@ export async function buildPhase21GodotExportExecutionReport(
           target,
           artifactPath,
           sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+          sizeBytes: size,
           unsignedDevProfile: true,
           executedExport: true,
           smokeTestPassed: size > 0 && supporting.blockers.length === 0,

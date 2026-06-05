@@ -6,6 +6,7 @@ export interface Phase21PlatformExportArtifact {
   target: Phase21PlatformExportTarget;
   artifactPath: string;
   sha256: string;
+  sizeBytes: number;
   unsignedDevProfile: boolean;
   executedExport: boolean;
   smokeTestPassed: boolean;
@@ -66,6 +67,9 @@ export function evaluatePhase21PlatformExportExecutionReadiness(
       blockers.push(`export_artifact_path_invalid:${artifact.target}`);
     }
     if (!SHA256_PATTERN.test(artifact.sha256)) blockers.push(`export_artifact_hash_invalid:${artifact.target}`);
+    if (!Number.isSafeInteger(artifact.sizeBytes) || artifact.sizeBytes <= 0) {
+      blockers.push(`export_artifact_size_invalid:${artifact.target}`);
+    }
     if (!artifact.executedExport) blockers.push(`export_not_executed:${artifact.target}`);
     if (!artifact.smokeTestPassed) blockers.push(`export_smoke_test_missing:${artifact.target}`);
     if (artifact.secretsBundled) blockers.push(`export_contains_secret_material:${artifact.target}`);
