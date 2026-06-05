@@ -938,6 +938,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 	var asset: Dictionary = manifest.get("scene_asset", {})
 	var style_tokens: Dictionary = manifest.get("style_tokens", {})
 	var application: Dictionary = _production_scene_application_snapshot(manifest)
+	var focus_links: Dictionary = _production_focus_link_report()
 	return {
 		"schema_version": "phase21.production_content_manifest_check.v1",
 		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
@@ -956,6 +957,8 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"applied_theme_control_count": application.get("applied_theme_control_count", 0),
 		"focus_chain": application.get("focus_chain", []),
 		"focus_chain_ok": application.get("focus_chain_ok", false),
+		"focus_links": focus_links,
+		"focus_links_ok": focus_links.get("all_links_ok", false),
 		"manifest_application_hash": application.get("application_hash", ""),
 		"required_section_count": manifest.get("required_sections", []).size(),
 		"required_control_count": manifest.get("required_controls", []).size(),
@@ -1554,6 +1557,7 @@ func _production_scene_application_snapshot(manifest: Dictionary) -> Dictionary:
 	var focus_chain := _focus_control_names()
 	var applied_controls: Array[String] = []
 	var all_focusable := true
+	var focus_links: Dictionary = _production_focus_link_report()
 	for control in _all_phase21_scene_controls():
 		if not is_instance_valid(control):
 			continue
@@ -1573,15 +1577,71 @@ func _production_scene_application_snapshot(manifest: Dictionary) -> Dictionary:
 		"applied_control_names": applied_controls,
 		"theme_applied_to_controls": not manifest.is_empty() and applied_controls.size() == _all_phase21_scene_controls().size(),
 		"focus_chain": focus_chain,
-		"focus_chain_ok": all_focusable and focus_chain.size() == _focus_controls().size(),
+		"focus_chain_ok": all_focusable and focus_chain.size() == _focus_controls().size() and focus_links.get("all_links_ok", false),
+		"focus_links": focus_links,
 		"reduced_motion_default": manifest.get("style_tokens", {}).get("reduced_motion_default") == true,
 		"application_hash": _hash({
 			"manifest_id": manifest.get("manifest_id", ""),
 			"style_tokens": manifest.get("style_tokens", {}),
 			"applied_controls": applied_controls,
-			"focus_chain": focus_chain
+			"focus_chain": focus_chain,
+			"focus_links": focus_links
 		})
 	}
+
+func _production_focus_link_report() -> Dictionary:
+	_build_ui()
+	var controls := _focus_controls()
+	var expected_order := _focus_control_names()
+	var links: Array[Dictionary] = []
+	var all_links_ok := true
+	var failed_links: Array[String] = []
+	for index in range(controls.size()):
+		var control := controls[index]
+		if not is_instance_valid(control):
+			all_links_ok = false
+			failed_links.append("invalid_control_at_index:" + str(index))
+			continue
+		var previous := controls[(index - 1 + controls.size()) % controls.size()]
+		var next := controls[(index + 1) % controls.size()]
+		var expected_previous := str(previous.name) if is_instance_valid(previous) else ""
+		var expected_next := str(next.name) if is_instance_valid(next) else ""
+		var actual_previous := _focus_path_target_name(control, control.focus_previous)
+		var actual_next := _focus_path_target_name(control, control.focus_next)
+		var actual_top := _focus_path_target_name(control, control.focus_neighbor_top)
+		var actual_bottom := _focus_path_target_name(control, control.focus_neighbor_bottom)
+		var link_ok := actual_previous == expected_previous and actual_next == expected_next and actual_top == expected_previous and actual_bottom == expected_next
+		if not link_ok:
+			all_links_ok = false
+			failed_links.append(str(control.name))
+		links.append({
+			"control_name": str(control.name),
+			"expected_previous": expected_previous,
+			"expected_next": expected_next,
+			"actual_previous": actual_previous,
+			"actual_next": actual_next,
+			"actual_top": actual_top,
+			"actual_bottom": actual_bottom,
+			"ok": link_ok
+		})
+	return {
+		"schema_version": "phase21.production_focus_link_report.v1",
+		"authority": "CLIENT_FOCUS_LINK_CHECK_NOT_CANONICAL",
+		"focus_order": expected_order,
+		"link_count": links.size(),
+		"links": links,
+		"failed_links": failed_links,
+		"all_links_ok": all_links_ok,
+		"focus_link_hash": _hash(links)
+	}
+
+func _focus_path_target_name(control: Control, path: NodePath) -> String:
+	if not is_instance_valid(control) or path.is_empty():
+		return ""
+	var target := control.get_node_or_null(path)
+	if target == null:
+		return ""
+	return str(target.name)
 
 func _manifest_color(style_tokens: Dictionary, key: String, fallback: String) -> Color:
 	var raw := str(style_tokens.get(key, fallback))
