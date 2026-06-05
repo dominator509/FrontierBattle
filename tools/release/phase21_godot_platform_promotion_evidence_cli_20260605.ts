@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Phase21GodotExportExecutionCliReport } from "./phase21_godot_export_execution_cli_20260531";
+import type { Phase21GodotWebBrowserSmokeReport } from "./phase21_godot_web_browser_smoke_cli_20260605";
 import type { Phase21GodotWebExportSmokeReport } from "./phase21_godot_web_export_smoke_cli_20260605";
 import type {
   Phase21PublicVerificationBundleReport,
@@ -22,6 +23,7 @@ export interface Phase21GodotPlatformPromotionEvidenceReport {
   status: "ready_for_platform_review" | "blocked" | "failed";
   godotExportReportPath?: string;
   godotWebSmokeReportPath?: string;
+  godotWebBrowserSmokeReportPath?: string;
   releaseManifestPath?: string;
   signedArtifactEvidencePath?: string;
   verificationBundleReportPath?: string;
@@ -46,6 +48,7 @@ export interface Phase21GodotPlatformPromotionEvidenceIo {
 interface ParsedArgs {
   godotExportReportPath?: string;
   godotWebSmokeReportPath?: string;
+  godotWebBrowserSmokeReportPath?: string;
   releaseManifestPath?: string;
   signedArtifactEvidencePath?: string;
   verificationBundleReportPath?: string;
@@ -54,9 +57,9 @@ interface ParsedArgs {
 }
 
 const USAGE = [
-  "Usage: npm run release:godot-platform-promotion -- --godot-export-report <godot-export.json> --release-manifest <manifest.json> --signed-artifact-evidence <signed-artifact-evidence.json> --verification-bundle-report <verification-bundle.json> [--godot-web-smoke-report <web-smoke.json>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-platform-promotion -- --godot-export-report <godot-export.json> --release-manifest <manifest.json> --signed-artifact-evidence <signed-artifact-evidence.json> --verification-bundle-report <verification-bundle.json> [--godot-web-smoke-report <web-smoke.json>] [--godot-web-browser-smoke-report <browser-smoke.json>] [--out <report.json>] [--pretty]",
   "",
-  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, RELEASE_MANIFEST_JSON, SIGNED_ARTIFACT_EVIDENCE_JSON, PUBLIC_VERIFICATION_BUNDLE_JSON.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_SMOKE_REPORT_JSON, RELEASE_MANIFEST_JSON, SIGNED_ARTIFACT_EVIDENCE_JSON, PUBLIC_VERIFICATION_BUNDLE_JSON.",
 ].join("\n");
 
 const PLATFORM_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
@@ -80,6 +83,7 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
   input: {
     godotExportReportPath?: string;
     godotWebSmokeReportPath?: string;
+    godotWebBrowserSmokeReportPath?: string;
     releaseManifestPath?: string;
     signedArtifactEvidencePath?: string;
     verificationBundleReportPath?: string;
@@ -100,14 +104,21 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
   if (blockers.length > 0) return baseReport(input, "blocked", checks, blockers, warnings, 0, 0);
 
   try {
-    const [godotExportText, releaseManifestText, signedEvidenceText, verificationBundleText, godotWebSmokeText] =
-      await Promise.all([
-        io.readText(input.godotExportReportPath as string),
-        io.readText(input.releaseManifestPath as string),
-        io.readText(input.signedArtifactEvidencePath as string),
-        io.readText(input.verificationBundleReportPath as string),
-        input.godotWebSmokeReportPath ? io.readText(input.godotWebSmokeReportPath) : Promise.resolve(undefined),
-      ]);
+    const [
+      godotExportText,
+      releaseManifestText,
+      signedEvidenceText,
+      verificationBundleText,
+      godotWebSmokeText,
+      godotWebBrowserSmokeText,
+    ] = await Promise.all([
+      io.readText(input.godotExportReportPath as string),
+      io.readText(input.releaseManifestPath as string),
+      io.readText(input.signedArtifactEvidencePath as string),
+      io.readText(input.verificationBundleReportPath as string),
+      input.godotWebSmokeReportPath ? io.readText(input.godotWebSmokeReportPath) : Promise.resolve(undefined),
+      input.godotWebBrowserSmokeReportPath ? io.readText(input.godotWebBrowserSmokeReportPath) : Promise.resolve(undefined),
+    ]);
     checks.push(
       "godot_export_report_loaded",
       "release_manifest_loaded",
@@ -115,6 +126,7 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
       "verification_bundle_report_loaded",
     );
     if (godotWebSmokeText) checks.push("godot_web_smoke_report_loaded");
+    if (godotWebBrowserSmokeText) checks.push("godot_web_browser_smoke_report_loaded");
 
     const godotExport = JSON.parse(godotExportText) as Phase21GodotExportExecutionCliReport;
     const manifest = JSON.parse(releaseManifestText) as Phase21ReleaseExportManifest;
@@ -123,9 +135,13 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
     const godotWebSmoke = godotWebSmokeText
       ? (JSON.parse(godotWebSmokeText) as Phase21GodotWebExportSmokeReport)
       : undefined;
+    const godotWebBrowserSmoke = godotWebBrowserSmokeText
+      ? (JSON.parse(godotWebBrowserSmokeText) as Phase21GodotWebBrowserSmokeReport)
+      : undefined;
 
     validateGodotExport(godotExport, blockers, checks);
     validateWebSmokeIfNeeded(godotExport, godotWebSmoke, blockers, checks);
+    validateWebBrowserSmokeIfProvided(godotExport, godotWebBrowserSmoke, blockers, checks);
     validateManifest(manifest, blockers, checks);
     validateManifestMatchesGodotExport(manifest, godotExport, blockers, checks);
     validateSignedEvidence(signedEvidence, manifest, blockers, checks);
@@ -185,6 +201,34 @@ function validateWebSmokeIfNeeded(
     blockers.push("godot_web_smoke_wasm_probe_missing");
   }
   if (!blockers.some((blocker) => blocker.startsWith("godot_web_smoke_"))) checks.push("godot_web_smoke_bound");
+}
+
+function validateWebBrowserSmokeIfProvided(
+  godotExport: Phase21GodotExportExecutionCliReport,
+  browserSmoke: Phase21GodotWebBrowserSmokeReport | undefined,
+  blockers: string[],
+  checks: string[],
+): void {
+  if (!browserSmoke) return;
+  if (!godotExport.artifacts.some((artifact) => artifact.target === "web")) {
+    blockers.push("godot_web_browser_smoke_supplied_without_web_artifact");
+    return;
+  }
+  if (browserSmoke.schemaVersion !== "phase21.godot_web_browser_smoke.v1") blockers.push("godot_web_browser_smoke_schema_invalid");
+  if (browserSmoke.canonicalAuthority !== false) blockers.push("godot_web_browser_smoke_claims_canonical_authority");
+  if (browserSmoke.status !== "passed") blockers.push(`godot_web_browser_smoke_not_passed:${browserSmoke.status}`);
+  if (browserSmoke.blockers.length > 0) blockers.push("godot_web_browser_smoke_has_blockers");
+  if (!browserSmoke.page) {
+    blockers.push("godot_web_browser_smoke_page_missing");
+  } else {
+    if (browserSmoke.page.statusCode !== 200) blockers.push(`godot_web_browser_smoke_page_status_not_200:${browserSmoke.page.statusCode}`);
+    if (browserSmoke.page.readyState !== "complete" && browserSmoke.page.readyState !== "interactive") {
+      blockers.push(`godot_web_browser_smoke_ready_state_invalid:${browserSmoke.page.readyState}`);
+    }
+    if (browserSmoke.page.consoleErrors.length > 0) blockers.push("godot_web_browser_smoke_console_errors_present");
+    if (browserSmoke.page.pageErrors.length > 0) blockers.push("godot_web_browser_smoke_page_errors_present");
+  }
+  if (!blockers.some((blocker) => blocker.startsWith("godot_web_browser_smoke_"))) checks.push("godot_web_browser_smoke_bound");
 }
 
 function validateManifest(
@@ -274,6 +318,7 @@ function baseReport(
   input: {
     godotExportReportPath?: string;
     godotWebSmokeReportPath?: string;
+    godotWebBrowserSmokeReportPath?: string;
     releaseManifestPath?: string;
     signedArtifactEvidencePath?: string;
     verificationBundleReportPath?: string;
@@ -295,6 +340,7 @@ function baseReport(
     status,
     godotExportReportPath: input.godotExportReportPath,
     godotWebSmokeReportPath: input.godotWebSmokeReportPath,
+    godotWebBrowserSmokeReportPath: input.godotWebBrowserSmokeReportPath,
     releaseManifestPath: input.releaseManifestPath,
     signedArtifactEvidencePath: input.signedArtifactEvidencePath,
     verificationBundleReportPath: input.verificationBundleReportPath,
@@ -313,6 +359,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   const parsed: ParsedArgs = {
     godotExportReportPath: env.GODOT_EXPORT_REPORT_JSON,
     godotWebSmokeReportPath: env.GODOT_WEB_SMOKE_REPORT_JSON,
+    godotWebBrowserSmokeReportPath: env.GODOT_WEB_BROWSER_SMOKE_REPORT_JSON,
     releaseManifestPath: env.RELEASE_MANIFEST_JSON,
     signedArtifactEvidencePath: env.SIGNED_ARTIFACT_EVIDENCE_JSON,
     verificationBundleReportPath: env.PUBLIC_VERIFICATION_BUNDLE_JSON,
@@ -329,6 +376,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--godot-export-report") parsed.godotExportReportPath = value;
     else if (arg === "--godot-web-smoke-report") parsed.godotWebSmokeReportPath = value;
+    else if (arg === "--godot-web-browser-smoke-report") parsed.godotWebBrowserSmokeReportPath = value;
     else if (arg === "--release-manifest") parsed.releaseManifestPath = value;
     else if (arg === "--signed-artifact-evidence") parsed.signedArtifactEvidencePath = value;
     else if (arg === "--verification-bundle-report") parsed.verificationBundleReportPath = value;

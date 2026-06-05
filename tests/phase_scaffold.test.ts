@@ -542,6 +542,38 @@ function buildPhase21GodotWebSmokeReportFixture(overrides: Record<string, unknow
   };
 }
 
+function buildPhase21GodotWebBrowserSmokeReportFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: "phase21.godot_web_browser_smoke.v1",
+    authority: "non_canonical_godot_web_browser_smoke",
+    canonicalAuthority: false,
+    status: "passed",
+    exportReportPath: "godot-export.json",
+    webRoot: "build/exports/web",
+    browserExecutablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    localServer: {
+      url: "http://127.0.0.1:49221",
+      crossOriginOpenerPolicy: "same-origin",
+      crossOriginEmbedderPolicy: "require-corp",
+    },
+    page: {
+      url: "http://127.0.0.1:49221/index.html",
+      statusCode: 200,
+      title: "FrontierBattle",
+      readyState: "complete",
+      scriptCount: 1,
+      canvasCount: 1,
+      bodyTextLength: 14,
+      consoleErrors: [],
+      pageErrors: [],
+    },
+    checks: ["godot_web_browser_page_smoke_passed"],
+    blockers: [],
+    warnings: ["godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval"],
+    ...overrides,
+  };
+}
+
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
     const findings = validatePhase13Proposal({
@@ -9004,6 +9036,7 @@ export_path="../../../../build/exports/production/index.html"
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-platform-promotion-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const godotWebBrowserSmokeReportPath = join(tempDir, "godot-web-browser-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const manifestOut = join(tempDir, "release-manifest.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
@@ -9018,6 +9051,7 @@ export_path="../../../../build/exports/production/index.html"
     try {
       await writeFile(godotExportReportPath, JSON.stringify(buildPhase21GodotExportReportFixture(platformTargets)), "utf8");
       await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(godotWebBrowserSmokeReportPath, JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture()), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await runPhase21ReleaseManifestFromGodotExportCli(
         [
@@ -9120,6 +9154,8 @@ export_path="../../../../build/exports/production/index.html"
           godotExportReportPath,
           "--godot-web-smoke-report",
           godotWebSmokeReportPath,
+          "--godot-web-browser-smoke-report",
+          godotWebBrowserSmokeReportPath,
           "--release-manifest",
           manifestOut,
           "--signed-artifact-evidence",
@@ -9145,6 +9181,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.signedArtifactCount).toBe(8);
       expect(report.blockers).toEqual([]);
       expect(report.checks).toContain("release_manifest_bound_to_godot_export_artifacts");
+      expect(report.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.checks).toContain("signed_artifact_evidence_ready_for_review");
       expect(report.checks).toContain("verification_bundle_bound_to_signed_evidence");
       expect(report.verificationInstructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -9278,6 +9315,7 @@ export_path="../../../../build/exports/production/index.html"
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const godotWebBrowserSmokeReportPath = join(tempDir, "godot-web-browser-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
     const manifestOut = join(tempDir, "release-manifest.json");
@@ -9338,6 +9376,7 @@ export_path="../../../../build/exports/production/index.html"
     try {
       await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
       await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(godotWebBrowserSmokeReportPath, JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture()), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
 
@@ -9347,6 +9386,8 @@ export_path="../../../../build/exports/production/index.html"
           godotExportReportPath,
           "--godot-web-smoke-report",
           godotWebSmokeReportPath,
+          "--godot-web-browser-smoke-report",
+          godotWebBrowserSmokeReportPath,
           "--settlement-package",
           settlementPackagePath,
           "--signature-metadata",
@@ -9406,6 +9447,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
+      expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(promotion.status).toBe("ready_for_platform_review");
       expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
     } finally {
