@@ -23,7 +23,7 @@
 
 ## 2026-06-04 - Indexer Compose Smoke CLI
 - Added `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` and `npm run indexer:compose-smoke`.
-- The command executes a generated Docker Compose indexer rehearsal end to end, validates compose config, starts the stack, polls the indexer container, verifies startup-smoke markers in container logs, optionally proves the HTTP health endpoint returns the expected non-canonical body, and tears the stack down by default.
+- The command executes a generated Docker Compose indexer rehearsal end to end, validates compose config, starts the stack, polls the indexer container, verifies startup-smoke markers in container logs, optionally proves the HTTP health endpoint returns the expected non-canonical body, optionally proves Phase 08 canon sync plus Phase 21 settlement/economy/title read routes, and tears the stack down by default.
 - Reports keep `canonicalAuthority: false`, redact health URLs, and explicitly preserve that local compose smoke is not hosted deployment, live-chain log, production database, monitoring, or release approval evidence.
 - Expanded Vitest coverage from 181 to 184 tests for successful compose smoke, teardown after failed startup markers, and preflight blocking before Docker calls.
 

@@ -11,6 +11,7 @@ export interface Phase21IndexerComposeSmokeReport {
   composePath: string;
   indexerService: string;
   healthUrlRedacted?: string;
+  apiBaseUrlRedacted?: string;
   keepRunning: boolean;
   attempts: number;
   checks: readonly string[];
@@ -31,6 +32,7 @@ export interface Phase21IndexerComposeSmokeIo {
 interface HttpRequest {
   method: string;
   url: string;
+  body?: unknown;
 }
 
 interface HttpResponse {
@@ -49,6 +51,7 @@ interface ParsedArgs {
   outPath?: string;
   indexerService: string;
   healthUrl?: string;
+  apiBaseUrl?: string;
   pollAttempts: number;
   pollDelayMs: number;
   keepRunning: boolean;
@@ -58,8 +61,50 @@ interface ParsedArgs {
 const execFileAsync = promisify(execFile);
 const DEFAULT_INDEXER_SERVICE = "frontierbattle-indexer";
 const INDEXER_HEALTH_PATH = "/phase08/indexer/health";
+const API_ROUTE_PROBES = [
+  {
+    label: "phase08_verified_canon_sync_api_reachable",
+    path: "/phase08/verified-canon/sync",
+    body: {
+      clientVersion: "phase21-compose-smoke",
+      schemaVersion: "phase08.sync.v1",
+      localCanonVersion: "phase08-empty",
+      chainId: 84532,
+    },
+    authority: "non_canonical_indexer_api",
+    endpoint: "/phase08/verified-canon/sync",
+  },
+  {
+    label: "phase21_settlement_sync_api_reachable",
+    path: "/phase21/settlement/sync",
+    body: { chainId: 84532, fromVersion: "phase21-settlement-empty" },
+    authority: "non_canonical_settlement_indexer_api",
+    endpoint: "/phase21/settlement/sync",
+  },
+  {
+    label: "phase21_economy_balance_api_reachable",
+    path: "/phase21/economy/balance",
+    body: { chainId: 84532, account: "0x0000000000000000000000000000000000000001", assetId: `0x${"0".repeat(64)}` },
+    authority: "non_canonical_settlement_indexer_api",
+    endpoint: "/phase21/economy/balance",
+  },
+  {
+    label: "phase21_title_get_api_reachable",
+    path: "/phase21/title/get",
+    body: { chainId: 84532, titleId: `0x${"0".repeat(64)}` },
+    authority: "non_canonical_title_indexer_api",
+    endpoint: "/phase21/title/get",
+  },
+  {
+    label: "phase21_titles_by_owner_api_reachable",
+    path: "/phase21/title/by-owner",
+    body: { chainId: 84532, owner: "0x0000000000000000000000000000000000000001" },
+    authority: "non_canonical_title_indexer_api",
+    endpoint: "/phase21/title/by-owner",
+  },
+] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 ].join("\n");
@@ -128,6 +173,15 @@ export async function runPhase21IndexerComposeSmokeCli(
       } else {
         checks.push("indexer_health_endpoint_probe_not_requested");
       }
+
+      if (parsed.apiBaseUrl) {
+        const api = await pollIndexerApiRoutes(io, parsed);
+        attempts = Math.max(attempts, api.attempts);
+        checks.push(...api.checks);
+        blockers.push(...api.blockers);
+      } else {
+        checks.push("indexer_api_route_probe_not_requested");
+      }
     }
   } catch (error) {
     blockers.push(error instanceof Error ? error.message : String(error));
@@ -149,6 +203,7 @@ export async function runPhase21IndexerComposeSmokeCli(
     composePath: parsed.composePath,
     indexerService: parsed.indexerService,
     healthUrlRedacted: parsed.healthUrl ? redactUrl(parsed.healthUrl) : undefined,
+    apiBaseUrlRedacted: parsed.apiBaseUrl ? redactUrl(parsed.apiBaseUrl) : undefined,
     keepRunning: parsed.keepRunning,
     attempts,
     checks,
@@ -165,6 +220,38 @@ export async function runPhase21IndexerComposeSmokeCli(
   else io.stdout(json);
   if (report.status === "failed") io.stderr(`Phase 21 indexer compose smoke failed: ${report.blockers.join(", ")}\n`);
   return report;
+}
+
+async function pollIndexerApiRoutes(
+  io: Phase21IndexerComposeSmokeIo,
+  parsed: ParsedArgs,
+): Promise<{ attempts: number; checks: string[]; blockers: string[] }> {
+  if (!parsed.apiBaseUrl) return { attempts: 0, checks: [], blockers: ["indexer_api_base_url_missing"] };
+  for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
+    if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
+    const checks: string[] = [];
+    const blockers: string[] = [];
+    for (const probe of API_ROUTE_PROBES) {
+      try {
+        const response = await io.requestJson({
+          method: "POST",
+          url: joinUrl(parsed.apiBaseUrl, probe.path),
+          body: probe.body,
+        });
+        const body = response.body as { authority?: unknown; endpoint?: unknown };
+        if (response.statusCode === 200 && body.authority === probe.authority && body.endpoint === probe.endpoint) {
+          checks.push(probe.label);
+        } else {
+          blockers.push(`${probe.label}_invalid_response`);
+        }
+      } catch {
+        blockers.push(`${probe.label}_request_failed`);
+      }
+    }
+    if (blockers.length === 0) return { attempts: attempt, checks, blockers };
+    if (attempt === parsed.pollAttempts) return { attempts: attempt, checks, blockers };
+  }
+  return { attempts: parsed.pollAttempts, checks: [], blockers: ["indexer_api_route_probe_failed"] };
 }
 
 async function pollIndexerHealthEndpoint(
@@ -294,6 +381,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--out") parsed.outPath = value;
     else if (arg === "--indexer-service") parsed.indexerService = value;
     else if (arg === "--health-url") parsed.healthUrl = value;
+    else if (arg === "--api-base-url") parsed.apiBaseUrl = value;
     else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
     else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
@@ -340,6 +428,11 @@ function redactUrl(value: string): string {
   }
 }
 
+function joinUrl(baseUrl: string, path: string): string {
+  const trimmed = baseUrl.replace(/\/+$/, "");
+  return `${trimmed}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -363,7 +456,11 @@ const nodeIo: Phase21IndexerComposeSmokeIo = {
     }
   },
   requestJson: async (request) => {
-    const response = await fetch(request.url, { method: request.method });
+    const response = await fetch(request.url, {
+      method: request.method,
+      headers: request.body === undefined ? undefined : { "content-type": "application/json" },
+      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+    });
     const text = await response.text();
     return {
       statusCode: response.status,

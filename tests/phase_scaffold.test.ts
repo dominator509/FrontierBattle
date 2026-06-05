@@ -8827,6 +8827,8 @@ export_path="../../../../build/exports/production/index.html"
           composePath,
           "--health-url",
           "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+          "--api-base-url",
+          "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
           "--poll-attempts",
           "2",
           "--poll-delay-ms",
@@ -8840,14 +8842,49 @@ export_path="../../../../build/exports/production/index.html"
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,
           stderr: () => undefined,
-          requestJson: async () => ({
-            statusCode: 503,
-            body: {
-              authority: "non_canonical_indexer_health_endpoint",
-              endpoint: "/phase08/indexer/health",
-              readyForTraffic: false,
-            },
-          }),
+          requestJson: async (request) => {
+            if (request.url.includes("/phase08/indexer/health")) {
+              return {
+                statusCode: 503,
+                body: {
+                  authority: "non_canonical_indexer_health_endpoint",
+                  endpoint: "/phase08/indexer/health",
+                  readyForTraffic: false,
+                },
+              };
+            }
+            if (request.url.includes("/phase08/verified-canon/sync")) {
+              return {
+                statusCode: 200,
+                body: { authority: "non_canonical_indexer_api", endpoint: "/phase08/verified-canon/sync" },
+              };
+            }
+            if (request.url.includes("/phase21/settlement/sync")) {
+              return {
+                statusCode: 200,
+                body: { authority: "non_canonical_settlement_indexer_api", endpoint: "/phase21/settlement/sync" },
+              };
+            }
+            if (request.url.includes("/phase21/economy/balance")) {
+              return {
+                statusCode: 200,
+                body: { authority: "non_canonical_settlement_indexer_api", endpoint: "/phase21/economy/balance" },
+              };
+            }
+            if (request.url.includes("/phase21/title/get")) {
+              return {
+                statusCode: 200,
+                body: { authority: "non_canonical_title_indexer_api", endpoint: "/phase21/title/get" },
+              };
+            }
+            if (request.url.includes("/phase21/title/by-owner")) {
+              return {
+                statusCode: 200,
+                body: { authority: "non_canonical_title_indexer_api", endpoint: "/phase21/title/by-owner" },
+              };
+            }
+            return { statusCode: 404, body: {} };
+          },
           run: async (_command, args) => {
             calls.push(args.join(" "));
             if (args.includes("config")) return { exitCode: 0, stdout: "", stderr: "" };
@@ -8876,13 +8913,20 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("indexer_startup_smoke_passed_in_container_logs");
       expect(report.checks).toContain("indexer_health_endpoint_reachable");
       expect(report.checks).toContain("indexer_health_endpoint_non_canonical_body_valid");
+      expect(report.checks).toContain("phase08_verified_canon_sync_api_reachable");
+      expect(report.checks).toContain("phase21_settlement_sync_api_reachable");
+      expect(report.checks).toContain("phase21_economy_balance_api_reachable");
+      expect(report.checks).toContain("phase21_title_get_api_reachable");
+      expect(report.checks).toContain("phase21_titles_by_owner_api_reachable");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
+      expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");
       expect(calls.some((call) => call.includes("down -v"))).toBe(true);
       expect(persisted).toContain("phase21.indexer_compose_smoke.v1");
       expect(persisted).not.toContain("operator:secret");
+      expect(persisted).not.toContain("api-user:api-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
