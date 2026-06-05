@@ -114,7 +114,7 @@ Current known counts:
 
 - Vitest: 206 tests passing.
 - Foundry: 36 tests passing in full contract run.
-- Godot phase scaffold: 31 checks passing, including Phase 21 integrated gameplay flow production-scene contrast and resolved focus-link validation.
+- Godot phase scaffold: 31 checks passing, including Phase 21 integrated gameplay flow production-scene contrast, resolved focus-link validation, and pressed-signal action binding coverage.
 
 Foundry may emit source-parser or Etherscan config warnings during local dry-run workflows, but the current gate exits 0 when healthy.
 

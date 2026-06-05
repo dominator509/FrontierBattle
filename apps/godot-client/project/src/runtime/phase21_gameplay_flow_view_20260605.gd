@@ -939,6 +939,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 	var style_tokens: Dictionary = manifest.get("style_tokens", {})
 	var application: Dictionary = _production_scene_application_snapshot(manifest)
 	var focus_links: Dictionary = _production_focus_link_report()
+	var action_bindings: Dictionary = production_control_action_binding_report()
 	return {
 		"schema_version": "phase21.production_content_manifest_check.v1",
 		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
@@ -959,6 +960,8 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"focus_chain_ok": application.get("focus_chain_ok", false),
 		"focus_links": focus_links,
 		"focus_links_ok": focus_links.get("all_links_ok", false),
+		"action_bindings": action_bindings,
+		"action_bindings_ok": action_bindings.get("all_bindings_connected", false),
 		"manifest_application_hash": application.get("application_hash", ""),
 		"required_section_count": manifest.get("required_sections", []).size(),
 		"required_control_count": manifest.get("required_controls", []).size(),
@@ -968,6 +971,46 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"errors": errors,
 		"ok": errors.is_empty(),
 		"manifest_hash": _hash(manifest)
+	}
+
+func production_control_action_binding_report() -> Dictionary:
+	_build_ui()
+	var bindings: Array[Dictionary] = []
+	for section_id in _production_route_order():
+		var nav_button := _navigation_button_for_section(section_id)
+		var nav_callback := Callable(self, "_on_navigation_button_pressed").bind(section_id)
+		bindings.append(_action_binding(nav_button, nav_callback, "navigate", section_id))
+		var action_button := _section_action_button_for_section(section_id)
+		var action_callback := Callable(self, "_on_section_action_button_pressed").bind(section_id)
+		bindings.append(_action_binding(action_button, action_callback, "section_action", section_id))
+	bindings.append(_action_binding(_risk_confirm_button, Callable(self, "_on_high_risk_confirm_button_pressed"), "confirm_high_risk", "high_risk"))
+	bindings.append(_action_binding(_risk_cancel_button, Callable(self, "_on_high_risk_cancel_button_pressed"), "cancel_high_risk", "high_risk"))
+	var all_bindings_connected := true
+	var failed_bindings: Array[String] = []
+	for binding in bindings:
+		if binding.get("connected") != true:
+			all_bindings_connected = false
+			failed_bindings.append(str(binding.get("control_name", "")))
+	return {
+		"schema_version": "phase21.production_control_action_bindings.v1",
+		"authority": "CLIENT_CONTROL_ACTION_BINDINGS_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"binding_count": bindings.size(),
+		"bindings": bindings,
+		"failed_bindings": failed_bindings,
+		"all_bindings_connected": all_bindings_connected,
+		"binding_hash": _hash(bindings)
+	}
+
+func _action_binding(button: Button, callback: Callable, action: String, target: String) -> Dictionary:
+	return {
+		"control_name": str(button.name) if is_instance_valid(button) else "",
+		"action": action,
+		"target": target,
+		"connected": is_instance_valid(button) and button.pressed.is_connected(callback),
+		"canonical_authority": false,
+		"settlement_authority": false
 	}
 
 func _production_contrast_report(style_tokens: Dictionary) -> Dictionary:
@@ -1432,6 +1475,7 @@ func _build_ui() -> void:
 	world_view.name = "IntegratedWorldMapView"
 	_layout.add_child(world_view)
 	_apply_production_scene_manifest_to_controls(_load_production_scene_manifest())
+	_connect_production_control_actions()
 
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
@@ -1709,6 +1753,76 @@ func _apply_production_focus_chain() -> void:
 		control.focus_next = NodePath("../" + str(next.name))
 		control.focus_neighbor_top = NodePath("../" + str(previous.name))
 		control.focus_neighbor_bottom = NodePath("../" + str(next.name))
+
+func _connect_production_control_actions() -> void:
+	for section_id in _production_route_order():
+		_connect_pressed(_navigation_button_for_section(section_id), Callable(self, "_on_navigation_button_pressed").bind(section_id))
+		_connect_pressed(_section_action_button_for_section(section_id), Callable(self, "_on_section_action_button_pressed").bind(section_id))
+	_connect_pressed(_risk_confirm_button, Callable(self, "_on_high_risk_confirm_button_pressed"))
+	_connect_pressed(_risk_cancel_button, Callable(self, "_on_high_risk_cancel_button_pressed"))
+
+func _connect_pressed(button: Button, callback: Callable) -> void:
+	if not is_instance_valid(button):
+		return
+	if not button.pressed.is_connected(callback):
+		button.pressed.connect(callback)
+
+func _on_navigation_button_pressed(section_id: String) -> void:
+	navigate_to_production_section(section_id)
+
+func _on_section_action_button_pressed(section_id: String) -> void:
+	trigger_production_section_action(section_id)
+
+func _on_high_risk_confirm_button_pressed() -> void:
+	var current: Dictionary = last_flow_summary.get("high_risk_confirmation", {})
+	var session_type := str(current.get("session_type", "lootable_arena"))
+	var required_confirmations: Array = current.get("required_confirmations", [])
+	if required_confirmations.is_empty():
+		required_confirmations = _risk_gate_required_warnings(session_type)
+	var confirmed: Dictionary = build_high_risk_confirmation_flow(session_type, required_confirmations)
+	last_flow_summary["high_risk_confirmation"] = confirmed
+	var event := {
+		"event": "high_risk_confirm",
+		"session_type": session_type,
+		"accepted": confirmed.get("entry_allowed_after_confirmation") == true,
+		"client_can_apply_canonical_result": false,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	event["event_hash"] = _hash(event)
+	production_action_log.append(event)
+
+func _on_high_risk_cancel_button_pressed() -> void:
+	var current: Dictionary = last_flow_summary.get("high_risk_confirmation", {})
+	var event := {
+		"event": "high_risk_cancel",
+		"session_type": str(current.get("session_type", "lootable_arena")),
+		"accepted": true,
+		"entry_allowed": false,
+		"client_can_apply_canonical_result": false,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	event["event_hash"] = _hash(event)
+	production_action_log.append(event)
+
+func _navigation_button_for_section(section_id: String) -> Button:
+	match section_id:
+		"world": return _nav_world_button
+		"combat": return _nav_combat_button
+		"progression": return _nav_progression_button
+		"settlement": return _nav_settlement_button
+		"variants": return _nav_variants_button
+		_: return null
+
+func _section_action_button_for_section(section_id: String) -> Button:
+	match section_id:
+		"world": return _world_section_button
+		"combat": return _combat_section_button
+		"progression": return _progression_section_button
+		"settlement": return _settlement_section_button
+		"variants": return _variants_section_button
+		_: return null
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)
