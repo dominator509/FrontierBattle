@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "phase21.godot_exported_runtime_drift.v1",
+  "authority": "non_canonical_godot_exported_runtime_drift",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "projectPath": "apps/godot-client/project",
+  "dependencies": [
+    {
+      "resourcePath": "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+      "sourcePath": "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
+      "canonicalAuthority": false,
+      "settlementAuthority": false,
+      "present": true,
+      "sha256": "sha256:0730332171153e7f6eb3434393aa12714f4949c7519b332d823d09121e587d6b",
+      "sourceSha256": "sha256:4ddf190e90a362542d25e0e3ed5059038c48d16862ad1003968c4cb27eb99a7f",
+      "exportedComparableSha256": "sha256:812ff6e739dfbbd91826c16608be4f0cfd11f719be878a8955e05d3dfc3d8014",
+      "sourceComparableSha256": "sha256:812ff6e739dfbbd91826c16608be4f0cfd11f719be878a8955e05d3dfc3d8014",
+      "sourceLogicMatchesExported": true
+    },
+    {
+      "resourcePath": "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+      "sourcePath": "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
+      "canonicalAuthority": false,
+      "settlementAuthority": false,
+      "present": true,
+      "sha256": "sha256:3faaecde726722daebc2689a8b1d7f0a18fa501825a922066c9cca26879f28f5",
+      "sourceSha256": "sha256:a2cf6c15caa3d41a0091c8f4c10e54ca1710513482445b4ae6ad7965aebd0c5d",
+      "exportedComparableSha256": "sha256:ccc175c8ccf2d2110105bfff7483f4680cdf1fa754d7b6e1c220c8964721c784",
+      "sourceComparableSha256": "sha256:ccc175c8ccf2d2110105bfff7483f4680cdf1fa754d7b6e1c220c8964721c784",
+      "sourceLogicMatchesExported": true
+    },
+    {
+      "resourcePath": "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      "sourcePath": "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+      "canonicalAuthority": false,
+      "settlementAuthority": false,
+      "present": true,
+      "sha256": "sha256:5887576180e63238606dd0c9a31ad15a7f267616ea021c067fe0488ca7c50de2",
+      "sourceSha256": "sha256:a2fbec0e26701262eb9f26d82fdb61c83facdff1a50f8f98c99668a3044af7b7",
+      "exportedComparableSha256": "sha256:3e0353eb7980180c8207b428c6ad6573788d305226f5258e7e097d585efafadc",
+      "sourceComparableSha256": "sha256:3e0353eb7980180c8207b428c6ad6573788d305226f5258e7e097d585efafadc",
+      "sourceLogicMatchesExported": true
+    }
+  ],
+  "checks": [
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+    "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+    "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    "godot_exported_runtime_dependencies_source_logic_clean"
+  ],
+  "blockers": [],
+  "warnings": [
+    "exported_runtime_drift_is_local_package_integrity_evidence_not_platform_approval"
+  ],
+  "status": "passed"
+}

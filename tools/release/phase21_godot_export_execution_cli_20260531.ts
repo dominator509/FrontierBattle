@@ -141,6 +141,19 @@ export interface Phase21GodotExportedRuntimeDependencyEvidence {
   settlementAuthority: false;
 }
 
+export interface Phase21GodotExportedRuntimeDriftReport {
+  schemaVersion: "phase21.godot_exported_runtime_drift.v1";
+  authority: "non_canonical_godot_exported_runtime_drift";
+  canonicalAuthority: false;
+  settlementAuthority: false;
+  projectPath: string;
+  dependencies: Phase21GodotExportedRuntimeDependencyEvidence[];
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  status: "passed" | "blocked";
+}
+
 export interface Phase21GodotExportExecutionIo {
   readText(path: string): Promise<string>;
   writeText(path: string, text: string): Promise<void>;
@@ -168,6 +181,20 @@ interface ParsedArgs {
 const DEFAULT_PROJECT_PATH = "apps/godot-client/project";
 const DEFAULT_GODOT_BIN = "godot";
 const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
+  {
+    resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+    sourcePath: "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
+  },
+  {
+    resourcePath: "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+    sourcePath: "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
+  },
+  {
+    resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+  },
+] as const;
 const USAGE = [
   "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--ios-team-id <team>] [--ios-provisioning-profile-uuid <uuid>] [--ios-codesign-identity <identity>] [--out <report.json>] [--pretty]",
   "",
@@ -540,20 +567,6 @@ async function collectProductionSceneExportEvidence(input: {
   const mainSceneExpected = "res://scenes/bootstrap.tscn" as const;
   const integratedFlowResource = "res://src/runtime/phase21_gameplay_flow_view_20260605.gd" as const;
   const contentManifestPath = "res://assets/phase21_gameplay_scene_manifest_20260605.json" as const;
-  const exportedRuntimeDependencyPaths = [
-    {
-      resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
-      sourcePath: "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
-    },
-    {
-      resourcePath: "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
-      sourcePath: "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
-    },
-    {
-      resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
-      sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
-    },
-  ];
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = ["production_scene_evidence_is_local_export_binding_not_platform_approval"];
@@ -625,52 +638,10 @@ async function collectProductionSceneExportEvidence(input: {
     }
   } else blockers.push("godot_production_content_asset_path_missing");
 
-  const exportedRuntimeDependencies = await Promise.all(
-    exportedRuntimeDependencyPaths.map(async (dependency): Promise<Phase21GodotExportedRuntimeDependencyEvidence> => {
-      const { resourcePath, sourcePath } = dependency;
-      const baseEvidence = {
-        resourcePath,
-        sourcePath,
-        canonicalAuthority: false as const,
-        settlementAuthority: false as const,
-      };
-      try {
-        const bytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, resourcePath));
-        if (bytes.length <= 0) {
-          blockers.push(`godot_production_exported_runtime_dependency_empty:${resourcePath}`);
-          return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
-        }
-        const sha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
-        const exportedComparableSha256 = comparableGdScriptHash(bytes.toString("utf8"));
-        checks.push(`godot_production_exported_runtime_dependency_hashed:${resourcePath}`);
-        let sourceSha256: string | undefined;
-        let sourceComparableSha256: string | undefined;
-        let sourceLogicMatchesExported = false;
-        try {
-          const sourceBytes = await input.io.readBinary(resolve(input.projectPath, "../../..", sourcePath));
-          sourceSha256 = `sha256:${createHash("sha256").update(sourceBytes).digest("hex")}`;
-          sourceComparableSha256 = comparableGdScriptHash(sourceBytes.toString("utf8"));
-          sourceLogicMatchesExported = sourceComparableSha256 === exportedComparableSha256;
-          if (sourceLogicMatchesExported) checks.push(`godot_production_exported_runtime_dependency_source_logic_match:${resourcePath}`);
-          else blockers.push(`godot_production_exported_runtime_dependency_source_logic_drift:${resourcePath}:${sourcePath}`);
-        } catch (error) {
-          blockers.push(`godot_production_exported_runtime_dependency_source_missing:${sourcePath}:${messageFromError(error)}`);
-        }
-        return {
-          ...baseEvidence,
-          present: true,
-          sha256,
-          sourceSha256,
-          exportedComparableSha256,
-          sourceComparableSha256,
-          sourceLogicMatchesExported,
-        };
-      } catch (error) {
-        blockers.push(`godot_production_exported_runtime_dependency_missing:${resourcePath}:${messageFromError(error)}`);
-        return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
-      }
-    }),
-  );
+  const driftReport = await buildPhase21GodotExportedRuntimeDriftReport({ projectPath: input.projectPath }, input.io);
+  const exportedRuntimeDependencies = driftReport.dependencies;
+  checks.push(...driftReport.checks);
+  blockers.push(...driftReport.blockers);
 
   return {
     schemaVersion: "phase21.godot_production_scene_export_evidence.v1",
@@ -697,6 +668,75 @@ async function collectProductionSceneExportEvidence(input: {
     checks,
     blockers,
     warnings,
+  };
+}
+
+export async function buildPhase21GodotExportedRuntimeDriftReport(
+  input: { projectPath: string },
+  io: Pick<Phase21GodotExportExecutionIo, "readBinary">,
+): Promise<Phase21GodotExportedRuntimeDriftReport> {
+  const projectPath = normalizePath(input.projectPath);
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["exported_runtime_drift_is_local_package_integrity_evidence_not_platform_approval"];
+  const dependencies = await Promise.all(
+    PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS.map(async (dependency): Promise<Phase21GodotExportedRuntimeDependencyEvidence> => {
+      const { resourcePath, sourcePath } = dependency;
+      const baseEvidence = {
+        resourcePath,
+        sourcePath,
+        canonicalAuthority: false as const,
+        settlementAuthority: false as const,
+      };
+      try {
+        const bytes = await io.readBinary(resourcePathToFsPath(projectPath, resourcePath));
+        if (bytes.length <= 0) {
+          blockers.push(`godot_production_exported_runtime_dependency_empty:${resourcePath}`);
+          return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
+        }
+        const sha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+        const exportedComparableSha256 = comparableGdScriptHash(bytes.toString("utf8"));
+        checks.push(`godot_production_exported_runtime_dependency_hashed:${resourcePath}`);
+        let sourceSha256: string | undefined;
+        let sourceComparableSha256: string | undefined;
+        let sourceLogicMatchesExported = false;
+        try {
+          const sourceBytes = await io.readBinary(resolve(projectPath, "../../..", sourcePath));
+          sourceSha256 = `sha256:${createHash("sha256").update(sourceBytes).digest("hex")}`;
+          sourceComparableSha256 = comparableGdScriptHash(sourceBytes.toString("utf8"));
+          sourceLogicMatchesExported = sourceComparableSha256 === exportedComparableSha256;
+          if (sourceLogicMatchesExported) checks.push(`godot_production_exported_runtime_dependency_source_logic_match:${resourcePath}`);
+          else blockers.push(`godot_production_exported_runtime_dependency_source_logic_drift:${resourcePath}:${sourcePath}`);
+        } catch (error) {
+          blockers.push(`godot_production_exported_runtime_dependency_source_missing:${sourcePath}:${messageFromError(error)}`);
+        }
+        return {
+          ...baseEvidence,
+          present: true,
+          sha256,
+          sourceSha256,
+          exportedComparableSha256,
+          sourceComparableSha256,
+          sourceLogicMatchesExported,
+        };
+      } catch (error) {
+        blockers.push(`godot_production_exported_runtime_dependency_missing:${resourcePath}:${messageFromError(error)}`);
+        return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
+      }
+    }),
+  );
+  if (blockers.length === 0) checks.push("godot_exported_runtime_dependencies_source_logic_clean");
+  return {
+    schemaVersion: "phase21.godot_exported_runtime_drift.v1",
+    authority: "non_canonical_godot_exported_runtime_drift",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    projectPath,
+    dependencies,
+    checks,
+    blockers,
+    warnings,
+    status: blockers.length === 0 ? "passed" : "blocked",
   };
 }
 

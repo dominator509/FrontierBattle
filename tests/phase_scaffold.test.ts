@@ -109,9 +109,11 @@ import {
   type Phase21PlatformExportTarget,
 } from "../tools/release/phase21_platform_export_execution_gate_20260526";
 import {
+  buildPhase21GodotExportedRuntimeDriftReport,
   buildPhase21GodotExportExecutionReport,
   runPhase21GodotExportExecutionCli,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
+import { runPhase21GodotExportedRuntimeDriftCli } from "../tools/release/phase21_godot_exported_runtime_drift_cli_20260605";
 import {
   buildPhase21GodotWebExportSmokeReport,
   runPhase21GodotWebExportSmokeCli,
@@ -7929,6 +7931,88 @@ keystore/release_password="not-empty"
       expect(report.warnings).toContain(
         "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
       );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("reports exported Godot runtime helper source drift without running a platform export", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-exported-runtime-drift-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    const outputPath = join(tempDir, "exported-runtime-drift.json");
+    try {
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
+
+      const report = await runPhase21GodotExportedRuntimeDriftCli(
+        ["--project-path", projectPath, "--out", outputPath, "--pretty"],
+        {
+          readBinary: (path) => readFile(path),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase21.godot_exported_runtime_drift.v1",
+        authority: "non_canonical_godot_exported_runtime_drift",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        status: "passed",
+        blockers: [],
+      });
+      expect(report.dependencies).toHaveLength(3);
+      expect(report.checks).toContain("godot_exported_runtime_dependencies_source_logic_clean");
+      for (const dependency of report.dependencies) {
+        expect(dependency).toMatchObject({
+          present: true,
+          sourceLogicMatchesExported: true,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        });
+        expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(dependency.sourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(dependency.sourceComparableSha256).toBe(dependency.exportedComparableSha256);
+      }
+      expect(persisted).toContain("phase21.godot_exported_runtime_drift.v1");
+      expect(persisted).toContain("godot_exported_runtime_dependencies_source_logic_clean");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks exported Godot runtime helper source drift before platform promotion", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-exported-runtime-drift-blocked-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    try {
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
+      await writeFile(
+        join(
+          projectPath,
+          "src",
+          "exported_runtime",
+          "phase15_settlement_pipeline_client_20260521.gd",
+        ),
+        "extends RefCounted\n\nfunc stale_exported_helper() -> Dictionary:\n\treturn {\"clientSettlementAllowed\": true}\n",
+        "utf8",
+      );
+
+      const report = await buildPhase21GodotExportedRuntimeDriftReport(
+        { projectPath },
+        { readBinary: (path) => readFile(path) },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.dependencies).toHaveLength(3);
+      expect(report.dependencies.find((dependency) => dependency.resourcePath.includes("settlement_pipeline_client"))).toMatchObject({
+        present: true,
+        sourceLogicMatchesExported: false,
+      });
+      expect(report.blockers).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_drift:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd:engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+      );
+      expect(report.checks).not.toContain("godot_exported_runtime_dependencies_source_logic_clean");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
