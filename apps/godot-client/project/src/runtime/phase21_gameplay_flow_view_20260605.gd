@@ -6,6 +6,7 @@ const CombatView = preload("res://src/combat/phase10_tactical_combat_view_202605
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
+const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAdapter.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
 
 const LOCALIZATION_CATALOG := {
@@ -78,6 +79,7 @@ const DEFAULT_CHARACTER := {
 var combat_view: Control
 var progression_view: Control
 var world_view: Control
+var indexer_api_adapter: Phase21IndexerApiAdapter
 var last_flow_summary: Dictionary = {}
 var active_production_section := "world"
 var production_action_log: Array[Dictionary] = []
@@ -116,6 +118,9 @@ func reset_flow() -> void:
 	combat_view.load_encounter(DEFAULT_ENCOUNTER)
 	progression_view.load_character(DEFAULT_CHARACTER)
 	world_view.load_region_manifest(world_view.DEFAULT_REGION)
+	if indexer_api_adapter == null:
+		indexer_api_adapter = Phase21IndexerApiAdapter.new()
+	indexer_api_adapter.configure({})
 	world_view.select_chunk("dev_universe/dev_world/dev_frontier_region/frontier_pass/1/0/surface")
 	world_view.evaluate_travel_to_zone("frontier_pass")
 	last_flow_summary = {}
@@ -140,6 +145,7 @@ func run_default_flow() -> Dictionary:
 	var settlement_recommendation: Dictionary = _settlement_recommendation(review_handoff)
 	var production_navigation: Dictionary = build_production_navigation_smoke("world")
 	var settlement_variant_handoffs: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
+	var indexer_readiness_handoff: Dictionary = build_indexer_readiness_handoff(world_handoff, settlement_recommendation)
 	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
 	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
 		combat_snapshot,
@@ -164,6 +170,7 @@ func run_default_flow() -> Dictionary:
 		"world_handoff": world_handoff,
 		"world_return_hash": _hash(world_view.world_snapshot()),
 		"settlement_recommendation": settlement_recommendation,
+		"indexer_readiness_handoff": indexer_readiness_handoff,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
@@ -182,6 +189,7 @@ func run_default_flow() -> Dictionary:
 		"progression_result_hash": last_flow_summary.get("progression_result_hash", ""),
 		"world_return_hash": last_flow_summary.get("world_return_hash", ""),
 		"settlement_recommendation": settlement_recommendation,
+		"indexer_readiness_handoff": indexer_readiness_handoff,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
@@ -195,6 +203,26 @@ func run_default_flow() -> Dictionary:
 	last_flow_summary["rendered_layout_smoke"] = rendered_layout_smoke_snapshot()
 	_redraw()
 	return flow_snapshot()
+
+func build_indexer_readiness_handoff(world_handoff: Dictionary = {}, settlement_recommendation: Dictionary = {}) -> Dictionary:
+	if indexer_api_adapter == null:
+		indexer_api_adapter = Phase21IndexerApiAdapter.new()
+	var handoff: Dictionary = indexer_api_adapter.build_phase21_client_readiness_handoff({
+		"chain_id": 84532,
+		"zone_id": world_handoff.get("zone_id", "frontier_pass"),
+		"account": "0x1111111111111111111111111111111111111111",
+		"title_id": "0x" + "7".repeat(64),
+		"settlement_from_version": settlement_recommendation.get("candidate_version", "phase21-settlement-empty")
+	})
+	handoff["client_runtime_flow_bound"] = true
+	handoff["source_world_handoff_hash"] = _hash(world_handoff)
+	handoff["source_settlement_recommendation_hash"] = _hash(settlement_recommendation)
+	handoff["handoff_hash"] = _hash({
+		"requests": handoff.get("requests", []),
+		"world_handoff": world_handoff,
+		"settlement_recommendation": settlement_recommendation
+	})
+	return handoff
 
 func flow_snapshot() -> Dictionary:
 	return last_flow_summary.duplicate(true)

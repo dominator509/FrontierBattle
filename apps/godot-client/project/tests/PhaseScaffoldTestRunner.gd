@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_phase11_progression_view_scene()
 	_test_phase12_world_map_view_scene()
 	_test_phase21_integrated_gameplay_flow_scene()
+	_test_phase21_indexer_api_adapter_handoff()
 	_test_phase21_integrated_gameplay_boot_route_smoke()
 	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
@@ -35,7 +36,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 30 checks")
+		print("Godot phase scaffold tests passed: 31 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -401,6 +402,15 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(first.get("world_handoff", {}).get("requires_validator_review") == true, "phase21 gameplay flow carries world combat handoff")
 	_expect(first.get("settlement_recommendation", {}).get("recommendation") == "settlement_candidate", "phase21 gameplay flow creates settlement candidate recommendation")
 	_expect(first.get("settlement_recommendation", {}).get("canonical_change") == false, "phase21 gameplay settlement recommendation is not canonical change")
+	var indexer_readiness: Dictionary = first.get("indexer_readiness_handoff", {})
+	_expect(indexer_readiness.get("schema_version") == "phase21.client_indexer_readiness_handoff.v1", "phase21 gameplay flow carries client indexer readiness handoff")
+	_expect(indexer_readiness.get("authority") == "CLIENT_INDEXER_API_ADAPTER_NOT_CANONICAL", "phase21 indexer readiness remains non-canonical")
+	_expect(indexer_readiness.get("canonical_authority") == false, "phase21 indexer readiness cannot claim canonical authority")
+	_expect(indexer_readiness.get("settlement_authority") == false, "phase21 indexer readiness cannot settle")
+	_expect(indexer_readiness.get("all_required_endpoints_prepared") == true, "phase21 indexer readiness prepares required client read endpoints")
+	_expect(indexer_readiness.get("all_responses_non_canonical") == true, "phase21 indexer readiness validates non-canonical mirror responses")
+	_expect(int(indexer_readiness.get("request_count", 0)) == 5, "phase21 indexer readiness covers canon settlement economy and title reads")
+	_expect(str(indexer_readiness.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer readiness emits deterministic handoff hash")
 	var production_navigation: Dictionary = first.get("production_navigation", {})
 	_expect(production_navigation.get("schema_version") == "phase21.production_navigation_smoke.v1", "phase21 gameplay flow exposes production navigation schema")
 	_expect(production_navigation.get("authority") == "CLIENT_NAVIGATION_PREVIEW_NOT_CANONICAL", "phase21 gameplay navigation remains non-canonical")
@@ -660,6 +670,33 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(str(negative_report.get("report_hash", "")).begins_with("sha256:"), "phase21 negative gameplay validation emits deterministic report hash")
 	view.free()
 
+func _test_phase21_indexer_api_adapter_handoff() -> void:
+	var adapter = load("res://src/adapters/Phase21IndexerApiAdapter.gd").new()
+	adapter.configure({"base_url": "https://operator:secret@indexer.example.invalid"})
+	var handoff: Dictionary = adapter.build_phase21_client_readiness_handoff({
+		"chain_id": 84532,
+		"zone_id": "frontier_pass",
+		"account": "0x1111111111111111111111111111111111111111",
+		"title_id": "0x" + "7".repeat(64)
+	})
+	_expect(handoff.get("schema_version") == "phase21.client_indexer_readiness_handoff.v1", "phase21 indexer adapter emits versioned handoff")
+	_expect(handoff.get("authority") == "CLIENT_INDEXER_API_ADAPTER_NOT_CANONICAL", "phase21 indexer adapter stays non-canonical")
+	_expect(handoff.get("canonical_authority") == false, "phase21 indexer adapter cannot claim canonical authority")
+	_expect(handoff.get("settlement_authority") == false, "phase21 indexer adapter cannot settle")
+	_expect(handoff.get("base_url_redacted") == "https://<redacted>@indexer.example.invalid", "phase21 indexer adapter redacts credentialed endpoint")
+	_expect(int(handoff.get("request_count", 0)) == 5, "phase21 indexer adapter prepares required read requests")
+	_expect(handoff.get("all_required_endpoints_prepared") == true, "phase21 indexer adapter marks read endpoints prepared")
+	_expect(handoff.get("all_responses_non_canonical") == true, "phase21 indexer adapter validates mirror authority")
+	_expect(handoff.get("client_can_apply_canonical_changes") == false, "phase21 indexer adapter blocks client canonical application")
+	_expect(handoff.get("requires_deployed_indexer_for_production") == true, "phase21 indexer adapter preserves deployed-indexer evidence boundary")
+	_expect(str(handoff.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer adapter emits deterministic hash")
+	var unsafe_validation: Dictionary = adapter.validate_indexer_responses({
+		"canon_sync": {"authority": "canonical_chain", "canonicalAuthority": true}
+	})
+	_expect(unsafe_validation.get("all_responses_non_canonical") == false, "phase21 indexer adapter rejects unsafe response authority")
+	_expect(unsafe_validation.get("blockers", []).has("canon_sync_claims_canonical_authority"), "phase21 indexer adapter reports canonical authority claims")
+	_expect(unsafe_validation.get("blockers", []).has("settlement_sync_response_missing"), "phase21 indexer adapter reports missing required endpoints")
+
 func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	var bootstrap = load("res://src/bootstrap/Main.gd").new()
 	bootstrap.name = "Main"
@@ -681,6 +718,8 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("platform_input_modes_ok") == true, "phase21 boot route smoke carries platform input-mode pass")
 	_expect(smoke.get("production_content_manifest_ok") == true, "phase21 boot route smoke carries production content manifest pass")
 	_expect(smoke.get("production_content_asset_exists") == true, "phase21 boot route smoke carries production content asset proof")
+	_expect(smoke.get("indexer_readiness_handoff_non_canonical") == true, "phase21 boot route smoke carries non-canonical indexer handoff proof")
+	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 5, "phase21 boot route smoke carries required indexer endpoint count")
 	_expect(int(smoke.get("production_navigation_route_count", 0)) == 5, "phase21 boot route smoke carries production navigation routes")
 	_expect(int(smoke.get("production_scene_section_count", 0)) == 5, "phase21 boot route smoke carries production scene sections")
 	_expect(int(smoke.get("settlement_variant_case_count", 0)) == 4, "phase21 boot route smoke carries settlement variant handoffs")
@@ -689,6 +728,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(str(smoke.get("production_navigation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production navigation hash")
 	_expect(str(smoke.get("production_scene_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production scene hash")
 	_expect(str(smoke.get("production_content_manifest_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production content manifest hash")
+	_expect(str(smoke.get("indexer_readiness_handoff_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer handoff hash")
 	_expect(smoke.get("production_content_asset_path") == "res://assets/phase21_frontier_panel.svg", "phase21 boot route smoke carries production content asset path")
 	_expect(str(smoke.get("settlement_variant_matrix_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits settlement variant matrix hash")
 	_expect(str(smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits layout hash")
@@ -700,6 +740,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("checks", []).has("phase21_scrollable_mobile_desktop_web_layout_export_ready"), "phase21 boot route smoke checks scrollable platform layout readiness")
 	_expect(smoke.get("checks", []).has("phase21_platform_safe_area_input_matrix_export_ready"), "phase21 boot route smoke checks platform safe-area input matrix")
 	_expect(smoke.get("checks", []).has("phase21_production_content_manifest_export_ready"), "phase21 boot route smoke checks production content manifest export readiness")
+	_expect(smoke.get("checks", []).has("phase21_indexer_readiness_handoff_export_ready"), "phase21 boot route smoke checks indexer handoff export readiness")
 	_expect(smoke.get("blockers", []).is_empty(), "phase21 boot route smoke has no local blockers")
 	bootstrap.free()
 

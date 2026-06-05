@@ -110,6 +110,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var production_scene_state: Dictionary = flow_summary.get("production_scene_state", {})
     var production_content_manifest: Dictionary = flow_summary.get("production_content_manifest", {})
     var settlement_variant_handoffs: Dictionary = flow_summary.get("settlement_variant_handoffs", {})
+    var indexer_readiness_handoff: Dictionary = flow_summary.get("indexer_readiness_handoff", {})
     var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
     var project_text := FileAccess.get_file_as_string("res://project.godot")
     var export_includes_all_resources: bool = export_presets_text.contains("export_filter=\"all_resources\"")
@@ -120,6 +121,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var scrollable_layout_export_ready: bool = _all_layout_profiles_scrollable(layout_smoke.get("profiles", []))
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
     var production_content_export_ready: bool = production_content_manifest.get("ok") == true and production_content_manifest.get("asset_exists") == true
+    var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
     var checks := [
         "bootstrap_main_scene_loaded",
         "phase21_integrated_flow_mounted",
@@ -131,6 +133,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "phase21_scrollable_mobile_desktop_web_layout_export_ready" if scrollable_layout_export_ready else "phase21_scrollable_mobile_desktop_web_layout_export_missing",
         "phase21_platform_safe_area_input_matrix_export_ready" if platform_matrix_export_ready else "phase21_platform_safe_area_input_matrix_export_missing",
         "phase21_production_content_manifest_export_ready" if production_content_export_ready else "phase21_production_content_manifest_export_missing",
+        "phase21_indexer_readiness_handoff_export_ready" if indexer_handoff_export_ready else "phase21_indexer_readiness_handoff_export_missing",
         "godot_export_all_resources_filter_detected" if export_includes_all_resources else "godot_export_all_resources_filter_missing",
         "godot_main_scene_bootstrap_route_detected" if main_scene_wired else "godot_main_scene_bootstrap_route_missing"
     ]
@@ -155,6 +158,8 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         blockers.append("phase21_platform_matrix_not_export_ready")
     if not production_content_export_ready:
         blockers.append("phase21_production_content_manifest_not_export_ready")
+    if not indexer_handoff_export_ready:
+        blockers.append("phase21_indexer_readiness_handoff_not_export_ready")
     if not export_includes_all_resources:
         blockers.append("godot_export_filter_not_all_resources")
     if not main_scene_wired:
@@ -175,6 +180,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_navigation_hash": production_navigation.get("navigation_hash", ""),
         "production_scene_hash": production_scene_state.get("scene_hash", ""),
         "production_content_manifest_hash": production_content_manifest.get("manifest_hash", ""),
+        "indexer_readiness_handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
         "production_content_asset_path": production_content_manifest.get("asset_path", ""),
         "settlement_variant_matrix_hash": settlement_variant_handoffs.get("matrix_hash", ""),
         "layout_hash": layout_smoke.get("layout_hash", ""),
@@ -183,6 +189,8 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_scene_section_count": production_scene_state.get("section_count", 0),
         "production_content_manifest_ok": production_content_manifest.get("ok", false),
         "production_content_asset_exists": production_content_manifest.get("asset_exists", false),
+        "indexer_readiness_handoff_endpoint_count": indexer_readiness_handoff.get("request_count", 0),
+        "indexer_readiness_handoff_non_canonical": indexer_readiness_handoff.get("all_responses_non_canonical", false),
         "settlement_variant_case_count": settlement_variant_handoffs.get("case_count", 0),
         "platform_profile_count": platform_smoke.get("profile_count", 0),
         "platform_safe_areas_ok": platform_smoke.get("all_safe_areas_ok", false),
