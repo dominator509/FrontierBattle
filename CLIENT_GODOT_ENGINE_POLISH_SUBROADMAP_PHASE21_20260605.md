@@ -81,7 +81,7 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, manifest-applied focus navigation evidence, export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles, plus `release:godot-export` pre-export Godot phase/bootstrap smoke binding and current non-iOS dev/unsigned export evidence in `production-evidence/phase21/20260605/godot-export-current-scene.json`.
+Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, manifest-applied focus navigation evidence, export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles, plus `release:godot-export` pre-export Godot phase/bootstrap smoke binding and current non-iOS dev/unsigned export evidence in `production-evidence/phase21/20260605/godot-export-current-scene.json` with required Web `index.js`/`index.wasm`/`index.pck` sidecar hashes.
 
 ## Next Coding Steps
 

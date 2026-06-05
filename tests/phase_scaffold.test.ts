@@ -7256,6 +7256,9 @@ keystore/release_password="not-empty"
             const artifactPath = String(args[args.length - 1]);
             await mkdir(dirname(artifactPath), { recursive: true });
             await writeFile(artifactPath, "frontierbattle web export", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.js"), "frontierbattle web runtime", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.wasm"), "frontierbattle web wasm", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.pck"), "frontierbattle web pack", "utf8");
             return { exitCode: 0, stdout: "ok", stderr: "" };
           },
         },
@@ -7284,6 +7287,9 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_export_executed:web");
       expect(report.checks).toContain("godot_export_artifact_hashed:web");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_runtime_js");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_runtime_wasm");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_resource_pack");
       expect(report.artifacts).toHaveLength(1);
       expect(report.artifacts[0]).toMatchObject({
         target: "web",
@@ -7295,11 +7301,67 @@ keystore/release_password="not-empty"
         secretsBundled: false,
       });
       expect(report.artifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.supportingArtifacts).toHaveLength(3);
+      expect(report.supportingArtifacts.map((artifact) => artifact.role).sort()).toEqual([
+        "web_resource_pack",
+        "web_runtime_js",
+        "web_runtime_wasm",
+      ]);
+      for (const sidecar of report.supportingArtifacts) {
+        expect(sidecar.artifactPath).toMatch(/^.*build\/exports\/web\/index\.(js|pck|wasm)$/);
+        expect(sidecar.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(sidecar.sizeBytes).toBeGreaterThan(0);
+      }
       expect(report.platformReview.status).toBe("blocked");
       expect(report.platformReview.blockers).toContain("export_platform_policy_review_missing:web");
       expect(report.warnings).toContain(
         "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
       );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails web export evidence when required Godot web sidecar artifacts are missing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-web-sidecar-blocked-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (_command, args) => {
+            if (!args.includes("--export-release")) return { exitCode: 0, stdout: "ok", stderr: "" };
+            const artifactPath = String(args[args.length - 1]);
+            await mkdir(dirname(artifactPath), { recursive: true });
+            await writeFile(artifactPath, "frontierbattle web export", "utf8");
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("failed");
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_runtime_js"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_runtime_wasm"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_resource_pack"))).toBe(true);
+      expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
+      expect(report.supportingArtifacts).toEqual([]);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

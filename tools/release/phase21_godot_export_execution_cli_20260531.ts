@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import {
@@ -25,6 +25,7 @@ export interface Phase21GodotExportExecutionCliReport {
   preExportSmoke?: Phase21GodotPreExportSmokeReport;
   exportCommands: Phase21GodotExportCommandPlan[];
   artifacts: Phase21PlatformExportArtifact[];
+  supportingArtifacts: Phase21GodotSupportingExportArtifact[];
   platformReview: ReturnType<typeof evaluatePhase21PlatformExportExecutionReadiness>;
   checks: string[];
   blockers: string[];
@@ -37,6 +38,14 @@ export interface Phase21GodotExportCommandPlan {
   artifactPath: string;
   command: string[];
   exitCode?: number;
+}
+
+export interface Phase21GodotSupportingExportArtifact {
+  target: Phase21PlatformExportTarget;
+  artifactPath: string;
+  role: "web_runtime_js" | "web_runtime_wasm" | "web_resource_pack";
+  sha256: string;
+  sizeBytes: number;
 }
 
 export interface Phase21GodotPreExportSmokeReport {
@@ -177,6 +186,7 @@ export async function buildPhase21GodotExportExecutionReport(
       preExportSmoke: undefined,
       exportCommands: [],
       artifacts: [],
+      supportingArtifacts: [],
       platformReview,
       checks,
       blockers,
@@ -186,6 +196,7 @@ export async function buildPhase21GodotExportExecutionReport(
 
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
   const artifacts: Phase21PlatformExportArtifact[] = [];
+  const supportingArtifacts: Phase21GodotSupportingExportArtifact[] = [];
   const preExportSmoke = await runPreExportGodotSmoke({ projectPath, godotBin: input.godotBin }, io);
   checks.push(...preExportSmoke.checks);
   blockers.push(...preExportSmoke.blockers);
@@ -210,6 +221,7 @@ export async function buildPhase21GodotExportExecutionReport(
       preExportSmoke,
       exportCommands: [],
       artifacts: [],
+      supportingArtifacts: [],
       platformReview,
       checks,
       blockers,
@@ -252,13 +264,21 @@ export async function buildPhase21GodotExportExecutionReport(
         const bytes = await io.readBinary(absoluteArtifactPath);
         const size = await io.fileSize(absoluteArtifactPath);
         if (size <= 0) blockers.push(`godot_export_artifact_empty:${target}`);
+        const supporting = await collectSupportingExportArtifacts({
+          target,
+          absoluteArtifactPath,
+          io,
+        });
+        supportingArtifacts.push(...supporting.artifacts);
+        checks.push(...supporting.checks);
+        blockers.push(...supporting.blockers);
         artifacts.push({
           target,
           artifactPath,
           sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
           unsignedDevProfile: true,
           executedExport: true,
-          smokeTestPassed: size > 0,
+          smokeTestPassed: size > 0 && supporting.blockers.length === 0,
           signingEvidencePresent: false,
           notarizationEvidencePresent: false,
           platformPolicyReviewPresent: false,
@@ -294,11 +314,52 @@ export async function buildPhase21GodotExportExecutionReport(
     preExportSmoke,
     exportCommands,
     artifacts,
+    supportingArtifacts,
     platformReview,
     checks,
     blockers,
     warnings,
   };
+}
+
+async function collectSupportingExportArtifacts(input: {
+  target: Phase21PlatformExportTarget;
+  absoluteArtifactPath: string;
+  io: Pick<Phase21GodotExportExecutionIo, "readBinary" | "fileSize">;
+}): Promise<{ artifacts: Phase21GodotSupportingExportArtifact[]; checks: string[]; blockers: string[] }> {
+  if (input.target !== "web") return { artifacts: [], checks: [], blockers: [] };
+  const dir = dirname(input.absoluteArtifactPath);
+  const stem = basename(input.absoluteArtifactPath, extname(input.absoluteArtifactPath));
+  const required = [
+    { role: "web_runtime_js" as const, path: join(dir, `${stem}.js`) },
+    { role: "web_runtime_wasm" as const, path: join(dir, `${stem}.wasm`) },
+    { role: "web_resource_pack" as const, path: join(dir, `${stem}.pck`) },
+  ];
+  const artifacts: Phase21GodotSupportingExportArtifact[] = [];
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  for (const sidecar of required) {
+    const artifactPath = normalizePath(relative(process.cwd(), sidecar.path));
+    try {
+      const bytes = await input.io.readBinary(sidecar.path);
+      const size = await input.io.fileSize(sidecar.path);
+      if (size <= 0) {
+        blockers.push(`godot_export_supporting_artifact_empty:web:${sidecar.role}`);
+        continue;
+      }
+      artifacts.push({
+        target: "web",
+        artifactPath,
+        role: sidecar.role,
+        sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+        sizeBytes: size,
+      });
+      checks.push(`godot_export_supporting_artifact_hashed:web:${sidecar.role}`);
+    } catch (error) {
+      blockers.push(`godot_export_supporting_artifact_missing:web:${sidecar.role}:${messageFromError(error)}`);
+    }
+  }
+  return { artifacts, checks, blockers };
 }
 
 async function runPreExportGodotSmoke(

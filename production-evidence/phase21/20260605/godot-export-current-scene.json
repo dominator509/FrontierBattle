@@ -131,7 +131,7 @@
     {
       "target": "android",
       "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
-      "sha256": "sha256:08e3265629ad3f9a501b7c08181e2509b937623b2ba79e6c82c34153a9dc4326",
+      "sha256": "sha256:48955819f97d8d6f79c261127857cc1a3e976678c20164852ddb9ec025600578",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -155,7 +155,7 @@
     {
       "target": "macos",
       "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
-      "sha256": "sha256:70823d18230151e6fb37d9dc593c3d219a5a24ebb127da845ea93af792a2e95c",
+      "sha256": "sha256:85b573ce5f695b10b4d3b435b7ffa791b4c2a990bf0b29ae68708488328ed24e",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -187,6 +187,29 @@
       "notarizationEvidencePresent": false,
       "platformPolicyReviewPresent": false,
       "secretsBundled": false
+    }
+  ],
+  "supportingArtifacts": [
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.js",
+      "role": "web_runtime_js",
+      "sha256": "sha256:e3f56ee40e6f84371053db06692cfac15e2c8659547b11c6b2dfa1996dabd981",
+      "sizeBytes": 315759
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.wasm",
+      "role": "web_runtime_wasm",
+      "sha256": "sha256:26b61ce95247012ab3dca3ff51e96d1cdbff44ee91a8c20a83e150afca83f1b6",
+      "sizeBytes": 37700666
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.pck",
+      "role": "web_resource_pack",
+      "sha256": "sha256:ea57381dea7f81e392cb4860090cd108813ec79594f275aaa3b501bdda345f57",
+      "sizeBytes": 184332
     }
   ],
   "platformReview": {
@@ -247,6 +270,9 @@
     "godot_export_artifact_hashed:macos",
     "godot_export_executed:linux",
     "godot_export_artifact_hashed:linux",
+    "godot_export_supporting_artifact_hashed:web:web_runtime_js",
+    "godot_export_supporting_artifact_hashed:web:web_runtime_wasm",
+    "godot_export_supporting_artifact_hashed:web:web_resource_pack",
     "godot_export_executed:web",
     "godot_export_artifact_hashed:web"
   ],
