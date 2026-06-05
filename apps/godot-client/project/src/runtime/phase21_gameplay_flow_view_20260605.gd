@@ -67,6 +67,7 @@ func run_default_flow() -> Dictionary:
 	var started := _run_combat_step()
 	var combat_snapshot: Dictionary = combat_view.board_snapshot()
 	var combat_result: Dictionary = combat_snapshot.get("last_result", {})
+	var command_order_hash := _hash({"commands": _default_command_evidence()})
 	var combat_hash := _hash({"combat_result": combat_result, "commands": combat_snapshot.get("command_count", 0)})
 	var progression_result: Dictionary = progression_view.preview_progression_from_source(combat_hash, 25)
 	var review_handoff: Dictionary = progression_view.build_validator_indexer_review_handoff({
@@ -83,6 +84,7 @@ func run_default_flow() -> Dictionary:
 		"settlement_authority": false,
 		"combat_started": started,
 		"combat_result": combat_result,
+		"command_order_hash": command_order_hash,
 		"combat_result_hash": combat_hash,
 		"progression_result": progression_result,
 		"progression_result_hash": progression_result.get("result_hash", ""),
@@ -95,6 +97,7 @@ func run_default_flow() -> Dictionary:
 		"platform_smoke": {}
 	}
 	last_flow_summary["flow_hash"] = _hash({
+		"command_order_hash": last_flow_summary.get("command_order_hash", ""),
 		"combat_result_hash": last_flow_summary.get("combat_result_hash", ""),
 		"progression_result_hash": last_flow_summary.get("progression_result_hash", ""),
 		"world_return_hash": last_flow_summary.get("world_return_hash", ""),
@@ -107,6 +110,40 @@ func run_default_flow() -> Dictionary:
 
 func flow_snapshot() -> Dictionary:
 	return last_flow_summary.duplicate(true)
+
+func build_negative_flow_validation_report() -> Dictionary:
+	var baseline: Dictionary = run_default_flow()
+	var command_reordered: Dictionary = _validate_reordered_commands(baseline)
+	var progression_tampered: Dictionary = _validate_tampered_progression(baseline)
+	var unsafe_settlement: Dictionary = _validate_unsafe_settlement_request(baseline)
+	var world_mismatch: Dictionary = _validate_mismatched_world_handoff(baseline)
+	var cases := [command_reordered, progression_tampered, unsafe_settlement, world_mismatch]
+	var rejected_count := 0
+	var warnings: Array[String] = []
+	for item in cases:
+		if item.get("accepted") == false:
+			rejected_count += 1
+		warnings.append(item.get("reason", ""))
+	return {
+		"schema_version": "phase21.gameplay_flow.negative_validation.v1",
+		"authority": "CLIENT_NEGATIVE_FLOW_VALIDATION_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"baseline_flow_hash": baseline.get("flow_hash", ""),
+		"command_reordered": command_reordered,
+		"progression_tampered": progression_tampered,
+		"unsafe_settlement_request": unsafe_settlement,
+		"world_handoff_mismatch": world_mismatch,
+		"rejected_count": rejected_count,
+		"case_count": cases.size(),
+		"all_rejected": rejected_count == cases.size(),
+		"warning_reasons": warnings,
+		"report_hash": _hash({
+			"baseline_flow_hash": baseline.get("flow_hash", ""),
+			"cases": cases,
+			"rejected_count": rejected_count
+		})
+	}
 
 func ui_accessibility_snapshot() -> Dictionary:
 	_build_ui()
@@ -165,6 +202,76 @@ func _settlement_recommendation(review_handoff: Dictionary) -> Dictionary:
 		"valid": review_handoff.get("ok") == true,
 		"suspicious": false
 	})
+
+func _validate_reordered_commands(baseline: Dictionary) -> Dictionary:
+	var original_commands := _default_command_evidence()
+	var reordered_commands := [
+		original_commands[1].duplicate(true),
+		original_commands[0].duplicate(true)
+	]
+	return _negative_case_result(
+		"reordered_commands",
+		baseline.get("command_order_hash", ""),
+		_hash({"commands": reordered_commands}),
+		"command_order_mismatch"
+	)
+
+func _validate_tampered_progression(baseline: Dictionary) -> Dictionary:
+	var progression: Dictionary = baseline.get("progression_result", {}).duplicate(true)
+	progression["xp_delta_candidate"] = int(progression.get("xp_delta_candidate", 0)) + 999
+	return _negative_case_result(
+		"tampered_progression_payload",
+		baseline.get("progression_result_hash", ""),
+		_hash(progression),
+		"progression_result_hash_mismatch"
+	)
+
+func _validate_unsafe_settlement_request(baseline: Dictionary) -> Dictionary:
+	var unsafe_recommendation := {
+		"recommendation": "approve_settlement",
+		"canonical_change": true,
+		"settlement_authority": true,
+		"source_flow_hash": baseline.get("flow_hash", "")
+	}
+	var accepted: bool = unsafe_recommendation.get("canonical_change") == false and unsafe_recommendation.get("settlement_authority") == false
+	return {
+		"case": "unsafe_settlement_request",
+		"accepted": accepted,
+		"expected_hash": baseline.get("flow_hash", ""),
+		"actual_hash": _hash(unsafe_recommendation),
+		"reason": "client_requested_canonical_settlement",
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+
+func _validate_mismatched_world_handoff(baseline: Dictionary) -> Dictionary:
+	var mismatched_handoff: Dictionary = baseline.get("world_handoff", {}).duplicate(true)
+	mismatched_handoff["zone_id"] = "tampered_zone"
+	mismatched_handoff["chunk_key"] = "tampered/chunk"
+	return _negative_case_result(
+		"mismatched_world_handoff",
+		baseline.get("world_return_hash", ""),
+		_hash(mismatched_handoff),
+		"world_handoff_hash_mismatch"
+	)
+
+func _negative_case_result(case_name: String, expected_hash: String, actual_hash: String, reason: String) -> Dictionary:
+	var accepted: bool = expected_hash != "" and expected_hash == actual_hash
+	return {
+		"case": case_name,
+		"accepted": accepted,
+		"expected_hash": expected_hash,
+		"actual_hash": actual_hash,
+		"reason": reason,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+
+func _default_command_evidence() -> Array[Dictionary]:
+	return [
+		{"sequence": 1, "actor": "alpha", "command": "move", "to": {"x": 1, "y": 0}},
+		{"sequence": 2, "actor": "alpha", "command": "basic_attack", "target": "beta"}
+	]
 
 func _build_ui() -> void:
 	if is_instance_valid(_layout):

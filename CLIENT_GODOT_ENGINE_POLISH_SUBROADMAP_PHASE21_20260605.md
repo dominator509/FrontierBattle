@@ -55,7 +55,7 @@ Status: 2.1-2.4 implemented locally in the integrated flow controller; 2.5 remai
 
 3.4. Add negative tests for reordered commands, tampered progression payloads, unsafe settlement requests, and mismatched world handoffs.
 
-Status: 3.1-3.3 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`; 3.4 remains open.
+Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`; richer rendered gameplay validation remains open under sections 4-5.
 
 ### 4. UI / Accessibility / Localization Polish
 
@@ -85,10 +85,10 @@ Status: 5.1-5.2 implemented as local smoke metadata; 5.3-5.4 remain open.
 
 ## Next Coding Steps
 
-1. Add negative deterministic-flow tests for tampered/reordered combat and progression data.
-2. Expand the integrated flow with a high-risk lootable/hardcore warning-confirmation path.
-3. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
-4. Wire the integrated flow into an export smoke entry path once the production route is selected.
+1. Expand the integrated flow with a high-risk lootable/hardcore warning-confirmation path.
+2. Add deeper rendered UI/layout checks for the integrated scene across mobile, desktop, and web viewport profiles.
+3. Wire the integrated flow into an export smoke entry path once the production route is selected.
+4. Extend the integrated scene into richer production navigation and controls.
 
 ## External Boundaries
 

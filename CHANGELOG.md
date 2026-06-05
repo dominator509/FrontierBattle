@@ -4,6 +4,7 @@
 - Added `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` with a numbered coding ladder for the requested client/Godot polishing lane.
 - Added `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, an integrated local controller that composes the Phase 10 combat view, Phase 11 progression view, Phase 12 world map view, and Phase 15 settlement pipeline client.
 - Expanded the Godot scaffold runner from 28 to 29 checks to prove a deterministic combat -> RPG progression -> world handoff -> settlement candidate flow, including stable flow hashes, client non-canonical authority boundaries, UI/accessibility smoke metadata, and mobile/desktop/web viewport smoke profiles.
+- Added deterministic negative-flow validation for reordered combat commands, tampered progression payloads, unsafe settlement-authority requests, and mismatched world handoffs; each case is rejected locally without granting canonical or settlement authority.
 - This reduces the broader gameplay-scene integration and deterministic runtime-flow gaps locally. Signed/platform-approved exports, deeper rendered layout checks, high-risk confirmation UX, deployed validator/indexer proof, and production approvals remain incomplete.
 
 ## 2026-06-04 - Phase 21 Mock RPC Fixture Logs
