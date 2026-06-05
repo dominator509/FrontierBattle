@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "phase21.godot_web_export_smoke.v1",
+  "authority": "non_canonical_godot_web_export_smoke",
+  "canonicalAuthority": false,
+  "status": "passed",
+  "exportReportPath": "production-evidence/phase21/20260605/godot-export-current-scene.json",
+  "webRoot": "C:/dev/FrontierBattle/build/exports/web",
+  "localServer": {
+    "url": "http://127.0.0.1:64306",
+    "crossOriginOpenerPolicy": "same-origin",
+    "crossOriginEmbedderPolicy": "require-corp"
+  },
+  "probes": [
+    {
+      "path": "/index.html",
+      "statusCode": 200,
+      "contentType": "text/html; charset=utf-8",
+      "contentLength": 5470,
+      "sha256": "sha256:128bc186d4b5f0466f40eb105fac6b8ecfd85efee1cb3fa8b4ec2967aca7c107",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.js",
+      "statusCode": 200,
+      "contentType": "application/javascript; charset=utf-8",
+      "contentLength": 315759,
+      "sha256": "sha256:e3f56ee40e6f84371053db06692cfac15e2c8659547b11c6b2dfa1996dabd981",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.wasm",
+      "statusCode": 200,
+      "contentType": "application/wasm",
+      "contentLength": 37700666,
+      "sha256": "sha256:26b61ce95247012ab3dca3ff51e96d1cdbff44ee91a8c20a83e150afca83f1b6",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.pck",
+      "statusCode": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": 184332,
+      "sha256": "sha256:ea57381dea7f81e392cb4860090cd108813ec79594f275aaa3b501bdda345f57",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.audio.worklet.js",
+      "statusCode": 200,
+      "contentType": "application/javascript; charset=utf-8",
+      "contentLength": 7298,
+      "sha256": "sha256:5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.audio.position.worklet.js",
+      "statusCode": 200,
+      "contentType": "application/javascript; charset=utf-8",
+      "contentLength": 2973,
+      "sha256": "sha256:be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.icon.png",
+      "statusCode": 200,
+      "contentType": "image/png",
+      "contentLength": 3552,
+      "sha256": "sha256:7377a954edab7c54dace175f420558a18e9ae58ee24b58591fce67e0a6ced651",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.apple-touch-icon.png",
+      "statusCode": 200,
+      "contentType": "image/png",
+      "contentLength": 10843,
+      "sha256": "sha256:ae63916736ef9606aef6984582e1a865fd4e86d31fd57d2b33e04747bd298954",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    },
+    {
+      "path": "/index.png",
+      "statusCode": 200,
+      "contentType": "image/png",
+      "contentLength": 21443,
+      "sha256": "sha256:3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+      "crossOriginOpenerPolicy": "same-origin",
+      "crossOriginEmbedderPolicy": "require-corp",
+      "passed": true,
+      "blockers": []
+    }
+  ],
+  "checks": [
+    "godot_export_report_loaded",
+    "godot_web_bundle_static_smoke_present",
+    "godot_web_export_http_probe_passed:/index.html",
+    "godot_web_export_http_probe_passed:/index.js",
+    "godot_web_export_http_probe_passed:/index.wasm",
+    "godot_web_export_http_probe_passed:/index.pck",
+    "godot_web_export_http_probe_passed:/index.audio.worklet.js",
+    "godot_web_export_http_probe_passed:/index.audio.position.worklet.js",
+    "godot_web_export_http_probe_passed:/index.icon.png",
+    "godot_web_export_http_probe_passed:/index.apple-touch-icon.png",
+    "godot_web_export_http_probe_passed:/index.png"
+  ],
+  "blockers": [],
+  "warnings": [
+    "godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval"
+  ]
+}

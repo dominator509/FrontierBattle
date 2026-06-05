@@ -113,6 +113,10 @@ import {
   runPhase21GodotExportExecutionCli,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import {
+  buildPhase21GodotWebExportSmokeReport,
+  runPhase21GodotWebExportSmokeCli,
+} from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
+import {
   buildPhase21ReleaseManifestFromGodotExportReport,
   runPhase21ReleaseManifestFromGodotExportCli,
 } from "../tools/release/phase21_release_manifest_from_godot_export_cli_20260605";
@@ -7994,6 +7998,135 @@ export_path="../../../../build/exports/production/index.html"
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("serves and probes the exported Godot Web bundle with local COOP/COEP smoke", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-web-smoke-"));
+    const webRoot = join(tempDir, "build", "exports", "web");
+    const reportPath = join(tempDir, "godot-export.json");
+    const outputPath = join(tempDir, "web-smoke.json");
+    try {
+      await mkdir(webRoot, { recursive: true });
+      await writeFile(
+        join(webRoot, "index.html"),
+        '<link rel="icon" href="index.icon.png"><link rel="apple-touch-icon" href="index.apple-touch-icon.png"><img src="index.png"><script src="index.js"></script><script>const GODOT_CONFIG={"fileSizes":{"index.pck":1,"index.wasm":1}}</script>',
+        "utf8",
+      );
+      await writeFile(join(webRoot, "index.js"), "frontierbattle web runtime", "utf8");
+      await writeFile(join(webRoot, "index.wasm"), "frontierbattle web wasm", "utf8");
+      await writeFile(join(webRoot, "index.pck"), "frontierbattle web pack", "utf8");
+      await writeFile(join(webRoot, "index.audio.worklet.js"), "frontierbattle audio worklet", "utf8");
+      await writeFile(join(webRoot, "index.audio.position.worklet.js"), "frontierbattle audio position worklet", "utf8");
+      await writeFile(join(webRoot, "index.icon.png"), "frontierbattle icon", "utf8");
+      await writeFile(join(webRoot, "index.apple-touch-icon.png"), "frontierbattle apple icon", "utf8");
+      await writeFile(join(webRoot, "index.png"), "frontierbattle splash", "utf8");
+      await writeFile(
+        reportPath,
+        JSON.stringify({
+          schemaVersion: "phase21.godot_export_execution_cli.v1",
+          authority: "non_canonical_godot_export_executor",
+          canonicalAuthority: false,
+          status: "passed",
+          selectedTargets: ["web"],
+          artifacts: [{ target: "web", artifactPath: join(webRoot, "index.html") }],
+          webBundleStaticSmoke: [
+            {
+              schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+              authority: "non_canonical_godot_web_bundle_static_smoke",
+              canonicalAuthority: false,
+              target: "web",
+              indexHtmlPath: join(webRoot, "index.html"),
+              blockers: [],
+            },
+          ],
+        }),
+        "utf8",
+      );
+
+      const report = await runPhase21GodotWebExportSmokeCli(["--export-report", reportPath, "--out", outputPath, "--pretty"]);
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.localServer?.crossOriginOpenerPolicy).toBe("same-origin");
+      expect(report.localServer?.crossOriginEmbedderPolicy).toBe("require-corp");
+      expect(report.probes).toHaveLength(9);
+      expect(report.probes.every((probe) => probe.passed)).toBe(true);
+      expect(report.probes.find((probe) => probe.path === "/index.wasm")?.contentType).toBe("application/wasm");
+      expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.html");
+      expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.wasm");
+      expect(report.blockers).toEqual([]);
+      expect(report.warnings).toContain("godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval");
+      expect(persisted).toContain("phase21.godot_web_export_smoke.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Godot Web export smoke before serving when export evidence is incomplete", async () => {
+    const exportReport = JSON.stringify({
+      schemaVersion: "phase21.godot_export_execution_cli.v1",
+      status: "failed",
+      selectedTargets: ["web"],
+      webBundleStaticSmoke: [],
+    });
+    let started = false;
+
+    const report = await buildPhase21GodotWebExportSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      {
+        readText: async () => exportReport,
+        startServer: async () => {
+          started = true;
+          return { url: "http://127.0.0.1:1", close: async () => undefined };
+        },
+        requestBinary: async () => ({ statusCode: 200, headers: {}, body: Buffer.from("ok") }),
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(started).toBe(false);
+    expect(report.blockers).toContain("godot_export_report_not_passed:failed");
+    expect(report.blockers).toContain("godot_web_bundle_static_smoke_missing_or_blocked");
+  });
+
+  it("fails Godot Web export smoke when local hosting omits cross-origin isolation headers", async () => {
+    const exportReport = JSON.stringify({
+      schemaVersion: "phase21.godot_export_execution_cli.v1",
+      status: "passed",
+      selectedTargets: ["web"],
+      artifacts: [{ target: "web", artifactPath: "build/exports/web/index.html" }],
+      webBundleStaticSmoke: [{ indexHtmlPath: "build/exports/web/index.html", blockers: [] }],
+    });
+
+    const report = await buildPhase21GodotWebExportSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      {
+        readText: async () => exportReport,
+        startServer: async () => ({ url: "http://127.0.0.1:9999", close: async () => undefined }),
+        requestBinary: async (url) => ({
+          statusCode: 200,
+          headers: {
+            "content-type": url.endsWith(".wasm")
+              ? "application/wasm"
+              : url.endsWith(".png")
+                ? "image/png"
+                : url.endsWith(".pck")
+                  ? "application/octet-stream"
+                  : url.endsWith(".html")
+                    ? "text/html; charset=utf-8"
+                    : "application/javascript; charset=utf-8",
+            "content-length": "2",
+          },
+          body: Buffer.from("ok"),
+        }),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.probes).toHaveLength(9);
+    expect(report.blockers).toContain("godot_web_export_http_probe:/index.html:coop_header_invalid:<missing>");
+    expect(report.blockers).toContain("godot_web_export_http_probe:/index.wasm:coep_header_invalid:<missing>");
   });
 
   it("blocks Phase 21 signed artifact evidence until signatures and approvals are present", () => {
