@@ -22,6 +22,7 @@
 - Versioned-file-only discipline for current outputs.
 
 ## 2026-06-05 - Godot Export Smoke Binding
+- Added source-drift evidence for exported Godot Web helper scripts: the export report now records canonical engine source paths/raw hashes plus normalized script-logic hashes and blocks if exported helper logic diverges from the source runtime.
 - Extended Godot production-scene export evidence so the export report now lists and hashes the Phase 11/15 `res://src/exported_runtime` helper dependencies used by the Web production scene.
 - Fixed the exported Godot Web production scene so Phase 11 review handoff and Phase 15 settlement/risk helpers are packaged under `res://src/exported_runtime`, eliminating missing-script console errors in browser execution.
 - Captured passed local Chrome Web browser smoke evidence in `production-evidence/phase21/20260605/godot-web-browser-smoke-current-scene.json`, proving the exported Web page loads with one canvas, no browser console errors, and no page errors; device, store, signing, and platform approval remain external.

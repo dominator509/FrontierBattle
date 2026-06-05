@@ -18,12 +18,12 @@
   ],
   "webRoot": "C:/dev/FrontierBattle/build/exports/web",
   "localServer": {
-    "url": "http://127.0.0.1:52501",
+    "url": "http://127.0.0.1:52674",
     "crossOriginOpenerPolicy": "same-origin",
     "crossOriginEmbedderPolicy": "require-corp"
   },
   "page": {
-    "url": "http://127.0.0.1:52501/index.html",
+    "url": "http://127.0.0.1:52674/index.html",
     "statusCode": 200,
     "title": "Abandonware Resurrection Universe Client",
     "readyState": "complete",

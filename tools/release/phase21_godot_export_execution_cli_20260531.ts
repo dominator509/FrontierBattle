@@ -130,8 +130,13 @@ export interface Phase21GodotProductionSceneExportEvidence {
 
 export interface Phase21GodotExportedRuntimeDependencyEvidence {
   resourcePath: string;
+  sourcePath: string;
   present: boolean;
   sha256?: string;
+  sourceSha256?: string;
+  exportedComparableSha256?: string;
+  sourceComparableSha256?: string;
+  sourceLogicMatchesExported: boolean;
   canonicalAuthority: false;
   settlementAuthority: false;
 }
@@ -536,9 +541,18 @@ async function collectProductionSceneExportEvidence(input: {
   const integratedFlowResource = "res://src/runtime/phase21_gameplay_flow_view_20260605.gd" as const;
   const contentManifestPath = "res://assets/phase21_gameplay_scene_manifest_20260605.json" as const;
   const exportedRuntimeDependencyPaths = [
-    "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
-    "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
-    "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    {
+      resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+      sourcePath: "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
+    },
+    {
+      resourcePath: "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+      sourcePath: "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
+    },
+    {
+      resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+    },
   ];
   const checks: string[] = [];
   const blockers: string[] = [];
@@ -612,24 +626,48 @@ async function collectProductionSceneExportEvidence(input: {
   } else blockers.push("godot_production_content_asset_path_missing");
 
   const exportedRuntimeDependencies = await Promise.all(
-    exportedRuntimeDependencyPaths.map(async (resourcePath): Promise<Phase21GodotExportedRuntimeDependencyEvidence> => {
+    exportedRuntimeDependencyPaths.map(async (dependency): Promise<Phase21GodotExportedRuntimeDependencyEvidence> => {
+      const { resourcePath, sourcePath } = dependency;
+      const baseEvidence = {
+        resourcePath,
+        sourcePath,
+        canonicalAuthority: false as const,
+        settlementAuthority: false as const,
+      };
       try {
         const bytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, resourcePath));
         if (bytes.length <= 0) {
           blockers.push(`godot_production_exported_runtime_dependency_empty:${resourcePath}`);
-          return { resourcePath, present: false, canonicalAuthority: false, settlementAuthority: false };
+          return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
         }
+        const sha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+        const exportedComparableSha256 = comparableGdScriptHash(bytes.toString("utf8"));
         checks.push(`godot_production_exported_runtime_dependency_hashed:${resourcePath}`);
+        let sourceSha256: string | undefined;
+        let sourceComparableSha256: string | undefined;
+        let sourceLogicMatchesExported = false;
+        try {
+          const sourceBytes = await input.io.readBinary(resolve(input.projectPath, "../../..", sourcePath));
+          sourceSha256 = `sha256:${createHash("sha256").update(sourceBytes).digest("hex")}`;
+          sourceComparableSha256 = comparableGdScriptHash(sourceBytes.toString("utf8"));
+          sourceLogicMatchesExported = sourceComparableSha256 === exportedComparableSha256;
+          if (sourceLogicMatchesExported) checks.push(`godot_production_exported_runtime_dependency_source_logic_match:${resourcePath}`);
+          else blockers.push(`godot_production_exported_runtime_dependency_source_logic_drift:${resourcePath}:${sourcePath}`);
+        } catch (error) {
+          blockers.push(`godot_production_exported_runtime_dependency_source_missing:${sourcePath}:${messageFromError(error)}`);
+        }
         return {
-          resourcePath,
+          ...baseEvidence,
           present: true,
-          sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
-          canonicalAuthority: false,
-          settlementAuthority: false,
+          sha256,
+          sourceSha256,
+          exportedComparableSha256,
+          sourceComparableSha256,
+          sourceLogicMatchesExported,
         };
       } catch (error) {
         blockers.push(`godot_production_exported_runtime_dependency_missing:${resourcePath}:${messageFromError(error)}`);
-        return { resourcePath, present: false, canonicalAuthority: false, settlementAuthority: false };
+        return { ...baseEvidence, present: false, sourceLogicMatchesExported: false };
       }
     }),
   );
@@ -660,6 +698,16 @@ async function collectProductionSceneExportEvidence(input: {
     blockers,
     warnings,
   };
+}
+
+function comparableGdScriptHash(text: string): string {
+  const normalized = text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("class_name "))
+    .join("\n")
+    .trim();
+  return `sha256:${createHash("sha256").update(normalized).digest("hex")}`;
 }
 
 async function runPreExportGodotSmoke(

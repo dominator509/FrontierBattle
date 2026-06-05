@@ -390,6 +390,9 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
   await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
   await mkdir(join(projectPath, "src", "exported_runtime"), { recursive: true });
   await mkdir(join(projectPath, "assets"), { recursive: true });
+  const repoRoot = join(projectPath, "..", "..", "..");
+  await mkdir(join(repoRoot, "engine", "rpg-runtime"), { recursive: true });
+  await mkdir(join(repoRoot, "engine", "network-runtime"), { recursive: true });
   await writeFile(
     join(projectPath, "src", "runtime", "phase21_gameplay_flow_view_20260605.gd"),
     readFileSync("apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd", "utf8"),
@@ -405,14 +408,29 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
     "utf8",
   );
-  for (const fileName of [
-    "phase11_progression_review_handoff_20260521.gd",
-    "phase15_network_risk_gate_20260521.gd",
-    "phase15_settlement_pipeline_client_20260521.gd",
+  for (const { fileName, sourcePath } of [
+    {
+      fileName: "phase11_progression_review_handoff_20260521.gd",
+      sourcePath: "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
+    },
+    {
+      fileName: "phase15_network_risk_gate_20260521.gd",
+      sourcePath: "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
+    },
+    {
+      fileName: "phase15_settlement_pipeline_client_20260521.gd",
+      sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+    },
   ]) {
+    const sourceText = readFileSync(sourcePath, "utf8");
     await writeFile(
       join(projectPath, "src", "exported_runtime", fileName),
-      readFileSync(join("apps/godot-client/project/src/exported_runtime", fileName), "utf8"),
+      sourceText,
+      "utf8",
+    );
+    await writeFile(
+      join(repoRoot, sourcePath),
+      sourceText,
       "utf8",
     );
   }
@@ -464,22 +482,37 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       exportedRuntimeDependencies: [
         {
           resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+          sourcePath: "engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd",
           present: true,
           sha256: "sha256:" + "4".repeat(64),
+          sourceSha256: "sha256:" + "4".repeat(64),
+          exportedComparableSha256: "sha256:" + "4".repeat(64),
+          sourceComparableSha256: "sha256:" + "4".repeat(64),
+          sourceLogicMatchesExported: true,
           canonicalAuthority: false,
           settlementAuthority: false,
         },
         {
           resourcePath: "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+          sourcePath: "engine/network-runtime/phase15_network_risk_gate_20260521.gd",
           present: true,
           sha256: "sha256:" + "5".repeat(64),
+          sourceSha256: "sha256:" + "5".repeat(64),
+          exportedComparableSha256: "sha256:" + "5".repeat(64),
+          sourceComparableSha256: "sha256:" + "5".repeat(64),
+          sourceLogicMatchesExported: true,
           canonicalAuthority: false,
           settlementAuthority: false,
         },
         {
           resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+          sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
           present: true,
           sha256: "sha256:" + "6".repeat(64),
+          sourceSha256: "sha256:" + "6".repeat(64),
+          exportedComparableSha256: "sha256:" + "6".repeat(64),
+          sourceComparableSha256: "sha256:" + "6".repeat(64),
+          sourceLogicMatchesExported: true,
           canonicalAuthority: false,
           settlementAuthority: false,
         },
@@ -7794,11 +7827,16 @@ keystore/release_password="not-empty"
       for (const dependency of report.productionSceneEvidence?.exportedRuntimeDependencies ?? []) {
         expect(dependency).toMatchObject({
           present: true,
+          sourceLogicMatchesExported: true,
           canonicalAuthority: false,
           settlementAuthority: false,
         });
         expect(dependency.resourcePath).toMatch(/^res:\/\/src\/exported_runtime\/phase(11|15)_/);
+        expect(dependency.sourcePath).toMatch(/^engine\/(rpg-runtime|network-runtime)\/phase(11|15)_/);
         expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(dependency.sourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(dependency.exportedComparableSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+        expect(dependency.sourceComparableSha256).toBe(dependency.exportedComparableSha256);
       }
       expect(report.checks).toContain("godot_production_main_scene_bootstrap_bound");
       expect(report.checks).toContain("godot_production_integrated_flow_resource_hashed");
@@ -7814,6 +7852,15 @@ keystore/release_password="not-empty"
       );
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
       );
       expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
