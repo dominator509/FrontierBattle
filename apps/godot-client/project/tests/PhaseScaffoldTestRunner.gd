@@ -842,6 +842,15 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	var malformed_validation: Dictionary = adapter.validate_http_response_batch(handoff.get("requests", []), malformed_http)
 	_expect(malformed_validation.get("blockers", []).has("phase21_title_get_http_status_not_200:503"), "phase21 indexer adapter reports HTTP status blockers")
 	_expect(malformed_validation.get("blockers", []).has("phase21_title_get_http_body_not_json_object"), "phase21 indexer adapter reports malformed JSON blockers")
+	var transport_failed_http: Dictionary = adapter.build_simulated_http_results()
+	transport_failed_http["phase21_economy_balance"]["result"] = HTTPRequest.RESULT_CANT_CONNECT
+	var transport_failed_validation: Dictionary = adapter.validate_http_response_batch(handoff.get("requests", []), transport_failed_http)
+	_expect(transport_failed_validation.get("all_http_responses_ok") == false, "phase21 indexer adapter rejects failed HTTP transport results")
+	var transport_blocker_found := false
+	for blocker in transport_failed_validation.get("blockers", []):
+		if str(blocker).begins_with("phase21_economy_balance_http_transport_not_success:"):
+			transport_blocker_found = true
+	_expect(transport_blocker_found, "phase21 indexer adapter reports transport result blockers")
 	var unsafe_validation: Dictionary = adapter.validate_indexer_responses({
 		"canon_sync": {"authority": "canonical_chain", "canonicalAuthority": true}
 	})

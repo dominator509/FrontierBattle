@@ -187,6 +187,12 @@ func validate_http_response_batch(requests: Array, http_results: Dictionary) -> 
 func parse_http_result(endpoint_id: String, http_result: Dictionary) -> Dictionary:
 	var checks: Array[String] = []
 	var blockers: Array[String] = []
+	if http_result.has("result"):
+		var transport_result := int(http_result.get("result", -1))
+		if transport_result != HTTPRequest.RESULT_SUCCESS:
+			blockers.append("%s_http_transport_not_success:%s" % [endpoint_id, transport_result])
+		else:
+			checks.append("%s_http_transport_success" % endpoint_id)
 	var status_code := int(http_result.get("status_code", 0))
 	if status_code != 200:
 		blockers.append("%s_http_status_not_200:%s" % [endpoint_id, status_code])
