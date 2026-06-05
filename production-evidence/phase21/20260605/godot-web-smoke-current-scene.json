@@ -6,7 +6,7 @@
   "exportReportPath": "production-evidence/phase21/20260605/godot-export-current-scene.json",
   "webRoot": "C:/dev/FrontierBattle/build/exports/web",
   "localServer": {
-    "url": "http://127.0.0.1:52316",
+    "url": "http://127.0.0.1:52495",
     "crossOriginOpenerPolicy": "same-origin",
     "crossOriginEmbedderPolicy": "require-corp"
   },

@@ -388,6 +388,7 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
 
 async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Promise<void> {
   await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
+  await mkdir(join(projectPath, "src", "exported_runtime"), { recursive: true });
   await mkdir(join(projectPath, "assets"), { recursive: true });
   await writeFile(
     join(projectPath, "src", "runtime", "phase21_gameplay_flow_view_20260605.gd"),
@@ -404,6 +405,17 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
     "utf8",
   );
+  for (const fileName of [
+    "phase11_progression_review_handoff_20260521.gd",
+    "phase15_network_risk_gate_20260521.gd",
+    "phase15_settlement_pipeline_client_20260521.gd",
+  ]) {
+    await writeFile(
+      join(projectPath, "src", "exported_runtime", fileName),
+      readFileSync(join("apps/godot-client/project/src/exported_runtime", fileName), "utf8"),
+      "utf8",
+    );
+  }
 }
 
 function generateHash(text: string): string {
@@ -449,6 +461,29 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       contentAssetPath: "res://assets/phase21_frontier_panel.svg",
       contentAssetPresent: true,
       contentAssetSha256: "sha256:" + "3".repeat(64),
+      exportedRuntimeDependencies: [
+        {
+          resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+          present: true,
+          sha256: "sha256:" + "4".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+          present: true,
+          sha256: "sha256:" + "5".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+          present: true,
+          sha256: "sha256:" + "6".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+      ],
       checks: [],
       blockers: [],
       warnings: [],
@@ -7752,15 +7787,34 @@ keystore/release_password="not-empty"
         contentAssetPath: "res://assets/phase21_frontier_panel.svg",
         contentAssetPresent: true,
       });
+      expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      for (const dependency of report.productionSceneEvidence?.exportedRuntimeDependencies ?? []) {
+        expect(dependency).toMatchObject({
+          present: true,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        });
+        expect(dependency.resourcePath).toMatch(/^res:\/\/src\/exported_runtime\/phase(11|15)_/);
+        expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      }
       expect(report.checks).toContain("godot_production_main_scene_bootstrap_bound");
       expect(report.checks).toContain("godot_production_integrated_flow_resource_hashed");
       expect(report.checks).toContain("godot_production_content_manifest_hashed");
       expect(report.checks).toContain("godot_production_content_manifest_non_canonical");
       expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
       expect(report.checks).toContain("godot_production_content_asset_hashed");
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      );
       expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_export_executed:web");

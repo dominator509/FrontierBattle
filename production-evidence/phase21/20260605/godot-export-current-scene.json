@@ -46,6 +46,29 @@
     "contentAssetPath": "res://assets/phase21_frontier_panel.svg",
     "contentAssetPresent": true,
     "contentAssetSha256": "sha256:7b983b92529e82f34420cdab9a9c7322d7723b79ecc666a55336da04ee0e7f34",
+    "exportedRuntimeDependencies": [
+      {
+        "resourcePath": "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+        "present": true,
+        "sha256": "sha256:0730332171153e7f6eb3434393aa12714f4949c7519b332d823d09121e587d6b",
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      },
+      {
+        "resourcePath": "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+        "present": true,
+        "sha256": "sha256:3faaecde726722daebc2689a8b1d7f0a18fa501825a922066c9cca26879f28f5",
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      },
+      {
+        "resourcePath": "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+        "present": true,
+        "sha256": "sha256:5887576180e63238606dd0c9a31ad15a7f267616ea021c067fe0488ca7c50de2",
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    ],
     "checks": [
       "godot_production_main_scene_bootstrap_bound",
       "godot_production_integrated_flow_resource_hashed",
@@ -54,7 +77,10 @@
       "godot_production_content_manifest_id_bound",
       "godot_production_content_manifest_non_canonical",
       "godot_production_content_manifest_non_settlement",
-      "godot_production_content_asset_hashed"
+      "godot_production_content_asset_hashed",
+      "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+      "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd"
     ],
     "blockers": [],
     "warnings": [
@@ -167,7 +193,7 @@
     {
       "target": "android",
       "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
-      "sha256": "sha256:bd6b0a76a5d94507f1d2dc63a0f49e528808d512c507735576c58e991e2eead8",
+      "sha256": "sha256:34c7b19cad9979c97586788b2d3f18d8068fb5eb47adc41f3c5eaef07200b902",
       "sizeBytes": 26194090,
       "unsignedDevProfile": true,
       "executedExport": true,
@@ -193,7 +219,7 @@
     {
       "target": "macos",
       "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
-      "sha256": "sha256:4cacffe7bcbf45c72d79a5d6661d97f2b2858b77ac332baa119ac40cab62e3fa",
+      "sha256": "sha256:309ec2dd136a792fcbf8fea426a49d5e345f4d96a8c6c4cbe38ea567b4fe7e01",
       "sizeBytes": 62111972,
       "unsignedDevProfile": true,
       "executedExport": true,
@@ -395,6 +421,9 @@
     "godot_production_content_manifest_non_canonical",
     "godot_production_content_manifest_non_settlement",
     "godot_production_content_asset_hashed",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
     "readiness:godot_export_presets_parsed",
     "readiness:godot_export_expected_platforms_present",
     "readiness:godot_export_profiles_are_dev_unsigned_scaffolds",

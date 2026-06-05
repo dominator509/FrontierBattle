@@ -122,9 +122,18 @@ export interface Phase21GodotProductionSceneExportEvidence {
   contentAssetPath?: string;
   contentAssetPresent: boolean;
   contentAssetSha256?: string;
+  exportedRuntimeDependencies: Phase21GodotExportedRuntimeDependencyEvidence[];
   checks: string[];
   blockers: string[];
   warnings: string[];
+}
+
+export interface Phase21GodotExportedRuntimeDependencyEvidence {
+  resourcePath: string;
+  present: boolean;
+  sha256?: string;
+  canonicalAuthority: false;
+  settlementAuthority: false;
 }
 
 export interface Phase21GodotExportExecutionIo {
@@ -526,6 +535,11 @@ async function collectProductionSceneExportEvidence(input: {
   const mainSceneExpected = "res://scenes/bootstrap.tscn" as const;
   const integratedFlowResource = "res://src/runtime/phase21_gameplay_flow_view_20260605.gd" as const;
   const contentManifestPath = "res://assets/phase21_gameplay_scene_manifest_20260605.json" as const;
+  const exportedRuntimeDependencyPaths = [
+    "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
+    "res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
+    "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+  ];
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = ["production_scene_evidence_is_local_export_binding_not_platform_approval"];
@@ -597,6 +611,29 @@ async function collectProductionSceneExportEvidence(input: {
     }
   } else blockers.push("godot_production_content_asset_path_missing");
 
+  const exportedRuntimeDependencies = await Promise.all(
+    exportedRuntimeDependencyPaths.map(async (resourcePath): Promise<Phase21GodotExportedRuntimeDependencyEvidence> => {
+      try {
+        const bytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, resourcePath));
+        if (bytes.length <= 0) {
+          blockers.push(`godot_production_exported_runtime_dependency_empty:${resourcePath}`);
+          return { resourcePath, present: false, canonicalAuthority: false, settlementAuthority: false };
+        }
+        checks.push(`godot_production_exported_runtime_dependency_hashed:${resourcePath}`);
+        return {
+          resourcePath,
+          present: true,
+          sha256: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        };
+      } catch (error) {
+        blockers.push(`godot_production_exported_runtime_dependency_missing:${resourcePath}:${messageFromError(error)}`);
+        return { resourcePath, present: false, canonicalAuthority: false, settlementAuthority: false };
+      }
+    }),
+  );
+
   return {
     schemaVersion: "phase21.godot_production_scene_export_evidence.v1",
     authority: "non_canonical_godot_production_scene_export_evidence",
@@ -618,6 +655,7 @@ async function collectProductionSceneExportEvidence(input: {
     contentAssetPath,
     contentAssetPresent,
     contentAssetSha256,
+    exportedRuntimeDependencies,
     checks,
     blockers,
     warnings,
