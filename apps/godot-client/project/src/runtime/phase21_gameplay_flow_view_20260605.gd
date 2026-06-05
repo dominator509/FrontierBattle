@@ -42,6 +42,8 @@ var combat_view: Control
 var progression_view: Control
 var world_view: Control
 var last_flow_summary: Dictionary = {}
+var active_production_section := "world"
+var production_action_log: Array[Dictionary] = []
 
 var _hasher := DeterministicStateHasher.new()
 var _layout: VBoxContainer
@@ -79,6 +81,8 @@ func reset_flow() -> void:
 	world_view.select_chunk("dev_universe/dev_world/dev_frontier_region/frontier_pass/1/0/surface")
 	world_view.evaluate_travel_to_zone("frontier_pass")
 	last_flow_summary = {}
+	active_production_section = "world"
+	production_action_log = []
 	_redraw()
 
 func run_default_flow() -> Dictionary:
@@ -105,6 +109,7 @@ func run_default_flow() -> Dictionary:
 		settlement_recommendation,
 		settlement_variant_handoffs
 	)
+	var production_workflow: Dictionary = build_production_workflow_matrix()
 	last_flow_summary = {
 		"schema_version": "phase21.gameplay_flow.v1",
 		"authority": "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL",
@@ -122,6 +127,7 @@ func run_default_flow() -> Dictionary:
 		"settlement_recommendation": settlement_recommendation,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
+		"production_workflow": production_workflow,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -137,6 +143,7 @@ func run_default_flow() -> Dictionary:
 		"settlement_recommendation": settlement_recommendation,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
+		"production_workflow": production_workflow,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -243,7 +250,7 @@ func build_production_scene_state_snapshot(
 
 func build_production_navigation_smoke(start_section: String = "world") -> Dictionary:
 	_build_ui()
-	var route_order: Array[String] = ["world", "combat", "progression", "settlement", "variants"]
+	var route_order: Array[String] = _production_route_order()
 	var active_section := start_section if route_order.has(start_section) else "world"
 	var controls: Array[Dictionary] = [
 		_navigation_control("WorldNavButton", "phase21.gameplay_flow.nav.world", "world", active_section),
@@ -285,6 +292,85 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 		"focus_order": focus_order,
 		"navigation_hash": _hash({"active_section": active_section, "route_order": route_order, "controls": controls})
 	}
+
+func navigate_to_production_section(section_id: String) -> Dictionary:
+	var route_order := _production_route_order()
+	var accepted := route_order.has(section_id)
+	if accepted:
+		active_production_section = section_id
+	var event := {
+		"event": "navigate",
+		"requested_section": section_id,
+		"active_section": active_production_section,
+		"accepted": accepted,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	production_action_log.append(event)
+	event["event_hash"] = _hash(event)
+	_redraw()
+	return event
+
+func trigger_production_section_action(section_id: String) -> Dictionary:
+	var navigation: Dictionary = navigate_to_production_section(section_id)
+	var action_key := _production_section_action_key(section_id)
+	var accepted := bool(navigation.get("accepted", false)) and action_key != ""
+	var action := {
+		"event": "section_action",
+		"section_id": section_id,
+		"action_key": action_key,
+		"accepted": accepted,
+		"requires_review_for_canonical_effect": true,
+		"client_can_apply_canonical_result": false,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"source_flow_hash": last_flow_summary.get("flow_hash", "")
+	}
+	production_action_log.append(action)
+	action["event_hash"] = _hash(action)
+	return action
+
+func build_production_workflow_matrix() -> Dictionary:
+	var saved_section := active_production_section
+	var saved_log: Array[Dictionary] = production_action_log.duplicate(true)
+	active_production_section = "world"
+	production_action_log = []
+	var cases: Array[Dictionary] = []
+	for section_id in _production_route_order():
+		var navigation: Dictionary = navigate_to_production_section(section_id)
+		var action: Dictionary = trigger_production_section_action(section_id)
+		cases.append({
+			"section_id": section_id,
+			"navigation": navigation,
+			"action": action,
+			"workflow_step_hash": _hash({"section_id": section_id, "navigation": navigation, "action": action})
+		})
+	var invalid_navigation: Dictionary = navigate_to_production_section("canonical_admin")
+	var all_actions_review_bound := true
+	var all_non_authoritative := true
+	for item in cases:
+		var action: Dictionary = item.get("action", {})
+		all_actions_review_bound = all_actions_review_bound and bool(action.get("requires_review_for_canonical_effect", false)) and action.get("client_can_apply_canonical_result") == false
+		all_non_authoritative = all_non_authoritative and action.get("canonical_authority") == false and action.get("settlement_authority") == false
+	var workflow_log: Array[Dictionary] = production_action_log.duplicate(true)
+	var report := {
+		"schema_version": "phase21.production_workflow_matrix.v1",
+		"authority": "CLIENT_PRODUCTION_WORKFLOW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"case_count": cases.size(),
+		"cases": cases,
+		"invalid_navigation": invalid_navigation,
+		"invalid_navigation_rejected": invalid_navigation.get("accepted") == false,
+		"all_actions_review_bound": all_actions_review_bound,
+		"all_non_authoritative": all_non_authoritative,
+		"workflow_log_count": workflow_log.size(),
+		"workflow_log_hash": _hash(workflow_log),
+		"workflow_hash": _hash({"cases": cases, "invalid_navigation": invalid_navigation})
+	}
+	active_production_section = saved_section
+	production_action_log = saved_log
+	return report
 
 func build_settlement_variant_handoff_matrix(review_handoff: Dictionary = {}, world_handoff: Dictionary = {}) -> Dictionary:
 	var cases: Array[Dictionary] = [
@@ -654,6 +740,18 @@ func _navigation_control(control_name: String, localization_key: String, target_
 		"canonical_authority": false,
 		"settlement_authority": false
 	}
+
+func _production_route_order() -> Array[String]:
+	return ["world", "combat", "progression", "settlement", "variants"]
+
+func _production_section_action_key(section_id: String) -> String:
+	match section_id:
+		"world": return "phase21.gameplay_flow.action.enter_zone"
+		"combat": return "phase21.gameplay_flow.action.resolve_attack"
+		"progression": return "phase21.gameplay_flow.action.preview_progression"
+		"settlement": return "phase21.gameplay_flow.action.package_settlement_candidate"
+		"variants": return "phase21.gameplay_flow.action.review_settlement_variants"
+		_: return ""
 
 func _scene_section(
 	section_id: String,

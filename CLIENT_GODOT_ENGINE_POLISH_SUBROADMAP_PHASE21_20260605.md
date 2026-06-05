@@ -29,7 +29,7 @@ The client must remain non-canonical. It may preview, simulate, and package evid
 
 1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
 
-Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls and scene-facing production sections for world, combat, progression, settlement, and variant workflows. Final art/content assets remain outside this local scaffold.
+Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls, stateful section navigation/actions, and scene-facing production sections for world, combat, progression, settlement, and variant workflows. Final art/content assets remain outside this local scaffold.
 
 ### 2. Combat -> RPG -> World -> Settlement Runtime Flow
 
@@ -55,7 +55,7 @@ Status: 2.1-2.5 implemented locally in the integrated flow controller, including
 
 3.4. Add negative tests for reordered commands, tampered progression payloads, unsafe settlement requests, and mismatched world handoffs.
 
-Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`; richer rendered gameplay validation remains open under sections 4-5.
+Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, including repeated flow hashing, negative/tamper rejection, production workflow matrix checks, and stateful section navigation/action assertions. Richer rendered gameplay validation remains open only where final art/content assets are not yet present.
 
 ### 4. UI / Accessibility / Localization Polish
 
