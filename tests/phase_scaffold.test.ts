@@ -113,6 +113,10 @@ import {
   runPhase21GodotExportExecutionCli,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import {
+  buildPhase21ReleaseManifestFromGodotExportReport,
+  runPhase21ReleaseManifestFromGodotExportCli,
+} from "../tools/release/phase21_release_manifest_from_godot_export_cli_20260605";
+import {
   buildPhase21CanonPackageSignReport,
   isPhase21CanonPackageSigningCanonicalAuthority,
   runPhase21CanonPackageSignCli,
@@ -167,6 +171,7 @@ import {
   signPhase21ReleaseExportManifest,
   verifyPhase21ReleaseExportManifestSignature,
   type Phase21ReleaseExportArtifact,
+  type Phase21ReleaseExportManifest,
   type Phase21ReleaseExportTarget,
 } from "../tools/release/phase21_release_export_signing_20260531";
 import {
@@ -375,6 +380,89 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
     "utf8",
   );
+}
+
+function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarget[]) {
+  return {
+    schemaVersion: "phase21.godot_export_execution_cli.v1",
+    authority: "non_canonical_godot_export_executor",
+    canonicalAuthority: false,
+    status: "passed",
+    projectPath: "apps/godot-client/project",
+    selectedTargets: targets,
+    iosCredentialBoundary: {
+      requiredForSelectedExport: targets.includes("ios"),
+      appleTeamIdConfigured: targets.includes("ios"),
+      provisioningProfileUuidConfigured: targets.includes("ios"),
+      codeSignIdentityConfigured: targets.includes("ios"),
+      exportPresetPatchedForExecution: targets.includes("ios"),
+      checks: [],
+      blockers: [],
+      warnings: ["ios_export_still_requires_apple_signing_assets_and_platform_review"],
+    },
+    productionSceneEvidence: {
+      schemaVersion: "phase21.godot_production_scene_export_evidence.v1",
+      authority: "non_canonical_godot_production_scene_export_evidence",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      mainScene: "res://scenes/bootstrap.tscn",
+      mainSceneExpected: "res://scenes/bootstrap.tscn",
+      mainSceneWired: true,
+      integratedFlowResource: "res://src/runtime/phase21_gameplay_flow_view_20260605.gd",
+      integratedFlowResourcePresent: true,
+      integratedFlowResourceSha256: "sha256:" + "1".repeat(64),
+      contentManifestPath: "res://assets/phase21_gameplay_scene_manifest_20260605.json",
+      contentManifestPresent: true,
+      contentManifestSha256: "sha256:" + "2".repeat(64),
+      contentManifestSchema: "phase21.gameplay_scene_content.v1",
+      contentManifestId: "phase21_integrated_gameplay_scene_content_20260605",
+      contentManifestCanonicalAuthority: false,
+      contentManifestSettlementAuthority: false,
+      contentAssetPath: "res://assets/phase21_frontier_panel.svg",
+      contentAssetPresent: true,
+      contentAssetSha256: "sha256:" + "3".repeat(64),
+      checks: [],
+      blockers: [],
+      warnings: [],
+    },
+    preExportSmoke: {
+      phaseScaffoldCommand: ["godot", "--headless"],
+      phaseScaffoldExitCode: 0,
+      headlessBootstrapCommand: ["godot", "--headless", "--quit"],
+      headlessBootstrapExitCode: 0,
+      checks: ["godot_phase_scaffold_pre_export_smoke_passed"],
+      blockers: [],
+      warnings: [],
+    },
+    exportCommands: [],
+    artifacts: targets.map((target, index) => ({
+      target,
+      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      sha256: `sha256:${String(index + 1).repeat(64)}`,
+      sizeBytes: 2048 + index,
+      unsignedDevProfile: true,
+      executedExport: true,
+      smokeTestPassed: true,
+      signingEvidencePresent: false,
+      notarizationEvidencePresent: false,
+      platformPolicyReviewPresent: false,
+      secretsBundled: false,
+    })),
+    supportingArtifacts: [],
+    platformReview: {
+      schemaVersion: "phase21.platform_export_execution.v1",
+      authority: "non_canonical_platform_export_execution_gate",
+      status: "blocked",
+      checks: [],
+      blockers: [],
+      warnings: [],
+      requiredTargets: ["android", "ios", "windows", "macos", "linux", "web"],
+      canonicalAuthority: false,
+    },
+    checks: [],
+    blockers: [],
+    warnings: [],
+  };
 }
 
 describe("Phase scaffold authority boundaries", () => {
@@ -4324,6 +4412,132 @@ describe("Phase scaffold authority boundaries", () => {
       expect(signatureFile.trim()).toBe(report.signedManifest?.signatureBase64);
       expect(persisted).toContain("phase21.release_manifest_sign_cli.v1");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds a blocked release manifest draft from current unsigned non-iOS Godot export evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-blocked-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    try {
+      await writeFile(
+        godotExportReportPath,
+        JSON.stringify(buildPhase21GodotExportReportFixture(["android", "windows", "macos", "linux", "web"])),
+        "utf8",
+      );
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          settlementPackagePath,
+          manifestOut,
+          releaseId: "frontierbattle-current-unsigned-export",
+          version: "0.0.0-phase21",
+          channel: "internal",
+          buildRef: "5dc66e3",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+          signedTargets: [],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+      const manifest = JSON.parse(await readFile(manifestOut, "utf8")) as Phase21ReleaseExportManifest;
+
+      expect(report.status).toBe("blocked");
+      expect(report.artifactCount).toBe(5);
+      expect(report.checks).toContain("godot_export_artifacts_mapped_to_release_manifest");
+      expect(report.checks).toContain("release_manifest_from_godot_export_written");
+      expect(report.blockers).toContain("manifest:release_export_missing:ios");
+      expect(report.blockers).toContain("manifest:release_export_signature_missing:android");
+      expect(report.blockers).toContain("manifest:release_export_signature_missing:web");
+      expect(manifest.artifacts[0]?.sizeBytes).toBeGreaterThan(0);
+      expect(manifest.blockers).toContain("release_export_missing:ios");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("generates a release manifest ready for signature from all-target signed Godot export evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-ready-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const reportOut = join(tempDir, "release-manifest-report.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const titleRegistryAddress = settlementPackage.titleRegistryAddress;
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    try {
+      expect(titleRegistryAddress).toBeTruthy();
+      await writeFile(godotExportReportPath, JSON.stringify(buildPhase21GodotExportReportFixture(targets)), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await runPhase21ReleaseManifestFromGodotExportCli(
+        [
+          "--godot-export-report",
+          godotExportReportPath,
+          "--settlement-package",
+          settlementPackagePath,
+          "--release-id",
+          "frontierbattle-all-target-signed-export",
+          "--version",
+          "0.0.0-phase21",
+          "--channel",
+          "release-candidate",
+          "--build-ref",
+          "5dc66e3",
+          "--chain-id",
+          String(settlementPackage.chainId),
+          "--settlement-registry",
+          settlementPackage.settlementRegistryAddress,
+          "--title-registry",
+          titleRegistryAddress as string,
+          "--signed-target",
+          "android",
+          "--signed-target",
+          "ios",
+          "--signed-target",
+          "windows",
+          "--signed-target",
+          "macos",
+          "--signed-target",
+          "linux",
+          "--signed-target",
+          "web",
+          "--manifest-out",
+          manifestOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persistedReport = await readFile(reportOut, "utf8");
+      const manifest = JSON.parse(await readFile(manifestOut, "utf8")) as Phase21ReleaseExportManifest;
+
+      expect(report.status).toBe("ready_for_signature");
+      expect(report.artifactCount).toBe(6);
+      expect(report.blockers).toEqual([]);
+      expect(report.manifestHash).toBe(manifest.manifestHash);
+      expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
+      expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
+      expect(manifest.artifacts.map((artifact) => artifact.signed)).toEqual([true, true, true, true, true, true]);
+      expect(manifest.artifacts[5]?.sizeBytes).toBeGreaterThan(0);
+      expect(persistedReport).toContain("phase21.release_manifest_from_godot_export_cli.v1");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

@@ -1,0 +1,326 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import {
+  buildPhase21ReleaseExportManifest,
+  type Phase21ReleaseChannel,
+  type Phase21ReleaseExportArtifact,
+  type Phase21ReleaseExportManifest,
+  type Phase21ReleaseExportTarget,
+} from "./phase21_release_export_signing_20260531";
+import type {
+  Phase21GodotExportExecutionCliReport,
+} from "./phase21_godot_export_execution_cli_20260531";
+import type { Phase21OnChainSettlementPackage } from "../settlement/phase21_on_chain_settlement_package_20260531";
+
+export interface Phase21ReleaseManifestFromGodotExportReport {
+  schemaVersion: "phase21.release_manifest_from_godot_export_cli.v1";
+  authority: "non_canonical_release_manifest_from_godot_export";
+  canonicalAuthority: false;
+  status: "ready_for_signature" | "blocked" | "failed";
+  godotExportReportPath?: string;
+  settlementPackagePath?: string;
+  manifestOut?: string;
+  releaseId?: string;
+  version?: string;
+  channel?: Phase21ReleaseChannel;
+  buildRef?: string;
+  chainId?: number;
+  artifactCount: number;
+  signedTargets: Phase21ReleaseExportTarget[];
+  manifestHash?: string;
+  manifest?: Phase21ReleaseExportManifest;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase21ReleaseManifestFromGodotExportIo {
+  readText(path: string): Promise<string>;
+  writeText(path: string, text: string): Promise<void>;
+  stdout(text: string): void;
+  stderr(text: string): void;
+  env: Record<string, string | undefined>;
+}
+
+interface ParsedArgs {
+  godotExportReportPath?: string;
+  settlementPackagePath?: string;
+  manifestOut?: string;
+  reportOut?: string;
+  releaseId?: string;
+  version?: string;
+  channel?: Phase21ReleaseChannel;
+  buildRef?: string;
+  chainId?: number;
+  settlementRegistry?: string;
+  titleRegistry?: string;
+  signedTargets: Phase21ReleaseExportTarget[];
+  pretty: boolean;
+}
+
+const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const CHANNELS: Phase21ReleaseChannel[] = ["dev", "internal", "alpha", "beta", "release-candidate", "production"];
+const USAGE = [
+  "Usage: npm run release:manifest-from-godot-export -- --godot-export-report <godot-export.json> --settlement-package <package.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> [--title-registry <address>] [--signed-target <target>] [--out <report.json>] [--pretty]",
+  "",
+  "Targets: android, ios, windows, macos, linux, web.",
+  "Channels: dev, internal, alpha, beta, release-candidate, production.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, SETTLEMENT_PACKAGE_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
+].join("\n");
+
+export async function runPhase21ReleaseManifestFromGodotExportCli(
+  args: readonly string[],
+  io: Phase21ReleaseManifestFromGodotExportIo = nodeIo,
+): Promise<Phase21ReleaseManifestFromGodotExportReport> {
+  const parsed = parseArgs(args, io.env);
+  const report = await buildPhase21ReleaseManifestFromGodotExportReport(parsed, io);
+  const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
+  if (parsed.reportOut) await io.writeText(parsed.reportOut, json);
+  else io.stdout(json);
+  if (report.status !== "ready_for_signature") {
+    io.stderr(`Phase 21 release manifest from Godot export ${report.status}: ${report.blockers.join(", ")}\n`);
+  }
+  return report;
+}
+
+export async function buildPhase21ReleaseManifestFromGodotExportReport(
+  input: {
+    godotExportReportPath?: string;
+    settlementPackagePath?: string;
+    manifestOut?: string;
+    releaseId?: string;
+    version?: string;
+    channel?: Phase21ReleaseChannel;
+    buildRef?: string;
+    chainId?: number;
+    settlementRegistry?: string;
+    titleRegistry?: string;
+    signedTargets?: readonly Phase21ReleaseExportTarget[];
+  },
+  io: Pick<Phase21ReleaseManifestFromGodotExportIo, "readText" | "writeText">,
+): Promise<Phase21ReleaseManifestFromGodotExportReport> {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = [
+    "release_manifest_from_godot_export_is_not_signing_or_platform_approval",
+    "unsigned_or_missing_targets_keep_manifest_blocked_until_external_signing_export_evidence_exists",
+  ];
+
+  if (!input.godotExportReportPath) blockers.push("godot_export_report_path_missing");
+  if (!input.settlementPackagePath) blockers.push("settlement_package_path_missing");
+  if (!input.manifestOut) blockers.push("manifest_output_missing");
+  if (!input.releaseId) blockers.push("release_id_missing");
+  if (!input.version) blockers.push("release_version_missing");
+  if (!input.channel) blockers.push("release_channel_missing");
+  if (!input.buildRef) blockers.push("build_ref_missing");
+  if (!input.chainId) blockers.push("chain_id_missing");
+  if (!input.settlementRegistry) blockers.push("settlement_registry_missing");
+  if (blockers.length > 0) return baseReport(input, "blocked", checks, blockers, warnings, [], undefined);
+
+  try {
+    const [godotExportText, settlementPackageText] = await Promise.all([
+      io.readText(input.godotExportReportPath as string),
+      io.readText(input.settlementPackagePath as string),
+    ]);
+    checks.push("godot_export_report_loaded", "settlement_package_loaded");
+    const godotExportReport = JSON.parse(godotExportText) as Phase21GodotExportExecutionCliReport;
+    const settlementPackage = JSON.parse(settlementPackageText) as Phase21OnChainSettlementPackage;
+    validateGodotExportReport(godotExportReport, blockers, checks);
+    const artifacts = buildReleaseArtifactsFromGodotExport(godotExportReport, new Set(input.signedTargets ?? []), blockers, checks);
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: input.releaseId as string,
+      version: input.version as string,
+      channel: input.channel as Phase21ReleaseChannel,
+      buildRef: input.buildRef as string,
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: input.chainId as number,
+      contractAddresses: {
+        settlementRegistry: input.settlementRegistry as string,
+        titleRegistry: input.titleRegistry,
+      },
+      artifacts,
+      settlementPackage,
+    });
+    blockers.push(...manifest.blockers.map((blocker) => `manifest:${blocker}`));
+    if (manifest.blockers.length === 0) checks.push("release_manifest_ready_for_signature_from_godot_export");
+    if (input.manifestOut) {
+      await io.writeText(input.manifestOut, `${JSON.stringify(manifest, null, 2)}\n`);
+      checks.push("release_manifest_from_godot_export_written");
+    }
+    return baseReport(
+      input,
+      blockers.length === 0 ? "ready_for_signature" : "blocked",
+      checks,
+      [...new Set(blockers)].sort(),
+      warnings,
+      artifacts,
+      manifest,
+    );
+  } catch (error) {
+    blockers.push(`release_manifest_from_godot_export_failed:${messageFromError(error)}`);
+    return baseReport(input, "failed", checks, blockers, warnings, [], undefined);
+  }
+}
+
+function validateGodotExportReport(
+  report: Phase21GodotExportExecutionCliReport,
+  blockers: string[],
+  checks: string[],
+): void {
+  if (report.schemaVersion !== "phase21.godot_export_execution_cli.v1") blockers.push("godot_export_report_schema_invalid");
+  if (report.canonicalAuthority !== false) blockers.push("godot_export_report_claims_canonical_authority");
+  if (report.status !== "passed") blockers.push(`godot_export_report_not_passed:${report.status}`);
+  if (report.blockers.length > 0) blockers.push("godot_export_report_has_blockers");
+  if (report.productionSceneEvidence?.blockers.length) blockers.push("godot_export_production_scene_evidence_has_blockers");
+  if (!report.productionSceneEvidence?.contentManifestSha256) blockers.push("godot_export_production_scene_manifest_hash_missing");
+  else checks.push("godot_export_production_scene_manifest_hash_bound");
+  if (!report.preExportSmoke || report.preExportSmoke.blockers.length > 0) blockers.push("godot_export_pre_export_smoke_missing_or_blocked");
+  else checks.push("godot_export_pre_export_smoke_bound");
+}
+
+function buildReleaseArtifactsFromGodotExport(
+  report: Phase21GodotExportExecutionCliReport,
+  signedTargets: ReadonlySet<Phase21ReleaseExportTarget>,
+  blockers: string[],
+  checks: string[],
+): Phase21ReleaseExportArtifact[] {
+  const artifacts: Phase21ReleaseExportArtifact[] = [];
+  for (const artifact of report.artifacts) {
+    if (!TARGETS.includes(artifact.target)) continue;
+    if (!Number.isSafeInteger(artifact.sizeBytes) || artifact.sizeBytes <= 0) {
+      blockers.push(`godot_export_artifact_size_invalid:${artifact.target}`);
+    }
+    artifacts.push({
+      target: artifact.target,
+      artifactPath: artifact.artifactPath,
+      sha256: artifact.sha256,
+      sizeBytes: artifact.sizeBytes,
+      signed: signedTargets.has(artifact.target),
+    });
+  }
+  if (artifacts.length > 0) checks.push("godot_export_artifacts_mapped_to_release_manifest");
+  return artifacts;
+}
+
+function baseReport(
+  input: {
+    godotExportReportPath?: string;
+    settlementPackagePath?: string;
+    manifestOut?: string;
+    releaseId?: string;
+    version?: string;
+    channel?: Phase21ReleaseChannel;
+    buildRef?: string;
+    chainId?: number;
+    signedTargets?: readonly Phase21ReleaseExportTarget[];
+  },
+  status: Phase21ReleaseManifestFromGodotExportReport["status"],
+  checks: string[],
+  blockers: string[],
+  warnings: string[],
+  artifacts: readonly Phase21ReleaseExportArtifact[],
+  manifest?: Phase21ReleaseExportManifest,
+): Phase21ReleaseManifestFromGodotExportReport {
+  return {
+    schemaVersion: "phase21.release_manifest_from_godot_export_cli.v1",
+    authority: "non_canonical_release_manifest_from_godot_export",
+    canonicalAuthority: false,
+    status,
+    godotExportReportPath: input.godotExportReportPath,
+    settlementPackagePath: input.settlementPackagePath,
+    manifestOut: input.manifestOut,
+    releaseId: input.releaseId,
+    version: input.version,
+    channel: input.channel,
+    buildRef: input.buildRef,
+    chainId: input.chainId,
+    artifactCount: artifacts.length,
+    signedTargets: [...(input.signedTargets ?? [])],
+    manifestHash: manifest?.manifestHash,
+    manifest,
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {
+  const parsed: ParsedArgs = {
+    godotExportReportPath: env.GODOT_EXPORT_REPORT_JSON,
+    settlementPackagePath: env.SETTLEMENT_PACKAGE_JSON,
+    releaseId: env.RELEASE_ID,
+    version: env.RELEASE_VERSION,
+    channel: parseOptionalChannel(env.RELEASE_CHANNEL),
+    buildRef: env.RELEASE_BUILD_REF,
+    chainId: env.RELEASE_CHAIN_ID ? Number(env.RELEASE_CHAIN_ID) : undefined,
+    settlementRegistry: env.SETTLEMENT_REGISTRY_ADDRESS,
+    titleRegistry: env.TITLE_REGISTRY_ADDRESS,
+    signedTargets: [],
+    pretty: false,
+  };
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
+    if (arg === "--pretty") {
+      parsed.pretty = true;
+      continue;
+    }
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
+    if (arg === "--godot-export-report") parsed.godotExportReportPath = value;
+    else if (arg === "--settlement-package") parsed.settlementPackagePath = value;
+    else if (arg === "--release-id") parsed.releaseId = value;
+    else if (arg === "--version") parsed.version = value;
+    else if (arg === "--channel") parsed.channel = parseChannel(value);
+    else if (arg === "--build-ref") parsed.buildRef = value;
+    else if (arg === "--chain-id") parsed.chainId = Number(value);
+    else if (arg === "--settlement-registry") parsed.settlementRegistry = value;
+    else if (arg === "--title-registry") parsed.titleRegistry = value;
+    else if (arg === "--signed-target") parsed.signedTargets.push(parseTarget(value));
+    else if (arg === "--manifest-out") parsed.manifestOut = value;
+    else if (arg === "--out") parsed.reportOut = value;
+    else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
+    index++;
+  }
+  return parsed;
+}
+
+function parseOptionalChannel(value: string | undefined): Phase21ReleaseChannel | undefined {
+  return value ? parseChannel(value) : undefined;
+}
+
+function parseChannel(value: string): Phase21ReleaseChannel {
+  if (CHANNELS.includes(value as Phase21ReleaseChannel)) return value as Phase21ReleaseChannel;
+  throw new CliUsageError(`Unknown release channel: ${value}`);
+}
+
+function parseTarget(value: string): Phase21ReleaseExportTarget {
+  if (TARGETS.includes(value as Phase21ReleaseExportTarget)) return value as Phase21ReleaseExportTarget;
+  throw new CliUsageError(`Unknown signed target: ${value}`);
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+class CliUsageError extends Error {}
+
+const nodeIo: Phase21ReleaseManifestFromGodotExportIo = {
+  readText: (path) => readFile(path, "utf8"),
+  writeText: (path, text) => writeFile(path, text, "utf8"),
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+  env: process.env,
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21ReleaseManifestFromGodotExportCli(process.argv.slice(2)).then(
+    (report) => {
+      process.exitCode = report.status === "ready_for_signature" ? 0 : 2;
+    },
+    (error) => {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exitCode = error instanceof CliUsageError ? 2 : 1;
+    },
+  );
+}
