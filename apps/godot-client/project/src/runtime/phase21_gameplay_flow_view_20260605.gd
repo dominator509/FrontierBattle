@@ -105,6 +105,7 @@ var _combat_section_button: Button
 var _progression_section_button: Button
 var _settlement_section_button: Button
 var _variants_section_button: Button
+var _last_applied_manifest_id := ""
 
 func _ready() -> void:
 	_build_ui()
@@ -614,10 +615,15 @@ func ui_accessibility_snapshot() -> Dictionary:
 	for label in labels:
 		if label.name != "" and label.text != "":
 			named_labels.append(label.name)
+	var application: Dictionary = _production_scene_application_snapshot(_load_production_scene_manifest())
 	return {
 		"localization_keys": _base_localization_keys(),
 		"named_label_count": named_labels.size(),
 		"focus_mode": int(focus_mode),
+		"focus_chain": application.get("focus_chain", []),
+		"focus_chain_ok": application.get("focus_chain_ok", false),
+		"theme_family": application.get("theme_family", ""),
+		"theme_applied_to_controls": application.get("theme_applied_to_controls", false),
 		"authority_warning_visible": _authority_label.text.contains("NOT_CANONICAL"),
 		"touch_minimum_px": 44,
 		"authority": "CLIENT_UI_ACCESSIBILITY_SMOKE_ONLY"
@@ -656,15 +662,10 @@ func localization_catalog_snapshot() -> Dictionary:
 
 func production_content_manifest_snapshot() -> Dictionary:
 	var errors: Array[String] = []
-	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)
-	if manifest_text == "":
+	var manifest: Dictionary = _load_production_scene_manifest()
+	if manifest.is_empty():
 		errors.append("production_scene_manifest_missing")
 		return _production_content_manifest_report({}, errors, [])
-	var parsed = JSON.parse_string(manifest_text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		errors.append("production_scene_manifest_invalid_json")
-		return _production_content_manifest_report({}, errors, [])
-	var manifest: Dictionary = parsed
 	if manifest.get("schema_version") != "phase21.gameplay_scene_content.v1":
 		errors.append("production_scene_manifest_schema_mismatch")
 	if manifest.get("authority") != "CLIENT_SCENE_CONTENT_NOT_CANONICAL":
@@ -893,6 +894,7 @@ func _input_modality_ok(viewport: Dictionary) -> bool:
 func _production_content_manifest_report(manifest: Dictionary, errors: Array[String], required_controls: Array[String]) -> Dictionary:
 	var asset: Dictionary = manifest.get("scene_asset", {})
 	var style_tokens: Dictionary = manifest.get("style_tokens", {})
+	var application: Dictionary = _production_scene_application_snapshot(manifest)
 	return {
 		"schema_version": "phase21.production_content_manifest_check.v1",
 		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
@@ -906,6 +908,12 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"asset_exists": str(asset.get("path", "")) != "" and FileAccess.file_exists(str(asset.get("path", ""))),
 		"asset_alt_text": asset.get("alt_text", ""),
 		"theme_family": style_tokens.get("theme_family", ""),
+		"style_tokens": style_tokens,
+		"theme_applied_to_controls": application.get("theme_applied_to_controls", false),
+		"applied_theme_control_count": application.get("applied_theme_control_count", 0),
+		"focus_chain": application.get("focus_chain", []),
+		"focus_chain_ok": application.get("focus_chain_ok", false),
+		"manifest_application_hash": application.get("application_hash", ""),
 		"required_section_count": manifest.get("required_sections", []).size(),
 		"required_control_count": manifest.get("required_controls", []).size(),
 		"scene_control_count": required_controls.size(),
@@ -1316,6 +1324,7 @@ func _build_ui() -> void:
 	world_view = WorldMapView.new()
 	world_view.name = "IntegratedWorldMapView"
 	_layout.add_child(world_view)
+	_apply_production_scene_manifest_to_controls(_load_production_scene_manifest())
 
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
@@ -1395,6 +1404,147 @@ func _base_localization_keys() -> Array[String]:
 
 func _localized(key: String) -> String:
 	return str(LOCALIZATION_CATALOG.get(key, key))
+
+func _load_production_scene_manifest() -> Dictionary:
+	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)
+	if manifest_text == "":
+		return {}
+	var parsed = JSON.parse_string(manifest_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
+func _apply_production_scene_manifest_to_controls(manifest: Dictionary) -> void:
+	if manifest.is_empty():
+		return
+	var style_tokens: Dictionary = manifest.get("style_tokens", {})
+	var accessibility: Dictionary = manifest.get("accessibility", {})
+	var text_color: Color = _manifest_color(style_tokens, "text_color", "#d8e5df")
+	var accent_color: Color = _manifest_color(style_tokens, "accent_color", "#d4c16a")
+	var danger_color: Color = _manifest_color(style_tokens, "danger_color", "#d46a4c")
+	var success_color: Color = _manifest_color(style_tokens, "success_color", "#3f6f62")
+	var min_touch: int = max(44, int(accessibility.get("minimum_touch_target_px", 44)))
+	self_modulate = _manifest_color(style_tokens, "background_color", "#16211f")
+	for control in _all_phase21_scene_controls():
+		if not is_instance_valid(control):
+			continue
+		control.set_meta("phase21_theme_family", style_tokens.get("theme_family", ""))
+		control.set_meta("phase21_manifest_id", manifest.get("manifest_id", ""))
+		if control is Label:
+			control.add_theme_color_override("font_color", text_color)
+			if control == _authority_label or control == _risk_warning_label:
+				control.add_theme_color_override("font_color", danger_color)
+		if control is Button:
+			control.focus_mode = Control.FOCUS_ALL
+			control.custom_minimum_size = Vector2(max(control.custom_minimum_size.x, min_touch), max(control.custom_minimum_size.y, min_touch))
+			control.add_theme_color_override("font_color", text_color)
+			control.add_theme_color_override("font_focus_color", accent_color)
+			control.add_theme_color_override("font_hover_color", accent_color)
+			control.add_theme_color_override("font_pressed_color", success_color)
+			control.add_theme_color_override("font_disabled_color", danger_color)
+	_last_applied_manifest_id = str(manifest.get("manifest_id", ""))
+	_apply_production_focus_chain()
+
+func _production_scene_application_snapshot(manifest: Dictionary) -> Dictionary:
+	_build_ui()
+	var focus_chain := _focus_control_names()
+	var applied_controls: Array[String] = []
+	var all_focusable := true
+	for control in _all_phase21_scene_controls():
+		if not is_instance_valid(control):
+			continue
+		if str(control.get_meta("phase21_manifest_id", "")) == str(manifest.get("manifest_id", "")):
+			applied_controls.append(str(control.name))
+	for control in _focus_controls():
+		all_focusable = all_focusable and is_instance_valid(control) and control.focus_mode == Control.FOCUS_ALL
+	return {
+		"schema_version": "phase21.production_scene_manifest_application.v1",
+		"authority": "CLIENT_SCENE_MANIFEST_APPLICATION_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"manifest_id": manifest.get("manifest_id", ""),
+		"theme_family": manifest.get("style_tokens", {}).get("theme_family", ""),
+		"last_applied_manifest_id": _last_applied_manifest_id,
+		"applied_theme_control_count": applied_controls.size(),
+		"applied_control_names": applied_controls,
+		"theme_applied_to_controls": not manifest.is_empty() and applied_controls.size() == _all_phase21_scene_controls().size(),
+		"focus_chain": focus_chain,
+		"focus_chain_ok": all_focusable and focus_chain.size() == _focus_controls().size(),
+		"reduced_motion_default": manifest.get("style_tokens", {}).get("reduced_motion_default") == true,
+		"application_hash": _hash({
+			"manifest_id": manifest.get("manifest_id", ""),
+			"style_tokens": manifest.get("style_tokens", {}),
+			"applied_controls": applied_controls,
+			"focus_chain": focus_chain
+		})
+	}
+
+func _manifest_color(style_tokens: Dictionary, key: String, fallback: String) -> Color:
+	var raw := str(style_tokens.get(key, fallback))
+	if raw.begins_with("#") and raw.length() == 7:
+		return Color.html(raw)
+	return Color.html(fallback)
+
+func _all_phase21_scene_controls() -> Array[Control]:
+	return [
+		_title_label,
+		_authority_label,
+		_flow_label,
+		_risk_warning_label,
+		_risk_confirm_button,
+		_risk_cancel_button,
+		_nav_world_button,
+		_nav_combat_button,
+		_nav_progression_button,
+		_nav_settlement_button,
+		_nav_variants_button,
+		_world_section_label,
+		_world_section_button,
+		_combat_section_label,
+		_combat_section_button,
+		_progression_section_label,
+		_progression_section_button,
+		_settlement_section_label,
+		_settlement_section_button,
+		_variants_section_label,
+		_variants_section_button
+	]
+
+func _focus_controls() -> Array[Control]:
+	return [
+		_nav_world_button,
+		_nav_combat_button,
+		_nav_progression_button,
+		_nav_settlement_button,
+		_nav_variants_button,
+		_risk_confirm_button,
+		_risk_cancel_button,
+		_world_section_button,
+		_combat_section_button,
+		_progression_section_button,
+		_settlement_section_button,
+		_variants_section_button
+	]
+
+func _focus_control_names() -> Array[String]:
+	var names: Array[String] = []
+	for control in _focus_controls():
+		if is_instance_valid(control):
+			names.append(str(control.name))
+	return names
+
+func _apply_production_focus_chain() -> void:
+	var controls := _focus_controls()
+	for index in range(controls.size()):
+		var control := controls[index]
+		if not is_instance_valid(control):
+			continue
+		var previous := controls[(index - 1 + controls.size()) % controls.size()]
+		var next := controls[(index + 1) % controls.size()]
+		control.focus_previous = NodePath("../" + str(previous.name))
+		control.focus_next = NodePath("../" + str(next.name))
+		control.focus_neighbor_top = NodePath("../" + str(previous.name))
+		control.focus_neighbor_bottom = NodePath("../" + str(next.name))
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)

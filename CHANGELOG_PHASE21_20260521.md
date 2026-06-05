@@ -36,6 +36,7 @@
 - Added rendered layout smoke coverage for mobile, desktop, and web profiles with key-control bounds, scroll content, text-fit checks, overlap checks, touch target checks, viewport containment, deterministic layout hashes, and no canonical authority.
 - Expanded mobile/desktop/web smoke into a four-profile platform matrix for portrait mobile, landscape mobile, desktop, and web with safe-area checks, input-mode checks, compact landscape scrolling, per-profile hashes, and boot/export route evidence.
 - Added a Phase 21 integrated gameplay scene content manifest and local production panel asset, with Godot runner coverage for schema, authority boundaries, required sections/controls, accessibility tokens, asset existence, and export-route manifest hashes.
+- Applied the Phase 21 scene content manifest to the live integrated Godot controls, including production theme colors, manifest-derived minimum touch targets, explicit keyboard/controller focus chain wiring, and deterministic application-hash evidence in the Godot runner.
 - Mounted the integrated Phase 21 gameplay flow under the bootstrap main scene and added boot-route/export-smoke evidence for the main scene route, all-resources export packaging, flow/layout hashes, production-navigation hashes, production-scene hashes, settlement-variant matrix hashes, scrollable mobile/desktop/web layout readiness, and non-canonical authority.
 - Remaining client gaps include final art/content assets, signed/platform-approved exports, and deployed validator/indexer proof.
 

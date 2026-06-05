@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, a deterministic `en_US` display catalog that fails tests on missing or empty required UI text, and a verified scene content manifest with accessibility/theme tokens plus a local production panel asset. External art/platform approval remains outside this scaffold.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, a deterministic `en_US` display catalog that fails tests on missing or empty required UI text, a verified scene content manifest with accessibility/theme tokens plus a local production panel asset, and runtime application of that manifest's production theme, touch-target, and focus-chain settings to the live scene controls. External art/platform approval remains outside this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -81,7 +81,7 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, and export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles.
+Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, manifest-applied focus navigation evidence, and export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles.
 
 ## Next Coding Steps
 
