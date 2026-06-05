@@ -10,6 +10,7 @@ import {
 import type {
   Phase21GodotExportExecutionCliReport,
 } from "./phase21_godot_export_execution_cli_20260531";
+import type { Phase21GodotWebExportSmokeReport } from "./phase21_godot_web_export_smoke_cli_20260605";
 import type { Phase21OnChainSettlementPackage } from "../settlement/phase21_on_chain_settlement_package_20260531";
 
 export interface Phase21ReleaseManifestFromGodotExportReport {
@@ -18,6 +19,7 @@ export interface Phase21ReleaseManifestFromGodotExportReport {
   canonicalAuthority: false;
   status: "ready_for_signature" | "blocked" | "failed";
   godotExportReportPath?: string;
+  godotWebSmokeReportPath?: string;
   settlementPackagePath?: string;
   manifestOut?: string;
   releaseId?: string;
@@ -44,6 +46,7 @@ export interface Phase21ReleaseManifestFromGodotExportIo {
 
 interface ParsedArgs {
   godotExportReportPath?: string;
+  godotWebSmokeReportPath?: string;
   settlementPackagePath?: string;
   manifestOut?: string;
   reportOut?: string;
@@ -61,11 +64,11 @@ interface ParsedArgs {
 const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const CHANNELS: Phase21ReleaseChannel[] = ["dev", "internal", "alpha", "beta", "release-candidate", "production"];
 const USAGE = [
-  "Usage: npm run release:manifest-from-godot-export -- --godot-export-report <godot-export.json> --settlement-package <package.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> [--title-registry <address>] [--signed-target <target>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:manifest-from-godot-export -- --godot-export-report <godot-export.json> [--godot-web-smoke-report <web-smoke.json>] --settlement-package <package.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> [--title-registry <address>] [--signed-target <target>] [--out <report.json>] [--pretty]",
   "",
   "Targets: android, ios, windows, macos, linux, web.",
   "Channels: dev, internal, alpha, beta, release-candidate, production.",
-  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, SETTLEMENT_PACKAGE_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, SETTLEMENT_PACKAGE_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
 ].join("\n");
 
 export async function runPhase21ReleaseManifestFromGodotExportCli(
@@ -86,6 +89,7 @@ export async function runPhase21ReleaseManifestFromGodotExportCli(
 export async function buildPhase21ReleaseManifestFromGodotExportReport(
   input: {
     godotExportReportPath?: string;
+    godotWebSmokeReportPath?: string;
     settlementPackagePath?: string;
     manifestOut?: string;
     releaseId?: string;
@@ -118,14 +122,20 @@ export async function buildPhase21ReleaseManifestFromGodotExportReport(
   if (blockers.length > 0) return baseReport(input, "blocked", checks, blockers, warnings, [], undefined);
 
   try {
-    const [godotExportText, settlementPackageText] = await Promise.all([
+    const [godotExportText, settlementPackageText, godotWebSmokeText] = await Promise.all([
       io.readText(input.godotExportReportPath as string),
       io.readText(input.settlementPackagePath as string),
+      input.godotWebSmokeReportPath ? io.readText(input.godotWebSmokeReportPath) : Promise.resolve(undefined),
     ]);
     checks.push("godot_export_report_loaded", "settlement_package_loaded");
+    if (godotWebSmokeText) checks.push("godot_web_smoke_report_loaded");
     const godotExportReport = JSON.parse(godotExportText) as Phase21GodotExportExecutionCliReport;
+    const godotWebSmokeReport = godotWebSmokeText
+      ? (JSON.parse(godotWebSmokeText) as Phase21GodotWebExportSmokeReport)
+      : undefined;
     const settlementPackage = JSON.parse(settlementPackageText) as Phase21OnChainSettlementPackage;
     validateGodotExportReport(godotExportReport, blockers, checks);
+    validateGodotWebSmokeForManifest(godotExportReport, godotWebSmokeReport, blockers, checks);
     const artifacts = buildReleaseArtifactsFromGodotExport(godotExportReport, new Set(input.signedTargets ?? []), blockers, checks);
     const manifest = buildPhase21ReleaseExportManifest({
       releaseId: input.releaseId as string,
@@ -178,6 +188,41 @@ function validateGodotExportReport(
   else checks.push("godot_export_pre_export_smoke_bound");
 }
 
+function validateGodotWebSmokeForManifest(
+  godotExportReport: Phase21GodotExportExecutionCliReport,
+  godotWebSmokeReport: Phase21GodotWebExportSmokeReport | undefined,
+  blockers: string[],
+  checks: string[],
+): void {
+  const webArtifact = godotExportReport.artifacts.find((artifact) => artifact.target === "web");
+  if (!webArtifact) return;
+  if (!godotWebSmokeReport) {
+    blockers.push("godot_web_smoke_report_required_for_web_artifact");
+    return;
+  }
+  if (godotWebSmokeReport.schemaVersion !== "phase21.godot_web_export_smoke.v1") {
+    blockers.push("godot_web_smoke_report_schema_invalid");
+  }
+  if (godotWebSmokeReport.canonicalAuthority !== false) blockers.push("godot_web_smoke_report_claims_canonical_authority");
+  if (godotWebSmokeReport.status !== "passed") blockers.push(`godot_web_smoke_report_not_passed:${godotWebSmokeReport.status}`);
+  if (godotWebSmokeReport.blockers.length > 0) blockers.push("godot_web_smoke_report_has_blockers");
+  if (godotWebSmokeReport.probes.length < 9) blockers.push("godot_web_smoke_probe_count_incomplete");
+  if (godotWebSmokeReport.probes.some((probe) => !probe.passed)) blockers.push("godot_web_smoke_probe_failed");
+  if (!godotWebSmokeReport.probes.some((probe) => probe.path === "/index.html" && probe.passed)) {
+    blockers.push("godot_web_smoke_index_html_probe_missing");
+  }
+  if (!godotWebSmokeReport.probes.some((probe) => probe.path === "/index.wasm" && probe.passed)) {
+    blockers.push("godot_web_smoke_wasm_probe_missing");
+  }
+  const smokeIndexHtmlPath = `${godotWebSmokeReport.webRoot ?? ""}/index.html`.replace(/\\/g, "/");
+  if (!smokeIndexHtmlPath.endsWith(webArtifact.artifactPath.replace(/\\/g, "/"))) {
+    blockers.push("godot_web_smoke_root_does_not_match_export_artifact");
+  }
+  if (!blockers.some((blocker) => blocker.startsWith("godot_web_smoke_"))) {
+    checks.push("godot_web_smoke_bound_to_release_manifest");
+  }
+}
+
 function buildReleaseArtifactsFromGodotExport(
   report: Phase21GodotExportExecutionCliReport,
   signedTargets: ReadonlySet<Phase21ReleaseExportTarget>,
@@ -205,6 +250,7 @@ function buildReleaseArtifactsFromGodotExport(
 function baseReport(
   input: {
     godotExportReportPath?: string;
+    godotWebSmokeReportPath?: string;
     settlementPackagePath?: string;
     manifestOut?: string;
     releaseId?: string;
@@ -227,6 +273,7 @@ function baseReport(
     canonicalAuthority: false,
     status,
     godotExportReportPath: input.godotExportReportPath,
+    godotWebSmokeReportPath: input.godotWebSmokeReportPath,
     settlementPackagePath: input.settlementPackagePath,
     manifestOut: input.manifestOut,
     releaseId: input.releaseId,
@@ -247,6 +294,7 @@ function baseReport(
 function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {
   const parsed: ParsedArgs = {
     godotExportReportPath: env.GODOT_EXPORT_REPORT_JSON,
+    godotWebSmokeReportPath: env.GODOT_WEB_SMOKE_REPORT_JSON,
     settlementPackagePath: env.SETTLEMENT_PACKAGE_JSON,
     releaseId: env.RELEASE_ID,
     version: env.RELEASE_VERSION,
@@ -268,6 +316,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--godot-export-report") parsed.godotExportReportPath = value;
+    else if (arg === "--godot-web-smoke-report") parsed.godotWebSmokeReportPath = value;
     else if (arg === "--settlement-package") parsed.settlementPackagePath = value;
     else if (arg === "--release-id") parsed.releaseId = value;
     else if (arg === "--version") parsed.version = value;

@@ -441,7 +441,7 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
     exportCommands: [],
     artifacts: targets.map((target, index) => ({
       target,
-      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      artifactPath: target === "web" ? "build/exports/web/index.html" : `build/exports/${target}/frontierbattle-${target}.artifact`,
       sha256: `sha256:${String(index + 1).repeat(64)}`,
       sizeBytes: 2048 + index,
       unsignedDevProfile: true,
@@ -466,6 +466,55 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
     checks: [],
     blockers: [],
     warnings: [],
+  };
+}
+
+function buildPhase21GodotWebSmokeReportFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: "phase21.godot_web_export_smoke.v1",
+    authority: "non_canonical_godot_web_export_smoke",
+    canonicalAuthority: false,
+    status: "passed",
+    exportReportPath: "godot-export.json",
+    webRoot: "build/exports/web",
+    localServer: {
+      url: "http://127.0.0.1:49152",
+      crossOriginOpenerPolicy: "same-origin",
+      crossOriginEmbedderPolicy: "require-corp",
+    },
+    probes: [
+      "/index.html",
+      "/index.js",
+      "/index.wasm",
+      "/index.pck",
+      "/index.audio.worklet.js",
+      "/index.audio.position.worklet.js",
+      "/index.icon.png",
+      "/index.apple-touch-icon.png",
+      "/index.png",
+    ].map((path, index) => ({
+      path,
+      statusCode: 200,
+      contentType: path.endsWith(".wasm")
+        ? "application/wasm"
+        : path.endsWith(".png")
+          ? "image/png"
+          : path.endsWith(".pck")
+            ? "application/octet-stream"
+            : path.endsWith(".html")
+              ? "text/html; charset=utf-8"
+              : "application/javascript; charset=utf-8",
+      contentLength: 2048 + index,
+      sha256: `sha256:${String(index + 1).repeat(64)}`,
+      crossOriginOpenerPolicy: "same-origin",
+      crossOriginEmbedderPolicy: "require-corp",
+      passed: true,
+      blockers: [],
+    })),
+    checks: [],
+    blockers: [],
+    warnings: ["godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval"],
+    ...overrides,
   };
 }
 
@@ -4424,6 +4473,7 @@ describe("Phase scaffold authority boundaries", () => {
   it("builds a blocked release manifest draft from current unsigned non-iOS Godot export evidence", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-blocked-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const manifestOut = join(tempDir, "release-manifest.json");
     const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
@@ -4433,11 +4483,13 @@ describe("Phase scaffold authority boundaries", () => {
         JSON.stringify(buildPhase21GodotExportReportFixture(["android", "windows", "macos", "linux", "web"])),
         "utf8",
       );
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
 
       const report = await buildPhase21ReleaseManifestFromGodotExportReport(
         {
           godotExportReportPath,
+          godotWebSmokeReportPath,
           settlementPackagePath,
           manifestOut,
           releaseId: "frontierbattle-current-unsigned-export",
@@ -4459,6 +4511,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.status).toBe("blocked");
       expect(report.artifactCount).toBe(5);
       expect(report.checks).toContain("godot_export_artifacts_mapped_to_release_manifest");
+      expect(report.checks).toContain("godot_web_smoke_bound_to_release_manifest");
       expect(report.checks).toContain("release_manifest_from_godot_export_written");
       expect(report.blockers).toContain("manifest:release_export_missing:ios");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:android");
@@ -4470,9 +4523,86 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks Web release manifest bridging when Godot Web HTTP smoke evidence is missing or failed", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-web-smoke-blocked-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    try {
+      await writeFile(godotExportReportPath, JSON.stringify(buildPhase21GodotExportReportFixture(["web"])), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const missingSmokeReport = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          settlementPackagePath,
+          manifestOut,
+          releaseId: "frontierbattle-web-smoke-missing",
+          version: "0.0.0-phase21",
+          channel: "internal",
+          buildRef: "e9f6bde",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          signedTargets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+
+      expect(missingSmokeReport.status).toBe("blocked");
+      expect(missingSmokeReport.blockers).toContain("godot_web_smoke_report_required_for_web_artifact");
+
+      const failedSmokePath = join(tempDir, "godot-web-smoke-failed.json");
+      await writeFile(
+        failedSmokePath,
+        JSON.stringify(
+          buildPhase21GodotWebSmokeReportFixture({
+            status: "failed",
+            blockers: ["godot_web_export_http_probe:/index.wasm:coep_header_invalid:<missing>"],
+            probes: buildPhase21GodotWebSmokeReportFixture().probes.map((probe: { path: string }) =>
+              probe.path === "/index.wasm" ? { ...probe, passed: false, blockers: ["coep_header_invalid:<missing>"] } : probe,
+            ),
+          }),
+        ),
+        "utf8",
+      );
+
+      const failedSmokeReport = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          godotWebSmokeReportPath: failedSmokePath,
+          settlementPackagePath,
+          manifestOut,
+          releaseId: "frontierbattle-web-smoke-failed",
+          version: "0.0.0-phase21",
+          channel: "internal",
+          buildRef: "e9f6bde",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          signedTargets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+
+      expect(failedSmokeReport.status).toBe("blocked");
+      expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_not_passed:failed");
+      expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_has_blockers");
+      expect(failedSmokeReport.blockers).toContain("godot_web_smoke_probe_failed");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("generates a release manifest ready for signature from all-target signed Godot export evidence", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-ready-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const manifestOut = join(tempDir, "release-manifest.json");
     const reportOut = join(tempDir, "release-manifest-report.json");
@@ -4482,12 +4612,15 @@ describe("Phase scaffold authority boundaries", () => {
     try {
       expect(titleRegistryAddress).toBeTruthy();
       await writeFile(godotExportReportPath, JSON.stringify(buildPhase21GodotExportReportFixture(targets)), "utf8");
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
 
       const report = await runPhase21ReleaseManifestFromGodotExportCli(
         [
           "--godot-export-report",
           godotExportReportPath,
+          "--godot-web-smoke-report",
+          godotWebSmokeReportPath,
           "--settlement-package",
           settlementPackagePath,
           "--release-id",
@@ -4538,6 +4671,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toEqual([]);
       expect(report.manifestHash).toBe(manifest.manifestHash);
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
+      expect(report.checks).toContain("godot_web_smoke_bound_to_release_manifest");
       expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
       expect(manifest.artifacts.map((artifact) => artifact.signed)).toEqual([true, true, true, true, true, true]);
       expect(manifest.artifacts[5]?.sizeBytes).toBeGreaterThan(0);
