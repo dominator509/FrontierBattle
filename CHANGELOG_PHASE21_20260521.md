@@ -24,7 +24,8 @@
 ## 2026-06-04 - Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load fixture logs from `MOCK_BASE_SEPOLIA_LOGS_PATH` and filter `eth_getLogs` by address, block range, and topic sets.
 - Added `--compose-mock-rpc-logs <logs.json>` to `npm run indexer:container-package` so generated Docker Compose rehearsals can mount deterministic fixture logs into the mock RPC sidecar.
-- Expanded Vitest coverage to prove fixture-aware Compose generation and real-shaped SettlementRegistry log filtering while preserving that this is local rehearsal evidence, not live-chain log, hosted deployment, production database, monitoring, or release approval proof.
+- Extended `npm run indexer:compose-smoke` with optional expected settlement/economy mirror assertions and verified a local non-empty fixture rehearsal through mock RPC, live worker ingestion, Postgres persistence, and API reads.
+- Expanded Vitest coverage to prove fixture-aware Compose generation, real-shaped SettlementRegistry log filtering, and expected settlement/economy API mirror checks while preserving that this is local rehearsal evidence, not live-chain log, hosted deployment, production database, monitoring, or release approval proof.
 
 ## 2026-06-04 - Indexer Compose Smoke CLI
 - Added `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` and `npm run indexer:compose-smoke`.

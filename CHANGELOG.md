@@ -3,7 +3,8 @@
 ## 2026-06-04 - Phase 21 Mock RPC Fixture Logs
 - Extended `tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604.ts` so the local Base Sepolia mock RPC can load `MOCK_BASE_SEPOLIA_LOGS_PATH` fixture logs and answer `eth_getLogs` with address, block-range, and topic filtering.
 - Extended `npm run indexer:container-package` with `--compose-mock-rpc-logs <logs.json>` so generated Docker Compose rehearsals can mount deterministic mock-RPC logs into the sidecar.
-- Expanded Vitest coverage to keep the fixture path non-canonical and prove real-shaped `SettlementRecorded`/`EconomyBalanceChanged` logs filter through the JSON-RPC boundary; also verified the generated compose package locally with health/API probes and teardown. This remains local fixture rehearsal, not live-chain log, hosted deployment, production database, or deployed monitoring evidence.
+- Extended `npm run indexer:compose-smoke` with optional expected settlement/economy mirror assertions so fixture-fed rehearsals can prove the API returns ingested settlement/economy rows, not only route reachability.
+- Expanded Vitest coverage to keep the fixture path non-canonical and prove real-shaped `SettlementRecorded`/`EconomyBalanceChanged` logs filter through the JSON-RPC boundary; also verified the generated compose package locally with non-empty fixture logs, expected settlement/economy API mirror checks, health/API probes, and teardown. This remains local fixture rehearsal, not live-chain log, hosted deployment, production database, or deployed monitoring evidence.
 
 ## 2026-06-04 - Phase 21 Indexer Compose Smoke CLI
 - Added `npm run indexer:compose-smoke` to execute a generated Docker Compose indexer rehearsal end to end: `config --quiet`, `up --build -d`, container state polling, startup-smoke log verification, optional `--health-url` HTTP health endpoint proof, optional `--api-base-url` route proof, and automatic `down -v` teardown.

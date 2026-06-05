@@ -52,6 +52,10 @@ interface ParsedArgs {
   indexerService: string;
   healthUrl?: string;
   apiBaseUrl?: string;
+  expectedSettlementId?: string;
+  expectedEconomyAccount?: string;
+  expectedEconomyAssetId?: string;
+  expectedEconomyBalance?: string;
   pollAttempts: number;
   pollDelayMs: number;
   keepRunning: boolean;
@@ -104,7 +108,7 @@ const API_ROUTE_PROBES = [
   },
 ] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 ].join("\n");
@@ -179,6 +183,7 @@ export async function runPhase21IndexerComposeSmokeCli(
         attempts = Math.max(attempts, api.attempts);
         checks.push(...api.checks);
         blockers.push(...api.blockers);
+        if (api.warnings.length > 0) warnings.push(...api.warnings);
       } else {
         checks.push("indexer_api_route_probe_not_requested");
       }
@@ -225,22 +230,27 @@ export async function runPhase21IndexerComposeSmokeCli(
 async function pollIndexerApiRoutes(
   io: Phase21IndexerComposeSmokeIo,
   parsed: ParsedArgs,
-): Promise<{ attempts: number; checks: string[]; blockers: string[] }> {
-  if (!parsed.apiBaseUrl) return { attempts: 0, checks: [], blockers: ["indexer_api_base_url_missing"] };
+): Promise<{ attempts: number; checks: string[]; blockers: string[]; warnings: string[] }> {
+  if (!parsed.apiBaseUrl) return { attempts: 0, checks: [], blockers: ["indexer_api_base_url_missing"], warnings: [] };
   for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
     if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
     const checks: string[] = [];
     const blockers: string[] = [];
+    const warnings: string[] = [];
     for (const probe of API_ROUTE_PROBES) {
       try {
         const response = await io.requestJson({
           method: "POST",
           url: joinUrl(parsed.apiBaseUrl, probe.path),
-          body: probe.body,
+          body: apiProbeBody(probe, parsed),
         });
-        const body = response.body as { authority?: unknown; endpoint?: unknown };
+        const body = response.body as Record<string, unknown>;
         if (response.statusCode === 200 && body.authority === probe.authority && body.endpoint === probe.endpoint) {
           checks.push(probe.label);
+          const expectation = validateProbeExpectation(probe.label, body, parsed);
+          checks.push(...expectation.checks);
+          blockers.push(...expectation.blockers);
+          warnings.push(...expectation.warnings);
         } else {
           blockers.push(`${probe.label}_invalid_response`);
         }
@@ -248,10 +258,82 @@ async function pollIndexerApiRoutes(
         blockers.push(`${probe.label}_request_failed`);
       }
     }
-    if (blockers.length === 0) return { attempts: attempt, checks, blockers };
-    if (attempt === parsed.pollAttempts) return { attempts: attempt, checks, blockers };
+    if (blockers.length === 0) return { attempts: attempt, checks, blockers, warnings };
+    if (attempt === parsed.pollAttempts) return { attempts: attempt, checks, blockers, warnings };
   }
-  return { attempts: parsed.pollAttempts, checks: [], blockers: ["indexer_api_route_probe_failed"] };
+  return { attempts: parsed.pollAttempts, checks: [], blockers: ["indexer_api_route_probe_failed"], warnings: [] };
+}
+
+function apiProbeBody(probe: (typeof API_ROUTE_PROBES)[number], parsed: ParsedArgs): unknown {
+  if (
+    probe.label === "phase21_economy_balance_api_reachable" &&
+    parsed.expectedEconomyAccount &&
+    parsed.expectedEconomyAssetId
+  ) {
+    return {
+      chainId: 84532,
+      account: parsed.expectedEconomyAccount,
+      assetId: parsed.expectedEconomyAssetId,
+    };
+  }
+  return probe.body;
+}
+
+function validateProbeExpectation(
+  label: string,
+  body: Record<string, unknown>,
+  parsed: ParsedArgs,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  if (label === "phase21_settlement_sync_api_reachable" && parsed.expectedSettlementId) {
+    return validateExpectedSettlement(body, parsed.expectedSettlementId);
+  }
+  if (
+    label === "phase21_economy_balance_api_reachable" &&
+    parsed.expectedEconomyAccount &&
+    parsed.expectedEconomyAssetId &&
+    parsed.expectedEconomyBalance
+  ) {
+    return validateExpectedEconomyBalance(body, parsed);
+  }
+  return { checks: [], blockers: [], warnings: [] };
+}
+
+function validateExpectedSettlement(
+  body: Record<string, unknown>,
+  expectedSettlementId: string,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const diff = isRecord(body.diff) ? body.diff : undefined;
+  const changedSettlements = Array.isArray(diff?.changedSettlements) ? diff.changedSettlements : [];
+  const found = changedSettlements.some(
+    (entry) => isRecord(entry) && lowerString(entry.settlementId) === expectedSettlementId.toLowerCase(),
+  );
+  return found
+    ? {
+        checks: ["phase21_expected_settlement_mirror_visible"],
+        blockers: [],
+        warnings: ["phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical"],
+      }
+    : { checks: [], blockers: ["phase21_expected_settlement_mirror_missing"], warnings: [] };
+}
+
+function validateExpectedEconomyBalance(
+  body: Record<string, unknown>,
+  parsed: ParsedArgs,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const balance = isRecord(body.balance) ? body.balance : undefined;
+  const found =
+    body.found === true &&
+    balance !== undefined &&
+    lowerString(balance.account) === parsed.expectedEconomyAccount?.toLowerCase() &&
+    lowerString(balance.assetId) === parsed.expectedEconomyAssetId?.toLowerCase() &&
+    String(balance.balance ?? "") === parsed.expectedEconomyBalance;
+  return found
+    ? {
+        checks: ["phase21_expected_economy_balance_mirror_visible"],
+        blockers: [],
+        warnings: ["phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical"],
+      }
+    : { checks: [], blockers: ["phase21_expected_economy_balance_mirror_missing"], warnings: [] };
 }
 
 async function pollIndexerHealthEndpoint(
@@ -382,13 +464,34 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--indexer-service") parsed.indexerService = value;
     else if (arg === "--health-url") parsed.healthUrl = value;
     else if (arg === "--api-base-url") parsed.apiBaseUrl = value;
+    else if (arg === "--expect-settlement-id") parsed.expectedSettlementId = parseBytes32(value, arg);
+    else if (arg === "--expect-economy-account") parsed.expectedEconomyAccount = parseAddress(value, arg);
+    else if (arg === "--expect-economy-asset-id") parsed.expectedEconomyAssetId = parseBytes32(value, arg);
+    else if (arg === "--expect-economy-balance") parsed.expectedEconomyBalance = parseUnsignedIntegerString(value, arg);
     else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
     else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
   }
   if (!parsed.composePath) throw new CliUsageError(USAGE);
+  validateExpectedProbeArgs(parsed);
   return parsed as ParsedArgs;
+}
+
+function validateExpectedProbeArgs(parsed: Partial<ParsedArgs>): void {
+  const economyValues = [
+    parsed.expectedEconomyAccount,
+    parsed.expectedEconomyAssetId,
+    parsed.expectedEconomyBalance,
+  ].filter((value) => value !== undefined);
+  if ((parsed.expectedSettlementId || economyValues.length > 0) && !parsed.apiBaseUrl) {
+    throw new CliUsageError("Expected settlement/economy probes require --api-base-url");
+  }
+  if (economyValues.length > 0 && economyValues.length !== 3) {
+    throw new CliUsageError(
+      "Expected economy balance probe requires --expect-economy-account, --expect-economy-asset-id, and --expect-economy-balance",
+    );
+  }
 }
 
 function parsePositiveInteger(value: string, label: string): number {
@@ -405,6 +508,31 @@ function parseNonNegativeInteger(value: string, label: string): number {
     throw new CliUsageError(`${label} must be a non-negative integer`);
   }
   return parsed;
+}
+
+function parseAddress(value: string, label: string): string {
+  const normalized = value.toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(normalized)) throw new CliUsageError(`${label} must be a 0x address`);
+  return normalized;
+}
+
+function parseBytes32(value: string, label: string): string {
+  const normalized = value.toLowerCase();
+  if (!/^0x[0-9a-f]{64}$/.test(normalized)) throw new CliUsageError(`${label} must be a bytes32 hex value`);
+  return normalized;
+}
+
+function parseUnsignedIntegerString(value: string, label: string): string {
+  if (!/^(0|[1-9][0-9]*)$/.test(value)) throw new CliUsageError(`${label} must be an unsigned integer`);
+  return value;
+}
+
+function lowerString(value: unknown): string {
+  return typeof value === "string" ? value.toLowerCase() : "";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function redactSecrets(value: string): string {

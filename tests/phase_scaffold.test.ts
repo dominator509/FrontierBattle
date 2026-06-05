@@ -8862,10 +8862,13 @@ export_path="../../../../build/exports/production/index.html"
   });
 
   it("runs a Phase 21 indexer compose smoke rehearsal and tears down the stack", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-compose-smoke-"));
+      const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-compose-smoke-"));
     try {
       const composePath = join(tempDir, "indexer-compose.yml");
       const outPath = join(tempDir, "compose-smoke-report.json");
+      const expectedSettlementId = "0x" + "7".repeat(64);
+      const expectedEconomyAccount = "0x0000000000000000000000000000000000000007";
+      const expectedEconomyAssetId = "0x" + "8".repeat(64);
       await writeFile(
         composePath,
         [
@@ -8887,6 +8890,14 @@ export_path="../../../../build/exports/production/index.html"
           "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
           "--api-base-url",
           "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
+          "--expect-settlement-id",
+          expectedSettlementId,
+          "--expect-economy-account",
+          expectedEconomyAccount,
+          "--expect-economy-asset-id",
+          expectedEconomyAssetId,
+          "--expect-economy-balance",
+          "105",
           "--poll-attempts",
           "2",
           "--poll-delay-ms",
@@ -8920,13 +8931,33 @@ export_path="../../../../build/exports/production/index.html"
             if (request.url.includes("/phase21/settlement/sync")) {
               return {
                 statusCode: 200,
-                body: { authority: "non_canonical_settlement_indexer_api", endpoint: "/phase21/settlement/sync" },
+                body: {
+                  authority: "non_canonical_settlement_indexer_api",
+                  endpoint: "/phase21/settlement/sync",
+                  diff: {
+                    changedSettlements: [{ settlementId: expectedSettlementId }],
+                    changedBalances: [],
+                  },
+                },
               };
             }
             if (request.url.includes("/phase21/economy/balance")) {
+              expect(request.body).toMatchObject({
+                account: expectedEconomyAccount,
+                assetId: expectedEconomyAssetId,
+              });
               return {
                 statusCode: 200,
-                body: { authority: "non_canonical_settlement_indexer_api", endpoint: "/phase21/economy/balance" },
+                body: {
+                  authority: "non_canonical_settlement_indexer_api",
+                  endpoint: "/phase21/economy/balance",
+                  found: true,
+                  balance: {
+                    account: expectedEconomyAccount,
+                    assetId: expectedEconomyAssetId,
+                    balance: "105",
+                  },
+                },
               };
             }
             if (request.url.includes("/phase21/title/get")) {
@@ -8974,10 +9005,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("phase08_verified_canon_sync_api_reachable");
       expect(report.checks).toContain("phase21_settlement_sync_api_reachable");
       expect(report.checks).toContain("phase21_economy_balance_api_reachable");
+      expect(report.checks).toContain("phase21_expected_settlement_mirror_visible");
+      expect(report.checks).toContain("phase21_expected_economy_balance_mirror_visible");
       expect(report.checks).toContain("phase21_title_get_api_reachable");
       expect(report.checks).toContain("phase21_titles_by_owner_api_reachable");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
+      expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical");
+      expect(report.warnings).toContain("phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical");
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");

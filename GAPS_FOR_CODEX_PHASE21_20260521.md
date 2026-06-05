@@ -20,14 +20,15 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work. Within the local chat environment, the next best coded step is to make the Compose rehearsal consume non-empty deterministic SettlementRegistry fixture logs through the same rebuild/live ingestion path and then assert the settlement/economy read endpoints return the ingested fixture mirror data, while still marking it as local fixture evidence.
+Continue turning scaffold gates into executable production gates: use the Base Sepolia indexer handoff for live indexer/API deployment wiring, run deployed-database dry runs/restore drills when a hosted target exists, execute hosted monitor evidence when deployed URLs exist, and continue iOS export, formal gas/governance/timelock review, external audit, and release approval work. Within the local chat environment, the next best coded step is to broaden the same expected-data smoke pattern to title fixtures or hosted/deployed indexer URLs when real endpoints exist, while still marking local fixture evidence separately from production evidence.
 
 ## Patch 2026-06-04 Mock RPC Fixture Logs
 
 - Extended the local Base Sepolia mock RPC so `MOCK_BASE_SEPOLIA_LOGS_PATH` can load JSON-RPC log fixtures and answer `eth_getLogs` with address, block-range, and topic filtering.
 - Added `--compose-mock-rpc-logs <logs.json>` to `npm run indexer:container-package`; generated Compose rehearsals now mount the fixture into the mock RPC sidecar at `/mock-rpc/logs.json`.
-- Expanded Vitest coverage to prove fixture-aware Compose generation and real-shaped SettlementRegistry log filtering through the JSON-RPC boundary.
-- Verified a fixture-aware local Compose package with `indexer:compose-smoke`, including health endpoint reachability, Phase 08/21 API route probes, and automatic teardown. This remains local rehearsal evidence and does not replace live Base Sepolia log ingestion evidence, hosted indexer deployment, production Postgres migration/dry-run evidence, deployed monitoring, DR approval, or release approval.
+- Extended `npm run indexer:compose-smoke` with optional expected settlement/economy assertions so a fixture-fed rehearsal can prove the ingested mirror rows are visible through the API.
+- Expanded Vitest coverage to prove fixture-aware Compose generation, real-shaped SettlementRegistry log filtering, and expected settlement/economy API mirror checks through the JSON-RPC/API boundary.
+- Verified a non-empty fixture-aware local Compose package with `indexer:compose-smoke`, including mock RPC fixture logs, live worker ingestion, Postgres persistence, expected settlement/economy API mirror checks, health endpoint reachability, Phase 08/21 API route probes, and automatic teardown. This remains local rehearsal evidence and does not replace live Base Sepolia log ingestion evidence, hosted indexer deployment, production Postgres migration/dry-run evidence, deployed monitoring, DR approval, or release approval.
 
 ## Patch 2026-06-04 Indexer Compose Smoke CLI
 
