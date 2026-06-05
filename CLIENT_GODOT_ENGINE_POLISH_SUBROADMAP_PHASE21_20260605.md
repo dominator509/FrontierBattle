@@ -43,7 +43,7 @@ Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/ph
 
 2.5. Expand beyond the happy path with lootable, hardcore, bounty, corpse/ghost, land/storage/shop/title, and unsafe-client-request scenarios.
 
-Status: 2.1-2.5 implemented locally in the integrated flow controller, including lootable, hostile, bounty, hardcore confirmation handoffs plus corpse/ghost, land/storage, shop/title, and vehicle/title settlement-variant handoff cases. These remain non-canonical client evidence packages until validator/indexer review and on-chain confirmation.
+Status: 2.1-2.5 implemented locally in the integrated flow controller, including lootable, hostile, bounty, hardcore confirmation handoffs; corpse/ghost, land/storage, shop/title, and vehicle/title settlement-variant handoff cases; and a three-case runtime fixture matrix for lootable level gain, hostile-zone progression hold, and bounty review flows. These remain non-canonical client evidence packages until validator/indexer review and on-chain confirmation.
 
 ### 3. Deterministic Runtime Tests Beyond Scaffold Smoke
 
@@ -55,7 +55,7 @@ Status: 2.1-2.5 implemented locally in the integrated flow controller, including
 
 3.4. Add negative tests for reordered commands, tampered progression payloads, unsafe settlement requests, and mismatched world handoffs.
 
-Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, including repeated flow hashing, negative/tamper rejection, production workflow matrix checks, and stateful section navigation/action assertions. Richer rendered gameplay validation remains open only where final art/content assets are not yet present.
+Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, including repeated flow hashing, negative/tamper rejection, production workflow matrix checks, stateful section navigation/action assertions, and runtime fixture matrix checks for level-gain/no-level progression variance, high-risk blocking variance, and settlement handoff review boundaries. Richer rendered gameplay validation remains open only where final art/content assets are not yet present.
 
 ### 4. UI / Accessibility / Localization Polish
 

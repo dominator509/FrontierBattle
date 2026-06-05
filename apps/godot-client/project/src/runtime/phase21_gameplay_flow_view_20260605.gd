@@ -461,6 +461,36 @@ func build_settlement_variant_handoff_matrix(review_handoff: Dictionary = {}, wo
 		"matrix_hash": _hash(cases)
 	}
 
+func build_runtime_fixture_matrix() -> Dictionary:
+	var cases: Array[Dictionary] = []
+	var all_review_bound := true
+	var all_non_authoritative := true
+	var has_level_gain := false
+	var has_no_level_gain := false
+	var session_types: Array[String] = []
+	for fixture in _runtime_fixture_specs():
+		var item: Dictionary = _run_runtime_fixture_case(fixture)
+		cases.append(item)
+		all_review_bound = all_review_bound and bool(item.get("requires_validator_review", false)) and bool(item.get("requires_indexer_review", false)) and bool(item.get("requires_on_chain_confirmation", false))
+		all_non_authoritative = all_non_authoritative and item.get("canonical_authority") == false and item.get("settlement_authority") == false and item.get("client_can_apply") == false
+		has_level_gain = has_level_gain or bool(item.get("level_gain_candidate", false))
+		has_no_level_gain = has_no_level_gain or not bool(item.get("level_gain_candidate", true))
+		session_types.append(str(item.get("session_type", "")))
+	return {
+		"schema_version": "phase21.runtime_fixture_matrix.v1",
+		"authority": "CLIENT_RUNTIME_FIXTURE_MATRIX_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"case_count": cases.size(),
+		"cases": cases,
+		"session_types": session_types,
+		"all_review_bound": all_review_bound,
+		"all_non_authoritative": all_non_authoritative,
+		"has_level_gain_case": has_level_gain,
+		"has_no_level_gain_case": has_no_level_gain,
+		"matrix_hash": _hash(cases)
+	}
+
 func build_negative_flow_validation_report() -> Dictionary:
 	var baseline: Dictionary = run_default_flow()
 	var command_reordered: Dictionary = _validate_reordered_commands(baseline)
@@ -767,6 +797,90 @@ func _run_combat_step() -> bool:
 		return false
 	combat_view.perform_basic_attack("alpha", "beta")
 	return selected and moved
+
+func _runtime_fixture_specs() -> Array[Dictionary]:
+	return [
+		{
+			"fixture_id": "frontier_level_gain_lootable",
+			"session_type": "lootable_arena",
+			"xp_delta": 25,
+			"character_patch": {"experience": 90, "level": 1},
+			"provided_confirmations": []
+		},
+		{
+			"fixture_id": "hostile_zone_progression_hold",
+			"session_type": "hostile_zone_pvp",
+			"xp_delta": 5,
+			"character_patch": {"experience": 20, "level": 1},
+			"provided_confirmations": ["hostile_zone"]
+		},
+		{
+			"fixture_id": "bounty_review_level_gain",
+			"session_type": "bounty_pursuit",
+			"xp_delta": 40,
+			"character_patch": {"experience": 75, "level": 1},
+			"provided_confirmations": ["bounty_exception", "pvp_exposure"]
+		}
+	]
+
+func _run_runtime_fixture_case(fixture: Dictionary) -> Dictionary:
+	reset_flow()
+	var character: Dictionary = DEFAULT_CHARACTER.duplicate(true)
+	for key in fixture.get("character_patch", {}).keys():
+		character[key] = fixture.get("character_patch", {}).get(key)
+	progression_view.load_character(character)
+	var combat_started := _run_combat_step()
+	var combat_snapshot: Dictionary = combat_view.board_snapshot()
+	var combat_hash := _hash({
+		"fixture_id": fixture.get("fixture_id", ""),
+		"combat_result": combat_snapshot.get("last_result", {}),
+		"commands": combat_snapshot.get("command_count", 0)
+	})
+	var xp_delta := int(fixture.get("xp_delta", 0))
+	var progression_result: Dictionary = progression_view.preview_progression_from_source(combat_hash, xp_delta)
+	var review_handoff: Dictionary = progression_view.build_validator_indexer_review_handoff({
+		"session_evidence_hash": _hash({
+			"fixture_id": fixture.get("fixture_id", ""),
+			"session_type": fixture.get("session_type", ""),
+			"match_id": DEFAULT_ENCOUNTER.get("match_id", "")
+		}),
+		"command_log_hash": combat_hash,
+		"replay_hash": _hash(combat_snapshot)
+	})
+	var world_handoff: Dictionary = world_view.build_combat_session_handoff()
+	var settlement_recommendation: Dictionary = _settlement_recommendation(review_handoff)
+	var high_risk: Dictionary = build_high_risk_confirmation_flow(
+		str(fixture.get("session_type", "")),
+		fixture.get("provided_confirmations", [])
+	)
+	var variant_matrix: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
+	var level_gain := int(progression_result.get("level_after_candidate", 0)) > int(character.get("level", 0))
+	var report := {
+		"fixture_id": fixture.get("fixture_id", ""),
+		"session_type": fixture.get("session_type", ""),
+		"combat_started": combat_started,
+		"command_count": combat_snapshot.get("command_count", 0),
+		"combat_result_hash": combat_hash,
+		"xp_delta": xp_delta,
+		"level_before": character.get("level", 0),
+		"level_after_candidate": progression_result.get("level_after_candidate", 0),
+		"level_gain_candidate": level_gain,
+		"progression_result_hash": progression_result.get("result_hash", ""),
+		"world_zone_id": world_handoff.get("zone_id", ""),
+		"world_handoff_hash": _hash(world_handoff),
+		"settlement_recommendation": settlement_recommendation.get("recommendation", ""),
+		"settlement_candidate_only": settlement_recommendation.get("canonical_change") == false,
+		"requires_validator_review": review_handoff.get("requires_validator_review") == true,
+		"requires_indexer_review": review_handoff.get("requires_indexer_review") == true,
+		"requires_on_chain_confirmation": variant_matrix.get("all_review_required") == true,
+		"high_risk_blocks_entry": high_risk.get("blocks_entry", false),
+		"missing_confirmation_count": high_risk.get("missing_confirmations", []).size(),
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"client_can_apply": false
+	}
+	report["fixture_hash"] = _hash(report)
+	return report
 
 func _settlement_recommendation(review_handoff: Dictionary) -> Dictionary:
 	var SettlementClient = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd").simplify_path())
