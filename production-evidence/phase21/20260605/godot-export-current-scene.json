@@ -25,6 +25,42 @@
       "ios_export_still_requires_apple_signing_assets_and_platform_review"
     ]
   },
+  "productionSceneEvidence": {
+    "schemaVersion": "phase21.godot_production_scene_export_evidence.v1",
+    "authority": "non_canonical_godot_production_scene_export_evidence",
+    "canonicalAuthority": false,
+    "settlementAuthority": false,
+    "mainScene": "res://scenes/bootstrap.tscn",
+    "mainSceneExpected": "res://scenes/bootstrap.tscn",
+    "mainSceneWired": true,
+    "integratedFlowResource": "res://src/runtime/phase21_gameplay_flow_view_20260605.gd",
+    "integratedFlowResourcePresent": true,
+    "integratedFlowResourceSha256": "sha256:ccade466826f015417ff42e914c26087ec3e2350a0e80de7c1c13175af7ae61d",
+    "contentManifestPath": "res://assets/phase21_gameplay_scene_manifest_20260605.json",
+    "contentManifestPresent": true,
+    "contentManifestSha256": "sha256:30abc0965258b89af14896ddac8def3d29de1ed16ce5c6c6dcb2f5755c5abfb6",
+    "contentManifestSchema": "phase21.gameplay_scene_content.v1",
+    "contentManifestId": "phase21_integrated_gameplay_scene_content_20260605",
+    "contentManifestCanonicalAuthority": false,
+    "contentManifestSettlementAuthority": false,
+    "contentAssetPath": "res://assets/phase21_frontier_panel.svg",
+    "contentAssetPresent": true,
+    "contentAssetSha256": "sha256:7b983b92529e82f34420cdab9a9c7322d7723b79ecc666a55336da04ee0e7f34",
+    "checks": [
+      "godot_production_main_scene_bootstrap_bound",
+      "godot_production_integrated_flow_resource_hashed",
+      "godot_production_content_manifest_hashed",
+      "godot_production_content_manifest_schema_bound",
+      "godot_production_content_manifest_id_bound",
+      "godot_production_content_manifest_non_canonical",
+      "godot_production_content_manifest_non_settlement",
+      "godot_production_content_asset_hashed"
+    ],
+    "blockers": [],
+    "warnings": [
+      "production_scene_evidence_is_local_export_binding_not_platform_approval"
+    ]
+  },
   "preExportSmoke": {
     "phaseScaffoldCommand": [
       "godot",
@@ -131,7 +167,7 @@
     {
       "target": "android",
       "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
-      "sha256": "sha256:9f3ad16e5f345c058379b9813b5f8e46f6d9587d0e46c1602f61a766d22e7985",
+      "sha256": "sha256:e7140954687aaf45325bc0ca33de408485b5df0da141b80fbd8b3a5b2b63150e",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -155,7 +191,7 @@
     {
       "target": "macos",
       "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
-      "sha256": "sha256:9214158dad3073fade4b5f543c8b3d0bd4ad5fa6b92f196ee053e28884b3b261",
+      "sha256": "sha256:8e3dd9a57693a182e3d9a671ef8c7d5c5b37752af2036462fbad04e004e56ade",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -288,6 +324,14 @@
   },
   "checks": [
     "godot_export_presets_loaded",
+    "godot_production_main_scene_bootstrap_bound",
+    "godot_production_integrated_flow_resource_hashed",
+    "godot_production_content_manifest_hashed",
+    "godot_production_content_manifest_schema_bound",
+    "godot_production_content_manifest_id_bound",
+    "godot_production_content_manifest_non_canonical",
+    "godot_production_content_manifest_non_settlement",
+    "godot_production_content_asset_hashed",
     "readiness:godot_export_presets_parsed",
     "readiness:godot_export_expected_platforms_present",
     "readiness:godot_export_profiles_are_dev_unsigned_scaffolds",
@@ -319,6 +363,7 @@
   "blockers": [],
   "warnings": [
     "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
+    "production_scene_evidence_is_local_export_binding_not_platform_approval",
     "readiness:export_profile_not_production_ready:android_dev_unsigned:platform_export_execution_signing_and_store_review_required",
     "readiness:export_profile_not_production_ready:ios_dev_unsigned:platform_export_execution_signing_and_store_review_required",
     "readiness:export_profile_not_production_ready:windows_desktop_dev_unsigned:platform_export_execution_signing_and_store_review_required",

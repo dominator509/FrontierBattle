@@ -357,6 +357,26 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
   retentionJobConfigured: true,
 };
 
+async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Promise<void> {
+  await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
+  await mkdir(join(projectPath, "assets"), { recursive: true });
+  await writeFile(
+    join(projectPath, "src", "runtime", "phase21_gameplay_flow_view_20260605.gd"),
+    readFileSync("apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "assets", "phase21_gameplay_scene_manifest_20260605.json"),
+    readFileSync("apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "assets", "phase21_frontier_panel.svg"),
+    readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
+    "utf8",
+  );
+}
+
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
     const findings = validatePhase13Proposal({
@@ -7235,6 +7255,7 @@ keystore/release_password="not-empty"
         "utf8",
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
       const commands: { command: string; args: readonly string[] }[] = [];
       const exportCommands: { command: string; args: readonly string[] }[] = [];
       const report = await buildPhase21GodotExportExecutionReport(
@@ -7288,6 +7309,33 @@ keystore/release_password="not-empty"
         phaseScaffoldExitCode: 0,
         headlessBootstrapExitCode: 0,
       });
+      expect(report.productionSceneEvidence).toMatchObject({
+        schemaVersion: "phase21.godot_production_scene_export_evidence.v1",
+        authority: "non_canonical_godot_production_scene_export_evidence",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        mainScene: "res://scenes/bootstrap.tscn",
+        mainSceneWired: true,
+        integratedFlowResource: "res://src/runtime/phase21_gameplay_flow_view_20260605.gd",
+        integratedFlowResourcePresent: true,
+        contentManifestPath: "res://assets/phase21_gameplay_scene_manifest_20260605.json",
+        contentManifestPresent: true,
+        contentManifestSchema: "phase21.gameplay_scene_content.v1",
+        contentManifestId: "phase21_integrated_gameplay_scene_content_20260605",
+        contentManifestCanonicalAuthority: false,
+        contentManifestSettlementAuthority: false,
+        contentAssetPath: "res://assets/phase21_frontier_panel.svg",
+        contentAssetPresent: true,
+      });
+      expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toContain("godot_production_main_scene_bootstrap_bound");
+      expect(report.checks).toContain("godot_production_integrated_flow_resource_hashed");
+      expect(report.checks).toContain("godot_production_content_manifest_hashed");
+      expect(report.checks).toContain("godot_production_content_manifest_non_canonical");
+      expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
+      expect(report.checks).toContain("godot_production_content_asset_hashed");
       expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_export_executed:web");
@@ -7350,6 +7398,7 @@ keystore/release_password="not-empty"
         "utf8",
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
 
       const report = await buildPhase21GodotExportExecutionReport(
         {
@@ -7401,6 +7450,7 @@ keystore/release_password="not-empty"
         "utf8",
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
 
       const report = await buildPhase21GodotExportExecutionReport(
         {
@@ -7491,6 +7541,7 @@ export_path="../../../../build/exports/production/index.html"
         "utf8",
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
 
       const report = await buildPhase21GodotExportExecutionReport(
         {
@@ -7536,6 +7587,7 @@ export_path="../../../../build/exports/production/index.html"
       await mkdir(projectPath, { recursive: true });
       await writeFile(exportPresetPath, originalPresets, "utf8");
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
 
       const report = await buildPhase21GodotExportExecutionReport(
         {
@@ -7600,6 +7652,7 @@ export_path="../../../../build/exports/production/index.html"
         "utf8",
       );
       await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
 
       const report = await runPhase21GodotExportExecutionCli(
         ["--project-path", projectPath, "--godot-bin", "godot-test", "--target", "linux", "--out", outputPath, "--pretty"],

@@ -22,6 +22,7 @@ export interface Phase21GodotExportExecutionCliReport {
   projectPath: string;
   selectedTargets: Phase21PlatformExportTarget[];
   iosCredentialBoundary?: Phase21IosExportCredentialBoundary;
+  productionSceneEvidence?: Phase21GodotProductionSceneExportEvidence;
   preExportSmoke?: Phase21GodotPreExportSmokeReport;
   exportCommands: Phase21GodotExportCommandPlan[];
   artifacts: Phase21PlatformExportArtifact[];
@@ -75,6 +76,32 @@ export interface Phase21IosExportCredentialBoundary {
   codeSignIdentityConfigured: boolean;
   codeSignIdentityRedacted?: string;
   exportPresetPatchedForExecution: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase21GodotProductionSceneExportEvidence {
+  schemaVersion: "phase21.godot_production_scene_export_evidence.v1";
+  authority: "non_canonical_godot_production_scene_export_evidence";
+  canonicalAuthority: false;
+  settlementAuthority: false;
+  mainScene: string;
+  mainSceneExpected: "res://scenes/bootstrap.tscn";
+  mainSceneWired: boolean;
+  integratedFlowResource: "res://src/runtime/phase21_gameplay_flow_view_20260605.gd";
+  integratedFlowResourcePresent: boolean;
+  integratedFlowResourceSha256?: string;
+  contentManifestPath: "res://assets/phase21_gameplay_scene_manifest_20260605.json";
+  contentManifestPresent: boolean;
+  contentManifestSha256?: string;
+  contentManifestSchema?: string;
+  contentManifestId?: string;
+  contentManifestCanonicalAuthority?: boolean;
+  contentManifestSettlementAuthority?: boolean;
+  contentAssetPath?: string;
+  contentAssetPresent: boolean;
+  contentAssetSha256?: string;
   checks: string[];
   blockers: string[];
   warnings: string[];
@@ -146,15 +173,24 @@ export async function buildPhase21GodotExportExecutionReport(
   const projectFilePath = resolve(projectPath, "project.godot");
   const exportPresetsText = await io.readText(exportPresetsPath);
   const projectFileText = await io.readText(projectFilePath);
+  const productionSceneEvidence = await collectProductionSceneExportEvidence({ projectPath, projectFileText, io });
   const readiness = evaluatePhase21GodotExportReadiness({
     exportPresetsText,
     projectFileText,
     projectFiles: io.collectProjectFiles(projectPath),
   });
-  const checks = ["godot_export_presets_loaded", ...readiness.checks.map((check) => `readiness:${check}`)];
-  const blockers = readiness.blockers.map((blocker) => `readiness:${blocker}`);
+  const checks = [
+    "godot_export_presets_loaded",
+    ...productionSceneEvidence.checks,
+    ...readiness.checks.map((check) => `readiness:${check}`),
+  ];
+  const blockers = [
+    ...productionSceneEvidence.blockers,
+    ...readiness.blockers.map((blocker) => `readiness:${blocker}`),
+  ];
   const warnings = [
     "godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist",
+    ...productionSceneEvidence.warnings,
     ...readiness.warnings.map((warning) => `readiness:${warning}`),
   ];
   const selectedTargetSet = new Set<Phase21PlatformExportTarget>(input.targets ?? ALL_EXPORT_TARGETS);
@@ -191,6 +227,7 @@ export async function buildPhase21GodotExportExecutionReport(
       projectPath,
       selectedTargets: [...selectedTargetSet],
       iosCredentialBoundary,
+      productionSceneEvidence,
       preExportSmoke: undefined,
       exportCommands: [],
       artifacts: [],
@@ -226,6 +263,7 @@ export async function buildPhase21GodotExportExecutionReport(
       projectPath,
       selectedTargets: [...selectedTargetSet],
       iosCredentialBoundary,
+      productionSceneEvidence,
       preExportSmoke,
       exportCommands: [],
       artifacts: [],
@@ -319,6 +357,7 @@ export async function buildPhase21GodotExportExecutionReport(
     projectPath,
     selectedTargets: [...selectedTargetSet],
     iosCredentialBoundary: { ...iosCredentialBoundary, exportPresetPatchedForExecution: exportPresetsPatched },
+    productionSceneEvidence,
     preExportSmoke,
     exportCommands,
     artifacts,
@@ -373,6 +412,112 @@ async function collectSupportingExportArtifacts(input: {
     }
   }
   return { artifacts, checks, blockers };
+}
+
+async function collectProductionSceneExportEvidence(input: {
+  projectPath: string;
+  projectFileText: string;
+  io: Pick<Phase21GodotExportExecutionIo, "readText" | "readBinary" | "fileSize">;
+}): Promise<Phase21GodotProductionSceneExportEvidence> {
+  const mainSceneExpected = "res://scenes/bootstrap.tscn" as const;
+  const integratedFlowResource = "res://src/runtime/phase21_gameplay_flow_view_20260605.gd" as const;
+  const contentManifestPath = "res://assets/phase21_gameplay_scene_manifest_20260605.json" as const;
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["production_scene_evidence_is_local_export_binding_not_platform_approval"];
+  const mainScene = parseGodotProjectString(input.projectFileText, "run/main_scene") ?? "";
+  const mainSceneWired = mainScene === mainSceneExpected;
+  if (mainSceneWired) checks.push("godot_production_main_scene_bootstrap_bound");
+  else blockers.push(`godot_production_main_scene_not_bootstrap:${mainScene || "<missing>"}`);
+
+  let integratedFlowResourcePresent = false;
+  let integratedFlowResourceSha256: string | undefined;
+  try {
+    const bytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, integratedFlowResource));
+    if (bytes.length > 0) {
+      integratedFlowResourcePresent = true;
+      integratedFlowResourceSha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+      checks.push("godot_production_integrated_flow_resource_hashed");
+    } else blockers.push("godot_production_integrated_flow_resource_empty");
+  } catch (error) {
+    blockers.push(`godot_production_integrated_flow_resource_missing:${messageFromError(error)}`);
+  }
+
+  let contentManifestPresent = false;
+  let contentManifestSha256: string | undefined;
+  let contentManifestSchema: string | undefined;
+  let contentManifestId: string | undefined;
+  let contentManifestCanonicalAuthority: boolean | undefined;
+  let contentManifestSettlementAuthority: boolean | undefined;
+  let contentAssetPath: string | undefined;
+  let contentAssetPresent = false;
+  let contentAssetSha256: string | undefined;
+  try {
+    const manifestFsPath = resourcePathToFsPath(input.projectPath, contentManifestPath);
+    const manifestText = await input.io.readText(manifestFsPath);
+    const manifestBytes = Buffer.from(manifestText, "utf8");
+    if (manifestBytes.length > 0) {
+      contentManifestPresent = true;
+      contentManifestSha256 = `sha256:${createHash("sha256").update(manifestBytes).digest("hex")}`;
+      checks.push("godot_production_content_manifest_hashed");
+    } else blockers.push("godot_production_content_manifest_empty");
+    const manifest = JSON.parse(manifestText) as Record<string, unknown>;
+    contentManifestSchema = stringField(manifest, "schema_version");
+    contentManifestId = stringField(manifest, "manifest_id");
+    contentManifestCanonicalAuthority = booleanField(manifest, "canonical_authority");
+    contentManifestSettlementAuthority = booleanField(manifest, "settlement_authority");
+    contentAssetPath = stringField(recordField(manifest, "scene_asset"), "path");
+    if (contentManifestSchema === "phase21.gameplay_scene_content.v1") checks.push("godot_production_content_manifest_schema_bound");
+    else blockers.push(`godot_production_content_manifest_schema_invalid:${contentManifestSchema ?? "<missing>"}`);
+    if (contentManifestId === "phase21_integrated_gameplay_scene_content_20260605") checks.push("godot_production_content_manifest_id_bound");
+    else blockers.push(`godot_production_content_manifest_id_invalid:${contentManifestId ?? "<missing>"}`);
+    if (contentManifestCanonicalAuthority === false) checks.push("godot_production_content_manifest_non_canonical");
+    else blockers.push("godot_production_content_manifest_claims_canonical_authority");
+    if (contentManifestSettlementAuthority === false) checks.push("godot_production_content_manifest_non_settlement");
+    else blockers.push("godot_production_content_manifest_claims_settlement_authority");
+  } catch (error) {
+    blockers.push(`godot_production_content_manifest_missing_or_invalid:${messageFromError(error)}`);
+  }
+
+  if (contentAssetPath) {
+    try {
+      const assetBytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, contentAssetPath));
+      const assetSize = await input.io.fileSize(resourcePathToFsPath(input.projectPath, contentAssetPath));
+      if (assetSize > 0) {
+        contentAssetPresent = true;
+        contentAssetSha256 = `sha256:${createHash("sha256").update(assetBytes).digest("hex")}`;
+        checks.push("godot_production_content_asset_hashed");
+      } else blockers.push(`godot_production_content_asset_empty:${contentAssetPath}`);
+    } catch (error) {
+      blockers.push(`godot_production_content_asset_missing:${contentAssetPath}:${messageFromError(error)}`);
+    }
+  } else blockers.push("godot_production_content_asset_path_missing");
+
+  return {
+    schemaVersion: "phase21.godot_production_scene_export_evidence.v1",
+    authority: "non_canonical_godot_production_scene_export_evidence",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    mainScene,
+    mainSceneExpected,
+    mainSceneWired,
+    integratedFlowResource,
+    integratedFlowResourcePresent,
+    integratedFlowResourceSha256,
+    contentManifestPath,
+    contentManifestPresent,
+    contentManifestSha256,
+    contentManifestSchema,
+    contentManifestId,
+    contentManifestCanonicalAuthority,
+    contentManifestSettlementAuthority,
+    contentAssetPath,
+    contentAssetPresent,
+    contentAssetSha256,
+    checks,
+    blockers,
+    warnings,
+  };
 }
 
 async function runPreExportGodotSmoke(
@@ -527,6 +672,32 @@ function patchIosExportPresetCredentials(
 
 function escapeGodotString(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function parseGodotProjectString(text: string, key: string): string | undefined {
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`(?:^|\\n)${escapedKey}="([^"]*)"`, "m").exec(text);
+  return match?.[1];
+}
+
+function resourcePathToFsPath(projectPath: string, resourcePath: string): string {
+  if (!resourcePath.startsWith("res://")) throw new Error(`unsupported_resource_path:${resourcePath}`);
+  return resolve(projectPath, resourcePath.slice("res://".length));
+}
+
+function recordField(value: Record<string, unknown>, key: string): Record<string, unknown> {
+  const field = value[key];
+  return field && typeof field === "object" && !Array.isArray(field) ? (field as Record<string, unknown>) : {};
+}
+
+function stringField(value: Record<string, unknown>, key: string): string | undefined {
+  const field = value[key];
+  return typeof field === "string" ? field : undefined;
+}
+
+function booleanField(value: Record<string, unknown>, key: string): boolean | undefined {
+  const field = value[key];
+  return typeof field === "boolean" ? field : undefined;
 }
 
 function redactCredential(value: string): string {
