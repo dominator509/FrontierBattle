@@ -739,6 +739,10 @@ func production_content_manifest_snapshot() -> Dictionary:
 	var contrast: Dictionary = _production_contrast_report(manifest.get("style_tokens", {}))
 	if contrast.get("all_required_contrast_ok") != true:
 		errors.append("production_scene_manifest_contrast_below_minimum")
+	if accessibility.get("supports_high_contrast") == true:
+		var high_contrast: Dictionary = _production_high_contrast_report(manifest.get("style_tokens", {}))
+		if high_contrast.get("all_required_contrast_ok") != true:
+			errors.append("production_scene_manifest_high_contrast_below_minimum")
 	var copy_requirements: Dictionary = manifest.get("copy_requirements", {})
 	if copy_requirements.get("uses_display_catalog") != true:
 		errors.append("production_scene_manifest_not_bound_to_display_catalog")
@@ -994,6 +998,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"scene_control_count": required_controls.size(),
 		"accessibility": manifest.get("accessibility", {}),
 		"contrast": _production_contrast_report(style_tokens),
+		"high_contrast": _production_high_contrast_report(style_tokens),
 		"errors": errors,
 		"ok": errors.is_empty(),
 		"manifest_hash": _hash(manifest)
@@ -1124,6 +1129,30 @@ func _production_contrast_report(style_tokens: Dictionary) -> Dictionary:
 		"all_required_contrast_ok": all_required_contrast_ok,
 		"contrast_hash": _hash(checks)
 	}
+
+func _production_high_contrast_report(style_tokens: Dictionary) -> Dictionary:
+	var high_contrast_tokens := _high_contrast_style_tokens(style_tokens)
+	var contrast: Dictionary = _production_contrast_report(high_contrast_tokens)
+	contrast["schema_version"] = "phase21.production_scene_high_contrast_report.v1"
+	contrast["authority"] = "CLIENT_SCENE_HIGH_CONTRAST_CHECK_NOT_CANONICAL"
+	contrast["style_tokens"] = high_contrast_tokens
+	contrast["high_contrast_hash"] = _hash({
+		"style_tokens": high_contrast_tokens,
+		"checks": contrast.get("checks", [])
+	})
+	return contrast
+
+func _high_contrast_style_tokens(style_tokens: Dictionary) -> Dictionary:
+	var tokens: Dictionary = style_tokens.duplicate(true)
+	tokens["background_color"] = "#07110f"
+	tokens["panel_color"] = "#12221e"
+	tokens["text_color"] = "#f6fff9"
+	tokens["accent_color"] = "#ffe56f"
+	tokens["danger_color"] = "#ff9b75"
+	tokens["success_color"] = "#86f0c5"
+	tokens["theme_family"] = str(style_tokens.get("theme_family", "frontier-tactical-production")) + "-high-contrast"
+	tokens["high_contrast_mode"] = true
+	return tokens
 
 func _contrast_check(check_id: String, style_tokens: Dictionary, foreground_key: String, background_key: String, minimum_ratio: float) -> Dictionary:
 	var foreground: Color = _manifest_color(style_tokens, foreground_key, "#ffffff")
