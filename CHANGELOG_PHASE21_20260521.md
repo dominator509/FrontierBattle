@@ -24,8 +24,9 @@
 ## 2026-06-05 - Godot Export Smoke Binding
 - Extended `release:godot-export` so export execution runs the Godot phase scaffold smoke and headless bootstrap before producing artifacts, then records that pre-export smoke evidence in the export report.
 - Captured current non-iOS dev/unsigned export evidence for Android, Windows, macOS, Linux, and Web in `production-evidence/phase21/20260605/godot-export-current-scene.json`, including primary artifact hashes/byte sizes, production-scene boot/content-manifest/asset hash binding, and complete generated Web bundle hashes for runtime, pack, audio worklets, icons, and splash image; iOS, signing, notarization, platform policy review, and release approval remain external blockers.
+- Added Web bundle static smoke to `release:godot-export`, proving exported `index.html` references the generated runtime JS, WASM, resource pack, icons, and splash image and fails on obvious local/dev endpoint or secret markers without claiming browser/device/platform approval.
 - Added `npm run release:manifest-from-godot-export` to convert Godot export evidence plus a settlement package into a release export manifest draft, while blocking current unsigned/non-iOS evidence and becoming ready only when all six targets are marked signed.
-- Expanded Vitest coverage to 188 tests for successful production-scene export binding, primary artifact byte-size validation, release-manifest bridging from Godot export evidence, pre-export smoke binding, failed-smoke export blocking, complete Web bundle hashing, and missing-bundle-file export failure.
+- Expanded Vitest coverage to 189 tests for successful production-scene export binding, primary artifact byte-size validation, release-manifest bridging from Godot export evidence, pre-export smoke binding, failed-smoke export blocking, complete Web bundle hashing, missing-bundle-file export failure, and failed Web loader static smoke.
 
 ## 2026-06-05 - Integrated Godot Gameplay Flow
 - Added `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` with a concrete numbered implementation system for client/Godot polishing.

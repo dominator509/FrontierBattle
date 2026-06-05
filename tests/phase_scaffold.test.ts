@@ -7494,7 +7494,20 @@ keystore/release_password="not-empty"
             exportCommands.push({ command, args });
             const artifactPath = String(args[args.length - 1]);
             await mkdir(dirname(artifactPath), { recursive: true });
-            await writeFile(artifactPath, "frontierbattle web export", "utf8");
+            await writeFile(
+              artifactPath,
+              [
+                '<!DOCTYPE html><html><head>',
+                '<link rel="icon" href="index.icon.png">',
+                '<link rel="apple-touch-icon" href="index.apple-touch-icon.png">',
+                "</head><body>",
+                '<img src="index.png" alt="">',
+                '<script src="index.js"></script>',
+                '<script>const GODOT_CONFIG = {"executable":"index","fileSizes":{"index.pck":42,"index.wasm":84}};</script>',
+                "</body></html>",
+              ].join(""),
+              "utf8",
+            );
             await writeFile(join(dirname(artifactPath), "index.js"), "frontierbattle web runtime", "utf8");
             await writeFile(join(dirname(artifactPath), "index.wasm"), "frontierbattle web wasm", "utf8");
             await writeFile(join(dirname(artifactPath), "index.pck"), "frontierbattle web pack", "utf8");
@@ -7566,10 +7579,18 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_icon");
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_apple_touch_icon");
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_splash_image");
+      expect(report.checks).toContain("godot_web_bundle_index_html_hashed");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_runtime_js");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_runtime_wasm");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_resource_pack");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_icon");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_apple_touch_icon");
+      expect(report.checks).toContain("godot_web_bundle_html_reference_present:web_splash_image");
+      expect(report.checks).toContain("godot_web_bundle_no_dev_endpoint_or_secret_markers");
       expect(report.artifacts).toHaveLength(1);
       expect(report.artifacts[0]).toMatchObject({
         target: "web",
-        sizeBytes: Buffer.byteLength("frontierbattle web export", "utf8"),
+        sizeBytes: expect.any(Number),
         unsignedDevProfile: true,
         executedExport: true,
         smokeTestPassed: true,
@@ -7578,6 +7599,18 @@ keystore/release_password="not-empty"
         secretsBundled: false,
       });
       expect(report.artifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.webBundleStaticSmoke).toHaveLength(1);
+      expect(report.webBundleStaticSmoke[0]).toMatchObject({
+        schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+        authority: "non_canonical_godot_web_bundle_static_smoke",
+        canonicalAuthority: false,
+        target: "web",
+        executableStem: "index",
+        unsafeMarkerMatches: [],
+        blockers: [],
+      });
+      expect(report.webBundleStaticSmoke[0]?.indexHtmlSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.webBundleStaticSmoke[0]?.requiredHtmlReferences.every((reference) => reference.present)).toBe(true);
       expect(report.supportingArtifacts).toHaveLength(8);
       expect(report.supportingArtifacts.map((artifact) => artifact.role).sort()).toEqual([
         "web_apple_touch_icon",
@@ -7652,6 +7685,64 @@ keystore/release_password="not-empty"
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_splash_image"))).toBe(true);
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
       expect(report.supportingArtifacts).toEqual([]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails web export evidence when exported HTML omits runtime references or carries unsafe markers", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-web-html-smoke-blocked-"));
+    const projectPath = join(tempDir, "apps", "godot-client", "project");
+    try {
+      await mkdir(projectPath, { recursive: true });
+      await writeFile(
+        join(projectPath, "export_presets.cfg"),
+        readFileSync("apps/godot-client/project/export_presets.cfg", "utf8"),
+        "utf8",
+      );
+      await writeFile(join(projectPath, "project.godot"), readFileSync("apps/godot-client/project/project.godot", "utf8"), "utf8");
+      await seedPhase21GodotProductionSceneEvidence(projectPath);
+
+      const report = await buildPhase21GodotExportExecutionReport(
+        {
+          projectPath,
+          godotBin: "godot-test",
+          targets: ["web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          mkdir: (path) => mkdir(path, { recursive: true }).then(() => undefined),
+          readBinary: (path) => readFile(path),
+          fileSize: async (path) => (await stat(path)).size,
+          collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
+          runCommand: async (_command, args) => {
+            if (!args.includes("--export-release")) return { exitCode: 0, stdout: "ok", stderr: "" };
+            const artifactPath = String(args[args.length - 1]);
+            await mkdir(dirname(artifactPath), { recursive: true });
+            await writeFile(artifactPath, '<script src="index.js"></script><script>fetch("http://localhost:8545")</script>', "utf8");
+            await writeFile(join(dirname(artifactPath), "index.js"), "frontierbattle web runtime", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.wasm"), "frontierbattle web wasm", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.pck"), "frontierbattle web pack", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.audio.worklet.js"), "frontierbattle audio worklet", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.audio.position.worklet.js"), "frontierbattle audio position worklet", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.icon.png"), "frontierbattle icon", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.apple-touch-icon.png"), "frontierbattle apple touch icon", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.png"), "frontierbattle splash", "utf8");
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+        },
+      );
+
+      expect(report.status).toBe("failed");
+      expect(report.webBundleStaticSmoke).toHaveLength(1);
+      expect(report.webBundleStaticSmoke[0]?.unsafeMarkerMatches).toEqual(["localhost_endpoint"]);
+      expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_runtime_wasm:index.wasm");
+      expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_resource_pack:index.pck");
+      expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_icon:index.icon.png");
+      expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_apple_touch_icon:index.apple-touch-icon.png");
+      expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_splash_image:index.png");
+      expect(report.blockers).toContain("godot_web_bundle_unsafe_marker:localhost_endpoint");
+      expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

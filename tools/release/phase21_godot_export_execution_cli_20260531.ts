@@ -27,6 +27,7 @@ export interface Phase21GodotExportExecutionCliReport {
   exportCommands: Phase21GodotExportCommandPlan[];
   artifacts: Phase21PlatformExportArtifact[];
   supportingArtifacts: Phase21GodotSupportingExportArtifact[];
+  webBundleStaticSmoke: Phase21GodotWebBundleStaticSmokeEvidence[];
   platformReview: ReturnType<typeof evaluatePhase21PlatformExportExecutionReadiness>;
   checks: string[];
   blockers: string[];
@@ -55,6 +56,25 @@ export interface Phase21GodotSupportingExportArtifact {
     | "web_splash_image";
   sha256: string;
   sizeBytes: number;
+}
+
+export interface Phase21GodotWebBundleStaticSmokeEvidence {
+  schemaVersion: "phase21.godot_web_bundle_static_smoke.v1";
+  authority: "non_canonical_godot_web_bundle_static_smoke";
+  canonicalAuthority: false;
+  target: "web";
+  indexHtmlPath: string;
+  indexHtmlSha256: string;
+  executableStem: string;
+  requiredHtmlReferences: Array<{
+    role: "web_runtime_js" | "web_runtime_wasm" | "web_resource_pack" | "web_icon" | "web_apple_touch_icon" | "web_splash_image";
+    fileName: string;
+    present: boolean;
+  }>;
+  unsafeMarkerMatches: string[];
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
 }
 
 export interface Phase21GodotPreExportSmokeReport {
@@ -232,6 +252,7 @@ export async function buildPhase21GodotExportExecutionReport(
       exportCommands: [],
       artifacts: [],
       supportingArtifacts: [],
+      webBundleStaticSmoke: [],
       platformReview,
       checks,
       blockers,
@@ -242,6 +263,7 @@ export async function buildPhase21GodotExportExecutionReport(
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
   const artifacts: Phase21PlatformExportArtifact[] = [];
   const supportingArtifacts: Phase21GodotSupportingExportArtifact[] = [];
+  const webBundleStaticSmoke: Phase21GodotWebBundleStaticSmokeEvidence[] = [];
   const preExportSmoke = await runPreExportGodotSmoke({ projectPath, godotBin: input.godotBin }, io);
   checks.push(...preExportSmoke.checks);
   blockers.push(...preExportSmoke.blockers);
@@ -268,6 +290,7 @@ export async function buildPhase21GodotExportExecutionReport(
       exportCommands: [],
       artifacts: [],
       supportingArtifacts: [],
+      webBundleStaticSmoke: [],
       platformReview,
       checks,
       blockers,
@@ -316,6 +339,7 @@ export async function buildPhase21GodotExportExecutionReport(
           io,
         });
         supportingArtifacts.push(...supporting.artifacts);
+        if (supporting.webBundleStaticSmoke) webBundleStaticSmoke.push(supporting.webBundleStaticSmoke);
         checks.push(...supporting.checks);
         blockers.push(...supporting.blockers);
         artifacts.push({
@@ -363,6 +387,7 @@ export async function buildPhase21GodotExportExecutionReport(
     exportCommands,
     artifacts,
     supportingArtifacts,
+    webBundleStaticSmoke,
     platformReview,
     checks,
     blockers,
@@ -373,8 +398,13 @@ export async function buildPhase21GodotExportExecutionReport(
 async function collectSupportingExportArtifacts(input: {
   target: Phase21PlatformExportTarget;
   absoluteArtifactPath: string;
-  io: Pick<Phase21GodotExportExecutionIo, "readBinary" | "fileSize">;
-}): Promise<{ artifacts: Phase21GodotSupportingExportArtifact[]; checks: string[]; blockers: string[] }> {
+  io: Pick<Phase21GodotExportExecutionIo, "readText" | "readBinary" | "fileSize">;
+}): Promise<{
+  artifacts: Phase21GodotSupportingExportArtifact[];
+  webBundleStaticSmoke?: Phase21GodotWebBundleStaticSmokeEvidence;
+  checks: string[];
+  blockers: string[];
+}> {
   if (input.target !== "web") return { artifacts: [], checks: [], blockers: [] };
   const dir = dirname(input.absoluteArtifactPath);
   const stem = basename(input.absoluteArtifactPath, extname(input.absoluteArtifactPath));
@@ -412,7 +442,80 @@ async function collectSupportingExportArtifacts(input: {
       blockers.push(`godot_export_supporting_artifact_missing:web:${sidecar.role}:${messageFromError(error)}`);
     }
   }
-  return { artifacts, checks, blockers };
+  const webBundleStaticSmoke = await collectWebBundleStaticSmoke({
+    indexHtmlPath: input.absoluteArtifactPath,
+    executableStem: stem,
+    io: input.io,
+  });
+  checks.push(...webBundleStaticSmoke.checks);
+  blockers.push(...webBundleStaticSmoke.blockers);
+  return { artifacts, webBundleStaticSmoke, checks, blockers };
+}
+
+async function collectWebBundleStaticSmoke(input: {
+  indexHtmlPath: string;
+  executableStem: string;
+  io: Pick<Phase21GodotExportExecutionIo, "readText">;
+}): Promise<Phase21GodotWebBundleStaticSmokeEvidence> {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["web_bundle_static_smoke_is_not_browser_or_device_approval"];
+  let indexHtml = "";
+  let indexHtmlSha256 = "sha256:";
+  try {
+    indexHtml = await input.io.readText(input.indexHtmlPath);
+    indexHtmlSha256 = `sha256:${createHash("sha256").update(indexHtml).digest("hex")}`;
+    if (indexHtml.length > 0) checks.push("godot_web_bundle_index_html_hashed");
+    else blockers.push("godot_web_bundle_index_html_empty");
+  } catch (error) {
+    blockers.push(`godot_web_bundle_index_html_missing:${messageFromError(error)}`);
+  }
+
+  const requiredHtmlReferences: Phase21GodotWebBundleStaticSmokeEvidence["requiredHtmlReferences"] = [
+    { role: "web_runtime_js" as const, fileName: `${input.executableStem}.js`, present: false },
+    { role: "web_runtime_wasm" as const, fileName: `${input.executableStem}.wasm`, present: false },
+    { role: "web_resource_pack" as const, fileName: `${input.executableStem}.pck`, present: false },
+    { role: "web_icon" as const, fileName: `${input.executableStem}.icon.png`, present: false },
+    { role: "web_apple_touch_icon" as const, fileName: `${input.executableStem}.apple-touch-icon.png`, present: false },
+    { role: "web_splash_image" as const, fileName: `${input.executableStem}.png`, present: false },
+  ].map((reference) => ({ ...reference, present: indexHtml.includes(reference.fileName) }));
+
+  for (const reference of requiredHtmlReferences) {
+    if (reference.present) checks.push(`godot_web_bundle_html_reference_present:${reference.role}`);
+    else blockers.push(`godot_web_bundle_html_reference_missing:${reference.role}:${reference.fileName}`);
+  }
+
+  const unsafeMarkerMatches = collectWebBundleUnsafeMarkers(indexHtml);
+  if (unsafeMarkerMatches.length === 0) checks.push("godot_web_bundle_no_dev_endpoint_or_secret_markers");
+  else blockers.push(...unsafeMarkerMatches.map((marker) => `godot_web_bundle_unsafe_marker:${marker}`));
+
+  return {
+    schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+    authority: "non_canonical_godot_web_bundle_static_smoke",
+    canonicalAuthority: false,
+    target: "web",
+    indexHtmlPath: normalizePath(relative(process.cwd(), input.indexHtmlPath)),
+    indexHtmlSha256,
+    executableStem: input.executableStem,
+    requiredHtmlReferences,
+    unsafeMarkerMatches,
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+function collectWebBundleUnsafeMarkers(indexHtml: string): string[] {
+  const unsafePatterns: Array<{ label: string; pattern: RegExp }> = [
+    { label: "localhost_endpoint", pattern: /https?:\/\/localhost\b/i },
+    { label: "loopback_endpoint", pattern: /https?:\/\/127\.0\.0\.1\b/i },
+    { label: "wildcard_endpoint", pattern: /https?:\/\/0\.0\.0\.0\b/i },
+    { label: "private_key_marker", pattern: /\b(?:DEPLOYER_PRIVATE_KEY|PRIVATE_KEY|BEGIN PRIVATE KEY)\b/i },
+    { label: "rpc_secret_env_marker", pattern: /\b(?:BASE_SEPOLIA_RPC_URL|BASESCAN_API_KEY|DATABASE_URL)\b/i },
+    { label: "api_key_marker", pattern: /\bapi[_-]?key\b/i },
+    { label: "password_marker", pattern: /\bpassword\b/i },
+  ];
+  return unsafePatterns.filter(({ pattern }) => pattern.test(indexHtml)).map(({ label }) => label);
 }
 
 async function collectProductionSceneExportEvidence(input: {

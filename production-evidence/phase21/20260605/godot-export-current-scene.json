@@ -167,7 +167,7 @@
     {
       "target": "android",
       "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
-      "sha256": "sha256:c6486244e89bb1d248b9e3fff5ed6a405bf5ea18e8c23e2a406dff726a76613b",
+      "sha256": "sha256:633cd8b2e23cfdb94c03cd1c0cdf7e3af28c92c744a10287e35e107d55a43cae",
       "sizeBytes": 26161774,
       "unsignedDevProfile": true,
       "executedExport": true,
@@ -193,7 +193,7 @@
     {
       "target": "macos",
       "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
-      "sha256": "sha256:7403280ace13a50908ca90b8c72c09eb2630bc2d0e0c7fcf64359bf6694aa4c8",
+      "sha256": "sha256:a571d67bb76088806deaef09693609d29f11f393c7eb9bd010c95807c6495bc2",
       "sizeBytes": 62082399,
       "unsignedDevProfile": true,
       "executedExport": true,
@@ -288,6 +288,64 @@
       "sizeBytes": 21443
     }
   ],
+  "webBundleStaticSmoke": [
+    {
+      "schemaVersion": "phase21.godot_web_bundle_static_smoke.v1",
+      "authority": "non_canonical_godot_web_bundle_static_smoke",
+      "canonicalAuthority": false,
+      "target": "web",
+      "indexHtmlPath": "build/exports/web/index.html",
+      "indexHtmlSha256": "sha256:128bc186d4b5f0466f40eb105fac6b8ecfd85efee1cb3fa8b4ec2967aca7c107",
+      "executableStem": "index",
+      "requiredHtmlReferences": [
+        {
+          "role": "web_runtime_js",
+          "fileName": "index.js",
+          "present": true
+        },
+        {
+          "role": "web_runtime_wasm",
+          "fileName": "index.wasm",
+          "present": true
+        },
+        {
+          "role": "web_resource_pack",
+          "fileName": "index.pck",
+          "present": true
+        },
+        {
+          "role": "web_icon",
+          "fileName": "index.icon.png",
+          "present": true
+        },
+        {
+          "role": "web_apple_touch_icon",
+          "fileName": "index.apple-touch-icon.png",
+          "present": true
+        },
+        {
+          "role": "web_splash_image",
+          "fileName": "index.png",
+          "present": true
+        }
+      ],
+      "unsafeMarkerMatches": [],
+      "checks": [
+        "godot_web_bundle_index_html_hashed",
+        "godot_web_bundle_html_reference_present:web_runtime_js",
+        "godot_web_bundle_html_reference_present:web_runtime_wasm",
+        "godot_web_bundle_html_reference_present:web_resource_pack",
+        "godot_web_bundle_html_reference_present:web_icon",
+        "godot_web_bundle_html_reference_present:web_apple_touch_icon",
+        "godot_web_bundle_html_reference_present:web_splash_image",
+        "godot_web_bundle_no_dev_endpoint_or_secret_markers"
+      ],
+      "blockers": [],
+      "warnings": [
+        "web_bundle_static_smoke_is_not_browser_or_device_approval"
+      ]
+    }
+  ],
   "platformReview": {
     "schemaVersion": "phase21.platform_export_execution.v1",
     "authority": "non_canonical_platform_export_execution_gate",
@@ -362,6 +420,14 @@
     "godot_export_supporting_artifact_hashed:web:web_icon",
     "godot_export_supporting_artifact_hashed:web:web_apple_touch_icon",
     "godot_export_supporting_artifact_hashed:web:web_splash_image",
+    "godot_web_bundle_index_html_hashed",
+    "godot_web_bundle_html_reference_present:web_runtime_js",
+    "godot_web_bundle_html_reference_present:web_runtime_wasm",
+    "godot_web_bundle_html_reference_present:web_resource_pack",
+    "godot_web_bundle_html_reference_present:web_icon",
+    "godot_web_bundle_html_reference_present:web_apple_touch_icon",
+    "godot_web_bundle_html_reference_present:web_splash_image",
+    "godot_web_bundle_no_dev_endpoint_or_secret_markers",
     "godot_export_executed:web",
     "godot_export_artifact_hashed:web"
   ],
