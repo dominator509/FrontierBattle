@@ -43,7 +43,15 @@ export interface Phase21GodotExportCommandPlan {
 export interface Phase21GodotSupportingExportArtifact {
   target: Phase21PlatformExportTarget;
   artifactPath: string;
-  role: "web_runtime_js" | "web_runtime_wasm" | "web_resource_pack";
+  role:
+    | "web_runtime_js"
+    | "web_runtime_wasm"
+    | "web_resource_pack"
+    | "web_audio_worklet"
+    | "web_audio_position_worklet"
+    | "web_icon"
+    | "web_apple_touch_icon"
+    | "web_splash_image";
   sha256: string;
   sizeBytes: number;
 }
@@ -334,6 +342,11 @@ async function collectSupportingExportArtifacts(input: {
     { role: "web_runtime_js" as const, path: join(dir, `${stem}.js`) },
     { role: "web_runtime_wasm" as const, path: join(dir, `${stem}.wasm`) },
     { role: "web_resource_pack" as const, path: join(dir, `${stem}.pck`) },
+    { role: "web_audio_worklet" as const, path: join(dir, `${stem}.audio.worklet.js`) },
+    { role: "web_audio_position_worklet" as const, path: join(dir, `${stem}.audio.position.worklet.js`) },
+    { role: "web_icon" as const, path: join(dir, `${stem}.icon.png`) },
+    { role: "web_apple_touch_icon" as const, path: join(dir, `${stem}.apple-touch-icon.png`) },
+    { role: "web_splash_image" as const, path: join(dir, `${stem}.png`) },
   ];
   const artifacts: Phase21GodotSupportingExportArtifact[] = [];
   const checks: string[] = [];

@@ -131,7 +131,7 @@
     {
       "target": "android",
       "artifactPath": "build/exports/android/frontierbattle-android-dev-unsigned.apk",
-      "sha256": "sha256:48955819f97d8d6f79c261127857cc1a3e976678c20164852ddb9ec025600578",
+      "sha256": "sha256:9f3ad16e5f345c058379b9813b5f8e46f6d9587d0e46c1602f61a766d22e7985",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -155,7 +155,7 @@
     {
       "target": "macos",
       "artifactPath": "build/exports/macos/frontierbattle-macos-dev-unsigned.zip",
-      "sha256": "sha256:85b573ce5f695b10b4d3b435b7ffa791b4c2a990bf0b29ae68708488328ed24e",
+      "sha256": "sha256:9214158dad3073fade4b5f543c8b3d0bd4ad5fa6b92f196ee053e28884b3b261",
       "unsignedDevProfile": true,
       "executedExport": true,
       "smokeTestPassed": true,
@@ -210,6 +210,41 @@
       "role": "web_resource_pack",
       "sha256": "sha256:ea57381dea7f81e392cb4860090cd108813ec79594f275aaa3b501bdda345f57",
       "sizeBytes": 184332
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.audio.worklet.js",
+      "role": "web_audio_worklet",
+      "sha256": "sha256:5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+      "sizeBytes": 7298
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.audio.position.worklet.js",
+      "role": "web_audio_position_worklet",
+      "sha256": "sha256:be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+      "sizeBytes": 2973
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.icon.png",
+      "role": "web_icon",
+      "sha256": "sha256:7377a954edab7c54dace175f420558a18e9ae58ee24b58591fce67e0a6ced651",
+      "sizeBytes": 3552
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.apple-touch-icon.png",
+      "role": "web_apple_touch_icon",
+      "sha256": "sha256:ae63916736ef9606aef6984582e1a865fd4e86d31fd57d2b33e04747bd298954",
+      "sizeBytes": 10843
+    },
+    {
+      "target": "web",
+      "artifactPath": "build/exports/web/index.png",
+      "role": "web_splash_image",
+      "sha256": "sha256:3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+      "sizeBytes": 21443
     }
   ],
   "platformReview": {
@@ -273,6 +308,11 @@
     "godot_export_supporting_artifact_hashed:web:web_runtime_js",
     "godot_export_supporting_artifact_hashed:web:web_runtime_wasm",
     "godot_export_supporting_artifact_hashed:web:web_resource_pack",
+    "godot_export_supporting_artifact_hashed:web:web_audio_worklet",
+    "godot_export_supporting_artifact_hashed:web:web_audio_position_worklet",
+    "godot_export_supporting_artifact_hashed:web:web_icon",
+    "godot_export_supporting_artifact_hashed:web:web_apple_touch_icon",
+    "godot_export_supporting_artifact_hashed:web:web_splash_image",
     "godot_export_executed:web",
     "godot_export_artifact_hashed:web"
   ],

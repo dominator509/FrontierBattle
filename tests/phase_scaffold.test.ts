@@ -7259,6 +7259,11 @@ keystore/release_password="not-empty"
             await writeFile(join(dirname(artifactPath), "index.js"), "frontierbattle web runtime", "utf8");
             await writeFile(join(dirname(artifactPath), "index.wasm"), "frontierbattle web wasm", "utf8");
             await writeFile(join(dirname(artifactPath), "index.pck"), "frontierbattle web pack", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.audio.worklet.js"), "frontierbattle audio worklet", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.audio.position.worklet.js"), "frontierbattle audio position worklet", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.icon.png"), "frontierbattle icon", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.apple-touch-icon.png"), "frontierbattle apple touch icon", "utf8");
+            await writeFile(join(dirname(artifactPath), "index.png"), "frontierbattle splash", "utf8");
             return { exitCode: 0, stdout: "ok", stderr: "" };
           },
         },
@@ -7290,6 +7295,11 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_runtime_js");
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_runtime_wasm");
       expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_resource_pack");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_audio_worklet");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_audio_position_worklet");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_icon");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_apple_touch_icon");
+      expect(report.checks).toContain("godot_export_supporting_artifact_hashed:web:web_splash_image");
       expect(report.artifacts).toHaveLength(1);
       expect(report.artifacts[0]).toMatchObject({
         target: "web",
@@ -7301,14 +7311,21 @@ keystore/release_password="not-empty"
         secretsBundled: false,
       });
       expect(report.artifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
-      expect(report.supportingArtifacts).toHaveLength(3);
+      expect(report.supportingArtifacts).toHaveLength(8);
       expect(report.supportingArtifacts.map((artifact) => artifact.role).sort()).toEqual([
+        "web_apple_touch_icon",
+        "web_audio_position_worklet",
+        "web_audio_worklet",
+        "web_icon",
         "web_resource_pack",
         "web_runtime_js",
         "web_runtime_wasm",
+        "web_splash_image",
       ]);
       for (const sidecar of report.supportingArtifacts) {
-        expect(sidecar.artifactPath).toMatch(/^.*build\/exports\/web\/index\.(js|pck|wasm)$/);
+        expect(sidecar.artifactPath).toMatch(
+          /^.*build\/exports\/web\/index\.(apple-touch-icon\.png|audio\.position\.worklet\.js|audio\.worklet\.js|icon\.png|js|pck|png|wasm)$/,
+        );
         expect(sidecar.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
         expect(sidecar.sizeBytes).toBeGreaterThan(0);
       }
@@ -7360,6 +7377,11 @@ keystore/release_password="not-empty"
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_runtime_js"))).toBe(true);
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_runtime_wasm"))).toBe(true);
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_resource_pack"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_audio_worklet"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_audio_position_worklet"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_icon"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_apple_touch_icon"))).toBe(true);
+      expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_splash_image"))).toBe(true);
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
       expect(report.supportingArtifacts).toEqual([]);
     } finally {
