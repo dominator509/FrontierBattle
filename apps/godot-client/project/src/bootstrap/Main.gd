@@ -105,15 +105,26 @@ func build_phase21_boot_route_smoke() -> Dictionary:
 
     var flow_summary: Dictionary = phase21_gameplay_flow_view.run_default_flow()
     var layout_smoke: Dictionary = flow_summary.get("rendered_layout_smoke", {})
+    var production_navigation: Dictionary = flow_summary.get("production_navigation", {})
+    var production_scene_state: Dictionary = flow_summary.get("production_scene_state", {})
+    var settlement_variant_handoffs: Dictionary = flow_summary.get("settlement_variant_handoffs", {})
     var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
     var project_text := FileAccess.get_file_as_string("res://project.godot")
     var export_includes_all_resources: bool = export_presets_text.contains("export_filter=\"all_resources\"")
     var main_scene_wired: bool = project_text.contains("run/main_scene=\"res://scenes/bootstrap.tscn\"")
+    var production_sections_export_ready: bool = production_scene_state.get("section_count", 0) == 5 and production_scene_state.get("scrollable_layout") == true
+    var production_navigation_export_ready: bool = production_navigation.get("route_order", []).has("settlement") and production_navigation.get("route_order", []).has("variants")
+    var settlement_variants_export_ready: bool = settlement_variant_handoffs.get("case_count", 0) == 4 and settlement_variant_handoffs.get("all_non_authoritative") == true
+    var scrollable_layout_export_ready: bool = _all_layout_profiles_scrollable(layout_smoke.get("profiles", []))
     var checks := [
         "bootstrap_main_scene_loaded",
         "phase21_integrated_flow_mounted",
         "phase21_integrated_flow_default_run",
         "phase21_integrated_layout_smoke_available",
+        "phase21_production_navigation_export_ready" if production_navigation_export_ready else "phase21_production_navigation_export_missing",
+        "phase21_production_scene_sections_export_ready" if production_sections_export_ready else "phase21_production_scene_sections_export_missing",
+        "phase21_settlement_variant_handoffs_export_ready" if settlement_variants_export_ready else "phase21_settlement_variant_handoffs_export_missing",
+        "phase21_scrollable_mobile_desktop_web_layout_export_ready" if scrollable_layout_export_ready else "phase21_scrollable_mobile_desktop_web_layout_export_missing",
         "godot_export_all_resources_filter_detected" if export_includes_all_resources else "godot_export_all_resources_filter_missing",
         "godot_main_scene_bootstrap_route_detected" if main_scene_wired else "godot_main_scene_bootstrap_route_missing"
     ]
@@ -126,6 +137,14 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         blockers.append("phase21_flow_claims_settlement_authority")
     if layout_smoke.get("all_profiles_ok") != true:
         blockers.append("phase21_layout_smoke_not_passing")
+    if not production_navigation_export_ready:
+        blockers.append("phase21_production_navigation_not_export_ready")
+    if not production_sections_export_ready:
+        blockers.append("phase21_production_scene_sections_not_export_ready")
+    if not settlement_variants_export_ready:
+        blockers.append("phase21_settlement_variant_handoffs_not_export_ready")
+    if not scrollable_layout_export_ready:
+        blockers.append("phase21_scrollable_layout_not_export_ready")
     if not export_includes_all_resources:
         blockers.append("godot_export_filter_not_all_resources")
     if not main_scene_wired:
@@ -143,7 +162,14 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "export_filter_all_resources": export_includes_all_resources,
         "main_scene_wired": main_scene_wired,
         "flow_hash": flow_summary.get("flow_hash", ""),
+        "production_navigation_hash": production_navigation.get("navigation_hash", ""),
+        "production_scene_hash": production_scene_state.get("scene_hash", ""),
+        "settlement_variant_matrix_hash": settlement_variant_handoffs.get("matrix_hash", ""),
         "layout_hash": layout_smoke.get("layout_hash", ""),
+        "production_navigation_route_count": production_navigation.get("route_order", []).size(),
+        "production_scene_section_count": production_scene_state.get("section_count", 0),
+        "settlement_variant_case_count": settlement_variant_handoffs.get("case_count", 0),
+        "scrollable_layout_profiles_ok": scrollable_layout_export_ready,
         "mobile_desktop_web_layout_ok": layout_smoke.get("all_profiles_ok", false),
         "checks": checks,
         "blockers": blockers,
@@ -154,6 +180,16 @@ func phase21_boot_route_smoke_snapshot() -> Dictionary:
     if phase21_boot_route_smoke.is_empty():
         phase21_boot_route_smoke = build_phase21_boot_route_smoke()
     return phase21_boot_route_smoke.duplicate(true)
+
+func _all_layout_profiles_scrollable(profiles: Array) -> bool:
+    if profiles.size() == 0:
+        return false
+    for profile in profiles:
+        if not bool(profile.get("scrollable_layout", false)):
+            return false
+        if int(profile.get("scroll_content_height", 0)) <= int(profile.get("height", 0)):
+            return false
+    return true
 
 func _autoload_or_new(node_name: String, script: Script) -> Node:
     if is_inside_tree():

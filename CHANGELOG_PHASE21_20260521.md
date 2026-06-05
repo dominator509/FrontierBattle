@@ -31,7 +31,7 @@
 - Added scrollable production scene-state smoke coverage with named world/combat/progression/settlement/variant section labels and action buttons, deterministic section hashes, section/action localization keys, and no client canonical-application authority.
 - Added local settlement-variant handoff coverage for corpse/ghost, land/storage, shop/title, and vehicle/title categories with deterministic handoff hashes, validator/indexer review requirements, on-chain confirmation requirements, and no client application authority.
 - Added rendered layout smoke coverage for mobile, desktop, and web profiles with key-control bounds, scroll content, text-fit checks, overlap checks, touch target checks, viewport containment, deterministic layout hashes, and no canonical authority.
-- Mounted the integrated Phase 21 gameplay flow under the bootstrap main scene and added boot-route/export-smoke evidence for the main scene route, all-resources export packaging, flow/layout hashes, and non-canonical authority.
+- Mounted the integrated Phase 21 gameplay flow under the bootstrap main scene and added boot-route/export-smoke evidence for the main scene route, all-resources export packaging, flow/layout hashes, production-navigation hashes, production-scene hashes, settlement-variant matrix hashes, scrollable mobile/desktop/web layout readiness, and non-canonical authority.
 - Remaining client gaps include final art/content assets, signed/platform-approved exports, and deployed validator/indexer proof.
 
 ## 2026-06-04 - Mock RPC Fixture Logs

@@ -81,11 +81,11 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 5.4. Wire the integrated flow scene into export or boot-route smoke once a production scene entry path is selected.
 
-Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke and all-resources export packaging detection.
+Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, and export-route evidence for production navigation, production scene sections, settlement-variant handoffs, and scrollable mobile/desktop/web layout profiles.
 
 ## Next Coding Steps
 
-1. Promote boot-route, production-navigation, settlement-variant, and rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
+1. Promote the local export-route evidence into actual executed platform export evidence when signing/platform credentials exist.
 2. Replace local production-section placeholder content with final art/content assets once production assets and UX direction are available.
 3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 
