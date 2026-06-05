@@ -9315,7 +9315,7 @@ export_path="../../../../build/exports/production/index.html"
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
-    const godotWebBrowserSmokeReportPath = join(tempDir, "godot-web-browser-smoke.json");
+    const godotWebBrowserSmokeOut = join(tempDir, "godot-web-browser-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
     const manifestOut = join(tempDir, "release-manifest.json");
@@ -9326,7 +9326,10 @@ export_path="../../../../build/exports/production/index.html"
     const pipelineReportOut = join(tempDir, "promotion-pipeline.json");
     const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
     const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
-    const godotExport = buildPhase21GodotExportReportFixture(platformTargets);
+    const godotExport = {
+      ...buildPhase21GodotExportReportFixture(platformTargets),
+      webBundleStaticSmoke: [{ indexHtmlPath: join(tempDir, "build", "exports", "web", "index.html"), blockers: [] }],
+    };
     const manifestPreview = buildPhase21ReleaseExportManifest({
       releaseId: "frontierbattle-promotion-pipeline",
       version: "0.0.0-phase21",
@@ -9376,7 +9379,6 @@ export_path="../../../../build/exports/production/index.html"
     try {
       await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
       await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
-      await writeFile(godotWebBrowserSmokeReportPath, JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture()), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
 
@@ -9386,8 +9388,10 @@ export_path="../../../../build/exports/production/index.html"
           godotExportReportPath,
           "--godot-web-smoke-report",
           godotWebSmokeReportPath,
-          "--godot-web-browser-smoke-report",
-          godotWebBrowserSmokeReportPath,
+          "--godot-web-browser-executable",
+          "C:/Program Files/Google/Chrome/Application/chrome.exe",
+          "--godot-web-browser-smoke-out",
+          godotWebBrowserSmokeOut,
           "--settlement-package",
           settlementPackagePath,
           "--signature-metadata",
@@ -9424,13 +9428,28 @@ export_path="../../../../build/exports/production/index.html"
         {
           readText: (path) => readFile(path, "utf8"),
           writeText: (path, text) => writeFile(path, text, "utf8"),
+          startServer: async () => ({
+            url: "http://127.0.0.1:49221",
+            close: async () => undefined,
+          }),
+          runBrowserSmoke: async (input) => ({
+            url: input.url,
+            statusCode: 200,
+            title: "FrontierBattle",
+            readyState: "complete",
+            scriptCount: 1,
+            canvasCount: 1,
+            bodyTextLength: 14,
+            consoleErrors: [],
+            pageErrors: [],
+          }),
           stdout: () => undefined,
           stderr: () => undefined,
           env: {},
         },
       );
       const persisted = await readFile(pipelineReportOut, "utf8");
-      const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
+      const browserSmoke = JSON.parse(await readFile(godotWebBrowserSmokeOut, "utf8")) as { status: string };
 
       expect(report.status).toBe("ready_for_platform_review");
       expect(report.stage).toBe("platform_promotion");
@@ -9439,6 +9458,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("signed_artifacts_stage_executed");
       expect(report.checks).toContain("signed_artifact_validation_stage_executed");
       expect(report.checks).toContain("verification_bundle_stage_executed");
+      expect(report.checks).toContain("web_browser_smoke_stage_executed");
+      expect(report.checks).toContain("web_browser_smoke_report_written");
       expect(report.checks).toContain("platform_promotion_stage_executed");
       expect(report.checks).toContain("godot_promotion_pipeline_ready_for_platform_review");
       expect(report.manifest?.status).toBe("ready_for_signature");
@@ -9446,8 +9467,11 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.signedArtifactValidation?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
+      expect(report.webBrowserSmoke?.status).toBe("passed");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
+      expect(browserSmoke.status).toBe("passed");
+      const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
       expect(promotion.status).toBe("ready_for_platform_review");
       expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
     } finally {

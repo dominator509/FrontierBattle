@@ -231,7 +231,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   return parsed;
 }
 
-async function runPlaywrightBrowserSmoke(input: Phase21GodotWebBrowserSmokeRunInput): Promise<Phase21GodotWebBrowserPageSmoke> {
+export async function runPlaywrightBrowserSmoke(input: Phase21GodotWebBrowserSmokeRunInput): Promise<Phase21GodotWebBrowserPageSmoke> {
   const playwright = await import("playwright-core");
   const browser = await playwright.chromium.launch({
     executablePath: input.browserExecutablePath,
