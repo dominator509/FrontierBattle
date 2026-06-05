@@ -145,6 +145,10 @@ import {
   runPhase21SignedArtifactEvidenceCli,
 } from "../tools/release/phase21_signed_artifact_evidence_cli_20260605";
 import {
+  buildPhase21SignedArtifactEvidenceFromManifestReport,
+  runPhase21SignedArtifactEvidenceFromManifestCli,
+} from "../tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605";
+import {
   buildPhase21WorldSettlementHandoff,
   isPhase21WorldSettlementHandoffCanonicalAuthority,
   type Phase21WorldSettlementIntent,
@@ -8547,6 +8551,220 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest:web");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
+  });
+
+  it("blocks signed artifact evidence generation from manifest before reads when inputs are missing", async () => {
+    let reads = 0;
+    const report = await buildPhase21SignedArtifactEvidenceFromManifestReport(
+      {},
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "release_manifest_path_missing",
+      "signature_metadata_path_missing",
+      "evidence_output_missing",
+    ]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(reads).toBe(0);
+  });
+
+  it("generates signed artifact evidence from a release manifest and signature metadata", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-signed-artifacts-from-manifest-"));
+    const manifestPath = join(tempDir, "release-manifest.json");
+    const metadataPath = join(tempDir, "signature-metadata.json");
+    const evidenceOut = join(tempDir, "signed-artifact-evidence.json");
+    const reportOut = join(tempDir, "signed-artifact-generation-report.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const targets: Phase21SignedArtifactTarget[] = [
+      ...platformTargets,
+      "release_manifest",
+      "canon_package",
+    ];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-signed-artifacts-from-manifest",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "95e1210",
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: settlementPackage.chainId,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: platformTargets.map((target, index) => ({
+        target,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestText)}`;
+    const canonPackageHash = `sha256:${"8".repeat(64)}`;
+    const metadata = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? canonPackageHash
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+
+    try {
+      await writeFile(manifestPath, manifestText, "utf8");
+      await writeFile(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`, "utf8");
+      const report = await runPhase21SignedArtifactEvidenceFromManifestCli(
+        [
+          "--release-manifest",
+          manifestPath,
+          "--signature-metadata",
+          metadataPath,
+          "--evidence-out",
+          evidenceOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const evidence = JSON.parse(await readFile(evidenceOut, "utf8")) as { artifacts: Phase21SignedArtifactEvidence[] };
+      const persisted = await readFile(reportOut, "utf8");
+
+      expect(report.status).toBe("ready_for_signature_review");
+      expect(report.artifactCount).toBe(8);
+      expect(report.blockers).toEqual([]);
+      expect(report.releaseManifestSha256).toBe(releaseManifestHash);
+      expect(report.checks).toContain("signed_artifact_evidence_assembled_from_release_manifest");
+      expect(report.checks).toContain("signed_artifact_evidence_written");
+      expect(report.readiness.checks).toContain("signed_artifacts_ready_for_review");
+      expect(evidence.artifacts.find((artifact) => artifact.target === "web")?.artifactSha256).toBe(
+        manifest.artifacts.find((artifact) => artifact.target === "web")?.sha256,
+      );
+      expect(evidence.artifacts.find((artifact) => artifact.target === "release_manifest")?.artifactSha256).toBe(
+        releaseManifestHash,
+      );
+      expect(evidence.artifacts.find((artifact) => artifact.target === "canon_package")?.artifactSha256).toBe(
+        canonPackageHash,
+      );
+      expect(persisted).toContain("phase21.signed_artifact_evidence_from_manifest.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks signed artifact evidence generation when signature metadata hashes drift", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-signed-artifacts-mismatch",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "95e1210",
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: settlementPackage.chainId,
+      contractAddresses: { settlementRegistry: settlementPackage.settlementRegistryAddress },
+      artifacts: platformTargets.map((target, index) => ({
+        target,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const metadata = {
+      artifacts: [
+        ...platformTargets.map((target, index) => ({
+          target,
+          artifactSha256: target === "web" ? `sha256:${"f".repeat(64)}` : manifest.artifacts[index].sha256,
+          signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+          publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+          managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`,
+          signingLogRedacted: true,
+          manualApprovalRecorded: true,
+          rawSigningMaterialPresent: false,
+        })),
+        {
+          target: "release_manifest",
+          artifactSha256: `sha256:${"e".repeat(64)}`,
+          signaturePath: "release/signatures/frontierbattle-release_manifest.sig",
+          publicVerificationHash: `sha256:${"9".repeat(64)}`,
+          managedSigningKeyReference: "RELEASE_MANIFEST_SIGNING_KEY",
+          signingLogRedacted: true,
+          manualApprovalRecorded: true,
+          rawSigningMaterialPresent: false,
+        },
+        {
+          target: "canon_package",
+          artifactSha256: `sha256:${"8".repeat(64)}`,
+          signaturePath: "release/signatures/frontierbattle-canon_package.sig",
+          publicVerificationHash: `sha256:${"7".repeat(64)}`,
+          managedSigningKeyReference: "CANON_PACKAGE_SIGNING_KEY",
+          signingLogRedacted: true,
+          manualApprovalRecorded: true,
+          rawSigningMaterialPresent: false,
+        },
+      ],
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+    let writes = 0;
+
+    const report = await buildPhase21SignedArtifactEvidenceFromManifestReport(
+      {
+        releaseManifestPath: "release-manifest.json",
+        signatureMetadataPath: "signature-metadata.json",
+        evidenceOut: "signed-artifact-evidence.json",
+      },
+      {
+        readText: async (path) => (path.includes("signature") ? JSON.stringify(metadata) : manifestText),
+        writeText: async () => {
+          writes++;
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("signature_metadata_hash_mismatch:web");
+    expect(report.blockers).toContain("signature_metadata_hash_mismatch:release_manifest");
+    expect(writes).toBe(0);
   });
 
   it("generates public verification instructions from complete signed artifact evidence", async () => {
