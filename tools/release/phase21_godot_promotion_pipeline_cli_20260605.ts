@@ -1,0 +1,361 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import {
+  buildPhase21GodotPlatformPromotionEvidenceReport,
+  type Phase21GodotPlatformPromotionEvidenceReport,
+} from "./phase21_godot_platform_promotion_evidence_cli_20260605";
+import {
+  buildPhase21PublicVerificationBundleReport,
+  type Phase21PublicVerificationBundleReport,
+} from "./phase21_public_verification_bundle_cli_20260531";
+import {
+  buildPhase21ReleaseManifestFromGodotExportReport,
+  type Phase21ReleaseManifestFromGodotExportReport,
+} from "./phase21_release_manifest_from_godot_export_cli_20260605";
+import type { Phase21ReleaseChannel, Phase21ReleaseExportTarget } from "./phase21_release_export_signing_20260531";
+import {
+  buildPhase21SignedArtifactEvidenceFromManifestReport,
+  type Phase21SignedArtifactEvidenceFromManifestReport,
+} from "./phase21_signed_artifact_evidence_from_manifest_cli_20260605";
+
+export interface Phase21GodotPromotionPipelineReport {
+  schemaVersion: "phase21.godot_promotion_pipeline.v1";
+  authority: "non_canonical_godot_promotion_pipeline";
+  canonicalAuthority: false;
+  status: "ready_for_platform_review" | "blocked" | "failed";
+  stage: "preflight" | "manifest" | "signed_artifacts" | "verification_bundle" | "platform_promotion";
+  outputs: {
+    releaseManifest?: string;
+    signedArtifactEvidence?: string;
+    verificationInstructions?: string;
+    verificationBundleReport?: string;
+    platformPromotionReport?: string;
+  };
+  manifest?: Phase21ReleaseManifestFromGodotExportReport;
+  signedArtifacts?: Phase21SignedArtifactEvidenceFromManifestReport;
+  verificationBundle?: Phase21PublicVerificationBundleReport;
+  platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase21GodotPromotionPipelineIo {
+  readText(path: string): Promise<string>;
+  writeText(path: string, text: string): Promise<void>;
+  stdout(text: string): void;
+  stderr(text: string): void;
+  env: Record<string, string | undefined>;
+}
+
+interface ParsedArgs {
+  godotExportReportPath?: string;
+  godotWebSmokeReportPath?: string;
+  settlementPackagePath?: string;
+  signatureMetadataPath?: string;
+  releaseId?: string;
+  version?: string;
+  channel?: Phase21ReleaseChannel;
+  buildRef?: string;
+  chainId?: number;
+  settlementRegistry?: string;
+  titleRegistry?: string;
+  signedTargets: Phase21ReleaseExportTarget[];
+  manifestOut?: string;
+  signedArtifactEvidenceOut?: string;
+  verificationInstructionsOut?: string;
+  verificationBundleReportOut?: string;
+  platformPromotionReportOut?: string;
+  reportOut?: string;
+  pretty: boolean;
+}
+
+const USAGE = [
+  "Usage: npm run release:godot-promotion-pipeline -- --godot-export-report <godot-export.json> --signature-metadata <signature-metadata.json> --settlement-package <package.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> --signed-artifact-evidence-out <signed-artifact-evidence.json> --verification-instructions-out <VERIFY.md> --verification-bundle-report-out <verification-report.json> --platform-promotion-report-out <promotion-report.json> [--godot-web-smoke-report <web-smoke.json>] [--title-registry <address>] [--signed-target <target>] [--out <pipeline-report.json>] [--pretty]",
+  "",
+  "Targets: android, ios, windows, macos, linux, web.",
+  "Channels: dev, internal, alpha, beta, release-candidate, production.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, SETTLEMENT_PACKAGE_JSON, SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
+].join("\n");
+
+const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const CHANNELS: Phase21ReleaseChannel[] = ["dev", "internal", "alpha", "beta", "release-candidate", "production"];
+
+export async function runPhase21GodotPromotionPipelineCli(
+  args: readonly string[],
+  io: Phase21GodotPromotionPipelineIo = nodeIo,
+): Promise<Phase21GodotPromotionPipelineReport> {
+  const parsed = parseArgs(args, io.env);
+  const report = await buildPhase21GodotPromotionPipelineReport(parsed, io);
+  const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
+  if (parsed.reportOut) await io.writeText(parsed.reportOut, json);
+  else io.stdout(json);
+  if (report.status !== "ready_for_platform_review") {
+    io.stderr(`Phase 21 Godot promotion pipeline ${report.status} at ${report.stage}: ${report.blockers.join(", ")}\n`);
+  }
+  return report;
+}
+
+export async function buildPhase21GodotPromotionPipelineReport(
+  input: Omit<ParsedArgs, "pretty">,
+  io: Pick<Phase21GodotPromotionPipelineIo, "readText" | "writeText">,
+): Promise<Phase21GodotPromotionPipelineReport> {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = [
+    "godot_promotion_pipeline_is_not_signing_platform_or_release_approval",
+    "external_iOS_signing_notarization_store_and_platform_approval_remain_required",
+  ];
+  validatePreflight(input, blockers);
+  if (blockers.length > 0) return baseReport(input, "blocked", "preflight", checks, blockers, warnings);
+
+  try {
+    const manifest = await buildPhase21ReleaseManifestFromGodotExportReport(
+      {
+        godotExportReportPath: input.godotExportReportPath,
+        godotWebSmokeReportPath: input.godotWebSmokeReportPath,
+        settlementPackagePath: input.settlementPackagePath,
+        manifestOut: input.manifestOut,
+        releaseId: input.releaseId,
+        version: input.version,
+        channel: input.channel,
+        buildRef: input.buildRef,
+        chainId: input.chainId,
+        settlementRegistry: input.settlementRegistry,
+        titleRegistry: input.titleRegistry,
+        signedTargets: input.signedTargets,
+      },
+      io,
+    );
+    checks.push("release_manifest_stage_executed");
+    if (manifest.status !== "ready_for_signature") {
+      return baseReport(input, "blocked", "manifest", checks, prefixBlockers("manifest", manifest.blockers), warnings, {
+        manifest,
+      });
+    }
+
+    const signedArtifacts = await buildPhase21SignedArtifactEvidenceFromManifestReport(
+      {
+        releaseManifestPath: input.manifestOut,
+        signatureMetadataPath: input.signatureMetadataPath,
+        evidenceOut: input.signedArtifactEvidenceOut,
+      },
+      io,
+    );
+    checks.push("signed_artifacts_stage_executed");
+    if (signedArtifacts.status !== "ready_for_signature_review") {
+      return baseReport(
+        input,
+        "blocked",
+        "signed_artifacts",
+        checks,
+        prefixBlockers("signed_artifacts", signedArtifacts.blockers),
+        warnings,
+        { manifest, signedArtifacts },
+      );
+    }
+
+    const verificationBundle = await buildPhase21PublicVerificationBundleReport(
+      {
+        evidencePath: input.signedArtifactEvidenceOut,
+        instructionsOut: input.verificationInstructionsOut,
+        reportOut: input.verificationBundleReportOut,
+      },
+      io,
+    );
+    checks.push("verification_bundle_stage_executed");
+    if (verificationBundle.status !== "ready_for_publication") {
+      return baseReport(
+        input,
+        "blocked",
+        "verification_bundle",
+        checks,
+        prefixBlockers("verification_bundle", verificationBundle.blockers),
+        warnings,
+        { manifest, signedArtifacts, verificationBundle },
+      );
+    }
+    await io.writeText(input.verificationBundleReportOut as string, `${JSON.stringify(verificationBundle, null, 2)}\n`);
+    checks.push("verification_bundle_report_written");
+
+    const platformPromotion = await buildPhase21GodotPlatformPromotionEvidenceReport(
+      {
+        godotExportReportPath: input.godotExportReportPath,
+        godotWebSmokeReportPath: input.godotWebSmokeReportPath,
+        releaseManifestPath: input.manifestOut,
+        signedArtifactEvidencePath: input.signedArtifactEvidenceOut,
+        verificationBundleReportPath: input.verificationBundleReportOut,
+      },
+      io,
+    );
+    checks.push("platform_promotion_stage_executed");
+    if (platformPromotion.status !== "ready_for_platform_review") {
+      return baseReport(
+        input,
+        "blocked",
+        "platform_promotion",
+        checks,
+        prefixBlockers("platform_promotion", platformPromotion.blockers),
+        warnings,
+        { manifest, signedArtifacts, verificationBundle, platformPromotion },
+      );
+    }
+    await io.writeText(input.platformPromotionReportOut as string, `${JSON.stringify(platformPromotion, null, 2)}\n`);
+    checks.push("platform_promotion_report_written");
+
+    checks.push("godot_promotion_pipeline_ready_for_platform_review");
+    return baseReport(input, "ready_for_platform_review", "platform_promotion", checks, [], warnings, {
+      manifest,
+      signedArtifacts,
+      verificationBundle,
+      platformPromotion,
+    });
+  } catch (error) {
+    blockers.push(`godot_promotion_pipeline_failed:${messageFromError(error)}`);
+    return baseReport(input, "failed", "preflight", checks, blockers, warnings);
+  }
+}
+
+function validatePreflight(input: Omit<ParsedArgs, "pretty">, blockers: string[]): void {
+  if (!input.godotExportReportPath) blockers.push("godot_export_report_path_missing");
+  if (!input.settlementPackagePath) blockers.push("settlement_package_path_missing");
+  if (!input.signatureMetadataPath) blockers.push("signature_metadata_path_missing");
+  if (!input.releaseId) blockers.push("release_id_missing");
+  if (!input.version) blockers.push("release_version_missing");
+  if (!input.channel) blockers.push("release_channel_missing");
+  if (!input.buildRef) blockers.push("build_ref_missing");
+  if (!input.chainId) blockers.push("chain_id_missing");
+  if (!input.settlementRegistry) blockers.push("settlement_registry_missing");
+  if (!input.manifestOut) blockers.push("manifest_output_missing");
+  if (!input.signedArtifactEvidenceOut) blockers.push("signed_artifact_evidence_output_missing");
+  if (!input.verificationInstructionsOut) blockers.push("verification_instructions_output_missing");
+  if (!input.verificationBundleReportOut) blockers.push("verification_bundle_report_output_missing");
+  if (!input.platformPromotionReportOut) blockers.push("platform_promotion_report_output_missing");
+}
+
+function baseReport(
+  input: Partial<ParsedArgs>,
+  status: Phase21GodotPromotionPipelineReport["status"],
+  stage: Phase21GodotPromotionPipelineReport["stage"],
+  checks: string[],
+  blockers: string[],
+  warnings: string[],
+  stages: {
+    manifest?: Phase21ReleaseManifestFromGodotExportReport;
+    signedArtifacts?: Phase21SignedArtifactEvidenceFromManifestReport;
+    verificationBundle?: Phase21PublicVerificationBundleReport;
+    platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
+  } = {},
+): Phase21GodotPromotionPipelineReport {
+  return {
+    schemaVersion: "phase21.godot_promotion_pipeline.v1",
+    authority: "non_canonical_godot_promotion_pipeline",
+    canonicalAuthority: false,
+    status,
+    stage,
+    outputs: {
+      releaseManifest: input.manifestOut,
+      signedArtifactEvidence: input.signedArtifactEvidenceOut,
+      verificationInstructions: input.verificationInstructionsOut,
+      verificationBundleReport: input.verificationBundleReportOut,
+      platformPromotionReport: input.platformPromotionReportOut,
+    },
+    manifest: stages.manifest,
+    signedArtifacts: stages.signedArtifacts,
+    verificationBundle: stages.verificationBundle,
+    platformPromotion: stages.platformPromotion,
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {
+  const parsed: ParsedArgs = {
+    godotExportReportPath: env.GODOT_EXPORT_REPORT_JSON,
+    godotWebSmokeReportPath: env.GODOT_WEB_SMOKE_REPORT_JSON,
+    settlementPackagePath: env.SETTLEMENT_PACKAGE_JSON,
+    signatureMetadataPath: env.SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON,
+    releaseId: env.RELEASE_ID,
+    version: env.RELEASE_VERSION,
+    channel: parseChannel(env.RELEASE_CHANNEL),
+    buildRef: env.RELEASE_BUILD_REF,
+    chainId: env.RELEASE_CHAIN_ID ? Number(env.RELEASE_CHAIN_ID) : undefined,
+    settlementRegistry: env.SETTLEMENT_REGISTRY_ADDRESS,
+    titleRegistry: env.TITLE_REGISTRY_ADDRESS,
+    signedTargets: [],
+    pretty: false,
+  };
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
+    if (arg === "--pretty") {
+      parsed.pretty = true;
+      continue;
+    }
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
+    if (arg === "--godot-export-report") parsed.godotExportReportPath = value;
+    else if (arg === "--godot-web-smoke-report") parsed.godotWebSmokeReportPath = value;
+    else if (arg === "--settlement-package") parsed.settlementPackagePath = value;
+    else if (arg === "--signature-metadata") parsed.signatureMetadataPath = value;
+    else if (arg === "--release-id") parsed.releaseId = value;
+    else if (arg === "--version") parsed.version = value;
+    else if (arg === "--channel") parsed.channel = parseChannel(value);
+    else if (arg === "--build-ref") parsed.buildRef = value;
+    else if (arg === "--chain-id") parsed.chainId = Number(value);
+    else if (arg === "--settlement-registry") parsed.settlementRegistry = value;
+    else if (arg === "--title-registry") parsed.titleRegistry = value;
+    else if (arg === "--signed-target") parsed.signedTargets.push(parseTarget(value));
+    else if (arg === "--manifest-out") parsed.manifestOut = value;
+    else if (arg === "--signed-artifact-evidence-out") parsed.signedArtifactEvidenceOut = value;
+    else if (arg === "--verification-instructions-out") parsed.verificationInstructionsOut = value;
+    else if (arg === "--verification-bundle-report-out") parsed.verificationBundleReportOut = value;
+    else if (arg === "--platform-promotion-report-out") parsed.platformPromotionReportOut = value;
+    else if (arg === "--out") parsed.reportOut = value;
+    else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
+    index++;
+  }
+  return parsed;
+}
+
+function parseTarget(value: string): Phase21ReleaseExportTarget {
+  if (!TARGETS.includes(value as Phase21ReleaseExportTarget)) throw new CliUsageError(`Invalid target: ${value}\n\n${USAGE}`);
+  return value as Phase21ReleaseExportTarget;
+}
+
+function parseChannel(value: string | undefined): Phase21ReleaseChannel | undefined {
+  if (!value) return undefined;
+  if (!CHANNELS.includes(value as Phase21ReleaseChannel)) throw new CliUsageError(`Invalid channel: ${value}\n\n${USAGE}`);
+  return value as Phase21ReleaseChannel;
+}
+
+function prefixBlockers(stage: string, blockers: readonly string[]): string[] {
+  return blockers.map((blocker) => `${stage}:${blocker}`);
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+class CliUsageError extends Error {}
+
+const nodeIo: Phase21GodotPromotionPipelineIo = {
+  readText: (path) => readFile(path, "utf8"),
+  writeText: (path, text) => writeFile(path, text, "utf8"),
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+  env: process.env,
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21GodotPromotionPipelineCli(process.argv.slice(2)).then(
+    (report) => {
+      process.exitCode = report.status === "ready_for_platform_review" ? 0 : 2;
+    },
+    (error) => {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exitCode = error instanceof CliUsageError ? 2 : 1;
+    },
+  );
+}

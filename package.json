@@ -29,6 +29,7 @@
     "indexer:title-rebuild": "tsx tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts",
     "release:godot-export": "tsx tools/release/phase21_godot_export_execution_cli_20260531.ts",
     "release:godot-platform-promotion": "tsx tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts",
+    "release:godot-promotion-pipeline": "tsx tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts",
     "release:godot-web-smoke": "tsx tools/release/phase21_godot_web_export_smoke_cli_20260605.ts",
     "release:manifest-from-godot-export": "tsx tools/release/phase21_release_manifest_from_godot_export_cli_20260605.ts",
     "release:sign-canon-package": "tsx tools/release/phase21_canon_package_sign_cli_20260531.ts",

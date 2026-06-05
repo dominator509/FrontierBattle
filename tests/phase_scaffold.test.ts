@@ -121,6 +121,10 @@ import {
   runPhase21GodotPlatformPromotionEvidenceCli,
 } from "../tools/release/phase21_godot_platform_promotion_evidence_cli_20260605";
 import {
+  buildPhase21GodotPromotionPipelineReport,
+  runPhase21GodotPromotionPipelineCli,
+} from "../tools/release/phase21_godot_promotion_pipeline_cli_20260605";
+import {
   buildPhase21ReleaseManifestFromGodotExportReport,
   runPhase21ReleaseManifestFromGodotExportCli,
 } from "../tools/release/phase21_release_manifest_from_godot_export_cli_20260605";
@@ -9143,6 +9147,165 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signed_artifact_evidence_manifest_hash_mismatch:web");
+  });
+
+  it("blocks Godot promotion pipeline before reads when required inputs are missing", async () => {
+    let reads = 0;
+    const report = await buildPhase21GodotPromotionPipelineReport(
+      { signedTargets: [] },
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.stage).toBe("preflight");
+    expect(report.blockers).toContain("godot_export_report_path_missing");
+    expect(report.blockers).toContain("signature_metadata_path_missing");
+    expect(report.blockers).toContain("platform_promotion_report_output_missing");
+    expect(reads).toBe(0);
+  });
+
+  it("runs the Godot promotion pipeline through manifest, signature evidence, verification, and promotion reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const signatureMetadataPath = join(tempDir, "signature-metadata.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const signedEvidenceOut = join(tempDir, "signed-artifact-evidence.json");
+    const verificationInstructionsOut = join(tempDir, "VERIFY.md");
+    const verificationReportOut = join(tempDir, "verification-bundle.json");
+    const promotionReportOut = join(tempDir, "platform-promotion.json");
+    const pipelineReportOut = join(tempDir, "promotion-pipeline.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const godotExport = buildPhase21GodotExportReportFixture(platformTargets);
+    const manifestPreview = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-promotion-pipeline",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "ef8c49e",
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: settlementPackage.chainId,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: godotExport.artifacts.map((artifact) => ({
+        target: artifact.target,
+        artifactPath: artifact.artifactPath,
+        sha256: artifact.sha256,
+        sizeBytes: artifact.sizeBytes,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const manifestPreviewText = `${JSON.stringify(manifestPreview, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestPreviewText)}`;
+    const signedTargets: Phase21SignedArtifactTarget[] = [...platformTargets, "release_manifest", "canon_package"];
+    const signatureMetadata = {
+      artifacts: signedTargets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifestPreview.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+
+    try {
+      await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
+
+      const report = await runPhase21GodotPromotionPipelineCli(
+        [
+          "--godot-export-report",
+          godotExportReportPath,
+          "--godot-web-smoke-report",
+          godotWebSmokeReportPath,
+          "--settlement-package",
+          settlementPackagePath,
+          "--signature-metadata",
+          signatureMetadataPath,
+          "--release-id",
+          "frontierbattle-promotion-pipeline",
+          "--version",
+          "0.0.0-phase21",
+          "--channel",
+          "release-candidate",
+          "--build-ref",
+          "ef8c49e",
+          "--chain-id",
+          String(settlementPackage.chainId),
+          "--settlement-registry",
+          settlementPackage.settlementRegistryAddress,
+          "--title-registry",
+          settlementPackage.titleRegistryAddress as string,
+          ...platformTargets.flatMap((target) => ["--signed-target", target]),
+          "--manifest-out",
+          manifestOut,
+          "--signed-artifact-evidence-out",
+          signedEvidenceOut,
+          "--verification-instructions-out",
+          verificationInstructionsOut,
+          "--verification-bundle-report-out",
+          verificationReportOut,
+          "--platform-promotion-report-out",
+          promotionReportOut,
+          "--out",
+          pipelineReportOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(pipelineReportOut, "utf8");
+      const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
+
+      expect(report.status).toBe("ready_for_platform_review");
+      expect(report.stage).toBe("platform_promotion");
+      expect(report.blockers).toEqual([]);
+      expect(report.checks).toContain("release_manifest_stage_executed");
+      expect(report.checks).toContain("signed_artifacts_stage_executed");
+      expect(report.checks).toContain("verification_bundle_stage_executed");
+      expect(report.checks).toContain("platform_promotion_stage_executed");
+      expect(report.checks).toContain("godot_promotion_pipeline_ready_for_platform_review");
+      expect(report.manifest?.status).toBe("ready_for_signature");
+      expect(report.signedArtifacts?.status).toBe("ready_for_signature_review");
+      expect(report.verificationBundle?.status).toBe("ready_for_publication");
+      expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
+      expect(promotion.status).toBe("ready_for_platform_review");
+      expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("blocks Phase 20 release when required evidence is missing", () => {
