@@ -56,6 +56,16 @@ var _nav_combat_button: Button
 var _nav_progression_button: Button
 var _nav_settlement_button: Button
 var _nav_variants_button: Button
+var _world_section_label: Label
+var _combat_section_label: Label
+var _progression_section_label: Label
+var _settlement_section_label: Label
+var _variants_section_label: Label
+var _world_section_button: Button
+var _combat_section_button: Button
+var _progression_section_button: Button
+var _settlement_section_button: Button
+var _variants_section_button: Button
 
 func _ready() -> void:
 	_build_ui()
@@ -88,6 +98,13 @@ func run_default_flow() -> Dictionary:
 	var settlement_recommendation: Dictionary = _settlement_recommendation(review_handoff)
 	var production_navigation: Dictionary = build_production_navigation_smoke("world")
 	var settlement_variant_handoffs: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
+	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
+		combat_snapshot,
+		progression_result,
+		world_handoff,
+		settlement_recommendation,
+		settlement_variant_handoffs
+	)
 	last_flow_summary = {
 		"schema_version": "phase21.gameplay_flow.v1",
 		"authority": "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL",
@@ -104,6 +121,7 @@ func run_default_flow() -> Dictionary:
 		"world_return_hash": _hash(world_view.world_snapshot()),
 		"settlement_recommendation": settlement_recommendation,
 		"production_navigation": production_navigation,
+		"production_scene_state": production_scene_state,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -118,6 +136,7 @@ func run_default_flow() -> Dictionary:
 		"world_return_hash": last_flow_summary.get("world_return_hash", ""),
 		"settlement_recommendation": settlement_recommendation,
 		"production_navigation": production_navigation,
+		"production_scene_state": production_scene_state,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -129,6 +148,98 @@ func run_default_flow() -> Dictionary:
 
 func flow_snapshot() -> Dictionary:
 	return last_flow_summary.duplicate(true)
+
+func build_production_scene_state_snapshot(
+	combat_snapshot: Dictionary,
+	progression_result: Dictionary,
+	world_handoff: Dictionary,
+	settlement_recommendation: Dictionary,
+	variant_matrix: Dictionary
+) -> Dictionary:
+	_build_ui()
+	var sections: Array[Dictionary] = [
+		_scene_section(
+			"world",
+			"WorldSectionLabel",
+			"WorldSectionActionButton",
+			"phase21.gameplay_flow.section.world",
+			"phase21.gameplay_flow.action.enter_zone",
+			{
+				"zone_id": world_handoff.get("zone_id", ""),
+				"chunk_key": world_handoff.get("chunk_key", ""),
+				"warning_count": world_handoff.get("warnings", []).size(),
+				"world_return_hash": _hash(world_view.world_snapshot())
+			}
+		),
+		_scene_section(
+			"combat",
+			"CombatSectionLabel",
+			"CombatSectionActionButton",
+			"phase21.gameplay_flow.section.combat",
+			"phase21.gameplay_flow.action.resolve_attack",
+			{
+				"command_count": combat_snapshot.get("command_count", 0),
+				"last_result_status": combat_snapshot.get("last_result", {}).get("validation_status", ""),
+				"combat_result_hash": _hash({"combat_result": combat_snapshot.get("last_result", {}), "commands": combat_snapshot.get("command_count", 0)})
+			}
+		),
+		_scene_section(
+			"progression",
+			"ProgressionSectionLabel",
+			"ProgressionSectionActionButton",
+			"phase21.gameplay_flow.section.progression",
+			"phase21.gameplay_flow.action.preview_progression",
+			{
+				"character_id": progression_result.get("character_id", ""),
+				"level_after_candidate": progression_result.get("level_after_candidate", 0),
+				"progression_result_hash": progression_result.get("result_hash", "")
+			}
+		),
+		_scene_section(
+			"settlement",
+			"SettlementSectionLabel",
+			"SettlementSectionActionButton",
+			"phase21.gameplay_flow.section.settlement",
+			"phase21.gameplay_flow.action.package_settlement_candidate",
+			{
+				"recommendation": settlement_recommendation.get("recommendation", ""),
+				"canonical_change": settlement_recommendation.get("canonical_change", true),
+				"requires_validator_review": true
+			}
+		),
+		_scene_section(
+			"variants",
+			"VariantsSectionLabel",
+			"VariantsSectionActionButton",
+			"phase21.gameplay_flow.section.variants",
+			"phase21.gameplay_flow.action.review_settlement_variants",
+			{
+				"case_count": variant_matrix.get("case_count", 0),
+				"variant_ids": variant_matrix.get("variant_ids", []),
+				"all_non_authoritative": variant_matrix.get("all_non_authoritative", false)
+			}
+		)
+	]
+	var label_names: Array[String] = []
+	var action_names: Array[String] = []
+	var all_non_authoritative := true
+	for section in sections:
+		label_names.append(str(section.get("label_control", "")))
+		action_names.append(str(section.get("action_control", "")))
+		all_non_authoritative = all_non_authoritative and section.get("canonical_authority") == false and section.get("settlement_authority") == false
+	return {
+		"schema_version": "phase21.production_scene_state.v1",
+		"authority": "CLIENT_PRODUCTION_SCENE_STATE_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"scrollable_layout": true,
+		"section_count": sections.size(),
+		"sections": sections,
+		"section_labels": label_names,
+		"section_actions": action_names,
+		"all_non_authoritative": all_non_authoritative,
+		"scene_hash": _hash(sections)
+	}
 
 func build_production_navigation_smoke(start_section: String = "world") -> Dictionary:
 	_build_ui()
@@ -159,7 +270,17 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 			"phase21.gameplay_flow.nav.combat",
 			"phase21.gameplay_flow.nav.progression",
 			"phase21.gameplay_flow.nav.settlement",
-			"phase21.gameplay_flow.nav.variants"
+			"phase21.gameplay_flow.nav.variants",
+			"phase21.gameplay_flow.section.world",
+			"phase21.gameplay_flow.section.combat",
+			"phase21.gameplay_flow.section.progression",
+			"phase21.gameplay_flow.section.settlement",
+			"phase21.gameplay_flow.section.variants",
+			"phase21.gameplay_flow.action.enter_zone",
+			"phase21.gameplay_flow.action.resolve_attack",
+			"phase21.gameplay_flow.action.preview_progression",
+			"phase21.gameplay_flow.action.package_settlement_candidate",
+			"phase21.gameplay_flow.action.review_settlement_variants"
 		],
 		"focus_order": focus_order,
 		"navigation_hash": _hash({"active_section": active_section, "route_order": route_order, "controls": controls})
@@ -347,7 +468,17 @@ func ui_accessibility_snapshot() -> Dictionary:
 			"phase21.gameplay_flow.nav.combat",
 			"phase21.gameplay_flow.nav.progression",
 			"phase21.gameplay_flow.nav.settlement",
-			"phase21.gameplay_flow.nav.variants"
+			"phase21.gameplay_flow.nav.variants",
+			"phase21.gameplay_flow.section.world",
+			"phase21.gameplay_flow.section.combat",
+			"phase21.gameplay_flow.section.progression",
+			"phase21.gameplay_flow.section.settlement",
+			"phase21.gameplay_flow.section.variants",
+			"phase21.gameplay_flow.action.enter_zone",
+			"phase21.gameplay_flow.action.resolve_attack",
+			"phase21.gameplay_flow.action.preview_progression",
+			"phase21.gameplay_flow.action.package_settlement_candidate",
+			"phase21.gameplay_flow.action.review_settlement_variants"
 		],
 		"named_label_count": named_labels.size(),
 		"focus_mode": int(focus_mode),
@@ -414,12 +545,14 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 		}
 		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= 44
 		var text_fits: bool = _text_fits_control(spec, available_width, height)
-		var within_viewport: bool = int(bounds.get("y", 0)) >= 0 and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= int(viewport.get("height", 0))
+		var scroll_content := bool(spec.get("scroll_content", false))
+		var within_viewport: bool = scroll_content or (int(bounds.get("y", 0)) >= 0 and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= int(viewport.get("height", 0)))
 		var overlaps_previous: bool = rows.size() > 0 and int(bounds.get("y", 0)) < previous_bottom
 		rows.append({
 			"control_name": spec.get("control_name", ""),
 			"text_key": spec.get("text_key", ""),
 			"interactive": spec.get("interactive", false),
+			"scroll_content": scroll_content,
 			"bounds": bounds,
 			"min_touch_target_ok": min_touch_ok,
 			"text_fits": text_fits,
@@ -442,6 +575,8 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 		"all_text_fits": all_text_fits,
 		"all_touch_targets_ok": all_touch_targets_ok,
 		"all_within_viewport": all_within_viewport,
+		"scrollable_layout": true,
+		"scroll_content_height": previous_bottom,
 		"ok": no_overlap and all_text_fits and all_touch_targets_ok and all_within_viewport,
 		"authority": "LOCAL_RENDERED_LAYOUT_PROFILE_SMOKE_ONLY"
 	}
@@ -458,7 +593,17 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 44},
 		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 44}
+		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "WorldSectionLabel", "text_key": _world_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "WorldSectionActionButton", "text_key": _world_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "CombatSectionLabel", "text_key": _combat_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "CombatSectionActionButton", "text_key": _combat_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "ProgressionSectionLabel", "text_key": _progression_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "ProgressionSectionActionButton", "text_key": _progression_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "SettlementSectionLabel", "text_key": _settlement_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "VariantsSectionLabel", "text_key": _variants_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true}
 	]
 
 func _viewport_profiles() -> Array[Dictionary]:
@@ -508,6 +653,28 @@ func _navigation_control(control_name: String, localization_key: String, target_
 		"min_touch_target_px": 44,
 		"canonical_authority": false,
 		"settlement_authority": false
+	}
+
+func _scene_section(
+	section_id: String,
+	label_control: String,
+	action_control: String,
+	title_key: String,
+	action_key: String,
+	summary: Dictionary
+) -> Dictionary:
+	return {
+		"section_id": section_id,
+		"label_control": label_control,
+		"action_control": action_control,
+		"title_key": title_key,
+		"action_key": action_key,
+		"summary": summary,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"client_can_apply_canonical_result": false,
+		"requires_review_for_canonical_effect": true,
+		"section_hash": _hash({"section_id": section_id, "title_key": title_key, "action_key": action_key, "summary": summary})
 	}
 
 func _build_settlement_variant_handoff(
@@ -700,6 +867,41 @@ func _build_ui() -> void:
 	_nav_variants_button.name = "VariantNavButton"
 	_nav_variants_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_nav_variants_button)
+	_world_section_label = Label.new()
+	_world_section_label.name = "WorldSectionLabel"
+	_layout.add_child(_world_section_label)
+	_world_section_button = Button.new()
+	_world_section_button.name = "WorldSectionActionButton"
+	_world_section_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_world_section_button)
+	_combat_section_label = Label.new()
+	_combat_section_label.name = "CombatSectionLabel"
+	_layout.add_child(_combat_section_label)
+	_combat_section_button = Button.new()
+	_combat_section_button.name = "CombatSectionActionButton"
+	_combat_section_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_combat_section_button)
+	_progression_section_label = Label.new()
+	_progression_section_label.name = "ProgressionSectionLabel"
+	_layout.add_child(_progression_section_label)
+	_progression_section_button = Button.new()
+	_progression_section_button.name = "ProgressionSectionActionButton"
+	_progression_section_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_progression_section_button)
+	_settlement_section_label = Label.new()
+	_settlement_section_label.name = "SettlementSectionLabel"
+	_layout.add_child(_settlement_section_label)
+	_settlement_section_button = Button.new()
+	_settlement_section_button.name = "SettlementSectionActionButton"
+	_settlement_section_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_settlement_section_button)
+	_variants_section_label = Label.new()
+	_variants_section_label.name = "VariantsSectionLabel"
+	_layout.add_child(_variants_section_label)
+	_variants_section_button = Button.new()
+	_variants_section_button.name = "VariantsSectionActionButton"
+	_variants_section_button.custom_minimum_size = Vector2(96, 44)
+	_layout.add_child(_variants_section_button)
 	combat_view = CombatView.new()
 	combat_view.name = "IntegratedCombatView"
 	_layout.add_child(combat_view)
@@ -721,7 +923,31 @@ func _redraw() -> void:
 	_nav_progression_button.text = "phase21.gameplay_flow.nav.progression"
 	_nav_settlement_button.text = "phase21.gameplay_flow.nav.settlement"
 	_nav_variants_button.text = "phase21.gameplay_flow.nav.variants"
+	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
+
+func _redraw_section_panels() -> void:
+	if not is_instance_valid(_world_section_label):
+		return
+	var scene_state: Dictionary = last_flow_summary.get("production_scene_state", {})
+	var sections: Dictionary = {}
+	for section in scene_state.get("sections", []):
+		sections[str(section.get("section_id", ""))] = section
+	_world_section_label.text = _section_text(sections.get("world", {}), "phase21.gameplay_flow.section.world")
+	_world_section_button.text = "phase21.gameplay_flow.action.enter_zone"
+	_combat_section_label.text = _section_text(sections.get("combat", {}), "phase21.gameplay_flow.section.combat")
+	_combat_section_button.text = "phase21.gameplay_flow.action.resolve_attack"
+	_progression_section_label.text = _section_text(sections.get("progression", {}), "phase21.gameplay_flow.section.progression")
+	_progression_section_button.text = "phase21.gameplay_flow.action.preview_progression"
+	_settlement_section_label.text = _section_text(sections.get("settlement", {}), "phase21.gameplay_flow.section.settlement")
+	_settlement_section_button.text = "phase21.gameplay_flow.action.package_settlement_candidate"
+	_variants_section_label.text = _section_text(sections.get("variants", {}), "phase21.gameplay_flow.section.variants")
+	_variants_section_button.text = "phase21.gameplay_flow.action.review_settlement_variants"
+
+func _section_text(section: Dictionary, fallback_key: String) -> String:
+	if section.is_empty():
+		return fallback_key + ":pending"
+	return "%s:%s" % [section.get("title_key", fallback_key), section.get("section_hash", "pending")]
 
 func _redraw_high_risk_confirmation(report: Dictionary) -> void:
 	if not is_instance_valid(_risk_warning_label):

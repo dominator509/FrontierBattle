@@ -29,7 +29,7 @@ The client must remain non-canonical. It may preview, simulate, and package evid
 
 1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
 
-Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls for world, combat, progression, settlement, and variant sections. Broader final production scene content/art pass remains outside this local scaffold.
+Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls and scene-facing production sections for world, combat, progression, settlement, and variant workflows. Final art/content assets remain outside this local scaffold.
 
 ### 2. Combat -> RPG -> World -> Settlement Runtime Flow
 
@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, and production-navigation controls. Broader final art/content polish for production scenes remains external to this scaffold.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, and section/action localization keys. Final art/content polish for production scenes remains external to this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -86,7 +86,7 @@ Status: 5.1-5.4 implemented locally for the integrated scene, including bootstra
 ## Next Coding Steps
 
 1. Promote boot-route, production-navigation, settlement-variant, and rendered layout smoke from local deterministic checks into platform export evidence when signed export credentials are available.
-2. Expand the integrated scene from local scaffold controls into final production scene art/content once production assets and UX direction are available.
+2. Replace local production-section placeholder content with final art/content assets once production assets and UX direction are available.
 3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 
 ## External Boundaries
