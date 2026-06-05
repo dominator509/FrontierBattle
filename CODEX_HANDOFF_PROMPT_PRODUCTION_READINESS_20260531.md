@@ -86,7 +86,7 @@ rtk gh run view <run-id> --repo dominator509/FrontierBattle --json conclusion,st
 
 ## Current Verified Local Commands
 
-These passed during the latest indexer container/compose rehearsal work:
+These passed during the latest Godot production-scene contrast validation work:
 
 ```powershell
 rtk npm run typecheck
@@ -112,9 +112,9 @@ rtk npm run release:local
 
 Current known counts:
 
-- Vitest: 184 tests passing.
+- Vitest: 206 tests passing.
 - Foundry: 36 tests passing in full contract run.
-- Godot phase scaffold: 31 checks passing.
+- Godot phase scaffold: 31 checks passing, including Phase 21 integrated gameplay flow production-scene contrast validation.
 
 Foundry may emit source-parser or Etherscan config warnings during local dry-run workflows, but the current gate exits 0 when healthy.
 

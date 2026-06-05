@@ -736,6 +736,9 @@ func production_content_manifest_snapshot() -> Dictionary:
 		errors.append("production_scene_manifest_touch_target_too_small")
 	if accessibility.get("requires_safe_area_layout") != true:
 		errors.append("production_scene_manifest_missing_safe_area_requirement")
+	var contrast: Dictionary = _production_contrast_report(manifest.get("style_tokens", {}))
+	if contrast.get("all_required_contrast_ok") != true:
+		errors.append("production_scene_manifest_contrast_below_minimum")
 	var copy_requirements: Dictionary = manifest.get("copy_requirements", {})
 	if copy_requirements.get("uses_display_catalog") != true:
 		errors.append("production_scene_manifest_not_bound_to_display_catalog")
@@ -958,10 +961,71 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"required_control_count": manifest.get("required_controls", []).size(),
 		"scene_control_count": required_controls.size(),
 		"accessibility": manifest.get("accessibility", {}),
+		"contrast": _production_contrast_report(style_tokens),
 		"errors": errors,
 		"ok": errors.is_empty(),
 		"manifest_hash": _hash(manifest)
 	}
+
+func _production_contrast_report(style_tokens: Dictionary) -> Dictionary:
+	var minimum_ratio := float(style_tokens.get("minimum_contrast_ratio", 4.5))
+	var checks: Array[Dictionary] = [
+		_contrast_check("text_on_background", style_tokens, "text_color", "background_color", minimum_ratio),
+		_contrast_check("text_on_panel", style_tokens, "text_color", "panel_color", minimum_ratio),
+		_contrast_check("accent_on_background", style_tokens, "accent_color", "background_color", 3.0),
+		_contrast_check("danger_on_background", style_tokens, "danger_color", "background_color", 3.0),
+		_contrast_check("success_on_background", style_tokens, "success_color", "background_color", 3.0)
+	]
+	var all_required_contrast_ok := true
+	var failed_checks: Array[String] = []
+	for check in checks:
+		if check.get("ok") != true:
+			all_required_contrast_ok = false
+			failed_checks.append(str(check.get("check_id", "")))
+	return {
+		"schema_version": "phase21.production_scene_contrast_report.v1",
+		"authority": "CLIENT_SCENE_CONTRAST_CHECK_NOT_CANONICAL",
+		"minimum_contrast_ratio": minimum_ratio,
+		"check_count": checks.size(),
+		"checks": checks,
+		"failed_checks": failed_checks,
+		"all_required_contrast_ok": all_required_contrast_ok,
+		"contrast_hash": _hash(checks)
+	}
+
+func _contrast_check(check_id: String, style_tokens: Dictionary, foreground_key: String, background_key: String, minimum_ratio: float) -> Dictionary:
+	var foreground: Color = _manifest_color(style_tokens, foreground_key, "#ffffff")
+	var background: Color = _manifest_color(style_tokens, background_key, "#000000")
+	var ratio := _contrast_ratio(foreground, background)
+	return {
+		"check_id": check_id,
+		"foreground_key": foreground_key,
+		"background_key": background_key,
+		"ratio": ratio,
+		"minimum_ratio": minimum_ratio,
+		"ok": ratio >= minimum_ratio
+	}
+
+func _contrast_ratio(foreground: Color, background: Color) -> float:
+	var light := _relative_luminance(foreground)
+	var dark := _relative_luminance(background)
+	if dark > light:
+		var swap := light
+		light = dark
+		dark = swap
+	return (light + 0.05) / (dark + 0.05)
+
+func _relative_luminance(color: Color) -> float:
+	return (
+		0.2126 * _linearized_color_channel(color.r)
+		+ 0.7152 * _linearized_color_channel(color.g)
+		+ 0.0722 * _linearized_color_channel(color.b)
+	)
+
+func _linearized_color_channel(channel: float) -> float:
+	if channel <= 0.03928:
+		return channel / 12.92
+	return pow((channel + 0.055) / 1.055, 2.4)
 
 func _missing_string_values(expected: Array[String], actual: Array) -> Array[String]:
 	var out: Array[String] = []

@@ -18,7 +18,7 @@
     "panel_color": "#23322e",
     "accent_color": "#d4c16a",
     "danger_color": "#d46a4c",
-    "success_color": "#3f6f62",
+    "success_color": "#5d9a86",
     "text_color": "#d8e5df",
     "minimum_contrast_ratio": 4.5,
     "reduced_motion_default": true
