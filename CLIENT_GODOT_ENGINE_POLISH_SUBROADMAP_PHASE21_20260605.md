@@ -29,7 +29,7 @@ The client must remain non-canonical. It may preview, simulate, and package evid
 
 1.4. Extend this into richer production scenes with more real controls, UI composition, and navigation once the integrated controller path is stable.
 
-Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls, stateful section navigation/actions, and scene-facing production sections for world, combat, progression, settlement, and variant workflows. Final art/content assets remain outside this local scaffold.
+Status: 1.1-1.4 implemented locally by `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, including deterministic production-navigation controls, stateful section navigation/actions, scene-facing production sections for world, combat, progression, settlement, and variant workflows, and a verified Phase 21 scene content manifest with a local production panel asset. External art approval remains outside this local scaffold.
 
 ### 2. Combat -> RPG -> World -> Settlement Runtime Flow
 
@@ -55,7 +55,7 @@ Status: 2.1-2.5 implemented locally in the integrated flow controller, including
 
 3.4. Add negative tests for reordered commands, tampered progression payloads, unsafe settlement requests, and mismatched world handoffs.
 
-Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, including repeated flow hashing, negative/tamper rejection, production workflow matrix checks, stateful section navigation/action assertions, and runtime fixture matrix checks for level-gain/no-level progression variance, high-risk blocking variance, and settlement handoff review boundaries. Richer rendered gameplay validation remains open only where final art/content assets are not yet present.
+Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, including repeated flow hashing, negative/tamper rejection, production workflow matrix checks, stateful section navigation/action assertions, runtime fixture matrix checks for level-gain/no-level progression variance, high-risk blocking variance, settlement handoff review boundaries, and production content manifest/asset validation.
 
 ### 4. UI / Accessibility / Localization Polish
 
@@ -69,7 +69,7 @@ Status: 3.1-3.4 implemented in `apps/godot-client/project/tests/PhaseScaffoldTes
 
 4.5. Add high-risk confirmation UI checks for lootable, hardcore, bounty, and settlement-affecting actions.
 
-Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, and a deterministic `en_US` display catalog that fails tests on missing or empty required UI text. Final art/content polish for production scenes remains external to this scaffold.
+Status: 4.1-4.5 implemented locally for the integrated scene, including rendered layout/accessibility smoke across mobile, desktop, web, high-risk controls, production-navigation controls, scrollable production section panels, section/action localization keys, a deterministic `en_US` display catalog that fails tests on missing or empty required UI text, and a verified scene content manifest with accessibility/theme tokens plus a local production panel asset. External art/platform approval remains outside this scaffold.
 
 ### 5. Mobile / Desktop / Web Smoke Coverage
 
@@ -86,7 +86,7 @@ Status: 5.1-5.4 implemented locally for the integrated scene, including bootstra
 ## Next Coding Steps
 
 1. Promote the local export-route evidence into actual executed platform export evidence when signing/platform credentials exist.
-2. Replace local production-section placeholder content with final art/content assets once production assets and UX direction are available.
+2. Submit/replace the local production scene content asset only when external art direction or platform approval requires a different final asset.
 3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 
 ## External Boundaries

@@ -6,6 +6,7 @@ const CombatView = preload("res://src/combat/phase10_tactical_combat_view_202605
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
+const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
 
 const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.title": "Frontier battle run",
@@ -138,6 +139,7 @@ func run_default_flow() -> Dictionary:
 	var settlement_recommendation: Dictionary = _settlement_recommendation(review_handoff)
 	var production_navigation: Dictionary = build_production_navigation_smoke("world")
 	var settlement_variant_handoffs: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
+	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
 	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
 		combat_snapshot,
 		progression_result,
@@ -164,6 +166,7 @@ func run_default_flow() -> Dictionary:
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
+		"production_content_manifest": production_content_manifest,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -181,6 +184,7 @@ func run_default_flow() -> Dictionary:
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
+		"production_content_manifest": production_content_manifest,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -650,6 +654,54 @@ func localization_catalog_snapshot() -> Dictionary:
 		"catalog_hash": _hash(display_pairs)
 	}
 
+func production_content_manifest_snapshot() -> Dictionary:
+	var errors: Array[String] = []
+	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)
+	if manifest_text == "":
+		errors.append("production_scene_manifest_missing")
+		return _production_content_manifest_report({}, errors, [])
+	var parsed = JSON.parse_string(manifest_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		errors.append("production_scene_manifest_invalid_json")
+		return _production_content_manifest_report({}, errors, [])
+	var manifest: Dictionary = parsed
+	if manifest.get("schema_version") != "phase21.gameplay_scene_content.v1":
+		errors.append("production_scene_manifest_schema_mismatch")
+	if manifest.get("authority") != "CLIENT_SCENE_CONTENT_NOT_CANONICAL":
+		errors.append("production_scene_manifest_authority_mismatch")
+	if manifest.get("canonical_authority") != false:
+		errors.append("production_scene_manifest_claims_canonical_authority")
+	if manifest.get("settlement_authority") != false:
+		errors.append("production_scene_manifest_claims_settlement_authority")
+	var asset: Dictionary = manifest.get("scene_asset", {})
+	if asset.get("presentation_only") != true:
+		errors.append("production_scene_asset_not_presentation_only")
+	var asset_path := str(asset.get("path", ""))
+	if asset_path == "" or not FileAccess.file_exists(asset_path):
+		errors.append("production_scene_asset_missing")
+	var missing_sections := _missing_string_values(_production_route_order(), manifest.get("required_sections", []))
+	for section_id in missing_sections:
+		errors.append("production_scene_manifest_missing_section:" + section_id)
+	var required_controls: Array[String] = []
+	for spec in _layout_control_specs():
+		required_controls.append(str(spec.get("control_name", "")))
+	var missing_controls := _missing_string_values(required_controls, manifest.get("required_controls", []))
+	for control_name in missing_controls:
+		errors.append("production_scene_manifest_missing_control:" + control_name)
+	var accessibility: Dictionary = manifest.get("accessibility", {})
+	if accessibility.get("color_only_indicators_allowed") != false:
+		errors.append("production_scene_manifest_allows_color_only_indicators")
+	if int(accessibility.get("minimum_touch_target_px", 0)) < 44:
+		errors.append("production_scene_manifest_touch_target_too_small")
+	if accessibility.get("requires_safe_area_layout") != true:
+		errors.append("production_scene_manifest_missing_safe_area_requirement")
+	var copy_requirements: Dictionary = manifest.get("copy_requirements", {})
+	if copy_requirements.get("uses_display_catalog") != true:
+		errors.append("production_scene_manifest_not_bound_to_display_catalog")
+	if copy_requirements.get("requires_authority_warning") != true:
+		errors.append("production_scene_manifest_missing_authority_warning")
+	return _production_content_manifest_report(manifest, errors, required_controls)
+
 func rendered_layout_smoke_snapshot() -> Dictionary:
 	_build_ui()
 	_redraw()
@@ -837,6 +889,38 @@ func _input_modality_ok(viewport: Dictionary) -> bool:
 	if viewport.get("platform_family", "") == "web":
 		return primary_input == "keyboard_mouse_touch" and bool(viewport.get("keyboard_navigation_expected", false))
 	return false
+
+func _production_content_manifest_report(manifest: Dictionary, errors: Array[String], required_controls: Array[String]) -> Dictionary:
+	var asset: Dictionary = manifest.get("scene_asset", {})
+	var style_tokens: Dictionary = manifest.get("style_tokens", {})
+	return {
+		"schema_version": "phase21.production_content_manifest_check.v1",
+		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"manifest_path": PRODUCTION_SCENE_MANIFEST_PATH,
+		"manifest_id": manifest.get("manifest_id", ""),
+		"manifest_schema": manifest.get("schema_version", ""),
+		"locale": manifest.get("locale", ""),
+		"asset_path": asset.get("path", ""),
+		"asset_exists": str(asset.get("path", "")) != "" and FileAccess.file_exists(str(asset.get("path", ""))),
+		"asset_alt_text": asset.get("alt_text", ""),
+		"theme_family": style_tokens.get("theme_family", ""),
+		"required_section_count": manifest.get("required_sections", []).size(),
+		"required_control_count": manifest.get("required_controls", []).size(),
+		"scene_control_count": required_controls.size(),
+		"accessibility": manifest.get("accessibility", {}),
+		"errors": errors,
+		"ok": errors.is_empty(),
+		"manifest_hash": _hash(manifest)
+	}
+
+func _missing_string_values(expected: Array[String], actual: Array) -> Array[String]:
+	var out: Array[String] = []
+	for value in expected:
+		if not actual.has(value):
+			out.append(value)
+	return out
 
 func _estimated_control_height(spec: Dictionary, available_width: int) -> int:
 	var base_height := int(spec.get("min_height", 28))

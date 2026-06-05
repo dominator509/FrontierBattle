@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="FrontierBattle tactical frontier panel">
+  <rect width="640" height="360" fill="#16211f"/>
+  <rect x="28" y="28" width="584" height="304" rx="10" fill="#23322e" stroke="#9fb7ad" stroke-width="4"/>
+  <path d="M68 252 L160 164 L236 218 L318 112 L420 204 L500 140 L572 252 Z" fill="#3f6f62"/>
+  <path d="M68 252 H572" stroke="#d4c16a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="486" cy="86" r="34" fill="#d46a4c"/>
+  <g fill="#d8e5df" font-family="Arial, sans-serif" font-weight="700">
+    <text x="68" y="72" font-size="28">FRONTIER RUN</text>
+    <text x="68" y="110" font-size="18">CLIENT PREVIEW - VALIDATOR REQUIRED</text>
+  </g>
+  <g stroke="#d8e5df" stroke-width="3" fill="none">
+    <rect x="82" y="276" width="58" height="28"/>
+    <rect x="158" y="276" width="58" height="28"/>
+    <rect x="234" y="276" width="58" height="28"/>
+    <path d="M111 276 V248 M187 276 V248 M263 276 V248"/>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+{
+  "schema_version": "phase21.gameplay_scene_content.v1",
+  "manifest_id": "phase21_integrated_gameplay_scene_content_20260605",
+  "locale": "en_US",
+  "authority": "CLIENT_SCENE_CONTENT_NOT_CANONICAL",
+  "canonical_authority": false,
+  "settlement_authority": false,
+  "scene_asset": {
+    "asset_id": "phase21_frontier_panel",
+    "path": "res://assets/phase21_frontier_panel.svg",
+    "role": "scene_panel",
+    "alt_text": "FrontierBattle tactical frontier panel",
+    "presentation_only": true
+  },
+  "style_tokens": {
+    "theme_family": "frontier-tactical-production",
+    "background_color": "#16211f",
+    "panel_color": "#23322e",
+    "accent_color": "#d4c16a",
+    "danger_color": "#d46a4c",
+    "success_color": "#3f6f62",
+    "text_color": "#d8e5df",
+    "minimum_contrast_ratio": 4.5,
+    "reduced_motion_default": true
+  },
+  "required_sections": [
+    "world",
+    "combat",
+    "progression",
+    "settlement",
+    "variants"
+  ],
+  "required_controls": [
+    "GameplayFlowTitleLabel",
+    "GameplayFlowAuthorityLabel",
+    "GameplayFlowStatusLabel",
+    "WorldNavButton",
+    "CombatNavButton",
+    "ProgressionNavButton",
+    "SettlementNavButton",
+    "VariantNavButton",
+    "HighRiskWarningLabel",
+    "HighRiskConfirmButton",
+    "HighRiskCancelButton",
+    "WorldSectionLabel",
+    "WorldSectionActionButton",
+    "CombatSectionLabel",
+    "CombatSectionActionButton",
+    "ProgressionSectionLabel",
+    "ProgressionSectionActionButton",
+    "SettlementSectionLabel",
+    "SettlementSectionActionButton",
+    "VariantsSectionLabel",
+    "VariantsSectionActionButton"
+  ],
+  "accessibility": {
+    "color_only_indicators_allowed": false,
+    "supports_reduced_motion": true,
+    "supports_high_contrast": true,
+    "supports_scalable_text": true,
+    "minimum_touch_target_px": 44,
+    "requires_safe_area_layout": true
+  },
+  "copy_requirements": {
+    "uses_display_catalog": true,
+    "requires_authority_warning": true,
+    "requires_high_risk_confirmation_copy": true
+  }
+}
