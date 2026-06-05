@@ -22,6 +22,8 @@
 - Versioned-file-only discipline for current outputs.
 
 ## 2026-06-05 - Godot Export Smoke Binding
+- Fixed the exported Godot Web production scene so Phase 11 review handoff and Phase 15 settlement/risk helpers are packaged under `res://src/exported_runtime`, eliminating missing-script console errors in browser execution.
+- Captured passed local Chrome Web browser smoke evidence in `production-evidence/phase21/20260605/godot-web-browser-smoke-current-scene.json`, proving the exported Web page loads with one canvas, no browser console errors, and no page errors; device, store, signing, and platform approval remain external.
 - Extended `release:godot-export` so export execution runs the Godot phase scaffold smoke and headless bootstrap before producing artifacts, then records that pre-export smoke evidence in the export report.
 - Captured current non-iOS dev/unsigned export evidence for Android, Windows, macOS, Linux, and Web in `production-evidence/phase21/20260605/godot-export-current-scene.json`, including primary artifact hashes/byte sizes, production-scene boot/content-manifest/asset hash binding, and complete generated Web bundle hashes for runtime, pack, audio worklets, icons, and splash image; iOS, signing, notarization, platform policy review, and release approval remain external blockers.
 - Added Web bundle static smoke to `release:godot-export`, proving exported `index.html` references the generated runtime JS, WASM, resource pack, icons, and splash image and fails on obvious local/dev endpoint or secret markers without claiming browser/device/platform approval.

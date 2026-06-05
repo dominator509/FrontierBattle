@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "phase21.godot_web_browser_smoke.v1",
+  "authority": "non_canonical_godot_web_browser_smoke",
+  "canonicalAuthority": false,
+  "status": "passed",
+  "exportReportPath": "production-evidence/phase21/20260605/godot-export-current-scene.json",
+  "browserExecutablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "checks": [
+    "godot_export_report_loaded",
+    "godot_web_bundle_static_smoke_present",
+    "godot_web_browser_page_loaded",
+    "godot_web_browser_page_smoke_passed"
+  ],
+  "blockers": [],
+  "warnings": [
+    "godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval",
+    "signed_platform_artifacts_and_platform_approval_remain_external"
+  ],
+  "webRoot": "C:/dev/FrontierBattle/build/exports/web",
+  "localServer": {
+    "url": "http://127.0.0.1:52321",
+    "crossOriginOpenerPolicy": "same-origin",
+    "crossOriginEmbedderPolicy": "require-corp"
+  },
+  "page": {
+    "url": "http://127.0.0.1:52321/index.html",
+    "statusCode": 200,
+    "title": "Abandonware Resurrection Universe Client",
+    "readyState": "complete",
+    "scriptCount": 2,
+    "canvasCount": 1,
+    "bodyTextLength": 0,
+    "consoleErrors": [],
+    "pageErrors": []
+  }
+}

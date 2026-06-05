@@ -130,7 +130,7 @@ func preview_progression_from_source(source_hash: String, xp_delta: int = 25) ->
 	return last_result_package.duplicate(true)
 
 func build_validator_indexer_review_handoff(session_evidence: Dictionary = {}) -> Dictionary:
-	var ProgressionReviewHandoff = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").simplify_path())
+	var ProgressionReviewHandoff = load("res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd")
 	last_review_handoff = ProgressionReviewHandoff.build_review_handoff(last_result_package, session_evidence)
 	_redraw()
 	return last_review_handoff.duplicate(true)

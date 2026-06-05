@@ -1304,7 +1304,7 @@ func _run_runtime_fixture_case(fixture: Dictionary) -> Dictionary:
 	return report
 
 func _settlement_recommendation(review_handoff: Dictionary) -> Dictionary:
-	var SettlementClient = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd").simplify_path())
+	var SettlementClient = load("res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd")
 	var settlement_client = SettlementClient.new()
 	return settlement_client.recommend_settlement({
 		"valid": review_handoff.get("ok") == true,
@@ -1391,7 +1391,7 @@ func _build_settlement_variant_handoff(
 	}
 
 func _risk_gate_required_warnings(session_type: String) -> Array[String]:
-	var RiskGate = load(ProjectSettings.globalize_path("res://").path_join("../../../engine/network-runtime/phase15_network_risk_gate_20260521.gd").simplify_path())
+	var RiskGate = load("res://src/exported_runtime/phase15_network_risk_gate_20260521.gd")
 	return RiskGate.required_warnings(session_type)
 
 func _build_warning_payload(state: String, risk_items: Array, ruleset_version: String) -> Dictionary:

@@ -6,7 +6,7 @@
   "exportReportPath": "production-evidence/phase21/20260605/godot-export-current-scene.json",
   "webRoot": "C:/dev/FrontierBattle/build/exports/web",
   "localServer": {
-    "url": "http://127.0.0.1:64306",
+    "url": "http://127.0.0.1:52316",
     "crossOriginOpenerPolicy": "same-origin",
     "crossOriginEmbedderPolicy": "require-corp"
   },
@@ -16,7 +16,7 @@
       "statusCode": 200,
       "contentType": "text/html; charset=utf-8",
       "contentLength": 5470,
-      "sha256": "sha256:128bc186d4b5f0466f40eb105fac6b8ecfd85efee1cb3fa8b4ec2967aca7c107",
+      "sha256": "sha256:f0b161b19b28dfb5c68b186f3d03709f95061772f8e53e287ebb6bdfac106205",
       "crossOriginOpenerPolicy": "same-origin",
       "crossOriginEmbedderPolicy": "require-corp",
       "passed": true,
@@ -48,8 +48,8 @@
       "path": "/index.pck",
       "statusCode": 200,
       "contentType": "application/octet-stream",
-      "contentLength": 184332,
-      "sha256": "sha256:ea57381dea7f81e392cb4860090cd108813ec79594f275aaa3b501bdda345f57",
+      "contentLength": 216052,
+      "sha256": "sha256:f8785c9a0536f16d79cb37d150d1e3ef68faed9d7d87b3f118d34c93da80786e",
       "crossOriginOpenerPolicy": "same-origin",
       "crossOriginEmbedderPolicy": "require-corp",
       "passed": true,
