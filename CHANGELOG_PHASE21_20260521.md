@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 12 Minimap Render Polish
+- Expanded the mounted Phase 12 Godot world map with a native `MinimapGrid` renderer instead of count-only minimap text.
+- Added per-chunk safety color tokens, text symbols, tooltips, selected-chunk tracking, deterministic `phase12.minimap_render.v1` snapshots, and render hashes.
+- Extended Godot scaffold and Phase 12/21 validation markers for minimap render controls, accessibility-safe symbol/tooltips, and no-canon/no-settlement authority.
+- Kept production region breadth, exported-build/device streaming evidence, CDN-backed chunk fetching, canonical location settlement, final art/content approval, and platform/device QA external.
+
 ## 2026-06-06 - Privacy Request Operator CLI
 - Added a Phase 18 privacy request operator CLI and deterministic fixture for local deletion/export request evidence.
 - The command validates sanitized telemetry through the existing privacy triage gate, requires documented deletion/export process controls, matches request subjects to submitter hashes, and emits a deterministic request hash.

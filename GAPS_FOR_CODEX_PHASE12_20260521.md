@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted world map view, minimap summaries, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, loaded-chunk estimates, origin starting-area maps, and presentation profiles.
-- Still internally fillable: production minimap/chunk-streaming/procedural-generation stress fixtures with memory-budget assertions and broader region content fixture breadth.
+- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, loaded-chunk estimates, origin starting-area maps, world streaming stress fixtures, and presentation profiles.
+- Still internally fillable: broader region content fixture breadth and local runtime load/stress scenarios that do not require exported-build/device evidence.
 - External evidence required: durable content-addressed asset hosting, deployed client loading, device memory profiling, networked/canonical location settlement, and platform performance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -18,9 +18,9 @@
 ### Runtime / Godot
 - Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`.
 - The mounted Phase 12 world map view loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings for dangerous zone transitions, exposes validation-bound encounter anchors as non-canonical client cache state, verifies content-addressed asset package references for local client loading, builds non-canonical Phase 10 combat-session handoff previews, and estimates loaded-chunk memory budgets.
-- Remaining work: editor visual polish, production region content breadth, real asset fetching from durable content-addressed storage, performance-tested chunk streaming, production minimap rendering, production combat-session launch/return flow, networked/canonical location settlement, and platform/device memory-budget testing.
+- Remaining work: editor visual polish, production region content breadth, real asset fetching from durable content-addressed storage, exported-build/device chunk-streaming performance evidence, production combat-session launch/return flow, networked/canonical location settlement, and platform/device memory-budget testing.
 - No performance-tested chunk streaming.
-- No production minimap rendering.
+- Status update 2026-06-06: `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` now renders a native `MinimapGrid` with safety color tokens, text symbols, tooltips, deterministic `phase12.minimap_render.v1` snapshots, and explicit no-canonical/no-settlement authority.
 - No mobile/web memory budget testing beyond local loaded-chunk estimate coverage.
 
 ### Data / Content

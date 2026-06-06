@@ -50,6 +50,11 @@ for marker in [
     "CONTENT_ADDRESSED_ASSET_VERIFICATION_ONLY",
     "COMBAT_HANDOFF_PREVIEW_ONLY",
     "LOCAL_MEMORY_BUDGET_ESTIMATE_ONLY",
+    "phase12.minimap_render.v1",
+    "CLIENT_MINIMAP_RENDER_NOT_CANONICAL",
+    "MinimapGrid",
+    "native_color_token_plus_text_symbol",
+    "symbol_and_tooltip_not_color_only",
 ]:
     assert marker in world_map_view, f"Phase 12 Godot world map view missing marker: {marker}"
 

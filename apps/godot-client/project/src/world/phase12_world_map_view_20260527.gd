@@ -72,6 +72,7 @@ var selected_chunk_key := ""
 var selected_encounter_anchor: Dictionary = {}
 var last_travel_preview: Dictionary = {}
 var minimap_summaries: Array[Dictionary] = []
+var minimap_render_cells: Array[Dictionary] = []
 var verified_asset_packages: Dictionary = {}
 var _localization := Phase21RepoLocalization.new()
 
@@ -81,6 +82,7 @@ var _zone_label: Label
 var _chunk_strip: HBoxContainer
 var _tile_grid: GridContainer
 var _minimap_label: Label
+var _minimap_grid: GridContainer
 var _warning_label: Label
 var _encounter_label: Label
 
@@ -101,11 +103,13 @@ func load_region_manifest(next_manifest: Dictionary) -> Dictionary:
 	region_manifest = next_manifest.duplicate(true)
 	loaded_chunks = {}
 	minimap_summaries = []
+	minimap_render_cells = []
 	verified_asset_packages = {}
 	for chunk in region_manifest.get("chunks", []):
 		var chunk_key := str(chunk.get("chunk_key", ""))
 		loaded_chunks[chunk_key] = chunk.duplicate(true)
 		minimap_summaries.append(_project_minimap_summary(chunk))
+		minimap_render_cells.append(_build_minimap_cell(chunk))
 	if not loaded_chunks.is_empty():
 		selected_chunk_key = str(loaded_chunks.keys()[0])
 	_refresh_encounter_selection()
@@ -283,10 +287,33 @@ func world_snapshot() -> Dictionary:
 		"loaded_chunk_count": loaded_chunks.size(),
 		"walkable_tile_count": current_walkable_tiles().size(),
 		"minimap_summaries": minimap_summaries.duplicate(true),
+		"minimap_render": minimap_render_snapshot(),
 		"last_travel_preview": last_travel_preview.duplicate(true),
 		"selected_encounter_anchor": selected_encounter_anchor.duplicate(true),
 		"verified_asset_packages": verified_asset_packages.duplicate(true),
 		"authority": "CLIENT_CACHE_NOT_CANONICAL"
+	}
+
+func minimap_render_snapshot() -> Dictionary:
+	var selected_cell := ""
+	var safety_counts: Dictionary = {}
+	for cell in minimap_render_cells:
+		var safety := str(cell.get("safety", "unknown"))
+		safety_counts[safety] = int(safety_counts.get(safety, 0)) + 1
+		if cell.get("selected", false):
+			selected_cell = str(cell.get("chunk_key", ""))
+	return {
+		"schema_version": "phase12.minimap_render.v1",
+		"authority": "CLIENT_MINIMAP_RENDER_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"cell_count": minimap_render_cells.size(),
+		"selected_chunk_key": selected_cell,
+		"safety_counts": safety_counts,
+		"cells": minimap_render_cells.duplicate(true),
+		"visual_rule": "native_color_token_plus_text_symbol",
+		"accessibility_rule": "symbol_and_tooltip_not_color_only",
+		"minimap_render_hash": _stable_hash(minimap_render_cells)
 	}
 
 func _build_ui() -> void:
@@ -316,6 +343,10 @@ func _build_ui() -> void:
 	_minimap_label = Label.new()
 	_minimap_label.name = "MinimapLabel"
 	_layout.add_child(_minimap_label)
+	_minimap_grid = GridContainer.new()
+	_minimap_grid.name = "MinimapGrid"
+	_minimap_grid.columns = 1
+	_layout.add_child(_minimap_grid)
 	_warning_label = Label.new()
 	_warning_label.name = "WarningLabel"
 	_layout.add_child(_warning_label)
@@ -347,8 +378,29 @@ func _redraw() -> void:
 		button.disabled = bool(tile.get("blocked", false))
 		_tile_grid.add_child(button)
 	_minimap_label.text = "%s: %d" % [_localized("phase12.world.minimap", "Minimap chunks"), minimap_summaries.size()]
+	_redraw_minimap_grid()
 	_warning_label.text = "%s: %s" % [_localized("phase12.world.travel_warnings", "Travel warnings"), ",".join(last_travel_preview.get("warnings", []))]
 	_encounter_label.text = "%s: %s" % [_localized("phase12.world.encounter", "Encounter"), selected_encounter_anchor.get("encounter_id", "")]
+
+func _redraw_minimap_grid() -> void:
+	if not is_instance_valid(_minimap_grid):
+		return
+	for child in _minimap_grid.get_children():
+		child.free()
+	minimap_render_cells = []
+	var bounds := _minimap_bounds()
+	_minimap_grid.columns = max(1, int(bounds.get("width", 1)))
+	for chunk in _sorted_chunks_for_minimap():
+		var cell := _build_minimap_cell(chunk)
+		minimap_render_cells.append(cell)
+		var button := Button.new()
+		button.name = "MinimapCell_%s_%s" % [cell.get("chunk_x", 0), cell.get("chunk_y", 0)]
+		button.custom_minimum_size = Vector2(42, 34)
+		button.text = str(cell.get("symbol", "?"))
+		button.tooltip_text = "%s | %s | %s" % [cell.get("zone_id", ""), cell.get("safety", "unknown"), cell.get("chunk_key", "")]
+		button.disabled = bool(cell.get("selected", false))
+		button.modulate = _minimap_color(str(cell.get("safety", "unknown")))
+		_minimap_grid.add_child(button)
 
 func _validate_region_manifest(manifest: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
@@ -394,6 +446,101 @@ func _project_minimap_summary(chunk: Dictionary) -> Dictionary:
 		"hidden_content_omitted": true
 	}
 
+func _build_minimap_cell(chunk: Dictionary) -> Dictionary:
+	var coordinate: Dictionary = chunk.get("coordinate", {})
+	var chunk_key := str(chunk.get("chunk_key", ""))
+	var safety := str(chunk.get("safety", "unknown"))
+	var poi_count := int(chunk.get("poi_anchors", []).size())
+	var encounter_count := int(chunk.get("encounter_anchors", []).size())
+	return {
+		"chunk_key": chunk_key,
+		"zone_id": str(chunk.get("zone_id", "")),
+		"safety": safety,
+		"chunk_x": int(coordinate.get("chunk_x", 0)),
+		"chunk_y": int(coordinate.get("chunk_y", 0)),
+		"selected": chunk_key == selected_chunk_key,
+		"symbol": _minimap_symbol(safety, poi_count, encounter_count),
+		"color_token": _minimap_color_token(safety),
+		"poi_count": poi_count,
+		"encounter_count": encounter_count,
+		"hidden_content_omitted": true
+	}
+
+func _sorted_chunks_for_minimap() -> Array:
+	var chunks := []
+	for chunk in loaded_chunks.values():
+		chunks.append(chunk)
+	chunks.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		var left_coord: Dictionary = left.get("coordinate", {})
+		var right_coord: Dictionary = right.get("coordinate", {})
+		var left_y := int(left_coord.get("chunk_y", 0))
+		var right_y := int(right_coord.get("chunk_y", 0))
+		if left_y == right_y:
+			return int(left_coord.get("chunk_x", 0)) < int(right_coord.get("chunk_x", 0))
+		return left_y < right_y
+	)
+	return chunks
+
+func _minimap_bounds() -> Dictionary:
+	if loaded_chunks.is_empty():
+		return {"width": 1, "height": 1}
+	var min_x := 0
+	var max_x := 0
+	var min_y := 0
+	var max_y := 0
+	var first := true
+	for chunk in loaded_chunks.values():
+		var coordinate: Dictionary = chunk.get("coordinate", {})
+		var chunk_x := int(coordinate.get("chunk_x", 0))
+		var chunk_y := int(coordinate.get("chunk_y", 0))
+		if first:
+			min_x = chunk_x
+			max_x = chunk_x
+			min_y = chunk_y
+			max_y = chunk_y
+			first = false
+			continue
+		min_x = min(min_x, chunk_x)
+		max_x = max(max_x, chunk_x)
+		min_y = min(min_y, chunk_y)
+		max_y = max(max_y, chunk_y)
+	return {"width": max_x - min_x + 1, "height": max_y - min_y + 1}
+
+func _minimap_symbol(safety: String, poi_count: int, encounter_count: int) -> String:
+	if encounter_count > 0:
+		return "!"
+	if poi_count > 0:
+		return "+"
+	if safety == "hardcore":
+		return "H"
+	if safety == "hostile" or safety == "war":
+		return "W"
+	if safety == "frontier":
+		return "F"
+	return "."
+
+func _minimap_color_token(safety: String) -> String:
+	if safety == "safe":
+		return "safe_green"
+	if safety == "frontier":
+		return "frontier_gold"
+	if safety == "hostile" or safety == "war":
+		return "hostile_red"
+	if safety == "hardcore":
+		return "hardcore_violet"
+	return "unknown_gray"
+
+func _minimap_color(safety: String) -> Color:
+	if safety == "safe":
+		return Color(0.72, 0.92, 0.72)
+	if safety == "frontier":
+		return Color(0.96, 0.78, 0.38)
+	if safety == "hostile" or safety == "war":
+		return Color(0.95, 0.45, 0.42)
+	if safety == "hardcore":
+		return Color(0.74, 0.55, 0.95)
+	return Color(0.82, 0.82, 0.82)
+
 func _refresh_encounter_selection() -> void:
 	selected_encounter_anchor = {}
 	for anchor in current_chunk().get("encounter_anchors", []):
@@ -435,3 +582,9 @@ func _is_sha256_hash(value: String) -> bool:
 		if not (is_digit or is_lower_hex or is_upper_hex):
 			return false
 	return true
+
+func _stable_hash(value: Variant) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(JSON.stringify(value).to_utf8_buffer())
+	return "sha256:" + context.finish().hex_encode()

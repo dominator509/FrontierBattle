@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 12 Minimap Render Polish
+- Expanded the Godot Phase 12 world map from minimap count text into a native `MinimapGrid` with per-chunk cells.
+- Added safety color tokens, text symbols, tooltips, selected-chunk tracking, deterministic `phase12.minimap_render.v1` snapshots, and render hashes.
+- Extended Godot scaffold plus Phase 12/21 validation for the minimap controls and no-canonical/no-settlement authority.
+- Kept exported-build/device performance evidence, CDN-backed chunk fetching, canonical location settlement, final art/content approval, and platform/device QA external.
+
 ## 2026-06-06 - Privacy Request Operator CLI
 - Added `telemetry/backend/phase18_privacy_request_cli_20260606.ts` for local Phase 18 deletion/export request fixture processing.
 - Added `content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json`, `npm run telemetry:privacy-request`, and `npm run test:telemetry-privacy-request`.

@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 18 privacy deletion/export request fixtures now have executable operator CLI plumbing over the existing telemetry privacy triage model.
+- Filled locally in the latest pass: Phase 12 Godot world map now renders native minimap cells with deterministic render snapshots and accessibility-safe symbol/tooltips.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
@@ -65,6 +65,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json`, `npm run telemetry:privacy-request`, and `npm run test:telemetry-privacy-request`.
 - Extended Vitest plus Phase 18 and Phase 21 validation so the privacy-request fixture, no-live-deletion/export policy, production-store/legal approval warnings, subject matching, and non-canonical/non-settlement authority remain executable local evidence.
 - Remaining evidence gap after this pass: deployed telemetry storage, real production deletion/export execution, legal/privacy approval, production authentication/rate limiting, hosted admin UI, retention jobs, telemetry restore verification, and real symbol upload/symbolication remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 12 Minimap Render Polish
+- Expanded `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` from minimap count summaries into a native `MinimapGrid` renderer with one button cell per loaded chunk, safety color tokens, text symbols for encounter/POI/safety state, and tooltips so the display is not color-only.
+- Added `phase12.minimap_render.v1` snapshots to `world_snapshot()` with deterministic render hashes, safety counts, selected chunk tracking, visual/accessibility rules, and explicit `CLIENT_MINIMAP_RENDER_NOT_CANONICAL` authority.
+- Extended Godot scaffold plus Phase 12 and Phase 21 static validation so rendered minimap controls, cell symbols, selected chunk state, hashes, and no-canonical/no-settlement boundaries stay covered locally.
+- Remaining evidence gap after this pass: broader production region content, exported-build/device streaming performance evidence, CDN-backed content-addressed chunk fetching, canonical location settlement, final externally approved art/content, and platform/device QA remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Crash Symbol Evidence Plumbing
 - Added `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`, a Godot crash-hook smoke model that builds sanitized Phase 18 telemetry reports from runtime context, redacts sensitive message/context/log-buffer content, emits deterministic crash-hook hashes, and explicitly requires source-map and symbol-artifact evidence before production review.

@@ -306,6 +306,7 @@ func _test_phase12_world_map_view_scene() -> void:
 			{
 				"chunk_key": "phase12/safe_hub/0/0",
 				"zone_id": "safe_hub",
+				"coordinate": {"chunk_x": 0, "chunk_y": 0, "layer": 0},
 				"width": 2,
 				"height": 2,
 				"safety": "safe",
@@ -322,6 +323,7 @@ func _test_phase12_world_map_view_scene() -> void:
 			{
 				"chunk_key": "phase12/hardcore_field/1/0",
 				"zone_id": "hardcore_field",
+				"coordinate": {"chunk_x": 1, "chunk_y": 0, "layer": 0},
 				"width": 2,
 				"height": 2,
 				"safety": "hardcore",
@@ -382,6 +384,21 @@ func _test_phase12_world_map_view_scene() -> void:
 	var snapshot: Dictionary = view.world_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
+	var minimap_render: Dictionary = snapshot.get("minimap_render", {})
+	_expect(minimap_render.get("schema_version") == "phase12.minimap_render.v1", "phase12 world map scene emits minimap render schema")
+	_expect(minimap_render.get("authority") == "CLIENT_MINIMAP_RENDER_NOT_CANONICAL", "phase12 minimap render is not canonical")
+	_expect(minimap_render.get("canonical_authority") == false, "phase12 minimap render blocks canonical authority")
+	_expect(minimap_render.get("settlement_authority") == false, "phase12 minimap render blocks settlement authority")
+	_expect(int(minimap_render.get("cell_count", 0)) == 2, "phase12 minimap render has one cell per loaded chunk")
+	_expect(minimap_render.get("selected_chunk_key") == "phase12/hardcore_field/1/0", "phase12 minimap render tracks selected chunk")
+	_expect(str(minimap_render.get("minimap_render_hash", "")).begins_with("sha256:"), "phase12 minimap render emits deterministic hash")
+	_expect(minimap_render.get("visual_rule") == "native_color_token_plus_text_symbol", "phase12 minimap render uses native symbol plus color tokens")
+	_expect(minimap_render.get("accessibility_rule") == "symbol_and_tooltip_not_color_only", "phase12 minimap render avoids color-only semantics")
+	_expect(minimap_render.get("safety_counts", {}).get("safe") == 1, "phase12 minimap render counts safe chunks")
+	_expect(minimap_render.get("safety_counts", {}).get("hardcore") == 1, "phase12 minimap render counts hardcore chunks")
+	_expect(minimap_render.get("cells", [])[1].get("symbol") == "!", "phase12 minimap render marks encounter chunks")
+	_expect(view.find_child("MinimapGrid", true, false) != null, "phase12 world map scene renders minimap grid control")
+	_expect(view.find_child("MinimapCell_1_0", true, false) != null, "phase12 world map scene renders selected minimap cell")
 	_expect(snapshot.get("verified_asset_packages", {}).has("phase12-hardcore-field"), "phase12 world map scene records verified local asset package")
 	view.free()
 

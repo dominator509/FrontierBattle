@@ -177,6 +177,9 @@ localized_runtime_surfaces = {
         'phase12.world.title',
         'phase12.world.travel_warnings',
         'phase12.world.encounter',
+        'phase12.minimap_render.v1',
+        'CLIENT_MINIMAP_RENDER_NOT_CANONICAL',
+        'MinimapGrid',
     ],
     'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd': [
         'Phase21RepoLocalization',
