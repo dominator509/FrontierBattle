@@ -4,7 +4,7 @@
   "manifest_id": "dev_seed_manifest_phase06",
   "notes": "Local scaffold fixture only. Not on-chain, not canonical, not production content.",
   "package_path": "content/canon-packages/dev/dev_seed_universe_package.json",
-  "package_sha256": "b912d115d3a35f81e56535658d75181a168f9900b2ddd3d57776d1715161f877",
+  "package_sha256": "469dbd7e3a8c9aedbbaf5f78295c1d35af03b965e9c57751d6601553bbdfb163",
   "ruleset_version": "phase06-local-dev",
   "schema_version": "0.0.1"
 }

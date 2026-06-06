@@ -332,6 +332,59 @@ func origin_start_renderer_snapshot(area_id: String, tutorial_actions: Array = [
 	snapshot["origin_start_renderer_hash"] = _hash(snapshot)
 	return snapshot
 
+func origin_start_presentation_snapshot(area_id: String) -> Dictionary:
+	load_canon_package()
+	_build_ui()
+	var profile := _origin_start_presentation(area_id)
+	var renderer := origin_start_renderer_snapshot(area_id)
+	var errors: Array[String] = []
+	if profile.is_empty():
+		errors.append("missing_origin_start_presentation:" + area_id)
+	var focus_order: Array = profile.get("layout_profile", {}).get("focus_order", [])
+	for control_name in focus_order:
+		if find_child(str(control_name), true, false) == null:
+			errors.append("missing_focus_control:" + str(control_name))
+	var encounter_variants: Array = profile.get("encounter_variants", [])
+	var audio_cues: Array = profile.get("audio_cues", [])
+	if encounter_variants.size() < 3:
+		errors.append("missing_encounter_variants:" + area_id)
+	if audio_cues.size() < 3:
+		errors.append("missing_audio_cues:" + area_id)
+	for cue in audio_cues:
+		if cue.get("external_asset_required") == true:
+			errors.append("external_audio_asset_required:" + str(cue.get("cue_id", "")))
+	var visual: Dictionary = profile.get("visual_composition", {})
+	if visual.get("tile_styles", []).size() < 6:
+		errors.append("missing_tile_styles:" + area_id)
+	var snapshot := {
+		"schema_version": "phase21.origin_start_presentation.v1",
+		"client_authority": "ORIGIN_START_PRESENTATION_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"area_id": area_id,
+		"world_id": profile.get("world_id", ""),
+		"profile_id": profile.get("profile_id", ""),
+		"asset_policy": profile.get("asset_policy", ""),
+		"layout_profile": profile.get("layout_profile", {}),
+		"visual_composition": visual,
+		"encounter_variants": encounter_variants,
+		"audio_cues": audio_cues,
+		"production_review": profile.get("production_review", {}),
+		"preview_authority": profile.get("preview_authority", {}),
+		"renderer_hash": renderer.get("origin_start_renderer_hash", ""),
+		"renderer_controls_present": renderer.get("all_renderer_controls_present") == true,
+		"all_audio_cues_native": _all_audio_cues_native(audio_cues),
+		"encounter_variant_count": encounter_variants.size(),
+		"audio_cue_count": audio_cues.size(),
+		"can_apply_rewards_locally": false,
+		"can_apply_reputation_locally": false,
+		"can_apply_world_state_locally": false,
+		"errors": errors,
+		"ok": errors.is_empty() and renderer.get("ok") == true
+	}
+	snapshot["origin_start_presentation_hash"] = _hash(snapshot)
+	return snapshot
+
 func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
 	load_canon_package()
 	var convergence: Dictionary = canon_package.get("convergence_equation", {})
@@ -383,6 +436,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var law_snapshots: Array[Dictionary] = []
 	var convergence_snapshots: Array[Dictionary] = []
 	var renderer_snapshots: Array[Dictionary] = []
+	var presentation_snapshots: Array[Dictionary] = []
 	for area in canon_package.get("starting_areas", []):
 		var area_id := str(area.get("id", ""))
 		if area_id == "":
@@ -393,6 +447,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 			law_snapshots.append(local_law_warning_snapshot(area_id))
 			convergence_snapshots.append(convergence_equation_snapshot(str(area.get("world_id", ""))))
 			renderer_snapshots.append(origin_start_renderer_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
+			presentation_snapshots.append(origin_start_presentation_snapshot(area_id))
 	var species_resolutions: Array[Dictionary] = [
 		resolve_origin_for_species("human_terran"),
 		resolve_origin_for_species("grey_alien"),
@@ -422,6 +477,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	content_snapshots.append_array(law_snapshots)
 	content_snapshots.append_array(convergence_snapshots)
 	content_snapshots.append_array(renderer_snapshots)
+	content_snapshots.append_array(presentation_snapshots)
 	content_snapshots.append_array(species_resolutions)
 	for item in content_snapshots:
 		all_ok = all_ok and item.get("ok") == true
@@ -443,6 +499,8 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		"convergence_hashes": _hashes(convergence_snapshots, "convergence_equation_hash"),
 		"origin_start_renderer_count": renderer_snapshots.size(),
 		"origin_start_renderer_hashes": _hashes(renderer_snapshots, "origin_start_renderer_hash"),
+		"origin_start_presentation_count": presentation_snapshots.size(),
+		"origin_start_presentation_hashes": _hashes(presentation_snapshots, "origin_start_presentation_hash"),
 		"origin_asset_ids": _origin_asset_ids(),
 		"all_origin_content_ok": all_ok,
 		"export_plumbing_only": true,
@@ -574,6 +632,12 @@ func _origin_start_tutorial(area_id: String) -> Dictionary:
 			return tutorial
 	return {}
 
+func _origin_start_presentation(area_id: String) -> Dictionary:
+	for profile in canon_package.get("origin_start_presentation_profiles", []):
+		if profile is Dictionary and profile.get("area_id") == area_id:
+			return profile
+	return {}
+
 func _npcs_for_area(area_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for npc in canon_package.get("origin_npcs", []):
@@ -612,5 +676,15 @@ func _hash(value: Variant) -> String:
 func _has_required_actions(action_set: Dictionary, required_actions: Array) -> bool:
 	for action in required_actions:
 		if not action_set.has(str(action)):
+			return false
+	return true
+
+func _all_audio_cues_native(audio_cues: Array) -> bool:
+	if audio_cues.is_empty():
+		return false
+	for cue in audio_cues:
+		if cue.get("external_asset_required") == true:
+			return false
+		if str(cue.get("native_generator", "")) == "":
 			return false
 	return true

@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Origin Presentation Profile Pass
+- Added canon presentation profiles for every world-backed origin start with native tile styling, motif tokens, layout zones, focus order, encounter variants, and procedural/native audio cue metadata.
+- Added Godot `origin_start_presentation_snapshot(area_id)` coverage and integrated it into the full origin pipeline.
+- Bound presentation profile hashes into boot-route export smoke and Godot export evidence.
+- Preserved non-canonical preview authority and avoided fabricating final art/audio/platform approval.
+
 ## 2026-06-06 - Origin-Start Renderer Tutorial Pass
 - Added canon tutorial-script records for every world-backed origin start with renderer binding, required tutorial actions, first-conflict encounter scripts, local-law preview bindings, and preview-only outcomes.
 - Extended the Godot origin production runtime with reusable origin-start renderer controls and `origin_start_renderer_snapshot(area_id, tutorial_actions)`.

@@ -5985,5 +5985,3015 @@
         "can_apply_world_state_locally": false
       }
     }
+  ],
+  "origin_start_presentation_profiles": [
+    {
+      "profile_id": "origin_start_presentation_alpha_primus_aurelion_gate",
+      "area_id": "alpha_primus_aurelion_gate",
+      "world_id": "alpha_primus",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#f4e7a1",
+          "background": "#28423f",
+          "accent": "#d7f5ff"
+        },
+        "motif_id": "origin_motif_alpha_primus_aurelion_gate",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_alpha_primus_aurelion_gate",
+            "layer": 1,
+            "color": "#f4e7a1",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_alpha_primus_aurelion_gate",
+            "layer": 2,
+            "color": "#d7f5ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_alpha_primus_aurelion_gate",
+            "layer": 3,
+            "color": "#f4e7a1",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_alpha_primus_aurelion_gate",
+            "layer": 4,
+            "color": "#d7f5ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_alpha_primus_aurelion_gate",
+            "layer": 5,
+            "color": "#f4e7a1",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#f4e7a1",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#d7f5ff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.alpha_primus_aurelion_gate.title",
+          "origin.start.alpha_primus_aurelion_gate.mentor",
+          "origin.start.alpha_primus_aurelion_gate.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_alpha_primus_aurelion_gate",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_alpha_primus_aurelion_gate",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_alpha_primus_aurelion_gate",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_alpha_primus_aurelion_gate",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_alpha_primus_aurelion_gate",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_alpha_primus_aurelion_gate",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_omega_ultimus_varrak_crucible",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "world_id": "omega_ultimus",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#e06a4f",
+          "background": "#2a1519",
+          "accent": "#f0b07d"
+        },
+        "motif_id": "origin_motif_omega_ultimus_varrak_crucible",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_omega_ultimus_varrak_crucible",
+            "layer": 1,
+            "color": "#e06a4f",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_omega_ultimus_varrak_crucible",
+            "layer": 2,
+            "color": "#f0b07d",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_omega_ultimus_varrak_crucible",
+            "layer": 3,
+            "color": "#e06a4f",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_omega_ultimus_varrak_crucible",
+            "layer": 4,
+            "color": "#f0b07d",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_omega_ultimus_varrak_crucible",
+            "layer": 5,
+            "color": "#e06a4f",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#e06a4f",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f0b07d",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.omega_ultimus_varrak_crucible.title",
+          "origin.start.omega_ultimus_varrak_crucible.mentor",
+          "origin.start.omega_ultimus_varrak_crucible.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_omega_ultimus_varrak_crucible",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_omega_ultimus_varrak_crucible",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_omega_ultimus_varrak_crucible",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_omega_ultimus_varrak_crucible",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_omega_ultimus_varrak_crucible",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_omega_ultimus_varrak_crucible",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_earth_ancient_greece_asterion_polis",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "world_id": "earth_ancient_greece",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#d9c28d",
+          "background": "#24475e",
+          "accent": "#f6f1d0"
+        },
+        "motif_id": "origin_motif_earth_ancient_greece_asterion_polis",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_earth_ancient_greece_asterion_polis",
+            "layer": 1,
+            "color": "#d9c28d",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_earth_ancient_greece_asterion_polis",
+            "layer": 2,
+            "color": "#f6f1d0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_earth_ancient_greece_asterion_polis",
+            "layer": 3,
+            "color": "#d9c28d",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_earth_ancient_greece_asterion_polis",
+            "layer": 4,
+            "color": "#f6f1d0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_earth_ancient_greece_asterion_polis",
+            "layer": 5,
+            "color": "#d9c28d",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#d9c28d",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f6f1d0",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.earth_ancient_greece_asterion_polis.title",
+          "origin.start.earth_ancient_greece_asterion_polis.mentor",
+          "origin.start.earth_ancient_greece_asterion_polis.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_earth_ancient_greece_asterion_polis",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_earth_ancient_greece_asterion_polis",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_earth_ancient_greece_asterion_polis",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_earth_ancient_greece_asterion_polis",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_earth_ancient_greece_asterion_polis",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_earth_ancient_greece_asterion_polis",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_earth_antarctic_white_base_station_borealis_7",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "world_id": "earth_antarctic_white_base",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#bfe7f5",
+          "background": "#1d3442",
+          "accent": "#f4fbff"
+        },
+        "motif_id": "origin_motif_earth_antarctic_white_base_station_borealis_7",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_earth_antarctic_white_base_station_borealis_7",
+            "layer": 1,
+            "color": "#bfe7f5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_earth_antarctic_white_base_station_borealis_7",
+            "layer": 2,
+            "color": "#f4fbff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_earth_antarctic_white_base_station_borealis_7",
+            "layer": 3,
+            "color": "#bfe7f5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_earth_antarctic_white_base_station_borealis_7",
+            "layer": 4,
+            "color": "#f4fbff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_earth_antarctic_white_base_station_borealis_7",
+            "layer": 5,
+            "color": "#bfe7f5",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#bfe7f5",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f4fbff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.earth_antarctic_white_base_station_borealis_7.title",
+          "origin.start.earth_antarctic_white_base_station_borealis_7.mentor",
+          "origin.start.earth_antarctic_white_base_station_borealis_7.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_earth_antarctic_white_base_station_borealis_7",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_earth_antarctic_white_base_station_borealis_7",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_earth_antarctic_white_base_station_borealis_7",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_earth_antarctic_white_base_station_borealis_7",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_earth_antarctic_white_base_station_borealis_7",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_earth_antarctic_white_base_station_borealis_7",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_earth_patala_naga_loka_manidhara_court",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "world_id": "earth_patala_naga_loka",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#63c7b2",
+          "background": "#173a37",
+          "accent": "#d8f0b0"
+        },
+        "motif_id": "origin_motif_earth_patala_naga_loka_manidhara_court",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_earth_patala_naga_loka_manidhara_court",
+            "layer": 1,
+            "color": "#63c7b2",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_earth_patala_naga_loka_manidhara_court",
+            "layer": 2,
+            "color": "#d8f0b0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_earth_patala_naga_loka_manidhara_court",
+            "layer": 3,
+            "color": "#63c7b2",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_earth_patala_naga_loka_manidhara_court",
+            "layer": 4,
+            "color": "#d8f0b0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_earth_patala_naga_loka_manidhara_court",
+            "layer": 5,
+            "color": "#63c7b2",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#63c7b2",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#d8f0b0",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.earth_patala_naga_loka_manidhara_court.title",
+          "origin.start.earth_patala_naga_loka_manidhara_court.mentor",
+          "origin.start.earth_patala_naga_loka_manidhara_court.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_earth_patala_naga_loka_manidhara_court",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_earth_patala_naga_loka_manidhara_court",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_earth_patala_naga_loka_manidhara_court",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_earth_patala_naga_loka_manidhara_court",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_earth_patala_naga_loka_manidhara_court",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_earth_patala_naga_loka_manidhara_court",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_nibiru_ekur_nibiru",
+      "area_id": "nibiru_ekur_nibiru",
+      "world_id": "nibiru",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#d2a755",
+          "background": "#2d2417",
+          "accent": "#f1d38a"
+        },
+        "motif_id": "origin_motif_nibiru_ekur_nibiru",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_nibiru_ekur_nibiru",
+            "layer": 1,
+            "color": "#d2a755",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_nibiru_ekur_nibiru",
+            "layer": 2,
+            "color": "#f1d38a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_nibiru_ekur_nibiru",
+            "layer": 3,
+            "color": "#d2a755",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_nibiru_ekur_nibiru",
+            "layer": 4,
+            "color": "#f1d38a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_nibiru_ekur_nibiru",
+            "layer": 5,
+            "color": "#d2a755",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#d2a755",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f1d38a",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.nibiru_ekur_nibiru.title",
+          "origin.start.nibiru_ekur_nibiru.mentor",
+          "origin.start.nibiru_ekur_nibiru.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_nibiru_ekur_nibiru",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_nibiru_ekur_nibiru",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_nibiru_ekur_nibiru",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_nibiru_ekur_nibiru",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_nibiru_ekur_nibiru",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_nibiru_ekur_nibiru",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_pleiades_erra_seren_erra",
+      "area_id": "pleiades_erra_seren_erra",
+      "world_id": "pleiades_erra",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#b9d9ff",
+          "background": "#1e355d",
+          "accent": "#f6fbff"
+        },
+        "motif_id": "origin_motif_pleiades_erra_seren_erra",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_pleiades_erra_seren_erra",
+            "layer": 1,
+            "color": "#b9d9ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_pleiades_erra_seren_erra",
+            "layer": 2,
+            "color": "#f6fbff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_pleiades_erra_seren_erra",
+            "layer": 3,
+            "color": "#b9d9ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_pleiades_erra_seren_erra",
+            "layer": 4,
+            "color": "#f6fbff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_pleiades_erra_seren_erra",
+            "layer": 5,
+            "color": "#b9d9ff",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#b9d9ff",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f6fbff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.pleiades_erra_seren_erra.title",
+          "origin.start.pleiades_erra_seren_erra.mentor",
+          "origin.start.pleiades_erra_seren_erra.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_pleiades_erra_seren_erra",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_pleiades_erra_seren_erra",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_pleiades_erra_seren_erra",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_pleiades_erra_seren_erra",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_pleiades_erra_seren_erra",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_pleiades_erra_seren_erra",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_pleiades_temmer_temmer_vale",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "world_id": "pleiades_temmer",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#abc7ef",
+          "background": "#273d67",
+          "accent": "#e6f2ff"
+        },
+        "motif_id": "origin_motif_pleiades_temmer_temmer_vale",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_pleiades_temmer_temmer_vale",
+            "layer": 1,
+            "color": "#abc7ef",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_pleiades_temmer_temmer_vale",
+            "layer": 2,
+            "color": "#e6f2ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_pleiades_temmer_temmer_vale",
+            "layer": 3,
+            "color": "#abc7ef",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_pleiades_temmer_temmer_vale",
+            "layer": 4,
+            "color": "#e6f2ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_pleiades_temmer_temmer_vale",
+            "layer": 5,
+            "color": "#abc7ef",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#abc7ef",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#e6f2ff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.pleiades_temmer_temmer_vale.title",
+          "origin.start.pleiades_temmer_temmer_vale.mentor",
+          "origin.start.pleiades_temmer_temmer_vale.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_pleiades_temmer_temmer_vale",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_pleiades_temmer_temmer_vale",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_pleiades_temmer_temmer_vale",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_pleiades_temmer_temmer_vale",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_pleiades_temmer_temmer_vale",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_pleiades_temmer_temmer_vale",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_zeta_reticuli_zeta_node_nine",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "world_id": "zeta_reticuli",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#9fd0c5",
+          "background": "#1b3131",
+          "accent": "#d5fff5"
+        },
+        "motif_id": "origin_motif_zeta_reticuli_zeta_node_nine",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_zeta_reticuli_zeta_node_nine",
+            "layer": 1,
+            "color": "#9fd0c5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_zeta_reticuli_zeta_node_nine",
+            "layer": 2,
+            "color": "#d5fff5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_zeta_reticuli_zeta_node_nine",
+            "layer": 3,
+            "color": "#9fd0c5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_zeta_reticuli_zeta_node_nine",
+            "layer": 4,
+            "color": "#d5fff5",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_zeta_reticuli_zeta_node_nine",
+            "layer": 5,
+            "color": "#9fd0c5",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#9fd0c5",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#d5fff5",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.zeta_reticuli_zeta_node_nine.title",
+          "origin.start.zeta_reticuli_zeta_node_nine.mentor",
+          "origin.start.zeta_reticuli_zeta_node_nine.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_zeta_reticuli_zeta_node_nine",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_zeta_reticuli_zeta_node_nine",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_zeta_reticuli_zeta_node_nine",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_zeta_reticuli_zeta_node_nine",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_zeta_reticuli_zeta_node_nine",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_zeta_reticuli_zeta_node_nine",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_alpha_draconis_thuban_dominion_spire",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "world_id": "alpha_draconis_thuban",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#c96d4b",
+          "background": "#291d1d",
+          "accent": "#f0c09a"
+        },
+        "motif_id": "origin_motif_alpha_draconis_thuban_dominion_spire",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_alpha_draconis_thuban_dominion_spire",
+            "layer": 1,
+            "color": "#c96d4b",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_alpha_draconis_thuban_dominion_spire",
+            "layer": 2,
+            "color": "#f0c09a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_alpha_draconis_thuban_dominion_spire",
+            "layer": 3,
+            "color": "#c96d4b",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_alpha_draconis_thuban_dominion_spire",
+            "layer": 4,
+            "color": "#f0c09a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_alpha_draconis_thuban_dominion_spire",
+            "layer": 5,
+            "color": "#c96d4b",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#c96d4b",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f0c09a",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.alpha_draconis_thuban_dominion_spire.title",
+          "origin.start.alpha_draconis_thuban_dominion_spire.mentor",
+          "origin.start.alpha_draconis_thuban_dominion_spire.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_alpha_draconis_thuban_dominion_spire",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_alpha_draconis_thuban_dominion_spire",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_alpha_draconis_thuban_dominion_spire",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_alpha_draconis_thuban_dominion_spire",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_alpha_draconis_thuban_dominion_spire",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_alpha_draconis_thuban_dominion_spire",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_orbus_media_stonebriar_freehold",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "world_id": "orbus_media",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#8dbb66",
+          "background": "#26351f",
+          "accent": "#e0d0a0"
+        },
+        "motif_id": "origin_motif_orbus_media_stonebriar_freehold",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_orbus_media_stonebriar_freehold",
+            "layer": 1,
+            "color": "#8dbb66",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_orbus_media_stonebriar_freehold",
+            "layer": 2,
+            "color": "#e0d0a0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_orbus_media_stonebriar_freehold",
+            "layer": 3,
+            "color": "#8dbb66",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_orbus_media_stonebriar_freehold",
+            "layer": 4,
+            "color": "#e0d0a0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_orbus_media_stonebriar_freehold",
+            "layer": 5,
+            "color": "#8dbb66",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#8dbb66",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#e0d0a0",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.orbus_media_stonebriar_freehold.title",
+          "origin.start.orbus_media_stonebriar_freehold.mentor",
+          "origin.start.orbus_media_stonebriar_freehold.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_orbus_media_stonebriar_freehold",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_orbus_media_stonebriar_freehold",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_orbus_media_stonebriar_freehold",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_orbus_media_stonebriar_freehold",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_orbus_media_stonebriar_freehold",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_orbus_media_stonebriar_freehold",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_antares_khepra_brood_citadel",
+      "area_id": "antares_khepra_brood_citadel",
+      "world_id": "antares_khepra",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#d2a64f",
+          "background": "#251d18",
+          "accent": "#e8c88a"
+        },
+        "motif_id": "origin_motif_antares_khepra_brood_citadel",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_antares_khepra_brood_citadel",
+            "layer": 1,
+            "color": "#d2a64f",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_antares_khepra_brood_citadel",
+            "layer": 2,
+            "color": "#e8c88a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_antares_khepra_brood_citadel",
+            "layer": 3,
+            "color": "#d2a64f",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_antares_khepra_brood_citadel",
+            "layer": 4,
+            "color": "#e8c88a",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_antares_khepra_brood_citadel",
+            "layer": 5,
+            "color": "#d2a64f",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#d2a64f",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#e8c88a",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.antares_khepra_brood_citadel.title",
+          "origin.start.antares_khepra_brood_citadel.mentor",
+          "origin.start.antares_khepra_brood_citadel.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_antares_khepra_brood_citadel",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_antares_khepra_brood_citadel",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_antares_khepra_brood_citadel",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_antares_khepra_brood_citadel",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_antares_khepra_brood_citadel",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_antares_khepra_brood_citadel",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_astral_plane_veilcourt",
+      "area_id": "astral_plane_veilcourt",
+      "world_id": "astral_plane",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#c7a8ff",
+          "background": "#1f1a36",
+          "accent": "#f2e8ff"
+        },
+        "motif_id": "origin_motif_astral_plane_veilcourt",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_astral_plane_veilcourt",
+            "layer": 1,
+            "color": "#c7a8ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_astral_plane_veilcourt",
+            "layer": 2,
+            "color": "#f2e8ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_astral_plane_veilcourt",
+            "layer": 3,
+            "color": "#c7a8ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_astral_plane_veilcourt",
+            "layer": 4,
+            "color": "#f2e8ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_astral_plane_veilcourt",
+            "layer": 5,
+            "color": "#c7a8ff",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#c7a8ff",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#f2e8ff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.astral_plane_veilcourt.title",
+          "origin.start.astral_plane_veilcourt.mentor",
+          "origin.start.astral_plane_veilcourt.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_astral_plane_veilcourt",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_astral_plane_veilcourt",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_astral_plane_veilcourt",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_astral_plane_veilcourt",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_astral_plane_veilcourt",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_astral_plane_veilcourt",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_arcturus_calitha_light_station",
+      "area_id": "arcturus_calitha_light_station",
+      "world_id": "arcturus",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#82e0d0",
+          "background": "#183d44",
+          "accent": "#dcfff9"
+        },
+        "motif_id": "origin_motif_arcturus_calitha_light_station",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_arcturus_calitha_light_station",
+            "layer": 1,
+            "color": "#82e0d0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_arcturus_calitha_light_station",
+            "layer": 2,
+            "color": "#dcfff9",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_arcturus_calitha_light_station",
+            "layer": 3,
+            "color": "#82e0d0",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_arcturus_calitha_light_station",
+            "layer": 4,
+            "color": "#dcfff9",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_arcturus_calitha_light_station",
+            "layer": 5,
+            "color": "#82e0d0",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#82e0d0",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#dcfff9",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.arcturus_calitha_light_station.title",
+          "origin.start.arcturus_calitha_light_station.mentor",
+          "origin.start.arcturus_calitha_light_station.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_arcturus_calitha_light_station",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_arcturus_calitha_light_station",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_arcturus_calitha_light_station",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_arcturus_calitha_light_station",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_arcturus_calitha_light_station",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_arcturus_calitha_light_station",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_sirius_namaru_tide_temple",
+      "area_id": "sirius_namaru_tide_temple",
+      "world_id": "sirius",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#73b7f1",
+          "background": "#18324d",
+          "accent": "#dff3ff"
+        },
+        "motif_id": "origin_motif_sirius_namaru_tide_temple",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_sirius_namaru_tide_temple",
+            "layer": 1,
+            "color": "#73b7f1",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_sirius_namaru_tide_temple",
+            "layer": 2,
+            "color": "#dff3ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_sirius_namaru_tide_temple",
+            "layer": 3,
+            "color": "#73b7f1",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_sirius_namaru_tide_temple",
+            "layer": 4,
+            "color": "#dff3ff",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_sirius_namaru_tide_temple",
+            "layer": 5,
+            "color": "#73b7f1",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#73b7f1",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#dff3ff",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.sirius_namaru_tide_temple.title",
+          "origin.start.sirius_namaru_tide_temple.mentor",
+          "origin.start.sirius_namaru_tide_temple.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_sirius_namaru_tide_temple",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_sirius_namaru_tide_temple",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_sirius_namaru_tide_temple",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_sirius_namaru_tide_temple",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_sirius_namaru_tide_temple",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_sirius_namaru_tide_temple",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    },
+    {
+      "profile_id": "origin_start_presentation_machine_forge_synthetic_network_foundry_zero",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "schema_version": "phase21.origin_start_presentation_profile.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only",
+      "layout_profile": {
+        "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+        "map_columns": 6,
+        "map_rows": 5,
+        "safe_area_padding": 12,
+        "min_touch_target_px": 44,
+        "scrollable": true,
+        "focus_order": [
+          "OriginStartArrivalButton",
+          "OriginStartMentorButton",
+          "OriginStartExploreButton",
+          "OriginStartConflictButton",
+          "OriginStartSafeReturnButton"
+        ],
+        "layout_zones": [
+          {
+            "zone_id": "arrival_lane",
+            "anchor_id": "arrival",
+            "role": "entry_readability"
+          },
+          {
+            "zone_id": "mentor_focus",
+            "anchor_id": "mentor",
+            "role": "dialogue_focus"
+          },
+          {
+            "zone_id": "return_beacon",
+            "anchor_id": "safe_return",
+            "role": "safe_return_visibility"
+          },
+          {
+            "zone_id": "conflict_edge",
+            "anchor_id": "first_conflict",
+            "role": "combat_tutorial_visibility"
+          }
+        ]
+      },
+      "visual_composition": {
+        "palette": {
+          "primary": "#9fb4c7",
+          "background": "#1e252d",
+          "accent": "#d9e6ee"
+        },
+        "motif_id": "origin_motif_machine_forge_synthetic_network_foundry_zero",
+        "motif_tokens": [
+          {
+            "motif_id": "threshold_arch_machine_forge_synthetic_network_foundry_zero",
+            "layer": 1,
+            "color": "#9fb4c7",
+            "original_asset": true
+          },
+          {
+            "motif_id": "mentor_plinth_machine_forge_synthetic_network_foundry_zero",
+            "layer": 2,
+            "color": "#d9e6ee",
+            "original_asset": true
+          },
+          {
+            "motif_id": "safe_return_beacon_machine_forge_synthetic_network_foundry_zero",
+            "layer": 3,
+            "color": "#9fb4c7",
+            "original_asset": true
+          },
+          {
+            "motif_id": "conflict_lane_machine_forge_synthetic_network_foundry_zero",
+            "layer": 4,
+            "color": "#d9e6ee",
+            "original_asset": true
+          },
+          {
+            "motif_id": "exploration_marker_machine_forge_synthetic_network_foundry_zero",
+            "layer": 5,
+            "color": "#9fb4c7",
+            "original_asset": true
+          }
+        ],
+        "tile_styles": [
+          {
+            "tile_role": "arrival_path",
+            "color": "#9fb4c7",
+            "contrast_role": "navigation"
+          },
+          {
+            "tile_role": "mentor_space",
+            "color": "#d9e6ee",
+            "contrast_role": "interaction"
+          },
+          {
+            "tile_role": "safe_return_anchor",
+            "color": "#9bd1c8",
+            "contrast_role": "safety"
+          },
+          {
+            "tile_role": "first_conflict_edge",
+            "color": "#e08f75",
+            "contrast_role": "risk"
+          },
+          {
+            "tile_role": "exploration_poi",
+            "color": "#d7c17a",
+            "contrast_role": "discovery"
+          },
+          {
+            "tile_role": "combat_tutorial_lane",
+            "color": "#c47f7f",
+            "contrast_role": "combat"
+          }
+        ],
+        "label_keys": [
+          "origin.start.machine_forge_synthetic_network_foundry_zero.title",
+          "origin.start.machine_forge_synthetic_network_foundry_zero.mentor",
+          "origin.start.machine_forge_synthetic_network_foundry_zero.conflict"
+        ]
+      },
+      "encounter_variants": [
+        {
+          "variant_id": "approach_machine_forge_synthetic_network_foundry_zero",
+          "role": "movement_tutorial",
+          "trigger_step_id": "arrival_briefing",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "acknowledge_arrival"
+          ]
+        },
+        {
+          "variant_id": "parley_machine_forge_synthetic_network_foundry_zero",
+          "role": "mentor_dialogue",
+          "trigger_step_id": "mentor_contact",
+          "risk_level": "safe",
+          "tutorial_actions": [
+            "speak_to_mentor"
+          ]
+        },
+        {
+          "variant_id": "skirmish_machine_forge_synthetic_network_foundry_zero",
+          "role": "first_conflict_tutorial",
+          "trigger_step_id": "resolve_first_conflict",
+          "risk_level": "high_risk_confirm_required",
+          "tutorial_actions": [
+            "resolve_tutorial_conflict",
+            "guard",
+            "basic_attack",
+            "nonlethal_finish"
+          ]
+        }
+      ],
+      "audio_cues": [
+        {
+          "cue_id": "ambience_machine_forge_synthetic_network_foundry_zero",
+          "cue_type": "ambient_loop",
+          "native_generator": "procedural_tone_bed",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "mentor_machine_forge_synthetic_network_foundry_zero",
+          "cue_type": "ui_stinger",
+          "native_generator": "procedural_chime",
+          "external_asset_required": false
+        },
+        {
+          "cue_id": "conflict_machine_forge_synthetic_network_foundry_zero",
+          "cue_type": "combat_stinger",
+          "native_generator": "procedural_pulse",
+          "external_asset_required": false
+        }
+      ],
+      "production_review": {
+        "final_art_required": false,
+        "external_art_approval_required": false,
+        "platform_audio_review_required": false,
+        "replacement_allowed_with_approved_assets": true
+      },
+      "preview_authority": {
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false,
+        "canonical_authority": false,
+        "settlement_authority": false
+      }
+    }
   ]
 }

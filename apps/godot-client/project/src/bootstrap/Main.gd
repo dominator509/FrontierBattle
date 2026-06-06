@@ -123,7 +123,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
     var production_content_export_ready: bool = production_content_manifest.get("ok") == true and production_content_manifest.get("asset_exists") == true
     var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("http_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
-    var origin_pipeline_export_ready: bool = origin_pipeline.get("all_origin_content_ok") == true and int(origin_pipeline.get("starting_area_count", 0)) >= 17 and int(origin_pipeline.get("act_i_quest_count", 0)) >= 16 and int(origin_pipeline.get("local_law_count", 0)) >= 16 and int(origin_pipeline.get("convergence_variant_count", 0)) >= 16 and int(origin_pipeline.get("origin_start_renderer_count", 0)) >= 16
+    var origin_pipeline_export_ready: bool = origin_pipeline.get("all_origin_content_ok") == true and int(origin_pipeline.get("starting_area_count", 0)) >= 17 and int(origin_pipeline.get("act_i_quest_count", 0)) >= 16 and int(origin_pipeline.get("local_law_count", 0)) >= 16 and int(origin_pipeline.get("convergence_variant_count", 0)) >= 16 and int(origin_pipeline.get("origin_start_renderer_count", 0)) >= 16 and int(origin_pipeline.get("origin_start_presentation_count", 0)) >= 16
     var checks := [
         "bootstrap_main_scene_loaded",
         "phase21_integrated_flow_mounted",
@@ -192,6 +192,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "npc_faction_law_hashes": origin_pipeline.get("local_law_hashes", []),
         "convergence_equation_hashes": origin_pipeline.get("convergence_hashes", []),
         "origin_start_renderer_hashes": origin_pipeline.get("origin_start_renderer_hashes", []),
+        "origin_start_presentation_hashes": origin_pipeline.get("origin_start_presentation_hashes", []),
         "native_origin_asset_ids": origin_pipeline.get("origin_asset_ids", []),
         "indexer_readiness_handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
         "indexer_http_response_validation_hash": indexer_readiness_handoff.get("http_response_validation_hash", ""),
@@ -209,6 +210,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "origin_local_law_count": origin_pipeline.get("local_law_count", 0),
         "origin_convergence_variant_count": origin_pipeline.get("convergence_variant_count", 0),
         "origin_start_renderer_count": origin_pipeline.get("origin_start_renderer_count", 0),
+        "origin_start_presentation_count": origin_pipeline.get("origin_start_presentation_count", 0),
         "indexer_readiness_handoff_endpoint_count": indexer_readiness_handoff.get("request_count", 0),
         "indexer_readiness_handoff_non_canonical": indexer_readiness_handoff.get("all_responses_non_canonical", false),
         "indexer_http_responses_non_canonical": indexer_readiness_handoff.get("http_responses_non_canonical", false),

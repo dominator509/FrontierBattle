@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Origin Presentation Profile Pass
+- Added `origin_start_presentation_profiles` canon records for every world-backed origin start, covering native tile styles, motif tokens, layout zones, focus order, encounter variants, procedural/native audio cues, and preview-only authority.
+- Added `origin_start_presentation_snapshot(area_id)` to the Godot origin production runtime and exposed it through the integrated Phase 21 flow.
+- Bound presentation hashes into the full origin pipeline, boot-route export smoke, Phase 06 validation, Godot scaffold coverage, and Godot export evidence.
+- Preserved the native/stylized asset policy and avoided claiming external art/audio/platform approval.
+
 ## 2026-06-06 - Origin-Start Renderer Tutorial Pass
 - Added `origin_start_tutorial_scripts` canon records for every world-backed origin start, including tutorial actions, first-conflict encounter scripts, local-law preview bindings, and preview-only outcome authority.
 - Extended the Godot origin production runtime with `origin_start_renderer_snapshot(area_id, tutorial_actions)` and reusable renderer controls for map grid, arrival, mentor, exploration, conflict, and safe-return actions.

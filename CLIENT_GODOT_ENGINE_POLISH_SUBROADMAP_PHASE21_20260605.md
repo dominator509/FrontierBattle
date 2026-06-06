@@ -107,11 +107,23 @@ Status: 6.1-6.5 implemented locally. `phase21_origin_production_view_20260606.gd
 
 Status: 7.1-7.3 implemented locally. The renderer is data-driven from `origin_start_tutorial_scripts`, exposes named map/action controls, emits deterministic hashes, preserves Phase 09/15 warning/confirmation boundaries, and remains non-canonical preview evidence until validator/indexer/on-chain authority confirms official completion.
 
+### 8. Per-Origin Presentation Profiles
+
+8.1. Add per-origin visual composition profiles for native tile styling, motif tokens, layout zones, focus order, and original asset policy.
+
+8.2. Add per-origin encounter variants beyond the base tutorial script so starts can preview safe approach, mentor parley, and first-conflict risk beats.
+
+8.3. Add native/procedural audio cue metadata for ambience, mentor, and conflict beats without requiring external audio assets.
+
+8.4. Bind presentation hashes into the origin pipeline, boot-route smoke, and Godot export evidence.
+
+Status: 8.1-8.4 implemented locally. `origin_start_presentation_profiles` are canon package records for every world-backed origin start; `origin_start_presentation_snapshot()` validates renderer controls, visual styles, encounter variants, native audio cues, and non-authority boundaries; Phase 06, Godot scaffold, boot-route smoke, and `release:godot-export` now bind the presentation hashes. Final externally approved art/audio replacement remains outside this local code pass.
+
 ## Next Coding Steps
 
-1. Deepen the authored Godot scenes beyond renderer snapshots into richer per-origin visual composition, encounter variants, audio cues, and final content direction.
-2. Promote current dev/unsigned export evidence into signed/platform-approved all-target export evidence when signing/platform credentials and platform accounts exist.
-3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
+1. Promote current dev/unsigned export evidence into signed/platform-approved all-target export evidence when signing/platform credentials and platform accounts exist.
+2. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
+3. Replace local stylized/native presentation metadata only when approved external final art/audio direction exists.
 
 ## External Boundaries
 

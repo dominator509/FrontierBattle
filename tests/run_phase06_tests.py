@@ -111,10 +111,12 @@ starting_area_maps = {area_map.get("area_id"): area_map for area_map in package.
 act_i_quests = {quest.get("starting_area_id"): quest for quest in package.get("act_i_origin_quests", [])}
 local_laws = {law.get("area_id"): law for law in package.get("origin_local_laws", [])}
 origin_start_tutorials = {script.get("area_id"): script for script in package.get("origin_start_tutorial_scripts", [])}
+origin_start_presentations = {profile.get("area_id"): profile for profile in package.get("origin_start_presentation_profiles", [])}
 assert world_starting_area_ids <= set(starting_area_maps)
 assert world_starting_area_ids <= set(act_i_quests)
 assert world_starting_area_ids <= set(local_laws)
 assert world_starting_area_ids <= set(origin_start_tutorials)
+assert world_starting_area_ids <= set(origin_start_presentations)
 for area_id in world_starting_area_ids | {"halls_first_hall"}:
     anchors = starting_area_maps[area_id]["spawn_anchors"]
     assert {"arrival", "mentor", "safe_return", "first_conflict"} <= set(anchors)
@@ -168,6 +170,31 @@ for area_id in world_starting_area_ids:
     assert outcomes.get("can_apply_rewards_locally") is False
     assert outcomes.get("can_apply_reputation_locally") is False
     assert outcomes.get("can_apply_world_state_locally") is False
+    presentation = origin_start_presentations[area_id]
+    assert presentation.get("schema_version") == "phase21.origin_start_presentation_profile.v1"
+    assert presentation.get("canonical_authority") is False
+    assert presentation.get("settlement_authority") is False
+    assert presentation.get("asset_policy") == "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    layout = presentation.get("layout_profile", {})
+    assert layout.get("renderer_scene_id") == "phase21_reusable_origin_start_renderer"
+    assert layout.get("map_columns") == 6
+    assert layout.get("map_rows") == 5
+    assert layout.get("min_touch_target_px") >= 44
+    assert {"OriginStartArrivalButton", "OriginStartConflictButton", "OriginStartSafeReturnButton"} <= set(layout.get("focus_order", []))
+    visual = presentation.get("visual_composition", {})
+    assert len(visual.get("tile_styles", [])) >= 6
+    assert len(visual.get("motif_tokens", [])) >= 5
+    assert all(token.get("original_asset") is True for token in visual.get("motif_tokens", []))
+    assert len(presentation.get("encounter_variants", [])) >= 3
+    assert any(variant.get("risk_level") == "high_risk_confirm_required" for variant in presentation.get("encounter_variants", []))
+    assert len(presentation.get("audio_cues", [])) >= 3
+    assert all(cue.get("external_asset_required") is False for cue in presentation.get("audio_cues", []))
+    review = presentation.get("production_review", {})
+    assert review.get("external_art_approval_required") is False
+    preview_authority = presentation.get("preview_authority", {})
+    assert preview_authority.get("can_apply_rewards_locally") is False
+    assert preview_authority.get("can_apply_reputation_locally") is False
+    assert preview_authority.get("can_apply_world_state_locally") is False
 convergence = package.get("convergence_equation", {})
 assert convergence.get("quest_id") == "the_convergence_equation"
 assert convergence.get("required_gate") == "first_origin_world_main_arc_complete"

@@ -269,6 +269,10 @@ func origin_start_renderer_snapshot(area_id: String, tutorial_actions: Array = [
 	_build_ui()
 	return origin_production_view.origin_start_renderer_snapshot(area_id, tutorial_actions)
 
+func origin_start_presentation_snapshot(area_id: String) -> Dictionary:
+	_build_ui()
+	return origin_production_view.origin_start_presentation_snapshot(area_id)
+
 func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
 	_build_ui()
 	return origin_production_view.convergence_equation_snapshot(origin_world_id, player_state)
