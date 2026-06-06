@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "phase21.manifest_trust_bundle.v1",
+  "authority": "LOCAL_MANIFEST_TRUST_BUNDLE_NOT_PRODUCTION_ROOT",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresLocalNonProductionRoot": true,
+    "requiresPayloadHashMatch": true,
+    "requiresSignatureMetadata": true,
+    "requiresManifestKindCoverage": true,
+    "clientCanPromoteTrustRoot": false,
+    "clientCanSettleCanon": false
+  },
+  "manifests": [
+    {
+      "manifestId": "phase09_gui_dev_manifest",
+      "manifestKind": "gui",
+      "manifestPath": "content/gui-manifests/dev_gui_manifest_phase09_20260521.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:3e6ae3d49fe71a2dcae13e59aeb5d765b617b055e7c14c6afd8ac55a86352213",
+        "publicKey": "local-test-public-key:phase09-gui",
+        "signature": "local-test-signature:phase09-gui",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase14_visual_style_manifest",
+      "manifestKind": "visual",
+      "manifestPath": "content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:88a29bee27f7b50cea932015e80763bd2253e32acd6abc1193dd9f13e5496369",
+        "publicKey": "local-test-public-key:phase14-visual",
+        "signature": "local-test-signature:phase14-visual",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase06_canon_manifest",
+      "manifestKind": "canon",
+      "manifestPath": "content/manifests/dev_seed_manifest_phase06.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:4f881a4766e91859c773c65fc64cdfbf6473d661582bc8e6e08fd3b76b5d5d82",
+        "publicKey": "local-test-public-key:phase06-canon",
+        "signature": "local-test-signature:phase06-canon",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase21_gameplay_scene_content_manifest",
+      "manifestKind": "content",
+      "manifestPath": "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:7186c623fe250eef94013bb0d3bfd09f7fbf6dd7df9dd27dd561fbf29db1a10c",
+        "publicKey": "local-test-public-key:phase21-content",
+        "signature": "local-test-signature:phase21-content",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    }
+  ]
+}

@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: stronger trusted-record reuse across visual/canon/content manifests, deeper production combat/RPG/world balance and playtest fixture depth, broader locale expansion beyond `en_US`, deeper device-level accessibility QA, and precise external-evidence operator checklists.
+- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, broader locale expansion beyond `en_US`, deeper device-level accessibility QA, and precise external-evidence operator checklists.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Manifest Trust Bundle Reuse
+- Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`, a local non-production trusted-record bundle covering the Phase 09 GUI manifest, Phase 14 visual style manifest, Phase 06 canon manifest, and Phase 21 gameplay-scene content manifest.
+- Added `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts`, `npm run manifest-trust:validate`, and `npm run test:manifest-trust` so GUI/visual/canon/content manifests share one TypeScript trusted-record validator for local trust root checks, payload-hash matching, signature metadata presence, required kind coverage, and explicit non-canonical/non-settlement authority.
+- Extended Vitest and Phase 21 validation so missing manifest families, unsafe client trust-root promotion, unsafe client settlement authority, invalid signature metadata, and trusted-record payload drift fail locally.
+- Remaining evidence gap after this pass: production trust roots, chain/indexer trust-root registration, real signature verification/key custody, platform approval, and external audit remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Networking Transport Simulation
 - Added `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json`, a non-canonical Phase 15 transport simulation matrix covering local latency, jitter, packet loss, reconnect/resume, desync repair snapshot submission, and replay-enforcement handoff for co-op PvE and lootable arena sessions.
@@ -48,7 +54,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added optional local trusted-record metadata to `apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json` using a non-production test trust root and payload hash over the manifest without the trusted-record field.
 - Extended the Phase 09 GUI manifest verifier and Phase 21 production content manifest snapshot so local trusted-record metadata is validated for schema, local-test trust root, payload hash, signature metadata, and non-canonical/non-settlement authority.
 - Extended Godot scaffold coverage for accepted and tampered trusted-record fixtures and for the integrated production content manifest trusted-record report/hash.
-- Remaining local code gap after this pass: broader repo-level localization catalog extraction/validation beyond the integrated scene and stronger trusted-record reuse across visual/canon/content manifests. External trust roots, chain registration, production signatures, signing-key custody, platform approval, and audits remain external evidence.
+- Remaining local code gap after this pass: broader repo-level localization catalog extraction/validation beyond the integrated scene. External trust roots, chain registration, production signatures, signing-key custody, platform approval, and audits remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Repo Localization Catalog
 - Added `content/localization/phase21_repo_en_US_catalog_20260606.json`, a non-canonical `en_US` repo-level localization catalog covering required visible UI copy keys for Phase 09 GUI warning overlay, Phase 10 combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.

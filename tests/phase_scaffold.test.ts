@@ -32,6 +32,11 @@ import {
   runPhase15TransportSimulationCli,
 } from "../networking/transport/phase15_transport_simulation_harness_20260606";
 import {
+  evaluatePhase21ManifestTrustBundle,
+  parsePhase21ManifestTrustBundle,
+  runPhase21ManifestTrustBundleCli,
+} from "../tools/manifest-trust/phase21_manifest_trust_bundle_20260606";
+import {
   acceptTelemetryReport,
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
@@ -827,6 +832,79 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
     expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
+  });
+
+  it("validates Phase 21 manifest trust records across GUI, visual, canon, and content manifests", async () => {
+    const bundle = parsePhase21ManifestTrustBundle(
+      readFileSync("content/manifest-trust/phase21_manifest_trust_bundle_20260606.json", "utf8"),
+    );
+    const report = await evaluatePhase21ManifestTrustBundle(bundle);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.manifest_trust_bundle_report.v1",
+      authority: "non_canonical_manifest_trust_bundle_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      manifestCount: 4,
+      coveredManifestKinds: ["canon", "content", "gui", "visual"],
+      missingManifestKinds: [],
+      blockers: [],
+    });
+    expect(report.checks).toContain("bundle_required_manifest_kinds_covered");
+    expect(report.checks).toContain("bundle_all_trusted_records_verified");
+    expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const entry of report.entryReports) {
+      expect(entry.ok).toBe(true);
+      expect(entry.computedPayloadHash).toBe(entry.signedPayloadHash);
+      expect(entry.trustRootId).toBe("local_non_production_test_root");
+      expect(entry.checks).toContain("trusted_record_payload_hash_matches");
+      expect(entry.manifestTrustHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 21 manifest trust records with missing kinds, bad hashes, or unsafe authority", async () => {
+    const bundle = parsePhase21ManifestTrustBundle(
+      readFileSync("content/manifest-trust/phase21_manifest_trust_bundle_20260606.json", "utf8"),
+    );
+    const blocked = await evaluatePhase21ManifestTrustBundle({
+      ...bundle,
+      canonicalAuthority: true as false,
+      validationPolicy: {
+        ...bundle.validationPolicy,
+        clientCanPromoteTrustRoot: true,
+      },
+      manifests: [
+        {
+          ...bundle.manifests[0],
+          trustedRecord: {
+            ...bundle.manifests[0].trustedRecord!,
+            signedPayloadHash: "sha256:" + "0".repeat(64),
+          },
+        },
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("bundle_claims_canonical_authority");
+    expect(blocked.blockers).toContain("policy_allows_client_trust_root_promotion");
+    expect(blocked.blockers).toContain("bundle_missing_required_manifest_kinds");
+    expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_payload_hash_mismatch");
+    expect(blocked.missingManifestKinds).toEqual(["visual", "canon", "content"]);
+  });
+
+  it("runs the Phase 21 manifest trust bundle CLI", async () => {
+    let stdout = "";
+    const report = await runPhase21ManifestTrustBundleCli(["--pretty"], {
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("passed");
+    expect(stdout).toContain("phase21.manifest_trust_bundle_report.v1");
+    expect(stdout).toContain("phase09_gui_dev_manifest");
   });
 
   it("validates Phase 21 gameplay breadth matrix coverage", () => {

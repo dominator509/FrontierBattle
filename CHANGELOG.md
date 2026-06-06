@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Manifest Trust Bundle Reuse
+- Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json` covering local trusted records for GUI, visual, canon, and content manifests.
+- Added `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts`, `npm run manifest-trust:validate`, and `npm run test:manifest-trust`.
+- Validates local test trust roots, payload-hash matching, signature metadata, manifest-kind coverage, and no client canon/settlement/trust-root promotion authority.
+- Kept production trust roots, chain/indexer registration, real signature verification/key custody, platform approval, and external audit as external evidence.
+
 ## 2026-06-06 - Networking Transport Simulation
 - Added `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json` for local Phase 15 latency, packet-loss, reconnect, desync-repair, and replay-enforcement simulation.
 - Added `networking/transport/phase15_transport_simulation_harness_20260606.ts`, `npm run network:transport-sim`, and `npm run test:network-transport`.

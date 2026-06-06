@@ -27,6 +27,8 @@ required = [
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
+    'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
+    'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -110,6 +112,30 @@ for term in [
     'catalog_required_surfaces_covered',
 ]:
     assert term in localization_tool, f'localization validator missing term: {term}'
+
+manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.manifest_trust_bundle.v1',
+    'LOCAL_MANIFEST_TRUST_BUNDLE_NOT_PRODUCTION_ROOT',
+    'phase09_gui_dev_manifest',
+    'phase14_visual_style_manifest',
+    'phase06_canon_manifest',
+    'phase21_gameplay_scene_content_manifest',
+    'clientCanPromoteTrustRoot',
+    'clientCanSettleCanon',
+]:
+    assert term in manifest_trust_bundle, f'manifest trust bundle missing term: {term}'
+
+manifest_trust_tool = (ROOT / 'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.manifest_trust_bundle_report.v1',
+    'non_canonical_manifest_trust_bundle_validator',
+    'trusted_record_payload_hash_mismatch',
+    'bundle_missing_required_manifest_kinds',
+    'policy_allows_client_trust_root_promotion',
+    'production_trust_roots_chain_registration_and_audits_required',
+]:
+    assert term in manifest_trust_tool, f'manifest trust validator missing term: {term}'
 
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

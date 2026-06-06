@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Manifest Trust Bundle Reuse
+- Added a Phase 21 local manifest trust bundle covering GUI, visual, canon, and content manifests with local non-production trusted records.
+- Added a reusable TypeScript validator and npm scripts for payload-hash matching, signature metadata, required manifest family coverage, and non-authority boundaries.
+- Extended Vitest and Phase 21 validation for trusted-record drift, missing manifest families, and unsafe client trust-root/canon/settlement authority.
+- Left production trust roots, chain/indexer registration, real signature verification/key custody, platform approval, and audit evidence external.
+
 ## 2026-06-06 - Networking Transport Simulation
 - Added a Phase 15 transport simulation matrix for latency, jitter, packet loss, reconnect/resume, desync repair, and replay-enforcement handoff coverage.
 - Added a TypeScript transport simulation harness plus npm scripts to execute scripted packets through the local session runtime and anti-cheat replay enforcer.
