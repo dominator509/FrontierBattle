@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Origin-Start Renderer Tutorial Pass
+- Added canon tutorial-script records for every world-backed origin start with renderer binding, required tutorial actions, first-conflict encounter scripts, local-law preview bindings, and preview-only outcomes.
+- Extended the Godot origin production runtime with reusable origin-start renderer controls and `origin_start_renderer_snapshot(area_id, tutorial_actions)`.
+- Added renderer hashes to the full origin pipeline and boot-route export smoke, and extended Godot export evidence hashing to include tutorial-script data.
+- Tightened Phase 06 and Godot scaffold coverage for partial/complete tutorial progression, scripted first-conflict resolution, local-law warning previews, high-risk confirmation preservation, and non-canonical reward/reputation/world-state boundaries.
+
 ## 2026-06-06 - Origin-To-Export Production Pass
 - Added a canon-driven Halls of The Creator origin creation/resolver runtime mounted from the Phase 21 integrated Godot scene.
 - Expanded the dev seed canon package with origin character creation, reusable starting-area map/spawn-anchor metadata, Act I origin quest seeds, NPC/faction/local-law records, and The Convergence Equation unlock-preview model.

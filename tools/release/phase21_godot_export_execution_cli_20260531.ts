@@ -128,6 +128,7 @@ export interface Phase21GodotProductionSceneExportEvidence {
   originResolverHash?: string;
   startingAreaContentHash?: string;
   actIQuestHash?: string;
+  originStartTutorialHash?: string;
   npcFactionLawHash?: string;
   convergenceEquationHash?: string;
   originNativeAssetHash?: string;
@@ -626,6 +627,7 @@ async function collectProductionSceneExportEvidence(input: {
   let originResolverHash: string | undefined;
   let startingAreaContentHash: string | undefined;
   let actIQuestHash: string | undefined;
+  let originStartTutorialHash: string | undefined;
   let npcFactionLawHash: string | undefined;
   let convergenceEquationHash: string | undefined;
   let originNativeAssetHash: string | undefined;
@@ -686,6 +688,7 @@ async function collectProductionSceneExportEvidence(input: {
       starting_area_maps: arrayField(canonPackage, "starting_area_maps"),
     });
     actIQuestHash = hashJsonRecord({ act_i_origin_quests: arrayField(canonPackage, "act_i_origin_quests") });
+    originStartTutorialHash = hashJsonRecord({ origin_start_tutorial_scripts: arrayField(canonPackage, "origin_start_tutorial_scripts") });
     npcFactionLawHash = hashJsonRecord({
       origin_npcs: arrayField(canonPackage, "origin_npcs"),
       origin_factions: arrayField(canonPackage, "origin_factions"),
@@ -701,6 +704,8 @@ async function collectProductionSceneExportEvidence(input: {
     else blockers.push("godot_origin_starting_area_maps_incomplete");
     if (arrayField(canonPackage, "act_i_origin_quests").length >= 16) checks.push("godot_origin_act_i_quests_bound");
     else blockers.push("godot_origin_act_i_quests_incomplete");
+    if (arrayField(canonPackage, "origin_start_tutorial_scripts").length >= 16) checks.push("godot_origin_start_tutorial_scripts_bound");
+    else blockers.push("godot_origin_start_tutorial_scripts_incomplete");
     if (arrayField(canonPackage, "origin_npcs").length >= 48) checks.push("godot_origin_npc_records_bound");
     else blockers.push("godot_origin_npc_records_incomplete");
     if (arrayField(canonPackage, "origin_factions").length >= 32) checks.push("godot_origin_faction_records_bound");
@@ -769,6 +774,7 @@ async function collectProductionSceneExportEvidence(input: {
     originResolverHash,
     startingAreaContentHash,
     actIQuestHash,
+    originStartTutorialHash,
     npcFactionLawHash,
     convergenceEquationHash,
     originNativeAssetHash,

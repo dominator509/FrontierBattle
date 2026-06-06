@@ -509,6 +509,7 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       originResolverHash: "sha256:" + "8".repeat(64),
       startingAreaContentHash: "sha256:" + "9".repeat(64),
       actIQuestHash: "sha256:" + "a".repeat(64),
+      originStartTutorialHash: "sha256:" + "b".repeat(64),
       npcFactionLawHash: "sha256:" + "b".repeat(64),
       convergenceEquationHash: "sha256:" + "c".repeat(64),
       originNativeAssetHash: "sha256:" + "d".repeat(64),
@@ -7887,6 +7888,7 @@ keystore/release_password="not-empty"
       expect(report.productionSceneEvidence?.originResolverHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.startingAreaContentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.actIQuestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.originStartTutorialHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.npcFactionLawHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.convergenceEquationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.originNativeAssetHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -7924,6 +7926,7 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_origin_canon_package_hashed");
       expect(report.checks).toContain("godot_origin_starting_area_maps_bound");
       expect(report.checks).toContain("godot_origin_act_i_quests_bound");
+      expect(report.checks).toContain("godot_origin_start_tutorial_scripts_bound");
       expect(report.checks).toContain("godot_origin_npc_records_bound");
       expect(report.checks).toContain("godot_origin_faction_records_bound");
       expect(report.checks).toContain("godot_origin_local_law_records_bound");

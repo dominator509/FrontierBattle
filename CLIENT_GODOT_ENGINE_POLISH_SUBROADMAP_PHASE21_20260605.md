@@ -95,11 +95,21 @@ Status: 5.1-5.4 implemented locally for the integrated scene, including bootstra
 
 6.5. Bind the origin content hashes into Godot export evidence without claiming signed/platform-approved exports.
 
-Status: 6.1-6.5 implemented locally. `phase21_origin_production_view_20260606.gd` exposes the required origin resolver, starting-area, Act I, local-law, Convergence Equation, and full-pipeline snapshot APIs; Phase 06 validates all origin content records; the Godot scaffold runner is expanded to 32 checks; and `release:godot-export` hashes the resolver, starting-area, quest, NPC/faction/law, Convergence Equation, and native-origin asset records. The client remains preview-only and cannot grant official rewards, XP, ownership, reputation, travel finality, or world-state changes.
+Status: 6.1-6.5 implemented locally. `phase21_origin_production_view_20260606.gd` exposes the required origin resolver, starting-area, Act I, local-law, Convergence Equation, reusable origin-start renderer, tutorial interaction, first-conflict encounter, and full-pipeline snapshot APIs; Phase 06 validates all origin content and tutorial-script records; the Godot scaffold runner is expanded to 33 checks; and `release:godot-export` hashes the resolver, starting-area, quest, tutorial-script, NPC/faction/law, Convergence Equation, and native-origin asset records. The client remains preview-only and cannot grant official rewards, XP, ownership, reputation, travel finality, or world-state changes.
+
+### 7. Reusable Origin-Start Renderer And Tutorial Scripting
+
+7.1. Add canonical data records for every world-backed origin start that describe tutorial steps, required player actions, first-conflict encounter scripts, local-law preview bindings, and preview-only outcomes.
+
+7.2. Add a reusable Godot origin-start renderer snapshot path that renders map controls, tracks arrival/mentor/exploration/conflict/safe-return tutorial progression, previews local-law warnings, and resolves the first-conflict tutorial encounter only when required actions are supplied.
+
+7.3. Include origin-start renderer hashes in the full origin pipeline and boot-route export smoke.
+
+Status: 7.1-7.3 implemented locally. The renderer is data-driven from `origin_start_tutorial_scripts`, exposes named map/action controls, emits deterministic hashes, preserves Phase 09/15 warning/confirmation boundaries, and remains non-canonical preview evidence until validator/indexer/on-chain authority confirms official completion.
 
 ## Next Coding Steps
 
-1. Deepen the authored Godot scenes inside the reusable origin-start renderer with playable tutorial interactions, encounter scripting, and final content/audio/art direction.
+1. Deepen the authored Godot scenes beyond renderer snapshots into richer per-origin visual composition, encounter variants, audio cues, and final content direction.
 2. Promote current dev/unsigned export evidence into signed/platform-approved all-target export evidence when signing/platform credentials and platform accounts exist.
 3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 

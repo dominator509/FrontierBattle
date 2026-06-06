@@ -265,6 +265,10 @@ func local_law_warning_snapshot(area_id: String) -> Dictionary:
 	_build_ui()
 	return origin_production_view.local_law_warning_snapshot(area_id)
 
+func origin_start_renderer_snapshot(area_id: String, tutorial_actions: Array = []) -> Dictionary:
+	_build_ui()
+	return origin_production_view.origin_start_renderer_snapshot(area_id, tutorial_actions)
+
 func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
 	_build_ui()
 	return origin_production_view.convergence_equation_snapshot(origin_world_id, player_state)

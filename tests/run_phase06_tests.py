@@ -110,9 +110,11 @@ world_starting_area_ids = {area.get("id") for area in starting_areas if area.get
 starting_area_maps = {area_map.get("area_id"): area_map for area_map in package.get("starting_area_maps", [])}
 act_i_quests = {quest.get("starting_area_id"): quest for quest in package.get("act_i_origin_quests", [])}
 local_laws = {law.get("area_id"): law for law in package.get("origin_local_laws", [])}
+origin_start_tutorials = {script.get("area_id"): script for script in package.get("origin_start_tutorial_scripts", [])}
 assert world_starting_area_ids <= set(starting_area_maps)
 assert world_starting_area_ids <= set(act_i_quests)
 assert world_starting_area_ids <= set(local_laws)
+assert world_starting_area_ids <= set(origin_start_tutorials)
 for area_id in world_starting_area_ids | {"halls_first_hall"}:
     anchors = starting_area_maps[area_id]["spawn_anchors"]
     assert {"arrival", "mentor", "safe_return", "first_conflict"} <= set(anchors)
@@ -136,6 +138,36 @@ required_warning_keys = {
     "origin.warning.high_risk_combat",
 }
 assert all(required_warning_keys <= set(law.get("warning_text_keys", [])) for law in local_laws.values())
+required_tutorial_steps = {
+    "arrival_briefing": "acknowledge_arrival",
+    "mentor_contact": "speak_to_mentor",
+    "explore_origin_poi": "inspect_safe_return",
+    "resolve_first_conflict": "resolve_tutorial_conflict",
+    "safe_return_confirmed": "confirm_safe_return_anchor",
+}
+for area_id in world_starting_area_ids:
+    tutorial = origin_start_tutorials[area_id]
+    assert tutorial.get("schema_version") == "phase21.origin_start_tutorial_script.v1"
+    assert tutorial.get("canonical_authority") is False
+    assert tutorial.get("settlement_authority") is False
+    assert tutorial.get("renderer_scene_id") == "phase21_reusable_origin_start_renderer"
+    assert tutorial.get("renderer_scene_path") == "res://src/runtime/phase21_origin_production_view_20260606.gd"
+    steps = {step.get("step_id"): step for step in tutorial.get("tutorial_steps", [])}
+    assert set(required_tutorial_steps) <= set(steps)
+    for step_id, required_action in required_tutorial_steps.items():
+        assert steps[step_id].get("required_action") == required_action
+        assert steps[step_id].get("anchor_id") in {"arrival", "mentor", "safe_return", "first_conflict"}
+        assert str(steps[step_id].get("ui_control_id", "")).startswith("OriginStart")
+    encounter = tutorial.get("encounter_script", {})
+    assert encounter.get("encounter_type") == "first_origin_combat_tutorial"
+    assert encounter.get("objective_id") == "resolve_first_conflict"
+    assert {"guard", "basic_attack", "nonlethal_finish"} <= set(encounter.get("tutorial_actions", []))
+    assert encounter.get("high_risk_warning_key") == "origin.warning.high_risk_combat"
+    outcomes = tutorial.get("preview_outcomes", {})
+    assert outcomes.get("reward_authority") == "preview_only_validator_required"
+    assert outcomes.get("can_apply_rewards_locally") is False
+    assert outcomes.get("can_apply_reputation_locally") is False
+    assert outcomes.get("can_apply_world_state_locally") is False
 convergence = package.get("convergence_equation", {})
 assert convergence.get("quest_id") == "the_convergence_equation"
 assert convergence.get("required_gate") == "first_origin_world_main_arc_complete"

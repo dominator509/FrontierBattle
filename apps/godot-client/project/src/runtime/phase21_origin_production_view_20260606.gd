@@ -15,6 +15,13 @@ var _origin_summary_label: Label
 var _starting_area_label: Label
 var _convergence_label: Label
 var _confirm_button: Button
+var _start_renderer_panel: PanelContainer
+var _start_map_grid: GridContainer
+var _arrival_button: Button
+var _mentor_button: Button
+var _explore_button: Button
+var _conflict_button: Button
+var _safe_return_button: Button
 
 func _ready() -> void:
 	load_canon_package()
@@ -47,7 +54,14 @@ func origin_creation_snapshot() -> Dictionary:
 		"OriginResolverSummaryLabel",
 		"StartingAreaSummaryLabel",
 		"ConvergenceEquationLabel",
-		"OriginConfirmButton"
+		"OriginConfirmButton",
+		"OriginStartRenderer",
+		"OriginStartMapGrid",
+		"OriginStartArrivalButton",
+		"OriginStartMentorButton",
+		"OriginStartExploreButton",
+		"OriginStartConflictButton",
+		"OriginStartSafeReturnButton"
 	]
 	var snapshot := {
 		"schema_version": "phase21.origin_character_creation_ui.v1",
@@ -229,6 +243,95 @@ func local_law_warning_snapshot(area_id: String) -> Dictionary:
 	snapshot["local_law_hash"] = _hash(snapshot)
 	return snapshot
 
+func origin_start_renderer_snapshot(area_id: String, tutorial_actions: Array = []) -> Dictionary:
+	load_canon_package()
+	_build_ui()
+	var area_snapshot := starting_area_snapshot(area_id)
+	var quest_snapshot := act_i_content_snapshot(area_id)
+	var law_snapshot := local_law_warning_snapshot(area_id)
+	var tutorial := _origin_start_tutorial(area_id)
+	var errors: Array[String] = []
+	if tutorial.is_empty():
+		errors.append("missing_origin_start_tutorial:" + area_id)
+	var completed_steps: Array[String] = []
+	var pending_steps: Array[String] = []
+	var step_previews: Array[Dictionary] = []
+	var action_set := {}
+	for action in tutorial_actions:
+		action_set[str(action)] = true
+	for step in tutorial.get("tutorial_steps", []):
+		var required_action := str(step.get("required_action", ""))
+		var step_id := str(step.get("step_id", ""))
+		var complete := action_set.has(required_action)
+		if complete:
+			completed_steps.append(step_id)
+		else:
+			pending_steps.append(step_id)
+		step_previews.append({
+			"step_id": step_id,
+			"required_action": required_action,
+			"anchor_id": step.get("anchor_id", ""),
+			"ui_control_id": step.get("ui_control_id", ""),
+			"preview_state_key": step.get("preview_state_key", ""),
+			"complete": complete
+		})
+	var encounter: Dictionary = tutorial.get("encounter_script", {})
+	var encounter_actions: Array = encounter.get("tutorial_actions", [])
+	var encounter_ready := action_set.has("resolve_tutorial_conflict")
+	var encounter_resolved := encounter_ready and _has_required_actions(action_set, encounter_actions)
+	var warning_actions: Array[String] = []
+	for action in tutorial_actions:
+		var action_id := str(action)
+		if tutorial.get("local_law_preview_bindings", {}).get("warning_actions", []).has(action_id) or tutorial.get("local_law_preview_bindings", {}).get("hostile_actions", []).has(action_id):
+			warning_actions.append(action_id)
+	var rendered_controls := [
+		"OriginStartRenderer",
+		"OriginStartMapGrid",
+		"OriginStartArrivalButton",
+		"OriginStartMentorButton",
+		"OriginStartExploreButton",
+		"OriginStartConflictButton",
+		"OriginStartSafeReturnButton"
+	]
+	var all_steps_complete := pending_steps.is_empty() and not tutorial.is_empty()
+	var snapshot := {
+		"schema_version": "phase21.origin_start_renderer.v1",
+		"client_authority": "ORIGIN_START_RENDERER_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"area_id": area_id,
+		"world_id": tutorial.get("world_id", ""),
+		"renderer_scene_id": tutorial.get("renderer_scene_id", "phase21_reusable_origin_start_renderer"),
+		"renderer_scene_path": tutorial.get("renderer_scene_path", ""),
+		"rendered_by_reusable_scene": true,
+		"rendered_controls": rendered_controls,
+		"all_renderer_controls_present": _controls_present(rendered_controls),
+		"map_preview": area_snapshot,
+		"quest_preview": quest_snapshot,
+		"law_preview": law_snapshot,
+		"tutorial_script_id": tutorial.get("script_id", ""),
+		"tutorial_steps": step_previews,
+		"completed_step_ids": completed_steps,
+		"pending_step_ids": pending_steps,
+		"tutorial_actions": tutorial_actions,
+		"encounter_script": encounter,
+		"encounter_ready": encounter_ready,
+		"encounter_resolved_preview": encounter_resolved,
+		"encounter_completion_state": encounter.get("completion_state", "") if encounter_resolved else encounter.get("failure_state", ""),
+		"warning_actions_previewed": warning_actions,
+		"high_risk_confirmation_required": tutorial.get("local_law_preview_bindings", {}).get("phase15_confirmation_required") == true,
+		"preview_outcomes": tutorial.get("preview_outcomes", {}),
+		"all_steps_complete_preview": all_steps_complete,
+		"can_apply_rewards_locally": false,
+		"can_apply_reputation_locally": false,
+		"can_apply_world_state_locally": false,
+		"requires_validator_review_for_official_completion": true,
+		"errors": errors,
+		"ok": errors.is_empty() and area_snapshot.get("ok") == true and quest_snapshot.get("ok") == true and law_snapshot.get("ok") == true and _controls_present(rendered_controls)
+	}
+	snapshot["origin_start_renderer_hash"] = _hash(snapshot)
+	return snapshot
+
 func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
 	load_canon_package()
 	var convergence: Dictionary = canon_package.get("convergence_equation", {})
@@ -279,6 +382,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var quest_snapshots: Array[Dictionary] = []
 	var law_snapshots: Array[Dictionary] = []
 	var convergence_snapshots: Array[Dictionary] = []
+	var renderer_snapshots: Array[Dictionary] = []
 	for area in canon_package.get("starting_areas", []):
 		var area_id := str(area.get("id", ""))
 		if area_id == "":
@@ -288,6 +392,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 			quest_snapshots.append(act_i_content_snapshot(area_id))
 			law_snapshots.append(local_law_warning_snapshot(area_id))
 			convergence_snapshots.append(convergence_equation_snapshot(str(area.get("world_id", ""))))
+			renderer_snapshots.append(origin_start_renderer_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
 	var species_resolutions: Array[Dictionary] = [
 		resolve_origin_for_species("human_terran"),
 		resolve_origin_for_species("grey_alien"),
@@ -316,6 +421,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	content_snapshots.append_array(quest_snapshots)
 	content_snapshots.append_array(law_snapshots)
 	content_snapshots.append_array(convergence_snapshots)
+	content_snapshots.append_array(renderer_snapshots)
 	content_snapshots.append_array(species_resolutions)
 	for item in content_snapshots:
 		all_ok = all_ok and item.get("ok") == true
@@ -335,6 +441,8 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		"local_law_hashes": _hashes(law_snapshots, "local_law_hash"),
 		"convergence_variant_count": convergence_snapshots.size(),
 		"convergence_hashes": _hashes(convergence_snapshots, "convergence_equation_hash"),
+		"origin_start_renderer_count": renderer_snapshots.size(),
+		"origin_start_renderer_hashes": _hashes(renderer_snapshots, "origin_start_renderer_hash"),
 		"origin_asset_ids": _origin_asset_ids(),
 		"all_origin_content_ok": all_ok,
 		"export_plumbing_only": true,
@@ -381,6 +489,39 @@ func _build_ui() -> void:
 	_confirm_button.text = "Confirm origin preview"
 	_confirm_button.custom_minimum_size = Vector2(220, 44)
 	_layout.add_child(_confirm_button)
+	_start_renderer_panel = PanelContainer.new()
+	_start_renderer_panel.name = "OriginStartRenderer"
+	_layout.add_child(_start_renderer_panel)
+	var renderer_layout := VBoxContainer.new()
+	renderer_layout.name = "OriginStartRendererLayout"
+	_start_renderer_panel.add_child(renderer_layout)
+	_start_map_grid = GridContainer.new()
+	_start_map_grid.name = "OriginStartMapGrid"
+	_start_map_grid.columns = 6
+	renderer_layout.add_child(_start_map_grid)
+	for index in range(30):
+		var tile := ColorRect.new()
+		tile.name = "OriginStartTile%02d" % index
+		tile.custom_minimum_size = Vector2(24, 24)
+		tile.color = Color(0.18, 0.24, 0.27, 1.0)
+		_start_map_grid.add_child(tile)
+	_arrival_button = _origin_start_button("OriginStartArrivalButton", "Arrival")
+	renderer_layout.add_child(_arrival_button)
+	_mentor_button = _origin_start_button("OriginStartMentorButton", "Mentor")
+	renderer_layout.add_child(_mentor_button)
+	_explore_button = _origin_start_button("OriginStartExploreButton", "Explore")
+	renderer_layout.add_child(_explore_button)
+	_conflict_button = _origin_start_button("OriginStartConflictButton", "Conflict")
+	renderer_layout.add_child(_conflict_button)
+	_safe_return_button = _origin_start_button("OriginStartSafeReturnButton", "Safe return")
+	renderer_layout.add_child(_safe_return_button)
+
+func _origin_start_button(control_name: String, display_text: String) -> Button:
+	var button := Button.new()
+	button.name = control_name
+	button.text = display_text
+	button.custom_minimum_size = Vector2(160, 44)
+	return button
 
 func _repo_path(relative_path: String) -> String:
 	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()
@@ -427,6 +568,12 @@ func _local_law(area_id: String) -> Dictionary:
 			return law
 	return {}
 
+func _origin_start_tutorial(area_id: String) -> Dictionary:
+	for tutorial in canon_package.get("origin_start_tutorial_scripts", []):
+		if tutorial is Dictionary and tutorial.get("area_id") == area_id:
+			return tutorial
+	return {}
+
 func _npcs_for_area(area_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for npc in canon_package.get("origin_npcs", []):
@@ -461,3 +608,9 @@ func _hashes(items: Array, field_name: String) -> Array[String]:
 
 func _hash(value: Variant) -> String:
 	return _hasher.stable_hash(value)
+
+func _has_required_actions(action_set: Dictionary, required_actions: Array) -> bool:
+	for action in required_actions:
+		if not action_set.has(str(action)):
+			return false
+	return true

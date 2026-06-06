@@ -4319,5 +4319,1671 @@
         ]
       }
     }
-  }
+  },
+  "origin_start_tutorial_scripts": [
+    {
+      "script_id": "origin_start_tutorial_alpha_primus_aurelion_gate",
+      "area_id": "alpha_primus_aurelion_gate",
+      "world_id": "alpha_primus",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Aurelion Gate",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_alpha_primus_aurelion_gate",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "alpha_primus_aurelion_gate_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "alpha_primus_aurelion_gate_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "alpha_primus_aurelion_gate_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "alpha_primus_aurelion_gate_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_omega_ultimus_varrak_crucible",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "world_id": "omega_ultimus",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Varrak Crucible",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_omega_ultimus_varrak_crucible",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "omega_ultimus_varrak_crucible_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "omega_ultimus_varrak_crucible_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "omega_ultimus_varrak_crucible_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "omega_ultimus_varrak_crucible_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_earth_ancient_greece_asterion_polis",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "world_id": "earth_ancient_greece",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Asterion Polis",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_earth_ancient_greece_asterion_polis",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "earth_ancient_greece_asterion_polis_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "earth_ancient_greece_asterion_polis_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "earth_ancient_greece_asterion_polis_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "earth_ancient_greece_asterion_polis_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_earth_antarctic_white_base_station_borealis_7",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "world_id": "earth_antarctic_white_base",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Station Borealis-7",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_earth_antarctic_white_base_station_borealis_7",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "earth_antarctic_white_base_station_borealis_7_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "earth_antarctic_white_base_station_borealis_7_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "earth_antarctic_white_base_station_borealis_7_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "earth_antarctic_white_base_station_borealis_7_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_earth_patala_naga_loka_manidhara_court",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "world_id": "earth_patala_naga_loka",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Manidhara Court",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_earth_patala_naga_loka_manidhara_court",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "earth_patala_naga_loka_manidhara_court_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "earth_patala_naga_loka_manidhara_court_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "earth_patala_naga_loka_manidhara_court_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "earth_patala_naga_loka_manidhara_court_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_nibiru_ekur_nibiru",
+      "area_id": "nibiru_ekur_nibiru",
+      "world_id": "nibiru",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Ekur-Nibiru",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_nibiru_ekur_nibiru",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "nibiru_ekur_nibiru_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "nibiru_ekur_nibiru_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "nibiru_ekur_nibiru_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "nibiru_ekur_nibiru_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_pleiades_erra_seren_erra",
+      "area_id": "pleiades_erra_seren_erra",
+      "world_id": "pleiades_erra",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Seren-Erra",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_pleiades_erra_seren_erra",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "pleiades_erra_seren_erra_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "pleiades_erra_seren_erra_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "pleiades_erra_seren_erra_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "pleiades_erra_seren_erra_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_pleiades_temmer_temmer_vale",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "world_id": "pleiades_temmer",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Temmer Vale",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_pleiades_temmer_temmer_vale",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "pleiades_temmer_temmer_vale_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "pleiades_temmer_temmer_vale_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "pleiades_temmer_temmer_vale_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "pleiades_temmer_temmer_vale_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_zeta_reticuli_zeta_node_nine",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "world_id": "zeta_reticuli",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Zeta Node Nine",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_zeta_reticuli_zeta_node_nine",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "zeta_reticuli_zeta_node_nine_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "zeta_reticuli_zeta_node_nine_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "zeta_reticuli_zeta_node_nine_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "zeta_reticuli_zeta_node_nine_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_alpha_draconis_thuban_dominion_spire",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "world_id": "alpha_draconis_thuban",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Thuban Dominion Spire",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_alpha_draconis_thuban_dominion_spire",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "alpha_draconis_thuban_dominion_spire_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "alpha_draconis_thuban_dominion_spire_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "alpha_draconis_thuban_dominion_spire_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "alpha_draconis_thuban_dominion_spire_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_orbus_media_stonebriar_freehold",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "world_id": "orbus_media",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Stonebriar Freehold",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_orbus_media_stonebriar_freehold",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "orbus_media_stonebriar_freehold_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "orbus_media_stonebriar_freehold_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "orbus_media_stonebriar_freehold_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "orbus_media_stonebriar_freehold_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_antares_khepra_brood_citadel",
+      "area_id": "antares_khepra_brood_citadel",
+      "world_id": "antares_khepra",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Khepra Brood-Citadel",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_antares_khepra_brood_citadel",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "antares_khepra_brood_citadel_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "antares_khepra_brood_citadel_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "antares_khepra_brood_citadel_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "antares_khepra_brood_citadel_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_astral_plane_veilcourt",
+      "area_id": "astral_plane_veilcourt",
+      "world_id": "astral_plane",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in The Veilcourt",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_astral_plane_veilcourt",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "astral_plane_veilcourt_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "astral_plane_veilcourt_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "astral_plane_veilcourt_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "astral_plane_veilcourt_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_arcturus_calitha_light_station",
+      "area_id": "arcturus_calitha_light_station",
+      "world_id": "arcturus",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Calitha Light Station",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_arcturus_calitha_light_station",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "arcturus_calitha_light_station_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "arcturus_calitha_light_station_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "arcturus_calitha_light_station_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "arcturus_calitha_light_station_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_sirius_namaru_tide_temple",
+      "area_id": "sirius_namaru_tide_temple",
+      "world_id": "sirius",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Namaru Tide Temple",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_sirius_namaru_tide_temple",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "sirius_namaru_tide_temple_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "sirius_namaru_tide_temple_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "sirius_namaru_tide_temple_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "sirius_namaru_tide_temple_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    },
+    {
+      "script_id": "origin_start_tutorial_machine_forge_synthetic_network_foundry_zero",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "schema_version": "phase21.origin_start_tutorial_script.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "renderer_scene_id": "phase21_reusable_origin_start_renderer",
+      "renderer_scene_path": "res://src/runtime/phase21_origin_production_view_20260606.gd",
+      "title": "First Steps in Foundry Zero",
+      "tutorial_steps": [
+        {
+          "step_id": "arrival_briefing",
+          "required_action": "acknowledge_arrival",
+          "anchor_id": "arrival",
+          "ui_control_id": "OriginStartArrivalButton",
+          "preview_state_key": "arrival_briefing_previewed"
+        },
+        {
+          "step_id": "mentor_contact",
+          "required_action": "speak_to_mentor",
+          "anchor_id": "mentor",
+          "ui_control_id": "OriginStartMentorButton",
+          "preview_state_key": "mentor_contact_previewed"
+        },
+        {
+          "step_id": "explore_origin_poi",
+          "required_action": "inspect_safe_return",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartExploreButton",
+          "preview_state_key": "safe_return_previewed"
+        },
+        {
+          "step_id": "resolve_first_conflict",
+          "required_action": "resolve_tutorial_conflict",
+          "anchor_id": "first_conflict",
+          "ui_control_id": "OriginStartConflictButton",
+          "preview_state_key": "first_conflict_previewed"
+        },
+        {
+          "step_id": "safe_return_confirmed",
+          "required_action": "confirm_safe_return_anchor",
+          "anchor_id": "safe_return",
+          "ui_control_id": "OriginStartSafeReturnButton",
+          "preview_state_key": "safe_return_anchor_confirmed"
+        }
+      ],
+      "encounter_script": {
+        "encounter_id": "tutorial_conflict_machine_forge_synthetic_network_foundry_zero",
+        "objective_id": "resolve_first_conflict",
+        "encounter_type": "first_origin_combat_tutorial",
+        "opponent_archetype_role": "first_conflict_actor",
+        "tutorial_actions": [
+          "guard",
+          "basic_attack",
+          "nonlethal_finish"
+        ],
+        "high_risk_warning_key": "origin.warning.high_risk_combat",
+        "law_warning_keys": [
+          "origin.warning.restricted_zone",
+          "origin.warning.hostile_entry"
+        ],
+        "failure_state": "tutorial_conflict_requires_retry_preview",
+        "completion_state": "tutorial_conflict_resolved_preview"
+      },
+      "local_law_preview_bindings": {
+        "safe_actions": [
+          "talk",
+          "inspect",
+          "move",
+          "open_local_map"
+        ],
+        "warning_actions": [
+          "enter_restricted_zone",
+          "draw_weapon_near_protected_npc",
+          "use_restricted_tech_or_magic"
+        ],
+        "hostile_actions": [
+          "attack_protected_npc",
+          "steal_origin_relic"
+        ],
+        "phase15_confirmation_required": true
+      },
+      "preview_outcomes": {
+        "completion_flag": "machine_forge_synthetic_network_foundry_zero_origin_start_tutorial_preview_complete",
+        "act_i_completion_flag": "machine_forge_synthetic_network_foundry_zero_act_i_seed_complete",
+        "reputation_preview": [
+          {
+            "faction_id": "machine_forge_synthetic_network_foundry_zero_home_order",
+            "delta": 1,
+            "authority": "preview_requires_validation"
+          },
+          {
+            "faction_id": "machine_forge_synthetic_network_foundry_zero_pressure",
+            "delta": -1,
+            "authority": "preview_requires_validation"
+          }
+        ],
+        "reward_authority": "preview_only_validator_required",
+        "can_apply_rewards_locally": false,
+        "can_apply_reputation_locally": false,
+        "can_apply_world_state_locally": false
+      }
+    }
+  ]
 }
