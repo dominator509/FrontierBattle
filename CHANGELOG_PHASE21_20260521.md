@@ -19,6 +19,12 @@
 - Base/EVM/Solidity/Foundry blockchain decision.
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
+
+## 2026-06-06 - Gameplay Breadth Matrix
+- Added `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json` with non-canonical Phase 10/11/21 breadth cases for ranged blocked line-of-sight, melee engagement, status effects, multi-objective extraction, retreat/failure, nonlethal resolution, and RPG legality/balance previews.
+- Added `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `npm run gameplay:validate`, and `npm run test:gameplay-breadth` to enforce deterministic fixture hashes, required case coverage, duplicate detection, and validator/indexer/settlement authority boundaries.
+- Extended Vitest plus Phase 10, Phase 11, and Phase 21 validation so missing cases, unsafe official progression authority, missing replay/reward review, and invalid fixture hashes fail locally.
+- Kept deeper authored encounter content, live balance/playtest telemetry, hosted validators, live anti-cheat/risk feeds, canonical rewards/progression, and deployed settlement as remaining local/external work according to their authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
 ## 2026-06-06 - Accessibility Surface Matrix

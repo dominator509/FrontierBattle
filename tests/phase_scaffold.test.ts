@@ -237,6 +237,14 @@ import {
   PHASE21_REQUIRED_LOCALIZATION_SURFACES,
   runPhase21RepoLocalizationCatalogCli,
 } from "../tools/localization/phase21_repo_localization_catalog_20260606";
+import {
+  evaluatePhase21GameplayBreadthMatrix,
+  parsePhase21GameplayBreadthMatrix,
+  PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH,
+  PHASE21_REQUIRED_COMBAT_CASES,
+  PHASE21_REQUIRED_RPG_LEGALITY_CASES,
+  runPhase21GameplayBreadthMatrixCli,
+} from "../tools/gameplay/phase21_gameplay_breadth_matrix_20260606";
 import type { Phase17AssetReference } from "../tools/content-validator/phase17_asset_reference_validator_20260521";
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
@@ -800,6 +808,70 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
     expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
+  });
+
+  it("validates Phase 21 gameplay breadth matrix coverage", () => {
+    const matrix = parsePhase21GameplayBreadthMatrix(readFileSync(PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase21GameplayBreadthMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.gameplay_breadth_matrix_check.v1",
+      authority: "non_canonical_gameplay_breadth_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingCombatCaseIds: [],
+      missingRpgLegalityCaseIds: [],
+      duplicateCaseIds: [],
+    });
+    expect(report.coveredCombatCaseIds.sort()).toEqual([...PHASE21_REQUIRED_COMBAT_CASES].sort());
+    expect(report.coveredRpgLegalityCaseIds.sort()).toEqual([...PHASE21_REQUIRED_RPG_LEGALITY_CASES].sort());
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const combatCase of matrix.combatCases) {
+      expect(combatCase.riskFlags).toContain("no_settlement");
+      expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(readFileSync(combatCase.fixtureRef, "utf8").length).toBeGreaterThan(0);
+    }
+    for (const rpgCase of matrix.rpgLegalityCases) {
+      expect(rpgCase.canonicalAuthority).toBe(false);
+      expect(rpgCase.reviewRequirements).toContain("indexer_review_for_progression");
+    }
+  });
+
+  it("blocks Phase 21 gameplay breadth matrices missing required authority or cases", () => {
+    const matrix = parsePhase21GameplayBreadthMatrix(readFileSync(PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH, "utf8"));
+    const missingCase = {
+      ...matrix,
+      combatCases: matrix.combatCases.filter((item) => item.caseId !== "nonlethal_resolution"),
+    };
+    const missingReport = evaluatePhase21GameplayBreadthMatrix(missingCase);
+    expect(missingReport.status).toBe("blocked");
+    expect(missingReport.blockers).toContain("matrix_missing_required_combat_cases");
+    expect(missingReport.missingCombatCaseIds).toContain("nonlethal_resolution");
+
+    const unsafeProgression = {
+      ...matrix,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanApplyOfficialProgression: true,
+      },
+    };
+    const unsafeReport = evaluatePhase21GameplayBreadthMatrix(unsafeProgression);
+    expect(unsafeReport.status).toBe("blocked");
+    expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_progression");
+  });
+
+  it("runs the Phase 21 gameplay breadth matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21GameplayBreadthMatrixCli(["--matrix", PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.gameplay_breadth_matrix_check.v1");
+    expect(output.join("")).toContain("phase21_gameplay_breadth_matrix_20260606");
   });
 
   it("wires Phase 08 fixture chain events through persistence into client sync", async () => {

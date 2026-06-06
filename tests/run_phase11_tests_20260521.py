@@ -18,6 +18,8 @@ required = [
     f"content/schemas/rpg_character_manifest_phase11_{VERSION}.schema.json",
     f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json",
     f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json",
+    "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
+    "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
     "phase11_rpg_types_20260521.gd",
@@ -100,6 +102,27 @@ for marker in [
 progression_view = (ROOT/"apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd").read_text(encoding="utf-8")
 if "build_validator_indexer_review_handoff" not in progression_view:
     errors.append("mounted Phase 11 progression view missing validator/indexer review handoff")
+gameplay_matrix = json.loads((ROOT/"content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json").read_text())
+rpg_case_ids = {case.get("caseId") for case in gameplay_matrix.get("rpgLegalityCases", [])}
+for case_id in [
+    "species_class_equipment_allowed",
+    "species_equipment_restricted",
+    "skill_requires_level",
+    "preview_reward_noncanonical",
+]:
+    if case_id not in rpg_case_ids:
+        errors.append(f"Phase 21 gameplay breadth matrix missing Phase 11 RPG legality case: {case_id}")
+for case in gameplay_matrix.get("rpgLegalityCases", []):
+    if case.get("phase") != "11":
+        errors.append(f"Phase 21 RPG breadth case has wrong phase: {case.get('caseId')}")
+    if case.get("canonicalAuthority") is not False:
+        errors.append(f"Phase 21 RPG breadth case claims canonical authority: {case.get('caseId')}")
+    if "indexer_review_for_progression" not in case.get("reviewRequirements", []):
+        errors.append(f"Phase 21 RPG breadth case missing indexer review: {case.get('caseId')}")
+    if "validator_review_for_rewards" not in case.get("reviewRequirements", []):
+        errors.append(f"Phase 21 RPG breadth case missing reward review: {case.get('caseId')}")
+    if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(case.get("fixtureHash", ""))):
+        errors.append(f"Phase 21 RPG breadth case fixture hash invalid: {case.get('caseId')}")
 if errors:
     print("Phase 11 validation failed:")
     for e in errors:

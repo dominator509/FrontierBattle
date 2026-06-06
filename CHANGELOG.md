@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Gameplay Breadth Matrix
+- Added `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json` for non-canonical Phase 10/11/21 gameplay breadth coverage.
+- Added `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `npm run gameplay:validate`, and `npm run test:gameplay-breadth`.
+- Covered ranged blocked line-of-sight, melee, status effects, multi-objective extraction, retreat/failure, nonlethal resolution, and RPG legality/balance preview cases.
+- Extended Vitest and Phase 10/11/21 static validation while preserving validator/indexer review and settlement authority boundaries.
+
 ## 2026-06-06 - Accessibility Surface Matrix
 - Added a Phase 21 Godot accessibility surface matrix covering Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, Phase 21 gameplay, and Phase 21 origin surfaces.
 - Captured screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, deterministic surface hashes, and non-authority boundaries.

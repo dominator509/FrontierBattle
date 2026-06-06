@@ -17,6 +17,8 @@ required = [
     'PHASE_21_VALIDATION_REPORT_PHASE21_20260521.md',
     'content/localization/phase21_repo_en_US_catalog_20260606.json',
     'tools/localization/phase21_repo_localization_catalog_20260606.ts',
+    'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
+    'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -100,6 +102,35 @@ for term in [
     'catalog_required_surfaces_covered',
 ]:
     assert term in localization_tool, f'localization validator missing term: {term}'
+
+gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.gameplay_breadth_matrix.v1',
+    'CLIENT_GAMEPLAY_FIXTURE_BREADTH_NOT_CANONICAL',
+    'ranged_blocked_los',
+    'melee_engagement',
+    'status_dot_and_stun',
+    'multi_objective_extract',
+    'retreat_failure',
+    'nonlethal_resolution',
+    'species_class_equipment_allowed',
+    'species_equipment_restricted',
+    'skill_requires_level',
+    'preview_reward_noncanonical',
+    'clientCanApplyOfficialProgression',
+    'clientCanSettleCanon',
+]:
+    assert term in gameplay_matrix, f'gameplay breadth matrix missing term: {term}'
+
+gameplay_tool = (ROOT / 'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE21_REQUIRED_COMBAT_CASES',
+    'PHASE21_REQUIRED_RPG_LEGALITY_CASES',
+    'matrix_missing_required_combat_cases',
+    'matrix_policy_allows_official_progression',
+    'settlement_required_before_official_reward',
+]:
+    assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

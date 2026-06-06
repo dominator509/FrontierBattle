@@ -27,13 +27,16 @@ required = [
     'content/schemas/combat_result_phase10_20260521.schema.json',
     'content/combat-fixtures/dev_combat_result_phase10_20260521.json',
     'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json',
+    'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
+    'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
 ]
 for rel in required:
     if not (ROOT/rel).exists(): errors.append(f'Missing required file: {rel}')
 
 for rel in required:
     name=Path(rel).name
-    if 'phase10' not in name.lower() and '20260521' not in name:
+    is_cross_phase21_bridge = name.startswith('phase21_gameplay_breadth_matrix_20260606')
+    if not is_cross_phase21_bridge and 'phase10' not in name.lower() and '20260521' not in name:
         errors.append(f'Unversioned Phase 10 artifact name: {rel}')
 
 control_files = [
@@ -97,6 +100,28 @@ view_source=(ROOT/'apps/godot-client/project/src/combat/phase10_tactical_combat_
 for phrase in ['line_of_sight_blocked', '_has_line_of_sight']:
     if phrase not in view_source:
         errors.append(f'Tactical combat view missing line-of-sight runtime phrase: {phrase}')
+
+gameplay_matrix=json.loads((ROOT/'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text())
+combat_case_ids={case.get('caseId') for case in gameplay_matrix.get('combatCases', [])}
+for case_id in [
+    'ranged_blocked_los',
+    'melee_engagement',
+    'status_dot_and_stun',
+    'multi_objective_extract',
+    'retreat_failure',
+    'nonlethal_resolution',
+]:
+    if case_id not in combat_case_ids:
+        errors.append(f'Phase 21 gameplay breadth matrix missing Phase 10 case: {case_id}')
+for case in gameplay_matrix.get('combatCases', []):
+    if case.get('phase') != '10':
+        errors.append(f"Phase 21 combat breadth case has wrong phase: {case.get('caseId')}")
+    if 'no_settlement' not in case.get('riskFlags', []):
+        errors.append(f"Phase 21 combat breadth case can imply settlement: {case.get('caseId')}")
+    if 'anti_cheat_replay_required' not in case.get('reviewRequirements', []):
+        errors.append(f"Phase 21 combat breadth case missing replay review: {case.get('caseId')}")
+    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('fixtureHash',''))):
+        errors.append(f"Phase 21 combat breadth case fixture hash invalid: {case.get('caseId')}")
 
 if errors:
     print('Phase 10 validation failed:')
