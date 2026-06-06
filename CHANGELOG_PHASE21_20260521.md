@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Creator Content CLI Hardening
+- Added `tools/content-validator/phase17_creator_content_cli_20260606.ts`, an Ajv draft-2020 JSON Schema backed Phase 17 operator CLI for validating editor content packs and validation reports.
+- Added `npm run creator:content` and expanded `npm run test:creator-content` so the CLI packages manifest and asset-manifest hashes, derives asset-reference safety, evaluates creator content readiness, and emits governance proposal previews only when the non-canonical review path is clean.
+- Extended Phase 17 and Phase 21 validation markers for the CLI schema checks, proposal adapter use, and explicit no-canon/no-settlement/no-activation authority boundaries.
+- Kept richer editor UX, broader fixture libraries, governance activation, official canon registration, platform review, and executable mod-script sandbox design as remaining work or external boundaries.
+
 ## 2026-06-06 - World Streaming Stress Matrix
 - Added `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with non-canonical Phase 12/21 stress cases for a nine-chunk neighbor ring, twenty-five-chunk desktop sweep, Web export streaming cap, and procedural seed replay stability.
 - Added `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`, `npm run world:stress-validate`, and `npm run test:world-stress` to enforce required stress cases, mobile/desktop/Web platform budgets, deterministic stress hashes, minimap projection coverage, memory estimates, and preview-only procedural authority.

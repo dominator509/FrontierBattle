@@ -21,6 +21,7 @@ required = [
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
+    'tools/content-validator/phase17_creator_content_cli_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -159,6 +160,18 @@ for term in [
     'memory_exceeds_${budgetId}',
 ]:
     assert term in world_stress_tool, f'world streaming stress validator missing term: {term}'
+
+creator_content_cli = (ROOT / 'tools/content-validator/phase17_creator_content_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase17.creator_content_cli.v1',
+    'non_canonical_creator_content_operator_cli',
+    'content_pack_json_schema_valid',
+    'validation_report_json_schema_valid',
+    'creator_content_cli_is_non_canonical_preview',
+    'buildSubmissionDraft',
+    'activationAuthority: false',
+]:
+    assert term in creator_content_cli, f'creator content CLI missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

@@ -18,6 +18,7 @@ required = [
     f"BUILD_ROADMAP_PHASE17_{DATE}.md",
     f"tools/content-validator/phase17_asset_reference_validator_{DATE}.ts",
     f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts",
+    "tools/content-validator/phase17_creator_content_cli_20260606.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
     f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json",
@@ -51,6 +52,19 @@ for phrase in ["Easy creation. Hard canonization.", "LOCAL / NON-CANONICAL CONTE
 
 validator = (ROOT / f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts").read_text(encoding="utf-8")
 assert "validateCanonBoundary" in validator and "declaresNoCanonicalEffect" in validator
+creator_cli = (ROOT / "tools/content-validator/phase17_creator_content_cli_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_content_cli.v1",
+    "Ajv",
+    "content_pack_json_schema_valid",
+    "validation_report_json_schema_valid",
+    "creator_content_cli_is_non_canonical_preview",
+    "buildSubmissionDraft",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+]:
+    assert phrase in creator_cli, f"creator content CLI missing {phrase}"
 packager = (ROOT / f"tools/proposal-builder/phase17_content_packager_{DATE}.ts").read_text(encoding="utf-8")
 assert "sha256" in packager
 pack_schema = json.loads((ROOT / f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json").read_text(encoding="utf-8"))

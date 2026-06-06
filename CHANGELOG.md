@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Creator Content CLI Hardening
+- Added `tools/content-validator/phase17_creator_content_cli_20260606.ts`, an Ajv draft-2020 JSON Schema backed operator CLI for Phase 17 creator content.
+- Added `npm run creator:content` and expanded `npm run test:creator-content` for packaging hashes, asset-safety checks, readiness evaluation, and proposal-preview output.
+- Preserved non-canonical boundaries for proposal previews with no client canon, settlement, activation, reward, ownership, or world-state authority.
+- Extended Phase 17 and Phase 21 static validation so the CLI remains in the release control set.
+
 ## 2026-06-06 - World Streaming Stress Matrix
 - Added `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` for non-canonical Phase 12/21 chunk, minimap, procedural, and memory-budget stress coverage.
 - Added `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`, `npm run world:stress-validate`, and `npm run test:world-stress`.
