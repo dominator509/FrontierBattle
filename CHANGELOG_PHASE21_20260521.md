@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 19 Local Security Evidence Package
+- Added a Phase 19 local security evidence package for abuse-control, redacted secret-scan, managed-secret, external scan/audit rehearsal, and local stress/security reference coverage.
+- Added a TypeScript validator plus `npm run security:evidence-package` and `npm run test:security-evidence-package`.
+- Extended Vitest and Phase 19/21 validation so missing security evidence categories, missing external-boundary disclosures, failed gate inputs, and audit/release authority claims fail locally.
+- Kept completed smart-contract audit, production penetration testing, live multiplayer load/desync testing, mobile device profiling, deployed anti-cheat service, and legal/security/privacy signoff external.
+
 ## 2026-06-06 - Phase 12 Region Content Breadth Matrix
 - Added a Phase 12 region content breadth matrix for terrain, biome, POI, dungeon, city, base, ship, travel route, encounter anchor, and map-event fixture coverage.
 - Added a TypeScript validator plus `npm run world:content-breadth` and `npm run test:world-content-breadth`.

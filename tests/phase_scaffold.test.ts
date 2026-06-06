@@ -137,6 +137,14 @@ import {
   type Phase21ExternalScanProvider,
 } from "../tools/security/phase21_external_scan_audit_gate_20260526";
 import {
+  evaluatePhase19LocalSecurityEvidencePackage,
+  parsePhase19LocalSecurityEvidencePackage,
+  PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+  PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES,
+  PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES,
+  runPhase19LocalSecurityEvidencePackageCli,
+} from "../tools/security/phase19_local_security_evidence_package_20260606";
+import {
   evaluatePhase20CiCdEvidence,
   evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
@@ -9243,6 +9251,92 @@ describe("Phase scaffold authority boundaries", () => {
       "release_requires_clean_external_findings",
       "external_scan_audit_ready_for_rehearsal",
     ]);
+  });
+
+  it("accepts Phase 19 local security evidence only as non-audit packaging", () => {
+    const evidencePackage = parsePhase19LocalSecurityEvidencePackage(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase19.local_security_evidence_package_report.v1",
+      authority: "non_canonical_phase19_local_security_evidence_packager",
+      status: "passed",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      auditAuthority: false,
+    });
+    expect(report.blockers).toEqual([]);
+    expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.coveredEvidenceCategories).toEqual([...PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES].sort());
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.missingExternalBoundaries).toEqual([]);
+    expect(report.gateStatuses).toEqual({
+      phase19SecurityGatePassed: true,
+      secretScanStatus: "passed",
+      managedSecretStatus: "ready_for_secret_provisioning",
+      externalScanAuditStatus: "ready_for_external_scan_rehearsal",
+    });
+    expect(report.warnings).toContain("local_security_evidence_package_is_not_audit_evidence");
+    expect(report.warnings).toContain("local_security_evidence_package_is_not_release_approval");
+  });
+
+  it("blocks Phase 19 local security evidence packages that claim audit or release authority", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.auditAuthority = true as false;
+    evidencePackage.releaseApprovalAuthority = true as false;
+    evidencePackage.validationPolicy.clientCanApproveAudit = true as false;
+    evidencePackage.validationPolicy.clientCanApproveRelease = true as false;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.filter(
+      (entry) => entry.category !== "telemetry_crash_paths",
+    );
+    evidencePackage.externalBoundaries = evidencePackage.externalBoundaries.filter(
+      (entry) => entry !== PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES[0],
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("package_claims_audit_authority");
+    expect(report.blockers).toContain("package_claims_release_approval");
+    expect(report.blockers).toContain("policy_allows_client_audit_approval");
+    expect(report.blockers).toContain("policy_allows_client_release_approval");
+    expect(report.blockers).toContain("local_security_evidence_refs_missing");
+    expect(report.blockers).toContain("external_security_boundaries_missing");
+    expect(report.missingEvidenceCategories).toEqual(["telemetry_crash_paths"]);
+    expect(report.missingExternalBoundaries).toEqual([PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES[0]]);
+  });
+
+  it("runs the Phase 19 local security evidence CLI with redacted secret-scan excerpts", async () => {
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+
+    const report = await runPhase19LocalSecurityEvidencePackageCli(["--out", "security-report.json", "--pretty"], {
+      readText: async () => readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: (text) => {
+        stderr += text;
+      },
+    });
+
+    expect(report.status).toBe("passed");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("security-report.json")).toContain("\"status\": \"passed\"");
+    expect(writes.get("security-report.json")).toContain("\"excerpt\": \"[redacted]\"");
+    expect(writes.get("security-report.json")).not.toContain("redacted-placeholder");
+    expect(writes.get("security-report.json")).not.toContain("DEPLOYER_PRIVATE_KEY ??");
   });
 
   it("classifies Phase 21 Godot export presets as non-production scaffold profiles", () => {

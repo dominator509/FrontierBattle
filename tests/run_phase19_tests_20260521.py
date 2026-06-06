@@ -24,6 +24,8 @@ required = [
     f'engine/testing-runtime/phase19_determinism_test_harness_{DATE}.gd',
     f'engine/testing-runtime/phase19_performance_probe_{DATE}.gd',
     f'engine/testing-runtime/phase19_security_event_model_{DATE}.gd',
+    'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
+    'tools/security/phase19_local_security_evidence_package_20260606.ts',
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f'Missing Phase 19 artifacts: {missing}'
@@ -87,6 +89,30 @@ for term in [
     'clientSettlementAllowed: false',
 ]:
     assert term in replay_enforcer, f'Missing anti-cheat replay enforcement term: {term}'
+security_evidence_package = (ROOT / 'content/security-fixtures/phase19_local_security_evidence_package_20260606.json').read_text()
+for term in [
+    'phase19.local_security_evidence_package.v1',
+    'LOCAL_SECURITY_EVIDENCE_PACKAGE_NOT_AUDIT',
+    'anti_cheat_replay',
+    'transport_simulation',
+    'world_streaming_stress',
+    'telemetry_crash_paths',
+    'completed_smart_contract_audit',
+    'legal_security_privacy_signoff',
+    '"auditAuthority": false',
+    '"releaseApprovalAuthority": false',
+]:
+    assert term in security_evidence_package, f'Missing local security evidence package term: {term}'
+security_evidence_tool = (ROOT / 'tools/security/phase19_local_security_evidence_package_20260606.ts').read_text()
+for term in [
+    'phase19.local_security_evidence_package_report.v1',
+    'non_canonical_phase19_local_security_evidence_packager',
+    'local_security_evidence_package_is_not_audit_evidence',
+    'package_claims_audit_authority',
+    'package_claims_release_approval',
+    'redactSecretScanReport',
+]:
+    assert term in security_evidence_tool, f'Missing local security evidence tool term: {term}'
 test_registry = (ROOT / f'tools/testing/phase19_test_registry_{DATE}.ts').read_text()
 for term in ['REQUIRED_PHASE19_TEST_DOMAINS', 'do not directly settle canon', 'hardcore death']:
     assert term in test_registry, f'Missing test registry term: {term}'

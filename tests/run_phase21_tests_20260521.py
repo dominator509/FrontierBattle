@@ -53,6 +53,8 @@ required = [
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
     'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts',
+    'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
+    'tools/security/phase19_local_security_evidence_package_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -301,6 +303,34 @@ for term in [
     'production_trust_roots_chain_registration_and_audits_required',
 ]:
     assert term in manifest_trust_tool, f'manifest trust validator missing term: {term}'
+
+local_security_evidence_package = (ROOT / 'content/security-fixtures/phase19_local_security_evidence_package_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase19.local_security_evidence_package.v1',
+    'LOCAL_SECURITY_EVIDENCE_PACKAGE_NOT_AUDIT',
+    'transport_simulation',
+    'gameplay_breadth',
+    'world_streaming_stress',
+    'telemetry_crash_paths',
+    'completed_smart_contract_audit',
+    'production_penetration_test',
+    'legal_security_privacy_signoff',
+    '"clientCanApproveAudit": false',
+]:
+    assert term in local_security_evidence_package, f'local security evidence package missing term: {term}'
+
+local_security_evidence_tool = (ROOT / 'tools/security/phase19_local_security_evidence_package_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES',
+    'phase19.local_security_evidence_package_report.v1',
+    'non_canonical_phase19_local_security_evidence_packager',
+    'secret_scan_passed',
+    'managed_secret_gate_ready',
+    'external_scan_audit_gate_ready_for_rehearsal',
+    'package_claims_audit_authority',
+    'redactSecretScanReport',
+]:
+    assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
 
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

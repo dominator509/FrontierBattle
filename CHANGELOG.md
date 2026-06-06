@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 19 Local Security Evidence Package
+- Added `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` for deterministic local security evidence packaging.
+- Added `tools/security/phase19_local_security_evidence_package_20260606.ts`, `npm run security:evidence-package`, and `npm run test:security-evidence-package`.
+- Aggregates Phase 19 abuse controls, redacted secret-scan evidence, managed-secret readiness, external scan/audit rehearsal readiness, and local stress/security evidence refs without audit/release/canonical/settlement authority.
+- Extended Vitest plus Phase 19/21 static validation while keeping completed audits, penetration tests, live load/desync tests, mobile profiling, deployed anti-cheat service, and legal/security/privacy signoff external.
+
 ## 2026-06-06 - Phase 12 Region Content Breadth Matrix
 - Added `content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json` for local Phase 12 region content breadth coverage.
 - Added `tools/world/phase12_region_content_breadth_matrix_20260606.ts`, `npm run world:content-breadth`, and `npm run test:world-content-breadth`.

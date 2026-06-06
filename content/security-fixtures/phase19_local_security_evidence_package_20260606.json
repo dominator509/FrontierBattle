@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "phase19.local_security_evidence_package.v1",
+  "packageId": "phase19-local-security-evidence-20260606",
+  "authority": "LOCAL_SECURITY_EVIDENCE_PACKAGE_NOT_AUDIT",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "releaseApprovalAuthority": false,
+  "auditAuthority": false,
+  "abuseCaseMatrixRef": "security/phase19_abuse_case_matrix_20260521.json",
+  "abuseCaseMatrix": {
+    "prohibited_collection": ["seed_phrases", "private_keys", "wallet_secrets", "auth_tokens"],
+    "untrusted": ["client", "local_cache", "indexer", "host", "telemetry", "creator_package_upload"],
+    "high_risk_outcomes": ["lootable_pvp", "rare_drop", "bounty_claim", "hardcore_death", "title_transfer", "canon_activation"],
+    "required_controls": ["deterministic_replay", "hash_verification", "schema_validation", "anomaly_scoring", "delayed_settlement", "timelock", "redaction"]
+  },
+  "secretScanFixtureFiles": [
+    {
+      "path": "content/security-fixtures/redacted_env_reference.fixture.ts",
+      "text": "const deployerPrivateKey = process.env.DEPLOYER_PRIVATE_KEY ?? 'redacted-placeholder';"
+    },
+    {
+      "path": "security/phase19_security_checklist_20260521.md",
+      "text": "Never commit private keys, seed phrases, auth tokens, or wallet secrets."
+    }
+  ],
+  "managedSecrets": {
+    "references": [
+      ["indexer_rpc", "PHASE08_INDEXER_RPC_URL", "PHASE08_INDEXER_RPC_URL", "github_actions", false],
+      ["indexer_database", "PHASE08_INDEXER_DATABASE_URL", "PHASE08_INDEXER_DATABASE_URL", "github_actions", false],
+      ["base_sepolia_rpc", "BASE_SEPOLIA_RPC_URL", "BASE_SEPOLIA_RPC_URL", "github_actions", false],
+      ["deployer_private_key", "DEPLOYER_PRIVATE_KEY", "DEPLOYER_PRIVATE_KEY", "github_actions", true],
+      ["basescan_api_key", "BASESCAN_API_KEY", "BASESCAN_API_KEY", "github_actions", false],
+      ["hosting_api_key", "RENDER_API_KEY", "RENDER_API_KEY", "render_secret", false],
+      ["android_signing", "GODOT_ANDROID_KEYSTORE", "GODOT_ANDROID_KEYSTORE", "platform_signing_store", true],
+      ["apple_signing", "APPLE_DEVELOPER_TEAM_ID", "APPLE_DEVELOPER_TEAM_ID", "platform_signing_store", true],
+      ["release_manifest_signing", "RELEASE_MANIFEST_SIGNING_KEY", "RELEASE_MANIFEST_SIGNING_KEY", "cloud_secret_manager", true],
+      ["external_scan_or_audit", "EXTERNAL_SECURITY_SCAN_TOKEN", "EXTERNAL_SECURITY_SCAN_TOKEN", "cloud_secret_manager", false]
+    ],
+    "repositorySecretScanPassed": true,
+    "productionEnvironmentsProtected": true,
+    "rotationRunbookPresent": true,
+    "signingEventsRedacted": true
+  },
+  "externalScanAudit": {
+    "evidence": [
+      ["codeql", "security/codeql.sarif"],
+      ["secret_scanning", "security/secret_scanning.sarif"],
+      ["dependency_review", "security/dependency_review.sarif"],
+      ["solidity_static_analysis", "security/solidity_static_analysis.sarif"],
+      ["independent_audit", "audit/independent_audit_scope.md"]
+    ],
+    "branchProtectionRequiresExternalChecks": true,
+    "sarifUploadConfigured": true,
+    "auditScopeCoversContracts": true,
+    "auditScopeCoversIndexerApi": true,
+    "auditScopeCoversGodotClient": true,
+    "releaseApprovalRequiresCleanExternalFindings": true
+  },
+  "localEvidenceRefs": [
+    {
+      "evidenceId": "phase15_anti_cheat_replay_enforcer",
+      "category": "anti_cheat_replay",
+      "path": "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
+      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "evidenceId": "phase15_transport_simulation",
+      "category": "transport_simulation",
+      "path": "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json",
+      "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "evidenceId": "phase21_gameplay_breadth",
+      "category": "gameplay_breadth",
+      "path": "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
+      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "evidenceId": "phase21_world_streaming_stress",
+      "category": "world_streaming_stress",
+      "path": "content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json",
+      "contentHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "evidenceId": "phase18_crash_family_matrix",
+      "category": "telemetry_crash_paths",
+      "path": "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
+      "contentHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "evidenceId": "phase21_managed_secret_storage_gate",
+      "category": "managed_secret_gate",
+      "path": "tools/security/phase21_managed_secret_storage_gate_20260526.ts",
+      "contentHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    {
+      "evidenceId": "phase21_external_scan_audit_gate",
+      "category": "external_scan_gate",
+      "path": "tools/security/phase21_external_scan_audit_gate_20260526.ts",
+      "contentHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "externalBoundaries": [
+    "completed_smart_contract_audit",
+    "production_penetration_test",
+    "live_multiplayer_load_desync_test",
+    "mobile_device_profile",
+    "deployed_anti_cheat_service",
+    "legal_security_privacy_signoff"
+  ],
+  "validationPolicy": {
+    "requiresSecretScan": true,
+    "requiresManagedSecretGate": true,
+    "requiresExternalScanGate": true,
+    "requiresLocalStressEvidenceRefs": true,
+    "requiresExternalBoundaryDisclosure": true,
+    "clientCanApproveAudit": false,
+    "clientCanApproveRelease": false,
+    "clientCanSettleSecurityOutcome": false
+  }
+}
