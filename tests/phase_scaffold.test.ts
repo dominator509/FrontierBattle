@@ -389,6 +389,7 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
 };
 
 async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Promise<void> {
+  await mkdir(join(projectPath, "src", "adapters"), { recursive: true });
   await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
   await mkdir(join(projectPath, "src", "exported_runtime"), { recursive: true });
   await mkdir(join(projectPath, "assets"), { recursive: true });
@@ -398,6 +399,16 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
   await writeFile(
     join(projectPath, "src", "runtime", "phase21_gameplay_flow_view_20260605.gd"),
     readFileSync("apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "src", "adapters", "Phase21IndexerApiAdapter.gd"),
+    readFileSync("apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "src", "adapters", "Phase21IndexerHttpClient.gd"),
+    readFileSync("apps/godot-client/project/src/adapters/Phase21IndexerHttpClient.gd", "utf8"),
     "utf8",
   );
   await writeFile(
@@ -7822,10 +7833,20 @@ keystore/release_password="not-empty"
         contentAssetPath: "res://assets/phase21_frontier_panel.svg",
         contentAssetPresent: true,
       });
+      expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(2);
       expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      for (const dependency of report.productionSceneEvidence?.runtimeDependencies ?? []) {
+        expect(dependency).toMatchObject({
+          present: true,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        });
+        expect(dependency.resourcePath).toMatch(/^res:\/\/src\/adapters\/Phase21Indexer(ApiAdapter|HttpClient)\.gd$/);
+        expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      }
       for (const dependency of report.productionSceneEvidence?.exportedRuntimeDependencies ?? []) {
         expect(dependency).toMatchObject({
           present: true,
@@ -7846,6 +7867,8 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_production_content_manifest_non_canonical");
       expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
       expect(report.checks).toContain("godot_production_content_asset_hashed");
+      expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerApiAdapter.gd");
+      expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerHttpClient.gd");
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
       );

@@ -122,10 +122,19 @@ export interface Phase21GodotProductionSceneExportEvidence {
   contentAssetPath?: string;
   contentAssetPresent: boolean;
   contentAssetSha256?: string;
+  runtimeDependencies: Phase21GodotRuntimeDependencyEvidence[];
   exportedRuntimeDependencies: Phase21GodotExportedRuntimeDependencyEvidence[];
   checks: string[];
   blockers: string[];
   warnings: string[];
+}
+
+export interface Phase21GodotRuntimeDependencyEvidence {
+  resourcePath: string;
+  present: boolean;
+  sha256?: string;
+  canonicalAuthority: false;
+  settlementAuthority: false;
 }
 
 export interface Phase21GodotExportedRuntimeDependencyEvidence {
@@ -181,6 +190,10 @@ interface ParsedArgs {
 const DEFAULT_PROJECT_PATH = "apps/godot-client/project";
 const DEFAULT_GODOT_BIN = "godot";
 const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS = [
+  "res://src/adapters/Phase21IndexerApiAdapter.gd",
+  "res://src/adapters/Phase21IndexerHttpClient.gd",
+] as const;
 export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
   {
     resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
@@ -638,6 +651,29 @@ async function collectProductionSceneExportEvidence(input: {
     }
   } else blockers.push("godot_production_content_asset_path_missing");
 
+  const runtimeDependencies = await Promise.all(
+    PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS.map(async (resourcePath): Promise<Phase21GodotRuntimeDependencyEvidence> => {
+      const baseEvidence = {
+        resourcePath,
+        canonicalAuthority: false as const,
+        settlementAuthority: false as const,
+      };
+      try {
+        const bytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, resourcePath));
+        if (bytes.length <= 0) {
+          blockers.push(`godot_production_runtime_dependency_empty:${resourcePath}`);
+          return { ...baseEvidence, present: false };
+        }
+        const sha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+        checks.push(`godot_production_runtime_dependency_hashed:${resourcePath}`);
+        return { ...baseEvidence, present: true, sha256 };
+      } catch (error) {
+        blockers.push(`godot_production_runtime_dependency_missing:${resourcePath}:${messageFromError(error)}`);
+        return { ...baseEvidence, present: false };
+      }
+    }),
+  );
+
   const driftReport = await buildPhase21GodotExportedRuntimeDriftReport({ projectPath: input.projectPath }, input.io);
   const exportedRuntimeDependencies = driftReport.dependencies;
   checks.push(...driftReport.checks);
@@ -664,6 +700,7 @@ async function collectProductionSceneExportEvidence(input: {
     contentAssetPath,
     contentAssetPresent,
     contentAssetSha256,
+    runtimeDependencies,
     exportedRuntimeDependencies,
     checks,
     blockers,

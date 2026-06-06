@@ -44,11 +44,11 @@
   ],
   "checks": [
     "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
-    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
     "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
     "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
-    "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
     "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+    "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_network_risk_gate_20260521.gd",
     "godot_exported_runtime_dependencies_source_logic_clean"
   ],
   "blockers": [],
