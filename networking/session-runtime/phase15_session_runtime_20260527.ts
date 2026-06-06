@@ -37,6 +37,12 @@ export interface Phase15RuntimeCommand {
   client_timestamp_ms: number;
   previous_hash: string;
   signature_placeholder?: string;
+  command_signature?: {
+    algorithm: "ed25519_test_fixture";
+    signature_scope: "phase15_runtime_command_without_signature";
+    signature_base64: string;
+    local_fixture: true;
+  };
   risk_confirmations?: string[];
 }
 

@@ -99,6 +99,7 @@ for policy_key in [
     "requiresReconnectSimulation",
     "requiresDesyncRepairSimulation",
     "requiresReplayEnforcement",
+    "requiresCommandSignatureVerification",
 ]:
     assert transport_matrix["validationPolicy"][policy_key] is True, f"transport matrix missing policy {policy_key}"
 assert transport_matrix["validationPolicy"]["clientCanSettleCanon"] is False
@@ -107,6 +108,8 @@ assert "coop_latency_reconnect_replay" in transport_case_ids
 assert "lootable_packet_loss_desync_repair_quarantine" in transport_case_ids
 assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in transport_matrix["cases"])
 assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
+assert all(case.get("participantPublicKeys") for case in transport_matrix["cases"]), "transport matrix missing participant public keys"
+assert all(command.get("commandSignature", {}).get("algorithm") == "ed25519_test_fixture" for case in transport_matrix["cases"] for command in case["commands"]), "transport commands missing local ed25519 signatures"
 
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
@@ -158,6 +161,9 @@ for term in [
     "packet_loss_simulation",
     "reconnect_simulation",
     "desync_repair_snapshot_submitted",
+    "command_signature_verified",
+    "command_signature_verification_failed",
+    "phase15_runtime_command_without_signature",
     "deployed_relay_matchmaking_required_for_production",
     "settlementAuthority: false",
 ]:

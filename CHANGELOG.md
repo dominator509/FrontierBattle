@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 15 Command Signature Verification
+- Extended the Phase 15 transport simulation matrix with non-production participant SPKI public keys and per-command Ed25519 fixture signatures.
+- Updated `networking/transport/phase15_transport_simulation_harness_20260606.ts` to verify delivered command signatures before commands reach `Phase15SessionRuntime`.
+- Added tampered-signature Vitest coverage plus Phase 15/21 validation markers while keeping production wallet authentication, deployed transport, live validator replay, and anti-cheat service deployment external.
+
 ## 2026-06-06 - Manifest Trust Signature Verification
 - Upgraded `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts` from signature-metadata presence checks to real local Ed25519 fixture signature verification.
 - Replaced placeholder local manifest signatures with SPKI public keys and detached signatures for GUI, visual, canon, and content manifest trusted records.

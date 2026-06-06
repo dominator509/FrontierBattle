@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -29,6 +29,7 @@ export interface Phase15TransportSimulationMatrix {
     requiresReconnectSimulation: boolean;
     requiresDesyncRepairSimulation: boolean;
     requiresReplayEnforcement: boolean;
+    requiresCommandSignatureVerification: boolean;
     clientCanSettleCanon: boolean;
   };
   cases: Phase15TransportSimulationCase[];
@@ -46,6 +47,7 @@ export interface Phase15TransportSimulationCase {
     reconnectAtMs?: number;
     resyncSnapshotHash: string;
   };
+  participantPublicKeys: Record<string, string>;
   commands: Phase15TransportCommandFixture[];
   disconnects?: Array<{ participantId: string; atMs: number; reconnectAtMs: number }>;
   postStateHashes: Record<string, string>;
@@ -69,6 +71,12 @@ export interface Phase15TransportCommandFixture {
   clientTimestampMs: number;
   previousHashSource: "pre_state" | "last_participant_command";
   riskConfirmations?: string[];
+  commandSignature?: {
+    algorithm: "ed25519_test_fixture";
+    signatureScope: "phase15_runtime_command_without_signature";
+    signatureBase64: string;
+    localFixture: true;
+  };
 }
 
 export interface Phase15TransportSimulationCaseReport {
@@ -83,6 +91,7 @@ export interface Phase15TransportSimulationCaseReport {
   desyncDetectedBeforeRepair: boolean;
   repairEvidenceSubmitted: boolean;
   replayEnforcementGate: "validator_review" | "quarantine" | "blocked" | "no_settlement";
+  verifiedCommandSignatureCount: number;
   commandLogHash: string;
   transportTranscriptHash: string;
   replayEvidenceHash: string;
@@ -116,6 +125,7 @@ const REQUIRED_CAPABILITIES = [
   "reconnect_simulation",
   "desync_repair_simulation",
   "replay_enforcement",
+  "command_signature_verification",
 ] as const;
 
 export function parsePhase15TransportSimulationMatrix(text: string): Phase15TransportSimulationMatrix {
@@ -148,6 +158,9 @@ export function evaluatePhase15TransportSimulationMatrix(
   if (matrix.validationPolicy?.requiresReconnectSimulation !== true) blockers.push("matrix_policy_missing_reconnect_simulation");
   if (matrix.validationPolicy?.requiresDesyncRepairSimulation !== true) blockers.push("matrix_policy_missing_desync_repair_simulation");
   if (matrix.validationPolicy?.requiresReplayEnforcement !== true) blockers.push("matrix_policy_missing_replay_enforcement");
+  if (matrix.validationPolicy?.requiresCommandSignatureVerification !== true) {
+    blockers.push("matrix_policy_missing_command_signature_verification");
+  }
 
   const cases = Array.isArray(matrix.cases) ? matrix.cases : [];
   if (cases.length === 0) blockers.push("transport_cases_missing");
@@ -239,6 +252,7 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
   const rejectedCommandReasons: string[] = [];
   let acceptedCommandCount = 0;
   let droppedPacketCount = 0;
+  let verifiedCommandSignatureCount = 0;
   let maxObservedDeliveryMs = 0;
 
   validateCaseShape(item, blockers);
@@ -258,6 +272,21 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
       return;
     }
     const command = toRuntimeCommand(item, fixture, lastCommandByParticipant);
+    const signatureResult = verifyTransportCommandSignature(item, command);
+    transcript.push({
+      event: "signature_verification",
+      participantId: fixture.participantId,
+      sequence: fixture.sequence,
+      verified: signatureResult.verified,
+      reason: signatureResult.reason,
+    });
+    if (!signatureResult.verified) {
+      rejectedCommandReasons.push(signatureResult.reason ?? "command_signature_invalid");
+      blockers.push(signatureResult.reason ?? "command_signature_invalid");
+      return;
+    }
+    verifiedCommandSignatureCount += 1;
+    checks.push("command_signature_verified");
     const result = runtime.submitCommand(command, deliveryMs);
     transcript.push({ event: "deliver", participantId: fixture.participantId, sequence: fixture.sequence, result });
     if (result.accepted) {
@@ -323,6 +352,7 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
     desyncDetectedBeforeRepair,
     repairEvidenceSubmitted,
     replayEnforcementGate,
+    verifiedCommandSignatureCount,
     commandLogHash: buildPhase15CommandLogHash(commandLog),
     transportTranscriptHash: stableHash(transcript),
     replayEvidenceHash: stableHash(replayEvidence),
@@ -340,6 +370,26 @@ function validateCaseShape(item: Phase15TransportSimulationCase, blockers: strin
   if (!item.transportProfile.packetLossPattern?.includes("drop")) blockers.push("packet_loss_drop_missing");
   if (!SHA256_PATTERN.test(item.transportProfile.resyncSnapshotHash)) blockers.push("resync_snapshot_hash_invalid");
   if (!Object.values(item.postStateHashes).every((hash) => SHA256_PATTERN.test(hash))) blockers.push("post_state_hash_invalid");
+  const participants = new Set(item.sessionConfig.participants ?? []);
+  for (const participant of participants) {
+    const publicKey = item.participantPublicKeys?.[participant] ?? "";
+    if (!publicKey.startsWith("spki-base64:")) blockers.push(`participant_public_key_invalid:${participant}`);
+  }
+  for (const command of item.commands ?? []) {
+    if (!participants.has(command.participantId)) blockers.push(`command_participant_not_in_session:${command.participantId}`);
+    if (command.commandSignature?.algorithm !== "ed25519_test_fixture") {
+      blockers.push(`command_signature_algorithm_invalid:${command.participantId}:${command.sequence}`);
+    }
+    if (command.commandSignature?.signatureScope !== "phase15_runtime_command_without_signature") {
+      blockers.push(`command_signature_scope_invalid:${command.participantId}:${command.sequence}`);
+    }
+    if (command.commandSignature?.localFixture !== true) {
+      blockers.push(`command_signature_not_local_fixture:${command.participantId}:${command.sequence}`);
+    }
+    if (!command.commandSignature?.signatureBase64?.trim()) {
+      blockers.push(`command_signature_missing:${command.participantId}:${command.sequence}`);
+    }
+  }
 }
 
 function toRuntimeCommand(
@@ -361,7 +411,70 @@ function toRuntimeCommand(
     client_timestamp_ms: fixture.clientTimestampMs,
     previous_hash: previous,
     signature_placeholder: "local-transport-simulation",
+    command_signature: fixture.commandSignature
+      ? {
+          algorithm: fixture.commandSignature.algorithm,
+          signature_scope: fixture.commandSignature.signatureScope,
+          signature_base64: fixture.commandSignature.signatureBase64,
+          local_fixture: fixture.commandSignature.localFixture,
+        }
+      : undefined,
     risk_confirmations: fixture.riskConfirmations,
+  };
+}
+
+function verifyTransportCommandSignature(
+  item: Phase15TransportSimulationCase,
+  command: Phase15RuntimeCommand,
+): { verified: boolean; reason?: string } {
+  const signature = command.command_signature;
+  if (!signature) return { verified: false, reason: `command_signature_missing:${command.participant_id}:${command.sequence}` };
+  const publicKeyText = item.participantPublicKeys?.[command.participant_id] ?? "";
+  if (!publicKeyText.startsWith("spki-base64:")) {
+    return { verified: false, reason: `participant_public_key_invalid:${command.participant_id}` };
+  }
+  if (signature.algorithm !== "ed25519_test_fixture") {
+    return { verified: false, reason: `command_signature_algorithm_invalid:${command.participant_id}:${command.sequence}` };
+  }
+  if (signature.signature_scope !== "phase15_runtime_command_without_signature") {
+    return { verified: false, reason: `command_signature_scope_invalid:${command.participant_id}:${command.sequence}` };
+  }
+  if (signature.local_fixture !== true) {
+    return { verified: false, reason: `command_signature_not_local_fixture:${command.participant_id}:${command.sequence}` };
+  }
+  try {
+    const publicKey = createPublicKey({
+      key: Buffer.from(publicKeyText.slice("spki-base64:".length), "base64"),
+      format: "der",
+      type: "spki",
+    });
+    const payload = commandSignaturePayload(command);
+    const payloadBytes = Buffer.from(JSON.stringify(canonicalize(payload)));
+    const signatureBytes = Buffer.from(signature.signature_base64, "base64");
+    if (!verify(null, payloadBytes, publicKey, signatureBytes)) {
+      return { verified: false, reason: `command_signature_verification_failed:${command.participant_id}:${command.sequence}` };
+    }
+    return { verified: true };
+  } catch (error) {
+    return {
+      verified: false,
+      reason: `command_signature_verification_error:${command.participant_id}:${command.sequence}:${messageFromError(error)}`,
+    };
+  }
+}
+
+function commandSignaturePayload(command: Phase15RuntimeCommand): Record<string, unknown> {
+  return {
+    schemaVersion: "phase15.runtime_command_signature_payload.v1",
+    session_id: command.session_id,
+    participant_id: command.participant_id,
+    character_id: command.character_id,
+    sequence: command.sequence,
+    command_type: command.command_type,
+    payload: command.payload,
+    client_timestamp_ms: command.client_timestamp_ms,
+    previous_hash: command.previous_hash,
+    risk_confirmations: command.risk_confirmations ?? [],
   };
 }
 
@@ -380,6 +493,9 @@ function capabilitiesForCases(
   }
   if (reports.some((report) => report.checks.some((check) => check.includes("settlement_")))) {
     capabilities.add("replay_enforcement");
+  }
+  if (reports.some((report) => report.verifiedCommandSignatureCount > 0)) {
+    capabilities.add("command_signature_verification");
   }
   return [...capabilities].sort();
 }

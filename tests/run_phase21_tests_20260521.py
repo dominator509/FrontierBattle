@@ -650,6 +650,10 @@ for term in [
     'requiresPacketLossSimulation',
     'requiresReconnectSimulation',
     'requiresDesyncRepairSimulation',
+    'requiresCommandSignatureVerification',
+    'participantPublicKeys',
+    'commandSignature',
+    'ed25519_test_fixture',
     'clientCanSettleCanon',
 ]:
     assert term in transport_matrix, f'Phase 15 transport matrix missing term: {term}'
@@ -662,6 +666,9 @@ for term in [
     'packet_loss_simulation',
     'reconnect_simulation',
     'desync_repair_snapshot_submitted',
+    'command_signature_verified',
+    'command_signature_verification_failed',
+    'phase15_runtime_command_without_signature',
     'deployed_relay_matchmaking_required_for_production',
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'

@@ -5665,6 +5665,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.coveredCapabilities).toEqual([
+      "command_signature_verification",
       "desync_repair_simulation",
       "latency_simulation",
       "packet_loss_simulation",
@@ -5679,6 +5680,7 @@ describe("Phase scaffold authority boundaries", () => {
       droppedPacketCount: 1,
       desyncDetectedBeforeRepair: false,
       replayEnforcementGate: "validator_review",
+      verifiedCommandSignatureCount: 3,
     });
     expect(lootable).toMatchObject({
       status: "passed",
@@ -5687,8 +5689,11 @@ describe("Phase scaffold authority boundaries", () => {
       desyncDetectedBeforeRepair: true,
       repairEvidenceSubmitted: true,
       replayEnforcementGate: "quarantine",
+      verifiedCommandSignatureCount: 3,
     });
+    expect(coOp?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("desync_repair_snapshot_submitted");
+    expect(lootable?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("settlement_quarantined_pending_replay_review");
     for (const caseReport of report.caseReports) {
       expect(caseReport.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -5739,6 +5744,34 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("matrix_policy_missing_packet_loss_simulation");
     expect(blocked.blockers).toContain("transport_capabilities_missing");
     expect(blocked.missingCapabilities).toContain("packet_loss_simulation");
+  });
+
+  it("blocks Phase 15 transport simulation when a delivered command signature is tampered", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      cases: [
+        {
+          ...matrix.cases[0],
+          commands: [
+            {
+              ...matrix.cases[0].commands[0],
+              commandSignature: {
+                ...matrix.cases[0].commands[0].commandSignature!,
+                signatureBase64: Buffer.from("tampered-command-signature").toString("base64"),
+              },
+            },
+            ...matrix.cases[0].commands.slice(1),
+          ],
+        },
+        ...matrix.cases.slice(1),
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("coop_latency_reconnect_replay:command_signature_verification_failed:alpha:1");
+    expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

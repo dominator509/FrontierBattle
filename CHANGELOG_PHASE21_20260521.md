@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 15 Command Signature Verification
+- Added local non-production Ed25519 command signatures and participant SPKI public keys to the Phase 15 transport simulation matrix.
+- Updated the transport simulation harness to verify delivered command signatures before command acceptance and to report signed-command coverage.
+- Extended Vitest plus Phase 15/21 validation for signature policy, tamper rejection, and non-canonical authority while production wallet authentication, deployed relay/session services, live validator replay, and anti-cheat deployment remain external.
+
 ## 2026-06-06 - Manifest Trust Signature Verification
 - Upgraded the Phase 21 manifest-trust validator from signature-metadata checks to local Ed25519 fixture signature verification.
 - Replaced placeholder trusted-record signatures with SPKI public keys and detached signatures for GUI, visual, canon, and content manifests.
