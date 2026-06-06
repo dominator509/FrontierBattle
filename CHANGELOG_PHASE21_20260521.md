@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Repo Localization Catalog
+- Added a repo-level non-canonical `en_US` localization catalog covering Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, Phase 21 gameplay-flow, and Phase 21 origin-production UI surfaces.
+- Added executable localization validation through `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.
+- Extended Vitest and Phase 21 static validation for required key coverage, missing/empty copy rejection, non-authority boundaries, and deterministic catalog hashing.
+- Left non-English locale production, external localization review, platform copy approval, and store certification external.
+
 ## 2026-06-06 - Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation blocks to all Codex gap files and made Phase 21 validation enforce the current reconciliation marker, status terms, and active-backlog pointer.
 - Added local non-production trusted-record metadata to the Phase 21 production scene manifest and validated it through the integrated Godot production content snapshot.

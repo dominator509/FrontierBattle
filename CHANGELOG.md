@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Repo Localization Catalog
+- Added `content/localization/phase21_repo_en_US_catalog_20260606.json` with non-canonical `en_US` UI copy coverage for Phase 09/10/11/12/14/17/21 Godot-facing surfaces.
+- Added `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.
+- Added validation and Vitest coverage for required surface coverage, missing keys, empty entries, fallback policy, authority boundaries, and deterministic catalog hash output.
+- Preserved external boundaries for non-English localization review, platform copy approval, store certification, and production release approval.
+
 ## 2026-06-06 - Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation sections to all Codex gap files and made `validate:phase21` enforce the reconciliation marker, required status terms, and active-backlog pointer.
 - Added a non-production local trusted-record fixture to the Phase 21 production scene content manifest.

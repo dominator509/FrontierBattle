@@ -15,6 +15,8 @@ required = [
     'GAPS_FOR_CODEX_PHASE21_20260521.md',
     'BUILD_ROADMAP_PHASE21_20260521.md',
     'PHASE_21_VALIDATION_REPORT_PHASE21_20260521.md',
+    'content/localization/phase21_repo_en_US_catalog_20260606.json',
+    'tools/localization/phase21_repo_localization_catalog_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -73,5 +75,30 @@ for name in gap_files:
     for required_term in ['reconciliation status', 'filled locally', 'still internally fillable', 'external evidence required']:
         assert required_term in lower_text, f'missing reconciliation term in {name}: {required_term}'
     assert 'GAPS_FOR_CODEX_PHASE21_20260521.md' in text, f'{name} must point to the active Phase 21 backlog'
+
+localization_catalog = (ROOT / 'content/localization/phase21_repo_en_US_catalog_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.repo_localization_catalog.v1',
+    'CLIENT_REPO_LOCALIZATION_CATALOG_NOT_CANONICAL',
+    'phase09.gui.overlay.title',
+    'phase10.combat.result',
+    'phase11.rpg.title',
+    'phase12.world.minimap',
+    'phase14.visual.accessibility',
+    'phase17.creator.title',
+    'phase21.gameplay_flow.title',
+    'phase21.origin.halls.title',
+]:
+    assert term in localization_catalog, f'localization catalog missing term: {term}'
+
+localization_tool = (ROOT / 'tools/localization/phase21_repo_localization_catalog_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE21_REQUIRED_LOCALIZATION_SURFACES',
+    'phase21.repo_localization_catalog_check.v1',
+    'catalog_missing_required_keys',
+    'catalog_empty_entries_present',
+    'catalog_required_surfaces_covered',
+]:
+    assert term in localization_tool, f'localization validator missing term: {term}'
 
 print('Phase 21 validation passed: 7 check groups passed.')

@@ -1,0 +1,401 @@
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+export const PHASE21_REPO_LOCALIZATION_CATALOG_PATH = "content/localization/phase21_repo_en_US_catalog_20260606.json";
+
+export type Phase21LocalizationSurfaceId =
+  | "phase09_gui"
+  | "phase10_combat"
+  | "phase11_rpg"
+  | "phase12_world"
+  | "phase14_visual"
+  | "phase17_creator"
+  | "phase21_gameplay_flow"
+  | "phase21_origin";
+
+export interface Phase21RepoLocalizationCatalog {
+  schemaVersion: "phase21.repo_localization_catalog.v1";
+  catalogId: string;
+  locale: string;
+  authority: "CLIENT_REPO_LOCALIZATION_CATALOG_NOT_CANONICAL";
+  canonicalAuthority: false;
+  settlementAuthority: false;
+  fallbackLocale: string;
+  sourcePolicy: {
+    requiresNonEmptyText: boolean;
+    requiresFallbackToKey: boolean;
+    requiresSourceSurfaceCoverage: boolean;
+    clientCanApplyCanonicalState: boolean;
+  };
+  entries: Record<string, string>;
+}
+
+export interface Phase21LocalizationRequiredSurface {
+  surfaceId: Phase21LocalizationSurfaceId;
+  phase: string;
+  sourcePath: string;
+  requiredKeys: string[];
+}
+
+export interface Phase21RepoLocalizationCatalogReport {
+  schemaVersion: "phase21.repo_localization_catalog_check.v1";
+  authority: "non_canonical_repo_localization_catalog_validator";
+  canonicalAuthority: false;
+  settlementAuthority: false;
+  status: "passed" | "blocked" | "failed";
+  catalogPath?: string;
+  catalogId?: string;
+  locale?: string;
+  fallbackLocale?: string;
+  requiredSurfaceCount: number;
+  requiredKeyCount: number;
+  entryCount: number;
+  coveredSurfaceIds: Phase21LocalizationSurfaceId[];
+  missingSurfaceIds: Phase21LocalizationSurfaceId[];
+  missingKeys: string[];
+  emptyKeys: string[];
+  duplicateRequiredKeys: string[];
+  blockers: string[];
+  warnings: string[];
+  checks: string[];
+  catalogHash?: string;
+}
+
+export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequiredSurface[] = [
+  {
+    surfaceId: "phase09_gui",
+    phase: "09",
+    sourcePath: "apps/godot-client/project/src/gui/phase09_gui_update_overlay_20260521.gd",
+    requiredKeys: [
+      "phase09.gui.overlay.title",
+      "phase09.gui.overlay.body",
+      "phase09.gui.overlay.status.healthy",
+      "phase09.gui.overlay.primary.review",
+      "phase09.gui.overlay.secondary.dismiss",
+    ],
+  },
+  {
+    surfaceId: "phase10_combat",
+    phase: "10",
+    sourcePath: "apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd",
+    requiredKeys: [
+      "phase10.combat.status.selected",
+      "phase10.combat.status.moved",
+      "phase10.combat.forecast.attack",
+      "phase10.combat.result",
+      "phase10.combat.tile.open",
+      "phase10.combat.tile.blocked",
+    ],
+  },
+  {
+    surfaceId: "phase11_rpg",
+    phase: "11",
+    sourcePath: "apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd",
+    requiredKeys: [
+      "phase11.rpg.title",
+      "phase11.rpg.character",
+      "phase11.rpg.xp_level",
+      "phase11.rpg.skill",
+      "phase11.rpg.quest",
+      "phase11.rpg.inventory",
+      "phase11.rpg.authority",
+    ],
+  },
+  {
+    surfaceId: "phase12_world",
+    phase: "12",
+    sourcePath: "apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd",
+    requiredKeys: [
+      "phase12.world.title",
+      "phase12.world.chunk_zone_safety",
+      "phase12.world.minimap",
+      "phase12.world.travel_warnings",
+      "phase12.world.encounter",
+    ],
+  },
+  {
+    surfaceId: "phase14_visual",
+    phase: "14",
+    sourcePath: "apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd",
+    requiredKeys: [
+      "phase14.visual.title",
+      "phase14.visual.authority",
+      "phase14.visual.warning_states",
+      "phase14.visual.accessibility",
+      "phase14.visual.asset_packs",
+    ],
+  },
+  {
+    surfaceId: "phase17_creator",
+    phase: "17",
+    sourcePath: "apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd",
+    requiredKeys: [
+      "phase17.creator.title",
+      "phase17.creator.readiness",
+      "phase17.creator.validation",
+      "phase17.creator.proposal",
+      "phase17.creator.authority",
+    ],
+  },
+  {
+    surfaceId: "phase21_gameplay_flow",
+    phase: "21",
+    sourcePath: "apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd",
+    requiredKeys: [
+      "phase21.gameplay_flow.title",
+      "phase21.gameplay_flow.authority",
+      "phase21.gameplay_flow.status",
+      "phase21.gameplay_flow.high_risk_warning",
+      "phase21.gameplay_flow.confirm_high_risk",
+      "phase21.gameplay_flow.cancel_high_risk",
+      "phase21.gameplay_flow.nav.world",
+      "phase21.gameplay_flow.nav.combat",
+      "phase21.gameplay_flow.nav.progression",
+      "phase21.gameplay_flow.nav.settlement",
+      "phase21.gameplay_flow.nav.variants",
+      "phase21.gameplay_flow.section.world",
+      "phase21.gameplay_flow.section.combat",
+      "phase21.gameplay_flow.section.progression",
+      "phase21.gameplay_flow.section.settlement",
+      "phase21.gameplay_flow.section.variants",
+      "phase21.gameplay_flow.action.enter_zone",
+      "phase21.gameplay_flow.action.resolve_attack",
+      "phase21.gameplay_flow.action.preview_progression",
+      "phase21.gameplay_flow.action.package_settlement_candidate",
+      "phase21.gameplay_flow.action.review_settlement_variants",
+      "phase21.high_risk.lootable_arena",
+      "phase21.high_risk.hostile_zone_pvp",
+      "phase21.high_risk.bounty_pursuit",
+      "phase21.high_risk.hardcore_zone",
+      "phase21.high_risk.confirmation.lootable_match",
+      "phase21.high_risk.confirmation.at_risk_inventory",
+      "phase21.high_risk.confirmation.hostile_zone",
+      "phase21.high_risk.confirmation.corpse_ghost_risk",
+      "phase21.high_risk.confirmation.bounty_exception",
+      "phase21.high_risk.confirmation.pvp_exposure",
+      "phase21.high_risk.confirmation.hardcore_death",
+      "phase21.high_risk.confirmation.resurrection_window",
+    ],
+  },
+  {
+    surfaceId: "phase21_origin",
+    phase: "21",
+    sourcePath: "apps/godot-client/project/src/runtime/phase21_origin_production_view_20260606.gd",
+    requiredKeys: [
+      "phase21.origin.halls.title",
+      "phase21.origin.party_preview",
+      "phase21.origin.resolver_preview",
+      "phase21.origin.starting_area_pending",
+      "phase21.origin.convergence_locked",
+      "phase21.origin.confirm_preview",
+      "phase21.origin.start.arrival",
+      "phase21.origin.start.mentor",
+      "phase21.origin.start.explore",
+      "phase21.origin.start.conflict",
+      "phase21.origin.start.safe_return",
+    ],
+  },
+];
+
+export function parsePhase21RepoLocalizationCatalog(text: string): Phase21RepoLocalizationCatalog {
+  const parsed = JSON.parse(text) as Phase21RepoLocalizationCatalog;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("localization_catalog_json_not_object");
+  }
+  return parsed;
+}
+
+export function evaluatePhase21RepoLocalizationCatalog(
+  catalog: Phase21RepoLocalizationCatalog,
+  catalogPath = PHASE21_REPO_LOCALIZATION_CATALOG_PATH,
+): Phase21RepoLocalizationCatalogReport {
+  const blockers: string[] = [];
+  const warnings: string[] = [];
+  const checks: string[] = [];
+  const missingKeys: string[] = [];
+  const emptyKeys: string[] = [];
+  const allRequiredKeys = PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys);
+  const duplicateRequiredKeys = findDuplicates(allRequiredKeys);
+
+  if (catalog.schemaVersion !== "phase21.repo_localization_catalog.v1") blockers.push("catalog_schema_invalid");
+  else checks.push("catalog_schema_valid");
+  if (catalog.authority !== "CLIENT_REPO_LOCALIZATION_CATALOG_NOT_CANONICAL") blockers.push("catalog_authority_invalid");
+  else checks.push("catalog_authority_non_canonical");
+  if (catalog.canonicalAuthority !== false) blockers.push("catalog_claims_canonical_authority");
+  else checks.push("catalog_non_canonical");
+  if (catalog.settlementAuthority !== false) blockers.push("catalog_claims_settlement_authority");
+  else checks.push("catalog_non_settlement");
+  if (catalog.locale !== "en_US") blockers.push("catalog_locale_not_en_US");
+  else checks.push("catalog_locale_en_US");
+  if (catalog.fallbackLocale !== "en_US") blockers.push("catalog_fallback_locale_not_en_US");
+  else checks.push("catalog_fallback_locale_en_US");
+  if (catalog.sourcePolicy?.requiresNonEmptyText !== true) blockers.push("catalog_policy_missing_non_empty_requirement");
+  if (catalog.sourcePolicy?.requiresFallbackToKey !== true) blockers.push("catalog_policy_missing_fallback_requirement");
+  if (catalog.sourcePolicy?.requiresSourceSurfaceCoverage !== true) blockers.push("catalog_policy_missing_surface_coverage_requirement");
+  if (catalog.sourcePolicy?.clientCanApplyCanonicalState !== false) blockers.push("catalog_policy_allows_canonical_state");
+  if (duplicateRequiredKeys.length > 0) blockers.push("required_key_duplicates_present");
+
+  const entries = catalog.entries && typeof catalog.entries === "object" && !Array.isArray(catalog.entries) ? catalog.entries : {};
+  for (const key of allRequiredKeys) {
+    if (!Object.hasOwn(entries, key)) {
+      missingKeys.push(key);
+      continue;
+    }
+    if (String(entries[key] ?? "").trim() === "") emptyKeys.push(key);
+  }
+  for (const [key, value] of Object.entries(entries)) {
+    if (String(value ?? "").trim() === "") emptyKeys.push(key);
+  }
+  if (missingKeys.length > 0) blockers.push("catalog_missing_required_keys");
+  else checks.push("catalog_required_keys_present");
+  if (emptyKeys.length > 0) blockers.push("catalog_empty_entries_present");
+  else checks.push("catalog_entries_non_empty");
+
+  const coveredSurfaceIds = PHASE21_REQUIRED_LOCALIZATION_SURFACES.filter((surface) =>
+    surface.requiredKeys.every((key) => Object.hasOwn(entries, key) && String(entries[key] ?? "").trim() !== ""),
+  ).map((surface) => surface.surfaceId);
+  const missingSurfaceIds = PHASE21_REQUIRED_LOCALIZATION_SURFACES.filter(
+    (surface) => !coveredSurfaceIds.includes(surface.surfaceId),
+  ).map((surface) => surface.surfaceId);
+  if (missingSurfaceIds.length > 0) blockers.push("catalog_missing_surface_coverage");
+  else checks.push("catalog_required_surfaces_covered");
+
+  if (Object.keys(entries).length > allRequiredKeys.length) {
+    warnings.push("catalog_contains_extra_entries_for_future_surfaces");
+  }
+
+  const status = blockers.length === 0 ? "passed" : "blocked";
+  return {
+    schemaVersion: "phase21.repo_localization_catalog_check.v1",
+    authority: "non_canonical_repo_localization_catalog_validator",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    status,
+    catalogPath,
+    catalogId: catalog.catalogId,
+    locale: catalog.locale,
+    fallbackLocale: catalog.fallbackLocale,
+    requiredSurfaceCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.length,
+    requiredKeyCount: allRequiredKeys.length,
+    entryCount: Object.keys(entries).length,
+    coveredSurfaceIds,
+    missingSurfaceIds,
+    missingKeys,
+    emptyKeys,
+    duplicateRequiredKeys,
+    blockers: Array.from(new Set(blockers)),
+    warnings,
+    checks,
+    catalogHash: stableHash(catalog),
+  };
+}
+
+export async function runPhase21RepoLocalizationCatalogCli(
+  argv = process.argv.slice(2),
+  io: {
+    readText?: (path: string) => Promise<string>;
+    writeText?: (path: string, text: string) => Promise<void>;
+    stdout?: (text: string) => void;
+    stderr?: (text: string) => void;
+  } = {},
+): Promise<Phase21RepoLocalizationCatalogReport> {
+  const input = parseArgs(argv);
+  const readText = io.readText ?? ((path) => readFile(path, "utf8"));
+  const writeText = io.writeText ?? ((path, text) => writeFile(path, text, "utf8"));
+  const stdout = io.stdout ?? ((text) => process.stdout.write(text));
+  const stderr = io.stderr ?? ((text) => process.stderr.write(text));
+  const catalogPath = input.catalogPath ?? PHASE21_REPO_LOCALIZATION_CATALOG_PATH;
+  try {
+    const catalog = parsePhase21RepoLocalizationCatalog(await readText(catalogPath));
+    const report = evaluatePhase21RepoLocalizationCatalog(catalog, catalogPath);
+    const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
+    if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
+    else stdout(`${rendered}\n`);
+    if (report.status !== "passed") stderr(`Phase 21 localization catalog ${report.status}: ${report.blockers.join(", ")}\n`);
+    return report;
+  } catch (error) {
+    const report: Phase21RepoLocalizationCatalogReport = {
+      schemaVersion: "phase21.repo_localization_catalog_check.v1",
+      authority: "non_canonical_repo_localization_catalog_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "failed",
+      catalogPath,
+      requiredSurfaceCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.length,
+      requiredKeyCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length,
+      entryCount: 0,
+      coveredSurfaceIds: [],
+      missingSurfaceIds: PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId),
+      missingKeys: [],
+      emptyKeys: [],
+      duplicateRequiredKeys: [],
+      blockers: [`localization_catalog_failed:${messageFromError(error)}`],
+      warnings: [],
+      checks: [],
+    };
+    const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
+    if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
+    else stdout(`${rendered}\n`);
+    stderr(`Phase 21 localization catalog failed: ${messageFromError(error)}\n`);
+    return report;
+  }
+}
+
+function parseArgs(argv: string[]): { catalogPath?: string; outPath?: string; pretty: boolean } {
+  const parsed: { catalogPath?: string; outPath?: string; pretty: boolean } = { pretty: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    const value = argv[i + 1];
+    if (arg === "--catalog") {
+      parsed.catalogPath = value;
+      i += 1;
+    } else if (arg === "--out") {
+      parsed.outPath = value;
+      i += 1;
+    } else if (arg === "--pretty") {
+      parsed.pretty = true;
+    } else if (arg === "--help" || arg === "-h") {
+      throw new Error("usage: npm run localization:validate -- --catalog <catalog.json> [--out report.json] [--pretty]");
+    } else {
+      throw new Error(`unknown_arg:${arg}`);
+    }
+  }
+  return parsed;
+}
+
+function findDuplicates(values: string[]): string[] {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const value of values) {
+    if (seen.has(value)) duplicates.add(value);
+    seen.add(value);
+  }
+  return Array.from(duplicates).sort();
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21RepoLocalizationCatalogCli().then((report) => {
+    process.exitCode = report.status === "passed" ? 0 : 2;
+  });
+}

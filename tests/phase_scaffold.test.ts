@@ -230,6 +230,13 @@ import {
   isPhase17CreatorContentReadinessCanonicalAuthority,
   type Phase17EditorContentPack,
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
+import {
+  evaluatePhase21RepoLocalizationCatalog,
+  parsePhase21RepoLocalizationCatalog,
+  PHASE21_REPO_LOCALIZATION_CATALOG_PATH,
+  PHASE21_REQUIRED_LOCALIZATION_SURFACES,
+  runPhase21RepoLocalizationCatalogCli,
+} from "../tools/localization/phase21_repo_localization_catalog_20260606";
 import type { Phase17AssetReference } from "../tools/content-validator/phase17_asset_reference_validator_20260521";
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
@@ -728,6 +735,71 @@ describe("Phase scaffold authority boundaries", () => {
       }),
     ).toEqual([]);
     expect(canSettleCanonDirectly()).toBe(false);
+  });
+
+  it("validates Phase 21 repo localization catalog coverage", () => {
+    const catalog = parsePhase21RepoLocalizationCatalog(
+      readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8"),
+    );
+    const report = evaluatePhase21RepoLocalizationCatalog(catalog);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.repo_localization_catalog_check.v1",
+      authority: "non_canonical_repo_localization_catalog_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingKeys: [],
+      emptyKeys: [],
+      missingSurfaceIds: [],
+    });
+    expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_LOCALIZATION_SURFACES.length);
+    expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
+    expect(report.entryCount).toBeGreaterThanOrEqual(report.requiredKeyCount);
+    expect(report.coveredSurfaceIds.sort()).toEqual(
+      PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
+    );
+    expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
+      expect(readFileSync(surface.sourcePath, "utf8").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("blocks Phase 21 repo localization catalogs with missing or empty required copy", () => {
+    const catalog = parsePhase21RepoLocalizationCatalog(
+      readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8"),
+    );
+    const missing = {
+      ...catalog,
+      entries: { ...catalog.entries },
+    };
+    delete missing.entries["phase21.gameplay_flow.title"];
+    const missingReport = evaluatePhase21RepoLocalizationCatalog(missing);
+    expect(missingReport.status).toBe("blocked");
+    expect(missingReport.blockers).toContain("catalog_missing_required_keys");
+    expect(missingReport.missingKeys).toContain("phase21.gameplay_flow.title");
+
+    const empty = {
+      ...catalog,
+      entries: { ...catalog.entries, "phase10.combat.result": "   " },
+    };
+    const emptyReport = evaluatePhase21RepoLocalizationCatalog(empty);
+    expect(emptyReport.status).toBe("blocked");
+    expect(emptyReport.blockers).toContain("catalog_empty_entries_present");
+    expect(emptyReport.emptyKeys).toContain("phase10.combat.result");
+  });
+
+  it("runs the Phase 21 repo localization catalog CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21RepoLocalizationCatalogCli(["--catalog", PHASE21_REPO_LOCALIZATION_CATALOG_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
+    expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
   });
 
   it("wires Phase 08 fixture chain events through persistence into client sync", async () => {
