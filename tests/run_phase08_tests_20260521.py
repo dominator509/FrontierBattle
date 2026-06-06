@@ -22,6 +22,7 @@ required = [
     f"indexer/api/phase08_client_sync_api_{DATE}.ts",
     f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
     f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",
+    "tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts",
 ]
 
 missing = [path for path in required if not (ROOT / path).exists()]
@@ -59,5 +60,15 @@ for rel in [
     text = (ROOT / rel).read_text(encoding="utf-8")
     assert "class_name" in text
     assert "canonical" in text.lower() or "canon" in text.lower()
+
+compose_smoke = (ROOT / "tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts").read_text(encoding="utf-8")
+for phrase in [
+    "--expect-title-id",
+    "--expect-title-owner",
+    "phase21_expected_title_mirror_visible",
+    "phase21_expected_title_owner_mirror_visible",
+    "phase21_expected_title_mirror_is_local_rehearsal_not_canonical",
+]:
+    assert phrase in compose_smoke, f"Phase 08/21 compose smoke missing title expected-data marker: {phrase}"
 
 print("Phase 08 validation passed: 5 tests")

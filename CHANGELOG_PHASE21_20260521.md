@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 08 Title Expected-Data Compose Smoke
+- Extended the Phase 21 indexer compose-smoke CLI with expected title-record and owner-list assertions.
+- Local rehearsals can now verify fixture-backed settlement, economy, and title API mirror visibility through the same operator command.
+- Extended Vitest and Phase 08/21 validation so title expected-data markers remain required local evidence.
+- Kept live hosted indexer deployment, production RPC credentials, production database dry run, deployed monitoring, DR approval, and managed secret provisioning external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal Breadth Matrix
 - Added a Phase 13 governance proposal breadth matrix covering all schema-declared proposal types.
 - Added a TypeScript validator plus `npm run governance:proposal-breadth` and `npm run test:governance-proposal-breadth`.

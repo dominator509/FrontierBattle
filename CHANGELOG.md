@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 08 Title Expected-Data Compose Smoke
+- Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--expect-title-id` and `--expect-title-owner`.
+- Local compose smoke now asserts expected `/phase21/title/get` and `/phase21/title/by-owner` mirror records alongside settlement and economy expected-data checks.
+- Extended Vitest plus Phase 08/21 static validation while keeping production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, DR approval, and managed secret provisioning external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal Breadth Matrix
 - Added `content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json` covering all Phase 13 schema-declared governance proposal types.
 - Added `tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts`, `npm run governance:proposal-breadth`, and `npm run test:governance-proposal-breadth`.

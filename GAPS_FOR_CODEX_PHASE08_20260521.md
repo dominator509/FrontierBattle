@@ -3,10 +3,16 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, and Phase 21 settlement/economy/title HTTP reads.
-- Still internally fillable: more local deployment rehearsal coverage and live-wiring fixtures that do not require credentials.
+- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, Phase 21 settlement/economy/title HTTP reads, and expected title-record compose-smoke rehearsal checks.
+- Still internally fillable: additional local deployment rehearsal coverage only when new service surfaces or fixture-backed mirrors are added by the roadmap; the prior local title expected-data smoke gap is now reduced below.
 - External evidence required: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Status Update 2026-06-06 - Title Expected-Data Compose Smoke
+
+- Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--expect-title-id` and `--expect-title-owner` so local Docker Compose rehearsals can assert `/phase21/title/get` and `/phase21/title/by-owner` mirror visibility, not just endpoint reachability.
+- Expanded Vitest plus Phase 08 and Phase 21 validation markers so expected settlement, economy, and title mirrors can all be checked in one local rehearsal without production RPC credentials.
+- Remaining evidence gap after this pass: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning remain external evidence.
 
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE08_20260521.md`

@@ -56,6 +56,8 @@ interface ParsedArgs {
   expectedEconomyAccount?: string;
   expectedEconomyAssetId?: string;
   expectedEconomyBalance?: string;
+  expectedTitleId?: string;
+  expectedTitleOwner?: string;
   pollAttempts: number;
   pollDelayMs: number;
   keepRunning: boolean;
@@ -108,7 +110,7 @@ const API_ROUTE_PROBES = [
   },
 ] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 ].join("\n");
@@ -276,6 +278,12 @@ function apiProbeBody(probe: (typeof API_ROUTE_PROBES)[number], parsed: ParsedAr
       assetId: parsed.expectedEconomyAssetId,
     };
   }
+  if (probe.label === "phase21_title_get_api_reachable" && parsed.expectedTitleId) {
+    return { chainId: 84532, titleId: parsed.expectedTitleId };
+  }
+  if (probe.label === "phase21_titles_by_owner_api_reachable" && parsed.expectedTitleOwner) {
+    return { chainId: 84532, owner: parsed.expectedTitleOwner };
+  }
   return probe.body;
 }
 
@@ -294,6 +302,12 @@ function validateProbeExpectation(
     parsed.expectedEconomyBalance
   ) {
     return validateExpectedEconomyBalance(body, parsed);
+  }
+  if (label === "phase21_title_get_api_reachable" && parsed.expectedTitleId && parsed.expectedTitleOwner) {
+    return validateExpectedTitleGet(body, parsed);
+  }
+  if (label === "phase21_titles_by_owner_api_reachable" && parsed.expectedTitleId && parsed.expectedTitleOwner) {
+    return validateExpectedTitleByOwner(body, parsed);
   }
   return { checks: [], blockers: [], warnings: [] };
 }
@@ -334,6 +348,45 @@ function validateExpectedEconomyBalance(
         warnings: ["phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical"],
       }
     : { checks: [], blockers: ["phase21_expected_economy_balance_mirror_missing"], warnings: [] };
+}
+
+function validateExpectedTitleGet(
+  body: Record<string, unknown>,
+  parsed: ParsedArgs,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const title = isRecord(body.title) ? body.title : undefined;
+  const found =
+    body.found === true &&
+    title !== undefined &&
+    lowerString(title.titleId) === parsed.expectedTitleId?.toLowerCase() &&
+    lowerString(title.owner) === parsed.expectedTitleOwner?.toLowerCase();
+  return found
+    ? {
+        checks: ["phase21_expected_title_mirror_visible"],
+        blockers: [],
+        warnings: ["phase21_expected_title_mirror_is_local_rehearsal_not_canonical"],
+      }
+    : { checks: [], blockers: ["phase21_expected_title_mirror_missing"], warnings: [] };
+}
+
+function validateExpectedTitleByOwner(
+  body: Record<string, unknown>,
+  parsed: ParsedArgs,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const titles = Array.isArray(body.titles) ? body.titles : [];
+  const found = titles.some(
+    (entry) =>
+      isRecord(entry) &&
+      lowerString(entry.titleId) === parsed.expectedTitleId?.toLowerCase() &&
+      lowerString(entry.owner) === parsed.expectedTitleOwner?.toLowerCase(),
+  );
+  return found
+    ? {
+        checks: ["phase21_expected_title_owner_mirror_visible"],
+        blockers: [],
+        warnings: ["phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical"],
+      }
+    : { checks: [], blockers: ["phase21_expected_title_owner_mirror_missing"], warnings: [] };
 }
 
 async function pollIndexerHealthEndpoint(
@@ -468,6 +521,8 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--expect-economy-account") parsed.expectedEconomyAccount = parseAddress(value, arg);
     else if (arg === "--expect-economy-asset-id") parsed.expectedEconomyAssetId = parseBytes32(value, arg);
     else if (arg === "--expect-economy-balance") parsed.expectedEconomyBalance = parseUnsignedIntegerString(value, arg);
+    else if (arg === "--expect-title-id") parsed.expectedTitleId = parseBytes32(value, arg);
+    else if (arg === "--expect-title-owner") parsed.expectedTitleOwner = parseAddress(value, arg);
     else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
     else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
@@ -484,13 +539,17 @@ function validateExpectedProbeArgs(parsed: Partial<ParsedArgs>): void {
     parsed.expectedEconomyAssetId,
     parsed.expectedEconomyBalance,
   ].filter((value) => value !== undefined);
-  if ((parsed.expectedSettlementId || economyValues.length > 0) && !parsed.apiBaseUrl) {
-    throw new CliUsageError("Expected settlement/economy probes require --api-base-url");
+  const titleValues = [parsed.expectedTitleId, parsed.expectedTitleOwner].filter((value) => value !== undefined);
+  if ((parsed.expectedSettlementId || economyValues.length > 0 || titleValues.length > 0) && !parsed.apiBaseUrl) {
+    throw new CliUsageError("Expected settlement/economy/title probes require --api-base-url");
   }
   if (economyValues.length > 0 && economyValues.length !== 3) {
     throw new CliUsageError(
       "Expected economy balance probe requires --expect-economy-account, --expect-economy-asset-id, and --expect-economy-balance",
     );
+  }
+  if (titleValues.length > 0 && titleValues.length !== 2) {
+    throw new CliUsageError("Expected title probe requires --expect-title-id and --expect-title-owner");
   }
 }
 

@@ -57,6 +57,7 @@ required = [
     'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts',
     'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
     'tools/security/phase19_local_security_evidence_package_20260606.ts',
+    'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -317,6 +318,17 @@ for term in [
     'section_blocker_behavior_lacks_blocking_rule',
 ]:
     assert term in external_evidence_tool, f'external evidence checklist validator missing term: {term}'
+
+indexer_compose_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts').read_text(encoding='utf-8')
+for term in [
+    '--expect-title-id',
+    '--expect-title-owner',
+    'phase21_expected_title_mirror_visible',
+    'phase21_expected_title_owner_mirror_visible',
+    'phase21_expected_title_mirror_is_local_rehearsal_not_canonical',
+    'phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical',
+]:
+    assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing title expected-data term: {term}'
 
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [

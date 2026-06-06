@@ -12824,6 +12824,8 @@ export_path="../../../../build/exports/production/index.html"
       const expectedSettlementId = "0x" + "7".repeat(64);
       const expectedEconomyAccount = "0x0000000000000000000000000000000000000007";
       const expectedEconomyAssetId = "0x" + "8".repeat(64);
+      const expectedTitleId = "0x" + "9".repeat(64);
+      const expectedTitleOwner = "0x0000000000000000000000000000000000000009";
       await writeFile(
         composePath,
         [
@@ -12853,6 +12855,10 @@ export_path="../../../../build/exports/production/index.html"
           expectedEconomyAssetId,
           "--expect-economy-balance",
           "105",
+          "--expect-title-id",
+          expectedTitleId,
+          "--expect-title-owner",
+          expectedTitleOwner,
           "--poll-attempts",
           "2",
           "--poll-delay-ms",
@@ -12916,15 +12922,38 @@ export_path="../../../../build/exports/production/index.html"
               };
             }
             if (request.url.includes("/phase21/title/get")) {
+              expect(request.body).toMatchObject({
+                titleId: expectedTitleId,
+              });
               return {
                 statusCode: 200,
-                body: { authority: "non_canonical_title_indexer_api", endpoint: "/phase21/title/get" },
+                body: {
+                  authority: "non_canonical_title_indexer_api",
+                  endpoint: "/phase21/title/get",
+                  found: true,
+                  title: {
+                    titleId: expectedTitleId,
+                    owner: expectedTitleOwner,
+                  },
+                },
               };
             }
             if (request.url.includes("/phase21/title/by-owner")) {
+              expect(request.body).toMatchObject({
+                owner: expectedTitleOwner,
+              });
               return {
                 statusCode: 200,
-                body: { authority: "non_canonical_title_indexer_api", endpoint: "/phase21/title/by-owner" },
+                body: {
+                  authority: "non_canonical_title_indexer_api",
+                  endpoint: "/phase21/title/by-owner",
+                  titles: [
+                    {
+                      titleId: expectedTitleId,
+                      owner: expectedTitleOwner,
+                    },
+                  ],
+                },
               };
             }
             return { statusCode: 404, body: {} };
@@ -12964,10 +12993,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("phase21_expected_economy_balance_mirror_visible");
       expect(report.checks).toContain("phase21_title_get_api_reachable");
       expect(report.checks).toContain("phase21_titles_by_owner_api_reachable");
+      expect(report.checks).toContain("phase21_expected_title_mirror_visible");
+      expect(report.checks).toContain("phase21_expected_title_owner_mirror_visible");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
       expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical");
       expect(report.warnings).toContain("phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical");
+      expect(report.warnings).toContain("phase21_expected_title_mirror_is_local_rehearsal_not_canonical");
+      expect(report.warnings).toContain("phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical");
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");
