@@ -26,7 +26,7 @@ Phase 11 may create/scaffold:
 - base stat block model
 - experience and level curve model
 - class/archetype definitions
-- species trait definitions and compatibility hooks
+- canon species family entries, species trait definitions, and compatibility hooks
 - skill tree definitions and unlock checks
 - equipment slot and inventory reference models
 - quest progress and faction/reputation hook models

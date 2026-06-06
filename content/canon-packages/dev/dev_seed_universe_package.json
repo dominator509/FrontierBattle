@@ -51,6 +51,108 @@
       "display_name": "Human / Terran",
       "id": "human_terran",
       "playable": true
+    },
+    {
+      "balance_role": "sidegrade_analytical",
+      "display_name": "Grey Alien",
+      "id": "grey_alien",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_diplomatic",
+      "display_name": "Pleiadian",
+      "id": "pleiadian",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_precision",
+      "display_name": "White Alien",
+      "id": "white_alien",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_tactical_perception",
+      "display_name": "Mantid",
+      "id": "mantid",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_adaptive_origin",
+      "display_name": "Starseed",
+      "id": "starseed",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_systems_focus",
+      "display_name": "Arcturian",
+      "id": "arcturian",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_navigation_lore",
+      "display_name": "Sirian",
+      "id": "sirian",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_ancient_lineage",
+      "display_name": "Anunnaki",
+      "id": "anunnaki",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_creator_lineage",
+      "display_name": "Elohim",
+      "id": "elohim",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_giant_lineage",
+      "display_name": "Nephilim",
+      "id": "nephilim",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_luminous_messenger",
+      "display_name": "Angel",
+      "id": "angel",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_hidden_realm",
+      "display_name": "Djinn",
+      "id": "djinn",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_serpent_lineage",
+      "display_name": "Naga",
+      "id": "naga",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_otherworld_agility",
+      "display_name": "Elf",
+      "id": "elf",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_smith_lineage",
+      "display_name": "Dwarf",
+      "id": "dwarf",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_reptilian_lineage",
+      "display_name": "Reptilian",
+      "id": "reptilian",
+      "playable": true
+    },
+    {
+      "balance_role": "sidegrade_synthetic_adaptation",
+      "display_name": "Android",
+      "id": "android",
+      "playable": true
     }
   ],
   "universe": {

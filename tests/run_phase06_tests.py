@@ -25,7 +25,29 @@ package_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
 
 assert manifest["canon_status"] == "draft_local"
 assert manifest["package_sha256"] == package_hash
-assert any(species.get("id") == "human_terran" for species in package.get("species", []))
+expected_species_ids = {
+    "human_terran",
+    "grey_alien",
+    "pleiadian",
+    "white_alien",
+    "mantid",
+    "starseed",
+    "arcturian",
+    "sirian",
+    "anunnaki",
+    "elohim",
+    "nephilim",
+    "angel",
+    "djinn",
+    "naga",
+    "elf",
+    "dwarf",
+    "reptilian",
+    "android",
+}
+actual_species_ids = {species.get("id") for species in package.get("species", [])}
+assert expected_species_ids <= actual_species_ids
+assert all(species.get("playable") is True for species in package.get("species", []) if species.get("id") in expected_species_ids)
 expected_class_ids = {
     "warrior",
     "engineer",

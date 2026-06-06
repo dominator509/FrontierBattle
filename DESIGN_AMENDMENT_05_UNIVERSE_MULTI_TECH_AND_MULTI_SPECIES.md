@@ -53,4 +53,4 @@ Species definitions can include:
 - The project is a universe protocol.
 - Technology level is governed by world/zone law and capability rules.
 - Future species can be introduced through consensus-approved updates.
-- Exact species naming/lore can be finalized later without blocking architecture.
+- The active dev canon species names are fixed in the seed package; detailed lore, traits, rigs, compatibility, and balance remain manifest-defined.

@@ -30,7 +30,7 @@
 - Non-canonical mirrors: indexer, API, client cache, local save, GUI manifests.
 
 ## Current Build Truth
-Phase 11 adds deterministic RPG progression scaffolds and schemas for stats, XP, levels, species/class/build validation, skill trees, equipment/inventory hooks, quest/reputation hooks, and progression result summaries.
+Phase 11 adds deterministic RPG progression scaffolds and schemas for stats, XP, levels, expanded canon species families, species/class/build validation, skill trees, equipment/inventory hooks, quest/reputation hooks, and progression result summaries.
 
 ## Next Work
 Begin Phase 12 — Large World + Map System.

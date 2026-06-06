@@ -22,6 +22,13 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 ## Expected Next Fix
 Continue turning scaffold gates into executable production gates: for the client/Godot lane, use the numbered `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` export-route evidence and current non-iOS dev/unsigned export evidence as the handoff into signed/platform-approved all-target export evidence when signing/platform credentials exist, and replace placeholder production-section content with final art/content assets when production assets/UX direction are available. For the indexer lane, broaden expected-data smoke to title fixtures or hosted/deployed indexer URLs when real endpoints exist, while still marking local fixture evidence separately from production evidence.
 
+## Patch 2026-06-05 Canon Species Expansion
+
+- Expanded `content/canon-packages/dev/dev_seed_universe_package.json` from Human/Terran-only to 18 playable sidegrade species families: Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android.
+- Updated the Phase 06 manifest/package hash binding and Phase 10 combat fixture canon-package hash so local validation remains content-addressed to the expanded species package.
+- Tightened Phase 06 validation to require every active canon species entry as playable and updated architecture/RPG/decision/roadmap docs to make the species canon explicit while preserving manifest-driven sidegrade balance.
+- This reduces the local species-canon data gap. Production trait tuning, avatar rigs, equipment compatibility, environment rules, balance budgets, final art, accessibility certification, platform review, and release approval remain incomplete.
+
 ## Patch 2026-06-05 Integrated Godot Gameplay Flow
 
 - Added `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` to convert the requested client/Godot polishing items into a numbered coding system.

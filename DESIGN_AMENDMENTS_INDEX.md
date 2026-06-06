@@ -16,7 +16,7 @@ All amendments below are now recorded as Phase 05 inputs. They do not start engi
 | 06 | `DESIGN_AMENDMENT_06_AUTONOMY_LAW_BOUNTIES_AND_CONSEQUENCES.md` | Warnings, law violations, bounties, consequences. |
 | 07 | `DESIGN_AMENDMENT_07_CREATOR_TOOLKIT_AND_UNIVERSE_DEFINITION_LANGUAGE.md` | Creator toolkit, UDL, validation, consensus canonization. |
 | 08 | `DESIGN_AMENDMENT_08_CANON_DRIVEN_ENGINE_AND_UNIVERSE_RUNTIME.md` | Canon-driven runtime, manifests, engine interpreter architecture. |
-| 09 | `DESIGN_AMENDMENT_09_SPECIES_CLASSES_AVATARS_AND_CHARACTER_IDENTITY.md` | Humans, species, classes, avatar customization, future species. |
+| 09 | `DESIGN_AMENDMENT_09_SPECIES_CLASSES_AVATARS_AND_CHARACTER_IDENTITY.md` | Active canon species families, classes, avatar customization, future species. |
 
 ## Phase 05 Instruction
 When Phase 05 begins, `ARCHITECTURE.md` must use these amendments as active requirements. If any amendment conflicts with a prior spec, update the prior spec explicitly rather than silently ignoring the amendment.

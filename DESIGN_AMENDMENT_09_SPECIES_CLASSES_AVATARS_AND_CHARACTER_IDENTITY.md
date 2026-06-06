@@ -6,27 +6,30 @@ Define base character identity architecture, regular humans as the baseline spec
 ## Framing
 The uploaded theoretical being-type list is used as fictional design inspiration and taxonomy material, not as a claim that any species is verified. The game should convert these inspirations into original universe species and factions.
 
-## Base Species Families
+## Active Canon Species Families
 
 ```text
 0. Humans / Terrans / Baseline Humanity
-1. Greys
-2. Nordics / Pleiadians / Plejarens
-3. Tall Whites
-4. Reptilians / Reptoids / Draconians
-5. Mantids / Insectoids
-6. Human-Alien Hybrids / Starseeds / Walk-ins
-7. Arcturians
-8. Sirians / Andromedans / Lyrans / Vegans / Orion Star Nations
-9. Anunnaki
-10. Elohim / Creator-Beings-inspired family
-11. Watchers / Nephilim / Giant Hybrids
-12. Angelic / Luminous Messenger Beings
-13. Jinn / Djinn
-14. Nagas / Serpent Beings
-15. Fair Folk / Elves / Fae / Otherworld Beings
-16. Dwarves / Gnomes / Underground Smith Beings
+1. Grey Aliens
+2. Pleiadians
+3. White Aliens
+4. Mantids
+5. Starseeds
+6. Arcturians
+7. Sirians
+8. Anunnaki
+9. Elohim
+10. Nephilim
+11. Angels
+12. Djinn
+13. Nagas
+14. Elves
+15. Dwarves
+16. Reptilians
+17. Androids
 ```
+
+The dev seed canon package defines these as playable sidegrade species families. The names are game canon, while exact lore, rigs, traits, drawbacks, equipment compatibility, and environment rules remain manifest-defined and balance-reviewed.
 
 ## Humans / Terrans
 Humans are the baseline reference species.
@@ -118,7 +121,8 @@ A manifest should include:
 - activation ruleset version
 
 ## Active Decisions
-- Regular humans are added as the foundational playable species family.
+- Regular humans are the foundational playable species family.
+- Grey Aliens, Pleiadians, White Aliens, Mantids, Starseeds, Arcturians, Sirians, Anunnaki, Elohim, Nephilim, Angels, Djinn, Nagas, Elves, Dwarves, Reptilians, and Androids are added to the dev canon package as playable sidegrade species families.
 - Species are loaded from canon-approved manifests, not permanently hardcoded.
 - Future species require validation and consensus approval.
 - Species must be balanced as sidegrades, not auto-win choices.

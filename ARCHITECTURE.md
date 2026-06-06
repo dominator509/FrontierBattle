@@ -562,7 +562,7 @@ Each jurisdiction can define rules for:
 
 # 12. Species, Classes, Avatars, and Characters
 
-The uploaded theoretical taxonomy is design inspiration only, not verified biology. Humans/Terrans are added as the baseline species family. All playable/non-playable species should be canon-manifest driven.
+The uploaded theoretical taxonomy is design inspiration only, not verified biology. The active dev canon package includes Humans/Terrans, Grey Aliens, Pleiadians, White Aliens, Mantids, Starseeds, Arcturians, Sirians, Anunnaki, Elohim, Nephilim, Angels, Djinn, Nagas, Elves, Dwarves, Reptilians, and Androids as playable sidegrade species families. All playable/non-playable species should remain canon-manifest driven.
 
 ## 12.1 Character Identity Stack
 

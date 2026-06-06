@@ -78,7 +78,7 @@ Phase 11 uses generic clean-room stat categories only:
 - initiative
 - focus/morale/resource
 
-Final creative names remain deferred. The scaffold uses generic keys so future species, classes, worlds, and tech eras can map their own flavor onto the same validated progression model.
+The active species family names are fixed by the dev canon package. The scaffold still uses generic progression hooks so future classes, worlds, traits, and tech eras can map their own flavor onto the same validated progression model.
 
 ## Experience and Leveling
 Recommended MVP rules:
@@ -117,6 +117,8 @@ The scaffold supports class definitions with:
 
 ## Species Traits
 Species are manifest-driven and consensus-expandable. Humans/Terrans are the baseline reference family. Nonhuman species definitions must remain sidegrades with strengths, drawbacks, equipment compatibility, environment rules, and balance budgets.
+
+The active dev canon species families are Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android. These names are canon package entries; final trait values and balance budgets remain manifest-defined.
 
 The Phase 11 scaffold does not finalize species balance. It provides deterministic compatibility hooks only.
 

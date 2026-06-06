@@ -21,6 +21,11 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-05 - Canon Species Expansion
+- Expanded the dev seed canon package from Human/Terran-only to 18 playable sidegrade species families: Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android.
+- Updated the Phase 06 manifest/package hash binding and Phase 10 combat fixture canon-package hash so local validation remains content-addressed to the expanded species package.
+- Tightened Phase 06 validation and updated architecture/RPG/decision/roadmap docs to preserve manifest-driven species sidegrade rules.
+
 ## 2026-06-05 - Godot Export Smoke Binding
 - Extended Godot production-scene export evidence to hash the Phase 21 indexer adapter and HTTP client runtime dependencies used by the integrated scene, binding `Phase21IndexerApiAdapter.gd` and `Phase21IndexerHttpClient.gd` into `production-evidence/phase21/20260605/godot-export-current-scene.json`.
 - Added `npm run release:godot-exported-runtime-drift` so operators can verify the exported Godot Web helper scripts match their engine source logic and persist a standalone report without re-running platform exports; captured passing evidence in `production-evidence/phase21/20260605/godot-exported-runtime-drift-current-scene.json`.

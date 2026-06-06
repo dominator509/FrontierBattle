@@ -13,8 +13,8 @@ Progression must be classified as `local_only`, `session_verified`, `hybrid`, or
 ### Decision: XP is candidate-first
 XP deltas emitted by the engine are candidates until validated when rewards matter. Economy-sensitive, tradable, ranked, rare, bounty, governance, or world-changing progression requires validation and/or chain settlement.
 
-### Decision: Humans/Terrans remain baseline species
-Humans/Terrans remain the baseline playable reference species. Future species are manifest-driven, sidegrade-balanced, and consensus-expandable.
+### Decision: Canon species are manifest-driven sidegrades
+Humans/Terrans remain the baseline playable reference species. Grey Aliens, Pleiadians, White Aliens, Mantids, Starseeds, Arcturians, Sirians, Anunnaki, Elohim, Nephilim, Angels, Djinn, Nagas, Elves, Dwarves, Reptilians, and Androids are added to the dev canon package as playable sidegrade species families. Future species remain manifest-driven, sidegrade-balanced, and consensus-expandable.
 
 ### Decision: Classes are training/professions, not biology
 Classes/archetypes define training paths, allowed skill trees, equipment permissions, and role tags. Species and class are separate character identity layers.
