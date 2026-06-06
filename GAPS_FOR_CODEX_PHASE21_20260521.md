@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 18 now has an executable non-canonical crash family matrix for runtime/rendering/network/content/privacy crash coverage, unsafe telemetry rejection, runtime hook markers, and symbol/source-map target checks.
+- Filled locally in the latest pass: Phase 13 now has an executable non-canonical governance proposal CLI, JSON Schema validation, deterministic proposal packaging, canon-boundary checks, and package/review hashes.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Proposal CLI
+- Upgraded the Phase 13 proposal builder path from scaffold-only checks into schema-backed local proposal review tooling: `validatePhase13Proposal` now uses the Phase 13 JSON Schema with Ajv and adds canon-boundary, hash, governance-threshold, rollout, rollback, and self-canonization checks.
+- Added deterministic non-canonical proposal packages from `packageProposal`, explicit no-canon/no-settlement/no-activation authority fields, stable payload/package hashes, and cleaned consensus preview authority metadata.
+- Added `tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts`, `npm run governance:proposal`, and `npm run test:governance-proposal` so operators can validate a governance proposal fixture and emit a review package without implying live governance activation.
+- Extended Vitest and Phase 13 validation markers. Remaining evidence gap after this pass: audited Governor/Timelock design, real signature verification/key custody, production content-addressed storage upload/fetch, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 18 Crash Family Matrix
 - Added `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json`, a local non-canonical crash family matrix covering runtime, rendering, networking, content/mod, privacy-redaction, and unsafe unredacted telemetry rejection cases across Windows, Android, and Web dev platforms.

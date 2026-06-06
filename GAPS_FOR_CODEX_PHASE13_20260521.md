@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, proposal-preview packaging, and non-canonical creator proposal boundaries.
-- Still internally fillable: stronger proposal/content CLI validation, local governance proposal fixture breadth, and schema validation for creator content packs.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, proposal-preview packaging, and non-canonical creator proposal boundaries.
+- Still internally fillable: broader local governance proposal fixture breadth for additional proposal types and any future creator content-pack schema cases added by the roadmap.
 - External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, multisig/key custody, on-chain governance activation, and production proposal moderation.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -24,7 +24,7 @@
 - Final treasury/reward mechanics are not designed.
 
 ### Proposal Tooling
-- TypeScript proposal-builder files are scaffolds and were not compiled.
+- TypeScript proposal-builder files compile locally and now validate proposals through the Phase 13 JSON Schema using Ajv, apply non-canonical/canon-boundary checks, emit deterministic review packages, and expose `npm run governance:proposal`.
 - No real signature verification is implemented.
 - No real content-addressed storage upload/fetch is implemented.
 - No production duplicate-detection engine exists.
@@ -42,5 +42,5 @@
 - Proposal deposit/slashing economics are not finalized.
 
 ### Validation
-- Phase 13 Python validation checks file presence, required content, schema/fixture shape, and stale-status language only.
+- Phase 13 Python validation checks file presence, required content, schema/fixture shape, stale-status language, and the executable proposal CLI/schema-validation markers.
 - Foundry now validates scaffold proposal lifecycle/access/clock boundaries and targeted invariants, but it does not validate production governance correctness.

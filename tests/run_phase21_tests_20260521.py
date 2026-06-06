@@ -37,6 +37,7 @@ required = [
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
+    'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
@@ -164,6 +165,16 @@ for term in [
     'fallback_to_key_enabled',
 ]:
     assert term in runtime_localization, f'runtime localization lookup missing term: {term}'
+
+phase13_proposal_cli = (ROOT / 'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_proposal_cli.v1',
+    'non_canonical_governance_proposal_operator_cli',
+    'canonicalAuthority: false',
+    'activationAuthority: false',
+    '--package-out',
+]:
+    assert term in phase13_proposal_cli, f'Phase 13 governance proposal CLI missing term: {term}'
 
 localized_runtime_surfaces = {
     'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd': [
@@ -539,4 +550,4 @@ for term in [
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 
-print('Phase 21 validation passed: 10 check groups passed.')
+print('Phase 21 validation passed: 11 check groups passed.')

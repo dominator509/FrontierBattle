@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 13 Governance Proposal CLI
+- Upgraded Phase 13 proposal validation to use the real JSON Schema via Ajv plus canon-boundary, hash, rollout, rollback, governance-threshold, and self-canonization checks.
+- Added deterministic non-canonical proposal packaging with payload/package hashes and explicit no-canon/no-settlement/no-activation authority fields.
+- Added `tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts`, `npm run governance:proposal`, and `npm run test:governance-proposal`.
+- Extended Vitest and Phase 13 validation while keeping signatures, production content-addressed storage, duplicate detection, moderation/legal review, on-chain activation, and audits external.
+
 ## 2026-06-06 - Phase 18 Crash Family Matrix
 - Added `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` for broader local crash fixture coverage.
 - Added `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts`, `npm run telemetry:crash-family`, and `npm run test:telemetry-crash-family`.

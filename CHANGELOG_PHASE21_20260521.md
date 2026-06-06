@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 13 Governance Proposal CLI
+- Upgraded Phase 13 governance proposal validation from hand checks to Ajv-backed JSON Schema validation plus roadmap authority-boundary rules.
+- Added deterministic non-canonical proposal packages with payload/package hashes, blockers/warnings/checks, and no canon/settlement/activation authority.
+- Added `tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts`, `npm run governance:proposal`, and `npm run test:governance-proposal`.
+- Extended Vitest and Phase 13 validation so the proposal-review CLI and schema markers stay in release-control evidence while audits, signatures, production storage, moderation, live governance submission, and on-chain activation remain external.
+
 ## 2026-06-06 - Phase 18 Crash Family Matrix
 - Added a Phase 18 local crash family matrix spanning runtime, rendering, networking, content/mod, privacy-redaction, and unsafe telemetry rejection cases across Windows, Android, and Web dev targets.
 - Added a TypeScript validator plus `npm run telemetry:crash-family` and `npm run test:telemetry-crash-family`.

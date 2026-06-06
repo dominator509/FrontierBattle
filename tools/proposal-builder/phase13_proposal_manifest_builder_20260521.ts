@@ -1,4 +1,3 @@
-/** Phase 13 proposal manifest builder scaffold. Not production-ready. */
 export type Phase13ProposalType =
   | 'region_expansion'
   | 'dungeon_expansion'
@@ -30,13 +29,22 @@ export interface Phase13ProposalDraft {
   risk_disclosures: string[];
   rollout_plan: string[];
   rollback_plan: string[];
+  governance: {
+    quorum_percent: number;
+    approval_threshold_percent: number;
+    voting_period_seconds: number;
+    timelock_seconds: number;
+  };
 }
 
 export function buildPhase13ProposalManifest(draft: Phase13ProposalDraft) {
   return {
-    schema_version: 'phase13.20260521',
-    status: 'draft',
-    created_by_tool: 'phase13_proposal_manifest_builder_20260521',
+    schema_version: "phase13.20260521",
+    status: "draft",
+    created_by_tool: "phase13_proposal_manifest_builder_20260521",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    activationAuthority: false,
     ...draft,
   };
 }

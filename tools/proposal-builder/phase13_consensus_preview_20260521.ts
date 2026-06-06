@@ -1,4 +1,3 @@
-/** Phase 13 consensus preview scaffold. Not production-ready. */
 export interface ConsensusPreviewInput {
   yes_weight: number;
   no_weight: number;
@@ -14,10 +13,15 @@ export function previewConsensus(input: ConsensusPreviewInput) {
   const yesNoTotal = input.yes_weight + input.no_weight;
   const approvalPercent = yesNoTotal === 0 ? 0 : (input.yes_weight / yesNoTotal) * 100;
   return {
+    schemaVersion: "phase13.consensus_preview.v1",
+    authority: "non_canonical_governance_consensus_preview",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    activationAuthority: false,
     quorum_met: participating >= quorumRequired,
     approval_percent: approvalPercent,
     approval_threshold_met: approvalPercent >= input.approval_threshold_percent,
     would_pass: participating >= quorumRequired && approvalPercent >= input.approval_threshold_percent,
-    note: 'Preview only. Chain/governance contracts remain authoritative.'
+    note: "Preview only. Chain/governance contracts remain authoritative.",
   };
 }

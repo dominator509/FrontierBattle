@@ -17,6 +17,7 @@ required = [
     f"tools/proposal-builder/phase13_proposal_manifest_builder_{VER}.ts",
     f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts",
     f"tools/proposal-builder/phase13_proposal_packager_{VER}.ts",
+    "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
     f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
@@ -83,9 +84,28 @@ assert fixture["proposal_type"] == "region_expansion"
 assert "rollback_plan" in fixture and fixture["rollback_plan"]
 assert "risk_disclosures" in fixture and "no_active_canon_claim" in fixture["risk_disclosures"]
 
+validator = (ROOT / f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts").read_text(encoding="utf-8")
+for phrase in [
+    "Ajv2020",
+    "validatePhase13ProposalSchema",
+    "SELF_CANONIZATION",
+    "CANON_BOUNDARY",
+    "GOVERNANCE_THRESHOLDS",
+]:
+    assert phrase in validator, f"Phase 13 validator missing: {phrase}"
+
+cli = (ROOT / "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_proposal_cli.v1",
+    "non_canonical_governance_proposal_operator_cli",
+    "canonicalAuthority: false",
+    "--package-out",
+]:
+    assert phrase in cli, f"Phase 13 proposal CLI missing: {phrase}"
+
 # Contract scaffolds must disclaim production authority and emit events
 contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
 for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
-print("Phase 13 validation passed: 8 check groups passed.")
+print("Phase 13 validation passed: 10 check groups passed.")

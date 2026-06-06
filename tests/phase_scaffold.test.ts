@@ -4,7 +4,12 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, generateKeyPairSync } from "node:crypto";
-import { validatePhase13Proposal } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
+import {
+  validatePhase13Proposal,
+  validatePhase13ProposalSchema,
+} from "../tools/proposal-builder/phase13_proposal_validator_20260521";
+import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
+import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -804,6 +809,122 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(findings.some((finding) => finding.code === "SELF_CANONIZATION")).toBe(true);
+  });
+
+  it("validates Phase 13 governance proposals with JSON Schema and non-canonical package hashes", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const schemaReport = validatePhase13ProposalSchema(proposal);
+    const findings = validatePhase13Proposal(proposal);
+    const packaged = packageProposal(proposal);
+
+    expect(schemaReport).toMatchObject({
+      schemaPath: "content/schemas/governance_proposal_phase13_20260521.schema.json",
+      ok: true,
+      errorCount: 0,
+      errors: [],
+    });
+    expect(findings.filter((finding) => finding.severity === "error")).toEqual([]);
+    expect(packaged).toMatchObject({
+      schema_version: "phase13.package.20260521",
+      authority: "non_canonical_governance_proposal_package",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "ready_for_governance_review",
+      proposal_id: "proposal_dev_region_echo_vale_phase13_20260521",
+      proposal_type: "region_expansion",
+      blockers: [],
+    });
+    expect(packaged.canonical_payload_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(packaged.package_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(packageProposal(proposal).package_hash).toBe(packaged.package_hash);
+    expect(packaged.checks).toContain("governance_proposal_json_schema_valid");
+    expect(packaged.checks).toContain("governance_proposal_boundaries_valid");
+    expect(packaged.warnings).toContain("governance_proposal_package_is_preview_only");
+  });
+
+  it("blocks Phase 13 governance proposals with schema drift or authority claims", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const unsafeProposal = {
+      ...proposal,
+      status: "active_canon",
+      content_package_hash: "sha256:abc",
+      manifest_hashes: ["sha256:" + "b".repeat(64), "not-a-hash"],
+      validation_reports: {
+        ...proposal.validation_reports,
+        moderation: "missing-hash",
+      },
+      risk_disclosures: ["hostile_zone_warning_required"],
+      governance: {
+        ...proposal.governance,
+        quorum_percent: 0,
+        approval_threshold_percent: 50,
+      },
+    };
+    const packaged = packageProposal(unsafeProposal);
+
+    expect(packaged.status).toBe("blocked");
+    expect(packaged.blockers).toEqual(
+      expect.arrayContaining([
+        "SCHEMA:enum",
+        "SCHEMA:pattern",
+        "SELF_CANONIZATION",
+        "STATUS",
+        "CANON_BOUNDARY",
+        "PACKAGE_HASH",
+        "MANIFEST_HASH",
+        "VALIDATION_REPORT_HASH",
+        "GOVERNANCE_THRESHOLDS",
+      ]),
+    );
+    expect(packaged.canonicalAuthority).toBe(false);
+    expect(packaged.activationAuthority).toBe(false);
+  });
+
+  it("runs the Phase 13 governance proposal CLI and writes a review package", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase13-governance-proposal-"));
+    try {
+      const outPath = join(tempDir, "report.json");
+      const packageOutPath = join(tempDir, "package.json");
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      const report = await runPhase13GovernanceProposalCli(
+        [
+          "--proposal",
+          "content/governance-fixtures/dev_governance_proposal_phase13_20260521.json",
+          "--out",
+          outPath,
+          "--package-out",
+          packageOutPath,
+          "--pretty",
+        ],
+        {
+          stdout: (text) => stdout.push(text),
+          stderr: (text) => stderr.push(text),
+        },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase13.governance_proposal_cli.v1",
+        authority: "non_canonical_governance_proposal_operator_cli",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        status: "ready_for_governance_review",
+        blockers: [],
+      });
+      expect(report.checks).toContain("governance_proposal_cli_preserves_non_canonical_boundary");
+      expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(stderr).toEqual([]);
+      expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_cli.v1");
+      expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {
