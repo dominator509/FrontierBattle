@@ -28,6 +28,7 @@ runtime = [
     "phase18_telemetry_redactor_20260521.gd",
     "phase18_telemetry_types_20260521.gd",
     "phase18_telemetry_upload_client_20260521.gd",
+    "phase18_crash_hook_smoke_20260606.gd",
 ]
 backend = [
     "telemetry/backend/phase18_admin_dashboard_model_20260521.ts",
@@ -35,6 +36,8 @@ backend = [
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
+    "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
+    "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
 missing += [f"engine/telemetry-runtime/{name}" for name in runtime if not (ROOT / "engine/telemetry-runtime" / name).exists()]
@@ -85,5 +88,24 @@ for marker in [
 triage = (ROOT / "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts").read_text(encoding="utf-8").lower()
 for marker in ["crash_symbol_handling_configured", "retention_job_configured", "privacy_request_process_ready"]:
     assert marker in triage, f"telemetry privacy triage missing marker {marker}"
+
+crash_hook = (ROOT / "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd").read_text(encoding="utf-8")
+for marker in [
+    "phase18.godot_crash_hook_smoke.v1",
+    "source_map_evidence_required",
+    "symbol_artifact_required",
+    "crash_hook_smoke_is_local_only",
+]:
+    assert marker in crash_hook, f"telemetry crash hook smoke missing marker {marker}"
+
+crash_symbol_evidence = (ROOT / "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.crash_symbol_evidence.v1",
+    "non_canonical_crash_symbol_evidence_validator",
+    "source_map_missing",
+    "symbol_artifact_missing",
+    "production_symbol_upload_service_required",
+]:
+    assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"
 
 print("Phase 18 validation passed: 11 check groups passed.")

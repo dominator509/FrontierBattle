@@ -22,6 +22,9 @@ required = [
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
+    'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
+    'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
+    'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -172,6 +175,27 @@ for term in [
     'activationAuthority: false',
 ]:
     assert term in creator_content_cli, f'creator content CLI missing term: {term}'
+
+crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd').read_text(encoding='utf-8')
+for term in [
+    'phase18.godot_crash_hook_smoke.v1',
+    'local_godot_crash_hook_smoke_not_deployed_telemetry',
+    'source_map_evidence_required',
+    'symbol_artifact_required',
+    'crash_hook_smoke_is_local_only',
+]:
+    assert term in crash_hook, f'Phase 18 crash hook smoke missing term: {term}'
+
+crash_symbol_evidence = (ROOT / 'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.crash_symbol_evidence.v1',
+    'non_canonical_crash_symbol_evidence_validator',
+    'source_map_missing',
+    'symbol_artifact_missing',
+    'policy_allows_client_raw_stack_symbolication',
+    'production_symbol_upload_service_required',
+]:
+    assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Crash Symbol Evidence Plumbing
+- Added `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` for sanitized Godot crash-hook smoke payloads with deterministic hashes and source-map/symbol requirements.
+- Added `telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts`, a fixture, `npm run telemetry:crash-symbols`, and `npm run test:telemetry-symbols`.
+- Validates accepted telemetry, grouped crash summaries, uploaded symbol artifacts, source-map hashes, and non-canonical admin-dashboard review.
+- Kept deployed telemetry storage, real symbol upload/symbolication, hosted admin UI, retention jobs, privacy/legal approval, and signed/platform-approved exports external.
+
 ## 2026-06-06 - Creator Content CLI Hardening
 - Added `tools/content-validator/phase17_creator_content_cli_20260606.ts`, an Ajv draft-2020 JSON Schema backed operator CLI for Phase 17 creator content.
 - Added `npm run creator:content` and expanded `npm run test:creator-content` for packaging hashes, asset-safety checks, readiness evaluation, and proposal-preview output.

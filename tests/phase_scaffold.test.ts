@@ -40,6 +40,11 @@ import {
   buildPhase18TelemetryAdminDashboardView,
   isPhase18TelemetryAdminDashboardCanonicalAuthority,
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
+import {
+  evaluatePhase18CrashSymbolEvidence,
+  parsePhase18CrashSymbolEvidenceInput,
+  runPhase18CrashSymbolEvidenceCli,
+} from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -7451,6 +7456,79 @@ describe("Phase scaffold authority boundaries", () => {
     expect(view.blockers).toContain("admin_dashboard_access_log_missing");
     expect(view.blockers).toContain("admin_dashboard_symbol_artifact_missing:0.0.0-phase21");
     expect(view.blockers).toContain("admin_dashboard_privacy_request_blocked");
+  });
+
+  it("builds Phase 18 crash symbol evidence from accepted telemetry and uploaded source maps", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
+      "utf8",
+    );
+    const evidence = parsePhase18CrashSymbolEvidenceInput(fixtureText);
+    const report = evaluatePhase18CrashSymbolEvidence(evidence);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.crash_symbol_evidence.v1",
+      authority: "non_canonical_crash_symbol_evidence_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_local_symbol_review",
+      acceptedTelemetryCount: 2,
+      rejectedTelemetryCount: 0,
+      groupedCrashCount: 1,
+      symbolArtifactCount: 1,
+      sourceMapCount: 1,
+      requiredTargets: ["0.0.0-phase21|windows-dev"],
+      blockers: [],
+    });
+    expect(report.evidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("telemetry_reports_accepted_for_symbol_review");
+    expect(report.checks).toContain("symbol_artifact_ready:0.0.0-phase21|windows-dev");
+    expect(report.checks).toContain("source_map_ready:0.0.0-phase21|windows-dev");
+    expect(report.dashboardView?.status).toBe("ready_for_local_admin_review");
+
+    let stdout = "";
+    const cliReport = await runPhase18CrashSymbolEvidenceCli(["--pretty"], {
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: () => undefined,
+    });
+    expect(cliReport.status).toBe("ready_for_local_symbol_review");
+    expect(stdout).toContain("phase18.crash_symbol_evidence.v1");
+  });
+
+  it("blocks Phase 18 crash symbol evidence when source maps or safe telemetry are missing", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
+      "utf8",
+    );
+    const evidence = parsePhase18CrashSymbolEvidenceInput(fixtureText);
+    const unsafeMarker = ["private", "_key"].join("");
+    const blocked = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      crashReports: [
+        {
+          ...evidence.crashReports[0],
+          message: `Unsafe crash payload includes ${unsafeMarker}`,
+        },
+      ],
+      symbolArtifacts: [],
+      sourceMaps: [],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.acceptedTelemetryCount).toBe(0);
+    expect(blocked.rejectedTelemetryCount).toBe(1);
+    expect(blocked.blockers.some((blocker) => blocker.startsWith("telemetry_report_rejected:"))).toBe(true);
+
+    const missingArtifacts = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      symbolArtifacts: [],
+      sourceMaps: [],
+    });
+    expect(missingArtifacts.status).toBe("blocked");
+    expect(missingArtifacts.blockers).toContain("symbol_artifact_missing:0.0.0-phase21|windows-dev");
+    expect(missingArtifacts.blockers).toContain("source_map_missing:0.0.0-phase21|windows-dev");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {

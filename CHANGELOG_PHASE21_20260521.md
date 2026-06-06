@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Crash Symbol Evidence Plumbing
+- Added a Phase 18 Godot crash-hook smoke model that redacts crash messages, sensitive context keys, and recent log buffers before emitting local non-canonical telemetry evidence.
+- Added a TypeScript crash-symbol evidence CLI plus fixture for validating privacy-accepted crash reports, grouped crash summaries, uploaded symbol artifacts, source-map hashes, and dashboard-review readiness.
+- Added `npm run telemetry:crash-symbols` and `npm run test:telemetry-symbols`, then extended Vitest, Godot scaffold checks, Phase 18 validation, and Phase 21 validation.
+- Left production telemetry deployment, real symbol upload/symbolication services, hosted admin UI, legal/privacy approval, retention jobs, deletion/export operations, and signed/platform-approved exports as external evidence.
+
 ## 2026-06-06 - Creator Content CLI Hardening
 - Added `tools/content-validator/phase17_creator_content_cli_20260606.ts`, an Ajv draft-2020 JSON Schema backed Phase 17 operator CLI for validating editor content packs and validation reports.
 - Added `npm run creator:content` and expanded `npm run test:creator-content` so the CLI packages manifest and asset-manifest hashes, derives asset-reference safety, evaluates creator content readiness, and emits governance proposal previews only when the non-canonical review path is clean.

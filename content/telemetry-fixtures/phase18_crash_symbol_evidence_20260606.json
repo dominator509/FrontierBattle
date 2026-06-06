@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "phase18.crash_symbol_evidence_input.v1",
+  "authority": "LOCAL_CRASH_SYMBOL_EVIDENCE_NOT_PRODUCTION_UPLOAD",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresAcceptedTelemetry": true,
+    "requiresUploadedSymbolArtifacts": true,
+    "requiresSourceMapHashes": true,
+    "clientCanSymbolicateRawStack": false
+  },
+  "crashReports": [
+    {
+      "schema_version": "phase18_20260521",
+      "classification": "ENGINE_CRASH",
+      "severity": "fatal",
+      "message": "Renderer crash after origin start transition with safe redacted context.",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "platform": "windows-dev",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "world_checkpoint": "origin:first_hall",
+        "last_zone_id": "zone:first_hall",
+        "last_chunk_id": "chunk:first_hall:0:0",
+        "content_pack_status": "canon-dev",
+        "on_chain": false,
+        "attachment_consent": false,
+        "normalized_stack": "Phase21OriginProductionView._ready\nPhase21GameplayFlowView._mount_origin_surface\nEngineMain.loop",
+        "created_at_unix": 1770000800
+      },
+      "attachments": []
+    },
+    {
+      "schema_version": "phase18_20260521",
+      "classification": "ENGINE_CRASH",
+      "severity": "critical",
+      "message": "Repeated transition crash grouped through safe stack evidence.",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "platform": "windows-dev",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "world_checkpoint": "origin:first_hall",
+        "last_zone_id": "zone:first_hall",
+        "last_chunk_id": "chunk:first_hall:0:0",
+        "content_pack_status": "canon-dev",
+        "on_chain": false,
+        "attachment_consent": false,
+        "normalized_stack": "Phase21OriginProductionView._ready\nPhase21GameplayFlowView._mount_origin_surface\nEngineMain.loop",
+        "created_at_unix": 1770000830
+      },
+      "attachments": []
+    }
+  ],
+  "symbolArtifacts": [
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "windows-dev",
+      "artifactHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "sourceMapHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "uploaded": true
+    }
+  ],
+  "sourceMaps": [
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "windows-dev",
+      "sourceMapHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "bundleHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "uploaded": true
+    }
+  ]
+}

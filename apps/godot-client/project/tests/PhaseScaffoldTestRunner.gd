@@ -1625,6 +1625,7 @@ func _test_phase09_gui_update_overlay_states() -> void:
 func _test_phase18_telemetry_runtime_privacy_boundaries() -> void:
 	var redactor = _load_repo_script("engine/telemetry-runtime/phase18_telemetry_redactor_20260521.gd").new()
 	var queue = _load_repo_script("engine/telemetry-runtime/phase18_telemetry_queue_20260521.gd").new()
+	var crash_hook = _load_repo_script("engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd").new()
 	var sensitive_header_key := "author" + "ization:"
 	var sensitive_token_key := "private" + "_key"
 	var sensitive_api_key := "x-api" + "-key:"
@@ -1645,6 +1646,29 @@ func _test_phase18_telemetry_runtime_privacy_boundaries() -> void:
 	var batch: Array = queue.dequeue_batch(7)
 	_expect(batch.size() == 7, "telemetry queue dequeues bounded batch")
 	_expect(queue.size() == 93, "telemetry queue retains remaining reports after batch")
+	var crash_payload: Dictionary = crash_hook.build_crash_hook_payload(
+		"ENGINE_CRASH",
+		"fatal",
+		sensitive_header_key + " " + sensitive_auth_scheme + " crash value",
+		{
+			"app_version": "0.0.0-phase21",
+			"platform": "windows-dev",
+			"recent_log_buffer": ["safe breadcrumb", sensitive_api_key + " abc"],
+			sensitive_token_key: "local-test-only",
+		},
+		["Phase21OriginProductionView._ready", sensitive_header_key + " " + sensitive_auth_scheme + " frame"]
+	)
+	var telemetry_report: Dictionary = crash_payload.get("telemetry_report", {})
+	var telemetry_context: Dictionary = telemetry_report.get("context", {})
+	_expect(crash_payload.get("schema_version") == "phase18.godot_crash_hook_smoke.v1", "phase18 crash hook smoke exposes schema")
+	_expect(crash_payload.get("canonical_authority") == false, "phase18 crash hook smoke is not canonical authority")
+	_expect(crash_payload.get("settlement_authority") == false, "phase18 crash hook smoke is not settlement authority")
+	_expect(crash_payload.get("source_map_evidence_required") == true, "phase18 crash hook requires source map evidence")
+	_expect(crash_payload.get("symbol_artifact_required") == true, "phase18 crash hook requires symbol artifacts")
+	_expect(str(crash_payload.get("crash_hook_hash", "")).begins_with("sha256:"), "phase18 crash hook emits deterministic hash")
+	_expect(telemetry_report.get("message") == "[REDACTED_SECRET]", "phase18 crash hook redacts crash messages")
+	_expect(telemetry_context.get(sensitive_token_key) == "[REDACTED_SECRET]", "phase18 crash hook redacts sensitive context keys")
+	_expect(telemetry_context.get("recent_log_buffer", [])[1] == "[REDACTED_SECRET]", "phase18 crash hook redacts log buffers")
 
 func _test_phase19_determinism_replay_order_boundaries() -> void:
 	var harness = _load_repo_script("engine/testing-runtime/phase19_determinism_test_harness_20260521.gd")
