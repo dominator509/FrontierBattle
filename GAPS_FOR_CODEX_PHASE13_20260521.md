@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, and a non-canonical governance event mirror indexer/log decoder.
-- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, local duplicate-detection, and governance-indexer-placeholder gaps are now filled locally by the Phase 13 tools below.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, a non-canonical governance event mirror indexer/log decoder, and a Godot governance status runtime interpreter.
+- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, local duplicate-detection, governance-indexer-placeholder, and engine-governance-runtime-placeholder gaps are now filled locally by the Phase 13 tools below.
 - External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -13,6 +13,8 @@
 - Added `Phase13GovernanceEventStore` and `decodePhase13GovernanceRegistryLog` in `indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts`.
 - The local mirror decodes current `ProposalCreated`, `ProposalVoteCast`, and `ProposalStatusChanged` logs plus Phase 13 scaffold `ProposalSubmitted`, `ProposalTimelockScheduled`, `ProposalActivated`, and `ProposalSuperseded` logs, then emits `phase13.governance_indexer_diff.v1` with vote/status/proposal mirrors only.
 - The indexer explicitly reports `canonicalAuthority: false` and `activationAuthority: false`; live deployed governance ingestion, on-chain activation authority, production storage, audit, and moderation/legal review remain external evidence.
+- Added `interpret_proposal_mirror`, `interpret_indexer_diff`, and `runtime_policy_snapshot` to `engine/governance-runtime/phase13_governance_status_model_20260521.gd`.
+- The Godot runtime now normalizes proposal statuses, interprets governance indexer diffs for display, blocks unsafe canonical/activation authority claims, and emits `CLIENT_GOVERNANCE_STATUS_DISPLAY_NOT_CANONICAL` metadata. Godot headless scaffold coverage now validates this behavior.
 
 - Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.
 - The custody CLI signs deterministic proposal packages with local non-production Ed25519 keys, verifies signatures before review readiness, writes/fetches packages through a local content-addressed store, and blocks duplicate proposal IDs or package hashes through a local index.
@@ -46,7 +48,7 @@
 
 ### Indexer / Runtime
 - Governance indexer placeholder gap is filled locally by `Phase13GovernanceEventStore` and `decodePhase13GovernanceRegistryLog`, which provide a rebuildable non-canonical mirror for proposal/vote/status/timelock/activation/supersession events.
-- Engine governance runtime is a placeholder for UI/status interpretation only.
+- Engine governance runtime placeholder gap is filled locally by `Phase13GovernanceStatusModel20260521`, which interprets proposal mirror snapshots and indexer diffs for client display while blocking canon/activation/settlement authority claims.
 - No live deployed chain event ingestion for governance proposals has been validated.
 
 ### Security / Abuse Prevention
@@ -56,5 +58,5 @@
 - Proposal deposit/slashing economics are not finalized.
 
 ### Validation
-- Phase 13 Python validation checks file presence, required content, schema/fixture shape, stale-status language, executable proposal CLI/schema-validation markers, proposal breadth, local custody, and governance indexer mirror markers.
+- Phase 13 Python validation checks file presence, required content, schema/fixture shape, stale-status language, executable proposal CLI/schema-validation markers, proposal breadth, local custody, governance indexer mirror markers, and governance runtime display-policy markers.
 - Foundry now validates scaffold proposal lifecycle/access/clock boundaries and targeted invariants, but it does not validate production governance correctness.

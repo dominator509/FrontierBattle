@@ -159,9 +159,23 @@ for phrase in [
 ]:
     assert phrase in governance_indexer, f"Phase 13 governance indexer missing: {phrase}"
 
+governance_runtime = (ROOT / f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_runtime_status.v1",
+    "phase13.governance_runtime_indexer_diff_view.v1",
+    "phase13.governance_runtime_policy.v1",
+    "CLIENT_GOVERNANCE_STATUS_DISPLAY_NOT_CANONICAL",
+    "interpret_proposal_mirror",
+    "interpret_indexer_diff",
+    "runtime_policy_snapshot",
+    "client_can_activate_proposal",
+    "governance_runtime_cannot_activate_or_approve_canon",
+]:
+    assert phrase in governance_runtime, f"Phase 13 governance runtime missing: {phrase}"
+
 # Contract scaffolds must disclaim production authority and emit events
 contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
 for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
-print("Phase 13 validation passed: 11 check groups passed.")
+print("Phase 13 validation passed: 12 check groups passed.")

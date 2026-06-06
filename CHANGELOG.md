@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 13 Governance Runtime Display Interpreter
+- Upgraded the Godot Phase 13 governance status model from status-list helper to proposal mirror and indexer-diff display interpretation.
+- Added runtime policy snapshots, status normalization, unsafe authority-claim blockers, and explicit `CLIENT_GOVERNANCE_STATUS_DISPLAY_NOT_CANONICAL` metadata.
+- Extended Godot headless scaffold coverage plus Phase 13/21 static validation while keeping live governance ingestion, on-chain activation, audit, moderation/legal review, and production governance operations external.
+
 ## 2026-06-06 - Phase 13 Governance Event Indexer
 - Added a Phase 13 governance event mirror with log decoding for proposal creation, voting, status changes, timelocks, activation, and supersession events.
 - The mirror emits deterministic non-canonical diffs, tracks vote totals/status changes, rejects out-of-order updates, and exposes explicit no-canon/no-activation authority.

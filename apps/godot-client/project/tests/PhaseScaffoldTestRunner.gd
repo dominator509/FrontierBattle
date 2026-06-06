@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_phase14_visual_debug_overlay_scene()
 	_test_phase17_creator_proposal_view_scene()
 	_test_phase17_local_mod_loader_runtime()
+	_test_phase13_governance_status_runtime()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
@@ -37,7 +38,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 34 checks")
+		print("Godot phase scaffold tests passed: 35 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -1251,6 +1252,52 @@ func _test_phase17_local_mod_loader_runtime() -> void:
 	var blocked: Dictionary = unsafe_loaded.get("blocked_modules", [])[0]
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:script"), "phase17 local mod loader blocks script key")
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:settlement_authority"), "phase17 local mod loader blocks settlement authority key")
+
+func _test_phase13_governance_status_runtime() -> void:
+	var governance_status = _load_repo_script("engine/governance-runtime/phase13_governance_status_model_20260521.gd")
+	var policy: Dictionary = governance_status.runtime_policy_snapshot()
+	_expect(policy.get("schema_version") == "phase13.governance_runtime_policy.v1", "phase13 governance runtime exposes policy snapshot")
+	_expect(policy.get("client_can_activate_proposal") == false, "phase13 governance runtime blocks client activation")
+	_expect(policy.get("canonical_authority") == false, "phase13 governance runtime is not canonical authority")
+	_expect(policy.get("activation_authority") == false, "phase13 governance runtime is not activation authority")
+	_expect(governance_status.is_pre_activation_status("APPROVED"), "phase13 governance runtime normalizes approved as pre-activation")
+	_expect(governance_status.is_canonical_runtime_status("active"), "phase13 governance runtime recognizes active lifecycle display status")
+	var proposal := {
+		"proposalId": "0x" + "1".repeat(64),
+		"status": "APPROVED",
+		"previousStatus": "PROPOSED",
+		"yesVotes": "9",
+		"noVotes": "2",
+		"voteCount": 2,
+		"canonicalAuthority": false,
+		"activationAuthority": false
+	}
+	var interpreted: Dictionary = governance_status.interpret_proposal_mirror(proposal)
+	_expect(interpreted.get("schema_version") == "phase13.governance_runtime_status.v1", "phase13 governance runtime interprets proposal mirror snapshots")
+	_expect(interpreted.get("ready_for_display") == true, "phase13 governance runtime accepts safe mirror snapshot")
+	_expect(interpreted.get("status") == "approved", "phase13 governance runtime normalizes proposal status")
+	_expect(interpreted.get("pre_activation") == true, "phase13 governance runtime keeps approved as pre-activation")
+	_expect(interpreted.get("canonical_lifecycle_status") == false, "phase13 governance runtime does not treat approved as active canon")
+	_expect(str(interpreted.get("status_summary_key", "")).contains("|proposed|approved|9|2|2"), "phase13 governance runtime emits deterministic status summary key")
+	var unsafe := proposal.duplicate(true)
+	unsafe["canonicalAuthority"] = true
+	var unsafe_interpreted: Dictionary = governance_status.interpret_proposal_mirror(unsafe)
+	_expect(unsafe_interpreted.get("ready_for_display") == false, "phase13 governance runtime rejects authority-claiming mirror snapshot")
+	_expect(unsafe_interpreted.get("blockers", []).has("proposal_claims_canonical_authority"), "phase13 governance runtime reports canonical authority claim")
+	var diff := {
+		"schemaVersion": "phase13.governance_indexer_diff.v1",
+		"authority": "non_canonical_governance_indexer_mirror",
+		"canonicalAuthority": false,
+		"activationAuthority": false,
+		"changedProposals": [proposal],
+		"changedVotes": []
+	}
+	var diff_view: Dictionary = governance_status.interpret_indexer_diff(diff)
+	_expect(diff_view.get("schema_version") == "phase13.governance_runtime_indexer_diff_view.v1", "phase13 governance runtime interprets indexer diffs")
+	_expect(diff_view.get("ready_for_display") == true, "phase13 governance runtime accepts safe indexer diff")
+	_expect(diff_view.get("proposal_count") == 1, "phase13 governance runtime exposes proposal count")
+	_expect(diff_view.get("checks", []).has("governance_indexer_diff_display_ready"), "phase13 governance runtime reports display-ready diff")
+	_expect(diff_view.get("activation_authority") == false, "phase13 governance runtime keeps diff view from activation authority")
 
 func _test_rpg_progression_candidate_requires_validation() -> void:
 	var resolver = _load_repo_script("engine/rpg-runtime/phase11_progression_resolver_20260521.gd").new()
