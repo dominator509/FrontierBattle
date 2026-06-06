@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Accessibility Surface Matrix
+- Added a Phase 21 Godot accessibility surface matrix for Phase 09/10/11/12/14/17/21 UI surfaces.
+- Recorded screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, and deterministic surface hashes while preserving non-canonical/non-settlement authority.
+- Extended Godot scaffold and Phase 21 static validation for the new matrix.
+- Left real device assistive-technology QA, platform accessibility certification, and final UX/copy approval external.
+
 ## 2026-06-06 - Repo Localization Catalog
 - Added a repo-level non-canonical `en_US` localization catalog covering Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, Phase 21 gameplay-flow, and Phase 21 origin-production UI surfaces.
 - Added executable localization validation through `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.

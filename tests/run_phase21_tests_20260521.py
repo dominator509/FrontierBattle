@@ -101,4 +101,19 @@ for term in [
 ]:
     assert term in localization_tool, f'localization validator missing term: {term}'
 
+gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
+for term in [
+    'phase21.accessibility_surface_matrix.v1',
+    'LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION',
+    'phase09_gui_update_overlay',
+    'phase10_tactical_combat',
+    'phase11_rpg_progression',
+    'phase12_world_map',
+    'phase14_visual_overlay',
+    'phase17_creator_proposal',
+    'phase21_origin_production',
+    'external_platform_accessibility_certification_required',
+]:
+    assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
+
 print('Phase 21 validation passed: 7 check groups passed.')

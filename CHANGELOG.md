@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Accessibility Surface Matrix
+- Added a Phase 21 Godot accessibility surface matrix covering Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, Phase 21 gameplay, and Phase 21 origin surfaces.
+- Captured screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, deterministic surface hashes, and non-authority boundaries.
+- Extended Godot scaffold and Phase 21 static validation to require the accessibility matrix evidence.
+- Kept real device assistive-technology QA, platform accessibility certification, and final UX/copy approval external.
+
 ## 2026-06-06 - Repo Localization Catalog
 - Added `content/localization/phase21_repo_en_US_catalog_20260606.json` with non-canonical `en_US` UI copy coverage for Phase 09/10/11/12/14/17/21 Godot-facing surfaces.
 - Added `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.

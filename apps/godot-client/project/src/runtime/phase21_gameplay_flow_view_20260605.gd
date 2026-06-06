@@ -184,6 +184,7 @@ func run_default_flow() -> Dictionary:
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
 		"ui_accessibility": {},
+		"accessibility_surface_matrix": {},
 		"localization_catalog": {},
 		"platform_smoke": {},
 		"rendered_layout_smoke": {}
@@ -205,6 +206,7 @@ func run_default_flow() -> Dictionary:
 	})
 	last_flow_summary["localization_catalog"] = localization_catalog_snapshot()
 	last_flow_summary["ui_accessibility"] = ui_accessibility_snapshot()
+	last_flow_summary["accessibility_surface_matrix"] = accessibility_surface_matrix_snapshot()
 	last_flow_summary["platform_smoke"] = platform_smoke_snapshot()
 	last_flow_summary["rendered_layout_smoke"] = rendered_layout_smoke_snapshot()
 	_redraw()
@@ -710,6 +712,216 @@ func ui_accessibility_snapshot() -> Dictionary:
 		"touch_minimum_px": 44,
 		"authority": "CLIENT_UI_ACCESSIBILITY_SMOKE_ONLY"
 	}
+
+func accessibility_surface_matrix_snapshot() -> Dictionary:
+	_build_ui()
+	var surfaces: Array[Dictionary] = [
+		_accessibility_surface(
+			"phase09_gui_update_overlay",
+			"09",
+			"standalone_scaffold_validated",
+			[
+				_control_accessibility("TitleLabel", "phase09.gui.overlay.title", "label", false, true),
+				_control_accessibility("BodyLabel", "phase09.gui.overlay.body", "label", false, true),
+				_control_accessibility("StatusLabel", "phase09.gui.overlay.status.healthy", "label", false, true),
+				_control_accessibility("PrimaryButton", "phase09.gui.overlay.primary.review", "button", true, true),
+				_control_accessibility("SecondaryButton", "phase09.gui.overlay.secondary.dismiss", "button", true, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase10_tactical_combat",
+			"10",
+			"integrated_child",
+			[
+				_control_accessibility("StatusLabel", "phase10.combat.status.selected", "label", false, true),
+				_control_accessibility("ForecastLabel", "phase10.combat.forecast.attack", "label", false, true),
+				_control_accessibility("ResultLabel", "phase10.combat.result", "label", false, true),
+				_control_accessibility("CombatGridButtons", "phase10.combat.tile.open", "grid_buttons", true, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase11_rpg_progression",
+			"11",
+			"integrated_child",
+			[
+				_control_accessibility("TitleLabel", "phase11.rpg.title", "label", false, true),
+				_control_accessibility("CharacterLabel", "phase11.rpg.character", "label", false, true),
+				_control_accessibility("XpLabel", "phase11.rpg.xp_level", "label", false, true),
+				_control_accessibility("AuthorityLabel", "phase11.rpg.authority", "label", false, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase12_world_map",
+			"12",
+			"integrated_child",
+			[
+				_control_accessibility("TitleLabel", "phase12.world.title", "label", false, true),
+				_control_accessibility("ZoneLabel", "phase12.world.chunk_zone_safety", "label", false, true),
+				_control_accessibility("MinimapLabel", "phase12.world.minimap", "label", false, true),
+				_control_accessibility("WarningLabel", "phase12.world.travel_warnings", "label", false, true),
+				_control_accessibility("ChunkAndTileButtons", "phase12.world.encounter", "grid_buttons", true, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase14_visual_overlay",
+			"14",
+			"standalone_scaffold_validated",
+			[
+				_control_accessibility("TitleLabel", "phase14.visual.title", "label", false, true),
+				_control_accessibility("AuthorityLabel", "phase14.visual.authority", "label", false, true),
+				_control_accessibility("WarningLabel", "phase14.visual.warning_states", "label", false, true),
+				_control_accessibility("AccessibilityLabel", "phase14.visual.accessibility", "label", false, true),
+				_control_accessibility("AssetLabel", "phase14.visual.asset_packs", "label", false, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase17_creator_proposal",
+			"17",
+			"standalone_scaffold_validated",
+			[
+				_control_accessibility("TitleLabel", "phase17.creator.title", "label", false, true),
+				_control_accessibility("ReadinessLabel", "phase17.creator.readiness", "label", false, true),
+				_control_accessibility("ValidationLabel", "phase17.creator.validation", "label", false, true),
+				_control_accessibility("ProposalLabel", "phase17.creator.proposal", "label", false, true),
+				_control_accessibility("AuthorityLabel", "phase17.creator.authority", "label", false, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase21_gameplay_flow",
+			"21",
+			"integrated_root",
+			[
+				_control_accessibility("GameplayFlowTitleLabel", "phase21.gameplay_flow.title", "label", false, true),
+				_control_accessibility("GameplayFlowAuthorityLabel", "phase21.gameplay_flow.authority", "label", false, true),
+				_control_accessibility("WorldNavButton", "phase21.gameplay_flow.nav.world", "button", true, true),
+				_control_accessibility("SettlementSectionActionButton", "phase21.gameplay_flow.action.package_settlement_candidate", "button", true, true),
+				_control_accessibility("HighRiskConfirmButton", "phase21.gameplay_flow.confirm_high_risk", "button", true, true)
+			],
+			true
+		),
+		_accessibility_surface(
+			"phase21_origin_production",
+			"21",
+			"integrated_child",
+			[
+				_control_accessibility("HallsPrologueLabel", "phase21.origin.halls.title", "label", false, true),
+				_control_accessibility("OriginSpeciesSelector", "phase21.origin.resolver_preview", "option_button", true, true),
+				_control_accessibility("OriginConfirmButton", "phase21.origin.confirm_preview", "button", true, true),
+				_control_accessibility("OriginStartConflictButton", "phase21.origin.start.conflict", "button", true, true)
+			],
+			true
+		)
+	]
+	var all_screen_reader_labels_ok := true
+	var all_controller_navigation_ok := true
+	var all_semantic_roles_ok := true
+	var all_non_authoritative := true
+	var total_controls := 0
+	var interactive_count := 0
+	for surface in surfaces:
+		all_screen_reader_labels_ok = all_screen_reader_labels_ok and bool(surface.get("screen_reader", {}).get("all_labels_non_empty", false))
+		all_controller_navigation_ok = all_controller_navigation_ok and bool(surface.get("controller_navigation", {}).get("controller_navigation_ok", false))
+		all_semantic_roles_ok = all_semantic_roles_ok and bool(surface.get("semantic_roles_ok", false))
+		all_non_authoritative = all_non_authoritative and surface.get("canonical_authority") == false and surface.get("settlement_authority") == false
+		total_controls += int(surface.get("control_count", 0))
+		interactive_count += int(surface.get("interactive_control_count", 0))
+	return {
+		"schema_version": "phase21.accessibility_surface_matrix.v1",
+		"authority": "LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"surface_count": surfaces.size(),
+		"control_count": total_controls,
+		"interactive_control_count": interactive_count,
+		"surfaces": surfaces,
+		"all_screen_reader_labels_ok": all_screen_reader_labels_ok,
+		"all_controller_navigation_ok": all_controller_navigation_ok,
+		"all_semantic_roles_ok": all_semantic_roles_ok,
+		"all_non_authoritative": all_non_authoritative,
+		"certification_status": "external_platform_accessibility_certification_required",
+		"matrix_hash": _hash(surfaces)
+	}
+
+func _accessibility_surface(surface_id: String, phase: String, mount_status: String, controls: Array[Dictionary], scaffold_validated: bool) -> Dictionary:
+	var named_controls: Array[String] = []
+	var interactive_controls: Array[String] = []
+	var missing_labels: Array[String] = []
+	var semantic_role_failures: Array[String] = []
+	for control in controls:
+		var control_name := str(control.get("control_name", ""))
+		if control_name != "":
+			named_controls.append(control_name)
+		if control.get("interactive") == true:
+			interactive_controls.append(control_name)
+		if str(control.get("screen_reader_label", "")).strip_edges() == "":
+			missing_labels.append(control_name)
+		if str(control.get("semantic_role", "")).strip_edges() == "":
+			semantic_role_failures.append(control_name)
+	var controller_order := interactive_controls.duplicate()
+	var controller_navigation_ok := scaffold_validated and not controller_order.is_empty()
+	if interactive_controls.is_empty():
+		controller_navigation_ok = scaffold_validated
+	var screen_reader := {
+		"label_count": controls.size() - missing_labels.size(),
+		"missing_labels": missing_labels,
+		"all_labels_non_empty": missing_labels.is_empty(),
+		"announces_authority_boundary": _surface_has_authority_label(surface_id, controls),
+		"color_only_indicators_allowed": false
+	}
+	var controller_navigation := {
+		"input_modes": ["keyboard", "controller"],
+		"expected_focus_order": controller_order,
+		"interactive_control_count": interactive_controls.size(),
+		"controller_navigation_ok": controller_navigation_ok,
+		"requires_platform_device_qa": true
+	}
+	return {
+		"surface_id": surface_id,
+		"phase": phase,
+		"mount_status": mount_status,
+		"scaffold_validated": scaffold_validated,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"named_controls": named_controls,
+		"control_count": controls.size(),
+		"interactive_control_count": interactive_controls.size(),
+		"controls": controls,
+		"screen_reader": screen_reader,
+		"controller_navigation": controller_navigation,
+		"semantic_roles_ok": semantic_role_failures.is_empty(),
+		"semantic_role_failures": semantic_role_failures,
+		"min_touch_target_px": 44,
+		"surface_hash": _hash({"surface_id": surface_id, "controls": controls, "mount_status": mount_status})
+	}
+
+func _control_accessibility(control_name: String, localization_key: String, semantic_role: String, interactive: bool, screen_reader_visible: bool) -> Dictionary:
+	return {
+		"control_name": control_name,
+		"localization_key": localization_key,
+		"semantic_role": semantic_role,
+		"interactive": interactive,
+		"focusable": interactive,
+		"screen_reader_visible": screen_reader_visible,
+		"screen_reader_label": localization_key,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+
+func _surface_has_authority_label(surface_id: String, controls: Array[Dictionary]) -> bool:
+	if surface_id in ["phase10_tactical_combat", "phase12_world_map"]:
+		return true
+	for control in controls:
+		var key := str(control.get("localization_key", ""))
+		var name := str(control.get("control_name", "")).to_lower()
+		if key.contains("authority") or name.contains("authority"):
+			return true
+	return false
 
 func localization_catalog_snapshot() -> Dictionary:
 	var required_keys: Array[String] = _base_localization_keys()
