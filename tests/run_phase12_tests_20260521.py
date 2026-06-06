@@ -19,6 +19,8 @@ required = [
     f"content/world-fixtures/dev_region_manifest_phase12_{VER}.json",
     f"content/world-fixtures/dev_chunk_phase12_{VER}.json",
     f"content/world-fixtures/dev_expansion_proposal_phase12_{VER}.json",
+    "content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json",
+    "tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 12 files: {missing}"
@@ -70,5 +72,31 @@ assert proposal["governance_status"] == "draft"
 assert proposal["governance_status"] != "active_canon"
 for key in ["region_manifest_hash", "validation_report_hash", "anti_bot_report_hash", "balance_report_hash"]:
     assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", proposal[key]), f"proposal {key} must be content-addressed sha256"
+
+stress_matrix = json.loads((ROOT / "content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json").read_text(encoding="utf-8"))
+assert stress_matrix["schemaVersion"] == "phase21.world_streaming_stress_matrix.v1"
+assert stress_matrix["canonicalAuthority"] is False
+assert stress_matrix["settlementAuthority"] is False
+policy = stress_matrix["validationPolicy"]
+assert policy["requiresMemoryBudgetAssertions"] is True
+assert policy["requiresMinimapProjectionCoverage"] is True
+assert policy["requiresProceduralPreviewBoundary"] is True
+assert policy["clientCanRegisterCanonRegion"] is False
+assert policy["clientCanSettleLocation"] is False
+stress_case_ids = {case["caseId"] for case in stress_matrix["stressCases"]}
+for case_id in [
+    "nine_chunk_neighbor_ring",
+    "twenty_five_chunk_desktop_sweep",
+    "web_export_streaming_cap",
+    "procedural_seed_replay_stability",
+]:
+    assert case_id in stress_case_ids, f"Phase 21 world stress matrix missing Phase 12 case: {case_id}"
+for case in stress_matrix["stressCases"]:
+    assert case["phase"] == "12", f"world stress case has wrong phase: {case['caseId']}"
+    assert case["proceduralGenerator"]["authority"] == "local_preview_only", f"world stress generator is not preview-only: {case['caseId']}"
+    assert case["proceduralGenerator"]["requiresCanonApproval"] is True, f"world stress generator missing canon approval boundary: {case['caseId']}"
+    assert "minimap_projection_stable" in case["expectedOutcomes"], f"world stress case missing minimap projection evidence: {case['caseId']}"
+    assert "client_cache_not_canonical" in case["warnings"], f"world stress case missing cache authority warning: {case['caseId']}"
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", case["stressHash"]), f"world stress hash invalid: {case['caseId']}"
 
 print("Phase 12 validation passed: 7 check groups passed.")

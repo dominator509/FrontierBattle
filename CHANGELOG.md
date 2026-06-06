@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - World Streaming Stress Matrix
+- Added `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` for non-canonical Phase 12/21 chunk, minimap, procedural, and memory-budget stress coverage.
+- Added `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`, `npm run world:stress-validate`, and `npm run test:world-stress`.
+- Covered a nine-chunk neighbor ring, twenty-five-chunk desktop sweep, Web export streaming cap, and procedural seed replay stability with mobile/desktop/Web memory budgets.
+- Extended Vitest plus Phase 12/21 static validation while keeping canonical region registration and location settlement outside client authority.
+
 ## 2026-06-06 - Gameplay Breadth Matrix
 - Added `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json` for non-canonical Phase 10/11/21 gameplay breadth coverage.
 - Added `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `npm run gameplay:validate`, and `npm run test:gameplay-breadth`.

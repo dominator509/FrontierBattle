@@ -168,6 +168,14 @@ import {
   type Phase21WorldSettlementIntent,
 } from "../tools/world/phase21_world_settlement_handoff_20260527";
 import {
+  evaluatePhase21WorldStreamingStressMatrix,
+  parsePhase21WorldStreamingStressMatrix,
+  PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS,
+  PHASE21_REQUIRED_WORLD_STRESS_CASES,
+  PHASE21_WORLD_STREAMING_STRESS_MATRIX_PATH,
+  runPhase21WorldStreamingStressMatrixCli,
+} from "../tools/world/phase21_world_streaming_stress_matrix_20260606";
+import {
   buildPhase21OnChainSettlementPackage,
   isPhase21OnChainSettlementPackageCanonicalAuthority,
   type Phase21EconomyBalanceDelta,
@@ -872,6 +880,92 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.gameplay_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase21_gameplay_breadth_matrix_20260606");
+  });
+
+  it("validates Phase 21 world streaming stress matrix coverage", () => {
+    const matrix = parsePhase21WorldStreamingStressMatrix(
+      readFileSync(PHASE21_WORLD_STREAMING_STRESS_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase21WorldStreamingStressMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.world_streaming_stress_matrix_check.v1",
+      authority: "non_canonical_world_streaming_stress_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingStressCaseIds: [],
+      missingPlatformBudgetIds: [],
+      duplicateCaseIds: [],
+    });
+    expect(report.coveredStressCaseIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_STRESS_CASES].sort());
+    expect(report.coveredPlatformBudgetIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS].sort());
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const stressCase of matrix.stressCases) {
+      expect(stressCase.warnings).toContain("client_cache_not_canonical");
+      expect(stressCase.warnings).toContain("procedural_preview_requires_canon_approval");
+      expect(stressCase.expectedOutcomes).toContain("minimap_projection_stable");
+      expect(stressCase.proceduralGenerator.authority).toBe("local_preview_only");
+      expect(stressCase.proceduralGenerator.requiresCanonApproval).toBe(true);
+      expect(readFileSync(stressCase.regionManifestRef, "utf8").length).toBeGreaterThan(0);
+      expect(readFileSync(stressCase.chunkFixtureRef, "utf8").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("blocks Phase 21 world streaming stress matrices with missing cases or unsafe authority", () => {
+    const matrix = parsePhase21WorldStreamingStressMatrix(
+      readFileSync(PHASE21_WORLD_STREAMING_STRESS_MATRIX_PATH, "utf8"),
+    );
+    const missingCase = {
+      ...matrix,
+      stressCases: matrix.stressCases.filter((item) => item.caseId !== "web_export_streaming_cap"),
+    };
+    const missingReport = evaluatePhase21WorldStreamingStressMatrix(missingCase);
+    expect(missingReport.status).toBe("blocked");
+    expect(missingReport.blockers).toContain("matrix_missing_required_stress_cases");
+    expect(missingReport.missingStressCaseIds).toContain("web_export_streaming_cap");
+
+    const unsafeAuthority = {
+      ...matrix,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanSettleLocation: true,
+      },
+    };
+    const unsafeReport = evaluatePhase21WorldStreamingStressMatrix(unsafeAuthority);
+    expect(unsafeReport.status).toBe("blocked");
+    expect(unsafeReport.blockers).toContain("matrix_policy_allows_location_settlement");
+
+    const overBudget = {
+      ...matrix,
+      stressCases: matrix.stressCases.map((item) =>
+        item.caseId === "web_export_streaming_cap"
+          ? {
+              ...item,
+              memoryEstimate: { ...item.memoryEstimate, estimatedBytes: 900_000 },
+            }
+          : item,
+      ),
+    };
+    const overBudgetReport = evaluatePhase21WorldStreamingStressMatrix(overBudget);
+    expect(overBudgetReport.status).toBe("blocked");
+    expect(overBudgetReport.blockers).toContain("stress_case:web_export_streaming_cap:memory_exceeds_web_export");
+  });
+
+  it("runs the Phase 21 world streaming stress matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21WorldStreamingStressMatrixCli(
+      ["--matrix", PHASE21_WORLD_STREAMING_STRESS_MATRIX_PATH],
+      {
+        stdout: (text) => output.push(text),
+        stderr: (text) => output.push(text),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.world_streaming_stress_matrix_check.v1");
+    expect(output.join("")).toContain("phase21_world_streaming_stress_matrix_20260606");
   });
 
   it("wires Phase 08 fixture chain events through persistence into client sync", async () => {

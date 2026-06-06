@@ -19,6 +19,8 @@ required = [
     'tools/localization/phase21_repo_localization_catalog_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
+    'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
+    'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -131,6 +133,32 @@ for term in [
     'settlement_required_before_official_reward',
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
+
+world_stress_matrix = (ROOT / 'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.world_streaming_stress_matrix.v1',
+    'CLIENT_WORLD_STREAMING_STRESS_NOT_CANONICAL',
+    'nine_chunk_neighbor_ring',
+    'twenty_five_chunk_desktop_sweep',
+    'web_export_streaming_cap',
+    'procedural_seed_replay_stability',
+    'requiresMemoryBudgetAssertions',
+    'requiresMinimapProjectionCoverage',
+    'requiresProceduralPreviewBoundary',
+    'clientCanSettleLocation',
+]:
+    assert term in world_stress_matrix, f'world streaming stress matrix missing term: {term}'
+
+world_stress_tool = (ROOT / 'tools/world/phase21_world_streaming_stress_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE21_REQUIRED_WORLD_STRESS_CASES',
+    'PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS',
+    'matrix_missing_required_stress_cases',
+    'matrix_policy_allows_location_settlement',
+    'procedural_preview_warning_missing',
+    'memory_exceeds_${budgetId}',
+]:
+    assert term in world_stress_tool, f'world streaming stress validator missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

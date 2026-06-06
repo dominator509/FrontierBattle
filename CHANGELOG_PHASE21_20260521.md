@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - World Streaming Stress Matrix
+- Added `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with non-canonical Phase 12/21 stress cases for a nine-chunk neighbor ring, twenty-five-chunk desktop sweep, Web export streaming cap, and procedural seed replay stability.
+- Added `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`, `npm run world:stress-validate`, and `npm run test:world-stress` to enforce required stress cases, mobile/desktop/Web platform budgets, deterministic stress hashes, minimap projection coverage, memory estimates, and preview-only procedural authority.
+- Extended Vitest plus Phase 12 and Phase 21 validation so missing cases, unsafe location settlement authority, missing procedural approval boundaries, invalid hashes, missing minimap projection, and memory over-budget regressions fail locally.
+- Kept deeper production region content, exported-build/device streaming profiles, CDN-backed chunk fetching, canonical region registration, and location settlement as remaining work according to their authority boundaries.
+
 ## 2026-06-06 - Gameplay Breadth Matrix
 - Added `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json` with non-canonical Phase 10/11/21 breadth cases for ranged blocked line-of-sight, melee engagement, status effects, multi-objective extraction, retreat/failure, nonlethal resolution, and RPG legality/balance previews.
 - Added `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `npm run gameplay:validate`, and `npm run test:gameplay-breadth` to enforce deterministic fixture hashes, required case coverage, duplicate detection, and validator/indexer/settlement authority boundaries.
