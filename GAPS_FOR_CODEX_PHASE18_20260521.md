@@ -3,9 +3,9 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot headless/runtime smoke, TypeScript compilation, telemetry privacy/admin model, symbol artifact metadata checks, and release/local validation wiring.
-- Still internally fillable: Godot crash-hook runtime smoke, source-map/symbol evidence plumbing, and deletion/export request fixtures beyond the local admin model.
-- External evidence required: deployed telemetry ingest/storage, production admin UI, legal/privacy review, retention jobs, production authentication/rate limiting, real symbol upload, and external security approval.
+- Filled locally since this file was written: Godot headless/runtime smoke, TypeScript compilation, telemetry privacy/admin model, symbol artifact metadata checks, local crash-hook smoke, source-map/symbol evidence plumbing, local deletion/export privacy-request fixtures, and release/local validation wiring.
+- Still internally fillable: broader crash fixture families and deeper runtime hook integration that can run without production telemetry credentials.
+- External evidence required: deployed telemetry ingest/storage, production admin UI, legal/privacy review, retention jobs, production authentication/rate limiting, real symbol upload/symbolication, real deletion/export operation against production records, and external security approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
 Phase 18 is complete. Phase 19 is next.

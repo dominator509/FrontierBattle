@@ -37,7 +37,9 @@ backend = [
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
     "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
+    "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
+    "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
 missing += [f"engine/telemetry-runtime/{name}" for name in runtime if not (ROOT / "engine/telemetry-runtime" / name).exists()]
@@ -108,4 +110,14 @@ for marker in [
 ]:
     assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"
 
-print("Phase 18 validation passed: 11 check groups passed.")
+privacy_request = (ROOT / "telemetry/backend/phase18_privacy_request_cli_20260606.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.privacy_request_report.v1",
+    "non_canonical_privacy_request_operator_fixture",
+    "privacy_request_subject_reports_missing",
+    "production_telemetry_store_required_for_live_deletion_or_export",
+    "legal_privacy_approval_required_for_production_processing",
+]:
+    assert marker in privacy_request, f"telemetry privacy request CLI missing marker {marker}"
+
+print("Phase 18 validation passed: 12 check groups passed.")

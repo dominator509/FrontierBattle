@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Privacy Request Operator CLI
+- Added a Phase 18 privacy request operator CLI and deterministic fixture for local deletion/export request evidence.
+- The command validates sanitized telemetry through the existing privacy triage gate, requires documented deletion/export process controls, matches request subjects to submitter hashes, and emits a deterministic request hash.
+- Added `npm run telemetry:privacy-request` and `npm run test:telemetry-privacy-request`, then extended Vitest plus Phase 18/21 static validation markers.
+- Kept deployed telemetry storage, real production deletion/export operations, legal/privacy approval, production authentication/rate limiting, hosted admin UI, retention jobs, telemetry restore proof, and real symbolication external.
+
 ## 2026-06-06 - Godot Transport Status Panel
 - Added a Phase 21 integrated Godot transport status panel that reads the Phase 15 local transport simulation matrix and summarizes latency, packet loss, reconnect, desync repair, replay-enforcement, and quarantine evidence.
 - Added `TransportStatusLabel` and `TransportReviewButton` with control-state, action-binding, rendered-layout, accessibility, localization, production manifest, and trusted-record coverage.

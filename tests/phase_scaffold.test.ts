@@ -55,6 +55,12 @@ import {
   parsePhase18CrashSymbolEvidenceInput,
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
+import {
+  evaluatePhase18PrivacyRequest,
+  parsePhase18PrivacyRequestInput,
+  runPhase18PrivacyRequestCli,
+  type Phase18PrivacyRequestInput,
+} from "../telemetry/backend/phase18_privacy_request_cli_20260606";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -7891,6 +7897,103 @@ describe("Phase scaffold authority boundaries", () => {
     expect(view.blockers).toContain("admin_dashboard_privacy_request_blocked");
   });
 
+  it("builds Phase 18 privacy request operator evidence without live deletion or export", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+      "utf8",
+    );
+    const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    const report = evaluatePhase18PrivacyRequest(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.privacy_request_report.v1",
+      authority: "non_canonical_privacy_request_operator_fixture",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_local_privacy_request",
+      acceptedReportCount: 2,
+      rejectedReportCount: 0,
+      matchedReportCount: 2,
+      matchedReportIds: ["phase18-privacy-report-a", "phase18-privacy-report-b"],
+      developerExportEntryCount: 2,
+      blockers: [],
+      requestTicket: {
+        schemaVersion: "phase18.telemetry.privacy_request.v1",
+        status: "ready_for_processing",
+        settlementAuthority: false,
+      },
+    });
+    expect(report.requestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("privacy_request_subject_reports_matched");
+    expect(report.checks).toContain("privacy_request_process_ready");
+    expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
+    expect(fixture.policy.performsLiveDeletion).toBe(false);
+    expect(fixture.policy.performsLiveExport).toBe(false);
+
+    let stdout = "";
+    const cliReport = await runPhase18PrivacyRequestCli(["--pretty"], {
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: () => undefined,
+    });
+    expect(cliReport.status).toBe("ready_for_local_privacy_request");
+    expect(stdout).toContain("phase18.privacy_request_report.v1");
+    expect(stdout).not.toContain("Network desync during reconnect");
+  });
+
+  it("blocks Phase 18 privacy request evidence for unsafe telemetry or missing subject reports", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+      "utf8",
+    );
+    const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    const unsafeMarker = ["private", "_key"].join("");
+    const blocked = evaluatePhase18PrivacyRequest({
+      ...fixture,
+      privacyRequest: {
+        ...fixture.privacyRequest,
+        subjectHash: "userhash:no-matching-reports",
+      },
+      reports: [
+        {
+          ...fixture.reports[0],
+          message: `Unsafe telemetry includes ${unsafeMarker}`,
+        },
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.acceptedReportCount).toBe(0);
+    expect(blocked.rejectedReportCount).toBe(1);
+    expect(blocked.matchedReportCount).toBe(0);
+    expect(blocked.blockers).toContain("triage:telemetry_reports_rejected_by_privacy_gate");
+    expect(blocked.blockers).toContain("privacy_request_subject_reports_missing");
+    expect(blocked.requestHash).toBeUndefined();
+
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-privacy-request-"));
+    try {
+      const fixturePath = join(tempDir, "privacy-request.json");
+      const reportPath = join(tempDir, "privacy-request-report.json");
+      await writeFile(fixturePath, JSON.stringify(blockedFixtureForCli(fixture, unsafeMarker)), "utf8");
+      const cliReport = await runPhase18PrivacyRequestCli(
+        ["--fixture", fixturePath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      expect(cliReport.status).toBe("blocked");
+      const rendered = await readFile(reportPath, "utf8");
+      expect(rendered).toContain("privacy_request_subject_reports_missing");
+      expect(rendered).not.toContain(unsafeMarker);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("builds Phase 18 crash symbol evidence from accepted telemetry and uploaded source maps", async () => {
     const fixtureText = readFileSync(
       "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
@@ -13097,6 +13200,25 @@ class FakePhase08FlakyTransactionRunner implements Phase08PostgresTransactionRun
 
 function postgresError(code: string, message: string): Error & { code: string } {
   return Object.assign(new Error(message), { code });
+}
+
+function blockedFixtureForCli(
+  fixture: Phase18PrivacyRequestInput,
+  unsafeMarker: string,
+): Phase18PrivacyRequestInput {
+  return {
+    ...fixture,
+    privacyRequest: {
+      ...fixture.privacyRequest,
+      subjectHash: "userhash:no-matching-reports",
+    },
+    reports: [
+      {
+        ...fixture.reports[0],
+        message: `Unsafe telemetry includes ${unsafeMarker}`,
+      },
+    ],
+  };
 }
 
 function steppedClock(values: number[]): () => number {

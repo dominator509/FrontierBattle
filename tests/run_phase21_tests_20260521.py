@@ -35,7 +35,9 @@ required = [
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
+    'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
+    'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
@@ -388,6 +390,16 @@ for term in [
     'production_symbol_upload_service_required',
 ]:
     assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
+
+privacy_request_cli = (ROOT / 'telemetry/backend/phase18_privacy_request_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.privacy_request_report.v1',
+    'non_canonical_privacy_request_operator_fixture',
+    'privacy_request_subject_reports_missing',
+    'production_telemetry_store_required_for_live_deletion_or_export',
+    'legal_privacy_approval_required_for_production_processing',
+]:
+    assert term in privacy_request_cli, f'Phase 18 privacy request CLI missing term: {term}'
 
 transport_matrix = (ROOT / 'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Privacy Request Operator CLI
+- Added `telemetry/backend/phase18_privacy_request_cli_20260606.ts` for local Phase 18 deletion/export request fixture processing.
+- Added `content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json`, `npm run telemetry:privacy-request`, and `npm run test:telemetry-privacy-request`.
+- Validates sanitized telemetry through the existing privacy triage gate, matches subject hashes to reports, emits deterministic request hashes, and blocks unsafe telemetry or unmatched subjects.
+- Kept deployed telemetry storage, real deletion/export execution, legal/privacy approval, production auth/rate limiting, hosted admin UI, retention jobs, and real symbolication external.
+
 ## 2026-06-06 - Godot Transport Status Panel
 - Added a Phase 21 integrated Godot transport status panel backed by the Phase 15 transport simulation matrix.
 - Added `TransportStatusLabel` and `TransportReviewButton` plus control-state, action-binding, accessibility, rendered-layout, localization, and trusted manifest coverage.
