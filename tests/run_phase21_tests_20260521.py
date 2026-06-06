@@ -24,6 +24,7 @@ required = [
     'apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd',
     'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json',
     'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts',
+    'engine/gui-runtime/phase09_platform_capability_detector_20260521.gd',
     'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
     'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
@@ -415,6 +416,19 @@ for term in [
     'production_trust_roots_chain_registration_and_audits_required',
 ]:
     assert term in manifest_trust_tool, f'manifest trust validator missing term: {term}'
+
+phase09_capability_detector = (ROOT / 'engine/gui-runtime/phase09_platform_capability_detector_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'phase09.platform_capability_snapshot.v1',
+    'phase09.platform_manifest_support.v1',
+    'CLIENT_PLATFORM_CAPABILITY_DETECTION_NOT_CERTIFICATION',
+    'platform_capability_snapshot',
+    'manifest_support_report',
+    'phase09_manifest_platform_supported',
+    'phase09_platform_capability_detection_preserves_non_canonical_boundary',
+    'manifest_claims_canonical_authority',
+]:
+    assert term in phase09_capability_detector, f'Phase 09 platform capability detector missing term: {term}'
 
 local_security_evidence_package = (ROOT / 'content/security-fixtures/phase19_local_security_evidence_package_20260606.json').read_text(encoding='utf-8')
 for term in [

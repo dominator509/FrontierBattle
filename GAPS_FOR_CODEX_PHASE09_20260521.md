@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
 - Still internally fillable: additional localization/signature fixture coverage only when new GUI/content/visual manifest families are added by the roadmap.
 - External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -20,12 +20,13 @@
 - GUI manifest fixture and schema include presentation-only security boundaries.
 - Static Phase 09 validation script passed.
 - Status update 2026-05-27 reconciliation pass: Godot headless validation now loads the Phase 09 manifest loader, verifier, capability detector, warning model, and dependency-injected update service.
+- Status update 2026-06-06 platform capability pass: `engine/gui-runtime/phase09_platform_capability_detector_20260521.gd` now emits deterministic `phase09.platform_capability_snapshot.v1` and `phase09.platform_manifest_support.v1` reports for desktop/web/mobile profiles, blocks unsafe manifest authority claims, and declares `CLIENT_PLATFORM_CAPABILITY_DETECTION_NOT_CERTIFICATION`.
 
 ## Remaining Gaps
 
 ### Gap: Godot runtime/editor validation not performed
-- Why: No Godot editor/runtime execution was performed here.
-- Recommended action: Open project in Godot 4.x, attach/load the Phase 09 GDScript scaffolds, and fix syntax/API issues.
+- Status update 2026-06-06: Godot headless runtime validation loads and executes Phase 09 manifest loading, manifest verification, platform capability detection, warning modeling, update-service decisions, and GUI overlay state transitions.
+- Remaining work: real Godot editor/manual QA and platform-specific device/store review remain external.
 - Priority: Phase 09 follow-up / Codex.
 
 ### Gap: TypeScript/indexer integration not connected to GUI manifest flow

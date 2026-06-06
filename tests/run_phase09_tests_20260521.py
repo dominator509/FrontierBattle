@@ -77,4 +77,18 @@ for phrase in ["must not contain", "arbitrary scripts", "executable code", "pres
     if phrase not in spec:
         fail(f"GUI update system spec missing security phrase: {phrase}")
 
+capability_detector = (ROOT / f"engine/gui-runtime/phase09_platform_capability_detector_{VERSION}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase09.platform_capability_snapshot.v1",
+    "phase09.platform_manifest_support.v1",
+    "CLIENT_PLATFORM_CAPABILITY_DETECTION_NOT_CERTIFICATION",
+    "platform_capability_snapshot",
+    "manifest_support_report",
+    "phase09_manifest_platform_supported",
+    "phase09_platform_capability_detection_preserves_non_canonical_boundary",
+    "manifest_claims_canonical_authority",
+]:
+    if phrase not in capability_detector:
+        fail(f"Phase 09 platform capability detector missing marker: {phrase}")
+
 print("Phase 09 validation passed: 6 checks passed.")

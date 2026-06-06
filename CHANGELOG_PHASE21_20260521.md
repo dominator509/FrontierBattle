@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 09 Platform Capability Reports
+- Upgraded the Phase 09 platform capability detector from flat platform hints to deterministic desktop/web/mobile capability snapshots and manifest support reports.
+- Added platform allow-list checks, required-capability checks, unsafe authority-claim blockers, and explicit no-certification/no-canon/no-settlement metadata.
+- Extended Godot headless coverage plus Phase 09/21 validation markers for platform support evidence.
+- Kept real-device QA, platform certification, store review, approved UI/art/content, deployed trust roots, and signed/platform-approved exports external.
+
 ## 2026-06-06 - Phase 12 Local Chunk Streamer
 - Upgraded the Phase 12 chunk streamer from manual cache registration to local JSON file fetch, in-memory catalog fetch, neighbor-ring streaming, and cache snapshots.
 - Added chunk schema/key/content-hash validation plus blockers for canonical or settlement authority claims.
