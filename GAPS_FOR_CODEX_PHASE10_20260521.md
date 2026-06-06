@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, and anti-cheat replay enforcement.
-- Still internally fillable: broader production encounter fixtures for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution.
+- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, anti-cheat replay enforcement, and a Phase 10 encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution.
+- Still internally fillable: additional production encounter fixture variants only when new authored combat mechanics or tuning targets are added by the roadmap.
 - External evidence required: live multiplayer combat validation, production anti-cheat service enforcement, hosted validator deployment, and final gameplay/balance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -26,7 +26,8 @@
 - `apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd` now implements a mounted tactical combat `Control` with grid rendering, unit selection, legal movement, deterministic attack forecast/application, command recording, and unvalidated combat-result summary output.
 - Status update 2026-05-27 reconciliation pass: `engine/combat-runtime/phase10_combat_command_log_20260521.gd` now emits deterministic SHA-256 command-log hashes instead of placeholder hash strings, and Phase 10 validation requires content-addressed hashes in the combat result fixture.
 - Status update 2026-05-27 expanded encounter pass: `engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd` and `content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json` now validate a multi-unit, multi-objective encounter fixture with blockers, opposing teams, non-canonical authority, and reward-validation flags. The mounted combat view now rejects blocked orthogonal line-of-sight forecasts.
-- Remaining work: editor visual polish, broader encounter fixture variants beyond the current expanded smoke fixture, production combat balance, validator service integration, multiplayer authority, and platform/device QA.
+- Status update 2026-06-06 encounter archetype pass: `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` and `tools/combat/phase10_encounter_archetype_matrix_20260606.ts` now enforce local coverage for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases with anti-cheat replay and validator reward-review boundaries.
+- Remaining work: editor visual polish, production combat balance, validator service integration, multiplayer authority, and platform/device QA.
 - Priority: Continue before production gameplay.
 
 ### Gap: Combat balance is placeholder only

@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "phase10.encounter_archetype_matrix.v1",
+  "matrixId": "phase10_encounter_archetype_matrix_20260606",
+  "authority": "LOCAL_COMBAT_ARCHETYPE_FIXTURES_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "10",
+  "fixtureRef": "content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json",
+  "validationPolicy": {
+    "requiresDeterministicHashes": true,
+    "requiresValidatorReviewForRewards": true,
+    "requiresAntiCheatReplay": true,
+    "clientCanApplyOfficialRewards": false,
+    "clientCanSettleCombat": false
+  },
+  "requiredArchetypes": [
+    "ranged",
+    "melee",
+    "blocked_terrain",
+    "status_effects",
+    "multi_objective",
+    "retreat_failure",
+    "nonlethal_resolution"
+  ],
+  "cases": [
+    {
+      "caseId": "ranged_blocked_line_of_sight",
+      "archetypes": ["ranged", "blocked_terrain"],
+      "board": {
+        "width": 5,
+        "height": 5,
+        "blockedCells": ["2:1", "2:2"]
+      },
+      "actors": [
+        {
+          "unitId": "alpha_scout",
+          "teamId": "team_alpha",
+          "role": "ranged_attacker",
+          "range": 4
+        },
+        {
+          "unitId": "raider_rifle",
+          "teamId": "team_beta",
+          "role": "ranged_target",
+          "range": 3
+        }
+      ],
+      "commands": ["select_unit", "forecast_attack"],
+      "expectedOutcome": "attack_forecast_rejected_by_blocked_orthogonal_los",
+      "objectiveTypes": ["eliminate_team"],
+      "statusEffects": [],
+      "failureMode": "blocked_line_of_sight",
+      "resolutionMode": "damage",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "caseId": "melee_engagement_pin",
+      "archetypes": ["melee"],
+      "board": {
+        "width": 5,
+        "height": 5,
+        "blockedCells": []
+      },
+      "actors": [
+        {
+          "unitId": "alpha_guard",
+          "teamId": "team_alpha",
+          "role": "melee_defender",
+          "range": 1
+        },
+        {
+          "unitId": "raider_drone",
+          "teamId": "team_beta",
+          "role": "melee_flanker",
+          "range": 1
+        }
+      ],
+      "commands": ["select_unit", "move_unit", "attack_adjacent"],
+      "expectedOutcome": "adjacent_attack_forecast_and_command_log_hash_stable",
+      "objectiveTypes": ["eliminate_team"],
+      "statusEffects": [],
+      "failureMode": "none",
+      "resolutionMode": "damage",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "caseId": "status_dot_and_stun_tick",
+      "archetypes": ["status_effects"],
+      "board": {
+        "width": 5,
+        "height": 5,
+        "blockedCells": []
+      },
+      "actors": [
+        {
+          "unitId": "alpha_scout",
+          "teamId": "team_alpha",
+          "role": "status_applier",
+          "range": 3
+        },
+        {
+          "unitId": "raider_drone",
+          "teamId": "team_beta",
+          "role": "status_target",
+          "range": 2
+        }
+      ],
+      "commands": ["apply_status", "advance_turn", "resolve_status_tick"],
+      "expectedOutcome": "damage_over_time_and_stun_skip_are_previewed_without_official_reward",
+      "objectiveTypes": ["survive_rounds"],
+      "statusEffects": ["burning_dot", "stunned_skip"],
+      "failureMode": "status_expiry_mismatch",
+      "resolutionMode": "status_tick",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "caseId": "multi_objective_extract_pressure",
+      "archetypes": ["multi_objective"],
+      "board": {
+        "width": 6,
+        "height": 5,
+        "blockedCells": ["3:2"]
+      },
+      "actors": [
+        {
+          "unitId": "alpha_scout",
+          "teamId": "team_alpha",
+          "role": "runner",
+          "range": 2
+        },
+        {
+          "unitId": "raider_rifle",
+          "teamId": "team_beta",
+          "role": "interdictor",
+          "range": 3
+        }
+      ],
+      "commands": ["select_unit", "move_unit", "capture_objective", "reach_extract"],
+      "expectedOutcome": "extract_objective_and_survive_rounds_remain_distinct_review_targets",
+      "objectiveTypes": ["reach_extract", "survive_rounds", "eliminate_team"],
+      "statusEffects": [],
+      "failureMode": "objective_partial_completion",
+      "resolutionMode": "objective_progress",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "caseId": "retreat_failure_route_cutoff",
+      "archetypes": ["retreat_failure"],
+      "board": {
+        "width": 5,
+        "height": 5,
+        "blockedCells": ["1:3", "2:3", "3:3"]
+      },
+      "actors": [
+        {
+          "unitId": "alpha_guard",
+          "teamId": "team_alpha",
+          "role": "retreating_unit",
+          "range": 1
+        },
+        {
+          "unitId": "raider_drone",
+          "teamId": "team_beta",
+          "role": "pursuer",
+          "range": 2
+        }
+      ],
+      "commands": ["select_unit", "attempt_retreat", "resolve_failure"],
+      "expectedOutcome": "retreat_attempt_fails_when_path_to_extract_is_blocked",
+      "objectiveTypes": ["reach_extract"],
+      "statusEffects": ["suppressed"],
+      "failureMode": "blocked_extract_route",
+      "resolutionMode": "failure_hold_for_review",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "caseId": "nonlethal_capture_resolution",
+      "archetypes": ["nonlethal_resolution"],
+      "board": {
+        "width": 5,
+        "height": 5,
+        "blockedCells": []
+      },
+      "actors": [
+        {
+          "unitId": "alpha_guard",
+          "teamId": "team_alpha",
+          "role": "capture_actor",
+          "range": 1
+        },
+        {
+          "unitId": "raider_rifle",
+          "teamId": "team_beta",
+          "role": "capture_target",
+          "range": 3
+        }
+      ],
+      "commands": ["select_unit", "apply_nonlethal_attack", "resolve_capture"],
+      "expectedOutcome": "target_enters_captured_state_without_death_or_loot_settlement",
+      "objectiveTypes": ["eliminate_team"],
+      "statusEffects": ["captured_nonlethal"],
+      "failureMode": "none",
+      "resolutionMode": "nonlethal_capture",
+      "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
+      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
+      "caseHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ]
+}

@@ -27,6 +27,8 @@ required = [
     'content/schemas/combat_result_phase10_20260521.schema.json',
     'content/combat-fixtures/dev_combat_result_phase10_20260521.json',
     'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json',
+    'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
+    'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
 ]
@@ -123,8 +125,55 @@ for case in gameplay_matrix.get('combatCases', []):
     if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('fixtureHash',''))):
         errors.append(f"Phase 21 combat breadth case fixture hash invalid: {case.get('caseId')}")
 
+archetype_matrix=json.loads((ROOT/'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json').read_text())
+if archetype_matrix.get('schemaVersion') != 'phase10.encounter_archetype_matrix.v1':
+    errors.append('Phase 10 encounter archetype matrix schema invalid')
+if archetype_matrix.get('authority') != 'LOCAL_COMBAT_ARCHETYPE_FIXTURES_NOT_CANONICAL':
+    errors.append('Phase 10 encounter archetype matrix authority invalid')
+if archetype_matrix.get('canonicalAuthority') is not False:
+    errors.append('Phase 10 encounter archetype matrix must not claim canonical authority')
+if archetype_matrix.get('settlementAuthority') is not False:
+    errors.append('Phase 10 encounter archetype matrix must not claim settlement authority')
+required_archetypes={
+    'ranged',
+    'melee',
+    'blocked_terrain',
+    'status_effects',
+    'multi_objective',
+    'retreat_failure',
+    'nonlethal_resolution',
+}
+declared_archetypes=set(archetype_matrix.get('requiredArchetypes', []))
+covered_archetypes={archetype for case in archetype_matrix.get('cases', []) for archetype in case.get('archetypes', [])}
+missing_declared=required_archetypes-declared_archetypes
+missing_covered=required_archetypes-covered_archetypes
+if missing_declared:
+    errors.append(f'Phase 10 encounter archetype matrix missing declarations: {sorted(missing_declared)}')
+if missing_covered:
+    errors.append(f'Phase 10 encounter archetype matrix missing coverage: {sorted(missing_covered)}')
+for case in archetype_matrix.get('cases', []):
+    if 'no_settlement' not in case.get('riskFlags', []):
+        errors.append(f"Phase 10 archetype case can imply settlement: {case.get('caseId')}")
+    if 'validator_required_for_rewards' not in case.get('riskFlags', []):
+        errors.append(f"Phase 10 archetype case missing reward validator flag: {case.get('caseId')}")
+    if 'anti_cheat_replay_required' not in case.get('reviewRequirements', []):
+        errors.append(f"Phase 10 archetype case missing anti-cheat replay review: {case.get('caseId')}")
+    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('caseHash',''))):
+        errors.append(f"Phase 10 archetype case hash invalid: {case.get('caseId')}")
+
+archetype_tool=(ROOT/'tools/combat/phase10_encounter_archetype_matrix_20260606.ts').read_text(encoding='utf-8')
+for phrase in [
+    'PHASE10_REQUIRED_ARCHETYPES',
+    'phase10.encounter_archetype_matrix_check.v1',
+    'matrix_missing_required_archetype_cases',
+    'nonlethal_resolution_mode_missing',
+    'matrix_policy_allows_client_settlement',
+]:
+    if phrase not in archetype_tool:
+        errors.append(f'Phase 10 archetype validator missing phrase: {phrase}')
+
 if errors:
     print('Phase 10 validation failed:')
     for e in errors: print('-', e)
     sys.exit(1)
-print('Phase 10 validation passed: 6 check groups passed.')
+print('Phase 10 validation passed: 7 check groups passed.')

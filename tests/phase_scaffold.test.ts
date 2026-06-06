@@ -10,6 +10,13 @@ import {
 } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
 import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
+import {
+  evaluatePhase10EncounterArchetypeMatrix,
+  parsePhase10EncounterArchetypeMatrix,
+  PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
+  PHASE10_REQUIRED_ARCHETYPES,
+  runPhase10EncounterArchetypeMatrixCli,
+} from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -925,6 +932,101 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates Phase 10 encounter archetype matrix coverage", () => {
+    const matrix = parsePhase10EncounterArchetypeMatrix(
+      readFileSync(PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase10EncounterArchetypeMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase10.encounter_archetype_matrix_check.v1",
+      authority: "non_canonical_phase10_encounter_archetype_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase10_encounter_archetype_matrix_20260606",
+      fixtureRef: "content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json",
+      caseCount: 6,
+      missingArchetypes: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    for (const archetype of PHASE10_REQUIRED_ARCHETYPES) {
+      expect(report.coveredArchetypes).toContain(archetype);
+    }
+    expect(report.checks).toContain("matrix_required_archetype_cases_present");
+    expect(report.checks).toContain("matrix_required_archetypes_declared");
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const encounterCase of matrix.cases) {
+      expect(encounterCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(encounterCase.reviewRequirements).toContain("validator_review_for_rewards");
+      expect(encounterCase.riskFlags).toContain("no_settlement");
+      expect(encounterCase.riskFlags).toContain("validator_required_for_rewards");
+      expect(encounterCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 10 encounter archetype matrices with missing cases or unsafe authority", () => {
+    const matrix = parsePhase10EncounterArchetypeMatrix(
+      readFileSync(PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.canonicalAuthority = true;
+    unsafeMatrix.settlementAuthority = true;
+    unsafeMatrix.validationPolicy.clientCanApplyOfficialRewards = true;
+    unsafeMatrix.validationPolicy.clientCanSettleCombat = true;
+    unsafeMatrix.validationPolicy.requiresAntiCheatReplay = false;
+    unsafeMatrix.requiredArchetypes = matrix.requiredArchetypes.filter((item) => item !== "nonlethal_resolution");
+    unsafeMatrix.cases = matrix.cases
+      .filter((item) => item.caseId !== "nonlethal_capture_resolution")
+      .map((item, index) =>
+        index === 0
+          ? {
+              ...item,
+              board: { ...item.board, blockedCells: [] },
+              reviewRequirements: [],
+              riskFlags: [],
+              caseHash: "not-a-hash",
+            }
+          : item,
+      );
+    const blocked = evaluatePhase10EncounterArchetypeMatrix(unsafeMatrix);
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.missingArchetypes).toContain("nonlethal_resolution");
+    expect(blocked.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_canonical_authority",
+        "matrix_claims_settlement_authority",
+        "matrix_policy_missing_anti_cheat_replay",
+        "matrix_policy_allows_client_rewards",
+        "matrix_policy_allows_client_settlement",
+        "matrix_missing_required_archetype_declarations",
+        "matrix_missing_required_archetype_cases",
+        "encounter_case:ranged_blocked_line_of_sight:blocked_terrain_missing",
+        "encounter_case:ranged_blocked_line_of_sight:anti_cheat_replay_review_missing",
+        "encounter_case:ranged_blocked_line_of_sight:validator_reward_review_missing",
+        "encounter_case:ranged_blocked_line_of_sight:no_settlement_flag_missing",
+        "encounter_case:ranged_blocked_line_of_sight:validator_reward_flag_missing",
+        "encounter_case:ranged_blocked_line_of_sight:case_hash_invalid",
+      ]),
+    );
+  });
+
+  it("runs the Phase 10 encounter archetype matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase10EncounterArchetypeMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase10.encounter_archetype_matrix_check.v1");
+    expect(output.join("")).toContain("phase10_encounter_archetype_matrix_20260606");
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {

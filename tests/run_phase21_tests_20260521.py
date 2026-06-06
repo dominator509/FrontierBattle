@@ -26,6 +26,8 @@ required = [
     'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts',
     'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
+    'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
+    'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
@@ -326,6 +328,31 @@ for term in [
     'settlement_required_before_official_reward',
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
+
+phase10_archetype_matrix = (ROOT / 'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase10.encounter_archetype_matrix.v1',
+    'LOCAL_COMBAT_ARCHETYPE_FIXTURES_NOT_CANONICAL',
+    'ranged',
+    'melee',
+    'blocked_terrain',
+    'status_effects',
+    'multi_objective',
+    'retreat_failure',
+    'nonlethal_resolution',
+    'clientCanSettleCombat',
+]:
+    assert term in phase10_archetype_matrix, f'Phase 10 encounter archetype matrix missing term: {term}'
+
+phase10_archetype_tool = (ROOT / 'tools/combat/phase10_encounter_archetype_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase10.encounter_archetype_matrix_check.v1',
+    'non_canonical_phase10_encounter_archetype_validator',
+    'PHASE10_REQUIRED_ARCHETYPES',
+    'matrix_missing_required_archetype_cases',
+    'matrix_policy_allows_client_settlement',
+]:
+    assert term in phase10_archetype_tool, f'Phase 10 encounter archetype validator missing term: {term}'
 
 progression_edge_matrix = (ROOT / 'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

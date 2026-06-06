@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 10 Encounter Archetype Matrix
+- Added `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` for local Phase 10 encounter breadth coverage.
+- Added `tools/combat/phase10_encounter_archetype_matrix_20260606.ts`, `npm run combat:encounter-archetypes`, and `npm run test:combat-archetypes`.
+- Validates ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases with anti-cheat replay and validator reward-review boundaries.
+- Extended Vitest plus Phase 10/21 static validation while keeping production balance, hosted validator/anti-cheat services, live multiplayer validation, official settlement, platform QA, and final gameplay approval external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal CLI
 - Upgraded Phase 13 proposal validation to use the real JSON Schema via Ajv plus canon-boundary, hash, rollout, rollback, governance-threshold, and self-canonization checks.
 - Added deterministic non-canonical proposal packaging with payload/package hashes and explicit no-canon/no-settlement/no-activation authority fields.

@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 13 now has an executable non-canonical governance proposal CLI, JSON Schema validation, deterministic proposal packaging, canon-boundary checks, and package/review hashes.
+- Filled locally in the latest pass: Phase 10 now has an executable non-canonical encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 10 Encounter Archetype Matrix
+- Added `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json`, a local non-canonical Phase 10 fixture matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution encounter archetypes.
+- Added `tools/combat/phase10_encounter_archetype_matrix_20260606.ts`, `npm run combat:encounter-archetypes`, and `npm run test:combat-archetypes` so the named archetypes, opposing-team actor shape, commands/objectives/status effects, anti-cheat replay review, validator reward review, no-settlement flags, and deterministic hashes are executable local checks.
+- Extended Vitest plus Phase 10 and Phase 21 validation markers so the historical Phase 10 encounter breadth gap is tracked directly at the Phase 10 boundary, not only through the later Phase 21 gameplay breadth matrix.
+- Remaining evidence gap after this pass: production combat balance approval, live multiplayer combat validation, hosted validator/anti-cheat service deployment, real device/platform QA, official reward/progression settlement, and final gameplay approval remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Proposal CLI
 - Upgraded the Phase 13 proposal builder path from scaffold-only checks into schema-backed local proposal review tooling: `validatePhase13Proposal` now uses the Phase 13 JSON Schema with Ajv and adds canon-boundary, hash, governance-threshold, rollout, rollback, and self-canonization checks.

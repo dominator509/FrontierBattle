@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 10 Encounter Archetype Matrix
+- Added a Phase 10 encounter archetype matrix for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution fixture coverage.
+- Added a TypeScript validator plus `npm run combat:encounter-archetypes` and `npm run test:combat-archetypes`.
+- Extended Vitest and Phase 10/21 validation for required archetype coverage, actor/team shape, objectives/statuses, anti-cheat replay review, validator reward review, no-settlement flags, and deterministic hashes.
+- Kept production balance approval, live multiplayer validation, hosted validator/anti-cheat deployment, device/platform QA, official settlement, and final gameplay approval external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal CLI
 - Upgraded Phase 13 governance proposal validation from hand checks to Ajv-backed JSON Schema validation plus roadmap authority-boundary rules.
 - Added deterministic non-canonical proposal packages with payload/package hashes, blockers/warnings/checks, and no canon/settlement/activation authority.
