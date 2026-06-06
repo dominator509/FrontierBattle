@@ -22,6 +22,12 @@
 19. `PRODUCTION_PACKAGING_PLAN_PHASE20_20260521.md` — release-readiness scaffold.
 20. `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md` — copy-paste implementation handoff.
 
+21. `BACKSTORY_CORE_MYTH.md` - Halls of The Creator, One Reality Doctrine, and first-origin rule.
+22. `SPECIES_ORIGIN_MATRIX.md` - species-to-origin resolver source.
+23. `PROLOGUE_TRAVEL_AND_STARTING_RULES.md` - prologue, starting-world, and Parallax travel rules.
+24. `PARALLAX_COLLIDER_SPEC.md` - official multiverse travel-system rules.
+25. `CREATOR_DIALOGUE.md` - player-facing Creator prologue dialogue draft.
+
 ## Control Sources
 - `ROADMAP_STATUS_PHASE21_20260521.md`
 - `BUILD_ROADMAP_PHASE21_20260521.md`

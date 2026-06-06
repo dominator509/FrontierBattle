@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-05 - Canon Origin Matrix and Parallax Collider
+- Ingested `canonupdates.zip` into repo-native canon docs for the One Reality Doctrine, Halls of The Creator prologue, species-based starting-origin resolver, Creator dialogue, and Parallax Collider travel rules.
+- Added machine-readable `prologue`, `species_origin_resolver`, origin-world, and `parallax_collider` records to the dev seed canon package.
+- Tightened Phase 06 validation to require the Halls of The Creator, Creator record, origin resolver, Starseed overlay rule, Parallax Collider unlock quest, level-20 unlock target, and approved-destination authority.
+- Updated architecture/world/species/source-of-truth/gaps docs to keep the canon data and roadmap handoff aligned.
+
 ## 2026-06-05 - Canon Species Expansion
 - Expanded the dev seed canon package from Human/Terran-only to 18 playable sidegrade species families: Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android.
 - Updated the Phase 06 manifest/package hash binding and Phase 10 combat fixture canon-package hash so local validation remains content-addressed to the expanded species package.

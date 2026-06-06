@@ -43,6 +43,76 @@
   ],
   "description": "Original Phase 06 placeholder canon package for scaffold validation only.",
   "package_id": "dev_seed_universe_package",
+  "parallax_collider": {
+    "approved_destination_ids": [
+      "alpha_primus",
+      "omega_ultimus",
+      "earth_ancient_greece",
+      "earth_antarctic_white_base",
+      "earth_patala_naga_loka",
+      "nibiru",
+      "pleiades_erra",
+      "pleiades_temmer",
+      "zeta_reticuli",
+      "alpha_draconis_thuban",
+      "orbus_media",
+      "antares_khepra",
+      "astral_plane",
+      "arcturus",
+      "sirius",
+      "machine_forge_synthetic_network"
+    ],
+    "canonical_status": "canon_draft",
+    "description": "Reality-bending portal engine for approved space, time, timeline, planet, star-system, and dimensional travel.",
+    "destination_authority": "approved_canon_manifest_records_only",
+    "full_time_travel_rule": "paradox_managed_late_game_only",
+    "id": "parallax_collider",
+    "normal_unlock": {
+      "minimum_party_level": 20,
+      "required_story_milestone": "first_origin_world_main_arc_complete",
+      "unlock_act": "III",
+      "unlock_quest_id": "the_convergence_equation"
+    },
+    "prologue_exclusion": "halls_of_the_creator_is_not_a_standard_collider_destination",
+    "states": [
+      "unknown",
+      "foreshadowed",
+      "unstable",
+      "locked",
+      "unlocked",
+      "calibrated",
+      "chrono_enabled",
+      "fractured",
+      "sealed"
+    ]
+  },
+  "prologue": {
+    "creator": {
+      "description": "A mysterious living-light being beyond ordinary gender, species, faction, and alignment.",
+      "id": "the_creator",
+      "traits": [
+        "all_powerful",
+        "all_knowing",
+        "all_present",
+        "mysterious",
+        "agency_preserving"
+      ]
+    },
+    "hub_id": "halls_of_the_creator",
+    "hub_name": "Halls of The Creator",
+    "one_reality_doctrine": "All worlds, species, gods, aliens, spirits, monsters, and civilizations are expressions of one source reality fractured across timelines, planets, planes, and universes.",
+    "opening_flow": [
+      "new_game",
+      "halls_of_the_creator",
+      "creator_awakening_scene",
+      "main_character_creation",
+      "species_selection",
+      "starting_origin_resolver",
+      "party_creation_confirmation",
+      "origin_world_act_i"
+    ],
+    "rule": "Every campaign begins in the Halls of The Creator before the main character species resolves the party's first world."
+  },
   "ruleset_version": "phase06-local-dev",
   "schema_version": "0.0.1",
   "species": [
@@ -155,6 +225,89 @@
       "playable": true
     }
   ],
+  "species_origin_resolver": [
+    {
+      "species_id": "human_terran",
+      "starting_origin_world_id": "earth_ancient_greece"
+    },
+    {
+      "species_id": "grey_alien",
+      "starting_origin_world_id": "zeta_reticuli"
+    },
+    {
+      "requires_sub_origin_choice": true,
+      "species_id": "pleiadian",
+      "starting_origin_world_ids": [
+        "pleiades_erra",
+        "pleiades_temmer"
+      ]
+    },
+    {
+      "species_id": "white_alien",
+      "starting_origin_world_id": "earth_antarctic_white_base"
+    },
+    {
+      "species_id": "mantid",
+      "starting_origin_world_id": "antares_khepra"
+    },
+    {
+      "overlay_rule": "starseed_is_a_soul_origin_overlay_and_does_not_override_the_incarnated_species_starting_world_by_default",
+      "species_id": "starseed"
+    },
+    {
+      "species_id": "arcturian",
+      "starting_origin_world_id": "arcturus"
+    },
+    {
+      "species_id": "sirian",
+      "starting_origin_world_id": "sirius"
+    },
+    {
+      "species_id": "anunnaki",
+      "starting_origin_world_id": "nibiru"
+    },
+    {
+      "species_id": "elohim",
+      "starting_origin_world_id": "alpha_primus"
+    },
+    {
+      "branch_rule": "original_or_source_aligned_nephilim_start_on_alpha_primus; fallen_nephilim_start_on_omega_ultimus",
+      "requires_lineage_branch": true,
+      "species_id": "nephilim",
+      "starting_origin_world_ids": [
+        "alpha_primus",
+        "omega_ultimus"
+      ]
+    },
+    {
+      "species_id": "angel",
+      "starting_origin_world_id": "astral_plane"
+    },
+    {
+      "species_id": "djinn",
+      "starting_origin_world_id": "astral_plane"
+    },
+    {
+      "species_id": "naga",
+      "starting_origin_world_id": "earth_patala_naga_loka"
+    },
+    {
+      "species_id": "elf",
+      "starting_origin_world_id": "orbus_media"
+    },
+    {
+      "species_id": "dwarf",
+      "starting_origin_world_id": "orbus_media"
+    },
+    {
+      "species_id": "reptilian",
+      "starting_origin_world_id": "alpha_draconis_thuban"
+    },
+    {
+      "species_id": "android",
+      "starting_origin_world_id": "machine_forge_synthetic_network"
+    }
+  ],
   "universe": {
     "id": "dev_universe",
     "sectors": [
@@ -168,10 +321,191 @@
   "worlds": [
     {
       "canon_status": "draft_local",
+      "destination_type": "dev_fixture",
       "display_name": "Placeholder Test World",
       "id": "dev_world_01",
       "sector_id": "dev_sector",
       "tech_profile": "mixed_low_risk"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "heaven_planet",
+      "display_name": "Alpha Primus",
+      "id": "alpha_primus",
+      "primary_species_ids": [
+        "elohim",
+        "nephilim"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "divine_architecture"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "hell_planet",
+      "display_name": "Omega Ultimus",
+      "id": "omega_ultimus",
+      "primary_species_ids": [
+        "nephilim"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "infernal_survival"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "earth_historical_origin",
+      "display_name": "Earth - Ancient Greece",
+      "id": "earth_ancient_greece",
+      "primary_species_ids": [
+        "human_terran"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "mythic_classical"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "hidden_earth_base",
+      "display_name": "Earth - Antarctic White Base",
+      "id": "earth_antarctic_white_base",
+      "primary_species_ids": [
+        "white_alien"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "classified_breakaway_science"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "subterranean_earth_realm",
+      "display_name": "Earth - Patala / Naga-loka",
+      "id": "earth_patala_naga_loka",
+      "primary_species_ids": [
+        "naga"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "serpent_jewel_realm"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "planet",
+      "display_name": "Nibiru",
+      "id": "nibiru",
+      "primary_species_ids": [
+        "anunnaki"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "ancient_celestial_engineering"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_cluster_world",
+      "display_name": "Pleiades - Erra",
+      "id": "pleiades_erra",
+      "primary_species_ids": [
+        "pleiadian"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "harmonic_light_science"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_cluster_world",
+      "display_name": "Pleiades - Temmer",
+      "id": "pleiades_temmer",
+      "primary_species_ids": [
+        "pleiadian"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "ancestral_resonance"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_system_origin",
+      "display_name": "Zeta Reticuli",
+      "id": "zeta_reticuli",
+      "primary_species_ids": [
+        "grey_alien"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "clinical_psionic_genetics"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_system_origin",
+      "display_name": "Alpha Draconis / Thuban",
+      "id": "alpha_draconis_thuban",
+      "primary_species_ids": [
+        "reptilian"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "draconic_imperial"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "fantasy_world",
+      "display_name": "Orbus Media",
+      "id": "orbus_media",
+      "primary_species_ids": [
+        "elf",
+        "dwarf",
+        "human_terran"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "magic_and_kingdoms"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "insectoid_hive_world",
+      "display_name": "Antares System - Khepra",
+      "id": "antares_khepra",
+      "primary_species_ids": [
+        "mantid"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "biological_hive_engineering"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "layered_spiritual_dimension",
+      "display_name": "Astral Plane",
+      "id": "astral_plane",
+      "primary_species_ids": [
+        "angel",
+        "djinn"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "soul_contracts_and_astral_law"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_system_origin",
+      "display_name": "Arcturus",
+      "id": "arcturus",
+      "primary_species_ids": [
+        "arcturian"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "healing_consciousness_science"
+    },
+    {
+      "canon_status": "canon_draft",
+      "destination_type": "star_system_origin",
+      "display_name": "Sirius",
+      "id": "sirius",
+      "primary_species_ids": [
+        "sirian"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "water_wisdom_guardian_orders"
+    },
+    {
+      "canon_status": "reserved_canon_draft",
+      "destination_type": "synthetic_network",
+      "display_name": "Machine Forge / Synthetic Network",
+      "id": "machine_forge_synthetic_network",
+      "primary_species_ids": [
+        "android"
+      ],
+      "sector_id": "dev_sector",
+      "tech_profile": "synthetic_adaptive_forge"
     }
   ],
   "zones": [

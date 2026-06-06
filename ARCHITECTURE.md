@@ -580,10 +580,22 @@ Character NFT / Character Record
   Ownership / inventory / vault relationships
 ```
 
-## 12.2 Classes
+## 12.2 Prologue and Starting Origin Rule
+
+Every campaign begins in the Halls of The Creator, a liminal creation space outside normal planets, star maps, factions, timelines, and dimensions. The Creator is a mysterious living-light being beyond ordinary gender, species, faction, and alignment.
+
+The first created character is the main character. The main character's species resolves the party's first world or realm; mixed-species party members may be created in the Halls, but they initially travel with the main character to that resolved origin. Starseed is a soul-origin overlay that can affect dialogue, dreams, hidden memory quests, and later travel hooks, but it does not override the physical/incarnated species starting world by default.
+
+The dev canon package now carries machine-readable origin records for Alpha Primus, Omega Ultimus, Earth - Ancient Greece, Earth - Antarctic White Base, Earth - Patala / Naga-loka, Nibiru, Pleiades - Erra, Pleiades - Temmer, Zeta Reticuli, Alpha Draconis / Thuban, Orbus Media, Antares System - Khepra, Astral Plane, Arcturus, Sirius, and Machine Forge / Synthetic Network.
+
+## 12.3 Parallax Collider Rule
+
+The Parallax Collider is the official midgame-to-lategame travel system for approved space, planet, star-system, dimensional, timeline, and historical-era routes. It does not replace the species-based starting-origin rule. Its normal unlock is Act III / party level 20+ / after the first origin-world main arc through The Convergence Equation. Full time travel is a later paradox-managed capability, and only approved canon manifest destinations can create official progress, rewards, ownership changes, or world-state changes.
+
+## 12.4 Classes
 Classes represent training/profession, not biology. Examples include Warrior, Engineer, Medic, Scout, Pilot, Psionic, Rogue, Trader, Bounty Hunter, Technician, Diplomat, Ranger, Heavy Gunner, Mystic/Interdimensionalist, Commander, and Craftsman/Smith.
 
-## 12.3 Avatar Customization
+## 12.5 Avatar Customization
 Avatar customization is allowed within rules that preserve readability, fairness, PvP clarity, content safety, and hitbox integrity.
 
 ---

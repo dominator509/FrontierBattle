@@ -31,6 +31,32 @@ The uploaded theoretical being-type list is used as fictional design inspiration
 
 The dev seed canon package defines these as playable sidegrade species families. The names are game canon, while exact lore, rigs, traits, drawbacks, equipment compatibility, and environment rules remain manifest-defined and balance-reviewed.
 
+## Canon Origin Resolver
+
+Every new campaign begins in the Halls of The Creator. The first created character is the main character, and the main character's species resolves the party's first playable world or realm. Mixed-species party members may be created during the prologue, but they initially travel with the main character to that resolved origin.
+
+Current draft mappings:
+- Human / Terran -> Earth - Ancient Greece by default
+- Grey Alien -> Zeta Reticuli
+- Pleiadian -> Pleiades - Erra or Pleiades - Temmer
+- White Alien -> Earth - Antarctic White Base
+- Mantid -> Antares System - Khepra
+- Starseed -> soul-origin overlay; physical/incarnated species resolves the starting world
+- Arcturian -> Arcturus
+- Sirian -> Sirius
+- Anunnaki -> Nibiru
+- Elohim -> Alpha Primus
+- Nephilim -> Alpha Primus for original/source-aligned lineages or Omega Ultimus for fallen lineages
+- Angel -> Astral Plane
+- Djinn -> Astral Plane
+- Naga -> Earth - Patala / Naga-loka
+- Elf -> Orbus Media
+- Dwarf -> Orbus Media
+- Reptilian -> Alpha Draconis / Thuban
+- Android -> Machine Forge / Synthetic Network
+
+The Parallax Collider is the later travel system that opens approved space, time, timeline, planet, star-system, and dimensional routes after the first origin-world arc. It does not replace the starting-origin resolver.
+
 ## Humans / Terrans
 Humans are the baseline reference species.
 
@@ -123,6 +149,9 @@ A manifest should include:
 ## Active Decisions
 - Regular humans are the foundational playable species family.
 - Grey Aliens, Pleiadians, White Aliens, Mantids, Starseeds, Arcturians, Sirians, Anunnaki, Elohim, Nephilim, Angels, Djinn, Nagas, Elves, Dwarves, Reptilians, and Androids are added to the dev canon package as playable sidegrade species families.
+- The Halls of The Creator are the official prologue hub, and the main character's species determines the first playable world or realm.
+- Starseed is a soul-origin overlay by default, not a single fixed species homeworld.
+- The Parallax Collider is the approved midgame-to-lategame interworld, dimensional, and timeline travel system.
 - Species are loaded from canon-approved manifests, not permanently hardcoded.
 - Future species require validation and consensus approval.
 - Species must be balanced as sidegrades, not auto-win choices.

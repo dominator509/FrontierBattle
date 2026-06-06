@@ -48,6 +48,9 @@ expected_species_ids = {
 actual_species_ids = {species.get("id") for species in package.get("species", [])}
 assert expected_species_ids <= actual_species_ids
 assert all(species.get("playable") is True for species in package.get("species", []) if species.get("id") in expected_species_ids)
+assert package.get("prologue", {}).get("hub_id") == "halls_of_the_creator"
+assert package.get("prologue", {}).get("creator", {}).get("id") == "the_creator"
+assert package.get("prologue", {}).get("opening_flow", [])[0] == "new_game"
 expected_class_ids = {
     "warrior",
     "engineer",
@@ -60,6 +63,37 @@ expected_class_ids = {
 }
 actual_class_ids = {class_def.get("id") for class_def in package.get("classes", [])}
 assert expected_class_ids <= actual_class_ids
+expected_origin_world_ids = {
+    "alpha_primus",
+    "omega_ultimus",
+    "earth_ancient_greece",
+    "earth_antarctic_white_base",
+    "earth_patala_naga_loka",
+    "nibiru",
+    "pleiades_erra",
+    "pleiades_temmer",
+    "zeta_reticuli",
+    "alpha_draconis_thuban",
+    "orbus_media",
+    "antares_khepra",
+    "astral_plane",
+    "arcturus",
+    "sirius",
+    "machine_forge_synthetic_network",
+}
+actual_origin_world_ids = {world.get("id") for world in package.get("worlds", [])}
+assert expected_origin_world_ids <= actual_origin_world_ids
+origin_resolver = {entry.get("species_id"): entry for entry in package.get("species_origin_resolver", [])}
+assert origin_resolver["human_terran"]["starting_origin_world_id"] == "earth_ancient_greece"
+assert origin_resolver["naga"]["starting_origin_world_id"] == "earth_patala_naga_loka"
+assert origin_resolver["starseed"]["overlay_rule"].startswith("starseed_is_a_soul_origin_overlay")
+assert "pleiades_erra" in origin_resolver["pleiadian"]["starting_origin_world_ids"]
+collider = package.get("parallax_collider", {})
+assert collider.get("id") == "parallax_collider"
+assert collider.get("normal_unlock", {}).get("unlock_quest_id") == "the_convergence_equation"
+assert collider.get("normal_unlock", {}).get("minimum_party_level") == 20
+assert collider.get("destination_authority") == "approved_canon_manifest_records_only"
+assert set(collider.get("approved_destination_ids", [])) <= actual_origin_world_ids
 
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project

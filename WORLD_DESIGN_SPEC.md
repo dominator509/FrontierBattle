@@ -53,6 +53,16 @@ World
           Tile / Object / Spawn / Encounter / Event
 ```
 
+## 2.0 Prologue and Origin-World Rule
+
+All new campaigns begin in the Halls of The Creator. The Halls are not a normal world, planet, faction capital, or free-travel hub; they are the prologue creation space where the player meets The Creator, creates the main character, and confirms the starting party.
+
+The main character's species determines the first playable world or realm. Party members may be mixed species, but they initially follow the main character to that resolved origin. Starseed is a soul-origin overlay and does not override the physical/incarnated species origin by default.
+
+The current draft origin registry includes Alpha Primus, Omega Ultimus, Earth - Ancient Greece, Earth - Antarctic White Base, Earth - Patala / Naga-loka, Nibiru, Pleiades - Erra, Pleiades - Temmer, Zeta Reticuli, Alpha Draconis / Thuban, Orbus Media, Antares System - Khepra, Astral Plane, Arcturus, Sirius, and Machine Forge / Synthetic Network.
+
+The Parallax Collider later unlocks approved travel across planets, star systems, dimensions, timelines, historical eras, and alternate realities. It should unlock at Act III / party level 20+ / after the first origin-world main arc through The Convergence Equation. Before that point, the first origin world remains the party's primary campaign space, with only scripted rifts, visions, dreams, or one-off story gates.
+
 ## 2.1 World
 The full canonical game universe for the protocol. There should be one canonical world per protocol deployment unless governance later approves a multi-world architecture.
 
