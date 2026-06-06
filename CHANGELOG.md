@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 17 Editor Fixture Library
+- Added `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` for broader local creator/editor fixture coverage.
+- Added `tools/editor/phase17_editor_fixture_library_20260606.ts`, `npm run creator:editor-fixtures`, and `npm run test:editor-fixtures`.
+- Validates map risk warnings, quest reward-boundary behavior, item balance shape, required editor surface controls/checks, executable script rejection, authority-claim rejection, deterministic hashes, and no client canon/reward/ownership/settlement authority.
+- Extended Vitest plus Phase 17/21 static validation while keeping creator portal UX, asset import/transcoding, moderation/legal/IP review, live governance submission, marketplace/revenue, and executable script sandboxing external or explicitly rejected.
+
 ## 2026-06-06 - Phase 11 Progression Edge Matrix
 - Added `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json` for local non-canonical XP/level and build-legality edge coverage.
 - Added `tools/rpg/phase11_progression_edge_matrix_20260606.ts`, `npm run rpg:progression-edges`, and `npm run test:rpg-progression-edges`.

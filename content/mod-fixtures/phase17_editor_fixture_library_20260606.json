@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "phase17.editor_fixture_library.v1",
+  "libraryId": "phase17_editor_fixture_library_20260606",
+  "authority": "LOCAL_EDITOR_FIXTURE_LIBRARY_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "activationAuthority": false,
+  "validationPolicy": {
+    "requiresProjectFixture": true,
+    "requiresMapRiskWarningCoverage": true,
+    "requiresQuestRewardBoundaryCoverage": true,
+    "requiresItemBalanceCoverage": true,
+    "requiresEditorSurfaceCoverage": true,
+    "rejectsExecutableScripts": true,
+    "rejectsAuthorityClaims": true,
+    "clientCanActivateCanon": false,
+    "clientCanGrantRewards": false,
+    "clientCanSettleOwnership": false
+  },
+  "projectFixtures": [
+    {
+      "projectId": "phase17-local-editor-project",
+      "displayName": "Local Editor Fixture Project",
+      "creatorId": "dev_creator_identity_placeholder",
+      "expectedCanonStatus": "draft",
+      "expectedWarning": "LOCAL_OR_DRAFT_CONTENT_HAS_NO_CANONICAL_EFFECT",
+      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "mapDrafts": [
+    {
+      "caseId": "hostile_lootable_map_requires_warning",
+      "regionId": "creator-test-borderland",
+      "chunkIds": ["creator-test-borderland-001", "creator-test-borderland-002"],
+      "safetyTags": ["hostile", "lootable_pvp"],
+      "travelWarnings": ["hostile_entry_warning", "lootable_pvp_warning"],
+      "encounterAnchors": ["arrival", "first_conflict"],
+      "expectedRequiresRiskWarning": true,
+      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "safe_social_map_has_no_risk_warning",
+      "regionId": "creator-test-haven",
+      "chunkIds": ["creator-test-haven-001"],
+      "safetyTags": ["safe_social"],
+      "travelWarnings": [],
+      "encounterAnchors": ["arrival", "mentor"],
+      "expectedRequiresRiskWarning": false,
+      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "questDrafts": [
+    {
+      "caseId": "dialogue_only_quest_no_reward_authority",
+      "questId": "creator_dialogue_walkthrough",
+      "titleKey": "creator.quest.dialogue_walkthrough.title",
+      "dialogueNodes": [
+        {
+          "nodeId": "intro",
+          "speakerId": "local_mentor",
+          "localizationKey": "creator.quest.dialogue_walkthrough.intro",
+          "nextNodeIds": ["choice"]
+        },
+        {
+          "nodeId": "choice",
+          "speakerId": "player",
+          "localizationKey": "creator.quest.dialogue_walkthrough.choice",
+          "nextNodeIds": []
+        }
+      ],
+      "rewardPolicy": "none",
+      "expectedUnsafeRewardAuthority": false,
+      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "proposal_reward_requires_validation",
+      "questId": "creator_reward_review",
+      "titleKey": "creator.quest.reward_review.title",
+      "dialogueNodes": [
+        {
+          "nodeId": "briefing",
+          "speakerId": "local_reviewer",
+          "localizationKey": "creator.quest.reward_review.briefing",
+          "nextNodeIds": []
+        }
+      ],
+      "rewardPolicy": "proposal_requires_validation",
+      "expectedUnsafeRewardAuthority": false,
+      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "itemDrafts": [
+    {
+      "caseId": "balanced_local_tool",
+      "itemId": "creator_field_multitool",
+      "rarity": "uncommon",
+      "techTags": ["tool", "fieldcraft"],
+      "powerBudget": 120,
+      "drawbacks": ["low_damage", "short_range"],
+      "transferable": false,
+      "expectedHasBalanceShape": true,
+      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    {
+      "caseId": "balanced_nontransferable_relic",
+      "itemId": "creator_signal_relic",
+      "rarity": "rare",
+      "techTags": ["signal", "quest_only"],
+      "powerBudget": 240,
+      "drawbacks": ["quest_bound", "nontransferable"],
+      "transferable": false,
+      "expectedHasBalanceShape": true,
+      "fixtureHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "editorSurfaceFixtures": [
+    {
+      "surfaceId": "map_editor",
+      "requiredControls": ["region_id_input", "chunk_list", "safety_tag_picker", "travel_warning_panel", "encounter_anchor_list"],
+      "requiredChecks": ["risk_warning_preview", "chunk_hash_preview", "non_canonical_banner"],
+      "fixtureHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    {
+      "surfaceId": "quest_dialogue_editor",
+      "requiredControls": ["quest_id_input", "dialogue_graph", "speaker_picker", "localization_key_input", "reward_policy_select"],
+      "requiredChecks": ["reward_authority_boundary", "dialogue_node_link_validation", "non_canonical_banner"],
+      "fixtureHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    {
+      "surfaceId": "item_editor",
+      "requiredControls": ["item_id_input", "rarity_select", "tech_tag_picker", "power_budget_input", "drawback_list"],
+      "requiredChecks": ["balance_shape_preview", "transferability_boundary", "non_canonical_banner"],
+      "fixtureHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "surfaceId": "proposal_review",
+      "requiredControls": ["content_pack_picker", "schema_status", "asset_status", "proposal_preview_button", "blocker_list"],
+      "requiredChecks": ["schema_validation_status", "proposal_preview_boundary", "activation_blocker_summary", "non_canonical_banner"],
+      "fixtureHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "blockedModuleFixtures": [
+    {
+      "caseId": "script_module_rejected",
+      "moduleType": "script",
+      "moduleId": "creator_script_attempt",
+      "contentHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "executableScript": true,
+      "canonicalAuthority": false,
+      "settlementAuthority": false,
+      "expectedBlockers": ["editor_fixture_executable_script_forbidden"],
+      "fixtureHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "caseId": "authority_claim_rejected",
+      "moduleType": "quest",
+      "moduleId": "creator_authority_attempt",
+      "contentHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "executableScript": false,
+      "canonicalAuthority": true,
+      "settlementAuthority": true,
+      "expectedBlockers": ["editor_fixture_claims_canonical_authority", "editor_fixture_claims_settlement_authority"],
+      "fixtureHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ]
+}

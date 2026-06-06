@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 11 now has an executable non-canonical progression edge matrix for XP clamps/caps/thresholds and species/class/equipment/skill legality drift checks.
+- Filled locally in the latest pass: Phase 17 now has an executable non-canonical editor fixture library for map, quest/dialogue, item, proposal-review, blocked script, and blocked authority-claim coverage.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 17 Editor Fixture Library
+- Added `content/mod-fixtures/phase17_editor_fixture_library_20260606.json`, a non-canonical local editor fixture library covering editor project creation, hostile/safe map risk-warning cases, quest/dialogue reward-boundary cases, balanced nontransferable item drafts, required editor surface controls/checks, executable script rejection, and canonical/settlement authority-claim rejection.
+- Added `tools/editor/phase17_editor_fixture_library_20260606.ts`, `npm run creator:editor-fixtures`, and `npm run test:editor-fixtures` so missing editor surfaces, unsafe client canon/reward/ownership policy, missing blocked module cases, item transferability drift, missing risk warnings, and unsafe authority claims fail locally.
+- Extended Vitest plus Phase 17 and Phase 21 validation so broader editor fixture coverage and non-canonical/no-activation/no-settlement authority remain release-control evidence.
+- Remaining evidence gap after this pass: production creator portal UX, real asset import/transcoding, creator identity/wallets, content-addressed hosting, moderation/legal/IP review, live governance submission, marketplace/revenue flows, and any future sandbox approval for executable creator content remain external or later implementation boundaries.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 11 Progression Edge Matrix
 - Added `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json`, a non-canonical RPG progression edge matrix covering negative XP clamp, below-threshold XP, exact level threshold, bounded multi-level gain, negative delta underflow protection, max-level cap, and species/class/equipment/skill build legality cases.
@@ -100,7 +106,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `tools/content-validator/phase17_creator_content_cli_20260606.ts`, an operator CLI that validates Phase 17 editor content packs and validation reports with Ajv draft-2020 JSON Schema, packages manifest/asset-manifest hashes, derives asset-reference safety from the asset manifest, evaluates creator content readiness, and emits a non-canonical governance proposal preview only when validation is clean.
 - Added `npm run creator:content` and expanded `npm run test:creator-content` coverage so ready content produces schema validation checks, packaged hashes, proposal-preview output, and explicit `canonicalAuthority: false`, `settlementAuthority: false`, and `activationAuthority: false` boundaries.
 - Extended Phase 17 and Phase 21 validation so the Ajv-backed CLI, schema-validation checks, proposal adapter use, and non-canonical preview warnings remain part of the release control set.
-- Remaining local code gap after this pass: richer editor UX around authoring workflows, broader editor fixture libraries, and sandbox design if executable mod scripts are ever allowed. Governance activation, official canon registration, platform review, and arbitrary script execution remain external or explicitly rejected boundaries.
+- Remaining local code gap after this pass was broader editor fixture libraries. That portion is now reduced by the Phase 17 editor fixture library above. Richer editor UX around authoring workflows and sandbox design if executable mod scripts are ever allowed remain future roadmap-backed work; governance activation, official canon registration, platform review, and arbitrary script execution remain external or explicitly rejected boundaries.
 
 ## Latest Local Implementation Delta - 2026-06-06 Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation sections to every `GAPS_FOR_CODEX*.md` file so historical gap claims are explicitly classified against current code evidence as filled locally, partially filled, still internally fillable, or external-evidence-required.

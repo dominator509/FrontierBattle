@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 17 Editor Fixture Library
+- Added a Phase 17 local editor fixture library spanning project creation, map risk-warning previews, quest/dialogue reward-boundary previews, item balance-shape checks, editor surface control coverage, script rejection, and authority-claim rejection.
+- Added a TypeScript validator plus `npm run creator:editor-fixtures` and `npm run test:editor-fixtures`.
+- Extended Vitest and Phase 17/21 validation for required editor surfaces, blocked module cases, no client canon/reward/ownership/settlement authority, and deterministic local fixture hashes.
+- Kept production creator portal UX, real asset import/transcoding, creator identity/wallets, moderation/legal/IP review, live governance submission, marketplace/revenue, and executable creator scripting external or explicitly rejected.
+
 ## 2026-06-06 - Phase 11 Progression Edge Matrix
 - Added a Phase 11 local progression edge matrix for XP clamp/cap/threshold behavior and build-legality drift checks.
 - Added a TypeScript validator plus `npm run rpg:progression-edges` and `npm run test:rpg-progression-edges`.

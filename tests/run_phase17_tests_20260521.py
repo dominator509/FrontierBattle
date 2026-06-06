@@ -21,10 +21,12 @@ required = [
     "tools/content-validator/phase17_creator_content_cli_20260606.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
+    "tools/editor/phase17_editor_fixture_library_20260606.ts",
     f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json",
     f"content/schemas/content_validation_report_phase17_{DATE}.schema.json",
     f"content/mod-fixtures/dev_editor_content_pack_phase17_{DATE}.json",
     f"content/mod-fixtures/dev_content_validation_report_phase17_{DATE}.json",
+    "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
 ]
 runtime = [
     "engine/mod-runtime/phase17_content_pack_registry_20260521.gd",
@@ -65,6 +67,32 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in creator_cli, f"creator content CLI missing {phrase}"
+editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.editor_fixture_library.v1",
+    "LOCAL_EDITOR_FIXTURE_LIBRARY_NOT_CANONICAL",
+    "hostile_lootable_map_requires_warning",
+    "dialogue_only_quest_no_reward_authority",
+    "balanced_local_tool",
+    "script_module_rejected",
+    "authority_claim_rejected",
+    "clientCanActivateCanon",
+]:
+    assert phrase in editor_fixture_library, f"editor fixture library missing {phrase}"
+editor_fixture_tool = (ROOT / "tools/editor/phase17_editor_fixture_library_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.editor_fixture_library_check.v1",
+    "non_canonical_editor_fixture_library_validator",
+    "library_missing_required_editor_surfaces",
+    "policy_does_not_reject_executable_scripts",
+    "policy_allows_client_canon_activation",
+    "map_risk_warning_positive_case_present",
+    "quest_reward_authority_boundary_preserved",
+    "item_balance_shape_cases_passed",
+    "editor_fixture_executable_script_forbidden",
+    "editor_fixture_claims_canonical_authority",
+]:
+    assert phrase in editor_fixture_tool, f"editor fixture validator missing {phrase}"
 packager = (ROOT / f"tools/proposal-builder/phase17_content_packager_{DATE}.ts").read_text(encoding="utf-8")
 assert "sha256" in packager
 pack_schema = json.loads((ROOT / f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json").read_text(encoding="utf-8"))
@@ -85,4 +113,4 @@ loader = (ROOT / "engine/mod-runtime" / f"phase17_local_mod_loader_{DATE}.gd").r
 for phrase in ["LOCAL / NON-CANONICAL CONTENT", "no official XP", "ownership", "governance"]:
     assert phrase in loader, f"local mod loader missing warning phrase: {phrase}"
 
-print("Phase 17 validation passed: 12 check groups passed.")
+print("Phase 17 validation passed: 13 check groups passed.")

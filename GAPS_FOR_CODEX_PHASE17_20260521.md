@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: creator proposal readiness view, data-only local mod loader, script/authority-key rejection, proposal-preview packaging boundary, and `test:creator-content` coverage.
-- Still internally fillable: creator/editor TypeScript CLI hardening, real JSON Schema validation through the Node toolchain, content-pack validate/package/proposal-preview CLI ergonomics, and broader editor scene coverage.
+- Filled locally since this file was written: creator proposal readiness view, data-only local mod loader, script/authority-key rejection, proposal-preview packaging boundary, `test:creator-content` coverage, Ajv-backed content-pack CLI validation, and the Phase 17 editor fixture library for map, quest/dialogue, item, proposal-review, blocked script, and blocked authority-claim coverage.
+- Still internally fillable: richer editor UX around authoring workflows and additional fixture libraries when new editor module types are added.
 - External evidence required: moderation/legal review, marketplace/revenue flows, live governance submission execution, and any future sandbox approval for arbitrary executable creator content.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -22,12 +22,13 @@ Phase 17 is complete. Phase 18 is next.
 - Godot now mounts a local creator proposal view for content-pack readiness review, validation-report boundary checks, and Phase 13 proposal-preview packaging.
 - Godot headless phase tests now cover the local/non-canonical creator editor boundary.
 - Godot local mod loader runtime now accepts data-only local content packs, blocks creator script/authority keys, exposes non-canonical warning/proposal-export evidence, and is covered by the headless phase runner.
+- Status update 2026-06-06: `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` and `tools/editor/phase17_editor_fixture_library_20260606.ts` now validate broader local editor fixture coverage for map risk warnings, quest reward-boundary previews, item balance shape, proposal-review controls, executable script rejection, and canonical/settlement authority-claim rejection.
 
 ## Not Yet Verified
 
 - Production creator portal/editor workflows beyond the local Godot proposal-readiness view.
 - Godot runtime execution for arbitrary mod loader scaffolds now has data-only local pack smoke coverage; sandboxed creator scripting and arbitrary executable content remain blocked/unimplemented.
-- TypeScript compilation for editor/proposal scaffolds.
+- TypeScript compilation for editor/proposal scaffolds is now covered locally by `typecheck`; broader editor fixture behavior is enforced by `npm run creator:editor-fixtures` and `npm run test:editor-fixtures`.
 - Real asset import/transcoding.
 - Real content-addressed storage integration.
 - Real governance proposal transaction submission.
@@ -38,9 +39,7 @@ Phase 17 is complete. Phase 18 is next.
 
 ## Codex Candidate Tasks Later
 
-- Convert scaffolds into compile-checked TypeScript packages.
-- Add JSON Schema validation using a real validator library.
-- Build minimal CLI for content-pack validate/package/propose.
-- Continue expanding Godot local content-pack loading smoke tests beyond the current data-only fixture.
+- Status update 2026-06-06: compile-checked TypeScript, real JSON Schema validation, and content-pack validate/package/proposal-preview CLI ergonomics are filled locally by the Phase 17 creator content CLI.
+- Continue expanding editor UX and fixture libraries only when new roadmap-backed editor module types or workflows are introduced.
 - Add hash generation and manifest signing.
 - Add integration test with Phase 13 proposal registry scaffolds.

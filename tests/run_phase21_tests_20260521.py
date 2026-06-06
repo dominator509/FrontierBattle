@@ -35,6 +35,8 @@ required = [
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
+    'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
+    'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
@@ -404,6 +406,34 @@ for term in [
 ]:
     assert term in creator_content_cli, f'creator content CLI missing term: {term}'
 
+editor_fixture_library = (ROOT / 'content/mod-fixtures/phase17_editor_fixture_library_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase17.editor_fixture_library.v1',
+    'LOCAL_EDITOR_FIXTURE_LIBRARY_NOT_CANONICAL',
+    'map_editor',
+    'quest_dialogue_editor',
+    'item_editor',
+    'proposal_review',
+    'script_module_rejected',
+    'authority_claim_rejected',
+    'clientCanGrantRewards',
+]:
+    assert term in editor_fixture_library, f'editor fixture library missing term: {term}'
+
+editor_fixture_tool = (ROOT / 'tools/editor/phase17_editor_fixture_library_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase17.editor_fixture_library_check.v1',
+    'non_canonical_editor_fixture_library_validator',
+    'library_missing_required_editor_surfaces',
+    'library_missing_required_blocked_module_cases',
+    'policy_allows_client_canon_activation',
+    'map_risk_warning_positive_case_present',
+    'quest_reward_authority_boundary_preserved',
+    'item_balance_shape_cases_passed',
+    'editor_fixture_executable_script_forbidden',
+]:
+    assert term in editor_fixture_tool, f'editor fixture validator missing term: {term}'
+
 crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd').read_text(encoding='utf-8')
 for term in [
     'phase18.godot_crash_hook_smoke.v1',
@@ -480,4 +510,4 @@ for term in [
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 
-print('Phase 21 validation passed: 8 check groups passed.')
+print('Phase 21 validation passed: 9 check groups passed.')

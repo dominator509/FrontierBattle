@@ -283,6 +283,12 @@ import {
 } from "../tools/accessibility/phase21_device_accessibility_matrix_20260606";
 import { runPhase17CreatorContentCli } from "../tools/content-validator/phase17_creator_content_cli_20260606";
 import {
+  evaluatePhase17EditorFixtureLibrary,
+  parsePhase17EditorFixtureLibrary,
+  PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
+  runPhase17EditorFixtureLibraryCli,
+} from "../tools/editor/phase17_editor_fixture_library_20260606";
+import {
   evaluatePhase21RepoLocalizationCatalog,
   parsePhase21RepoLocalizationCatalog,
   PHASE21_REPO_LOCALIZATION_CATALOG_PATH,
@@ -1968,6 +1974,96 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates Phase 17 editor fixture library breadth", () => {
+    const library = parsePhase17EditorFixtureLibrary(readFileSync(PHASE17_EDITOR_FIXTURE_LIBRARY_PATH, "utf8"));
+    const report = evaluatePhase17EditorFixtureLibrary(library);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase17.editor_fixture_library_check.v1",
+      authority: "non_canonical_editor_fixture_library_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingSurfaceIds: [],
+      missingBlockedCaseIds: [],
+    });
+    expect(report.projectFixtureCount).toBe(1);
+    expect(report.mapFixtureCount).toBe(2);
+    expect(report.questFixtureCount).toBe(2);
+    expect(report.itemFixtureCount).toBe(2);
+    expect(report.surfaceFixtureCount).toBe(4);
+    expect(report.blockedModuleFixtureCount).toBe(2);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "library_required_editor_surfaces_present",
+        "library_required_blocked_module_cases_present",
+        "map_risk_warning_positive_case_present",
+        "map_risk_warning_negative_case_present",
+        "quest_reward_authority_boundary_preserved",
+        "item_balance_shape_cases_passed",
+        "executable_script_block_case_present",
+        "authority_claim_block_case_present",
+      ]),
+    );
+    expect(report.libraryHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.caseResults.every((result) => result.passed)).toBe(true);
+  });
+
+  it("blocks Phase 17 editor fixture libraries with missing surfaces or unsafe policy", () => {
+    const library = parsePhase17EditorFixtureLibrary(readFileSync(PHASE17_EDITOR_FIXTURE_LIBRARY_PATH, "utf8"));
+    const unsafe = {
+      ...library,
+      canonicalAuthority: true,
+      validationPolicy: {
+        ...library.validationPolicy,
+        clientCanActivateCanon: true,
+        rejectsExecutableScripts: false,
+      },
+      editorSurfaceFixtures: library.editorSurfaceFixtures.filter((fixture) => fixture.surfaceId !== "item_editor"),
+      blockedModuleFixtures: library.blockedModuleFixtures.filter((fixture) => fixture.caseId !== "authority_claim_rejected"),
+      itemDrafts: [
+        {
+          ...library.itemDrafts[0],
+          transferable: true,
+          drawbacks: [],
+          expectedHasBalanceShape: true,
+        },
+      ],
+    };
+    const report = evaluatePhase17EditorFixtureLibrary(
+      unsafe as unknown as Parameters<typeof evaluatePhase17EditorFixtureLibrary>[0],
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "library_claims_canonical_authority",
+        "policy_does_not_reject_executable_scripts",
+        "policy_allows_client_canon_activation",
+        "library_missing_required_editor_surfaces",
+        "library_missing_required_blocked_module_cases",
+        "balanced_local_tool:item_balance_shape_expectation_mismatch",
+        "balanced_local_tool:item_fixture_must_remain_nontransferable",
+      ]),
+    );
+    expect(report.missingSurfaceIds).toContain("item_editor");
+    expect(report.missingBlockedCaseIds).toContain("authority_claim_rejected");
+  });
+
+  it("runs the Phase 17 editor fixture library CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase17EditorFixtureLibraryCli(["--library", PHASE17_EDITOR_FIXTURE_LIBRARY_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
+    expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
   });
 
   it("serves Phase 08 verified canon sync through a non-canonical API endpoint", async () => {
