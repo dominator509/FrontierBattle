@@ -159,6 +159,8 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase21.gameplay_flow.section.progression",
       "phase21.gameplay_flow.section.settlement",
       "phase21.gameplay_flow.section.variants",
+      "phase21.gameplay_flow.transport.status",
+      "phase21.gameplay_flow.transport.review",
       "phase21.gameplay_flow.action.enter_zone",
       "phase21.gameplay_flow.action.resolve_attack",
       "phase21.gameplay_flow.action.preview_progression",

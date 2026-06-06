@@ -51,7 +51,9 @@
     "SettlementSectionLabel",
     "SettlementSectionActionButton",
     "VariantsSectionLabel",
-    "VariantsSectionActionButton"
+    "VariantsSectionActionButton",
+    "TransportStatusLabel",
+    "TransportReviewButton"
   ],
   "accessibility": {
     "color_only_indicators_allowed": false,
@@ -72,7 +74,7 @@
     "public_key_id": "phase21_local_test_manifest_key_20260606",
     "algorithm": "ed25519-test-fixture",
     "signature_scope": "manifest_without_trusted_record",
-    "signed_payload_hash": "sha256:2ecebe6883358d7b9d5367839d9592d29acf10e24ad594077c9e09ed4ccc87aa",
+    "signed_payload_hash": "sha256:24e6458923e674f39e817bb79393ba87cbfb48fc14aefdb95db798237a719ea5",
     "signature_base64": "cGhhc2UyMS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
     "local_fixture_only": true,
     "canonical_authority": false,

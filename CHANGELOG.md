@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Godot Transport Status Panel
+- Added a Phase 21 integrated Godot transport status panel backed by the Phase 15 transport simulation matrix.
+- Added `TransportStatusLabel` and `TransportReviewButton` plus control-state, action-binding, accessibility, rendered-layout, localization, and trusted manifest coverage.
+- Summarizes local latency, packet loss, reconnect, desync repair, replay-enforcement, and quarantine evidence without network calls or settlement authority.
+- Kept deployed relay/matchmaking, production transport/auth, hosted validator replay, anti-cheat service deployment, and canonical settlement external.
+
 ## 2026-06-06 - Runtime Localization Lookup Migration
 - Added `apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd` for non-canonical Godot runtime lookup of the repo localization catalog.
 - Migrated bounded visible UI strings in Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, and Phase 21 origin views onto catalog lookup with deterministic fallback.

@@ -62,6 +62,8 @@
     "phase21.gameplay_flow.section.progression": "Apercu de progression",
     "phase21.gameplay_flow.section.settlement": "Candidat de reglement",
     "phase21.gameplay_flow.section.variants": "Variantes de reglement",
+    "phase21.gameplay_flow.transport.status": "Etat du transport",
+    "phase21.gameplay_flow.transport.review": "Verifier la preuve de transport",
     "phase21.gameplay_flow.action.enter_zone": "Entrer en zone",
     "phase21.gameplay_flow.action.resolve_attack": "Resoudre l'attaque",
     "phase21.gameplay_flow.action.preview_progression": "Apercu progression",

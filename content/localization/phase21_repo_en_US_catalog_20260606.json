@@ -62,6 +62,8 @@
     "phase21.gameplay_flow.section.progression": "Progression preview",
     "phase21.gameplay_flow.section.settlement": "Settlement candidate",
     "phase21.gameplay_flow.section.variants": "Settlement variants",
+    "phase21.gameplay_flow.transport.status": "Transport status",
+    "phase21.gameplay_flow.transport.review": "Review transport evidence",
     "phase21.gameplay_flow.action.enter_zone": "Enter zone",
     "phase21.gameplay_flow.action.resolve_attack": "Resolve attack",
     "phase21.gameplay_flow.action.preview_progression": "Preview progression",

@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Godot Transport Status Panel
+- Added a Phase 21 integrated Godot transport status panel that reads the Phase 15 local transport simulation matrix and summarizes latency, packet loss, reconnect, desync repair, replay-enforcement, and quarantine evidence.
+- Added `TransportStatusLabel` and `TransportReviewButton` with control-state, action-binding, rendered-layout, accessibility, localization, production manifest, and trusted-record coverage.
+- Extended Godot scaffold and Phase 21 validation markers for the transport status schema, named controls, matrix binding, deployed-relay boundary, and no-canon/no-settlement authority.
+- Kept deployed relay/matchmaking/session hosting, production transport/auth, live PvP/co-op validation, hosted validator replay services, anti-cheat deployment, and settlement execution external.
+
 ## 2026-06-06 - Runtime Localization Lookup Migration
 - Added a shared Godot runtime localization lookup for the Phase 21 repo `en_US` catalog with deterministic fallback-to-key behavior and no canonical/settlement authority.
 - Migrated Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, and Phase 21 origin production labels to runtime catalog lookup.

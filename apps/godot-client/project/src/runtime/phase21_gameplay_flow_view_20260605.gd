@@ -10,6 +10,7 @@ const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAd
 const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpClient.gd")
 const Phase21OriginProductionView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
+const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json"
 
 const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.title": "Frontier battle run",
@@ -28,6 +29,8 @@ const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.section.progression": "Progression preview",
 	"phase21.gameplay_flow.section.settlement": "Settlement candidate",
 	"phase21.gameplay_flow.section.variants": "Settlement variants",
+	"phase21.gameplay_flow.transport.status": "Transport status",
+	"phase21.gameplay_flow.transport.review": "Review transport evidence",
 	"phase21.gameplay_flow.action.enter_zone": "Enter zone",
 	"phase21.gameplay_flow.action.resolve_attack": "Resolve attack",
 	"phase21.gameplay_flow.action.preview_progression": "Preview progression",
@@ -110,6 +113,8 @@ var _combat_section_button: Button
 var _progression_section_button: Button
 var _settlement_section_button: Button
 var _variants_section_button: Button
+var _transport_status_label: Label
+var _transport_review_button: Button
 var _last_applied_manifest_id := ""
 
 func _ready() -> void:
@@ -159,6 +164,7 @@ func run_default_flow() -> Dictionary:
 		settlement_variant_handoffs
 	)
 	var production_workflow: Dictionary = build_production_workflow_matrix()
+	var transport_status: Dictionary = build_transport_status_snapshot()
 	last_flow_summary = {
 		"schema_version": "phase21.gameplay_flow.v1",
 		"authority": "CLIENT_RUNTIME_FLOW_PREVIEW_NOT_CANONICAL",
@@ -178,6 +184,7 @@ func run_default_flow() -> Dictionary:
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
+		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
@@ -199,6 +206,7 @@ func run_default_flow() -> Dictionary:
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
+		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
@@ -641,6 +649,95 @@ func build_high_risk_confirmation_matrix() -> Dictionary:
 		"matrix_hash": _hash(cases)
 	}
 
+func build_transport_status_snapshot() -> Dictionary:
+	_build_ui()
+	var matrix: Dictionary = _load_transport_simulation_matrix()
+	var cases: Array[Dictionary] = []
+	var capabilities := {
+		"latency_simulation": false,
+		"packet_loss_simulation": false,
+		"reconnect_simulation": false,
+		"desync_repair_simulation": false,
+		"replay_enforcement": false
+	}
+	var all_cases_non_canonical := true
+	var max_latency_budget_ms := 0
+	var total_dropped_packets := 0
+	var quarantine_case_count := 0
+	for item in matrix.get("cases", []):
+		var profile: Dictionary = item.get("transportProfile", {})
+		var expected: Dictionary = item.get("expected", {})
+		var disconnects: Array = item.get("disconnects", [])
+		var case_summary := {
+			"case_id": item.get("caseId", ""),
+			"session_id": item.get("sessionConfig", {}).get("sessionId", ""),
+			"session_type": item.get("sessionConfig", {}).get("sessionType", ""),
+			"region": profile.get("region", ""),
+			"latency_budget_ms": int(profile.get("latencyMs", 0)) + int(profile.get("jitterMs", 0)),
+			"packet_loss_rate": float(profile.get("packetLossRate", 0.0)),
+			"dropped_packet_count": int(expected.get("droppedPacketCount", 0)),
+			"accepted_command_count": int(expected.get("acceptedCommandCount", 0)),
+			"reconnect_preview": disconnects.size() > 0 and bool(expected.get("reconnectAccepted", false)),
+			"desync_detected_before_repair": bool(expected.get("desyncDetectedBeforeRepair", false)),
+			"repair_evidence_available": bool(item.has("repairPostStateHashes")),
+			"replay_enforcement_gate": expected.get("settlementGate", "blocked"),
+			"client_can_settle": false,
+			"canonical_authority": false,
+			"settlement_authority": false
+		}
+		case_summary["case_hash"] = _hash(case_summary)
+		cases.append(case_summary)
+		max_latency_budget_ms = max(max_latency_budget_ms, int(case_summary.get("latency_budget_ms", 0)))
+		total_dropped_packets += int(case_summary.get("dropped_packet_count", 0))
+		if str(case_summary.get("replay_enforcement_gate", "")) == "quarantine":
+			quarantine_case_count += 1
+		capabilities["latency_simulation"] = capabilities["latency_simulation"] or int(profile.get("latencyMs", 0)) > 0
+		capabilities["packet_loss_simulation"] = capabilities["packet_loss_simulation"] or profile.get("packetLossPattern", []).has("drop")
+		capabilities["reconnect_simulation"] = capabilities["reconnect_simulation"] or disconnects.size() > 0
+		capabilities["desync_repair_simulation"] = capabilities["desync_repair_simulation"] or bool(case_summary.get("desync_detected_before_repair", false)) and bool(case_summary.get("repair_evidence_available", false))
+		capabilities["replay_enforcement"] = capabilities["replay_enforcement"] or str(case_summary.get("replay_enforcement_gate", "")) in ["validator_review", "quarantine", "blocked"]
+		all_cases_non_canonical = all_cases_non_canonical and case_summary.get("canonical_authority") == false and case_summary.get("settlement_authority") == false and case_summary.get("client_can_settle") == false
+	var missing_capabilities: Array[String] = []
+	for capability in capabilities.keys():
+		if capabilities.get(capability) != true:
+			missing_capabilities.append(str(capability))
+	var policy: Dictionary = matrix.get("validationPolicy", {})
+	var snapshot := {
+		"schema_version": "phase21.godot_transport_status.v1",
+		"authority": "CLIENT_TRANSPORT_STATUS_PREVIEW_NOT_DEPLOYED_RELAY",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"matrix_id": matrix.get("matrixId", ""),
+		"matrix_path": TRANSPORT_SIMULATION_MATRIX_REPO_PATH,
+		"case_count": cases.size(),
+		"cases": cases,
+		"capabilities": capabilities,
+		"missing_capabilities": missing_capabilities,
+		"all_capabilities_present": missing_capabilities.is_empty(),
+		"all_cases_non_canonical": all_cases_non_canonical,
+		"client_can_settle_canon": policy.get("clientCanSettleCanon") == true,
+		"requires_latency_simulation": policy.get("requiresLatencySimulation") == true,
+		"requires_packet_loss_simulation": policy.get("requiresPacketLossSimulation") == true,
+		"requires_reconnect_simulation": policy.get("requiresReconnectSimulation") == true,
+		"requires_desync_repair_simulation": policy.get("requiresDesyncRepairSimulation") == true,
+		"requires_replay_enforcement": policy.get("requiresReplayEnforcement") == true,
+		"max_latency_budget_ms": max_latency_budget_ms,
+		"total_dropped_packets": total_dropped_packets,
+		"quarantine_case_count": quarantine_case_count,
+		"named_controls": ["TransportStatusLabel", "TransportReviewButton"],
+		"review_button_enabled": is_instance_valid(_transport_review_button) and not _transport_review_button.disabled,
+		"deployed_relay_required_for_production": true,
+		"validator_replay_required_for_official_results": true
+	}
+	snapshot["transport_status_hash"] = _hash({
+		"matrix_id": snapshot.get("matrix_id", ""),
+		"cases": cases,
+		"capabilities": capabilities,
+		"policy": policy
+	})
+	_redraw_transport_status(snapshot)
+	return snapshot
+
 func build_high_risk_confirmation_flow(session_type: String, provided_confirmations: Array = []) -> Dictionary:
 	_build_ui()
 	var required_confirmations: Array[String] = _risk_gate_required_warnings(session_type)
@@ -801,7 +898,9 @@ func accessibility_surface_matrix_snapshot() -> Dictionary:
 				_control_accessibility("GameplayFlowAuthorityLabel", "phase21.gameplay_flow.authority", "label", false, true),
 				_control_accessibility("WorldNavButton", "phase21.gameplay_flow.nav.world", "button", true, true),
 				_control_accessibility("SettlementSectionActionButton", "phase21.gameplay_flow.action.package_settlement_candidate", "button", true, true),
-				_control_accessibility("HighRiskConfirmButton", "phase21.gameplay_flow.confirm_high_risk", "button", true, true)
+				_control_accessibility("HighRiskConfirmButton", "phase21.gameplay_flow.confirm_high_risk", "button", true, true),
+				_control_accessibility("TransportStatusLabel", "phase21.gameplay_flow.transport.status", "label", false, true),
+				_control_accessibility("TransportReviewButton", "phase21.gameplay_flow.transport.review", "button", true, true)
 			],
 			true
 		),
@@ -1182,7 +1281,9 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "SettlementSectionLabel", "text_key": _settlement_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
 		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
 		{"control_name": "VariantsSectionLabel", "text_key": _variants_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true}
+		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "TransportStatusLabel", "text_key": _transport_status_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "TransportReviewButton", "text_key": _transport_review_button.text, "interactive": true, "min_height": 44, "scroll_content": true}
 	]
 
 func _viewport_profiles() -> Array[Dictionary]:
@@ -1337,6 +1438,7 @@ func production_control_action_binding_report() -> Dictionary:
 		bindings.append(_action_binding(action_button, action_callback, "section_action", section_id))
 	bindings.append(_action_binding(_risk_confirm_button, Callable(self, "_on_high_risk_confirm_button_pressed"), "confirm_high_risk", "high_risk"))
 	bindings.append(_action_binding(_risk_cancel_button, Callable(self, "_on_high_risk_cancel_button_pressed"), "cancel_high_risk", "high_risk"))
+	bindings.append(_action_binding(_transport_review_button, Callable(self, "_on_transport_review_button_pressed"), "transport_review", "phase15_transport"))
 	var all_bindings_connected := true
 	var failed_bindings: Array[String] = []
 	for binding in bindings:
@@ -1383,7 +1485,9 @@ func production_control_state_snapshot() -> Dictionary:
 	var all_high_risk_ready := true
 	for state in high_risk_states:
 		all_high_risk_ready = all_high_risk_ready and state.get("control_exists") == true and str(state.get("tooltip", "")) != ""
-	var all_controls_ready := active_nav_count == 1 and all_nav_ready and all_actions_ready and all_high_risk_ready
+	var transport_state := _button_state(_transport_review_button, "transport_review", "phase15_transport")
+	var transport_ready: bool = transport_state.get("control_exists") == true and str(transport_state.get("tooltip", "")).contains("transport")
+	var all_controls_ready: bool = active_nav_count == 1 and all_nav_ready and all_actions_ready and all_high_risk_ready and transport_ready
 	return {
 		"schema_version": "phase21.production_control_state.v1",
 		"authority": "CLIENT_CONTROL_STATE_NOT_CANONICAL",
@@ -1394,11 +1498,13 @@ func production_control_state_snapshot() -> Dictionary:
 		"nav_states": nav_states,
 		"action_states": action_states,
 		"high_risk_states": high_risk_states,
+		"transport_state": transport_state,
 		"all_nav_ready": all_nav_ready,
 		"all_actions_ready": all_actions_ready,
 		"all_high_risk_ready": all_high_risk_ready,
+		"transport_ready": transport_ready,
 		"all_controls_ready": all_controls_ready,
-		"state_hash": _hash({"nav": nav_states, "actions": action_states, "high_risk": high_risk_states, "active_section": active_production_section})
+		"state_hash": _hash({"nav": nav_states, "actions": action_states, "high_risk": high_risk_states, "transport": transport_state, "active_section": active_production_section})
 	}
 
 func _button_state(button: Button, role: String, target: String) -> Dictionary:
@@ -1915,6 +2021,13 @@ func _build_ui() -> void:
 	_variants_section_button.name = "VariantsSectionActionButton"
 	_variants_section_button.custom_minimum_size = Vector2(96, 44)
 	_layout.add_child(_variants_section_button)
+	_transport_status_label = Label.new()
+	_transport_status_label.name = "TransportStatusLabel"
+	_layout.add_child(_transport_status_label)
+	_transport_review_button = Button.new()
+	_transport_review_button.name = "TransportReviewButton"
+	_transport_review_button.custom_minimum_size = Vector2(160, 44)
+	_layout.add_child(_transport_review_button)
 	combat_view = CombatView.new()
 	combat_view.name = "IntegratedCombatView"
 	_layout.add_child(combat_view)
@@ -1943,6 +2056,7 @@ func _redraw() -> void:
 	_nav_variants_button.text = _localized("phase21.gameplay_flow.nav.variants")
 	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
+	_redraw_transport_status(last_flow_summary.get("transport_status", {}))
 	_sync_production_control_state()
 
 func _redraw_section_panels() -> void:
@@ -1982,6 +2096,19 @@ func _redraw_high_risk_confirmation(report: Dictionary) -> void:
 	_risk_cancel_button.text = _localized("phase21.gameplay_flow.cancel_high_risk")
 	_risk_cancel_button.disabled = false
 
+func _redraw_transport_status(report: Dictionary) -> void:
+	if not is_instance_valid(_transport_status_label):
+		return
+	_transport_status_label.text = "%s: %d cases | %d dropped | max %dms | quarantine %d" % [
+		_localized("phase21.gameplay_flow.transport.status"),
+		int(report.get("case_count", 0)),
+		int(report.get("total_dropped_packets", 0)),
+		int(report.get("max_latency_budget_ms", 0)),
+		int(report.get("quarantine_case_count", 0))
+	]
+	_transport_review_button.text = _localized("phase21.gameplay_flow.transport.review")
+	_transport_review_button.disabled = false
+
 func _base_localization_keys() -> Array[String]:
 	return [
 		"phase21.gameplay_flow.title",
@@ -2000,6 +2127,8 @@ func _base_localization_keys() -> Array[String]:
 		"phase21.gameplay_flow.section.progression",
 		"phase21.gameplay_flow.section.settlement",
 		"phase21.gameplay_flow.section.variants",
+		"phase21.gameplay_flow.transport.status",
+		"phase21.gameplay_flow.transport.review",
 		"phase21.gameplay_flow.action.enter_zone",
 		"phase21.gameplay_flow.action.resolve_attack",
 		"phase21.gameplay_flow.action.preview_progression",
@@ -2009,6 +2138,16 @@ func _base_localization_keys() -> Array[String]:
 
 func _localized(key: String) -> String:
 	return str(LOCALIZATION_CATALOG.get(key, key))
+
+func _load_transport_simulation_matrix() -> Dictionary:
+	var matrix_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(TRANSPORT_SIMULATION_MATRIX_REPO_PATH).simplify_path()
+	var matrix_text := FileAccess.get_file_as_string(matrix_path)
+	if matrix_text == "":
+		return {}
+	var parsed = JSON.parse_string(matrix_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
 
 func _load_production_scene_manifest() -> Dictionary:
 	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)
@@ -2169,7 +2308,9 @@ func _all_phase21_scene_controls() -> Array[Control]:
 		_settlement_section_label,
 		_settlement_section_button,
 		_variants_section_label,
-		_variants_section_button
+		_variants_section_button,
+		_transport_status_label,
+		_transport_review_button
 	]
 
 func _focus_controls() -> Array[Control]:
@@ -2185,7 +2326,8 @@ func _focus_controls() -> Array[Control]:
 		_combat_section_button,
 		_progression_section_button,
 		_settlement_section_button,
-		_variants_section_button
+		_variants_section_button,
+		_transport_review_button
 	]
 
 func _focus_control_names() -> Array[String]:
@@ -2214,6 +2356,7 @@ func _connect_production_control_actions() -> void:
 		_connect_pressed(_section_action_button_for_section(section_id), Callable(self, "_on_section_action_button_pressed").bind(section_id))
 	_connect_pressed(_risk_confirm_button, Callable(self, "_on_high_risk_confirm_button_pressed"))
 	_connect_pressed(_risk_cancel_button, Callable(self, "_on_high_risk_cancel_button_pressed"))
+	_connect_pressed(_transport_review_button, Callable(self, "_on_transport_review_button_pressed"))
 
 func _sync_production_control_state() -> void:
 	for section_id in _production_route_order():
@@ -2231,6 +2374,9 @@ func _sync_production_control_state() -> void:
 		_risk_confirm_button.tooltip_text = "Confirm displayed high-risk warnings for local entry preview only."
 	if is_instance_valid(_risk_cancel_button):
 		_risk_cancel_button.tooltip_text = "Cancel high-risk entry preview without settlement or canon changes."
+	if is_instance_valid(_transport_review_button):
+		_transport_review_button.disabled = false
+		_transport_review_button.tooltip_text = "Package local transport simulation evidence for validator replay review; no deployed relay or settlement authority."
 
 func _connect_pressed(button: Button, callback: Callable) -> void:
 	if not is_instance_valid(button):
@@ -2271,6 +2417,25 @@ func _on_high_risk_cancel_button_pressed() -> void:
 		"accepted": true,
 		"entry_allowed": false,
 		"client_can_apply_canonical_result": false,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	event["event_hash"] = _hash(event)
+	production_action_log.append(event)
+
+func _on_transport_review_button_pressed() -> void:
+	var transport_status: Dictionary = last_flow_summary.get("transport_status", {})
+	if transport_status.is_empty():
+		transport_status = build_transport_status_snapshot()
+		last_flow_summary["transport_status"] = transport_status
+	var event := {
+		"event": "transport_review",
+		"accepted": transport_status.get("all_capabilities_present") == true and transport_status.get("all_cases_non_canonical") == true,
+		"case_count": transport_status.get("case_count", 0),
+		"transport_status_hash": transport_status.get("transport_status_hash", ""),
+		"requires_validator_replay": true,
+		"deployed_relay_required_for_production": true,
+		"client_can_settle": false,
 		"canonical_authority": false,
 		"settlement_authority": false
 	}

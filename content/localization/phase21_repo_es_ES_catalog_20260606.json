@@ -62,6 +62,8 @@
     "phase21.gameplay_flow.section.progression": "Vista previa de progresion",
     "phase21.gameplay_flow.section.settlement": "Candidato de liquidacion",
     "phase21.gameplay_flow.section.variants": "Variantes de liquidacion",
+    "phase21.gameplay_flow.transport.status": "Estado de transporte",
+    "phase21.gameplay_flow.transport.review": "Revisar evidencia de transporte",
     "phase21.gameplay_flow.action.enter_zone": "Entrar en zona",
     "phase21.gameplay_flow.action.resolve_attack": "Resolver ataque",
     "phase21.gameplay_flow.action.preview_progression": "Vista previa de progresion",

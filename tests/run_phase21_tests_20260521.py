@@ -424,6 +424,12 @@ for term in [
     'phase14_visual_overlay',
     'phase17_creator_proposal',
     'phase21_origin_production',
+    'phase21.godot_transport_status.v1',
+    'CLIENT_TRANSPORT_STATUS_PREVIEW_NOT_DEPLOYED_RELAY',
+    'phase15_transport_simulation_matrix_20260606.json',
+    'TransportStatusLabel',
+    'TransportReviewButton',
+    'deployed_relay_required_for_production',
     'external_platform_accessibility_certification_required',
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
