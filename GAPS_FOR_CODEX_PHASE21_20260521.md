@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, broader locale expansion beyond `en_US`, deeper device-level accessibility QA, and precise external-evidence operator checklists.
+- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, deeper device-level accessibility QA, additional runtime lookup migration for older hard-coded UI strings where justified, and precise external-evidence operator checklists.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Repo Locale Bundle Expansion
+- Added `content/localization/phase21_repo_es_ES_catalog_20260606.json` and `content/localization/phase21_repo_fr_FR_catalog_20260606.json`, non-canonical repo-level locale catalogs that cover every required Phase 09/10/11/12/14/17/21 visible UI key already covered by the `en_US` catalog.
+- Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle` so `en_US`, `es_ES`, and `fr_FR` are validated together for required-locale coverage, required-key parity, non-empty values, deterministic hashes, fallback policy, and no client canonical/settlement authority.
+- Extended Vitest and Phase 21 validation so missing locale packs, missing required keys, duplicate catalog locales, unsafe client settlement policy, and locale catalog drift fail locally.
+- Remaining local code gap after this pass: migrating additional older hard-coded UI strings onto runtime lookup APIs only where that unlocks executable UI coverage. External localization review, platform copy approval, store certification, and production release approval remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Manifest Trust Bundle Reuse
 - Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`, a local non-production trusted-record bundle covering the Phase 09 GUI manifest, Phase 14 visual style manifest, Phase 06 canon manifest, and Phase 21 gameplay-scene content manifest.
@@ -60,7 +66,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `content/localization/phase21_repo_en_US_catalog_20260606.json`, a non-canonical `en_US` repo-level localization catalog covering required visible UI copy keys for Phase 09 GUI warning overlay, Phase 10 combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.
 - Added `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization` so operators and CI can validate required surface coverage, non-empty values, fallback policy, non-canonical/non-settlement authority, and deterministic catalog hashes.
 - Expanded Vitest coverage to block missing required localization keys and empty required copy entries, and extended Phase 21 validation so the localization catalog/tool stay present in the active control set.
-- Remaining local code gap after this pass: wiring broader non-English locale packs and moving additional hard-coded legacy scene strings onto runtime lookup APIs where the UI work justifies the refactor. External localization review, platform copy approval, and store certification remain external evidence.
+- Remaining local code gap after this pass was broader non-English locale packs and moving additional hard-coded legacy scene strings onto runtime lookup APIs where the UI work justifies the refactor. The non-English locale-pack portion is now filled locally by the repo locale bundle expansion above; external localization review, platform copy approval, and store certification remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Accessibility Surface Matrix
 - Added `accessibility_surface_matrix_snapshot()` to the Phase 21 Godot gameplay runtime. The snapshot covers Phase 09 GUI warning overlay, Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.

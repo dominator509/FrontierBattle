@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Repo Locale Bundle Expansion
+- Added non-canonical `es_ES` and `fr_FR` repo localization catalogs with full required-key parity against the Phase 21 `en_US` catalog.
+- Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle`.
+- Validates required locales, key coverage, non-empty values, deterministic hashes, fallback policy, and no client canonical/settlement authority.
+- Kept external localization review, platform copy approval, store certification, and production release approval external.
+
 ## 2026-06-06 - Manifest Trust Bundle Reuse
 - Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json` covering local trusted records for GUI, visual, canon, and content manifests.
 - Added `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts`, `npm run manifest-trust:validate`, and `npm run test:manifest-trust`.
@@ -46,7 +52,7 @@
 - Added `content/localization/phase21_repo_en_US_catalog_20260606.json` with non-canonical `en_US` UI copy coverage for Phase 09/10/11/12/14/17/21 Godot-facing surfaces.
 - Added `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.
 - Added validation and Vitest coverage for required surface coverage, missing keys, empty entries, fallback policy, authority boundaries, and deterministic catalog hash output.
-- Preserved external boundaries for non-English localization review, platform copy approval, store certification, and production release approval.
+- Preserved external boundaries for localization review, platform copy approval, store certification, and production release approval.
 
 ## 2026-06-06 - Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation sections to all Codex gap files and made `validate:phase21` enforce the reconciliation marker, required status terms, and active-backlog pointer.

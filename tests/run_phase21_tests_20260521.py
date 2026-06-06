@@ -16,7 +16,11 @@ required = [
     'BUILD_ROADMAP_PHASE21_20260521.md',
     'PHASE_21_VALIDATION_REPORT_PHASE21_20260521.md',
     'content/localization/phase21_repo_en_US_catalog_20260606.json',
+    'content/localization/phase21_repo_es_ES_catalog_20260606.json',
+    'content/localization/phase21_repo_fr_FR_catalog_20260606.json',
+    'content/localization/phase21_repo_locale_bundle_20260606.json',
     'tools/localization/phase21_repo_localization_catalog_20260606.ts',
+    'tools/localization/phase21_repo_locale_bundle_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
@@ -112,6 +116,30 @@ for term in [
     'catalog_required_surfaces_covered',
 ]:
     assert term in localization_tool, f'localization validator missing term: {term}'
+
+locale_bundle = (ROOT / 'content/localization/phase21_repo_locale_bundle_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.repo_locale_bundle.v1',
+    'CLIENT_REPO_LOCALE_BUNDLE_NOT_CANONICAL',
+    'en_US',
+    'es_ES',
+    'fr_FR',
+    'clientCanSettleLocale',
+    'content/localization/phase21_repo_es_ES_catalog_20260606.json',
+    'content/localization/phase21_repo_fr_FR_catalog_20260606.json',
+]:
+    assert term in locale_bundle, f'locale bundle missing term: {term}'
+
+locale_bundle_tool = (ROOT / 'tools/localization/phase21_repo_locale_bundle_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.repo_locale_bundle_check.v1',
+    'non_canonical_repo_locale_bundle_validator',
+    'bundle_missing_required_locales',
+    'bundle_policy_allows_client_settlement',
+    'locale_missing_required_keys',
+    'locale_catalogs_validated',
+]:
+    assert term in locale_bundle_tool, f'locale bundle validator missing term: {term}'
 
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [

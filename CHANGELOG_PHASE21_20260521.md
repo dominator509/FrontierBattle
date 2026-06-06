@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Repo Locale Bundle Expansion
+- Added non-canonical `es_ES` and `fr_FR` repo localization catalogs with full required-key parity against the Phase 21 `en_US` catalog.
+- Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle`.
+- Extended Vitest and Phase 21 validation for required-locale coverage, required-key parity, fallback policy, deterministic hashes, and explicit no-client-canon/no-client-settlement authority.
+- Kept external localization review, platform copy approval, store certification, and production release approval external.
+
 ## 2026-06-06 - Manifest Trust Bundle Reuse
 - Added a Phase 21 local manifest trust bundle covering GUI, visual, canon, and content manifests with local non-production trusted records.
 - Added a reusable TypeScript validator and npm scripts for payload-hash matching, signature metadata, required manifest family coverage, and non-authority boundaries.
@@ -67,7 +73,7 @@
 - Added a repo-level non-canonical `en_US` localization catalog covering Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, Phase 21 gameplay-flow, and Phase 21 origin-production UI surfaces.
 - Added executable localization validation through `tools/localization/phase21_repo_localization_catalog_20260606.ts`, `npm run localization:validate`, and `npm run test:localization`.
 - Extended Vitest and Phase 21 static validation for required key coverage, missing/empty copy rejection, non-authority boundaries, and deterministic catalog hashing.
-- Left non-English locale production, external localization review, platform copy approval, and store certification external.
+- Left external localization review, platform copy approval, and store certification external.
 
 ## 2026-06-06 - Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation blocks to all Codex gap files and made Phase 21 validation enforce the current reconciliation marker, status terms, and active-backlog pointer.

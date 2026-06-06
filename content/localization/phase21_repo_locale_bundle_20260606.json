@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "phase21.repo_locale_bundle.v1",
+  "bundleId": "phase21_repo_locale_bundle_20260606",
+  "authority": "CLIENT_REPO_LOCALE_BUNDLE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "baseLocale": "en_US",
+  "requiredLocales": ["en_US", "es_ES", "fr_FR"],
+  "fallbackPolicy": {
+    "fallbackLocale": "en_US",
+    "allowMissingOptionalKeys": false,
+    "clientCanSettleLocale": false,
+    "clientCanApplyCanonicalState": false
+  },
+  "catalogRefs": [
+    {
+      "locale": "en_US",
+      "catalogPath": "content/localization/phase21_repo_en_US_catalog_20260606.json"
+    },
+    {
+      "locale": "es_ES",
+      "catalogPath": "content/localization/phase21_repo_es_ES_catalog_20260606.json"
+    },
+    {
+      "locale": "fr_FR",
+      "catalogPath": "content/localization/phase21_repo_fr_FR_catalog_20260606.json"
+    }
+  ]
+}

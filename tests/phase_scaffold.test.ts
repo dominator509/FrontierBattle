@@ -262,6 +262,12 @@ import {
   runPhase21RepoLocalizationCatalogCli,
 } from "../tools/localization/phase21_repo_localization_catalog_20260606";
 import {
+  evaluatePhase21RepoLocaleBundle,
+  parsePhase21RepoLocaleBundle,
+  PHASE21_REPO_LOCALE_BUNDLE_PATH,
+  runPhase21RepoLocaleBundleCli,
+} from "../tools/localization/phase21_repo_locale_bundle_20260606";
+import {
   evaluatePhase21GameplayBreadthMatrix,
   parsePhase21GameplayBreadthMatrix,
   PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH,
@@ -832,6 +838,82 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
     expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
+  });
+
+  it("validates Phase 21 repo locale bundle coverage", async () => {
+    const bundle = parsePhase21RepoLocaleBundle(readFileSync(PHASE21_REPO_LOCALE_BUNDLE_PATH, "utf8"));
+    const report = await evaluatePhase21RepoLocaleBundle(bundle);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.repo_locale_bundle_check.v1",
+      authority: "non_canonical_repo_locale_bundle_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingRequiredLocales: [],
+      duplicateCatalogLocales: [],
+    });
+    expect(report.requiredLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect(report.catalogLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
+    expect(report.checks).toContain("locale_catalogs_validated");
+    expect(report.checks).toContain("bundle_base_catalog_complete");
+    expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const localeReport of report.localeReports) {
+      expect(localeReport.blockers).toEqual([]);
+      expect(localeReport.missingKeys).toEqual([]);
+      expect(localeReport.emptyKeys).toEqual([]);
+      expect(localeReport.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks unsafe or incomplete Phase 21 repo locale bundles", async () => {
+    const bundle = parsePhase21RepoLocaleBundle(readFileSync(PHASE21_REPO_LOCALE_BUNDLE_PATH, "utf8"));
+    const missingLocaleReport = await evaluatePhase21RepoLocaleBundle({
+      ...bundle,
+      catalogRefs: bundle.catalogRefs.filter((ref) => ref.locale !== "fr_FR"),
+    });
+    expect(missingLocaleReport.status).toBe("blocked");
+    expect(missingLocaleReport.blockers).toContain("bundle_missing_required_locales");
+    expect(missingLocaleReport.missingRequiredLocales).toContain("fr_FR");
+
+    const unsafePolicyReport = await evaluatePhase21RepoLocaleBundle({
+      ...bundle,
+      fallbackPolicy: { ...bundle.fallbackPolicy, clientCanSettleLocale: true },
+    });
+    expect(unsafePolicyReport.status).toBe("blocked");
+    expect(unsafePolicyReport.blockers).toContain("bundle_policy_allows_client_settlement");
+
+    const baseCatalogText = readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8");
+    const baseCatalog = parsePhase21RepoLocalizationCatalog(baseCatalogText);
+    const tamperedBaseCatalog = {
+      ...baseCatalog,
+      entries: { ...baseCatalog.entries },
+    };
+    delete tamperedBaseCatalog.entries["phase21.origin.halls.title"];
+    const missingKeyReport = await evaluatePhase21RepoLocaleBundle(bundle, {
+      readText: async (path) => {
+        if (path === PHASE21_REPO_LOCALIZATION_CATALOG_PATH) return JSON.stringify(tamperedBaseCatalog);
+        return readFileSync(path, "utf8");
+      },
+    });
+    expect(missingKeyReport.status).toBe("blocked");
+    expect(missingKeyReport.blockers).toContain("locale_catalogs_invalid");
+    expect(missingKeyReport.missingRequiredKeysByLocale.en_US).toContain("phase21.origin.halls.title");
+  });
+
+  it("runs the Phase 21 repo locale bundle CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21RepoLocaleBundleCli(["--bundle", PHASE21_REPO_LOCALE_BUNDLE_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.repo_locale_bundle_check.v1");
+    expect(output.join("")).toContain("phase21_repo_locale_bundle_20260606");
+    expect(output.join("")).toContain("fr_FR");
   });
 
   it("validates Phase 21 manifest trust records across GUI, visual, canon, and content manifests", async () => {
