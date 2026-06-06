@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Device Accessibility Matrix
+- Added `content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json` for local mobile/desktop/Web accessibility profile coverage.
+- Added `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts`, `npm run accessibility:device-matrix`, and `npm run test:accessibility-device`.
+- Validates required device families, assistive features, UI surface coverage, local smoke evidence, deterministic hashes, and no client certification/canon/settlement authority.
+- Kept real-device assistive-technology QA, platform accessibility certification, store review, and final UX/copy approval external.
+
 ## 2026-06-06 - Repo Locale Bundle Expansion
 - Added non-canonical `es_ES` and `fr_FR` repo localization catalogs with full required-key parity against the Phase 21 `en_US` catalog.
 - Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle`.

@@ -21,6 +21,8 @@ required = [
     'content/localization/phase21_repo_locale_bundle_20260606.json',
     'tools/localization/phase21_repo_localization_catalog_20260606.ts',
     'tools/localization/phase21_repo_locale_bundle_20260606.ts',
+    'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json',
+    'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
@@ -140,6 +142,32 @@ for term in [
     'locale_catalogs_validated',
 ]:
     assert term in locale_bundle_tool, f'locale bundle validator missing term: {term}'
+
+device_accessibility_matrix = (ROOT / 'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.device_accessibility_matrix.v1',
+    'LOCAL_DEVICE_ACCESSIBILITY_MATRIX_NOT_CERTIFICATION',
+    'screen_reader_labels',
+    'high_contrast',
+    'scaled_text',
+    'reduced_motion',
+    'controller_navigation',
+    'platformAccessibilityCertificationRequired',
+    'clientCanSelfCertify',
+]:
+    assert term in device_accessibility_matrix, f'device accessibility matrix missing term: {term}'
+
+device_accessibility_tool = (ROOT / 'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.device_accessibility_matrix_check.v1',
+    'non_canonical_device_accessibility_matrix_validator',
+    'matrix_missing_device_families',
+    'matrix_missing_assistive_features',
+    'matrix_profile_blockers_present',
+    'matrix_allows_client_self_certification',
+    'profile_missing_surface_coverage',
+]:
+    assert term in device_accessibility_tool, f'device accessibility validator missing term: {term}'
 
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [

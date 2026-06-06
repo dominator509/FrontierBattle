@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Device Accessibility Matrix
+- Added a local Phase 21 device accessibility matrix covering mobile, desktop, and Web profiles with screen-reader labels, high contrast, scaled text, reduced motion, keyboard navigation, controller navigation, safe-area layout, and touch-target checks.
+- Added a TypeScript validator plus `npm run accessibility:device-matrix` and `npm run test:accessibility-device` for deterministic non-certification evidence.
+- Extended Vitest and Phase 21 validation for missing device families, missing assistive features, missing surface coverage, unsafe client self-certification, and unsafe certification authority.
+- Kept real-device assistive-technology QA, platform accessibility certification, store review, and final UX/copy approval external.
+
 ## 2026-06-06 - Repo Locale Bundle Expansion
 - Added non-canonical `es_ES` and `fr_FR` repo localization catalogs with full required-key parity against the Phase 21 `en_US` catalog.
 - Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle`.

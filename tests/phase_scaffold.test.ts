@@ -253,6 +253,15 @@ import {
   isPhase17CreatorContentReadinessCanonicalAuthority,
   type Phase17EditorContentPack,
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
+import {
+  evaluatePhase21DeviceAccessibilityMatrix,
+  parsePhase21DeviceAccessibilityMatrix,
+  PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+  PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS,
+  PHASE21_REQUIRED_ASSISTIVE_FEATURES,
+  PHASE21_REQUIRED_DEVICE_FAMILIES,
+  runPhase21DeviceAccessibilityMatrixCli,
+} from "../tools/accessibility/phase21_device_accessibility_matrix_20260606";
 import { runPhase17CreatorContentCli } from "../tools/content-validator/phase17_creator_content_cli_20260606";
 import {
   evaluatePhase21RepoLocalizationCatalog,
@@ -914,6 +923,87 @@ describe("Phase scaffold authority boundaries", () => {
     expect(output.join("")).toContain("phase21.repo_locale_bundle_check.v1");
     expect(output.join("")).toContain("phase21_repo_locale_bundle_20260606");
     expect(output.join("")).toContain("fr_FR");
+  });
+
+  it("validates Phase 21 device accessibility matrix coverage", () => {
+    const matrix = parsePhase21DeviceAccessibilityMatrix(
+      readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase21DeviceAccessibilityMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.device_accessibility_matrix_check.v1",
+      authority: "non_canonical_device_accessibility_matrix_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      certificationAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingDeviceFamilies: [],
+      missingAssistiveFeatures: [],
+    });
+    expect(report.coveredDeviceFamilies.sort()).toEqual([...PHASE21_REQUIRED_DEVICE_FAMILIES].sort());
+    expect(report.coveredAssistiveFeatures).toEqual(expect.arrayContaining([...PHASE21_REQUIRED_ASSISTIVE_FEATURES]));
+    expect(report.deviceProfileCount).toBeGreaterThanOrEqual(4);
+    expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.length);
+    expect(report.checks).toContain("matrix_profiles_validated");
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const profileReport of report.profileReports) {
+      expect(profileReport.blockers).toEqual([]);
+      expect(profileReport.missingSurfaceIds).toEqual([]);
+      expect(profileReport.profileHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks incomplete or self-certifying Phase 21 device accessibility matrices", () => {
+    const matrix = parsePhase21DeviceAccessibilityMatrix(
+      readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
+    );
+    const missingFamilyReport = evaluatePhase21DeviceAccessibilityMatrix({
+      ...matrix,
+      deviceProfiles: matrix.deviceProfiles.filter((profile) => profile.deviceFamily !== "web"),
+    });
+    expect(missingFamilyReport.status).toBe("blocked");
+    expect(missingFamilyReport.blockers).toContain("matrix_missing_device_families");
+    expect(missingFamilyReport.missingDeviceFamilies).toContain("web");
+
+    const unsafeCertificationReport = evaluatePhase21DeviceAccessibilityMatrix({
+      ...matrix,
+      certificationAuthority: true as false,
+      certificationBoundary: { ...matrix.certificationBoundary, clientCanSelfCertify: true },
+    });
+    expect(unsafeCertificationReport.status).toBe("blocked");
+    expect(unsafeCertificationReport.blockers).toContain("matrix_claims_certification_authority");
+    expect(unsafeCertificationReport.blockers).toContain("matrix_allows_client_self_certification");
+
+    const missingSurfaceReport = evaluatePhase21DeviceAccessibilityMatrix({
+      ...matrix,
+      deviceProfiles: [
+        {
+          ...matrix.deviceProfiles[0],
+          coveredSurfaceIds: matrix.deviceProfiles[0].coveredSurfaceIds.filter(
+            (surfaceId) => surfaceId !== "phase21_origin_production",
+          ),
+        },
+        ...matrix.deviceProfiles.slice(1),
+      ],
+    });
+    expect(missingSurfaceReport.status).toBe("blocked");
+    expect(missingSurfaceReport.blockers).toContain("matrix_profile_blockers_present");
+    expect(missingSurfaceReport.profileReports[0].blockers).toContain("profile_missing_surface_coverage");
+  });
+
+  it("runs the Phase 21 device accessibility matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21DeviceAccessibilityMatrixCli(["--matrix", PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.device_accessibility_matrix_check.v1");
+    expect(output.join("")).toContain("phase21_device_accessibility_matrix_20260606");
+    expect(output.join("")).toContain("matrix_not_certification");
   });
 
   it("validates Phase 21 manifest trust records across GUI, visual, canon, and content manifests", async () => {

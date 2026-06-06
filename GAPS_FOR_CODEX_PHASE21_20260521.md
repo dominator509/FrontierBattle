@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, deeper device-level accessibility QA, additional runtime lookup migration for older hard-coded UI strings where justified, and precise external-evidence operator checklists.
+- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, additional runtime lookup migration for older hard-coded UI strings where justified, and precise external-evidence operator checklists.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
@@ -17,6 +17,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `content/localization/phase21_repo_locale_bundle_20260606.json`, `tools/localization/phase21_repo_locale_bundle_20260606.ts`, `npm run localization:bundle`, and `npm run test:locale-bundle` so `en_US`, `es_ES`, and `fr_FR` are validated together for required-locale coverage, required-key parity, non-empty values, deterministic hashes, fallback policy, and no client canonical/settlement authority.
 - Extended Vitest and Phase 21 validation so missing locale packs, missing required keys, duplicate catalog locales, unsafe client settlement policy, and locale catalog drift fail locally.
 - Remaining local code gap after this pass: migrating additional older hard-coded UI strings onto runtime lookup APIs only where that unlocks executable UI coverage. External localization review, platform copy approval, store certification, and production release approval remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Device Accessibility Matrix
+- Added `content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json`, a local non-certification matrix covering iOS portrait VoiceOver/large-text, Android landscape TalkBack/high-contrast/controller, Windows desktop keyboard/controller/Narrator, and Web keyboard/high-contrast/reduced-motion profiles.
+- Added `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts`, `npm run accessibility:device-matrix`, and `npm run test:accessibility-device` so device-family coverage, assistive-feature coverage, required surface coverage, touch-target/text-fit/overlap/label evidence, deterministic hashes, and no client certification/canon/settlement authority are executable local checks.
+- Extended Vitest and Phase 21 validation so missing mobile/desktop/web coverage, missing assistive features, missing UI surface coverage, unsafe self-certification, and unsafe certification authority fail locally.
+- Remaining evidence gap after this pass: real-device assistive-technology QA, platform accessibility certification, store review, and final externally approved UX/copy review remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Manifest Trust Bundle Reuse
 - Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`, a local non-production trusted-record bundle covering the Phase 09 GUI manifest, Phase 14 visual style manifest, Phase 06 canon manifest, and Phase 21 gameplay-scene content manifest.
@@ -72,7 +78,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `accessibility_surface_matrix_snapshot()` to the Phase 21 Godot gameplay runtime. The snapshot covers Phase 09 GUI warning overlay, Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.
 - The matrix records screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, integrated-child versus standalone-scaffold validation status, deterministic surface hashes, and non-canonical/non-settlement authority for each surface.
 - Extended Godot scaffold coverage to prove all eight surfaces have non-empty screen-reader labels, controller navigation evidence, semantic roles, deterministic hashes, and no client canonical/settlement authority.
-- Remaining local code gap after this pass: deeper real-device accessibility QA, platform assistive-technology certification, and final externally approved UX/copy review. Those remain external evidence and are not claimed complete.
+- Remaining local code gap after this pass was deeper device-profile validation. That is now reduced by the device accessibility matrix above. Real-device accessibility QA, platform assistive-technology certification, and final externally approved UX/copy review remain external evidence and are not claimed complete.
 
 ## Latest Local Implementation Delta - 2026-06-06 Origin-To-Export Pass
 - Implemented the requested Halls of The Creator origin-production pass as executable local software: `apps/godot-client/project/src/runtime/phase21_origin_production_view_20260606.gd` now mounts from the Phase 21 integrated scene and exposes `origin_creation_snapshot()`, `resolve_origin_for_species()`, `starting_area_snapshot()`, `act_i_content_snapshot()`, `local_law_warning_snapshot()`, `convergence_equation_snapshot()`, and `full_origin_pipeline_snapshot()`.

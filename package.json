@@ -8,6 +8,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "accessibility:device-matrix": "tsx tools/accessibility/phase21_device_accessibility_matrix_20260606.ts",
     "build:contracts": "cd chain/contracts && forge build",
     "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
     "contracts:deploy-base-sepolia": "tsx tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts",
@@ -56,6 +57,7 @@
     "start:indexer:http": "tsx indexer/runtime/phase08_indexer_http_server_20260526.ts",
     "test:contracts:gas": "cd chain/contracts && forge snapshot --check .gas-snapshot --no-match-test \"(testFuzz|invariant)\" --fuzz-seed 0x515f7a5e20260523",
     "test:contracts:gas-review": "vitest run --testNamePattern \"Phase 21 contract gas\"",
+    "test:accessibility-device": "vitest run --testNamePattern \"Phase 21 device accessibility\"",
     "test:cicd-evidence": "vitest run --testNamePattern \"Phase 20 CI/CD evidence\"",
     "test:production-evidence": "vitest run --testNamePattern \"Phase 21 production evidence\"",
     "test:indexer-deployment": "vitest run --testNamePattern \"Phase 08 indexer deployment evidence\"",

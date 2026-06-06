@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "phase21.device_accessibility_matrix.v1",
+  "matrixId": "phase21_device_accessibility_matrix_20260606",
+  "authority": "LOCAL_DEVICE_ACCESSIBILITY_MATRIX_NOT_CERTIFICATION",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "certificationAuthority": false,
+  "sourceSurfaceMatrix": "phase21.accessibility_surface_matrix.v1",
+  "requiredDeviceFamilies": ["mobile", "desktop", "web"],
+  "requiredAssistiveFeatures": [
+    "screen_reader_labels",
+    "high_contrast",
+    "scaled_text",
+    "reduced_motion",
+    "keyboard_navigation",
+    "controller_navigation",
+    "safe_area_layout",
+    "touch_target_minimums"
+  ],
+  "certificationBoundary": {
+    "platformAccessibilityCertificationRequired": true,
+    "realDeviceAssistiveTechnologyRequired": true,
+    "storeReviewRequired": true,
+    "clientCanSelfCertify": false
+  },
+  "deviceProfiles": [
+    {
+      "profileId": "ios_mobile_portrait_voiceover_large_text",
+      "deviceFamily": "mobile",
+      "platform": "ios",
+      "viewport": { "width": 390, "height": 844, "orientation": "portrait" },
+      "inputModes": ["touch"],
+      "assistiveFeatures": ["screen_reader_labels", "scaled_text", "safe_area_layout", "touch_target_minimums"],
+      "textScale": 1.4,
+      "minimumTouchTargetPx": 48,
+      "safeAreaRequired": true,
+      "requiresColorIndependentState": true,
+      "requiresFocusOrder": false,
+      "controllerNavigationRequired": false,
+      "coveredSurfaceIds": [
+        "phase09_gui_update_overlay",
+        "phase10_tactical_combat",
+        "phase11_rpg_progression",
+        "phase12_world_map",
+        "phase14_visual_overlay",
+        "phase17_creator_proposal",
+        "phase21_gameplay_flow",
+        "phase21_origin_production"
+      ],
+      "localSmokeEvidence": {
+        "textFits": true,
+        "noControlOverlap": true,
+        "allLabelsNonEmpty": true,
+        "colorOnlyIndicatorsAllowed": false,
+        "authorityWarningVisible": true
+      }
+    },
+    {
+      "profileId": "android_mobile_landscape_talkback_high_contrast",
+      "deviceFamily": "mobile",
+      "platform": "android",
+      "viewport": { "width": 844, "height": 390, "orientation": "landscape" },
+      "inputModes": ["touch", "controller"],
+      "assistiveFeatures": ["screen_reader_labels", "high_contrast", "safe_area_layout", "touch_target_minimums", "controller_navigation"],
+      "textScale": 1.25,
+      "minimumTouchTargetPx": 48,
+      "safeAreaRequired": true,
+      "requiresColorIndependentState": true,
+      "requiresFocusOrder": true,
+      "controllerNavigationRequired": true,
+      "coveredSurfaceIds": [
+        "phase09_gui_update_overlay",
+        "phase10_tactical_combat",
+        "phase11_rpg_progression",
+        "phase12_world_map",
+        "phase14_visual_overlay",
+        "phase17_creator_proposal",
+        "phase21_gameplay_flow",
+        "phase21_origin_production"
+      ],
+      "localSmokeEvidence": {
+        "textFits": true,
+        "noControlOverlap": true,
+        "allLabelsNonEmpty": true,
+        "colorOnlyIndicatorsAllowed": false,
+        "authorityWarningVisible": true
+      }
+    },
+    {
+      "profileId": "windows_desktop_keyboard_controller_narrator",
+      "deviceFamily": "desktop",
+      "platform": "windows",
+      "viewport": { "width": 1280, "height": 720, "orientation": "landscape" },
+      "inputModes": ["keyboard", "mouse", "controller"],
+      "assistiveFeatures": ["screen_reader_labels", "keyboard_navigation", "controller_navigation", "high_contrast"],
+      "textScale": 1.15,
+      "minimumTouchTargetPx": 44,
+      "safeAreaRequired": false,
+      "requiresColorIndependentState": true,
+      "requiresFocusOrder": true,
+      "controllerNavigationRequired": true,
+      "coveredSurfaceIds": [
+        "phase09_gui_update_overlay",
+        "phase10_tactical_combat",
+        "phase11_rpg_progression",
+        "phase12_world_map",
+        "phase14_visual_overlay",
+        "phase17_creator_proposal",
+        "phase21_gameplay_flow",
+        "phase21_origin_production"
+      ],
+      "localSmokeEvidence": {
+        "textFits": true,
+        "noControlOverlap": true,
+        "allLabelsNonEmpty": true,
+        "colorOnlyIndicatorsAllowed": false,
+        "authorityWarningVisible": true
+      }
+    },
+    {
+      "profileId": "web_keyboard_high_contrast_reduced_motion",
+      "deviceFamily": "web",
+      "platform": "web",
+      "viewport": { "width": 1024, "height": 768, "orientation": "landscape" },
+      "inputModes": ["keyboard", "mouse", "touch"],
+      "assistiveFeatures": ["keyboard_navigation", "high_contrast", "reduced_motion", "scaled_text", "screen_reader_labels"],
+      "textScale": 1.35,
+      "minimumTouchTargetPx": 44,
+      "safeAreaRequired": false,
+      "requiresColorIndependentState": true,
+      "requiresFocusOrder": true,
+      "controllerNavigationRequired": false,
+      "coveredSurfaceIds": [
+        "phase09_gui_update_overlay",
+        "phase10_tactical_combat",
+        "phase11_rpg_progression",
+        "phase12_world_map",
+        "phase14_visual_overlay",
+        "phase17_creator_proposal",
+        "phase21_gameplay_flow",
+        "phase21_origin_production"
+      ],
+      "localSmokeEvidence": {
+        "textFits": true,
+        "noControlOverlap": true,
+        "allLabelsNonEmpty": true,
+        "colorOnlyIndicatorsAllowed": false,
+        "authorityWarningVisible": true
+      }
+    }
+  ]
+}
