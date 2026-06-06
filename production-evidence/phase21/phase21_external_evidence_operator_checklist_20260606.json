@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "phase21.external_evidence_operator_checklist.v1",
+  "checklistId": "phase21_external_evidence_operator_checklist_20260606",
+  "authority": "OPERATOR_EXTERNAL_EVIDENCE_CHECKLIST_NOT_APPROVAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "releaseApprovalAuthority": false,
+  "productionComplete": false,
+  "globalRules": {
+    "doNotCommitSecrets": true,
+    "redactSecretsInReports": true,
+    "externalEvidenceCannotBeFabricated": true,
+    "clientCannotSelfCertify": true,
+    "chainFinalityRequiresConfirmedTransaction": true
+  },
+  "requiredSections": [
+    {
+      "sectionId": "managed_secrets_and_rpc",
+      "title": "Managed secrets and production RPC",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "BASE_SEPOLIA_RPC_URL or production RPC secret reference",
+        "DEPLOYER_PRIVATE_KEY secret-manager reference",
+        "BASESCAN_API_KEY secret-manager reference",
+        "DATABASE_URL secret-manager reference",
+        "EXTERNAL_SECURITY_SCAN_TOKEN secret-manager reference"
+      ],
+      "commands": [
+        "rtk npm run test:managed-secrets",
+        "rtk npm run contracts:post-deploy-check -- --artifact production-evidence/phase21/20260604/base-sepolia-deployment-artifact.json --rpc-url <BASE_SEPOLIA_RPC_URL> --out production-evidence/phase21/<date>/base-sepolia-post-deploy-check.json --pretty",
+        "rtk npm run indexer:runtime-env -- --handoff production-evidence/phase21/20260604/base-sepolia-indexer-handoff.json --database-url <DATABASE_URL> --out production-evidence/phase21/<date>/indexer-runtime-env.ps1 --pretty"
+      ],
+      "expectedArtifacts": [
+        "managed-secret readiness report with no plaintext secrets",
+        "redacted Base Sepolia post-deploy report",
+        "redacted indexer runtime env script"
+      ],
+      "blockerBehavior": [
+        "block if any required secret is plaintext or not manager-backed",
+        "block if RPC chain ID or deployed bytecode does not match expected addresses",
+        "block if DATABASE_URL is missing or cannot be redacted"
+      ]
+    },
+    {
+      "sectionId": "production_database_and_restore",
+      "title": "Production database dry run and restore approval",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "DATABASE_URL for isolated production-like target",
+        "PHASE21_RESTORE_DATABASE_URL for isolated restore target",
+        "approved Postgres dump artifact path"
+      ],
+      "commands": [
+        "rtk npm run indexer:database-dry-run -- --database-url <DATABASE_URL> --out production-evidence/phase21/<date>/indexer-database-dry-run.json --pretty",
+        "rtk npm run indexer:restore-drill -- --database-url <PHASE21_RESTORE_DATABASE_URL> --dump <approved_dump.sql> --out production-evidence/phase21/<date>/postgres-restore-drill.json --pretty",
+        "rtk npm run indexer:startup-smoke -- --env production-evidence/phase21/<date>/indexer-runtime-env.ps1 --out production-evidence/phase21/<date>/indexer-startup-smoke.json --pretty"
+      ],
+      "expectedArtifacts": [
+        "Phase 08 and Phase 21 migration dry-run report",
+        "isolated restore-drill report",
+        "indexer startup smoke report"
+      ],
+      "blockerBehavior": [
+        "block before opening transactions if database URL is missing",
+        "block if migrations or probe writes fail",
+        "block if restore target is not isolated",
+        "block if startup smoke cannot prove configured RPC/database alignment"
+      ]
+    },
+    {
+      "sectionId": "hosted_indexer_validator_monitoring",
+      "title": "Hosted indexer, validator, and monitoring",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "hosted indexer base URL",
+        "hosted settlement validator URL",
+        "monitoring or alert-route endpoint secret reference",
+        "production anti-fraud policy input feed references"
+      ],
+      "commands": [
+        "rtk npm run indexer:monitor -- --base-url <INDEXER_BASE_URL> --settlement-validator-url <VALIDATOR_URL> --out production-evidence/phase21/<date>/indexer-monitor.json --pretty",
+        "rtk npm run settlement:validate -- --package <settlement-package.json> --policy <production-policy.json> --indexer-diff <indexer-diff.json> --out production-evidence/phase21/<date>/validator-decision.json --pretty",
+        "rtk npm run indexer:settlement-rebuild -- --rpc-url <BASE_SEPOLIA_RPC_URL> --database-url <DATABASE_URL> --settlement-registry <address> --from-block <deploymentBlock> --to-block <finalizedBlock> --out production-evidence/phase21/<date>/settlement-rebuild.json --pretty"
+      ],
+      "expectedArtifacts": [
+        "hosted indexer monitor report",
+        "hosted validator decision report",
+        "settlement/economy rebuild report"
+      ],
+      "blockerBehavior": [
+        "block if hosted service health is not ready",
+        "block if anti-fraud policy feeds are missing or stale",
+        "block if validator decision is reject or quarantine",
+        "block if rebuild target block is not finalized"
+      ]
+    },
+    {
+      "sectionId": "base_sepolia_settlement_execution",
+      "title": "Base Sepolia settlement broadcast, confirmation, and persistence",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "funded Base Sepolia deployer or settlement operator key",
+        "BASE_SEPOLIA_RPC_URL",
+        "SettlementRegistry address",
+        "DATABASE_URL"
+      ],
+      "commands": [
+        "rtk npm run settlement:broadcast -- --package <settlement-package.json> --decision <validator-decision.json> --mode base-sepolia --rpc-url <BASE_SEPOLIA_RPC_URL> --private-key <DEPLOYER_PRIVATE_KEY> --out production-evidence/phase21/<date>/settlement-broadcast.json --pretty",
+        "rtk npm run settlement:confirm -- --broadcast-receipt production-evidence/phase21/<date>/settlement-broadcast.json --rpc-url <BASE_SEPOLIA_RPC_URL> --out production-evidence/phase21/<date>/settlement-confirmation.json --pretty",
+        "rtk npm run settlement:persist -- --confirmation production-evidence/phase21/<date>/settlement-confirmation.json --database-url <DATABASE_URL> --out production-evidence/phase21/<date>/settlement-persist-report.json --pretty"
+      ],
+      "expectedArtifacts": [
+        "broadcast receipt with transaction hash",
+        "confirmed settlement/economy diff",
+        "redacted persistence report"
+      ],
+      "blockerBehavior": [
+        "block if validator decision is not approved",
+        "wait for delayed chain logs before declaring confirmation missing",
+        "block if transaction receipt failed or log decode is empty",
+        "block if persistence cannot run in an idempotent transaction"
+      ]
+    },
+    {
+      "sectionId": "signed_platform_exports",
+      "title": "Signed platform exports and public verification",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "Apple Team ID",
+        "Apple provisioning profile UUID",
+        "Apple code-sign identity",
+        "Android signing key reference",
+        "Windows/macOS/Linux signing metadata",
+        "external Ed25519 release signing key file"
+      ],
+      "commands": [
+        "rtk npm run release:godot-export -- --project apps/godot-client/project --targets android,ios,windows,macos,linux,web --apple-team-id <APPLE_TEAM_ID> --ios-provisioning-profile-uuid <UUID> --ios-code-sign-identity <IDENTITY> --out production-evidence/phase21/<date>/godot-export-signed.json --pretty",
+        "rtk npm run release:manifest-from-godot-export -- --godot-export production-evidence/phase21/<date>/godot-export-signed.json --settlement-package <settlement-package.json> --out production-evidence/phase21/<date>/release-manifest.json --pretty",
+        "rtk npm run release:signed-artifacts-from-manifest -- --manifest production-evidence/phase21/<date>/release-manifest.json --signature-metadata <signature-metadata.json> --canon-package-hash <sha256> --out production-evidence/phase21/<date>/signed-artifact-evidence.json --pretty",
+        "rtk npm run release:verification-bundle -- --signed-artifacts production-evidence/phase21/<date>/signed-artifact-evidence.json --out production-evidence/phase21/<date>/public-verification-bundle.json --pretty"
+      ],
+      "expectedArtifacts": [
+        "signed all-target Godot export report",
+        "release manifest",
+        "signed artifact evidence",
+        "public verification bundle"
+      ],
+      "blockerBehavior": [
+        "block iOS before export when Apple metadata is missing",
+        "block if any required target artifact is unsigned or missing",
+        "block if artifact hashes drift between export, manifest, signatures, and verification bundle",
+        "do not claim store approval from local export evidence"
+      ]
+    },
+    {
+      "sectionId": "audits_legal_privacy_platform_approvals",
+      "title": "External audits, legal, privacy, security, and platform approvals",
+      "externalOwnerRequired": true,
+      "requiredCredentials": [
+        "external scan provider credential reference",
+        "independent audit report artifact",
+        "legal approval artifact",
+        "privacy approval artifact",
+        "platform approval artifacts"
+      ],
+      "commands": [
+        "rtk npm run test:external-audit",
+        "rtk npm run test:production-evidence",
+        "rtk npm run release:godot-platform-promotion -- --godot-export <godot-export-signed.json> --web-smoke <godot-web-smoke.json> --release-manifest <release-manifest.json> --signed-artifacts <signed-artifact-evidence.json> --verification-bundle <public-verification-bundle.json> --out production-evidence/phase21/<date>/platform-promotion.json --pretty"
+      ],
+      "expectedArtifacts": [
+        "external scan/audit readiness evidence",
+        "Phase 21 production evidence report",
+        "platform promotion evidence package",
+        "legal/privacy/security/platform approval artifacts"
+      ],
+      "blockerBehavior": [
+        "block if external scan provider is disabled or unmanaged",
+        "block if critical findings remain open",
+        "block if audit scope does not cover contracts, indexer/API, and Godot client",
+        "block if legal, privacy, security, or platform approval artifacts are missing"
+      ]
+    }
+  ]
+}

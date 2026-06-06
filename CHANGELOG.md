@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - External Evidence Operator Checklist
+- Added `production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json` with exact external-evidence credentials, commands, artifacts, and blocker behavior.
+- Added `tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts`, `npm run evidence:external-checklist`, and `npm run test:external-evidence-checklist`.
+- Validates all required external sections, `rtk` command prefixes, report/test commands, blocker behavior, deterministic hashes, and no canon/settlement/release-approval authority.
+- Kept actual external execution, hosted services, signing, audits, legal/privacy/security approvals, and platform approvals external.
+
 ## 2026-06-06 - Device Accessibility Matrix
 - Added `content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json` for local mobile/desktop/Web accessibility profile coverage.
 - Added `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts`, `npm run accessibility:device-matrix`, and `npm run test:accessibility-device`.

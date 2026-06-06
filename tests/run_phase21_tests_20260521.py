@@ -23,6 +23,8 @@ required = [
     'tools/localization/phase21_repo_locale_bundle_20260606.ts',
     'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json',
     'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts',
+    'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
+    'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
@@ -168,6 +170,32 @@ for term in [
     'profile_missing_surface_coverage',
 ]:
     assert term in device_accessibility_tool, f'device accessibility validator missing term: {term}'
+
+external_evidence_checklist = (ROOT / 'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.external_evidence_operator_checklist.v1',
+    'OPERATOR_EXTERNAL_EVIDENCE_CHECKLIST_NOT_APPROVAL',
+    'managed_secrets_and_rpc',
+    'production_database_and_restore',
+    'hosted_indexer_validator_monitoring',
+    'base_sepolia_settlement_execution',
+    'signed_platform_exports',
+    'audits_legal_privacy_platform_approvals',
+    'rtk npm run settlement:broadcast',
+    'block if',
+]:
+    assert term in external_evidence_checklist, f'external evidence checklist missing term: {term}'
+
+external_evidence_tool = (ROOT / 'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.external_evidence_operator_checklist_check.v1',
+    'non_canonical_external_evidence_operator_checklist_validator',
+    'checklist_missing_required_sections',
+    'checklist_claims_production_complete',
+    'section_command_missing_rtk_prefix',
+    'section_blocker_behavior_lacks_blocking_rule',
+]:
+    assert term in external_evidence_tool, f'external evidence checklist validator missing term: {term}'
 
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [

@@ -113,6 +113,13 @@ import {
   isPhase21ProductionEvidenceCanonicalAuthority,
 } from "../tools/release/phase20_release_gate_checker_20260521";
 import {
+  evaluatePhase21ExternalEvidenceOperatorChecklist,
+  parsePhase21ExternalEvidenceOperatorChecklist,
+  PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH,
+  PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS,
+  runPhase21ExternalEvidenceOperatorChecklistCli,
+} from "../tools/production-evidence/phase21_external_evidence_operator_checklist_20260606";
+import {
   collectPhase21GodotProjectFiles,
   evaluatePhase21GodotExportReadiness,
   isPhase21GodotExportReadinessCanonicalAuthority,
@@ -10658,6 +10665,93 @@ export_path="../../../../build/exports/production/index.html"
       "signed_artifact_evidence_present",
       "deployment_approval_present",
     ]);
+  });
+
+  it("validates the Phase 21 external evidence checklist operator artifact", () => {
+    const checklist = parsePhase21ExternalEvidenceOperatorChecklist(
+      readFileSync(PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH, "utf8"),
+    );
+    const report = evaluatePhase21ExternalEvidenceOperatorChecklist(checklist);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.external_evidence_operator_checklist_check.v1",
+      authority: "non_canonical_external_evidence_operator_checklist_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      productionComplete: false,
+      status: "passed",
+      blockers: [],
+      missingSectionIds: [],
+      duplicateSectionIds: [],
+    });
+    expect(report.coveredSectionIds.sort()).toEqual([...PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS].sort());
+    expect(report.checks).toContain("checklist_sections_validated");
+    expect(report.checklistHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const sectionReport of report.sectionReports) {
+      expect(sectionReport.blockers).toEqual([]);
+      expect(sectionReport.commandCount).toBeGreaterThan(0);
+      expect(sectionReport.requiredCredentialCount).toBeGreaterThan(0);
+      expect(sectionReport.expectedArtifactCount).toBeGreaterThan(0);
+      expect(sectionReport.blockerBehaviorCount).toBeGreaterThan(0);
+      expect(sectionReport.sectionHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks incomplete or authority-claiming Phase 21 external evidence checklist inputs", () => {
+    const checklist = parsePhase21ExternalEvidenceOperatorChecklist(
+      readFileSync(PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH, "utf8"),
+    );
+    const missingSectionReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
+      ...checklist,
+      requiredSections: checklist.requiredSections.filter((section) => section.sectionId !== "signed_platform_exports"),
+    });
+    expect(missingSectionReport.status).toBe("blocked");
+    expect(missingSectionReport.blockers).toContain("checklist_missing_required_sections");
+    expect(missingSectionReport.missingSectionIds).toContain("signed_platform_exports");
+
+    const unsafeAuthorityReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
+      ...checklist,
+      releaseApprovalAuthority: true as false,
+      productionComplete: true as false,
+      globalRules: { ...checklist.globalRules, externalEvidenceCannotBeFabricated: false },
+    });
+    expect(unsafeAuthorityReport.status).toBe("blocked");
+    expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_release_approval_authority");
+    expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_production_complete");
+    expect(unsafeAuthorityReport.blockers).toContain("global_rule_no_fabricated_evidence_missing");
+
+    const vagueSectionReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
+      ...checklist,
+      requiredSections: [
+        {
+          ...checklist.requiredSections[0],
+          commands: ["npm run test:managed-secrets"],
+          blockerBehavior: ["review later"],
+        },
+        ...checklist.requiredSections.slice(1),
+      ],
+    });
+    expect(vagueSectionReport.status).toBe("blocked");
+    expect(vagueSectionReport.blockers).toContain("checklist_section_blockers_present");
+    expect(vagueSectionReport.sectionReports[0].blockers).toContain("section_command_missing_rtk_prefix");
+    expect(vagueSectionReport.sectionReports[0].blockers).toContain("section_blocker_behavior_lacks_blocking_rule");
+  });
+
+  it("runs the Phase 21 external evidence checklist CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21ExternalEvidenceOperatorChecklistCli(
+      ["--checklist", PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH],
+      {
+        stdout: (text) => output.push(text),
+        stderr: (text) => output.push(text),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.external_evidence_operator_checklist_check.v1");
+    expect(output.join("")).toContain("phase21_external_evidence_operator_checklist_20260606");
+    expect(output.join("")).toContain("non_canonical_external_evidence_operator_checklist_validator");
   });
 
   it("blocks Phase 21 production evidence until every external release artifact exists", () => {

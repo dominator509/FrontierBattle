@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - External Evidence Operator Checklist
+- Added a Phase 21 external-evidence operator checklist covering managed secrets/RPC, production database/restore, hosted indexer/validator/monitoring, Base Sepolia settlement execution, signed platform exports, and audits/legal/privacy/security/platform approvals.
+- Added a TypeScript validator plus `npm run evidence:external-checklist` and `npm run test:external-evidence-checklist`.
+- Extended Vitest and Phase 21 validation for required sections, exact `rtk` command discipline, expected artifact coverage, blocker behavior, no fabricated evidence, and no release-approval/production-complete authority.
+- Kept all actual external evidence execution and approvals external until real credentials, services, signing keys, audit reports, and approval artifacts exist.
+
 ## 2026-06-06 - Device Accessibility Matrix
 - Added a local Phase 21 device accessibility matrix covering mobile, desktop, and Web profiles with screen-reader labels, high contrast, scaled text, reduced motion, keyboard navigation, controller navigation, safe-area layout, and touch-target checks.
 - Added a TypeScript validator plus `npm run accessibility:device-matrix` and `npm run test:accessibility-device` for deterministic non-certification evidence.
