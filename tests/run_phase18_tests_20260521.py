@@ -37,8 +37,10 @@ backend = [
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
     "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
+    "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
+    "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
     "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
@@ -110,6 +112,33 @@ for marker in [
 ]:
     assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"
 
+crash_family_matrix = (ROOT / "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json").read_text(encoding="utf-8")
+for marker in [
+    "phase18.crash_family_matrix.v1",
+    "LOCAL_CRASH_FAMILY_MATRIX_NOT_DEPLOYED_TELEMETRY",
+    "runtime_origin_bootstrap_null_guard",
+    "rendering_minimap_cell_overflow",
+    "networking_reconnect_desync_fault",
+    "content_mod_asset_reference_fault",
+    "privacy_redacted_stack_marker_allowed",
+    "unsafe_unredacted_secret_rejected",
+    "clientCanUploadProductionTelemetry",
+]:
+    assert marker in crash_family_matrix, f"telemetry crash family matrix missing marker {marker}"
+
+crash_family_tool = (ROOT / "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.crash_family_matrix_check.v1",
+    "non_canonical_crash_family_matrix_validator",
+    "matrix_missing_required_crash_families",
+    "matrix_missing_required_platforms",
+    "matrix_missing_unsafe_telemetry_rejection_case",
+    "policy_allows_client_production_upload",
+    "runtime_hook_snapshot_coverage_present",
+    "symbol_source_map_targets_present",
+]:
+    assert marker in crash_family_tool, f"telemetry crash family validator missing marker {marker}"
+
 privacy_request = (ROOT / "telemetry/backend/phase18_privacy_request_cli_20260606.ts").read_text(encoding="utf-8")
 for marker in [
     "phase18.privacy_request_report.v1",
@@ -120,4 +149,4 @@ for marker in [
 ]:
     assert marker in privacy_request, f"telemetry privacy request CLI missing marker {marker}"
 
-print("Phase 18 validation passed: 12 check groups passed.")
+print("Phase 18 validation passed: 13 check groups passed.")

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 18 Crash Family Matrix
+- Added `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` for broader local crash fixture coverage.
+- Added `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts`, `npm run telemetry:crash-family`, and `npm run test:telemetry-crash-family`.
+- Validates runtime, rendering, networking, content/mod, privacy-redaction, unsafe telemetry rejection, runtime hook markers, symbol/source-map targets, deterministic hashes, and no client production-upload/raw-symbolication/privacy-approval authority.
+- Extended Vitest plus Phase 18/21 static validation while keeping deployed telemetry, real symbol upload/symbolication, hosted admin UI, legal/privacy approval, live retention, real deletion/export, restore proof, and external security approval external.
+
 ## 2026-06-06 - Phase 17 Editor Fixture Library
 - Added `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` for broader local creator/editor fixture coverage.
 - Added `tools/editor/phase17_editor_fixture_library_20260606.ts`, `npm run creator:editor-fixtures`, and `npm run test:editor-fixtures`.

@@ -39,8 +39,10 @@ required = [
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
+    'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
+    'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json',
     'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
@@ -455,6 +457,33 @@ for term in [
 ]:
     assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
 
+crash_family_matrix = (ROOT / 'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase18.crash_family_matrix.v1',
+    'LOCAL_CRASH_FAMILY_MATRIX_NOT_DEPLOYED_TELEMETRY',
+    'runtime',
+    'rendering',
+    'networking',
+    'content',
+    'privacy_redaction',
+    'unsafe_unredacted_secret_rejected',
+    'clientCanApprovePrivacy',
+]:
+    assert term in crash_family_matrix, f'Phase 18 crash family matrix missing term: {term}'
+
+crash_family_tool = (ROOT / 'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.crash_family_matrix_check.v1',
+    'non_canonical_crash_family_matrix_validator',
+    'matrix_missing_required_crash_families',
+    'matrix_missing_required_platforms',
+    'matrix_missing_unsafe_telemetry_rejection_case',
+    'policy_allows_client_production_upload',
+    'runtime_hook_snapshot_coverage_present',
+    'symbol_source_map_targets_present',
+]:
+    assert term in crash_family_tool, f'Phase 18 crash family validator missing term: {term}'
+
 privacy_request_cli = (ROOT / 'telemetry/backend/phase18_privacy_request_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'phase18.privacy_request_report.v1',
@@ -510,4 +539,4 @@ for term in [
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 
-print('Phase 21 validation passed: 9 check groups passed.')
+print('Phase 21 validation passed: 10 check groups passed.')

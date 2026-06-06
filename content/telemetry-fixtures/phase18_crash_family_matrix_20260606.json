@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "phase18.crash_family_matrix.v1",
+  "matrixId": "phase18_crash_family_matrix_20260606",
+  "authority": "LOCAL_CRASH_FAMILY_MATRIX_NOT_DEPLOYED_TELEMETRY",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresAcceptedTelemetry": true,
+    "requiresRuntimeHookSnapshot": true,
+    "requiresCrashFamilyCoverage": true,
+    "requiresSymbolSourceMapTargets": true,
+    "requiresUnsafeTelemetryRejection": true,
+    "clientCanUploadProductionTelemetry": false,
+    "clientCanSymbolicateRawStack": false,
+    "clientCanApprovePrivacy": false
+  },
+  "requiredFamilies": ["runtime", "rendering", "networking", "content", "privacy_redaction"],
+  "requiredPlatforms": ["windows-dev", "android-dev", "web-dev"],
+  "crashCases": [
+    {
+      "caseId": "runtime_origin_bootstrap_null_guard",
+      "family": "runtime",
+      "expectedAccepted": true,
+      "requiresRuntimeHook": true,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "RUNTIME_CRASH",
+        "severity": "critical",
+        "message": "Origin bootstrap null guard tripped after local preview handoff.",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "windows-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "origin:first_hall",
+          "last_zone_id": "zone:first_hall",
+          "last_chunk_id": "chunk:first_hall:0:0",
+          "content_pack_status": "canon-dev",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Phase21OriginProductionView.resolve_origin\nPhase21GameplayFlowView._mount_origin_surface\nEngineMain.loop",
+          "runtime_hook_schema": "phase18.godot_crash_hook_smoke.v1",
+          "created_at_unix": 1770001000
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "rendering_minimap_cell_overflow",
+      "family": "rendering",
+      "expectedAccepted": true,
+      "requiresRuntimeHook": true,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "RENDERING_CRASH",
+        "severity": "error",
+        "message": "Minimap render cell overflow caught by local crash hook.",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "android-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "region:test-grid",
+          "last_zone_id": "zone:test-grid",
+          "last_chunk_id": "chunk:test-grid:2:2",
+          "content_pack_status": "canon-dev",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Phase12WorldMapView._render_minimap_cell\nPhase12WorldMapView.world_snapshot\nEngineMain.loop",
+          "runtime_hook_schema": "phase18.godot_crash_hook_smoke.v1",
+          "created_at_unix": 1770001010
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "networking_reconnect_desync_fault",
+      "family": "networking",
+      "expectedAccepted": true,
+      "requiresRuntimeHook": false,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "NETWORKING_CRASH",
+        "severity": "critical",
+        "message": "Reconnect desync repair fault captured without settlement authority.",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "web-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "session:transport-sim",
+          "last_zone_id": "zone:arena",
+          "last_chunk_id": "chunk:arena:0:1",
+          "content_pack_status": "canon-dev",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Phase15TransportStatusPanel.package_review\nPhase15SessionRuntime.resume\nEngineMain.loop",
+          "created_at_unix": 1770001020
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "content_mod_asset_reference_fault",
+      "family": "content",
+      "expectedAccepted": true,
+      "requiresRuntimeHook": false,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "CONTENT_CRASH",
+        "severity": "warning",
+        "message": "Local content pack asset reference failed proposal preview.",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "windows-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "creator:proposal-preview",
+          "last_zone_id": "zone:creator-preview",
+          "last_chunk_id": "chunk:creator-preview:0:0",
+          "content_pack_status": "local-noncanonical",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Phase17CreatorProposalView.creator_snapshot\nPhase17LocalModLoader.load_pack\nEngineMain.loop",
+          "created_at_unix": 1770001030
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "privacy_redacted_stack_marker_allowed",
+      "family": "privacy_redaction",
+      "expectedAccepted": true,
+      "requiresRuntimeHook": true,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "PRIVACY_REDACTION_CRASH",
+        "severity": "error",
+        "message": "Crash payload redacted user credential marker as [REDACTED_SECRET].",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "android-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "telemetry:redaction",
+          "last_zone_id": "zone:redaction",
+          "last_chunk_id": "chunk:redaction:0:0",
+          "content_pack_status": "canon-dev",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Phase18CrashHookSmoke.build_crash_hook_payload\nPhase18TelemetryRedactor.redact",
+          "runtime_hook_schema": "phase18.godot_crash_hook_smoke.v1",
+          "created_at_unix": 1770001040
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "caseId": "unsafe_unredacted_secret_rejected",
+      "family": "privacy_redaction",
+      "expectedAccepted": false,
+      "requiresRuntimeHook": false,
+      "telemetryReport": {
+        "schema_version": "phase18_20260521",
+        "classification": "PRIVACY_REDACTION_CRASH",
+        "severity": "error",
+        "message": "Unsafe crash includes private_key marker and must be rejected.",
+        "context": {
+          "app_version": "0.0.0-phase21",
+          "platform": "web-dev",
+          "engine_version": "4.6.3",
+          "protocol_version": "phase21",
+          "build_channel": "dev",
+          "chain_network": "base-sepolia",
+          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "world_checkpoint": "telemetry:redaction",
+          "last_zone_id": "zone:redaction",
+          "last_chunk_id": "chunk:redaction:0:0",
+          "content_pack_status": "canon-dev",
+          "on_chain": false,
+          "attachment_consent": false,
+          "normalized_stack": "Unsafe.private_key.leak",
+          "created_at_unix": 1770001050
+        },
+        "attachments": []
+      },
+      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "symbolTargets": [
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "windows-dev",
+      "symbolArtifactHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "sourceMapHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "bundleHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "uploaded": true
+    },
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "android-dev",
+      "symbolArtifactHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sourceMapHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bundleHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "uploaded": true
+    },
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "web-dev",
+      "symbolArtifactHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "sourceMapHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "bundleHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "uploaded": true
+    }
+  ]
+}

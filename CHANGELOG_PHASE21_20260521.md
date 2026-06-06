@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 18 Crash Family Matrix
+- Added a Phase 18 local crash family matrix spanning runtime, rendering, networking, content/mod, privacy-redaction, and unsafe telemetry rejection cases across Windows, Android, and Web dev targets.
+- Added a TypeScript validator plus `npm run telemetry:crash-family` and `npm run test:telemetry-crash-family`.
+- Extended Vitest and Phase 18/21 validation for required crash-family/platform coverage, runtime hook snapshot markers, symbol/source-map targets, unsafe telemetry rejection, and no client production-upload/raw-symbolication/privacy-approval authority.
+- Kept deployed telemetry ingest/storage, real symbol upload/symbolication, hosted admin UI, legal/privacy approval, production auth/rate limiting, live retention, real deletion/export, restore verification, and external security approval external.
+
 ## 2026-06-06 - Phase 17 Editor Fixture Library
 - Added a Phase 17 local editor fixture library spanning project creation, map risk-warning previews, quest/dialogue reward-boundary previews, item balance-shape checks, editor surface control coverage, script rejection, and authority-claim rejection.
 - Added a TypeScript validator plus `npm run creator:editor-fixtures` and `npm run test:editor-fixtures`.

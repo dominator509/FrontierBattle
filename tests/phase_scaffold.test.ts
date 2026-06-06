@@ -56,6 +56,12 @@ import {
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import {
+  evaluatePhase18CrashFamilyMatrix,
+  parsePhase18CrashFamilyMatrix,
+  PHASE18_CRASH_FAMILY_MATRIX_PATH,
+  runPhase18CrashFamilyMatrixCli,
+} from "../telemetry/backend/phase18_crash_family_matrix_cli_20260606";
+import {
   evaluatePhase18PrivacyRequest,
   parsePhase18PrivacyRequestInput,
   runPhase18PrivacyRequestCli,
@@ -8260,6 +8266,92 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingArtifacts.status).toBe("blocked");
     expect(missingArtifacts.blockers).toContain("symbol_artifact_missing:0.0.0-phase21|windows-dev");
     expect(missingArtifacts.blockers).toContain("source_map_missing:0.0.0-phase21|windows-dev");
+  });
+
+  it("validates Phase 18 crash family matrix coverage", () => {
+    const matrix = parsePhase18CrashFamilyMatrix(readFileSync(PHASE18_CRASH_FAMILY_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase18CrashFamilyMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.crash_family_matrix_check.v1",
+      authority: "non_canonical_crash_family_matrix_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingFamilies: [],
+      missingPlatforms: [],
+      missingSymbolTargets: [],
+    });
+    expect(report.crashCaseCount).toBe(6);
+    expect(report.acceptedCaseCount).toBe(5);
+    expect(report.rejectedCaseCount).toBe(1);
+    expect(report.coveredFamilies).toEqual(["content", "networking", "privacy_redaction", "rendering", "runtime"]);
+    expect(report.coveredPlatforms).toEqual(["android-dev", "web-dev", "windows-dev"]);
+    expect(report.requiredSymbolTargets).toEqual([
+      "0.0.0-phase21|android-dev",
+      "0.0.0-phase21|web-dev",
+      "0.0.0-phase21|windows-dev",
+    ]);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_crash_families_present",
+        "matrix_required_platforms_present",
+        "unsafe_telemetry_rejection_case_present",
+        "runtime_hook_snapshot_coverage_present",
+        "symbol_source_map_targets_present",
+      ]),
+    );
+    expect(report.caseResults.find((item) => item.caseId === "unsafe_unredacted_secret_rejected")).toMatchObject({
+      accepted: false,
+      expectedAccepted: false,
+      passed: true,
+    });
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 18 crash family matrices with missing coverage or unsafe authority", () => {
+    const matrix = parsePhase18CrashFamilyMatrix(readFileSync(PHASE18_CRASH_FAMILY_MATRIX_PATH, "utf8"));
+    const unsafe = {
+      ...matrix,
+      canonicalAuthority: true,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanUploadProductionTelemetry: true,
+        requiresUnsafeTelemetryRejection: false,
+      },
+      crashCases: matrix.crashCases.filter((item) => item.family !== "networking" && item.expectedAccepted),
+      symbolTargets: matrix.symbolTargets.filter((item) => item.platform !== "web-dev"),
+    };
+    const report = evaluatePhase18CrashFamilyMatrix(
+      unsafe as unknown as Parameters<typeof evaluatePhase18CrashFamilyMatrix>[0],
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_canonical_authority",
+        "policy_missing_unsafe_telemetry_rejection",
+        "policy_allows_client_production_upload",
+        "matrix_missing_required_crash_families",
+        "matrix_missing_required_platforms",
+        "matrix_missing_unsafe_telemetry_rejection_case",
+      ]),
+    );
+    expect(report.missingFamilies).toContain("networking");
+    expect(report.missingPlatforms).toContain("web-dev");
+  });
+
+  it("runs the Phase 18 crash family matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase18CrashFamilyMatrixCli(["--matrix", PHASE18_CRASH_FAMILY_MATRIX_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase18.crash_family_matrix_check.v1");
+    expect(output.join("")).toContain("phase18_crash_family_matrix_20260606");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {
