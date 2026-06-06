@@ -46,4 +46,32 @@ for name in required:
     for forbidden in stale_forbidden:
         assert forbidden.lower() not in text, f'stale phrase in {name}: {forbidden}'
 
+gap_files = [
+    'GAPS_FOR_CODEX.md',
+    'GAPS_FOR_CODEX_PHASE07_CORRECTED_20260521.md',
+    'GAPS_FOR_CODEX_PHASE08_20260521.md',
+    'GAPS_FOR_CODEX_PHASE09_20260521.md',
+    'GAPS_FOR_CODEX_PHASE10_20260521.md',
+    'GAPS_FOR_CODEX_PHASE11_20260521.md',
+    'GAPS_FOR_CODEX_PHASE12_20260521.md',
+    'GAPS_FOR_CODEX_PHASE13_20260521.md',
+    'GAPS_FOR_CODEX_PHASE14_20260521.md',
+    'GAPS_FOR_CODEX_PHASE15_20260521.md',
+    'GAPS_FOR_CODEX_PHASE16_20260521.md',
+    'GAPS_FOR_CODEX_PHASE17_20260521.md',
+    'GAPS_FOR_CODEX_PHASE18_20260521.md',
+    'GAPS_FOR_CODEX_PHASE19_20260521.md',
+    'GAPS_FOR_CODEX_PHASE20_20260521.md',
+    'GAPS_FOR_CODEX_PHASE21_20260521.md',
+]
+for name in gap_files:
+    path = ROOT / name
+    assert path.exists(), f'missing gap reconciliation file: {name}'
+    text = path.read_text(encoding='utf-8')
+    assert '## Phase 21 Reconciliation - 2026-06-06' in text, f'missing Phase 21 reconciliation marker in {name}'
+    lower_text = text.lower()
+    for required_term in ['reconciliation status', 'filled locally', 'still internally fillable', 'external evidence required']:
+        assert required_term in lower_text, f'missing reconciliation term in {name}: {required_term}'
+    assert 'GAPS_FOR_CODEX_PHASE21_20260521.md' in text, f'{name} must point to the active Phase 21 backlog'
+
 print('Phase 21 validation passed: 7 check groups passed.')

@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 12 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: mounted world map view, minimap summaries, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, loaded-chunk estimates, origin starting-area maps, and presentation profiles.
+- Still internally fillable: production minimap/chunk-streaming/procedural-generation stress fixtures with memory-budget assertions and broader region content fixture breadth.
+- External evidence required: durable content-addressed asset hosting, deployed client loading, device memory profiling, networked/canonical location settlement, and platform performance approval.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE12_20260521.md`
 - Current phase status: Phase 12 complete

@@ -1,5 +1,13 @@
 # Abandonware Resurrection Project — Phase 16
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, indexer compose smoke, mock Base Sepolia RPC rehearsal, and startup/runtime environment plumbing.
+- Still internally fillable: local transport simulation harness for reconnect, latency, packet loss, replay submission, and desync repair bound into Phase 15 replay enforcement.
+- External evidence required: deployed relay/matchmaking/host discovery, live host reputation, audited validator network, production moderation, and live high-risk multiplayer tests.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 - Version: `20260521`
 - Phase: `16`
 - Status: Phase 16 complete after this bundle is generated

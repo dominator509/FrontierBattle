@@ -790,6 +790,10 @@ func production_content_manifest_snapshot() -> Dictionary:
 		errors.append("production_scene_manifest_not_bound_to_display_catalog")
 	if copy_requirements.get("requires_authority_warning") != true:
 		errors.append("production_scene_manifest_missing_authority_warning")
+	var trusted_record: Dictionary = _production_manifest_trusted_record_report(manifest)
+	if trusted_record.get("ok") != true:
+		for error in trusted_record.get("errors", []):
+			errors.append(str(error))
 	return _production_content_manifest_report(manifest, errors, required_controls)
 
 func rendered_layout_smoke_snapshot() -> Dictionary:
@@ -1010,6 +1014,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 	var focus_links: Dictionary = _production_focus_link_report()
 	var action_bindings: Dictionary = production_control_action_binding_report()
 	var control_state: Dictionary = production_control_state_snapshot()
+	var trusted_record: Dictionary = _production_manifest_trusted_record_report(manifest)
 	return {
 		"schema_version": "phase21.production_content_manifest_check.v1",
 		"authority": "CLIENT_PRODUCTION_CONTENT_MANIFEST_CHECK_NOT_CANONICAL",
@@ -1041,10 +1046,72 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"accessibility": manifest.get("accessibility", {}),
 		"contrast": _production_contrast_report(style_tokens),
 		"high_contrast": _production_high_contrast_report(style_tokens),
+		"trusted_record": trusted_record,
+		"trusted_record_ok": trusted_record.get("ok", false),
+		"trusted_record_hash": trusted_record.get("trusted_record_hash", ""),
 		"errors": errors,
 		"ok": errors.is_empty(),
 		"manifest_hash": _hash(manifest)
 	}
+
+func _production_manifest_trusted_record_report(manifest: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	var record: Dictionary = manifest.get("trusted_record", {})
+	if record.is_empty():
+		errors.append("production_scene_manifest_trusted_record_missing")
+	if record.get("schema_version") != "phase21.local_manifest_trusted_record.v1":
+		errors.append("production_scene_manifest_trusted_record_schema_invalid")
+	if record.get("trust_root_id") != "local_non_production_test_root":
+		errors.append("production_scene_manifest_trusted_record_root_not_local_test")
+	if record.get("algorithm") != "ed25519-test-fixture":
+		errors.append("production_scene_manifest_trusted_record_algorithm_not_test_fixture")
+	if record.get("signature_scope") != "manifest_without_trusted_record":
+		errors.append("production_scene_manifest_trusted_record_scope_invalid")
+	if record.get("local_fixture_only") != true:
+		errors.append("production_scene_manifest_trusted_record_not_local_fixture")
+	if record.get("canonical_authority") != false:
+		errors.append("production_scene_manifest_trusted_record_claims_canonical_authority")
+	if record.get("settlement_authority") != false:
+		errors.append("production_scene_manifest_trusted_record_claims_settlement_authority")
+	var payload_hash := _hash(_manifest_payload_without_trusted_record(manifest))
+	if _normalize_sha256(str(record.get("signed_payload_hash", ""))) != payload_hash:
+		errors.append("production_scene_manifest_trusted_record_payload_hash_mismatch")
+	if str(record.get("public_key_id", "")).strip_edges() == "":
+		errors.append("production_scene_manifest_trusted_record_public_key_missing")
+	if str(record.get("signature_base64", "")).strip_edges().length() < 32:
+		errors.append("production_scene_manifest_trusted_record_signature_missing")
+	return {
+		"schema_version": "phase21.production_manifest_trusted_record_check.v1",
+		"authority": "LOCAL_PRODUCTION_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"ok": errors.is_empty(),
+		"errors": errors,
+		"trust_root_id": record.get("trust_root_id", ""),
+		"public_key_id": record.get("public_key_id", ""),
+		"algorithm": record.get("algorithm", ""),
+		"signature_scope": record.get("signature_scope", ""),
+		"signed_payload_hash": record.get("signed_payload_hash", ""),
+		"computed_payload_hash": payload_hash,
+		"trusted_record_hash": _hash(record)
+	}
+
+func _manifest_payload_without_trusted_record(manifest: Dictionary) -> Dictionary:
+	var payload := manifest.duplicate(true)
+	payload.erase("trusted_record")
+	return payload
+
+func _normalize_sha256(value: String) -> String:
+	var normalized := value.strip_edges().to_lower()
+	if normalized.begins_with("sha256:"):
+		normalized = normalized.substr(7)
+	if normalized.length() != 64:
+		return ""
+	for i in range(normalized.length()):
+		var character := normalized.substr(i, 1)
+		if not character in "0123456789abcdef":
+			return ""
+	return "sha256:" + normalized
 
 func production_control_action_binding_report() -> Dictionary:
 	_build_ui()

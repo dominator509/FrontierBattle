@@ -65,5 +65,17 @@
     "uses_display_catalog": true,
     "requires_authority_warning": true,
     "requires_high_risk_confirmation_copy": true
+  },
+  "trusted_record": {
+    "schema_version": "phase21.local_manifest_trusted_record.v1",
+    "trust_root_id": "local_non_production_test_root",
+    "public_key_id": "phase21_local_test_manifest_key_20260606",
+    "algorithm": "ed25519-test-fixture",
+    "signature_scope": "manifest_without_trusted_record",
+    "signed_payload_hash": "sha256:2ecebe6883358d7b9d5367839d9592d29acf10e24ad594077c9e09ed4ccc87aa",
+    "signature_base64": "cGhhc2UyMS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
+    "local_fixture_only": true,
+    "canonical_authority": false,
+    "settlement_authority": false
   }
 }

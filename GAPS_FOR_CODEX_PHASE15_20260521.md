@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 15 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: reconnect/session evidence, risk-confirmation enforcement, replay evidence assembly, desync quarantine, anti-cheat replay enforcement, settlement validator handoff, and non-canonical high-risk workflow coverage.
+- Still internally fillable: local transport adapter/replay simulation for latency, packet loss, reconnect, replay submission, and desync repair.
+- External evidence required: deployed relay/matchmaking services, live validator replay, production anti-cheat enforcement, live account/device/session risk feeds, and real PvP/co-op/high-risk session tests.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE15_20260521.md`
 - Current phase status: Phase 15 complete

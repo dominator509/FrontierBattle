@@ -1,5 +1,13 @@
 # GAPS_FOR_CODEX.md
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: historical clean-room intake gaps remain governance guidance, while executable production-readiness work is tracked in the Phase 21 backlog.
+- Filled locally since this file was written: the repo now has versioned roadmap/control docs, Godot runtime scaffolds, Foundry contracts/tests, TypeScript indexer/tooling, canon packages, validation scripts, and release/local gates.
+- Still internally fillable: only work grounded in the later phase roadmap and architecture should be advanced; do not revive binary/decompilation tasks as production-readiness blockers.
+- External evidence required: any source/legal permission, audit, platform approval, or production release claim that depends on third-party review or credentials.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Phase 00 Gaps
 
 ### Gap: No executable/source-level analysis performed

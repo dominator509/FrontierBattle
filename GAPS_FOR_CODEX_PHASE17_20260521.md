@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE17_20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: creator proposal readiness view, data-only local mod loader, script/authority-key rejection, proposal-preview packaging boundary, and `test:creator-content` coverage.
+- Still internally fillable: creator/editor TypeScript CLI hardening, real JSON Schema validation through the Node toolchain, content-pack validate/package/proposal-preview CLI ergonomics, and broader editor scene coverage.
+- External evidence required: moderation/legal review, marketplace/revenue flows, live governance submission execution, and any future sandbox approval for arbitrary executable creator content.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Current Phase
 
 Phase 17 is complete. Phase 18 is next.

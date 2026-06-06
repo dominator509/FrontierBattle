@@ -587,6 +587,13 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_content.get("control_state", {}).get("all_actions_ready") == true, "phase21 production control state marks section actions ready")
 	_expect(production_content.get("control_state", {}).get("all_high_risk_ready") == true, "phase21 production control state marks high-risk controls ready")
 	_expect(str(production_content.get("control_state", {}).get("state_hash", "")).begins_with("sha256:"), "phase21 production control state emits deterministic hash")
+	_expect(production_content.get("trusted_record", {}).get("schema_version") == "phase21.production_manifest_trusted_record_check.v1", "phase21 production content manifest emits trusted-record report")
+	_expect(production_content.get("trusted_record_ok") == true, "phase21 production content manifest trusted-record fixture verifies locally")
+	_expect(production_content.get("trusted_record", {}).get("trust_root_id") == "local_non_production_test_root", "phase21 production content manifest uses local non-production trust root")
+	_expect(production_content.get("trusted_record", {}).get("canonical_authority") == false, "phase21 production content trusted-record cannot claim canon authority")
+	_expect(production_content.get("trusted_record", {}).get("settlement_authority") == false, "phase21 production content trusted-record cannot settle")
+	_expect(production_content.get("trusted_record", {}).get("computed_payload_hash") == production_content.get("trusted_record", {}).get("signed_payload_hash"), "phase21 production content trusted-record payload hash matches")
+	_expect(str(production_content.get("trusted_record_hash", "")).begins_with("sha256:"), "phase21 production content trusted-record emits deterministic hash")
 	_expect(str(production_content.get("manifest_application_hash", "")).begins_with("sha256:"), "phase21 production content manifest emits application hash")
 	_expect(int(production_content.get("required_section_count", 0)) == 5, "phase21 production content manifest covers gameplay sections")
 	_expect(int(production_content.get("required_control_count", 0)) >= 16, "phase21 production content manifest covers key controls")
@@ -1533,6 +1540,26 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	var verified: Dictionary = verifier.verify_manifest(manifest, actual_manifest_hash)
 	_expect(verified.get("ok") == true, "phase09 GUI manifest verifier accepts matching hash")
 	_expect(verified.get("errors", []).is_empty(), "phase09 GUI manifest verifier has no errors for matching hash")
+	var trusted_manifest := manifest.duplicate(true)
+	trusted_manifest["trusted_record"] = {
+		"schema_version": "phase21.local_manifest_trusted_record.v1",
+		"trust_root_id": "local_non_production_test_root",
+		"public_key_id": "phase09_local_test_manifest_key_20260606",
+		"algorithm": "ed25519-test-fixture",
+		"signature_scope": "manifest_without_trusted_record",
+		"signed_payload_hash": actual_manifest_hash,
+		"signature_base64": "cGhhc2UwOS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
+		"local_fixture_only": true,
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	var trusted_verified: Dictionary = verifier.verify_manifest(trusted_manifest)
+	_expect(trusted_verified.get("ok") == true, "phase09 GUI manifest verifier accepts local trusted-record fixture")
+	_expect(trusted_verified.get("trusted_record", {}).get("ok") == true, "phase09 GUI manifest verifier reports trusted-record pass")
+	var tampered_trusted_manifest := trusted_manifest.duplicate(true)
+	tampered_trusted_manifest["trusted_record"]["signed_payload_hash"] = "sha256:" + "0".repeat(64)
+	var trusted_rejected: Dictionary = verifier.verify_manifest(tampered_trusted_manifest)
+	_expect(trusted_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects tampered trusted-record payload hash")
 	_expect(capability_detector.has_required_capabilities(manifest.get("required_capabilities", []), capability_detector.detect_capabilities()).get("ok") == true, "phase09 platform capability detector covers required fixture capabilities")
 	var warning_state: Dictionary = warning_model.build_warning_state("HOSTILE_ZONE_ENTRY", manifest)
 	_expect(warning_state.get("requires_confirmation") == true, "phase09 warning model preserves high consequence confirmation")

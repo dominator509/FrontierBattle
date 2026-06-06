@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Gap Reconciliation And Manifest Trust
+- Added Phase 21 reconciliation sections to all Codex gap files and made `validate:phase21` enforce the reconciliation marker, required status terms, and active-backlog pointer.
+- Added a non-production local trusted-record fixture to the Phase 21 production scene content manifest.
+- Extended the Phase 09 GUI manifest verifier and Phase 21 production content manifest snapshot to validate trusted-record schema, local test trust root, signed-payload hash, signature metadata, and non-canonical/non-settlement boundaries.
+- Extended Godot scaffold coverage for valid and tampered trusted-record metadata without claiming external chain trust, production signing, platform approval, or audit completion.
+
 ## 2026-06-06 - Origin Presentation Profile Pass
 - Added `origin_start_presentation_profiles` canon records for every world-backed origin start, covering native tile styles, motif tokens, layout zones, focus order, encounter variants, procedural/native audio cues, and preview-only authority.
 - Added `origin_start_presentation_snapshot(area_id)` to the Godot origin production runtime and exposed it through the integrated Phase 21 flow.

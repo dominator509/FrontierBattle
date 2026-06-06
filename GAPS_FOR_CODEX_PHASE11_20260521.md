@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 11 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: mounted progression view, deterministic progression-result hashing, XP/inventory/skill/quest/reputation preview boundaries, validator/indexer handoffs, and integrated combat-to-settlement flow.
+- Still internally fillable: broader legality and balance fixtures for species/class/equipment/skill interactions and first-origin quest progression previews.
+- External evidence required: official reward/reputation/world-state settlement, live validator/indexer confirmation, and production balance approval.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE11_20260521.md`
 - Current phase status: Phase 11 complete

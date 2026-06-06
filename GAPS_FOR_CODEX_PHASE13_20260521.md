@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 13 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, proposal-preview packaging, and non-canonical creator proposal boundaries.
+- Still internally fillable: stronger proposal/content CLI validation, local governance proposal fixture breadth, and schema validation for creator content packs.
+- External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, multisig/key custody, on-chain governance activation, and production proposal moderation.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE13_20260521.md`
 - Current phase status: Phase 13 complete

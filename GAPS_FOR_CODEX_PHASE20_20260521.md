@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 20 — 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: Godot headless/runtime validation, TypeScript compilation, Foundry compile/test/gas/dry-run, CI workflow hardening, export presets, Godot export execution evidence contract, signed-artifact evidence contract, release manifest/signature helpers, and Web export smoke plumbing.
+- Still internally fillable: signed-manifest verification against local trusted records, broader export evidence plumbing, and operator checklists for external release evidence.
+- External evidence required: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Current Status
 Phase 20 is complete. Phase 21 is next.
 

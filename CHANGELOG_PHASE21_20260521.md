@@ -21,6 +21,12 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Gap Reconciliation And Manifest Trust
+- Added Phase 21 reconciliation blocks to all Codex gap files and made Phase 21 validation enforce the current reconciliation marker, status terms, and active-backlog pointer.
+- Added local non-production trusted-record metadata to the Phase 21 production scene manifest and validated it through the integrated Godot production content snapshot.
+- Extended the Phase 09 GUI manifest verifier with optional trusted-record checks for local fixture trust root, payload hash, signature metadata, and non-authority boundaries.
+- Added Godot scaffold coverage for valid and tampered trusted-record fixtures while leaving production trust roots, chain registration, signing-key custody, platform approval, and audits external.
+
 ## 2026-06-06 - Origin Presentation Profile Pass
 - Added canon presentation profiles for every world-backed origin start with native tile styling, motif tokens, layout zones, focus order, encounter variants, and procedural/native audio cue metadata.
 - Added Godot `origin_start_presentation_snapshot(area_id)` coverage and integrated it into the full origin pipeline.

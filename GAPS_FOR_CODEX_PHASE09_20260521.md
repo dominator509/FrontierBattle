@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 09 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, and high-risk warning UX.
+- Still internally fillable: repo-level localization catalog coverage beyond the integrated scene and local trusted signature verification for GUI/content/visual manifests.
+- External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE09_20260521.md`
 - Created: 2026-05-21

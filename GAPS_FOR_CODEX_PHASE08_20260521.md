@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 08 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, and Phase 21 settlement/economy/title HTTP reads.
+- Still internally fillable: more local deployment rehearsal coverage and live-wiring fixtures that do not require credentials.
+- External evidence required: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE08_20260521.md`
 - Created: 2026-05-21

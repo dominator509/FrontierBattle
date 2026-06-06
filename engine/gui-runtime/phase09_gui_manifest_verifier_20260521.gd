@@ -7,7 +7,7 @@ const DISALLOWED_KEYS := ["script", "eval", "executable", "private_key", "reward
 const ALLOWED_SECURITY_POLICY_KEYS := ["allows_executable_code", "allows_eval"]
 
 func verify_manifest(manifest: Dictionary, expected_hash: String = "") -> Dictionary:
-    var result := {"ok": true, "errors": [], "warnings": [], "actual_manifest_hash": ""}
+    var result := {"ok": true, "errors": [], "warnings": [], "actual_manifest_hash": "", "trusted_record": {}}
     var required := ["manifest_id", "manifest_version", "minimum_client_version", "approved_status", "required_capabilities", "screens", "warnings", "security"]
     for key in required:
         if not manifest.has(key):
@@ -32,6 +32,13 @@ func verify_manifest(manifest: Dictionary, expected_hash: String = "") -> Dictio
         elif actual_hash != normalized_expected:
             result.ok = false
             result.errors.append("GUI manifest hash mismatch")
+    if manifest.has("trusted_record"):
+        var trusted_result := _verify_local_trusted_record(manifest)
+        result.trusted_record = trusted_result
+        if trusted_result.get("ok") != true:
+            result.ok = false
+            for error in trusted_result.get("errors", []):
+                result.errors.append(error)
     return result
 
 func _scan_for_disallowed_keys(value, path: String, result: Dictionary) -> void:
@@ -49,6 +56,50 @@ func _scan_for_disallowed_keys(value, path: String, result: Dictionary) -> void:
 
 func _stable_hash(value: Variant) -> String:
     return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()
+
+func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
+    var errors: Array[String] = []
+    var record: Dictionary = manifest.get("trusted_record", {})
+    if record.get("schema_version") != "phase21.local_manifest_trusted_record.v1":
+        errors.append("trusted_record_schema_invalid")
+    if record.get("trust_root_id") != "local_non_production_test_root":
+        errors.append("trusted_record_root_not_local_test")
+    if record.get("algorithm") != "ed25519-test-fixture":
+        errors.append("trusted_record_algorithm_not_test_fixture")
+    if record.get("signature_scope") != "manifest_without_trusted_record":
+        errors.append("trusted_record_scope_invalid")
+    if record.get("local_fixture_only") != true:
+        errors.append("trusted_record_not_marked_local_fixture")
+    if record.get("canonical_authority") != false:
+        errors.append("trusted_record_claims_canonical_authority")
+    if record.get("settlement_authority") != false:
+        errors.append("trusted_record_claims_settlement_authority")
+    var payload_hash := _stable_hash(_manifest_without_trusted_record(manifest))
+    if _normalize_sha256(str(record.get("signed_payload_hash", ""))) != payload_hash:
+        errors.append("trusted_record_payload_hash_mismatch")
+    if str(record.get("public_key_id", "")).strip_edges() == "":
+        errors.append("trusted_record_public_key_missing")
+    if str(record.get("signature_base64", "")).strip_edges().length() < 32:
+        errors.append("trusted_record_signature_missing")
+    return {
+        "schema_version": "phase21.local_manifest_trusted_record_check.v1",
+        "authority": "LOCAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
+        "canonical_authority": false,
+        "settlement_authority": false,
+        "ok": errors.is_empty(),
+        "errors": errors,
+        "trust_root_id": record.get("trust_root_id", ""),
+        "public_key_id": record.get("public_key_id", ""),
+        "algorithm": record.get("algorithm", ""),
+        "signature_scope": record.get("signature_scope", ""),
+        "signed_payload_hash": record.get("signed_payload_hash", ""),
+        "computed_payload_hash": payload_hash
+    }
+
+func _manifest_without_trusted_record(manifest: Dictionary) -> Dictionary:
+    var payload := manifest.duplicate(true)
+    payload.erase("trusted_record")
+    return payload
 
 func _canonicalize(value: Variant) -> Variant:
     if value is Dictionary:

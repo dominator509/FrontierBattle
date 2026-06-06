@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 14 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, and native origin presentation profile hashes.
+- Still internally fillable: local trusted-record signature verification for GUI/visual/content manifests, broader accessibility/controller/screen-reader snapshots, and final native asset coverage where not blocked by approval.
+- External evidence required: externally approved art/content, platform UX review, real-device visual/accessibility certification, and signed production release evidence.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE14_20260521.md`
 - Current phase status: Phase 14 complete

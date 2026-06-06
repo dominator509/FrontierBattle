@@ -3,6 +3,23 @@
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: authoritative active backlog.
+- Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
+- Still internally fillable: manifest trusted-record verification, repo-level localization breadth, accessibility/controller/screen-reader snapshots, gameplay fixture breadth, minimap/chunk/procedural stress fixtures, creator/editor schema/CLI hardening, telemetry crash/source-map evidence, networking transport simulation, and precise external-evidence operator checklists.
+- External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+- Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Gap Reconciliation And Manifest Trust
+- Added Phase 21 reconciliation sections to every `GAPS_FOR_CODEX*.md` file so historical gap claims are explicitly classified against current code evidence as filled locally, partially filled, still internally fillable, or external-evidence-required.
+- Extended `tests/run_phase21_tests_20260521.py` so `validate:phase21` fails if any Codex gap file loses the Phase 21 reconciliation marker, required reconciliation terms, or pointer to this active backlog.
+- Added optional local trusted-record metadata to `apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json` using a non-production test trust root and payload hash over the manifest without the trusted-record field.
+- Extended the Phase 09 GUI manifest verifier and Phase 21 production content manifest snapshot so local trusted-record metadata is validated for schema, local-test trust root, payload hash, signature metadata, and non-canonical/non-settlement authority.
+- Extended Godot scaffold coverage for accepted and tampered trusted-record fixtures and for the integrated production content manifest trusted-record report/hash.
+- Remaining local code gap after this pass: broader repo-level localization catalog extraction/validation beyond the integrated scene and stronger trusted-record reuse across visual/canon/content manifests. External trust roots, chain registration, production signatures, signing-key custody, platform approval, and audits remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-06 Origin-To-Export Pass
 - Implemented the requested Halls of The Creator origin-production pass as executable local software: `apps/godot-client/project/src/runtime/phase21_origin_production_view_20260606.gd` now mounts from the Phase 21 integrated scene and exposes `origin_creation_snapshot()`, `resolve_origin_for_species()`, `starting_area_snapshot()`, `act_i_content_snapshot()`, `local_law_warning_snapshot()`, `convergence_equation_snapshot()`, and `full_origin_pipeline_snapshot()`.
 - Expanded `content/canon-packages/dev/dev_seed_universe_package.json` with machine-readable `origin_character_creation`, `starting_area_maps`, `act_i_origin_quests`, `origin_npcs`, `origin_factions`, `origin_local_laws`, and `convergence_equation` records for all canon starts. The Halls, all 16 distinctive origin starts, branch/overlay species rules, Act I first-origin seeds, NPC/faction/law previews, and Convergence Equation readiness now load from canon data.

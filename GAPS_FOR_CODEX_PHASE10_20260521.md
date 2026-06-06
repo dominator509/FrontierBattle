@@ -1,5 +1,13 @@
 # GAPS FOR CODEX — PHASE 10 VERSION 20260521
 
+## Phase 21 Reconciliation - 2026-06-06
+
+- Reconciliation status: partially filled locally by later Phase 21 work.
+- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, and anti-cheat replay enforcement.
+- Still internally fillable: broader production encounter fixtures for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution.
+- External evidence required: live multiplayer combat validation, production anti-cheat service enforcement, hosted validator deployment, and final gameplay/balance approval.
+- Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE10_20260521.md`
 - Current phase status: Phase 10 complete
