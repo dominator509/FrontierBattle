@@ -83,10 +83,24 @@ Status: 4.1-4.5 implemented locally for the integrated scene, including rendered
 
 Status: 5.1-5.4 implemented locally for the integrated scene, including bootstrap main-scene boot-route smoke, all-resources export packaging detection, portrait-mobile, landscape-mobile, desktop, and web platform profiles, safe-area/input-mode checks, manifest-applied focus navigation evidence, export-route evidence for production navigation, production scene sections, settlement-variant handoffs, non-canonical indexer-readiness request and HTTP-response validation evidence, scrollable mobile/desktop/web layout profiles, and scaled-text layout profiles, plus `release:godot-export` pre-export Godot phase/bootstrap smoke binding and current non-iOS dev/unsigned export evidence in `production-evidence/phase21/20260605/godot-export-current-scene.json` with primary artifact hash/byte-size evidence, production-scene boot/content-manifest/asset hash binding, hashed Phase 21 indexer adapter/client runtime dependencies, hashed export-packaged Phase 11/15 helper scripts for the Web production scene, raw source hashes and normalized source-logic drift checks for those exported helpers, standalone `release:godot-exported-runtime-drift` operator evidence in `production-evidence/phase21/20260605/godot-exported-runtime-drift-current-scene.json`, complete generated Web bundle sidecar hashes, Web loader static smoke for runtime/package/wasm/icon/splash references and unsafe dev endpoint/secret markers, `release:godot-web-smoke` local HTTP smoke evidence in `production-evidence/phase21/20260605/godot-web-smoke-current-scene.json` for required Web files plus COOP/COEP headers, passed local Chrome browser smoke evidence in `production-evidence/phase21/20260605/godot-web-browser-smoke-current-scene.json` with no browser console or page errors, `release:manifest-from-godot-export` bridging into the signed release-manifest path while requiring passed Web smoke evidence for Web artifacts and blocking unsigned or missing iOS evidence, `release:signed-artifacts-from-manifest` generating signed-artifact evidence from a release manifest plus explicit operator signature metadata without inventing signatures or approvals, `release:godot-platform-promotion` proving export, Web smoke, optional Web browser smoke, release manifest, signed evidence, and public verification bundle consistency before platform-review handoff, and `release:godot-promotion-pipeline` orchestrating the manifest, signed-evidence generation/signed-artifact validation/binding, verification-bundle, optional browser-smoke generation or binding, and platform-promotion stages into one operator command once external signature metadata exists and a local browser executable is supplied for generated browser smoke.
 
+### 6. Origin-To-Export Production Content Pass
+
+6.1. Mount a Halls of The Creator character creation/origin resolver controller from the integrated Phase 21 scene.
+
+6.2. Load canon species, resolver, worlds, and starting areas from the dev seed canon package instead of duplicating origin logic in the client.
+
+6.3. Add reusable starting-area map metadata and spawn anchors for The First Hall plus every distinctive origin start.
+
+6.4. Add Act I first-origin content seeds, NPC/faction records, local-law warning records, and The Convergence Equation unlock-preview model.
+
+6.5. Bind the origin content hashes into Godot export evidence without claiming signed/platform-approved exports.
+
+Status: 6.1-6.5 implemented locally. `phase21_origin_production_view_20260606.gd` exposes the required origin resolver, starting-area, Act I, local-law, Convergence Equation, and full-pipeline snapshot APIs; Phase 06 validates all origin content records; the Godot scaffold runner is expanded to 32 checks; and `release:godot-export` hashes the resolver, starting-area, quest, NPC/faction/law, Convergence Equation, and native-origin asset records. The client remains preview-only and cannot grant official rewards, XP, ownership, reputation, travel finality, or world-state changes.
+
 ## Next Coding Steps
 
-1. Promote current non-iOS dev/unsigned export evidence into signed/platform-approved all-target export evidence when signing/platform credentials exist.
-2. Submit/replace the local production scene content asset only when external art direction or platform approval requires a different final asset.
+1. Deepen the authored Godot scenes inside the reusable origin-start renderer with playable tutorial interactions, encounter scripting, and final content/audio/art direction.
+2. Promote current dev/unsigned export evidence into signed/platform-approved all-target export evidence when signing/platform credentials and platform accounts exist.
 3. Continue deployed validator/indexer/client read integration when hosted endpoints exist.
 
 ## External Boundaries

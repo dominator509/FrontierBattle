@@ -104,6 +104,44 @@ assert starting_areas_by_world["earth_patala_naga_loka"]["external_claim_status"
 assert starting_areas_by_world["antares_khepra"]["external_claim_status"].startswith("fictional_original")
 assert all(area.get("copyright_boundary") for area in starting_areas)
 assert all("original" in area.get("copyright_boundary", "") or "public_domain" in area.get("copyright_boundary", "") for area in starting_areas)
+assert package.get("origin_character_creation", {}).get("main_character_first") is True
+assert package.get("origin_character_creation", {}).get("branch_rules", {}).get("starseed") == "overlay_only_physical_species_resolves_start"
+world_starting_area_ids = {area.get("id") for area in starting_areas if area.get("world_id")}
+starting_area_maps = {area_map.get("area_id"): area_map for area_map in package.get("starting_area_maps", [])}
+act_i_quests = {quest.get("starting_area_id"): quest for quest in package.get("act_i_origin_quests", [])}
+local_laws = {law.get("area_id"): law for law in package.get("origin_local_laws", [])}
+assert world_starting_area_ids <= set(starting_area_maps)
+assert world_starting_area_ids <= set(act_i_quests)
+assert world_starting_area_ids <= set(local_laws)
+for area_id in world_starting_area_ids | {"halls_first_hall"}:
+    anchors = starting_area_maps[area_id]["spawn_anchors"]
+    assert {"arrival", "mentor", "safe_return", "first_conflict"} <= set(anchors)
+for quest in act_i_quests.values():
+    objective_ids = {objective.get("objective_id") for objective in quest.get("objectives", [])}
+    assert {"arrival_briefing", "mentor_contact", "explore_origin_poi", "resolve_first_conflict"} <= objective_ids
+    assert "first_origin_arc_seed_complete" in quest.get("completion_flags", [])
+npc_counts = {}
+for npc in package.get("origin_npcs", []):
+    npc_counts[npc.get("area_id")] = npc_counts.get(npc.get("area_id"), 0) + 1
+faction_counts = {}
+for faction in package.get("origin_factions", []):
+    faction_counts[faction.get("area_id")] = faction_counts.get(faction.get("area_id"), 0) + 1
+assert all(npc_counts.get(area_id, 0) >= 3 for area_id in world_starting_area_ids)
+assert all(faction_counts.get(area_id, 0) >= 2 for area_id in world_starting_area_ids)
+required_warning_keys = {
+    "origin.warning.protected_npc",
+    "origin.warning.restricted_zone",
+    "origin.warning.contraband_or_forbidden_power",
+    "origin.warning.hostile_entry",
+    "origin.warning.high_risk_combat",
+}
+assert all(required_warning_keys <= set(law.get("warning_text_keys", [])) for law in local_laws.values())
+convergence = package.get("convergence_equation", {})
+assert convergence.get("quest_id") == "the_convergence_equation"
+assert convergence.get("required_gate") == "first_origin_world_main_arc_complete"
+assert convergence.get("recommended_level") == 20
+assert convergence.get("unlock_result", {}).get("parallax_collider_state") == "unlocked"
+assert expected_origin_world_ids <= set(convergence.get("origin_discovery_variants", {}))
 
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project

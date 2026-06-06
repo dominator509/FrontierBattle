@@ -711,5 +711,3613 @@
       "warning_required": false,
       "world_id": "dev_world_01"
     }
-  ]
+  ],
+  "origin_character_creation": {
+    "schema_version": "phase21.origin_character_creation.v1",
+    "authority": "ORIGIN_CHARACTER_CREATION_PREVIEW_NOT_CANONICAL",
+    "canonical_authority": false,
+    "settlement_authority": false,
+    "halls_area_id": "halls_first_hall",
+    "main_character_first": true,
+    "party_preview_enabled": true,
+    "species_source": "species",
+    "resolver_source": "species_origin_resolver",
+    "world_source": "worlds",
+    "starting_area_source": "starting_areas",
+    "branch_rules": {
+      "pleiadian": "requires_pleiades_erra_or_pleiades_temmer_sub_origin",
+      "nephilim": "requires_source_aligned_or_fallen_lineage_branch",
+      "starseed": "overlay_only_physical_species_resolves_start"
+    },
+    "required_summary_fields": [
+      "selected_species_id",
+      "resolved_world_id",
+      "resolved_starting_area_id",
+      "party_preview",
+      "origin_resolution_hash",
+      "client_authority"
+    ]
+  },
+  "starting_area_maps": [
+    {
+      "area_id": "halls_first_hall",
+      "world_id": null,
+      "location_id": "halls_of_the_creator",
+      "display_name": "The First Hall",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "prologue_safe",
+      "tech_magic_profile": "prologue_chamber",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#f3f0d4",
+        "background": "#202c34",
+        "accent": "#ffffff",
+        "motif": "prologue_chamber",
+        "native_asset_id": "origin_motif_halls_first_hall"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "alpha_primus_aurelion_gate",
+      "world_id": "alpha_primus",
+      "location_id": null,
+      "display_name": "Aurelion Gate",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "celestial_gate_city",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#f4e7a1",
+        "background": "#28423f",
+        "accent": "#d7f5ff",
+        "motif": "celestial_gate_city",
+        "native_asset_id": "origin_motif_alpha_primus_aurelion_gate"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "omega_ultimus_varrak_crucible",
+      "world_id": "omega_ultimus",
+      "location_id": null,
+      "display_name": "Varrak Crucible",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "hostile_warning_required",
+      "tech_magic_profile": "infernal_fortress_city",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#e06a4f",
+        "background": "#2a1519",
+        "accent": "#f0b07d",
+        "motif": "infernal_fortress_city",
+        "native_asset_id": "origin_motif_omega_ultimus_varrak_crucible"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "world_id": "earth_ancient_greece",
+      "location_id": null,
+      "display_name": "Asterion Polis",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "mythic_city_state",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#d9c28d",
+        "background": "#24475e",
+        "accent": "#f6f1d0",
+        "motif": "mythic_city_state",
+        "native_asset_id": "origin_motif_earth_ancient_greece_asterion_polis"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "world_id": "earth_antarctic_white_base",
+      "location_id": null,
+      "display_name": "Station Borealis-7",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "classified_polar_base",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#bfe7f5",
+        "background": "#1d3442",
+        "accent": "#f4fbff",
+        "motif": "classified_polar_base",
+        "native_asset_id": "origin_motif_earth_antarctic_white_base_station_borealis_7"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "world_id": "earth_patala_naga_loka",
+      "location_id": null,
+      "display_name": "Manidhara Court",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "subterranean_jewel_court",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#63c7b2",
+        "background": "#173a37",
+        "accent": "#d8f0b0",
+        "motif": "subterranean_jewel_court",
+        "native_asset_id": "origin_motif_earth_patala_naga_loka_manidhara_court"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "nibiru_ekur_nibiru",
+      "world_id": "nibiru",
+      "location_id": null,
+      "display_name": "Ekur-Nibiru",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "imperial_archive_capital",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#d2a755",
+        "background": "#2d2417",
+        "accent": "#f1d38a",
+        "motif": "imperial_archive_capital",
+        "native_asset_id": "origin_motif_nibiru_ekur_nibiru"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "pleiades_erra_seren_erra",
+      "world_id": "pleiades_erra",
+      "location_id": null,
+      "display_name": "Seren-Erra",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "harmonic_light_city",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#b9d9ff",
+        "background": "#1e355d",
+        "accent": "#f6fbff",
+        "motif": "harmonic_light_city",
+        "native_asset_id": "origin_motif_pleiades_erra_seren_erra"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "pleiades_temmer_temmer_vale",
+      "world_id": "pleiades_temmer",
+      "location_id": null,
+      "display_name": "Temmer Vale",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "resonance_frontier_vale",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#abc7ef",
+        "background": "#273d67",
+        "accent": "#e6f2ff",
+        "motif": "resonance_frontier_vale",
+        "native_asset_id": "origin_motif_pleiades_temmer_temmer_vale"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "world_id": "zeta_reticuli",
+      "location_id": null,
+      "display_name": "Zeta Node Nine",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "clinical_research_node",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#9fd0c5",
+        "background": "#1b3131",
+        "accent": "#d5fff5",
+        "motif": "clinical_research_node",
+        "native_asset_id": "origin_motif_zeta_reticuli_zeta_node_nine"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "world_id": "alpha_draconis_thuban",
+      "location_id": null,
+      "display_name": "Thuban Dominion Spire",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "rank_restricted",
+      "tech_magic_profile": "dynastic_spire_city",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#c96d4b",
+        "background": "#291d1d",
+        "accent": "#f0c09a",
+        "motif": "dynastic_spire_city",
+        "native_asset_id": "origin_motif_alpha_draconis_thuban_dominion_spire"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "orbus_media_stonebriar_freehold",
+      "world_id": "orbus_media",
+      "location_id": null,
+      "display_name": "Stonebriar Freehold",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "fantasy_frontier_freehold",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#8dbb66",
+        "background": "#26351f",
+        "accent": "#e0d0a0",
+        "motif": "fantasy_frontier_freehold",
+        "native_asset_id": "origin_motif_orbus_media_stonebriar_freehold"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "antares_khepra_brood_citadel",
+      "world_id": "antares_khepra",
+      "location_id": null,
+      "display_name": "Khepra Brood-Citadel",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "living_hive_citadel",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#d2a64f",
+        "background": "#251d18",
+        "accent": "#e8c88a",
+        "motif": "living_hive_citadel",
+        "native_asset_id": "origin_motif_antares_khepra_brood_citadel"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "astral_plane_veilcourt",
+      "world_id": "astral_plane",
+      "location_id": null,
+      "display_name": "The Veilcourt",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "astral_spirit_court",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#c7a8ff",
+        "background": "#1f1a36",
+        "accent": "#f2e8ff",
+        "motif": "astral_spirit_court",
+        "native_asset_id": "origin_motif_astral_plane_veilcourt"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "arcturus_calitha_light_station",
+      "world_id": "arcturus",
+      "location_id": null,
+      "display_name": "Calitha Light Station",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "healing_light_station",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#82e0d0",
+        "background": "#183d44",
+        "accent": "#dcfff9",
+        "motif": "healing_light_station",
+        "native_asset_id": "origin_motif_arcturus_calitha_light_station"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "sirius_namaru_tide_temple",
+      "world_id": "sirius",
+      "location_id": null,
+      "display_name": "Namaru Tide Temple",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "water_temple_city",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#73b7f1",
+        "background": "#18324d",
+        "accent": "#dff3ff",
+        "motif": "water_temple_city",
+        "native_asset_id": "origin_motif_sirius_namaru_tide_temple"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    },
+    {
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "location_id": null,
+      "display_name": "Foundry Zero",
+      "schema_version": "phase21.origin_starting_area_map.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safety_profile": "origin_safe",
+      "tech_magic_profile": "synthetic_awakening_foundry",
+      "map_layout": {
+        "width": 6,
+        "height": 5,
+        "tile_roles": [
+          "arrival_path",
+          "mentor_space",
+          "safe_return_anchor",
+          "first_conflict_edge",
+          "exploration_poi",
+          "combat_tutorial_lane"
+        ],
+        "blocked_cells": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "interactable_anchors": [
+          {
+            "anchor_id": "arrival",
+            "x": 0,
+            "y": 2,
+            "role": "party_arrival_spawn"
+          },
+          {
+            "anchor_id": "mentor",
+            "x": 1,
+            "y": 2,
+            "role": "mentor_contact"
+          },
+          {
+            "anchor_id": "safe_return",
+            "x": 0,
+            "y": 4,
+            "role": "return_anchor"
+          },
+          {
+            "anchor_id": "first_conflict",
+            "x": 5,
+            "y": 2,
+            "role": "first_conflict_spawn"
+          }
+        ]
+      },
+      "spawn_anchors": {
+        "arrival": {
+          "x": 0,
+          "y": 2
+        },
+        "mentor": {
+          "x": 1,
+          "y": 2
+        },
+        "safe_return": {
+          "x": 0,
+          "y": 4
+        },
+        "first_conflict": {
+          "x": 5,
+          "y": 2
+        }
+      },
+      "visual_theme_tokens": {
+        "primary": "#9fb4c7",
+        "background": "#1e252d",
+        "accent": "#d9e6ee",
+        "motif": "synthetic_awakening_foundry",
+        "native_asset_id": "origin_motif_machine_forge_synthetic_network_foundry_zero"
+      },
+      "asset_policy": "stylized_native_godot_controls_and_original_svg_style_assets_only"
+    }
+  ],
+  "act_i_origin_quests": [
+    {
+      "quest_id": "act_i_alpha_primus_aurelion_gate",
+      "origin_world_id": "alpha_primus",
+      "starting_area_id": "alpha_primus_aurelion_gate",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Aurelion Gate",
+      "opening_scene_beat": "The party arrives at Aurelion Gate and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "fractured_oath",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "alpha_primus_aurelion_gate_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "alpha_primus_aurelion_gate_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "alpha_primus_aurelion_gate_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_omega_ultimus_varrak_crucible",
+      "origin_world_id": "omega_ultimus",
+      "starting_area_id": "omega_ultimus_varrak_crucible",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Varrak Crucible",
+      "opening_scene_beat": "The party arrives at Varrak Crucible and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "infernal_claim",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "omega_ultimus_varrak_crucible_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "omega_ultimus_varrak_crucible_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "omega_ultimus_varrak_crucible_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_earth_ancient_greece_asterion_polis",
+      "origin_world_id": "earth_ancient_greece",
+      "starting_area_id": "earth_ancient_greece_asterion_polis",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Asterion Polis",
+      "opening_scene_beat": "The party arrives at Asterion Polis and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "oracle_raid",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "earth_ancient_greece_asterion_polis_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "earth_ancient_greece_asterion_polis_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "earth_ancient_greece_asterion_polis_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_earth_antarctic_white_base_station_borealis_7",
+      "origin_world_id": "earth_antarctic_white_base",
+      "starting_area_id": "earth_antarctic_white_base_station_borealis_7",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Station Borealis-7",
+      "opening_scene_beat": "The party arrives at Station Borealis-7 and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "containment_breach",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "earth_antarctic_white_base_station_borealis_7_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "earth_antarctic_white_base_station_borealis_7_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "earth_antarctic_white_base_station_borealis_7_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_earth_patala_naga_loka_manidhara_court",
+      "origin_world_id": "earth_patala_naga_loka",
+      "starting_area_id": "earth_patala_naga_loka_manidhara_court",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Manidhara Court",
+      "opening_scene_beat": "The party arrives at Manidhara Court and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "poisoned_spring",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "earth_patala_naga_loka_manidhara_court_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "earth_patala_naga_loka_manidhara_court_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "earth_patala_naga_loka_manidhara_court_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_nibiru_ekur_nibiru",
+      "origin_world_id": "nibiru",
+      "starting_area_id": "nibiru_ekur_nibiru",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Ekur-Nibiru",
+      "opening_scene_beat": "The party arrives at Ekur-Nibiru and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "archive_usurpation",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "nibiru_ekur_nibiru_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "nibiru_ekur_nibiru_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "nibiru_ekur_nibiru_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_pleiades_erra_seren_erra",
+      "origin_world_id": "pleiades_erra",
+      "starting_area_id": "pleiades_erra_seren_erra",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Seren-Erra",
+      "opening_scene_beat": "The party arrives at Seren-Erra and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "harmonic_discord",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "pleiades_erra_seren_erra_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "pleiades_erra_seren_erra_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "pleiades_erra_seren_erra_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_pleiades_temmer_temmer_vale",
+      "origin_world_id": "pleiades_temmer",
+      "starting_area_id": "pleiades_temmer_temmer_vale",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Temmer Vale",
+      "opening_scene_beat": "The party arrives at Temmer Vale and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "scout_beacon_loss",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "pleiades_temmer_temmer_vale_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "pleiades_temmer_temmer_vale_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "pleiades_temmer_temmer_vale_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_zeta_reticuli_zeta_node_nine",
+      "origin_world_id": "zeta_reticuli",
+      "starting_area_id": "zeta_reticuli_zeta_node_nine",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Zeta Node Nine",
+      "opening_scene_beat": "The party arrives at Zeta Node Nine and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "memory_quarantine",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "zeta_reticuli_zeta_node_nine_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "zeta_reticuli_zeta_node_nine_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "zeta_reticuli_zeta_node_nine_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_alpha_draconis_thuban_dominion_spire",
+      "origin_world_id": "alpha_draconis_thuban",
+      "starting_area_id": "alpha_draconis_thuban_dominion_spire",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Thuban Dominion Spire",
+      "opening_scene_beat": "The party arrives at Thuban Dominion Spire and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "rank_trial",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "alpha_draconis_thuban_dominion_spire_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "alpha_draconis_thuban_dominion_spire_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "alpha_draconis_thuban_dominion_spire_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_orbus_media_stonebriar_freehold",
+      "origin_world_id": "orbus_media",
+      "starting_area_id": "orbus_media_stonebriar_freehold",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Stonebriar Freehold",
+      "opening_scene_beat": "The party arrives at Stonebriar Freehold and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "ruin_incursion",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "orbus_media_stonebriar_freehold_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "orbus_media_stonebriar_freehold_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "orbus_media_stonebriar_freehold_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_antares_khepra_brood_citadel",
+      "origin_world_id": "antares_khepra",
+      "starting_area_id": "antares_khepra_brood_citadel",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Khepra Brood-Citadel",
+      "opening_scene_beat": "The party arrives at Khepra Brood-Citadel and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "brood_resonance_break",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "antares_khepra_brood_citadel_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "antares_khepra_brood_citadel_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "antares_khepra_brood_citadel_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_astral_plane_veilcourt",
+      "origin_world_id": "astral_plane",
+      "starting_area_id": "astral_plane_veilcourt",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of The Veilcourt",
+      "opening_scene_beat": "The party arrives at The Veilcourt and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "contract_fracture",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "astral_plane_veilcourt_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "astral_plane_veilcourt_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "astral_plane_veilcourt_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_arcturus_calitha_light_station",
+      "origin_world_id": "arcturus",
+      "starting_area_id": "arcturus_calitha_light_station",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Calitha Light Station",
+      "opening_scene_beat": "The party arrives at Calitha Light Station and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "light_grid_failure",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "arcturus_calitha_light_station_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "arcturus_calitha_light_station_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "arcturus_calitha_light_station_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_sirius_namaru_tide_temple",
+      "origin_world_id": "sirius",
+      "starting_area_id": "sirius_namaru_tide_temple",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Namaru Tide Temple",
+      "opening_scene_beat": "The party arrives at Namaru Tide Temple and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "tide_gate_silence",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "sirius_namaru_tide_temple_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "sirius_namaru_tide_temple_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "sirius_namaru_tide_temple_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    },
+    {
+      "quest_id": "act_i_machine_forge_synthetic_network_foundry_zero",
+      "origin_world_id": "machine_forge_synthetic_network",
+      "starting_area_id": "machine_forge_synthetic_network_foundry_zero",
+      "schema_version": "phase21.act_i_origin_quest.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "title": "First Oath of Foundry Zero",
+      "opening_scene_beat": "The party arrives at Foundry Zero and confirms the local law, faction pressure, and first safe return route.",
+      "mentor_interaction": "Meet the local mentor at the mentor spawn anchor and receive the first origin briefing.",
+      "local_conflict": "memory_core_split",
+      "objectives": [
+        {
+          "objective_id": "arrival_briefing",
+          "type": "dialogue",
+          "anchor_id": "arrival"
+        },
+        {
+          "objective_id": "mentor_contact",
+          "type": "npc_interaction",
+          "anchor_id": "mentor"
+        },
+        {
+          "objective_id": "explore_origin_poi",
+          "type": "exploration",
+          "anchor_id": "safe_return"
+        },
+        {
+          "objective_id": "resolve_first_conflict",
+          "type": "combat_tutorial",
+          "anchor_id": "first_conflict"
+        }
+      ],
+      "completion_flags": [
+        "first_origin_arc_seed_complete",
+        "machine_forge_synthetic_network_foundry_zero_act_i_seed_complete"
+      ],
+      "reputation_preview": [
+        {
+          "faction_id": "machine_forge_synthetic_network_foundry_zero_home_order",
+          "delta": 2,
+          "authority": "preview_requires_validation"
+        },
+        {
+          "faction_id": "machine_forge_synthetic_network_foundry_zero_pressure",
+          "delta": -1,
+          "authority": "preview_requires_validation"
+        }
+      ],
+      "reward_authority": "preview_only_validator_required"
+    }
+  ],
+  "origin_npcs": [
+    {
+      "npc_id": "alpha_primus_aurelion_gate_mentor",
+      "area_id": "alpha_primus_aurelion_gate",
+      "role": "mentor_contact",
+      "display_name": "Aurelion Gate Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "alpha_primus_aurelion_gate_authority",
+      "area_id": "alpha_primus_aurelion_gate",
+      "role": "local_authority",
+      "display_name": "Aurelion Gate Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "alpha_primus_aurelion_gate_first_conflict_actor",
+      "area_id": "alpha_primus_aurelion_gate",
+      "role": "first_conflict_actor",
+      "display_name": "Aurelion Gate Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "omega_ultimus_varrak_crucible_mentor",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "role": "mentor_contact",
+      "display_name": "Varrak Crucible Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "omega_ultimus_varrak_crucible_authority",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "role": "local_authority",
+      "display_name": "Varrak Crucible Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "omega_ultimus_varrak_crucible_first_conflict_actor",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "role": "first_conflict_actor",
+      "display_name": "Varrak Crucible Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_ancient_greece_asterion_polis_mentor",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "role": "mentor_contact",
+      "display_name": "Asterion Polis Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_ancient_greece_asterion_polis_authority",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "role": "local_authority",
+      "display_name": "Asterion Polis Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_ancient_greece_asterion_polis_first_conflict_actor",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "role": "first_conflict_actor",
+      "display_name": "Asterion Polis Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_antarctic_white_base_station_borealis_7_mentor",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "role": "mentor_contact",
+      "display_name": "Station Borealis-7 Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_antarctic_white_base_station_borealis_7_authority",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "role": "local_authority",
+      "display_name": "Station Borealis-7 Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_antarctic_white_base_station_borealis_7_first_conflict_actor",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "role": "first_conflict_actor",
+      "display_name": "Station Borealis-7 Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_patala_naga_loka_manidhara_court_mentor",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "role": "mentor_contact",
+      "display_name": "Manidhara Court Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_patala_naga_loka_manidhara_court_authority",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "role": "local_authority",
+      "display_name": "Manidhara Court Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "earth_patala_naga_loka_manidhara_court_first_conflict_actor",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "role": "first_conflict_actor",
+      "display_name": "Manidhara Court Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "nibiru_ekur_nibiru_mentor",
+      "area_id": "nibiru_ekur_nibiru",
+      "role": "mentor_contact",
+      "display_name": "Ekur-Nibiru Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "nibiru_ekur_nibiru_authority",
+      "area_id": "nibiru_ekur_nibiru",
+      "role": "local_authority",
+      "display_name": "Ekur-Nibiru Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "nibiru_ekur_nibiru_first_conflict_actor",
+      "area_id": "nibiru_ekur_nibiru",
+      "role": "first_conflict_actor",
+      "display_name": "Ekur-Nibiru Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_erra_seren_erra_mentor",
+      "area_id": "pleiades_erra_seren_erra",
+      "role": "mentor_contact",
+      "display_name": "Seren-Erra Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_erra_seren_erra_authority",
+      "area_id": "pleiades_erra_seren_erra",
+      "role": "local_authority",
+      "display_name": "Seren-Erra Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_erra_seren_erra_first_conflict_actor",
+      "area_id": "pleiades_erra_seren_erra",
+      "role": "first_conflict_actor",
+      "display_name": "Seren-Erra Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_temmer_temmer_vale_mentor",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "role": "mentor_contact",
+      "display_name": "Temmer Vale Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_temmer_temmer_vale_authority",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "role": "local_authority",
+      "display_name": "Temmer Vale Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "pleiades_temmer_temmer_vale_first_conflict_actor",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "role": "first_conflict_actor",
+      "display_name": "Temmer Vale Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "zeta_reticuli_zeta_node_nine_mentor",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "role": "mentor_contact",
+      "display_name": "Zeta Node Nine Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "zeta_reticuli_zeta_node_nine_authority",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "role": "local_authority",
+      "display_name": "Zeta Node Nine Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "zeta_reticuli_zeta_node_nine_first_conflict_actor",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "role": "first_conflict_actor",
+      "display_name": "Zeta Node Nine Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "alpha_draconis_thuban_dominion_spire_mentor",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "role": "mentor_contact",
+      "display_name": "Thuban Dominion Spire Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "alpha_draconis_thuban_dominion_spire_authority",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "role": "local_authority",
+      "display_name": "Thuban Dominion Spire Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "alpha_draconis_thuban_dominion_spire_first_conflict_actor",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "role": "first_conflict_actor",
+      "display_name": "Thuban Dominion Spire Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "orbus_media_stonebriar_freehold_mentor",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "role": "mentor_contact",
+      "display_name": "Stonebriar Freehold Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "orbus_media_stonebriar_freehold_authority",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "role": "local_authority",
+      "display_name": "Stonebriar Freehold Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "orbus_media_stonebriar_freehold_first_conflict_actor",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "role": "first_conflict_actor",
+      "display_name": "Stonebriar Freehold Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "antares_khepra_brood_citadel_mentor",
+      "area_id": "antares_khepra_brood_citadel",
+      "role": "mentor_contact",
+      "display_name": "Khepra Brood-Citadel Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "antares_khepra_brood_citadel_authority",
+      "area_id": "antares_khepra_brood_citadel",
+      "role": "local_authority",
+      "display_name": "Khepra Brood-Citadel Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "antares_khepra_brood_citadel_first_conflict_actor",
+      "area_id": "antares_khepra_brood_citadel",
+      "role": "first_conflict_actor",
+      "display_name": "Khepra Brood-Citadel Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "astral_plane_veilcourt_mentor",
+      "area_id": "astral_plane_veilcourt",
+      "role": "mentor_contact",
+      "display_name": "The Veilcourt Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "astral_plane_veilcourt_authority",
+      "area_id": "astral_plane_veilcourt",
+      "role": "local_authority",
+      "display_name": "The Veilcourt Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "astral_plane_veilcourt_first_conflict_actor",
+      "area_id": "astral_plane_veilcourt",
+      "role": "first_conflict_actor",
+      "display_name": "The Veilcourt Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "arcturus_calitha_light_station_mentor",
+      "area_id": "arcturus_calitha_light_station",
+      "role": "mentor_contact",
+      "display_name": "Calitha Light Station Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "arcturus_calitha_light_station_authority",
+      "area_id": "arcturus_calitha_light_station",
+      "role": "local_authority",
+      "display_name": "Calitha Light Station Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "arcturus_calitha_light_station_first_conflict_actor",
+      "area_id": "arcturus_calitha_light_station",
+      "role": "first_conflict_actor",
+      "display_name": "Calitha Light Station Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "sirius_namaru_tide_temple_mentor",
+      "area_id": "sirius_namaru_tide_temple",
+      "role": "mentor_contact",
+      "display_name": "Namaru Tide Temple Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "sirius_namaru_tide_temple_authority",
+      "area_id": "sirius_namaru_tide_temple",
+      "role": "local_authority",
+      "display_name": "Namaru Tide Temple Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "sirius_namaru_tide_temple_first_conflict_actor",
+      "area_id": "sirius_namaru_tide_temple",
+      "role": "first_conflict_actor",
+      "display_name": "Namaru Tide Temple Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "machine_forge_synthetic_network_foundry_zero_mentor",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "role": "mentor_contact",
+      "display_name": "Foundry Zero Mentor",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "machine_forge_synthetic_network_foundry_zero_authority",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "role": "local_authority",
+      "display_name": "Foundry Zero Warden",
+      "protected": true,
+      "authority": "preview_only"
+    },
+    {
+      "npc_id": "machine_forge_synthetic_network_foundry_zero_first_conflict_actor",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "role": "first_conflict_actor",
+      "display_name": "Foundry Zero Pressure Agent",
+      "protected": false,
+      "authority": "preview_only"
+    }
+  ],
+  "origin_factions": [
+    {
+      "faction_id": "alpha_primus_aurelion_gate_home_order",
+      "area_id": "alpha_primus_aurelion_gate",
+      "display_name": "Aurelion Gate Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "alpha_primus_aurelion_gate_pressure",
+      "area_id": "alpha_primus_aurelion_gate",
+      "display_name": "Aurelion Gate Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "omega_ultimus_varrak_crucible_home_order",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "display_name": "Varrak Crucible Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "omega_ultimus_varrak_crucible_pressure",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "display_name": "Varrak Crucible Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_ancient_greece_asterion_polis_home_order",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "display_name": "Asterion Polis Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_ancient_greece_asterion_polis_pressure",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "display_name": "Asterion Polis Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_antarctic_white_base_station_borealis_7_home_order",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "display_name": "Station Borealis-7 Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_antarctic_white_base_station_borealis_7_pressure",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "display_name": "Station Borealis-7 Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_patala_naga_loka_manidhara_court_home_order",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "display_name": "Manidhara Court Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "earth_patala_naga_loka_manidhara_court_pressure",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "display_name": "Manidhara Court Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "nibiru_ekur_nibiru_home_order",
+      "area_id": "nibiru_ekur_nibiru",
+      "display_name": "Ekur-Nibiru Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "nibiru_ekur_nibiru_pressure",
+      "area_id": "nibiru_ekur_nibiru",
+      "display_name": "Ekur-Nibiru Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "pleiades_erra_seren_erra_home_order",
+      "area_id": "pleiades_erra_seren_erra",
+      "display_name": "Seren-Erra Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "pleiades_erra_seren_erra_pressure",
+      "area_id": "pleiades_erra_seren_erra",
+      "display_name": "Seren-Erra Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "pleiades_temmer_temmer_vale_home_order",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "display_name": "Temmer Vale Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "pleiades_temmer_temmer_vale_pressure",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "display_name": "Temmer Vale Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "zeta_reticuli_zeta_node_nine_home_order",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "display_name": "Zeta Node Nine Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "zeta_reticuli_zeta_node_nine_pressure",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "display_name": "Zeta Node Nine Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "alpha_draconis_thuban_dominion_spire_home_order",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "display_name": "Thuban Dominion Spire Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "alpha_draconis_thuban_dominion_spire_pressure",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "display_name": "Thuban Dominion Spire Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "orbus_media_stonebriar_freehold_home_order",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "display_name": "Stonebriar Freehold Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "orbus_media_stonebriar_freehold_pressure",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "display_name": "Stonebriar Freehold Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "antares_khepra_brood_citadel_home_order",
+      "area_id": "antares_khepra_brood_citadel",
+      "display_name": "Khepra Brood-Citadel Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "antares_khepra_brood_citadel_pressure",
+      "area_id": "antares_khepra_brood_citadel",
+      "display_name": "Khepra Brood-Citadel Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "astral_plane_veilcourt_home_order",
+      "area_id": "astral_plane_veilcourt",
+      "display_name": "The Veilcourt Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "astral_plane_veilcourt_pressure",
+      "area_id": "astral_plane_veilcourt",
+      "display_name": "The Veilcourt Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "arcturus_calitha_light_station_home_order",
+      "area_id": "arcturus_calitha_light_station",
+      "display_name": "Calitha Light Station Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "arcturus_calitha_light_station_pressure",
+      "area_id": "arcturus_calitha_light_station",
+      "display_name": "Calitha Light Station Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "sirius_namaru_tide_temple_home_order",
+      "area_id": "sirius_namaru_tide_temple",
+      "display_name": "Namaru Tide Temple Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "sirius_namaru_tide_temple_pressure",
+      "area_id": "sirius_namaru_tide_temple",
+      "display_name": "Namaru Tide Temple Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "machine_forge_synthetic_network_foundry_zero_home_order",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "display_name": "Foundry Zero Home Order",
+      "faction_role": "home_order",
+      "reputation_authority": "preview_only_requires_validation"
+    },
+    {
+      "faction_id": "machine_forge_synthetic_network_foundry_zero_pressure",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "display_name": "Foundry Zero Pressure Front",
+      "faction_role": "pressure_opposition",
+      "reputation_authority": "preview_only_requires_validation"
+    }
+  ],
+  "origin_local_laws": [
+    {
+      "law_profile_id": "alpha_primus_aurelion_gate_law",
+      "area_id": "alpha_primus_aurelion_gate",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "omega_ultimus_varrak_crucible_law",
+      "area_id": "omega_ultimus_varrak_crucible",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "earth_ancient_greece_asterion_polis_law",
+      "area_id": "earth_ancient_greece_asterion_polis",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "earth_antarctic_white_base_station_borealis_7_law",
+      "area_id": "earth_antarctic_white_base_station_borealis_7",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "earth_patala_naga_loka_manidhara_court_law",
+      "area_id": "earth_patala_naga_loka_manidhara_court",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "nibiru_ekur_nibiru_law",
+      "area_id": "nibiru_ekur_nibiru",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "pleiades_erra_seren_erra_law",
+      "area_id": "pleiades_erra_seren_erra",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "pleiades_temmer_temmer_vale_law",
+      "area_id": "pleiades_temmer_temmer_vale",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "zeta_reticuli_zeta_node_nine_law",
+      "area_id": "zeta_reticuli_zeta_node_nine",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "alpha_draconis_thuban_dominion_spire_law",
+      "area_id": "alpha_draconis_thuban_dominion_spire",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "orbus_media_stonebriar_freehold_law",
+      "area_id": "orbus_media_stonebriar_freehold",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "antares_khepra_brood_citadel_law",
+      "area_id": "antares_khepra_brood_citadel",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "astral_plane_veilcourt_law",
+      "area_id": "astral_plane_veilcourt",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "arcturus_calitha_light_station_law",
+      "area_id": "arcturus_calitha_light_station",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "sirius_namaru_tide_temple_law",
+      "area_id": "sirius_namaru_tide_temple",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    },
+    {
+      "law_profile_id": "machine_forge_synthetic_network_foundry_zero_law",
+      "area_id": "machine_forge_synthetic_network_foundry_zero",
+      "schema_version": "phase21.origin_local_law.v1",
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "safe_actions": [
+        "talk",
+        "inspect",
+        "move",
+        "open_local_map"
+      ],
+      "warning_trigger_actions": [
+        "enter_restricted_zone",
+        "draw_weapon_near_protected_npc",
+        "use_restricted_tech_or_magic",
+        "attempt_collider_route_before_unlock"
+      ],
+      "hostile_bounty_triggers": [
+        "attack_protected_npc",
+        "steal_origin_relic",
+        "force_gate_without_authority"
+      ],
+      "warning_text_keys": [
+        "origin.warning.protected_npc",
+        "origin.warning.restricted_zone",
+        "origin.warning.contraband_or_forbidden_power",
+        "origin.warning.hostile_entry",
+        "origin.warning.high_risk_combat"
+      ],
+      "phase09_warning_family": "HOSTILE_ZONE_ENTRY",
+      "phase15_confirmation_required": true
+    }
+  ],
+  "convergence_equation": {
+    "quest_id": "the_convergence_equation",
+    "schema_version": "phase21.convergence_equation.v1",
+    "authority": "CONVERGENCE_UNLOCK_PREVIEW_NOT_CANONICAL",
+    "canonical_authority": false,
+    "settlement_authority": false,
+    "required_gate": "first_origin_world_main_arc_complete",
+    "recommended_level": 20,
+    "unlock_result": {
+      "parallax_collider_state": "unlocked"
+    },
+    "return_anchor_required": true,
+    "danger_warning_acknowledgement_required": true,
+    "validator_review_required": true,
+    "indexer_review_required": true,
+    "origin_discovery_variants": {
+      "alpha_primus": {
+        "world_id": "alpha_primus",
+        "starting_area_id": "alpha_primus_aurelion_gate",
+        "variant": "sealed celestial engine beneath Aurelion Gate",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "omega_ultimus": {
+        "world_id": "omega_ultimus",
+        "starting_area_id": "omega_ultimus_varrak_crucible",
+        "variant": "stolen infernal collider in Varrak Crucible",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "earth_ancient_greece": {
+        "world_id": "earth_ancient_greece",
+        "starting_area_id": "earth_ancient_greece_asterion_polis",
+        "variant": "oracle and titan mechanism below Asterion Polis",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "astral_plane"
+        ]
+      },
+      "earth_antarctic_white_base": {
+        "world_id": "earth_antarctic_white_base",
+        "starting_area_id": "earth_antarctic_white_base_station_borealis_7",
+        "variant": "classified Antarctic artifact under Station Borealis-7",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "earth_patala_naga_loka": {
+        "world_id": "earth_patala_naga_loka",
+        "starting_area_id": "earth_patala_naga_loka_manidhara_court",
+        "variant": "jewel-core serpent gate below Manidhara Court",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "nibiru": {
+        "world_id": "nibiru",
+        "starting_area_id": "nibiru_ekur_nibiru",
+        "variant": "Annunaki star-engine under Ekur-Nibiru",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "pleiades_erra": {
+        "world_id": "pleiades_erra",
+        "starting_area_id": "pleiades_erra_seren_erra",
+        "variant": "harmonic Pleiadian gate in Seren-Erra",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "pleiades_temmer": {
+        "world_id": "pleiades_temmer",
+        "starting_area_id": "pleiades_temmer_temmer_vale",
+        "variant": "ancestral resonance gate in Temmer Vale",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "zeta_reticuli": {
+        "world_id": "zeta_reticuli",
+        "starting_area_id": "zeta_reticuli_zeta_node_nine",
+        "variant": "dimensional clinical chamber in Zeta Node Nine",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "alpha_draconis_thuban": {
+        "world_id": "alpha_draconis_thuban",
+        "starting_area_id": "alpha_draconis_thuban_dominion_spire",
+        "variant": "Thuban dynasty war-gate inside the Dominion Spire",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "orbus_media": {
+        "world_id": "orbus_media",
+        "starting_area_id": "orbus_media_stonebriar_freehold",
+        "variant": "Orbus world-stone below Stonebriar Freehold",
+        "first_approved_destination_ids": [
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "antares_khepra": {
+        "world_id": "antares_khepra",
+        "starting_area_id": "antares_khepra_brood_citadel",
+        "variant": "living Khepra gate grown from brood memory",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "astral_plane": {
+        "world_id": "astral_plane",
+        "starting_area_id": "astral_plane_veilcourt",
+        "variant": "astral soul-prism in The Veilcourt",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece"
+        ]
+      },
+      "arcturus": {
+        "world_id": "arcturus",
+        "starting_area_id": "arcturus_calitha_light_station",
+        "variant": "Arcturian light station gate at Calitha",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "sirius": {
+        "world_id": "sirius",
+        "starting_area_id": "sirius_namaru_tide_temple",
+        "variant": "Sirian tide-temple gate at Namaru",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      },
+      "machine_forge_synthetic_network": {
+        "world_id": "machine_forge_synthetic_network",
+        "starting_area_id": "machine_forge_synthetic_network_foundry_zero",
+        "variant": "synthetic routing core below Foundry Zero",
+        "first_approved_destination_ids": [
+          "orbus_media",
+          "earth_ancient_greece",
+          "astral_plane"
+        ]
+      }
+    }
+  }
 }

@@ -8,6 +8,7 @@ const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
 const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAdapter.gd")
 const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpClient.gd")
+const Phase21OriginProductionView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
 
 const LOCALIZATION_CATALOG := {
@@ -80,6 +81,7 @@ const DEFAULT_CHARACTER := {
 var combat_view: Control
 var progression_view: Control
 var world_view: Control
+var origin_production_view: Control
 var indexer_api_adapter: Phase21IndexerApiAdapter
 var last_flow_summary: Dictionary = {}
 var active_production_section := "world"
@@ -148,6 +150,7 @@ func run_default_flow() -> Dictionary:
 	var settlement_variant_handoffs: Dictionary = build_settlement_variant_handoff_matrix(review_handoff, world_handoff)
 	var indexer_readiness_handoff: Dictionary = build_indexer_readiness_handoff(world_handoff, settlement_recommendation)
 	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
+	var origin_pipeline: Dictionary = origin_production_pipeline_snapshot()
 	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
 		combat_snapshot,
 		progression_result,
@@ -176,6 +179,7 @@ func run_default_flow() -> Dictionary:
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
 		"production_content_manifest": production_content_manifest,
+		"origin_production_pipeline": origin_pipeline,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -195,6 +199,7 @@ func run_default_flow() -> Dictionary:
 		"production_scene_state": production_scene_state,
 		"production_workflow": production_workflow,
 		"production_content_manifest": production_content_manifest,
+		"origin_production_pipeline": origin_pipeline,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -239,6 +244,34 @@ func build_indexer_readiness_handoff(world_handoff: Dictionary = {}, settlement_
 
 func flow_snapshot() -> Dictionary:
 	return last_flow_summary.duplicate(true)
+
+func origin_creation_snapshot() -> Dictionary:
+	_build_ui()
+	return origin_production_view.origin_creation_snapshot()
+
+func resolve_origin_for_species(species_id: String, options: Dictionary = {}) -> Dictionary:
+	_build_ui()
+	return origin_production_view.resolve_origin_for_species(species_id, options)
+
+func starting_area_snapshot(area_id: String) -> Dictionary:
+	_build_ui()
+	return origin_production_view.starting_area_snapshot(area_id)
+
+func act_i_content_snapshot(area_id: String) -> Dictionary:
+	_build_ui()
+	return origin_production_view.act_i_content_snapshot(area_id)
+
+func local_law_warning_snapshot(area_id: String) -> Dictionary:
+	_build_ui()
+	return origin_production_view.local_law_warning_snapshot(area_id)
+
+func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
+	_build_ui()
+	return origin_production_view.convergence_equation_snapshot(origin_world_id, player_state)
+
+func origin_production_pipeline_snapshot() -> Dictionary:
+	_build_ui()
+	return origin_production_view.full_origin_pipeline_snapshot()
 
 func build_production_scene_state_snapshot(
 	combat_snapshot: Dictionary,
@@ -1604,6 +1637,9 @@ func _build_ui() -> void:
 	world_view = WorldMapView.new()
 	world_view.name = "IntegratedWorldMapView"
 	_layout.add_child(world_view)
+	origin_production_view = Phase21OriginProductionView.new()
+	origin_production_view.name = "Phase21OriginProductionView"
+	_layout.add_child(origin_production_view)
 	_apply_production_scene_manifest_to_controls(_load_production_scene_manifest())
 	_connect_production_control_actions()
 

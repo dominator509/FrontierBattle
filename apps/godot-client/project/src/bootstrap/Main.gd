@@ -109,6 +109,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var production_navigation: Dictionary = flow_summary.get("production_navigation", {})
     var production_scene_state: Dictionary = flow_summary.get("production_scene_state", {})
     var production_content_manifest: Dictionary = flow_summary.get("production_content_manifest", {})
+    var origin_pipeline: Dictionary = flow_summary.get("origin_production_pipeline", {})
     var settlement_variant_handoffs: Dictionary = flow_summary.get("settlement_variant_handoffs", {})
     var indexer_readiness_handoff: Dictionary = flow_summary.get("indexer_readiness_handoff", {})
     var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
@@ -122,6 +123,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
     var production_content_export_ready: bool = production_content_manifest.get("ok") == true and production_content_manifest.get("asset_exists") == true
     var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("http_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
+    var origin_pipeline_export_ready: bool = origin_pipeline.get("all_origin_content_ok") == true and int(origin_pipeline.get("starting_area_count", 0)) >= 17 and int(origin_pipeline.get("act_i_quest_count", 0)) >= 16 and int(origin_pipeline.get("local_law_count", 0)) >= 16 and int(origin_pipeline.get("convergence_variant_count", 0)) >= 16
     var checks := [
         "bootstrap_main_scene_loaded",
         "phase21_integrated_flow_mounted",
@@ -133,6 +135,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "phase21_scrollable_mobile_desktop_web_layout_export_ready" if scrollable_layout_export_ready else "phase21_scrollable_mobile_desktop_web_layout_export_missing",
         "phase21_platform_safe_area_input_matrix_export_ready" if platform_matrix_export_ready else "phase21_platform_safe_area_input_matrix_export_missing",
         "phase21_production_content_manifest_export_ready" if production_content_export_ready else "phase21_production_content_manifest_export_missing",
+        "phase21_origin_pipeline_export_ready" if origin_pipeline_export_ready else "phase21_origin_pipeline_export_missing",
         "phase21_indexer_readiness_handoff_export_ready" if indexer_handoff_export_ready else "phase21_indexer_readiness_handoff_export_missing",
         "godot_export_all_resources_filter_detected" if export_includes_all_resources else "godot_export_all_resources_filter_missing",
         "godot_main_scene_bootstrap_route_detected" if main_scene_wired else "godot_main_scene_bootstrap_route_missing"
@@ -158,6 +161,8 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         blockers.append("phase21_platform_matrix_not_export_ready")
     if not production_content_export_ready:
         blockers.append("phase21_production_content_manifest_not_export_ready")
+    if not origin_pipeline_export_ready:
+        blockers.append("phase21_origin_pipeline_not_export_ready")
     if not indexer_handoff_export_ready:
         blockers.append("phase21_indexer_readiness_handoff_not_export_ready")
     if not export_includes_all_resources:
@@ -180,6 +185,13 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_navigation_hash": production_navigation.get("navigation_hash", ""),
         "production_scene_hash": production_scene_state.get("scene_hash", ""),
         "production_content_manifest_hash": production_content_manifest.get("manifest_hash", ""),
+        "origin_pipeline_hash": origin_pipeline.get("origin_pipeline_hash", ""),
+        "origin_resolver_hash": origin_pipeline.get("origin_creation", {}).get("origin_creation_hash", ""),
+        "starting_area_content_hashes": origin_pipeline.get("starting_area_hashes", []),
+        "act_i_quest_hashes": origin_pipeline.get("act_i_quest_hashes", []),
+        "npc_faction_law_hashes": origin_pipeline.get("local_law_hashes", []),
+        "convergence_equation_hashes": origin_pipeline.get("convergence_hashes", []),
+        "native_origin_asset_ids": origin_pipeline.get("origin_asset_ids", []),
         "indexer_readiness_handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
         "indexer_http_response_validation_hash": indexer_readiness_handoff.get("http_response_validation_hash", ""),
         "production_content_asset_path": production_content_manifest.get("asset_path", ""),
@@ -190,6 +202,11 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_scene_section_count": production_scene_state.get("section_count", 0),
         "production_content_manifest_ok": production_content_manifest.get("ok", false),
         "production_content_asset_exists": production_content_manifest.get("asset_exists", false),
+        "origin_pipeline_ok": origin_pipeline.get("all_origin_content_ok", false),
+        "origin_starting_area_count": origin_pipeline.get("starting_area_count", 0),
+        "origin_act_i_quest_count": origin_pipeline.get("act_i_quest_count", 0),
+        "origin_local_law_count": origin_pipeline.get("local_law_count", 0),
+        "origin_convergence_variant_count": origin_pipeline.get("convergence_variant_count", 0),
         "indexer_readiness_handoff_endpoint_count": indexer_readiness_handoff.get("request_count", 0),
         "indexer_readiness_handoff_non_canonical": indexer_readiness_handoff.get("all_responses_non_canonical", false),
         "indexer_http_responses_non_canonical": indexer_readiness_handoff.get("http_responses_non_canonical", false),

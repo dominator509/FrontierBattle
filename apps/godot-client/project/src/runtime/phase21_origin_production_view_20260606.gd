@@ -1,0 +1,463 @@
+extends Control
+class_name Phase21OriginProductionView20260606
+
+const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
+
+const CANON_PACKAGE_REPO_PATH := "content/canon-packages/dev/dev_seed_universe_package.json"
+
+var canon_package: Dictionary = {}
+var _hasher := DeterministicStateHasher.new()
+var _layout: VBoxContainer
+var _halls_label: Label
+var _species_selector: OptionButton
+var _party_label: Label
+var _origin_summary_label: Label
+var _starting_area_label: Label
+var _convergence_label: Label
+var _confirm_button: Button
+
+func _ready() -> void:
+	load_canon_package()
+	_build_ui()
+
+func load_canon_package() -> Dictionary:
+	if not canon_package.is_empty():
+		return canon_package
+	var text := FileAccess.get_file_as_string(_repo_path(CANON_PACKAGE_REPO_PATH))
+	var parsed = JSON.parse_string(text)
+	if parsed is Dictionary:
+		canon_package = parsed
+	else:
+		canon_package = {}
+	return canon_package
+
+func origin_creation_snapshot() -> Dictionary:
+	load_canon_package()
+	_build_ui()
+	var creation: Dictionary = canon_package.get("origin_character_creation", {})
+	var species_ids: Array[String] = []
+	for species in canon_package.get("species", []):
+		if species is Dictionary and species.get("playable") == true:
+			species_ids.append(str(species.get("id", "")))
+	species_ids.sort()
+	var required_controls := [
+		"HallsPrologueLabel",
+		"MainSpeciesSelector",
+		"PartyPreviewLabel",
+		"OriginResolverSummaryLabel",
+		"StartingAreaSummaryLabel",
+		"ConvergenceEquationLabel",
+		"OriginConfirmButton"
+	]
+	var snapshot := {
+		"schema_version": "phase21.origin_character_creation_ui.v1",
+		"client_authority": "ORIGIN_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"halls_area_id": creation.get("halls_area_id", "halls_first_hall"),
+		"main_character_first": creation.get("main_character_first") == true,
+		"party_preview_enabled": creation.get("party_preview_enabled") == true,
+		"playable_species_count": species_ids.size(),
+		"playable_species_ids": species_ids,
+		"required_controls": required_controls,
+		"all_required_controls_present": _controls_present(required_controls),
+		"branch_rules": creation.get("branch_rules", {}),
+		"review_required_for_official_origin": true
+	}
+	snapshot["origin_creation_hash"] = _hash(snapshot)
+	return snapshot
+
+func resolve_origin_for_species(species_id: String, options: Dictionary = {}) -> Dictionary:
+	load_canon_package()
+	var selected_species_id := species_id
+	var overlay_ids: Array[String] = []
+	if selected_species_id == "starseed":
+		overlay_ids.append("starseed")
+		selected_species_id = str(options.get("physical_species_id", ""))
+	var resolver: Dictionary = _resolver_entry(selected_species_id)
+	var errors: Array[String] = []
+	var resolved_world_id := ""
+	if selected_species_id == "":
+		errors.append("physical_species_required_for_starseed_overlay")
+	elif resolver.is_empty():
+		errors.append("unknown_species:" + selected_species_id)
+	elif resolver.has("starting_origin_world_id"):
+		resolved_world_id = str(resolver.get("starting_origin_world_id", ""))
+	elif selected_species_id == "pleiadian":
+		var requested_sub_origin := str(options.get("sub_origin_world_id", ""))
+		var allowed: Array = resolver.get("starting_origin_world_ids", [])
+		if requested_sub_origin == "" or not allowed.has(requested_sub_origin):
+			errors.append("pleiadian_sub_origin_required")
+		else:
+			resolved_world_id = requested_sub_origin
+	elif selected_species_id == "nephilim":
+		var branch := str(options.get("lineage_branch", ""))
+		if branch == "fallen":
+			resolved_world_id = "omega_ultimus"
+		elif branch == "source_aligned" or branch == "original":
+			resolved_world_id = "alpha_primus"
+		else:
+			errors.append("nephilim_lineage_branch_required")
+	else:
+		errors.append("unresolved_species:" + selected_species_id)
+	var area: Dictionary = _starting_area_for_world(resolved_world_id)
+	if resolved_world_id != "" and area.is_empty():
+		errors.append("missing_starting_area_for_world:" + resolved_world_id)
+	var party_preview: Array[Dictionary] = [
+		{"slot": "main", "species_id": selected_species_id, "is_main_character": true, "overlay_ids": overlay_ids},
+		{"slot": "companion_1", "species_id": "human_terran", "is_main_character": false},
+		{"slot": "companion_2", "species_id": "android", "is_main_character": false}
+	]
+	var result := {
+		"schema_version": "phase21.origin_resolution.v1",
+		"client_authority": "ORIGIN_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"selected_species_id": species_id,
+		"physical_species_id": selected_species_id,
+		"resolved_world_id": resolved_world_id,
+		"resolved_starting_area_id": area.get("id", ""),
+		"resolved_starting_area_name": area.get("display_name", ""),
+		"party_preview": party_preview,
+		"requires_validator_review_for_official_start": true,
+		"can_apply_official_origin_locally": false,
+		"errors": errors,
+		"ok": errors.is_empty()
+	}
+	result["origin_resolution_hash"] = _hash(result)
+	return result
+
+func starting_area_snapshot(area_id: String) -> Dictionary:
+	load_canon_package()
+	var area := _starting_area(area_id)
+	var area_map := _starting_area_map(area_id)
+	var errors: Array[String] = []
+	for anchor_id in ["arrival", "mentor", "safe_return", "first_conflict"]:
+		if not area_map.get("spawn_anchors", {}).has(anchor_id):
+			errors.append("missing_spawn_anchor:" + area_id + ":" + anchor_id)
+	var snapshot := {
+		"schema_version": "phase21.starting_area_scene.v1",
+		"client_authority": "STARTING_AREA_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"area_id": area_id,
+		"world_id": area.get("world_id", ""),
+		"location_id": area.get("location_id", ""),
+		"display_name": area.get("display_name", ""),
+		"starting_area_type": area.get("starting_area_type", ""),
+		"map_layout": area_map.get("map_layout", {}),
+		"spawn_anchors": area_map.get("spawn_anchors", {}),
+		"safety_profile": area_map.get("safety_profile", ""),
+		"tech_magic_profile": area_map.get("tech_magic_profile", ""),
+		"visual_theme_tokens": area_map.get("visual_theme_tokens", {}),
+		"asset_policy": area_map.get("asset_policy", ""),
+		"rendered_by_reusable_scene": true,
+		"errors": errors,
+		"ok": not area.is_empty() and not area_map.is_empty() and errors.is_empty()
+	}
+	snapshot["starting_area_hash"] = _hash(snapshot)
+	return snapshot
+
+func act_i_content_snapshot(area_id: String) -> Dictionary:
+	load_canon_package()
+	var quest := _act_i_quest(area_id)
+	var errors: Array[String] = []
+	if quest.is_empty():
+		errors.append("missing_act_i_quest:" + area_id)
+	var objective_ids: Array[String] = []
+	for objective in quest.get("objectives", []):
+		objective_ids.append(str(objective.get("objective_id", "")))
+	for required_objective in ["arrival_briefing", "mentor_contact", "explore_origin_poi", "resolve_first_conflict"]:
+		if not objective_ids.has(required_objective):
+			errors.append("missing_objective:" + area_id + ":" + required_objective)
+	var snapshot := {
+		"schema_version": "phase21.act_i_origin_content.v1",
+		"client_authority": "ACT_I_CONTENT_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"quest_id": quest.get("quest_id", ""),
+		"origin_world_id": quest.get("origin_world_id", ""),
+		"starting_area_id": area_id,
+		"opening_scene_beat": quest.get("opening_scene_beat", ""),
+		"mentor_interaction": quest.get("mentor_interaction", ""),
+		"local_conflict": quest.get("local_conflict", ""),
+		"objectives": quest.get("objectives", []),
+		"completion_flags": quest.get("completion_flags", []),
+		"reputation_preview": quest.get("reputation_preview", []),
+		"reward_authority": quest.get("reward_authority", ""),
+		"official_rewards_require_validation": true,
+		"can_apply_rewards_locally": false,
+		"errors": errors,
+		"ok": errors.is_empty()
+	}
+	snapshot["quest_state_hash"] = _hash(snapshot)
+	return snapshot
+
+func local_law_warning_snapshot(area_id: String) -> Dictionary:
+	load_canon_package()
+	var law := _local_law(area_id)
+	var npcs := _npcs_for_area(area_id)
+	var factions := _factions_for_area(area_id)
+	var warnings: Array = law.get("warning_text_keys", [])
+	var errors: Array[String] = []
+	if law.is_empty():
+		errors.append("missing_local_law:" + area_id)
+	if npcs.size() < 3:
+		errors.append("missing_npc_archetypes:" + area_id)
+	if factions.size() < 2:
+		errors.append("missing_local_factions:" + area_id)
+	for warning_key in ["origin.warning.protected_npc", "origin.warning.restricted_zone", "origin.warning.contraband_or_forbidden_power", "origin.warning.hostile_entry", "origin.warning.high_risk_combat"]:
+		if not warnings.has(warning_key):
+			errors.append("missing_warning_key:" + area_id + ":" + warning_key)
+	var snapshot := {
+		"schema_version": "phase21.origin_local_law_warning.v1",
+		"client_authority": "LOCAL_LAW_WARNING_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"area_id": area_id,
+		"law_profile": law,
+		"npc_archetypes": npcs,
+		"factions": factions,
+		"protected_npc_warning_triggers": law.get("hostile_bounty_triggers", []).has("attack_protected_npc"),
+		"restricted_zone_warning_triggers": law.get("warning_trigger_actions", []).has("enter_restricted_zone"),
+		"high_risk_confirmation_required": law.get("phase15_confirmation_required") == true,
+		"phase09_warning_family": law.get("phase09_warning_family", ""),
+		"reputation_changes_preview_only": true,
+		"errors": errors,
+		"ok": errors.is_empty()
+	}
+	snapshot["local_law_hash"] = _hash(snapshot)
+	return snapshot
+
+func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
+	load_canon_package()
+	var convergence: Dictionary = canon_package.get("convergence_equation", {})
+	var variant: Dictionary = convergence.get("origin_discovery_variants", {}).get(origin_world_id, {})
+	var missing: Array[String] = []
+	if not player_state.get("completion_flags", []).has(convergence.get("required_gate", "first_origin_world_main_arc_complete")):
+		missing.append("first_origin_world_main_arc_complete")
+	if int(player_state.get("party_level", 0)) < int(convergence.get("recommended_level", 20)):
+		missing.append("party_level_20")
+	if player_state.get("danger_warning_acknowledged") != true:
+		missing.append("danger_warning_acknowledgement")
+	if player_state.get("return_anchor_confirmed") != true:
+		missing.append("return_anchor")
+	var state := "locked"
+	if bool(player_state.get("parallax_collider_unlocked", false)):
+		state = "unlocked"
+	elif missing.is_empty():
+		state = "eligible"
+	var snapshot := {
+		"schema_version": "phase21.convergence_equation_preview.v1",
+		"client_authority": "CONVERGENCE_UNLOCK_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"quest_id": convergence.get("quest_id", "the_convergence_equation"),
+		"origin_world_id": origin_world_id,
+		"starting_area_id": variant.get("starting_area_id", ""),
+		"recommended_level": convergence.get("recommended_level", 20),
+		"required_gate": convergence.get("required_gate", ""),
+		"unlock_result": convergence.get("unlock_result", {}),
+		"discovery_variant": variant.get("variant", ""),
+		"first_approved_destination_ids": variant.get("first_approved_destination_ids", []),
+		"return_anchor_required": convergence.get("return_anchor_required") == true,
+		"danger_warning_acknowledgement_required": convergence.get("danger_warning_acknowledgement_required") == true,
+		"missing_requirements": missing,
+		"collider_unlock_preview_state": state,
+		"validator_review_required": convergence.get("validator_review_required") == true,
+		"indexer_review_required": convergence.get("indexer_review_required") == true,
+		"can_apply_travel_unlock_locally": false,
+		"ok": not variant.is_empty()
+	}
+	snapshot["convergence_equation_hash"] = _hash(snapshot)
+	return snapshot
+
+func full_origin_pipeline_snapshot() -> Dictionary:
+	load_canon_package()
+	var creation := origin_creation_snapshot()
+	var area_snapshots: Array[Dictionary] = []
+	var quest_snapshots: Array[Dictionary] = []
+	var law_snapshots: Array[Dictionary] = []
+	var convergence_snapshots: Array[Dictionary] = []
+	for area in canon_package.get("starting_areas", []):
+		var area_id := str(area.get("id", ""))
+		if area_id == "":
+			continue
+		area_snapshots.append(starting_area_snapshot(area_id))
+		if area.has("world_id"):
+			quest_snapshots.append(act_i_content_snapshot(area_id))
+			law_snapshots.append(local_law_warning_snapshot(area_id))
+			convergence_snapshots.append(convergence_equation_snapshot(str(area.get("world_id", ""))))
+	var species_resolutions: Array[Dictionary] = [
+		resolve_origin_for_species("human_terran"),
+		resolve_origin_for_species("grey_alien"),
+		resolve_origin_for_species("pleiadian", {"sub_origin_world_id": "pleiades_erra"}),
+		resolve_origin_for_species("pleiadian", {"sub_origin_world_id": "pleiades_temmer"}),
+		resolve_origin_for_species("white_alien"),
+		resolve_origin_for_species("mantid"),
+		resolve_origin_for_species("starseed", {"physical_species_id": "human_terran"}),
+		resolve_origin_for_species("arcturian"),
+		resolve_origin_for_species("sirian"),
+		resolve_origin_for_species("anunnaki"),
+		resolve_origin_for_species("elohim"),
+		resolve_origin_for_species("nephilim", {"lineage_branch": "source_aligned"}),
+		resolve_origin_for_species("nephilim", {"lineage_branch": "fallen"}),
+		resolve_origin_for_species("angel"),
+		resolve_origin_for_species("djinn"),
+		resolve_origin_for_species("naga"),
+		resolve_origin_for_species("elf"),
+		resolve_origin_for_species("dwarf"),
+		resolve_origin_for_species("reptilian"),
+		resolve_origin_for_species("android")
+	]
+	var all_ok: bool = creation.get("all_required_controls_present") == true
+	var content_snapshots: Array[Dictionary] = []
+	content_snapshots.append_array(area_snapshots)
+	content_snapshots.append_array(quest_snapshots)
+	content_snapshots.append_array(law_snapshots)
+	content_snapshots.append_array(convergence_snapshots)
+	content_snapshots.append_array(species_resolutions)
+	for item in content_snapshots:
+		all_ok = all_ok and item.get("ok") == true
+	var snapshot := {
+		"schema_version": "phase21.full_origin_pipeline.v1",
+		"client_authority": "ORIGIN_TO_EXPORT_PIPELINE_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"origin_creation": creation,
+		"species_resolution_count": species_resolutions.size(),
+		"species_resolutions": species_resolutions,
+		"starting_area_count": area_snapshots.size(),
+		"starting_area_hashes": _hashes(area_snapshots, "starting_area_hash"),
+		"act_i_quest_count": quest_snapshots.size(),
+		"act_i_quest_hashes": _hashes(quest_snapshots, "quest_state_hash"),
+		"local_law_count": law_snapshots.size(),
+		"local_law_hashes": _hashes(law_snapshots, "local_law_hash"),
+		"convergence_variant_count": convergence_snapshots.size(),
+		"convergence_hashes": _hashes(convergence_snapshots, "convergence_equation_hash"),
+		"origin_asset_ids": _origin_asset_ids(),
+		"all_origin_content_ok": all_ok,
+		"export_plumbing_only": true,
+		"signed_platform_approval_external": true
+	}
+	snapshot["origin_pipeline_hash"] = _hash(snapshot)
+	return snapshot
+
+func _build_ui() -> void:
+	if is_instance_valid(_layout):
+		return
+	_layout = VBoxContainer.new()
+	_layout.name = "OriginProductionLayout"
+	add_child(_layout)
+	_halls_label = Label.new()
+	_halls_label.name = "HallsPrologueLabel"
+	_halls_label.text = "Halls of The Creator"
+	_layout.add_child(_halls_label)
+	_species_selector = OptionButton.new()
+	_species_selector.name = "MainSpeciesSelector"
+	_species_selector.custom_minimum_size = Vector2(220, 44)
+	for species in load_canon_package().get("species", []):
+		if species.get("playable") == true:
+			_species_selector.add_item(str(species.get("display_name", species.get("id", ""))))
+	_layout.add_child(_species_selector)
+	_party_label = Label.new()
+	_party_label.name = "PartyPreviewLabel"
+	_party_label.text = "Party preview follows the main character origin."
+	_layout.add_child(_party_label)
+	_origin_summary_label = Label.new()
+	_origin_summary_label.name = "OriginResolverSummaryLabel"
+	_origin_summary_label.text = "Origin resolver preview only."
+	_layout.add_child(_origin_summary_label)
+	_starting_area_label = Label.new()
+	_starting_area_label.name = "StartingAreaSummaryLabel"
+	_starting_area_label.text = "Starting area handoff pending."
+	_layout.add_child(_starting_area_label)
+	_convergence_label = Label.new()
+	_convergence_label.name = "ConvergenceEquationLabel"
+	_convergence_label.text = "The Convergence Equation is locked until Act III."
+	_layout.add_child(_convergence_label)
+	_confirm_button = Button.new()
+	_confirm_button.name = "OriginConfirmButton"
+	_confirm_button.text = "Confirm origin preview"
+	_confirm_button.custom_minimum_size = Vector2(220, 44)
+	_layout.add_child(_confirm_button)
+
+func _repo_path(relative_path: String) -> String:
+	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()
+
+func _controls_present(control_names: Array) -> bool:
+	for control_name in control_names:
+		if find_child(str(control_name), true, false) == null:
+			return false
+	return true
+
+func _resolver_entry(species_id: String) -> Dictionary:
+	for entry in canon_package.get("species_origin_resolver", []):
+		if entry is Dictionary and entry.get("species_id") == species_id:
+			return entry
+	return {}
+
+func _starting_area_for_world(world_id: String) -> Dictionary:
+	for area in canon_package.get("starting_areas", []):
+		if area is Dictionary and area.get("world_id") == world_id:
+			return area
+	return {}
+
+func _starting_area(area_id: String) -> Dictionary:
+	for area in canon_package.get("starting_areas", []):
+		if area is Dictionary and area.get("id") == area_id:
+			return area
+	return {}
+
+func _starting_area_map(area_id: String) -> Dictionary:
+	for area_map in canon_package.get("starting_area_maps", []):
+		if area_map is Dictionary and area_map.get("area_id") == area_id:
+			return area_map
+	return {}
+
+func _act_i_quest(area_id: String) -> Dictionary:
+	for quest in canon_package.get("act_i_origin_quests", []):
+		if quest is Dictionary and quest.get("starting_area_id") == area_id:
+			return quest
+	return {}
+
+func _local_law(area_id: String) -> Dictionary:
+	for law in canon_package.get("origin_local_laws", []):
+		if law is Dictionary and law.get("area_id") == area_id:
+			return law
+	return {}
+
+func _npcs_for_area(area_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for npc in canon_package.get("origin_npcs", []):
+		if npc is Dictionary and npc.get("area_id") == area_id:
+			out.append(npc)
+	return out
+
+func _factions_for_area(area_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for faction in canon_package.get("origin_factions", []):
+		if faction is Dictionary and faction.get("area_id") == area_id:
+			out.append(faction)
+	return out
+
+func _origin_asset_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for area_map in canon_package.get("starting_area_maps", []):
+		var asset_id := str(area_map.get("visual_theme_tokens", {}).get("native_asset_id", ""))
+		if asset_id != "":
+			ids.append(asset_id)
+	ids.sort()
+	return ids
+
+func _hashes(items: Array, field_name: String) -> Array[String]:
+	var out: Array[String] = []
+	for item in items:
+		var value := str(item.get(field_name, ""))
+		if value != "":
+			out.append(value)
+	out.sort()
+	return out
+
+func _hash(value: Variant) -> String:
+	return _hasher.stable_hash(value)

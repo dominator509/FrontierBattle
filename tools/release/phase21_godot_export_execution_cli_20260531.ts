@@ -122,6 +122,15 @@ export interface Phase21GodotProductionSceneExportEvidence {
   contentAssetPath?: string;
   contentAssetPresent: boolean;
   contentAssetSha256?: string;
+  originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json";
+  originCanonPackagePresent: boolean;
+  originCanonPackageSha256?: string;
+  originResolverHash?: string;
+  startingAreaContentHash?: string;
+  actIQuestHash?: string;
+  npcFactionLawHash?: string;
+  convergenceEquationHash?: string;
+  originNativeAssetHash?: string;
   runtimeDependencies: Phase21GodotRuntimeDependencyEvidence[];
   exportedRuntimeDependencies: Phase21GodotExportedRuntimeDependencyEvidence[];
   checks: string[];
@@ -193,6 +202,7 @@ const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "wi
 const PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS = [
   "res://src/adapters/Phase21IndexerApiAdapter.gd",
   "res://src/adapters/Phase21IndexerHttpClient.gd",
+  "res://src/runtime/phase21_origin_production_view_20260606.gd",
 ] as const;
 export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
   {
@@ -610,6 +620,15 @@ async function collectProductionSceneExportEvidence(input: {
   let contentAssetPath: string | undefined;
   let contentAssetPresent = false;
   let contentAssetSha256: string | undefined;
+  const originCanonPackagePath = "content/canon-packages/dev/dev_seed_universe_package.json" as const;
+  let originCanonPackagePresent = false;
+  let originCanonPackageSha256: string | undefined;
+  let originResolverHash: string | undefined;
+  let startingAreaContentHash: string | undefined;
+  let actIQuestHash: string | undefined;
+  let npcFactionLawHash: string | undefined;
+  let convergenceEquationHash: string | undefined;
+  let originNativeAssetHash: string | undefined;
   try {
     const manifestFsPath = resourcePathToFsPath(input.projectPath, contentManifestPath);
     const manifestText = await input.io.readText(manifestFsPath);
@@ -650,6 +669,50 @@ async function collectProductionSceneExportEvidence(input: {
       blockers.push(`godot_production_content_asset_missing:${contentAssetPath}:${messageFromError(error)}`);
     }
   } else blockers.push("godot_production_content_asset_path_missing");
+
+  try {
+    const repoRoot = resolve(input.projectPath, "../../..");
+    const canonPackageText = await input.io.readText(join(repoRoot, originCanonPackagePath));
+    const canonPackageBytes = Buffer.from(canonPackageText, "utf8");
+    if (canonPackageBytes.length > 0) {
+      originCanonPackagePresent = true;
+      originCanonPackageSha256 = `sha256:${createHash("sha256").update(canonPackageBytes).digest("hex")}`;
+      checks.push("godot_origin_canon_package_hashed");
+    } else blockers.push("godot_origin_canon_package_empty");
+    const canonPackage = JSON.parse(canonPackageText) as Record<string, unknown>;
+    originResolverHash = hashJsonRecord(recordField(canonPackage, "origin_character_creation"));
+    startingAreaContentHash = hashJsonRecord({
+      starting_areas: arrayField(canonPackage, "starting_areas"),
+      starting_area_maps: arrayField(canonPackage, "starting_area_maps"),
+    });
+    actIQuestHash = hashJsonRecord({ act_i_origin_quests: arrayField(canonPackage, "act_i_origin_quests") });
+    npcFactionLawHash = hashJsonRecord({
+      origin_npcs: arrayField(canonPackage, "origin_npcs"),
+      origin_factions: arrayField(canonPackage, "origin_factions"),
+      origin_local_laws: arrayField(canonPackage, "origin_local_laws"),
+    });
+    convergenceEquationHash = hashJsonRecord(recordField(canonPackage, "convergence_equation"));
+    originNativeAssetHash = hashJsonRecord(
+      arrayField(canonPackage, "starting_area_maps").map((entry) =>
+        stringField(recordField(entry, "visual_theme_tokens"), "native_asset_id") ?? "",
+      ),
+    );
+    if (arrayField(canonPackage, "starting_area_maps").length >= 17) checks.push("godot_origin_starting_area_maps_bound");
+    else blockers.push("godot_origin_starting_area_maps_incomplete");
+    if (arrayField(canonPackage, "act_i_origin_quests").length >= 16) checks.push("godot_origin_act_i_quests_bound");
+    else blockers.push("godot_origin_act_i_quests_incomplete");
+    if (arrayField(canonPackage, "origin_npcs").length >= 48) checks.push("godot_origin_npc_records_bound");
+    else blockers.push("godot_origin_npc_records_incomplete");
+    if (arrayField(canonPackage, "origin_factions").length >= 32) checks.push("godot_origin_faction_records_bound");
+    else blockers.push("godot_origin_faction_records_incomplete");
+    if (arrayField(canonPackage, "origin_local_laws").length >= 16) checks.push("godot_origin_local_law_records_bound");
+    else blockers.push("godot_origin_local_law_records_incomplete");
+    if (Object.keys(recordField(recordField(canonPackage, "convergence_equation"), "origin_discovery_variants")).length >= 16) {
+      checks.push("godot_origin_convergence_variants_bound");
+    } else blockers.push("godot_origin_convergence_variants_incomplete");
+  } catch (error) {
+    blockers.push(`godot_origin_canon_package_missing_or_invalid:${messageFromError(error)}`);
+  }
 
   const runtimeDependencies = await Promise.all(
     PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS.map(async (resourcePath): Promise<Phase21GodotRuntimeDependencyEvidence> => {
@@ -700,6 +763,15 @@ async function collectProductionSceneExportEvidence(input: {
     contentAssetPath,
     contentAssetPresent,
     contentAssetSha256,
+    originCanonPackagePath,
+    originCanonPackagePresent,
+    originCanonPackageSha256,
+    originResolverHash,
+    startingAreaContentHash,
+    actIQuestHash,
+    npcFactionLawHash,
+    convergenceEquationHash,
+    originNativeAssetHash,
     runtimeDependencies,
     exportedRuntimeDependencies,
     checks,
@@ -952,9 +1024,30 @@ function resourcePathToFsPath(projectPath: string, resourcePath: string): string
   return resolve(projectPath, resourcePath.slice("res://".length));
 }
 
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
+}
+
 function recordField(value: Record<string, unknown>, key: string): Record<string, unknown> {
   const field = value[key];
   return field && typeof field === "object" && !Array.isArray(field) ? (field as Record<string, unknown>) : {};
+}
+
+function arrayField(value: Record<string, unknown>, key: string): Record<string, unknown>[] {
+  const field = value[key];
+  return Array.isArray(field) ? field.filter((entry): entry is Record<string, unknown> => !!entry && typeof entry === "object" && !Array.isArray(entry)) : [];
 }
 
 function stringField(value: Record<string, unknown>, key: string): string | undefined {

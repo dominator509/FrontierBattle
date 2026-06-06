@@ -21,6 +21,13 @@
 - Canon-driven architecture and non-authority boundaries.
 - Versioned-file-only discipline for current outputs.
 
+## 2026-06-06 - Origin-To-Export Production Pass
+- Added a canon-driven Halls of The Creator origin creation/resolver runtime mounted from the Phase 21 integrated Godot scene.
+- Expanded the dev seed canon package with origin character creation, reusable starting-area map/spawn-anchor metadata, Act I origin quest seeds, NPC/faction/local-law records, and The Convergence Equation unlock-preview model.
+- Added Godot APIs for origin creation, species resolution, starting-area, Act I, local-law, Convergence Equation, and full origin-pipeline snapshots; all remain non-canonical and non-settlement.
+- Extended Phase 06 validation and Godot scaffold coverage to prove every playable species resolves to valid start content, Pleiadian/Nephilim branch choices are required, Starseed is overlay-only, every origin has map/quest/NPC/faction/law coverage, and Convergence travel remains locked until story/level gates.
+- Extended Godot export evidence hashing to cover origin resolver, starting areas, Act I quests, NPC/faction/law data, Convergence Equation data, and native-origin asset IDs without claiming signed/platform-approved exports.
+
 ## 2026-06-05 - Canon Starting Areas
 - Added canon draft starting-area records for every distinctive origin world/realm in the dev seed canon package, including source-inspiration, external-claim-status, and copyright-boundary metadata.
 - Canonized The First Hall, Aurelion Gate, Varrak Crucible, Asterion Polis, Station Borealis-7, Manidhara Court, Ekur-Nibiru, Seren-Erra, Temmer Vale, Zeta Node Nine, Thuban Dominion Spire, Stonebriar Freehold, Khepra Brood-Citadel, The Veilcourt, Calitha Light Station, Namaru Tide Temple, and Foundry Zero as first playable starting areas.

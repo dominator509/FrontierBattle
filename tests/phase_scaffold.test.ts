@@ -396,9 +396,20 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
   const repoRoot = join(projectPath, "..", "..", "..");
   await mkdir(join(repoRoot, "engine", "rpg-runtime"), { recursive: true });
   await mkdir(join(repoRoot, "engine", "network-runtime"), { recursive: true });
+  await mkdir(join(repoRoot, "content", "canon-packages", "dev"), { recursive: true });
+  await writeFile(
+    join(repoRoot, "content", "canon-packages", "dev", "dev_seed_universe_package.json"),
+    readFileSync("content/canon-packages/dev/dev_seed_universe_package.json", "utf8"),
+    "utf8",
+  );
   await writeFile(
     join(projectPath, "src", "runtime", "phase21_gameplay_flow_view_20260605.gd"),
     readFileSync("apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "src", "runtime", "phase21_origin_production_view_20260606.gd"),
+    readFileSync("apps/godot-client/project/src/runtime/phase21_origin_production_view_20260606.gd", "utf8"),
     "utf8",
   );
   await writeFile(
@@ -492,6 +503,38 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       contentAssetPath: "res://assets/phase21_frontier_panel.svg",
       contentAssetPresent: true,
       contentAssetSha256: "sha256:" + "3".repeat(64),
+      originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
+      originCanonPackagePresent: true,
+      originCanonPackageSha256: "sha256:" + "7".repeat(64),
+      originResolverHash: "sha256:" + "8".repeat(64),
+      startingAreaContentHash: "sha256:" + "9".repeat(64),
+      actIQuestHash: "sha256:" + "a".repeat(64),
+      npcFactionLawHash: "sha256:" + "b".repeat(64),
+      convergenceEquationHash: "sha256:" + "c".repeat(64),
+      originNativeAssetHash: "sha256:" + "d".repeat(64),
+      runtimeDependencies: [
+        {
+          resourcePath: "res://src/adapters/Phase21IndexerApiAdapter.gd",
+          present: true,
+          sha256: "sha256:" + "e".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/adapters/Phase21IndexerHttpClient.gd",
+          present: true,
+          sha256: "sha256:" + "f".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/runtime/phase21_origin_production_view_20260606.gd",
+          present: true,
+          sha256: "sha256:" + "0".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+      ],
       exportedRuntimeDependencies: [
         {
           resourcePath: "res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
@@ -7832,19 +7875,30 @@ keystore/release_password="not-empty"
         contentManifestSettlementAuthority: false,
         contentAssetPath: "res://assets/phase21_frontier_panel.svg",
         contentAssetPresent: true,
+        originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
+        originCanonPackagePresent: true,
       });
-      expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(2);
+      expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(3);
       expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.originCanonPackageSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.originResolverHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.startingAreaContentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.actIQuestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.npcFactionLawHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.convergenceEquationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.originNativeAssetHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       for (const dependency of report.productionSceneEvidence?.runtimeDependencies ?? []) {
         expect(dependency).toMatchObject({
           present: true,
           canonicalAuthority: false,
           settlementAuthority: false,
         });
-        expect(dependency.resourcePath).toMatch(/^res:\/\/src\/adapters\/Phase21Indexer(ApiAdapter|HttpClient)\.gd$/);
+        expect(dependency.resourcePath).toMatch(
+          /^res:\/\/src\/(adapters\/Phase21Indexer(ApiAdapter|HttpClient)|runtime\/phase21_origin_production_view_20260606)\.gd$/,
+        );
         expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       }
       for (const dependency of report.productionSceneEvidence?.exportedRuntimeDependencies ?? []) {
@@ -7867,8 +7921,16 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_production_content_manifest_non_canonical");
       expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
       expect(report.checks).toContain("godot_production_content_asset_hashed");
+      expect(report.checks).toContain("godot_origin_canon_package_hashed");
+      expect(report.checks).toContain("godot_origin_starting_area_maps_bound");
+      expect(report.checks).toContain("godot_origin_act_i_quests_bound");
+      expect(report.checks).toContain("godot_origin_npc_records_bound");
+      expect(report.checks).toContain("godot_origin_faction_records_bound");
+      expect(report.checks).toContain("godot_origin_local_law_records_bound");
+      expect(report.checks).toContain("godot_origin_convergence_variants_bound");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerApiAdapter.gd");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerHttpClient.gd");
+      expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/runtime/phase21_origin_production_view_20260606.gd");
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
       );

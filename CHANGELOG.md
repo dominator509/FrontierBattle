@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Origin-To-Export Production Pass
+- Added canon-driven Halls of The Creator origin creation/resolver runtime in Godot with preview-only snapshots for species selection, branch/overlay rules, party preview, resolved start, and deterministic origin hashes.
+- Expanded the dev seed canon package with `origin_character_creation`, `starting_area_maps`, `act_i_origin_quests`, `origin_npcs`, `origin_factions`, `origin_local_laws`, and `convergence_equation` records for all canon starts.
+- Mounted the origin pipeline from the Phase 21 integrated scene and exposed Godot summary APIs for origin creation, species resolution, starting areas, Act I content, local-law warnings, Convergence Equation readiness, and full origin-pipeline export evidence.
+- Extended Phase 06 validation, Godot scaffold coverage to 32 checks, and Godot export evidence hashing for resolver, starting-area, quest, NPC/faction/law, Convergence Equation, and native-origin asset records.
+- Preserved the client authority boundary: all rewards, XP, travel finality, reputation, ownership, and world-state changes remain preview/evidence only until validator/indexer/on-chain confirmation. Signed/platform-approved exports remain external.
+
 ## 2026-06-05 - Canon Starting Areas
 - Added canon draft starting-area records for every distinctive origin world/realm in the dev seed canon package, including source-inspiration, external-claim-status, and copyright-boundary metadata.
 - Canonized The First Hall, Aurelion Gate, Varrak Crucible, Asterion Polis, Station Borealis-7, Manidhara Court, Ekur-Nibiru, Seren-Erra, Temmer Vale, Zeta Node Nine, Thuban Dominion Spire, Stonebriar Freehold, Khepra Brood-Citadel, The Veilcourt, Calitha Light Station, Namaru Tide Temple, and Foundry Zero as first playable starting areas.
