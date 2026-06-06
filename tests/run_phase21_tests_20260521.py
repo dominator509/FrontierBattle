@@ -21,6 +21,7 @@ required = [
     'content/localization/phase21_repo_locale_bundle_20260606.json',
     'tools/localization/phase21_repo_localization_catalog_20260606.ts',
     'tools/localization/phase21_repo_locale_bundle_20260606.ts',
+    'apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd',
     'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json',
     'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts',
     'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
@@ -146,6 +147,58 @@ for term in [
     'locale_catalogs_validated',
 ]:
     assert term in locale_bundle_tool, f'locale bundle validator missing term: {term}'
+
+runtime_localization = (ROOT / 'apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd').read_text(encoding='utf-8')
+for term in [
+    'phase21.repo_localization_runtime_lookup.v1',
+    'CLIENT_REPO_LOCALIZATION_LOOKUP_NOT_CANONICAL',
+    'phase21_repo_en_US_catalog_20260606.json',
+    'fallback_to_key_enabled',
+]:
+    assert term in runtime_localization, f'runtime localization lookup missing term: {term}'
+
+localized_runtime_surfaces = {
+    'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd': [
+        'Phase21RepoLocalization',
+        'phase10.combat.status.selected',
+        'phase10.combat.forecast.attack',
+        'phase10.combat.result',
+    ],
+    'apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd': [
+        'Phase21RepoLocalization',
+        'phase11.rpg.title',
+        'phase11.rpg.xp_level',
+        'phase11.rpg.authority',
+    ],
+    'apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd': [
+        'Phase21RepoLocalization',
+        'phase12.world.title',
+        'phase12.world.travel_warnings',
+        'phase12.world.encounter',
+    ],
+    'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd': [
+        'Phase21RepoLocalization',
+        'phase14.visual.title',
+        'phase14.visual.accessibility',
+        'phase14.visual.asset_packs',
+    ],
+    'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd': [
+        'Phase21RepoLocalization',
+        'phase17.creator.title',
+        'phase17.creator.proposal',
+        'phase17.creator.authority',
+    ],
+    'apps/godot-client/project/src/runtime/phase21_origin_production_view_20260606.gd': [
+        'Phase21RepoLocalization',
+        'phase21.origin.halls.title',
+        'phase21.origin.confirm_preview',
+        'phase21.origin.start.safe_return',
+    ],
+}
+for surface_path, terms in localized_runtime_surfaces.items():
+    surface_text = (ROOT / surface_path).read_text(encoding='utf-8')
+    for term in terms:
+        assert term in surface_text, f'localized runtime surface missing term in {surface_path}: {term}'
 
 device_accessibility_matrix = (ROOT / 'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

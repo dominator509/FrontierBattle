@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Runtime Localization Lookup Migration
+- Added `apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd` for non-canonical Godot runtime lookup of the repo localization catalog.
+- Migrated bounded visible UI strings in Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 14 visual, Phase 17 creator, and Phase 21 origin views onto catalog lookup with deterministic fallback.
+- Extended Phase 21 validation to require the loader and migrated surface hooks.
+- Kept localization review, platform copy approval, certification, production release approval, and all canonical/reward/settlement authority external.
+
 ## 2026-06-06 - Playtest Balance Matrix
 - Added `content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json` with 12 local non-canonical playtest scenarios across all canon origin families.
 - Added `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts`, `npm run gameplay:playtest-balance`, and `npm run test:playtest-balance`.

@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Runtime Localization Lookup Migration
+- Added a shared Godot runtime localization lookup for the Phase 21 repo `en_US` catalog with deterministic fallback-to-key behavior and no canonical/settlement authority.
+- Migrated Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, and Phase 21 origin production labels to runtime catalog lookup.
+- Extended Phase 21 validation markers so the loader and migrated surface hooks remain part of the release control set.
+- Kept external localization review, platform copy approval, store certification, production release approval, and all official game-state authority external.
+
 ## 2026-06-06 - Playtest Balance Matrix
 - Added a Phase 21 local playtest-balance matrix with 12 authored origin/combat/RPG/world scenarios spanning all canon origin families.
 - Added a TypeScript validator plus `npm run gameplay:playtest-balance` and `npm run test:playtest-balance`.

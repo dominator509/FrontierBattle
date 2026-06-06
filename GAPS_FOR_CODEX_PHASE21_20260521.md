@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: additional runtime lookup migration for older hard-coded UI strings where justified.
+- Filled locally in the latest pass: justified runtime lookup migration for older Phase 10/11/12/14/17/21 Godot UI strings now uses the repo localization catalog through a shared runtime loader.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Runtime Localization Lookup Migration
+- Added `apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd`, a shared non-canonical Godot runtime lookup for `content/localization/phase21_repo_en_US_catalog_20260606.json` with deterministic fallback-to-key behavior.
+- Migrated bounded older visible UI strings in Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, and Phase 21 origin production views to consume the repo localization catalog at runtime.
+- Extended Phase 21 validation so the loader and every migrated surface hook remain required release-control evidence.
+- Remaining evidence gap after this pass: external localization review, platform copy approval, store certification, production release approval, and any future broader copy/art approvals remain external evidence. The client lookup does not grant canonical, settlement, reward, progression, ownership, reputation, travel-finality, or world-state authority.
 
 ## Latest Local Implementation Delta - 2026-06-06 Repo Locale Bundle Expansion
 - Added `content/localization/phase21_repo_es_ES_catalog_20260606.json` and `content/localization/phase21_repo_fr_FR_catalog_20260606.json`, non-canonical repo-level locale catalogs that cover every required Phase 09/10/11/12/14/17/21 visible UI key already covered by the `en_US` catalog.

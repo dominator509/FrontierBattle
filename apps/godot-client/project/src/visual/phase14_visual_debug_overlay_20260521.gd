@@ -1,6 +1,8 @@
 extends Control
 class_name Phase14VisualDebugOverlay20260521
 
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
+
 const DEFAULT_VISUAL_MANIFEST := {
 	"manifest_version": "phase14-20260521-dev",
 	"manifest_id": "dev_visual_identity_phase14",
@@ -102,6 +104,7 @@ const AUTHORITY_PROHIBITIONS := [
 var visual_state_summary: Dictionary = {}
 var visual_manifest: Dictionary = {}
 var last_warning_payload: Dictionary = {}
+var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
 var _title_label: Label
@@ -221,15 +224,16 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
-	_title_label.text = "Visual Manifest: %s" % visual_state_summary.get("manifest_id", "unloaded")
-	_authority_label.text = "Presentation only: %s | Canon: %s" % [str(visual_state_summary.get("presentation_only", false)), str(visual_state_summary.get("canonical_authority", true))]
-	_warning_label.text = "Warning states: %d | Missing: %d" % [int(visual_state_summary.get("warning_state_count", 0)), visual_state_summary.get("missing_warning_states", []).size()]
-	_accessibility_label.text = "A11y: contrast=%s scale=%s reduced_motion=%s" % [
+	_title_label.text = "%s: %s" % [_localized("phase14.visual.title", "Visual Manifest"), visual_state_summary.get("manifest_id", "unloaded")]
+	_authority_label.text = "%s: %s | Canon: %s" % [_localized("phase14.visual.authority", "Presentation only"), str(visual_state_summary.get("presentation_only", false)), str(visual_state_summary.get("canonical_authority", true))]
+	_warning_label.text = "%s: %d | Missing: %d" % [_localized("phase14.visual.warning_states", "Warning states"), int(visual_state_summary.get("warning_state_count", 0)), visual_state_summary.get("missing_warning_states", []).size()]
+	_accessibility_label.text = "%s: contrast=%s scale=%s reduced_motion=%s" % [
+		_localized("phase14.visual.accessibility", "Accessibility"),
 		str(visual_state_summary.get("accessibility", {}).get("supports_high_contrast", false)),
 		str(visual_state_summary.get("accessibility", {}).get("supports_scalable_text", false)),
 		str(visual_state_summary.get("accessibility", {}).get("supports_reduced_motion", false))
 	]
-	_asset_label.text = "Asset packs: %d | Hash checked" % int(visual_state_summary.get("asset_pack_count", 0))
+	_asset_label.text = "%s: %d | Hash checked" % [_localized("phase14.visual.asset_packs", "Asset packs"), int(visual_state_summary.get("asset_pack_count", 0))]
 
 func _headline_for_state(state: String) -> String:
 	match state:
@@ -244,6 +248,9 @@ func _headline_for_state(state: String) -> String:
 		"proposal_non_canon": return "Proposal Preview - Not Canon"
 		"canon_activation": return "Canon Activation Record"
 		_: return "Universe Warning"
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _is_sha256(value: String) -> bool:
 	if not value.begins_with("sha256:"):

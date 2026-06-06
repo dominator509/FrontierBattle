@@ -2,6 +2,7 @@ extends Control
 class_name Phase11ProgressionView20260527
 
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
 
 const DEFAULT_CHARACTER := {
 	"character_id": "alpha_001",
@@ -60,6 +61,7 @@ var last_result_package: Dictionary = {}
 var last_review_handoff: Dictionary = {}
 
 var _hasher := DeterministicStateHasher.new()
+var _localization := Phase21RepoLocalization.new()
 var _layout: VBoxContainer
 var _title_label: Label
 var _character_label: Label
@@ -186,18 +188,22 @@ func _build_ui() -> void:
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
-	_title_label.text = "Progression Preview"
-	_character_label.text = "%s | %s/%s" % [character_state.get("character_id", "unloaded"), character_state.get("species_id", ""), character_state.get("class_id", "")]
-	_xp_label.text = "XP: %d -> %d | Level: %d -> %d" % [
+	_title_label.text = _localized("phase11.rpg.title", "Progression Preview")
+	_character_label.text = "%s: %s | %s/%s" % [_localized("phase11.rpg.character", "Character"), character_state.get("character_id", "unloaded"), character_state.get("species_id", ""), character_state.get("class_id", "")]
+	_xp_label.text = "%s: %d -> %d | %d -> %d" % [
+		_localized("phase11.rpg.xp_level", "XP and level"),
 		int(last_progression_candidate.get("before_experience", character_state.get("experience", 0))),
 		int(last_progression_candidate.get("after_experience_candidate", character_state.get("experience", 0))),
 		int(last_progression_candidate.get("before_level", character_state.get("level", 1))),
 		int(last_progression_candidate.get("after_level_candidate", character_state.get("level", 1)))
 	]
-	_skill_label.text = "Skill: %s unlock=%s" % [last_skill_candidate.get("skill_id", ""), str(last_skill_candidate.get("can_unlock", false))]
-	_quest_label.text = "Quest objectives: %d" % last_quest_candidate.get("completed_objectives", []).size()
-	_inventory_label.text = "At-risk refs: %d" % last_inventory_summary.get("at_risk", []).size()
-	_authority_label.text = "%s | %s" % [character_state.get("authority_classification", ""), progression_snapshot().get("authority", "")]
+	_skill_label.text = "%s: %s unlock=%s" % [_localized("phase11.rpg.skill", "Skill unlock"), last_skill_candidate.get("skill_id", ""), str(last_skill_candidate.get("can_unlock", false))]
+	_quest_label.text = "%s: %d" % [_localized("phase11.rpg.quest", "Quest objectives"), last_quest_candidate.get("completed_objectives", []).size()]
+	_inventory_label.text = "%s: %d" % [_localized("phase11.rpg.inventory", "At-risk references"), last_inventory_summary.get("at_risk", []).size()]
+	_authority_label.text = "%s: %s | %s" % [_localized("phase11.rpg.authority", "Progression authority"), character_state.get("authority_classification", ""), progression_snapshot().get("authority", "")]
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _build_progression_candidate(state: Dictionary, xp_delta: int, level_thresholds: Array) -> Dictionary:
 	var before_xp := int(state.get("experience", 0))

@@ -1,6 +1,8 @@
 extends Control
 class_name Phase12WorldMapView20260527
 
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
+
 const DEFAULT_REGION := {
 	"schema_version": "phase12.20260521",
 	"manifest_type": "world_region",
@@ -71,6 +73,7 @@ var selected_encounter_anchor: Dictionary = {}
 var last_travel_preview: Dictionary = {}
 var minimap_summaries: Array[Dictionary] = []
 var verified_asset_packages: Dictionary = {}
+var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
 var _title_label: Label
@@ -323,9 +326,9 @@ func _build_ui() -> void:
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
-	_title_label.text = "Region: %s" % region_manifest.get("region_id", "unloaded")
+	_title_label.text = "%s: %s" % [_localized("phase12.world.title", "Region"), region_manifest.get("region_id", "unloaded")]
 	var chunk := current_chunk()
-	_zone_label.text = "Chunk: %s | Zone: %s | Safety: %s" % [selected_chunk_key, chunk.get("zone_id", ""), chunk.get("safety", "unknown")]
+	_zone_label.text = "%s: %s | %s | %s" % [_localized("phase12.world.chunk_zone_safety", "Chunk, zone, and safety"), selected_chunk_key, chunk.get("zone_id", ""), chunk.get("safety", "unknown")]
 	for child in _chunk_strip.get_children():
 		child.free()
 	for chunk_key in loaded_chunk_keys():
@@ -343,9 +346,9 @@ func _redraw() -> void:
 		button.text = _tile_text(tile)
 		button.disabled = bool(tile.get("blocked", false))
 		_tile_grid.add_child(button)
-	_minimap_label.text = "Minimap chunks: %d" % minimap_summaries.size()
-	_warning_label.text = "Travel warnings: %s" % ",".join(last_travel_preview.get("warnings", []))
-	_encounter_label.text = "Encounter: %s" % selected_encounter_anchor.get("encounter_id", "")
+	_minimap_label.text = "%s: %d" % [_localized("phase12.world.minimap", "Minimap chunks"), minimap_summaries.size()]
+	_warning_label.text = "%s: %s" % [_localized("phase12.world.travel_warnings", "Travel warnings"), ",".join(last_travel_preview.get("warnings", []))]
+	_encounter_label.text = "%s: %s" % [_localized("phase12.world.encounter", "Encounter"), selected_encounter_anchor.get("encounter_id", "")]
 
 func _validate_region_manifest(manifest: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
@@ -415,6 +418,9 @@ func _tile_text(tile: Dictionary) -> String:
 	if interaction == "travel" or interaction == "route":
 		return ">"
 	return terrain.substr(0, min(3, terrain.length()))
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _is_sha256_hash(value: String) -> bool:
 	if not value.begins_with("sha256:"):

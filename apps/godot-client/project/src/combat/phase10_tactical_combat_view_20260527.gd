@@ -1,6 +1,8 @@
 extends Control
 class_name Phase10TacticalCombatView20260527
 
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
+
 const DEFAULT_ENCOUNTER := {
 	"match_id": "dev_match_phase10_scene",
 	"ruleset_id": "dev_square_grid_v0",
@@ -20,6 +22,7 @@ var selected_unit_id := ""
 var command_log: Array[Dictionary] = []
 var last_forecast: Dictionary = {}
 var last_result: Dictionary = {}
+var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
 var _status_label: Label
@@ -52,7 +55,7 @@ func select_unit(unit_id: String) -> bool:
 	if not units.has(unit_id):
 		return false
 	selected_unit_id = unit_id
-	_status_label.text = "Selected %s" % unit_id
+	_status_label.text = "%s: %s" % [_localized("phase10.combat.status.selected", "Selected unit"), unit_id]
 	_redraw()
 	return true
 
@@ -93,7 +96,7 @@ func move_selected_unit(to_coord: Dictionary) -> bool:
 	unit["x"] = int(to_coord.get("x", 0))
 	unit["y"] = int(to_coord.get("y", 0))
 	command_log.append({"type": "MOVE", "unit_id": selected_unit_id, "to": to_coord.duplicate(true), "sequence": command_log.size()})
-	_status_label.text = "%s moved to %s" % [selected_unit_id, target_key]
+	_status_label.text = "%s: %s -> %s" % [_localized("phase10.combat.status.moved", "Unit moved"), selected_unit_id, target_key]
 	_redraw()
 	return true
 
@@ -122,7 +125,7 @@ func forecast_basic_attack(attacker_id: String, defender_id: String) -> Dictiona
 		"defender_hp_after": max(0, hp_before - damage),
 		"deterministic": true
 	}
-	_forecast_label.text = "%s -> %s for %d" % [attacker_id, defender_id, damage]
+	_forecast_label.text = "%s: %s -> %s for %d" % [_localized("phase10.combat.forecast.attack", "Attack forecast"), attacker_id, defender_id, damage]
 	return last_forecast
 
 func perform_basic_attack(attacker_id: String, defender_id: String) -> Dictionary:
@@ -135,7 +138,7 @@ func perform_basic_attack(attacker_id: String, defender_id: String) -> Dictionar
 		defender["state"] = "DOWNED"
 	command_log.append({"type": "BASIC_ATTACK", "attacker_id": attacker_id, "defender_id": defender_id, "sequence": command_log.size()})
 	last_result = build_result_summary()
-	_result_label.text = "Result: %s" % last_result.get("validation_status", "")
+	_result_label.text = "%s: %s" % [_localized("phase10.combat.result", "Combat result"), last_result.get("validation_status", "")]
 	_redraw()
 	return forecast
 
@@ -226,6 +229,9 @@ func _tile_text(key: String) -> String:
 		if _coord_key(_unit_coord(unit)) == key:
 			return "*" + unit_id if unit_id == selected_unit_id else unit_id
 	return "."
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _neighbors(coord: Dictionary) -> Array:
 	var x := int(coord.get("x", 0))

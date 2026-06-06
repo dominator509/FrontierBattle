@@ -2,11 +2,13 @@ extends Control
 class_name Phase21OriginProductionView20260606
 
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
 
 const CANON_PACKAGE_REPO_PATH := "content/canon-packages/dev/dev_seed_universe_package.json"
 
 var canon_package: Dictionary = {}
 var _hasher := DeterministicStateHasher.new()
+var _localization := Phase21RepoLocalization.new()
 var _layout: VBoxContainer
 var _halls_label: Label
 var _species_selector: OptionButton
@@ -517,7 +519,7 @@ func _build_ui() -> void:
 	add_child(_layout)
 	_halls_label = Label.new()
 	_halls_label.name = "HallsPrologueLabel"
-	_halls_label.text = "Halls of The Creator"
+	_halls_label.text = _localized("phase21.origin.halls.title", "Halls of The Creator")
 	_layout.add_child(_halls_label)
 	_species_selector = OptionButton.new()
 	_species_selector.name = "MainSpeciesSelector"
@@ -528,23 +530,23 @@ func _build_ui() -> void:
 	_layout.add_child(_species_selector)
 	_party_label = Label.new()
 	_party_label.name = "PartyPreviewLabel"
-	_party_label.text = "Party preview follows the main character origin."
+	_party_label.text = _localized("phase21.origin.party_preview", "Party preview follows the main character origin.")
 	_layout.add_child(_party_label)
 	_origin_summary_label = Label.new()
 	_origin_summary_label.name = "OriginResolverSummaryLabel"
-	_origin_summary_label.text = "Origin resolver preview only."
+	_origin_summary_label.text = _localized("phase21.origin.resolver_preview", "Origin resolver preview only.")
 	_layout.add_child(_origin_summary_label)
 	_starting_area_label = Label.new()
 	_starting_area_label.name = "StartingAreaSummaryLabel"
-	_starting_area_label.text = "Starting area handoff pending."
+	_starting_area_label.text = _localized("phase21.origin.starting_area_pending", "Starting area handoff pending.")
 	_layout.add_child(_starting_area_label)
 	_convergence_label = Label.new()
 	_convergence_label.name = "ConvergenceEquationLabel"
-	_convergence_label.text = "The Convergence Equation is locked until Act III."
+	_convergence_label.text = _localized("phase21.origin.convergence_locked", "The Convergence Equation is locked until Act III.")
 	_layout.add_child(_convergence_label)
 	_confirm_button = Button.new()
 	_confirm_button.name = "OriginConfirmButton"
-	_confirm_button.text = "Confirm origin preview"
+	_confirm_button.text = _localized("phase21.origin.confirm_preview", "Confirm origin preview")
 	_confirm_button.custom_minimum_size = Vector2(220, 44)
 	_layout.add_child(_confirm_button)
 	_start_renderer_panel = PanelContainer.new()
@@ -563,15 +565,15 @@ func _build_ui() -> void:
 		tile.custom_minimum_size = Vector2(24, 24)
 		tile.color = Color(0.18, 0.24, 0.27, 1.0)
 		_start_map_grid.add_child(tile)
-	_arrival_button = _origin_start_button("OriginStartArrivalButton", "Arrival")
+	_arrival_button = _origin_start_button("OriginStartArrivalButton", _localized("phase21.origin.start.arrival", "Arrival"))
 	renderer_layout.add_child(_arrival_button)
-	_mentor_button = _origin_start_button("OriginStartMentorButton", "Mentor")
+	_mentor_button = _origin_start_button("OriginStartMentorButton", _localized("phase21.origin.start.mentor", "Mentor"))
 	renderer_layout.add_child(_mentor_button)
-	_explore_button = _origin_start_button("OriginStartExploreButton", "Explore")
+	_explore_button = _origin_start_button("OriginStartExploreButton", _localized("phase21.origin.start.explore", "Explore"))
 	renderer_layout.add_child(_explore_button)
-	_conflict_button = _origin_start_button("OriginStartConflictButton", "Conflict")
+	_conflict_button = _origin_start_button("OriginStartConflictButton", _localized("phase21.origin.start.conflict", "Conflict"))
 	renderer_layout.add_child(_conflict_button)
-	_safe_return_button = _origin_start_button("OriginStartSafeReturnButton", "Safe return")
+	_safe_return_button = _origin_start_button("OriginStartSafeReturnButton", _localized("phase21.origin.start.safe_return", "Safe return"))
 	renderer_layout.add_child(_safe_return_button)
 
 func _origin_start_button(control_name: String, display_text: String) -> Button:
@@ -580,6 +582,9 @@ func _origin_start_button(control_name: String, display_text: String) -> Button:
 	button.text = display_text
 	button.custom_minimum_size = Vector2(160, 44)
 	return button
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _repo_path(relative_path: String) -> String:
 	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()

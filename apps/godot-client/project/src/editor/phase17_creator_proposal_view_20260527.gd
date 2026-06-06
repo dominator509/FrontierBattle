@@ -1,6 +1,8 @@
 extends Control
 class_name Phase17CreatorProposalView20260527
 
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
+
 const NON_CANON_WARNING := "LOCAL / NON-CANONICAL CONTENT"
 const REQUIRED_CAPABILITIES := ["content_validator", "proposal_packager"]
 const REQUIRED_REQUIREMENTS := [
@@ -52,6 +54,7 @@ var content_pack: Dictionary = {}
 var validation_report: Dictionary = {}
 var readiness_report: Dictionary = {}
 var proposal_preview: Dictionary = {}
+var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
 var _title_label: Label
@@ -205,12 +208,15 @@ func _build_ui() -> void:
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
-	_title_label.text = "Creator Pack: %s" % content_pack.get("content_pack_id", "unloaded")
-	_status_label.text = "Status: %s | Submit: %s" % [readiness_report.get("status", "unchecked"), str(readiness_report.get("can_submit_proposal", false))]
-	_module_label.text = "Modules: %d" % content_pack.get("content_modules", []).size()
+	_title_label.text = "%s: %s" % [_localized("phase17.creator.title", "Creator proposal preview"), content_pack.get("content_pack_id", "unloaded")]
+	_status_label.text = "%s: %s | Submit: %s" % [_localized("phase17.creator.readiness", "Content readiness"), readiness_report.get("status", "unchecked"), str(readiness_report.get("can_submit_proposal", false))]
+	_module_label.text = "%s: %d" % [_localized("phase17.creator.validation", "Validation report"), content_pack.get("content_modules", []).size()]
 	_warning_label.text = "Warnings: %d" % readiness_report.get("warnings", []).size()
 	_blocker_label.text = "Blockers: %d" % readiness_report.get("blockers", []).size()
-	_proposal_label.text = "Proposal: %s" % proposal_preview.get("status", "not_built")
+	_proposal_label.text = "%s: %s | %s" % [_localized("phase17.creator.proposal", "Proposal preview"), proposal_preview.get("status", "not_built"), _localized("phase17.creator.authority", "Creator content is local until approved")]
+
+func _localized(key: String, fallback: String = "") -> String:
+	return _localization.text(key, fallback)
 
 func _has_all(values: Array, required_values: Array) -> bool:
 	for required in required_values:
