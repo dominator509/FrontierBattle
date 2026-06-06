@@ -10,6 +10,7 @@ import {
 } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
 import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
+import { runPhase13GovernanceProposalCustodyCli } from "../tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606";
 import {
   evaluatePhase13GovernanceProposalBreadthMatrix,
   parsePhase13GovernanceProposalBreadthMatrix,
@@ -954,6 +955,100 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs Phase 13 governance proposal custody through signature verification, local CAS, and duplicate detection", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase13-governance-proposal-custody-"));
+    try {
+      const { privateKey: signingKey, publicKey } = generateKeyPairSync("ed25519");
+      const signingKeyPath = join(tempDir, "proposal-test-signing.pem");
+      const publicKeyPath = join(tempDir, "proposal-test-public.pem");
+      const outPath = join(tempDir, "custody-report.json");
+      const packageOutPath = join(tempDir, "custody-package.json");
+      const casDir = join(tempDir, "cas");
+      await writeFile(signingKeyPath, signingKey.export({ type: "pkcs8", format: "pem" }), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }), "utf8");
+
+      const report = await runPhase13GovernanceProposalCustodyCli(
+        [
+          "--proposal",
+          "content/governance-fixtures/dev_governance_proposal_phase13_20260521.json",
+          "--signing-key",
+          signingKeyPath,
+          "--public-key",
+          publicKeyPath,
+          "--cas-dir",
+          casDir,
+          "--out",
+          outPath,
+          "--package-out",
+          packageOutPath,
+          "--pretty",
+        ],
+        { stderr: () => undefined },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase13.governance_proposal_custody.v1",
+        authority: "non_canonical_governance_proposal_custody_rehearsal",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        status: "ready_for_governance_review",
+        blockers: [],
+        signingKeyPath: "<redacted>",
+        publicKeyPath: "<redacted>",
+        signatureAlgorithm: "ed25519",
+        signatureScope: "phase13_governance_proposal_package_hash",
+      });
+      expect(report.checks).toContain("governance_proposal_signature_verified");
+      expect(report.checks).toContain("governance_proposal_cas_upload_fetch_verified");
+      expect(report.checks).toContain("governance_proposal_duplicate_index_updated");
+      expect(report.signatureBase64).toMatch(/^[A-Za-z0-9+/=]+$/);
+      expect(report.publicKeyFingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.casUri).toBe(`local-cas://phase13/governance-proposals/${report.packageHash}`);
+      expect(report.casFetchHash).toBe(report.packageHash);
+      expect(report.custodyEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_custody.v1");
+      expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
+
+      const duplicate = await runPhase13GovernanceProposalCustodyCli(
+        [
+          "--proposal",
+          "content/governance-fixtures/dev_governance_proposal_phase13_20260521.json",
+          "--signing-key",
+          signingKeyPath,
+          "--public-key",
+          publicKeyPath,
+          "--cas-dir",
+          casDir,
+        ],
+        { stderr: () => undefined, stdout: () => undefined },
+      );
+      expect(duplicate.status).toBe("blocked");
+      expect(duplicate.blockers).toContain("duplicate_proposal_id_detected");
+      expect(duplicate.blockers).toContain("duplicate_package_hash_detected");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 13 governance proposal custody before reads when required inputs are missing", async () => {
+    const report = await runPhase13GovernanceProposalCustodyCli([], {
+      readText: async () => {
+        throw new Error("read_not_expected");
+      },
+      readBytes: async () => {
+        throw new Error("read_not_expected");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining(["proposal_path_missing", "signing_key_path_missing", "public_key_path_missing", "cas_dir_missing"]),
+    );
   });
 
   it("validates Phase 13 governance proposal breadth for every schema proposal type", () => {

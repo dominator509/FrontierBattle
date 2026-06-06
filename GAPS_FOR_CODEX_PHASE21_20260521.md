@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 08/21 local compose smoke now supports expected title-record and title-owner mirror assertions in addition to settlement/economy expected-data checks.
+- Filled locally in the latest pass: Phase 13 governance proposal custody now signs/verifies local non-production packages, stores/fetches them through local CAS, and blocks duplicate proposal IDs/package hashes before review readiness.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
@@ -17,6 +17,13 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Local compose smoke now sends the expected title ID to `/phase21/title/get`, sends the expected owner to `/phase21/title/by-owner`, and blocks unless both the direct title mirror and owner-list mirror contain the expected title/owner pair.
 - Extended Vitest plus Phase 08 and Phase 21 validation markers so local indexer deployment rehearsals prove expected settlement, economy balance, and title mirrors when fixture data is supplied.
 - Remaining evidence gap after this pass: live hosted indexer deployment, production RPC credentials, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Proposal Custody CLI
+- Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.
+- The operator CLI packages Phase 13 proposals, signs the deterministic package hash with local non-production Ed25519 keys, verifies the signature with the matching public key, writes and fetches the package through a local content-addressed store, and maintains a local duplicate index for proposal IDs and package hashes.
+- Reports redact key paths, emit custody evidence hashes, and keep `canonicalAuthority`, `settlementAuthority`, and `activationAuthority` false. Duplicate proposal IDs/package hashes block review readiness unless explicitly allowed for diagnostics.
+- Extended Vitest plus Phase 13 and Phase 21 validation markers so the historical local signature verification, local CAS upload/fetch, and local duplicate-detection gaps are tracked directly.
+- Remaining evidence gap after this pass: production signatures/key custody, production content-addressed storage, production duplicate detection/moderation, live governance submission, on-chain activation, audited Governor/Timelock design, legal review, and governance audit remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Proposal Breadth Matrix
 - Added `content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json`, a local non-canonical fixture matrix covering every Phase 13 schema proposal type: region expansion, dungeon expansion, item set, questline, faction lore, law ruleset, combat ruleset, RPG ruleset, species/class, vehicle/mount/ship set, land claim event, shop/vendor/economy, GUI content pack, balance patch, emergency pause, and deprecation/supersession.

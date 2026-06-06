@@ -3,16 +3,20 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, proposal-preview packaging, non-canonical creator proposal boundaries, and a full schema-declared governance proposal breadth matrix.
-- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth gap is now filled locally by the Phase 13 matrix below.
-- External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, multisig/key custody, on-chain governance activation, and production proposal moderation.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, and a full schema-declared governance proposal breadth matrix.
+- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, and local duplicate-detection gaps are now filled locally by the Phase 13 tools below.
+- External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
-## Status Update 2026-06-06 - Governance Proposal Breadth Matrix
+## Status Update 2026-06-06 - Governance Proposal Custody And Breadth
+
+- Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.
+- The custody CLI signs deterministic proposal packages with local non-production Ed25519 keys, verifies signatures before review readiness, writes/fetches packages through a local content-addressed store, and blocks duplicate proposal IDs or package hashes through a local index.
+- The report redacts key paths and declares no canon, settlement, or activation authority. Production key custody, production content-addressed storage, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and audit remain external evidence.
 
 - Added `content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json`, covering all 16 Phase 13 schema-declared proposal types: region, dungeon, item, questline, faction lore, law, combat, RPG, species/class, vehicle/mount/ship, land claim, shop/vendor/economy, GUI content, balance patch, emergency pause, and deprecation/supersession.
 - Added `tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts`, `npm run governance:proposal-breadth`, and `npm run test:governance-proposal-breadth` so every proposal type must package through JSON Schema validation, governance thresholds, rollout/rollback plans, no-active-canon disclosure, deterministic hashes, and no canon/settlement/activation authority.
-- Remaining evidence gap after this pass: audited Governor/Timelock design, real signatures/key custody, production content-addressed storage, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit remain external or later production evidence.
+- Remaining evidence gap after this pass: audited Governor/Timelock design, production signatures/key custody, production content-addressed storage, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit remain external or later production evidence.
 
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE13_20260521.md`
@@ -31,9 +35,9 @@
 
 ### Proposal Tooling
 - TypeScript proposal-builder files compile locally and now validate proposals through the Phase 13 JSON Schema using Ajv, apply non-canonical/canon-boundary checks, emit deterministic review packages, and expose `npm run governance:proposal`.
-- No real signature verification is implemented.
-- No real content-addressed storage upload/fetch is implemented.
-- No production duplicate-detection engine exists.
+- Local non-production Ed25519 signature verification is implemented by `npm run governance:proposal-custody`; production key custody and production signatures remain external evidence.
+- Local content-addressed storage upload/fetch rehearsal is implemented by `npm run governance:proposal-custody`; production content-addressed storage remains external evidence.
+- Local duplicate proposal ID/package hash detection is implemented through a non-production CAS index; the production duplicate-detection/moderation engine remains external evidence.
 - No production moderation pipeline exists.
 
 ### Indexer / Runtime

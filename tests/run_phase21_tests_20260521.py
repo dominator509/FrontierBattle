@@ -42,6 +42,7 @@ required = [
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
+    'tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts',
     'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json',
     'tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
@@ -184,6 +185,20 @@ for term in [
     '--package-out',
 ]:
     assert term in phase13_proposal_cli, f'Phase 13 governance proposal CLI missing term: {term}'
+
+phase13_proposal_custody_cli = (ROOT / 'tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_proposal_custody.v1',
+    'non_canonical_governance_proposal_custody_rehearsal',
+    'phase13_governance_proposal_package_hash',
+    'governance_proposal_signature_verified',
+    'governance_proposal_cas_upload_fetch_verified',
+    'governance_proposal_duplicate_index_updated',
+    'duplicate_proposal_id_detected',
+    'duplicate_package_hash_detected',
+    'LOCAL_PROPOSAL_CAS_INDEX_NOT_PRODUCTION_DUPLICATE_ENGINE',
+]:
+    assert term in phase13_proposal_custody_cli, f'Phase 13 governance proposal custody CLI missing term: {term}'
 
 phase13_proposal_breadth_matrix = (ROOT / 'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

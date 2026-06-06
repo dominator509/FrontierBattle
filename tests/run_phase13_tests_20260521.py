@@ -18,6 +18,7 @@ required = [
     f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts",
     f"tools/proposal-builder/phase13_proposal_packager_{VER}.ts",
     "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts",
+    "tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts",
     "tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
@@ -104,6 +105,20 @@ for phrase in [
     "--package-out",
 ]:
     assert phrase in cli, f"Phase 13 proposal CLI missing: {phrase}"
+
+proposal_custody_cli = (ROOT / "tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_proposal_custody.v1",
+    "non_canonical_governance_proposal_custody_rehearsal",
+    "phase13_governance_proposal_package_hash",
+    "governance_proposal_signature_verified",
+    "governance_proposal_cas_upload_fetch_verified",
+    "governance_proposal_duplicate_index_updated",
+    "duplicate_proposal_id_detected",
+    "duplicate_package_hash_detected",
+    "LOCAL_PROPOSAL_CAS_INDEX_NOT_PRODUCTION_DUPLICATE_ENGINE",
+]:
+    assert phrase in proposal_custody_cli, f"Phase 13 proposal custody CLI missing: {phrase}"
 
 proposal_breadth_matrix = (ROOT / "content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json").read_text(encoding="utf-8")
 for phrase in [

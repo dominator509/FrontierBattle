@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 13 Governance Proposal Custody CLI
+- Added a Phase 13 governance proposal custody CLI for local non-production Ed25519 package signing, signature verification, content-addressed package upload/fetch, and duplicate proposal/package detection.
+- Added `npm run governance:proposal-custody` and `npm run test:governance-proposal-custody`.
+- Extended Vitest and Phase 13/21 validation so signature verification, local CAS fetch verification, duplicate blocking, redacted key paths, and no canon/settlement/activation authority stay release-controlled locally.
+- Kept production key custody, production content-addressed storage, production duplicate detection/moderation, live governance submission, on-chain activation, audited Governor/Timelock design, legal review, and governance audit external.
+
 ## 2026-06-06 - Phase 15 Command Signature Verification
 - Added local non-production Ed25519 command signatures and participant SPKI public keys to the Phase 15 transport simulation matrix.
 - Updated the transport simulation harness to verify delivered command signatures before command acceptance and to report signed-command coverage.

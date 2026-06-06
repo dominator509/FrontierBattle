@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 13 Governance Proposal Custody CLI
+- Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.
+- The CLI signs deterministic proposal packages with local non-production Ed25519 keys, verifies signatures, writes/fetches packages through local CAS, and blocks duplicate proposal IDs/package hashes.
+- Extended Vitest plus Phase 13/21 static validation while keeping production key custody, production CAS, production duplicate detection/moderation, live governance submission, on-chain activation, legal review, and audits external.
+
 ## 2026-06-06 - Phase 15 Command Signature Verification
 - Extended the Phase 15 transport simulation matrix with non-production participant SPKI public keys and per-command Ed25519 fixture signatures.
 - Updated `networking/transport/phase15_transport_simulation_harness_20260606.ts` to verify delivered command signatures before commands reach `Phase15SessionRuntime`.
