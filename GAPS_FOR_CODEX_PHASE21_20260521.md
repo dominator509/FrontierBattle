@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 13 governance runtime display now interprets proposal mirror/indexer-diff snapshots without canon or activation authority; Phase 13 governance event indexing now decodes proposal/vote/status/timelock/activation/supersession logs into a rebuildable non-canonical governance mirror; Phase 14 visual asset-pack fetching now resolves local content-addressed visual packs, verifies bytes against manifest hashes, and blocks hash drift or authority claims before visual review readiness.
+- Filled locally in the latest pass: Phase 12 chunk streaming now fetches local chunk files/catalogs and streams neighbor rings without canon or settlement authority; Phase 13 governance runtime display now interprets proposal mirror/indexer-diff snapshots without canon or activation authority; Phase 13 governance event indexing now decodes proposal/vote/status/timelock/activation/supersession logs into a rebuildable non-canonical governance mirror; Phase 14 visual asset-pack fetching now resolves local content-addressed visual packs, verifies bytes against manifest hashes, and blocks hash drift or authority claims before visual review readiness.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 12 Local Chunk Streamer
+- Upgraded `engine/world-runtime/phase12_chunk_streamer_20260521.gd` from manual loaded-chunk registration to executable local chunk streaming.
+- Added local JSON file fetch, in-memory catalog fetch, chunk schema/key/content-hash/authority validation, neighbor-ring streaming, cache snapshots, and `CLIENT_CHUNK_STREAMER_NOT_CANONICAL` reports.
+- Extended Godot headless scaffold coverage to 36 checks and added Phase 12/21 validation markers so local chunk fetch/stream behavior stays release-controlled.
+- Remaining evidence gap after this pass: durable CDN/content-addressed chunk hosting, exported-build/device streaming performance evidence, production minimap polish, canonical location settlement, and platform/device QA remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Runtime Display Interpreter
 - Upgraded `engine/governance-runtime/phase13_governance_status_model_20260521.gd` from status-list helper to executable governance display interpretation.

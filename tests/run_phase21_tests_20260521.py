@@ -36,6 +36,7 @@ required = [
     'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
+    'engine/world-runtime/phase12_chunk_streamer_20260521.gd',
     'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json',
     'tools/world/phase12_region_content_breadth_matrix_20260606.ts',
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
@@ -576,6 +577,20 @@ for term in [
     'memory_exceeds_${budgetId}',
 ]:
     assert term in world_stress_tool, f'world streaming stress validator missing term: {term}'
+
+phase12_chunk_streamer = (ROOT / 'engine/world-runtime/phase12_chunk_streamer_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'phase12.chunk_stream_fetch.v1',
+    'phase12.chunk_stream_neighbor_ring.v1',
+    'phase12.chunk_stream_snapshot.v1',
+    'CLIENT_CHUNK_STREAMER_NOT_CANONICAL',
+    'fetch_chunk_from_file',
+    'fetch_chunk_from_catalog',
+    'stream_neighbor_ring',
+    'chunk_fetch_is_local_rehearsal_not_cdn_or_canonical_evidence',
+    'phase12_chunk_streamer_preserves_non_canonical_boundary',
+]:
+    assert term in phase12_chunk_streamer, f'Phase 12 chunk streamer missing term: {term}'
 
 region_content_matrix = (ROOT / 'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

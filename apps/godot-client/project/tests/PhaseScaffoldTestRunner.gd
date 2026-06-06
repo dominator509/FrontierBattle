@@ -25,6 +25,7 @@ func _init() -> void:
 	_test_rpg_extended_authority_models()
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
+	_test_phase12_chunk_streamer_local_fetch_runtime()
 	_test_network_session_replay_desync_boundaries()
 	_test_phase15_high_risk_session_matrix_fixture()
 	_test_phase16_hosting_reconnect_fallback_migration_boundaries()
@@ -38,7 +39,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 35 checks")
+		print("Godot phase scaffold tests passed: 36 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -1490,6 +1491,46 @@ func _test_world_region_and_chunk_runtime_boundaries() -> void:
 	var unsafe_anchor: Dictionary = chunk.get("encounter_anchors", [])[0].duplicate(true)
 	unsafe_anchor["reward_authority_class"] = "client_authoritative"
 	_expect(not encounter_model.validate_anchor(unsafe_anchor).is_empty(), "world encounter anchor rejects client reward authority")
+
+func _test_phase12_chunk_streamer_local_fetch_runtime() -> void:
+	var streamer = _load_repo_script("engine/world-runtime/phase12_chunk_streamer_20260521.gd").new()
+	var chunk: Dictionary = _read_repo_json("content/world-fixtures/dev_chunk_phase12_20260521.json")
+	var chunk_key := str(chunk.get("chunk_key", ""))
+	var file_fetch: Dictionary = streamer.fetch_chunk_from_file(_repo_path("content/world-fixtures/dev_chunk_phase12_20260521.json"), chunk_key)
+	_expect(file_fetch.get("schema_version") == "phase12.chunk_stream_fetch.v1", "phase12 chunk streamer emits fetch report schema")
+	_expect(file_fetch.get("ok") == true, "phase12 chunk streamer fetches local chunk file")
+	_expect(file_fetch.get("source") == "local_file", "phase12 chunk streamer reports local file source")
+	_expect(file_fetch.get("canonical_authority") == false, "phase12 chunk streamer file fetch is not canonical authority")
+	_expect(streamer.is_loaded(chunk_key), "phase12 chunk streamer caches fetched chunk")
+	var neighbor_key := "phase12/local_neighbor/1/0/0"
+	var origin := chunk.duplicate(true)
+	origin["chunk_key"] = "phase12/local_origin/0/0/0"
+	origin["neighbor_chunks"] = [neighbor_key]
+	origin["content_hash"] = "sha256:" + "1".repeat(64)
+	var neighbor := chunk.duplicate(true)
+	neighbor["chunk_key"] = neighbor_key
+	neighbor["neighbor_chunks"] = []
+	neighbor["content_hash"] = "sha256:" + "2".repeat(64)
+	var catalog := {
+		origin.get("chunk_key"): origin,
+		neighbor_key: neighbor
+	}
+	var ring: Dictionary = streamer.stream_neighbor_ring(str(origin.get("chunk_key")), catalog)
+	_expect(ring.get("schema_version") == "phase12.chunk_stream_neighbor_ring.v1", "phase12 chunk streamer emits neighbor-ring schema")
+	_expect(ring.get("ok") == true, "phase12 chunk streamer loads neighbor ring from catalog")
+	_expect(ring.get("checks", []).has("phase12_neighbor_ring_streamed"), "phase12 chunk streamer reports neighbor ring check")
+	_expect(ring.get("checks", []).has("phase12_chunk_streamer_preserves_non_canonical_boundary"), "phase12 chunk streamer reports non-canonical boundary check")
+	_expect(ring.get("loaded_chunk_keys", []).has(neighbor_key), "phase12 chunk streamer loads neighbor chunk")
+	var unsafe := chunk.duplicate(true)
+	unsafe["canonical_authority"] = true
+	var unsafe_validation: Dictionary = streamer.validate_chunk(chunk_key, unsafe)
+	_expect(not unsafe_validation.get("ok", true), "phase12 chunk streamer rejects canonical authority claims")
+	_expect(unsafe_validation.get("errors", []).has("chunk_claims_canonical_authority"), "phase12 chunk streamer reports canonical authority blocker")
+	var snapshot: Dictionary = streamer.streaming_snapshot()
+	_expect(snapshot.get("schema_version") == "phase12.chunk_stream_snapshot.v1", "phase12 chunk streamer emits cache snapshot")
+	_expect(snapshot.get("authority") == "CLIENT_CHUNK_STREAMER_NOT_CANONICAL", "phase12 chunk streamer declares non-canonical authority")
+	_expect(int(snapshot.get("loaded_chunk_count", 0)) >= 3, "phase12 chunk streamer snapshot counts loaded local chunks")
+	_expect(snapshot.get("settlement_authority") == false, "phase12 chunk streamer has no settlement authority")
 
 func _test_network_session_replay_desync_boundaries() -> void:
 	var relay = _load_repo_script("engine/network-runtime/phase15_command_relay_client_20260521.gd").new()

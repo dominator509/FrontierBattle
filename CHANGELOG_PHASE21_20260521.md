@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 12 Local Chunk Streamer
+- Upgraded the Phase 12 chunk streamer from manual cache registration to local JSON file fetch, in-memory catalog fetch, neighbor-ring streaming, and cache snapshots.
+- Added chunk schema/key/content-hash validation plus blockers for canonical or settlement authority claims.
+- Extended Godot headless scaffold coverage to 36 checks and added Phase 12/21 validation markers for local chunk fetch/stream behavior.
+- Kept durable CDN/content-addressed chunk hosting, exported-build/device streaming performance evidence, canonical location settlement, and platform/device QA external.
+
 ## 2026-06-06 - Phase 13 Governance Runtime Display Interpreter
 - Upgraded the Godot Phase 13 governance status model from status-list helper to executable proposal mirror and indexer-diff display interpretation.
 - Added runtime policy snapshots, status normalization, unsafe authority-claim blockers, and explicit `CLIENT_GOVERNANCE_STATUS_DISPLAY_NOT_CANONICAL` metadata.
