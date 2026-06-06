@@ -22,6 +22,7 @@ required = [
     f"content/network-fixtures/dev_network_command_phase15_{DATE}.json",
     f"content/network-fixtures/dev_network_match_result_phase15_{DATE}.json",
     "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json",
+    "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json",
 ]
 runtime = [
     "phase15_authoritative_validation_client_20260521.gd",
@@ -39,6 +40,7 @@ ts_files = [
     "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
     "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
+    "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
@@ -86,6 +88,25 @@ assert lootable_matrix["recent_pair_events"] >= matrix_fixture["risk_policy"]["r
 assert lootable_matrix["reward_attempt_value"] >= matrix_fixture["risk_policy"]["high_value_reward_threshold"]
 assert any("at_risk_inventory" not in command["risk_confirmations"] for command in lootable_matrix["commands"])
 assert any(command["distance_moved"] > 3 for command in lootable_matrix["commands"])
+transport_matrix = json.loads((ROOT / "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json").read_text(encoding="utf-8"))
+assert transport_matrix["schemaVersion"] == "phase15.transport_simulation_matrix.v1"
+assert transport_matrix["authority"] == "LOCAL_TRANSPORT_SIMULATION_NOT_DEPLOYED_RELAY"
+assert transport_matrix["canonicalAuthority"] is False
+assert transport_matrix["settlementAuthority"] is False
+for policy_key in [
+    "requiresLatencySimulation",
+    "requiresPacketLossSimulation",
+    "requiresReconnectSimulation",
+    "requiresDesyncRepairSimulation",
+    "requiresReplayEnforcement",
+]:
+    assert transport_matrix["validationPolicy"][policy_key] is True, f"transport matrix missing policy {policy_key}"
+assert transport_matrix["validationPolicy"]["clientCanSettleCanon"] is False
+transport_case_ids = {case["caseId"] for case in transport_matrix["cases"]}
+assert "coop_latency_reconnect_replay" in transport_case_ids
+assert "lootable_packet_loss_desync_repair_quarantine" in transport_case_ids
+assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in transport_matrix["cases"])
+assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
 
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
@@ -129,6 +150,18 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in risk_policy, f"risk policy missing local graph fixture term: {term}"
+transport_sim = (ROOT / "networking/transport/phase15_transport_simulation_harness_20260606.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.transport_simulation_report.v1",
+    "non_canonical_transport_simulation_harness",
+    "transport_capabilities_missing",
+    "packet_loss_simulation",
+    "reconnect_simulation",
+    "desync_repair_snapshot_submitted",
+    "deployed_relay_matchmaking_required_for_production",
+    "settlementAuthority: false",
+]:
+    assert term in transport_sim, f"transport simulation harness missing term: {term}"
 settlement = (ROOT / "engine/network-runtime" / f"phase15_settlement_pipeline_client_{DATE}.gd").read_text(encoding="utf-8")
 assert "canonical_change" in settlement and "false" in settlement.lower()
 

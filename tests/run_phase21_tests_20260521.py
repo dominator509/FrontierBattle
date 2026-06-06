@@ -25,6 +25,8 @@ required = [
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
+    'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
+    'networking/transport/phase15_transport_simulation_harness_20260606.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -196,6 +198,30 @@ for term in [
     'production_symbol_upload_service_required',
 ]:
     assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
+
+transport_matrix = (ROOT / 'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase15.transport_simulation_matrix.v1',
+    'LOCAL_TRANSPORT_SIMULATION_NOT_DEPLOYED_RELAY',
+    'requiresLatencySimulation',
+    'requiresPacketLossSimulation',
+    'requiresReconnectSimulation',
+    'requiresDesyncRepairSimulation',
+    'clientCanSettleCanon',
+]:
+    assert term in transport_matrix, f'Phase 15 transport matrix missing term: {term}'
+
+transport_sim = (ROOT / 'networking/transport/phase15_transport_simulation_harness_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.transport_simulation_report.v1',
+    'non_canonical_transport_simulation_harness',
+    'transport_capabilities_missing',
+    'packet_loss_simulation',
+    'reconnect_simulation',
+    'desync_repair_snapshot_submitted',
+    'deployed_relay_matchmaking_required_for_production',
+]:
+    assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

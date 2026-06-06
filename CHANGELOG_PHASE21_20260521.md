@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Networking Transport Simulation
+- Added a Phase 15 transport simulation matrix for latency, jitter, packet loss, reconnect/resume, desync repair, and replay-enforcement handoff coverage.
+- Added a TypeScript transport simulation harness plus npm scripts to execute scripted packets through the local session runtime and anti-cheat replay enforcer.
+- Extended Vitest, Phase 15 validation, and Phase 21 validation for required transport capabilities and explicit no-client-settlement authority.
+- Left deployed relay/matchmaking/session services, production transport/auth, live PvP/co-op validation, hosted replay validators, anti-cheat service enforcement, and settlement execution external.
+
 ## 2026-06-06 - Crash Symbol Evidence Plumbing
 - Added a Phase 18 Godot crash-hook smoke model that redacts crash messages, sensitive context keys, and recent log buffers before emitting local non-canonical telemetry evidence.
 - Added a TypeScript crash-symbol evidence CLI plus fixture for validating privacy-accepted crash reports, grouped crash summaries, uploaded symbol artifacts, source-map hashes, and dashboard-review readiness.

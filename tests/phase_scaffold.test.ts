@@ -27,6 +27,11 @@ import {
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
+  evaluatePhase15TransportSimulationMatrix,
+  parsePhase15TransportSimulationMatrix,
+  runPhase15TransportSimulationCli,
+} from "../networking/transport/phase15_transport_simulation_harness_20260606";
+import {
   acceptTelemetryReport,
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
@@ -4658,6 +4663,99 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(replayDecision.clientSettlementAllowed).toBe(false);
+  });
+
+  it("runs Phase 15 transport simulation through latency, loss, reconnect, and replay enforcement", async () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const report = evaluatePhase15TransportSimulationMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.transport_simulation_report.v1",
+      authority: "non_canonical_transport_simulation_harness",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      caseCount: 2,
+      passedCaseCount: 2,
+      blockedCaseCount: 0,
+      blockers: [],
+    });
+    expect(report.coveredCapabilities).toEqual([
+      "desync_repair_simulation",
+      "latency_simulation",
+      "packet_loss_simulation",
+      "reconnect_simulation",
+      "replay_enforcement",
+    ]);
+    const coOp = report.caseReports.find((item) => item.caseId === "coop_latency_reconnect_replay");
+    const lootable = report.caseReports.find((item) => item.caseId === "lootable_packet_loss_desync_repair_quarantine");
+    expect(coOp).toMatchObject({
+      status: "passed",
+      acceptedCommandCount: 3,
+      droppedPacketCount: 1,
+      desyncDetectedBeforeRepair: false,
+      replayEnforcementGate: "validator_review",
+    });
+    expect(lootable).toMatchObject({
+      status: "passed",
+      acceptedCommandCount: 3,
+      droppedPacketCount: 1,
+      desyncDetectedBeforeRepair: true,
+      repairEvidenceSubmitted: true,
+      replayEnforcementGate: "quarantine",
+    });
+    expect(lootable?.checks).toContain("desync_repair_snapshot_submitted");
+    expect(lootable?.checks).toContain("settlement_quarantined_pending_replay_review");
+    for (const caseReport of report.caseReports) {
+      expect(caseReport.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(caseReport.transportTranscriptHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(caseReport.replayEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+
+    let stdout = "";
+    const cliReport = await runPhase15TransportSimulationCli(["--pretty"], {
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: () => undefined,
+    });
+    expect(cliReport.status).toBe("passed");
+    expect(stdout).toContain("phase15.transport_simulation_report.v1");
+  });
+
+  it("blocks Phase 15 transport simulation when capabilities or authority boundaries are missing", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      canonicalAuthority: true as false,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanSettleCanon: true,
+        requiresPacketLossSimulation: false,
+      },
+      cases: [
+        {
+          ...matrix.cases[0],
+          transportProfile: {
+            ...matrix.cases[0].transportProfile,
+            packetLossPattern: ["deliver"],
+          },
+          expected: {
+            ...matrix.cases[0].expected,
+            droppedPacketCount: 1,
+          },
+        },
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("matrix_claims_canonical_authority");
+    expect(blocked.blockers).toContain("matrix_policy_allows_client_settlement");
+    expect(blocked.blockers).toContain("matrix_policy_missing_packet_loss_simulation");
+    expect(blocked.blockers).toContain("transport_capabilities_missing");
+    expect(blocked.missingCapabilities).toContain("packet_loss_simulation");
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

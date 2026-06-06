@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: stronger trusted-record reuse across visual/canon/content manifests, deeper production combat/RPG/world balance and playtest fixture depth, networking transport simulation, broader locale expansion beyond `en_US`, deeper device-level accessibility QA, and precise external-evidence operator checklists.
+- Still internally fillable: stronger trusted-record reuse across visual/canon/content manifests, deeper production combat/RPG/world balance and playtest fixture depth, broader locale expansion beyond `en_US`, deeper device-level accessibility QA, and precise external-evidence operator checklists.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Networking Transport Simulation
+- Added `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json`, a non-canonical Phase 15 transport simulation matrix covering local latency, jitter, packet loss, reconnect/resume, desync repair snapshot submission, and replay-enforcement handoff for co-op PvE and lootable arena sessions.
+- Added `networking/transport/phase15_transport_simulation_harness_20260606.ts`, `npm run network:transport-sim`, and `npm run test:network-transport` so scripted transport packets execute through `Phase15SessionRuntime`, produce deterministic transport transcript/replay hashes, and route the resulting replay evidence through Phase 15 anti-cheat enforcement.
+- Extended Vitest plus Phase 15 and Phase 21 validation so missing transport capabilities, unsafe client-settlement authority, missing packet loss/reconnect/desync repair coverage, and replay-enforcement drift fail locally.
+- Remaining local code gap after this pass: broader session fixture families and deeper Godot-facing network UI around live transport status. Real deployed relay/matchmaking/session services, production transport/auth, live PvP/co-op tests, validator replay services, anti-cheat enforcement service, and settlement execution remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Crash Symbol Evidence Plumbing
 - Added `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`, a Godot crash-hook smoke model that builds sanitized Phase 18 telemetry reports from runtime context, redacts sensitive message/context/log-buffer content, emits deterministic crash-hook hashes, and explicitly requires source-map and symbol-artifact evidence before production review.

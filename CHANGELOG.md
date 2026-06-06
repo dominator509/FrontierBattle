@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Networking Transport Simulation
+- Added `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json` for local Phase 15 latency, packet-loss, reconnect, desync-repair, and replay-enforcement simulation.
+- Added `networking/transport/phase15_transport_simulation_harness_20260606.ts`, `npm run network:transport-sim`, and `npm run test:network-transport`.
+- Runs scripted transport delivery through `Phase15SessionRuntime`, emits deterministic transcript/replay hashes, and gates replay evidence through the Phase 15 anti-cheat enforcer.
+- Kept real relay/matchmaking/session hosting, production auth/transport, live PvP/co-op tests, validator replay services, anti-cheat service enforcement, and settlement execution external.
+
 ## 2026-06-06 - Crash Symbol Evidence Plumbing
 - Added `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` for sanitized Godot crash-hook smoke payloads with deterministic hashes and source-map/symbol requirements.
 - Added `telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts`, a fixture, `npm run telemetry:crash-symbols`, and `npm run test:telemetry-symbols`.

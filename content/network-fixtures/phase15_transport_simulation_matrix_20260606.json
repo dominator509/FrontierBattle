@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "phase15.transport_simulation_matrix.v1",
+  "matrixId": "phase15_transport_simulation_matrix_20260606",
+  "authority": "LOCAL_TRANSPORT_SIMULATION_NOT_DEPLOYED_RELAY",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresLatencySimulation": true,
+    "requiresPacketLossSimulation": true,
+    "requiresReconnectSimulation": true,
+    "requiresDesyncRepairSimulation": true,
+    "requiresReplayEnforcement": true,
+    "clientCanSettleCanon": false
+  },
+  "cases": [
+    {
+      "caseId": "coop_latency_reconnect_replay",
+      "sessionConfig": {
+        "sessionId": "transport-coop-20260606",
+        "sessionType": "co_op_pve",
+        "participants": ["alpha", "beta"],
+        "canonManifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rulesetHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "preStateHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "reconnectGraceMs": 20000,
+        "createdAtMs": 1000
+      },
+      "transportProfile": {
+        "region": "local-sim-us-west",
+        "latencyMs": 120,
+        "jitterMs": 15,
+        "packetLossRate": 0.25,
+        "packetLossPattern": ["deliver", "drop", "deliver", "deliver"],
+        "reconnectAtMs": 3500,
+        "resyncSnapshotHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "commands": [
+        {
+          "participantId": "alpha",
+          "characterId": "alpha-ranger",
+          "sequence": 1,
+          "commandType": "MOVE_UNIT",
+          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 1, "y": 0 } },
+          "clientTimestampMs": 1100,
+          "previousHashSource": "pre_state"
+        },
+        {
+          "participantId": "beta",
+          "characterId": "beta-mender",
+          "sequence": 1,
+          "commandType": "BASIC_ATTACK",
+          "payload": { "target": "training-drone" },
+          "clientTimestampMs": 1150,
+          "previousHashSource": "pre_state"
+        },
+        {
+          "participantId": "beta",
+          "characterId": "beta-mender",
+          "sequence": 1,
+          "commandType": "BASIC_ATTACK",
+          "payload": { "target": "training-drone" },
+          "clientTimestampMs": 1300,
+          "previousHashSource": "pre_state"
+        },
+        {
+          "participantId": "alpha",
+          "characterId": "alpha-ranger",
+          "sequence": 2,
+          "commandType": "MOVE_UNIT",
+          "payload": { "from": { "x": 1, "y": 0 }, "to": { "x": 2, "y": 0 } },
+          "clientTimestampMs": 1600,
+          "previousHashSource": "last_participant_command"
+        }
+      ],
+      "disconnects": [{ "participantId": "alpha", "atMs": 3000, "reconnectAtMs": 3500 }],
+      "postStateHashes": {
+        "alpha": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "beta": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "expected": {
+        "status": "passed",
+        "acceptedCommandCount": 3,
+        "droppedPacketCount": 1,
+        "reconnectAccepted": true,
+        "desyncDetectedBeforeRepair": false,
+        "settlementGate": "validator_review"
+      }
+    },
+    {
+      "caseId": "lootable_packet_loss_desync_repair_quarantine",
+      "sessionConfig": {
+        "sessionId": "transport-lootable-20260606",
+        "sessionType": "lootable_arena",
+        "participants": ["alpha", "beta"],
+        "canonManifestHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "rulesetHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "preStateHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "reconnectGraceMs": 10000,
+        "requiredRiskConfirmations": ["lootable_match", "at_risk_inventory"],
+        "createdAtMs": 2000
+      },
+      "transportProfile": {
+        "region": "local-sim-us-east",
+        "latencyMs": 180,
+        "jitterMs": 40,
+        "packetLossRate": 0.33,
+        "packetLossPattern": ["deliver", "deliver", "drop", "deliver"],
+        "reconnectAtMs": 7000,
+        "resyncSnapshotHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "commands": [
+        {
+          "participantId": "alpha",
+          "characterId": "alpha-duelist",
+          "sequence": 1,
+          "commandType": "MOVE_UNIT",
+          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 1, "y": 1 } },
+          "clientTimestampMs": 2100,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": ["lootable_match", "at_risk_inventory"]
+        },
+        {
+          "participantId": "beta",
+          "characterId": "beta-raider",
+          "sequence": 1,
+          "commandType": "MOVE_UNIT",
+          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 8, "y": 0 } },
+          "clientTimestampMs": 2200,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": ["lootable_match", "at_risk_inventory"]
+        },
+        {
+          "participantId": "alpha",
+          "characterId": "alpha-duelist",
+          "sequence": 2,
+          "commandType": "BASIC_ATTACK",
+          "payload": { "target": "beta-raider" },
+          "clientTimestampMs": 2300,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": ["lootable_match", "at_risk_inventory"]
+        },
+        {
+          "participantId": "alpha",
+          "characterId": "alpha-duelist",
+          "sequence": 2,
+          "commandType": "BASIC_ATTACK",
+          "payload": { "target": "beta-raider" },
+          "clientTimestampMs": 2500,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": ["lootable_match", "at_risk_inventory"]
+        }
+      ],
+      "disconnects": [{ "participantId": "beta", "atMs": 6000, "reconnectAtMs": 7000 }],
+      "postStateHashes": {
+        "alpha": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "beta": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "repairPostStateHashes": {
+        "alpha": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "beta": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      "expected": {
+        "status": "passed",
+        "acceptedCommandCount": 3,
+        "droppedPacketCount": 1,
+        "reconnectAccepted": true,
+        "desyncDetectedBeforeRepair": true,
+        "settlementGate": "quarantine"
+      }
+    }
+  ]
+}
