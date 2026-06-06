@@ -7,10 +7,17 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 14 visual asset-pack fetching now resolves local content-addressed visual packs, verifies bytes against manifest hashes, and blocks hash drift or authority claims before visual review readiness.
+- Filled locally in the latest pass: Phase 13 governance event indexing now decodes proposal/vote/status/timelock/activation/supersession logs into a rebuildable non-canonical governance mirror; Phase 14 visual asset-pack fetching now resolves local content-addressed visual packs, verifies bytes against manifest hashes, and blocks hash drift or authority claims before visual review readiness.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Event Indexer
+- Added a concrete Phase 13 governance event mirror in `indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts`.
+- `Phase13GovernanceEventStore` now accepts decoded governance proposal, vote, status, timelock, activation, and supersession events, rejects out-of-order mirror updates, accumulates vote totals, and emits `phase13.governance_indexer_diff.v1` with `canonicalAuthority: false` and `activationAuthority: false`.
+- `decodePhase13GovernanceRegistryLog` decodes current `GovernanceProposalRegistry` logs and the older Phase 13 scaffold registry logs so local indexer replay is executable instead of placeholder-only.
+- Extended Vitest plus Phase 13 and Phase 21 validation markers so the historical governance-indexer-placeholder gap is tracked directly.
+- Remaining evidence gap after this pass: live deployed governance event ingestion, production storage/indexer deployment, on-chain activation authority, Governor/Timelock audit, moderation/legal review, and production governance operations remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 08 Title Expected-Data Compose Smoke
 - Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--expect-title-id` and `--expect-title-owner`.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 13 Governance Event Indexer
+- Added a Phase 13 governance event mirror with log decoding for proposal creation, voting, status changes, timelocks, activation, and supersession events.
+- The mirror emits deterministic non-canonical diffs, tracks vote totals/status changes, rejects out-of-order updates, and exposes explicit no-canon/no-activation authority.
+- Extended Vitest plus Phase 13/21 static validation while keeping live deployed governance ingestion, Governor/Timelock activation, audit, moderation/legal review, and production governance operations external.
+
 ## 2026-06-06 - Phase 14 Visual Asset Pack Fetch
 - Added `tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts`, `npm run visual:asset-pack-fetch`, and `npm run test:visual-asset-fetch`.
 - Fetches Phase 14 visual asset packs from local content-addressed storage or mirrors, verifies bytes against manifest `sha256:` hashes, redacts local CAS paths, and blocks hash drift or authority claims.

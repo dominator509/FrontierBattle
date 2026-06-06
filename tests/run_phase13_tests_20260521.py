@@ -145,9 +145,23 @@ for phrase in [
 ]:
     assert phrase in proposal_breadth_tool, f"Phase 13 proposal breadth validator missing: {phrase}"
 
+governance_indexer = (ROOT / f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_indexer_diff.v1",
+    "non_canonical_governance_indexer_mirror",
+    "decodePhase13GovernanceRegistryLog",
+    "Phase13GovernanceEventStore",
+    "ProposalVoteCast",
+    "ProposalActivated",
+    "governance_indexer_is_rebuildable_not_canonical",
+    "governance_indexer_cannot_activate_or_approve_canon",
+    "isPhase13GovernanceIndexerCanonicalAuthority",
+]:
+    assert phrase in governance_indexer, f"Phase 13 governance indexer missing: {phrase}"
+
 # Contract scaffolds must disclaim production authority and emit events
 contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
 for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
-print("Phase 13 validation passed: 10 check groups passed.")
+print("Phase 13 validation passed: 11 check groups passed.")

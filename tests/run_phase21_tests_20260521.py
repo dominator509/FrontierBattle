@@ -44,6 +44,7 @@ required = [
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts',
+    'indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts',
     'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json',
     'tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
@@ -236,6 +237,20 @@ for term in [
     'governance_proposal_cases_packaged',
 ]:
     assert term in phase13_proposal_breadth_tool, f'Phase 13 governance proposal breadth validator missing term: {term}'
+
+phase13_governance_indexer = (ROOT / 'indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_indexer_diff.v1',
+    'non_canonical_governance_indexer_mirror',
+    'decodePhase13GovernanceRegistryLog',
+    'Phase13GovernanceEventStore',
+    'ProposalVoteCast',
+    'ProposalActivated',
+    'governance_indexer_is_rebuildable_not_canonical',
+    'governance_indexer_cannot_activate_or_approve_canon',
+    'isPhase13GovernanceIndexerCanonicalAuthority',
+]:
+    assert term in phase13_governance_indexer, f'Phase 13 governance indexer missing term: {term}'
 
 localized_runtime_surfaces = {
     'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd': [

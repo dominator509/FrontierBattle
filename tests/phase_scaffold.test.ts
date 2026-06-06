@@ -19,6 +19,15 @@ import {
   runPhase13GovernanceProposalBreadthMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
 import {
+  decodePhase13GovernanceRegistryLog,
+  GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
+  GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
+  GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
+  isPhase13GovernanceIndexerCanonicalAuthority,
+  PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+  Phase13GovernanceEventStore,
+} from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
+import {
   evaluatePhase10EncounterArchetypeMatrix,
   parsePhase10EncounterArchetypeMatrix,
   PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
@@ -1131,6 +1140,175 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("proposal-breadth.json")).toContain("phase13.governance_proposal_breadth_matrix_report.v1");
     expect(writes.get("proposal-breadth.json")).toContain("emergency_pause");
     expect(writes.get("proposal-breadth.json")).toContain("\"activationAuthority\": false");
+  });
+
+  it("indexes Phase 13 governance proposal events into a non-canonical mirror", async () => {
+    const store = new Phase13GovernanceEventStore();
+    const proposalId = "0x" + "a".repeat(64);
+    const proposer = "0x1111111111111111111111111111111111111111";
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 100,
+      transactionHash: "0x" + "1".repeat(64),
+      logIndex: 1,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      manifestHash: `sha256:${"b".repeat(64)}`,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalCreated",
+        targetRecordId: "0x" + "c".repeat(64),
+        proposer,
+        votingStartsAt: "100",
+        votingEndsAt: "200",
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 101,
+      transactionHash: "0x" + "2".repeat(64),
+      logIndex: 2,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalVoteCast",
+        voter: "0x3333333333333333333333333333333333333333",
+        supportVote: true,
+        weight: "7",
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 102,
+      transactionHash: "0x" + "3".repeat(64),
+      logIndex: 3,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalStatusChanged",
+        previousStatus: "PROPOSED",
+        nextStatus: "APPROVED",
+        reasonHash: "0x" + "d".repeat(64),
+      },
+    });
+
+    expect(store.getProposal(proposalId)).toMatchObject({
+      proposalId,
+      proposer,
+      manifestHash: `sha256:${"b".repeat(64)}`,
+      status: "APPROVED",
+      previousStatus: "PROPOSED",
+      yesVotes: "7",
+      noVotes: "0",
+      voteCount: 1,
+      canonicalAuthority: false,
+      lastEventName: "ProposalStatusChanged",
+    });
+    expect(store.getVotes(proposalId)).toHaveLength(1);
+    const diff = store.createDiff("phase13-governance-empty", 84532);
+    expect(diff).toMatchObject({
+      schemaVersion: "phase13.governance_indexer_diff.v1",
+      authority: "non_canonical_governance_indexer_mirror",
+      chainId: 84532,
+      canonicalAuthority: false,
+      activationAuthority: false,
+    });
+    expect(diff.changedProposals).toHaveLength(1);
+    expect(diff.changedVotes).toHaveLength(1);
+    expect(diff.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
+    expect(isPhase13GovernanceIndexerCanonicalAuthority()).toBe(false);
+  });
+
+  it("decodes Phase 13 governance registry logs and rejects out-of-order mirror updates", async () => {
+    const proposalId = "0x" + "4".repeat(64);
+    const targetRecordId = "0x" + "5".repeat(64);
+    const manifestHash = "0x" + "6".repeat(64);
+    const proposer = "0x7777777777777777777777777777777777777777";
+    const voter = "0x8888888888888888888888888888888888888888";
+    const created = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x64",
+        transactionHash: "0x" + "a".repeat(64),
+        logIndex: "0x1",
+        topics: [GOVERNANCE_PROPOSAL_CREATED_TOPIC0, proposalId, targetRecordId, abiAddress(proposer)],
+        data: abiWords([manifestHash, abiUint(100), abiUint(200)]),
+      },
+      { chainId: 84532 },
+    );
+    expect(created).toMatchObject({
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      manifestHash: `sha256:${"6".repeat(64)}`,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalCreated",
+        targetRecordId,
+        proposer,
+        votingStartsAt: "100",
+        votingEndsAt: "200",
+      },
+    });
+
+    const vote = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x65",
+        transactionHash: "0x" + "b".repeat(64),
+        logIndex: "0x2",
+        topics: [GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0, proposalId, abiAddress(voter)],
+        data: abiWords([abiUint(1), abiUint(9)]),
+      },
+      { chainId: 84532 },
+    );
+    const status = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x66",
+        transactionHash: "0x" + "c".repeat(64),
+        logIndex: "0x3",
+        topics: [GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0, proposalId],
+        data: abiWords([abiUint(2), abiUint(5)]),
+      },
+      { chainId: 84532 },
+    );
+    const activated = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x67",
+        transactionHash: "0x" + "d".repeat(64),
+        logIndex: "0x4",
+        topics: [PHASE13_PROPOSAL_ACTIVATED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "e".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    expect(vote?.payload).toMatchObject({ eventName: "ProposalVoteCast", supportVote: true, weight: "9" });
+    expect(status?.payload).toMatchObject({
+      eventName: "ProposalStatusChanged",
+      previousStatus: "PROPOSED",
+      nextStatus: "APPROVED",
+    });
+    expect(activated).toMatchObject({ kind: "GOVERNANCE_PROPOSAL_APPROVED" });
+
+    const store = new Phase13GovernanceEventStore();
+    await expect(store.acceptVerifiedEvent(vote!)).rejects.toThrow("unknown governance proposal");
+    await store.acceptVerifiedEvent(created!);
+    await store.acceptVerifiedEvent(vote!);
+    await store.acceptVerifiedEvent(status!);
+    await store.acceptVerifiedEvent(activated!);
+    expect(store.getProposal(proposalId)).toMatchObject({
+      status: "ACTIVE",
+      previousStatus: "APPROVED",
+      yesVotes: "9",
+      contentPackageHash: "0x" + "e".repeat(64),
+      lastEventName: "ProposalActivated",
+    });
   });
 
   it("validates Phase 10 encounter archetype matrix coverage", () => {

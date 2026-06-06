@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 13 Governance Event Indexer
+- Added a Phase 13 governance event mirror and log decoder for proposal creation, voting, status changes, timelocks, activation, and supersession events.
+- `Phase13GovernanceEventStore` emits deterministic non-canonical governance indexer diffs, tracks vote totals/status changes, rejects out-of-order updates, and keeps canon/activation authority false.
+- Extended Vitest plus Phase 13/21 validation so the governance-indexer-placeholder gap is now locally guarded.
+- Kept live deployed governance ingestion, Governor/Timelock activation, audit, production storage, moderation/legal review, and production governance operations external.
+
 ## 2026-06-06 - Phase 14 Visual Asset Pack Fetch
 - Added a Phase 14 visual asset-pack fetcher for local content-addressed visual pack retrieval and byte-hash verification.
 - Added `npm run visual:asset-pack-fetch` and `npm run test:visual-asset-fetch`.
