@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "phase11.progression_edge_matrix.v1",
+  "matrixId": "phase11_progression_edge_matrix_20260606",
+  "authority": "CLIENT_RPG_PROGRESSION_EDGE_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresXpMonotonicity": true,
+    "requiresNegativeXpClamp": true,
+    "requiresMaxLevelCap": true,
+    "requiresBuildLegalityCases": true,
+    "clientCanApplyOfficialProgression": false,
+    "clientCanApplyOfficialRewards": false,
+    "clientCanSettleCanon": false
+  },
+  "xpCurve": {
+    "maxScaffoldLevel": 20,
+    "formula": "level * level * 100",
+    "authorityNote": "XP candidates are not canonical until validated when rewards matter."
+  },
+  "xpEdgeCases": [
+    {
+      "caseId": "negative_total_clamps_to_level_one",
+      "currentXp": -50,
+      "delta": 0,
+      "expectedBeforeLevel": 1,
+      "expectedAfterXp": 0,
+      "expectedAfterLevel": 1,
+      "expectedLevelsGained": 0,
+      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "below_threshold_stays_level_one",
+      "currentXp": 399,
+      "delta": 0,
+      "expectedBeforeLevel": 1,
+      "expectedAfterXp": 399,
+      "expectedAfterLevel": 1,
+      "expectedLevelsGained": 0,
+      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "exact_level_two_threshold",
+      "currentXp": 399,
+      "delta": 1,
+      "expectedBeforeLevel": 1,
+      "expectedAfterXp": 400,
+      "expectedAfterLevel": 2,
+      "expectedLevelsGained": 1,
+      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "multi_level_gain_is_bounded_candidate",
+      "currentXp": 90,
+      "delta": 910,
+      "expectedBeforeLevel": 1,
+      "expectedAfterXp": 1000,
+      "expectedAfterLevel": 3,
+      "expectedLevelsGained": 2,
+      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "negative_delta_never_underflows",
+      "currentXp": 250,
+      "delta": -999,
+      "expectedBeforeLevel": 1,
+      "expectedAfterXp": 0,
+      "expectedAfterLevel": 1,
+      "expectedLevelsGained": 0,
+      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "caseId": "max_level_cap_holds",
+      "currentXp": 999999,
+      "delta": 100000,
+      "expectedBeforeLevel": 20,
+      "expectedAfterXp": 1099999,
+      "expectedAfterLevel": 20,
+      "expectedLevelsGained": 0,
+      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "buildLegalityCases": [
+    {
+      "caseId": "human_engineer_systems_allowed",
+      "character": {
+        "speciesId": "human_terran",
+        "classId": "engineer",
+        "level": 3
+      },
+      "classDefinition": {
+        "classId": "engineer",
+        "allowedSkillTrees": ["systems", "fieldcraft"]
+      },
+      "speciesDefinition": {
+        "speciesId": "human_terran",
+        "allowedEquipmentTags": ["tool", "sidearm"]
+      },
+      "equipmentRefs": ["field_tool"],
+      "equipmentTags": ["tool"],
+      "skillTrees": ["systems"],
+      "expectedLegality": "allowed",
+      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "fixtureHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+      "caseId": "species_mismatch_blocked",
+      "character": {
+        "speciesId": "android_synthetic",
+        "classId": "engineer",
+        "level": 3
+      },
+      "classDefinition": {
+        "classId": "engineer",
+        "allowedSkillTrees": ["systems"]
+      },
+      "speciesDefinition": {
+        "speciesId": "human_terran",
+        "allowedEquipmentTags": ["tool"]
+      },
+      "equipmentRefs": ["field_tool"],
+      "equipmentTags": ["tool"],
+      "skillTrees": ["systems"],
+      "expectedLegality": "blocked",
+      "expectedErrors": ["species_definition_mismatch"],
+      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "fixtureHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    {
+      "caseId": "skill_tree_not_allowed_blocked",
+      "character": {
+        "speciesId": "human_terran",
+        "classId": "engineer",
+        "level": 3
+      },
+      "classDefinition": {
+        "classId": "engineer",
+        "allowedSkillTrees": ["systems"]
+      },
+      "speciesDefinition": {
+        "speciesId": "human_terran",
+        "allowedEquipmentTags": ["tool"]
+      },
+      "equipmentRefs": ["field_tool"],
+      "equipmentTags": ["tool"],
+      "skillTrees": ["psionics"],
+      "expectedLegality": "blocked",
+      "expectedErrors": ["skill_tree_not_allowed:psionics"],
+      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "fixtureHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    {
+      "caseId": "species_equipment_tag_restricted",
+      "character": {
+        "speciesId": "grey_zeta",
+        "classId": "operator",
+        "level": 4
+      },
+      "classDefinition": {
+        "classId": "operator",
+        "allowedSkillTrees": ["psionics", "systems"]
+      },
+      "speciesDefinition": {
+        "speciesId": "grey_zeta",
+        "allowedEquipmentTags": ["psionic_tool"]
+      },
+      "equipmentRefs": ["iron_great_axe"],
+      "equipmentTags": ["heavy_melee"],
+      "skillTrees": ["psionics"],
+      "expectedLegality": "blocked",
+      "expectedErrors": ["equipment_tag_not_allowed:heavy_melee"],
+      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "fixtureHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

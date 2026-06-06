@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 11 Progression Edge Matrix
+- Added a Phase 11 local progression edge matrix for XP clamp/cap/threshold behavior and build-legality drift checks.
+- Added a TypeScript validator plus `npm run rpg:progression-edges` and `npm run test:rpg-progression-edges`.
+- Extended Vitest and Phase 11/21 validation for required XP edge cases, species/class/equipment/skill legality cases, deterministic hashes, validator/indexer review boundaries, and no client authority over rewards/progression/settlement.
+- Kept final production balance tuning, real playtest telemetry, hosted validator/indexer reward review, official progression/reward settlement, and economy approval external.
+
 ## 2026-06-06 - Phase 12 Minimap Render Polish
 - Expanded the mounted Phase 12 Godot world map with a native `MinimapGrid` renderer instead of count-only minimap text.
 - Added per-chunk safety color tokens, text symbols, tooltips, selected-chunk tracking, deterministic `phase12.minimap_render.v1` snapshots, and render hashes.

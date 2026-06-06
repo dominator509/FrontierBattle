@@ -204,6 +204,12 @@ import {
   runPhase21WorldStreamingStressMatrixCli,
 } from "../tools/world/phase21_world_streaming_stress_matrix_20260606";
 import {
+  evaluatePhase11ProgressionEdgeMatrix,
+  parsePhase11ProgressionEdgeMatrix,
+  PHASE11_PROGRESSION_EDGE_MATRIX_PATH,
+  runPhase11ProgressionEdgeMatrixCli,
+} from "../tools/rpg/phase11_progression_edge_matrix_20260606";
+import {
   buildPhase21OnChainSettlementPackage,
   isPhase21OnChainSettlementPackageCanonicalAuthority,
   type Phase21EconomyBalanceDelta,
@@ -1097,6 +1103,99 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(stdout).toContain("phase21.manifest_trust_bundle_report.v1");
     expect(stdout).toContain("phase09_gui_dev_manifest");
+  });
+
+  it("validates Phase 11 progression edge matrix coverage", () => {
+    const matrix = parsePhase11ProgressionEdgeMatrix(readFileSync(PHASE11_PROGRESSION_EDGE_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase11ProgressionEdgeMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase11.progression_edge_matrix_check.v1",
+      authority: "non_canonical_rpg_progression_edge_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingXpEdgeCaseIds: [],
+      missingBuildCaseIds: [],
+    });
+    expect(report.xpEdgeCaseCount).toBeGreaterThanOrEqual(6);
+    expect(report.buildLegalityCaseCount).toBeGreaterThanOrEqual(4);
+    expect(report.checks).toContain("xp_negative_values_clamped");
+    expect(report.checks).toContain("xp_max_level_cap_enforced");
+    expect(report.checks).toContain("build_legality_allowed_case_present");
+    expect(report.checks).toContain("build_legality_blocked_case_present");
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.xpResults.find((item) => item.caseId === "exact_level_two_threshold")).toMatchObject({
+      afterXp: 400,
+      afterLevel: 2,
+      levelsGained: 1,
+      passed: true,
+    });
+    expect(report.xpResults.find((item) => item.caseId === "max_level_cap_holds")?.afterLevel).toBe(20);
+    expect(report.buildResults.find((item) => item.caseId === "species_equipment_tag_restricted")).toMatchObject({
+      legal: false,
+      passed: true,
+    });
+  });
+
+  it("blocks Phase 11 progression edge matrices with unsafe authority or formula drift", async () => {
+    const matrix = parsePhase11ProgressionEdgeMatrix(readFileSync(PHASE11_PROGRESSION_EDGE_MATRIX_PATH, "utf8"));
+    const unsafe = {
+      ...matrix,
+      canonicalAuthority: true,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanApplyOfficialProgression: true,
+      },
+      xpCurve: {
+        ...matrix.xpCurve,
+        formula: "linear" as const,
+      },
+      xpEdgeCases: matrix.xpEdgeCases.filter((item) => item.caseId !== "max_level_cap_holds"),
+    };
+    const report = evaluatePhase11ProgressionEdgeMatrix(
+      unsafe as unknown as Parameters<typeof evaluatePhase11ProgressionEdgeMatrix>[0],
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("matrix_claims_canonical_authority");
+    expect(report.blockers).toContain("policy_allows_official_progression");
+    expect(report.blockers).toContain("xp_formula_drift");
+    expect(report.blockers).toContain("matrix_missing_required_xp_edge_cases");
+    expect(report.missingXpEdgeCaseIds).toContain("max_level_cap_holds");
+
+    const tempDir = await mkdtemp(join(tmpdir(), "phase11-progression-edge-"));
+    try {
+      const matrixPath = join(tempDir, "progression-edge.json");
+      const reportPath = join(tempDir, "progression-edge-report.json");
+      await writeFile(matrixPath, JSON.stringify(unsafe), "utf8");
+      const cliReport = await runPhase11ProgressionEdgeMatrixCli(
+        ["--matrix", matrixPath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      expect(cliReport.status).toBe("blocked");
+      expect(await readFile(reportPath, "utf8")).toContain("policy_allows_official_progression");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the Phase 11 progression edge matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase11ProgressionEdgeMatrixCli(["--matrix", PHASE11_PROGRESSION_EDGE_MATRIX_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase11.progression_edge_matrix_check.v1");
+    expect(output.join("")).toContain("phase11_progression_edge_matrix_20260606");
   });
 
   it("validates Phase 21 gameplay breadth matrix coverage", () => {

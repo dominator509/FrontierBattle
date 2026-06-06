@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 11 Progression Edge Matrix
+- Added `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json` for local non-canonical XP/level and build-legality edge coverage.
+- Added `tools/rpg/phase11_progression_edge_matrix_20260606.ts`, `npm run rpg:progression-edges`, and `npm run test:rpg-progression-edges`.
+- Validates negative XP clamp, exact threshold leveling, bounded multi-level gains, max-level cap, species/class/equipment/skill legality, deterministic hashes, and no client reward/progression/settlement authority.
+- Extended Vitest plus Phase 11/21 static validation while keeping production balance approval, hosted validator/indexer review, live risk feeds, official rewards/progression, and economy settlement external.
+
 ## 2026-06-06 - Phase 12 Minimap Render Polish
 - Expanded the Godot Phase 12 world map from minimap count text into a native `MinimapGrid` with per-chunk cells.
 - Added safety color tokens, text symbols, tooltips, selected-chunk tracking, deterministic `phase12.minimap_render.v1` snapshots, and render hashes.

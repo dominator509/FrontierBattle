@@ -18,7 +18,9 @@ required = [
     f"content/schemas/rpg_character_manifest_phase11_{VERSION}.schema.json",
     f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json",
     f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json",
+    "content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json",
     "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
+    "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
@@ -89,6 +91,35 @@ if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash"
     errors.append("character fixture build_hash must be content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
+progression_edge_matrix_text = (ROOT/"content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json").read_text(encoding="utf-8")
+for marker in [
+    "phase11.progression_edge_matrix.v1",
+    "CLIENT_RPG_PROGRESSION_EDGE_FIXTURE_NOT_CANONICAL",
+    "negative_total_clamps_to_level_one",
+    "max_level_cap_holds",
+    "human_engineer_systems_allowed",
+    "species_mismatch_blocked",
+    "skill_tree_not_allowed_blocked",
+    "species_equipment_tag_restricted",
+    "clientCanApplyOfficialProgression",
+    "validator_review_for_rewards",
+]:
+    if marker not in progression_edge_matrix_text:
+        errors.append(f"progression edge matrix missing marker: {marker}")
+progression_edge_tool = (ROOT/"tools/rpg/phase11_progression_edge_matrix_20260606.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase11.progression_edge_matrix_check.v1",
+    "non_canonical_rpg_progression_edge_validator",
+    "policy_allows_official_progression",
+    "xp_formula_drift",
+    "matrix_missing_required_xp_edge_cases",
+    "xp_negative_values_clamped",
+    "xp_max_level_cap_enforced",
+    "build_case_failed",
+    "build_legality_blocked_case_present",
+]:
+    if marker not in progression_edge_tool:
+        errors.append(f"progression edge validator missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",
@@ -128,4 +159,4 @@ if errors:
     for e in errors:
         print("-", e)
     sys.exit(1)
-print("Phase 11 validation passed: 7 check groups passed.")
+print("Phase 11 validation passed: 8 check groups passed.")

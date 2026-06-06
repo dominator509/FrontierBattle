@@ -30,6 +30,8 @@ required = [
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
     'tools/gameplay/phase21_playtest_balance_matrix_20260606.ts',
+    'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json',
+    'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
@@ -310,6 +312,35 @@ for term in [
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
 
+progression_edge_matrix = (ROOT / 'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase11.progression_edge_matrix.v1',
+    'CLIENT_RPG_PROGRESSION_EDGE_FIXTURE_NOT_CANONICAL',
+    'negative_total_clamps_to_level_one',
+    'negative_delta_never_underflows',
+    'max_level_cap_holds',
+    'human_engineer_systems_allowed',
+    'species_mismatch_blocked',
+    'skill_tree_not_allowed_blocked',
+    'species_equipment_tag_restricted',
+    'clientCanApplyOfficialRewards',
+]:
+    assert term in progression_edge_matrix, f'progression edge matrix missing term: {term}'
+
+progression_edge_tool = (ROOT / 'tools/rpg/phase11_progression_edge_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase11.progression_edge_matrix_check.v1',
+    'non_canonical_rpg_progression_edge_validator',
+    'matrix_missing_required_xp_edge_cases',
+    'matrix_missing_required_build_legality_cases',
+    'policy_allows_official_progression',
+    'xp_formula_drift',
+    'xp_negative_values_clamped',
+    'xp_max_level_cap_enforced',
+    'build_legality_blocked_case_present',
+]:
+    assert term in progression_edge_tool, f'progression edge validator missing term: {term}'
+
 playtest_balance_matrix = (ROOT / 'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.playtest_balance_matrix.v1',
@@ -449,4 +480,4 @@ for term in [
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 
-print('Phase 21 validation passed: 7 check groups passed.')
+print('Phase 21 validation passed: 8 check groups passed.')

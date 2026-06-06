@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 12 Godot world map now renders native minimap cells with deterministic render snapshots and accessibility-safe symbol/tooltips.
+- Filled locally in the latest pass: Phase 11 now has an executable non-canonical progression edge matrix for XP clamps/caps/thresholds and species/class/equipment/skill legality drift checks.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 11 Progression Edge Matrix
+- Added `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json`, a non-canonical RPG progression edge matrix covering negative XP clamp, below-threshold XP, exact level threshold, bounded multi-level gain, negative delta underflow protection, max-level cap, and species/class/equipment/skill build legality cases.
+- Added `tools/rpg/phase11_progression_edge_matrix_20260606.ts`, `npm run rpg:progression-edges`, and `npm run test:rpg-progression-edges` so XP formula drift, missing required edge cases, unsafe official progression/reward policy, invalid fixture hashes, and build-legality mismatch now fail locally.
+- Extended Vitest plus Phase 11 and Phase 21 validation so the matrix, CLI, non-canonical authority, validator/indexer reward-review requirements, and blocked unsafe mutations remain release-control evidence.
+- Remaining evidence gap after this pass: final production balance tuning, real playtest telemetry, hosted validator/indexer reward review, live anti-fraud/risk feeds, official progression/reward settlement, and economy integration approval remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Runtime Localization Lookup Migration
 - Added `apps/godot-client/project/src/runtime/Phase21RepoLocalization.gd`, a shared non-canonical Godot runtime lookup for `content/localization/phase21_repo_en_US_catalog_20260606.json` with deterministic fallback-to-key behavior.

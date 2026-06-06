@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted progression view, deterministic progression-result hashing, XP/inventory/skill/quest/reputation preview boundaries, validator/indexer handoffs, and integrated combat-to-settlement flow.
-- Still internally fillable: broader legality and balance fixtures for species/class/equipment/skill interactions and first-origin quest progression previews.
+- Filled locally since this file was written: mounted progression view, deterministic progression-result hashing, XP/inventory/skill/quest/reputation preview boundaries, validator/indexer handoffs, integrated combat-to-settlement flow, Phase 21 gameplay breadth RPG legality cases, Phase 21 playtest balance scenarios, and the Phase 11 progression edge matrix for XP clamps/caps/thresholds plus species/class/equipment/skill legality drift.
+- Still internally fillable: richer first-origin quest progression previews and deeper production balance data once authored tuning targets exist.
 - External evidence required: official reward/reputation/world-state settlement, live validator/indexer confirmation, and production balance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -27,6 +27,7 @@
 - The mounted Phase 11 progression view binds a Phase 10-style source event hash into a deterministic progression preview, XP/level candidate, skill unlock candidate, quest/reputation/stat deltas, inventory risk summary, and `progression_result_phase11_20260521` result package while preserving `CLIENT_PREVIEW_NOT_CANONICAL` authority.
 - Status update 2026-05-27 reconciliation pass: `engine/rpg-runtime/phase11_progression_result_formatter_20260521.gd` and the mounted progression view now derive deterministic SHA-256 fallback result hashes instead of placeholder hash strings, and Phase 11 validation requires content-addressed hashes in RPG fixtures.
 - Status update 2026-05-31: `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` and the mounted progression view now build a local non-canonical validator/indexer review handoff for session-verified progression results, including source/before/after/result hash checks, review targets, validator/indexer review requirements, and client settlement rejection.
+- Status update 2026-06-06: `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json` and `tools/rpg/phase11_progression_edge_matrix_20260606.ts` now provide executable local checks for XP/level edge cases, negative XP clamp, max-level cap, required build-legality cases, official-progression policy rejection, and validator/indexer reward-review boundaries.
 - Remaining work: editor visual polish, production balance data, deployed validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas are provisional scaffold values only.
 - Skill tree, class, and species balance are not final.
@@ -42,5 +43,5 @@
 - Continue hardening deterministic hashing for progression state across production fixtures.
 - Build JSON schema validation in CI.
 - Extend the local validator/indexer review handoff into deployed validator/indexer services when live service infrastructure exists.
-- Add property-based tests for XP/level edge cases.
-- Add build legality tests for class/species/equipment/skill interactions.
+- Status update 2026-06-06: XP/level edge-case and build-legality fixture coverage is now filled locally by the Phase 11 progression edge matrix and enforced by Vitest plus Phase 11/21 static validation.
+- Continue first-origin quest progression preview coverage and production tuning fixtures when final authored balance targets exist.
