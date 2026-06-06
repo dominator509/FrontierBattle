@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
@@ -62,6 +62,7 @@ export interface Phase21ManifestTrustEntryReport {
   computedPayloadHash: string;
   signedPayloadHash: string;
   trustRootId: string;
+  publicKeyFingerprint: string;
   checks: string[];
   blockers: string[];
   manifestTrustHash: string;
@@ -211,8 +212,9 @@ async function evaluateEntry(
   if (!REQUIRED_MANIFEST_KINDS.includes(entry.manifestKind)) blockers.push("manifest_kind_invalid");
   if (!entry.manifestPath?.trim()) blockers.push("manifest_path_missing");
   const record = normalizeTrustedRecord(entry.trustedRecord ?? manifest.trusted_record ?? manifest.trustedRecord);
-  const payloadHash = stableHash(manifestWithoutTrustedRecord(manifest));
-  validateTrustedRecord(record, payloadHash, blockers, checks);
+  const payload = manifestWithoutTrustedRecord(manifest);
+  const payloadHash = stableHash(payload);
+  validateTrustedRecord(record, payload, payloadHash, blockers, checks);
   return {
     manifestId: entry.manifestId,
     manifestKind: entry.manifestKind,
@@ -221,6 +223,7 @@ async function evaluateEntry(
     computedPayloadHash: payloadHash,
     signedPayloadHash: record.signedPayloadHash,
     trustRootId: record.trustRootId,
+    publicKeyFingerprint: fingerprintPublicKey(record.publicKey),
     checks,
     blockers,
     manifestTrustHash: stableHash({ entry, payloadHash }),
@@ -229,6 +232,7 @@ async function evaluateEntry(
 
 function validateTrustedRecord(
   record: ReturnType<typeof normalizeTrustedRecord>,
+  payload: Record<string, unknown>,
   payloadHash: string,
   blockers: string[],
   checks: string[],
@@ -255,6 +259,9 @@ function validateTrustedRecord(
   else checks.push("trusted_record_public_key_present");
   if (!record.signature.trim()) blockers.push("trusted_record_signature_missing");
   else checks.push("trusted_record_signature_present");
+  if (record.publicKey.trim() && record.signature.trim()) {
+    verifyTrustedRecordSignature(record.publicKey, record.signature, payload, blockers, checks);
+  }
 }
 
 function normalizeTrustedRecord(raw: unknown): {
@@ -289,6 +296,37 @@ function manifestWithoutTrustedRecord(manifest: Record<string, unknown>): Record
   delete payload.trusted_record;
   delete payload.trustedRecord;
   return payload;
+}
+
+function verifyTrustedRecordSignature(
+  publicKeyText: string,
+  signatureBase64: string,
+  payload: Record<string, unknown>,
+  blockers: string[],
+  checks: string[],
+): void {
+  try {
+    if (!publicKeyText.startsWith("spki-base64:")) {
+      blockers.push("trusted_record_public_key_encoding_invalid");
+      return;
+    }
+    const publicKeyDer = Buffer.from(publicKeyText.slice("spki-base64:".length), "base64");
+    const publicKey = createPublicKey({ key: publicKeyDer, format: "der", type: "spki" });
+    const signature = Buffer.from(signatureBase64, "base64");
+    const payloadBytes = Buffer.from(JSON.stringify(canonicalize(payload)));
+    if (!verify(null, payloadBytes, publicKey, signature)) {
+      blockers.push("trusted_record_signature_verification_failed");
+      return;
+    }
+    checks.push("trusted_record_signature_verified");
+  } catch (error) {
+    blockers.push(`trusted_record_signature_verification_error:${messageFromError(error)}`);
+  }
+}
+
+function fingerprintPublicKey(publicKeyText: string): string {
+  if (!publicKeyText.trim()) return "";
+  return stableHash(publicKeyText);
 }
 
 function parseArgs(argv: string[]): { bundlePath?: string; outPath?: string; pretty: boolean } {

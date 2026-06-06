@@ -338,6 +338,7 @@ for term in [
     'phase14_visual_style_manifest',
     'phase06_canon_manifest',
     'phase21_gameplay_scene_content_manifest',
+    'spki-base64:',
     'clientCanPromoteTrustRoot',
     'clientCanSettleCanon',
 ]:
@@ -348,6 +349,8 @@ for term in [
     'phase21.manifest_trust_bundle_report.v1',
     'non_canonical_manifest_trust_bundle_validator',
     'trusted_record_payload_hash_mismatch',
+    'trusted_record_signature_verified',
+    'trusted_record_signature_verification_failed',
     'bundle_missing_required_manifest_kinds',
     'policy_allows_client_trust_root_promotion',
     'production_trust_roots_chain_registration_and_audits_required',

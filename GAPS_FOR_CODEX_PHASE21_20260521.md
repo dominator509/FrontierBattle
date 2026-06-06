@@ -98,9 +98,9 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 ## Latest Local Implementation Delta - 2026-06-06 Manifest Trust Bundle Reuse
 - Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`, a local non-production trusted-record bundle covering the Phase 09 GUI manifest, Phase 14 visual style manifest, Phase 06 canon manifest, and Phase 21 gameplay-scene content manifest.
-- Added `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts`, `npm run manifest-trust:validate`, and `npm run test:manifest-trust` so GUI/visual/canon/content manifests share one TypeScript trusted-record validator for local trust root checks, payload-hash matching, signature metadata presence, required kind coverage, and explicit non-canonical/non-settlement authority.
-- Extended Vitest and Phase 21 validation so missing manifest families, unsafe client trust-root promotion, unsafe client settlement authority, invalid signature metadata, and trusted-record payload drift fail locally.
-- Remaining evidence gap after this pass: production trust roots, chain/indexer trust-root registration, real signature verification/key custody, platform approval, and external audit remain external evidence.
+- Added `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts`, `npm run manifest-trust:validate`, and `npm run test:manifest-trust` so GUI/visual/canon/content manifests share one TypeScript trusted-record validator for local trust root checks, payload-hash matching, Ed25519 test-fixture signature verification, required kind coverage, and explicit non-canonical/non-settlement authority.
+- Extended Vitest and Phase 21 validation so missing manifest families, unsafe client trust-root promotion, unsafe client settlement authority, invalid signature metadata, trusted-record payload drift, and tampered local signatures fail locally.
+- Remaining evidence gap after this pass: production trust roots, chain/indexer trust-root registration, production signature verification/key custody, platform approval, and external audit remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Networking Transport Simulation
 - Added `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json`, a non-canonical Phase 15 transport simulation matrix covering local latency, jitter, packet loss, reconnect/resume, desync repair snapshot submission, and replay-enforcement handoff for co-op PvE and lootable arena sessions.

@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Manifest Trust Signature Verification
+- Upgraded the Phase 21 manifest-trust validator from signature-metadata checks to local Ed25519 fixture signature verification.
+- Replaced placeholder trusted-record signatures with SPKI public keys and detached signatures for GUI, visual, canon, and content manifests.
+- Extended Vitest and Phase 21 validation so payload drift and tampered local signatures fail while production trust roots, key custody, chain/indexer registration, platform approval, and audit evidence remain external.
+
 ## 2026-06-06 - Phase 08 Title Expected-Data Compose Smoke
 - Extended the Phase 21 indexer compose-smoke CLI with expected title-record and owner-list assertions.
 - Local rehearsals can now verify fixture-backed settlement, economy, and title API mirror visibility through the same operator command.

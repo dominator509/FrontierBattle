@@ -1392,6 +1392,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(entry.computedPayloadHash).toBe(entry.signedPayloadHash);
       expect(entry.trustRootId).toBe("local_non_production_test_root");
       expect(entry.checks).toContain("trusted_record_payload_hash_matches");
+      expect(entry.checks).toContain("trusted_record_signature_verified");
+      expect(entry.publicKeyFingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(entry.manifestTrustHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     }
   });
@@ -1424,6 +1426,28 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("bundle_missing_required_manifest_kinds");
     expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_payload_hash_mismatch");
     expect(blocked.missingManifestKinds).toEqual(["visual", "canon", "content"]);
+  });
+
+  it("blocks Phase 21 manifest trust records with tampered local signatures", async () => {
+    const bundle = parsePhase21ManifestTrustBundle(
+      readFileSync("content/manifest-trust/phase21_manifest_trust_bundle_20260606.json", "utf8"),
+    );
+    const blocked = await evaluatePhase21ManifestTrustBundle({
+      ...bundle,
+      manifests: [
+        {
+          ...bundle.manifests[0],
+          trustedRecord: {
+            ...bundle.manifests[0].trustedRecord!,
+            signature: Buffer.from("tampered-local-signature").toString("base64"),
+          },
+        },
+        ...bundle.manifests.slice(1),
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_signature_verification_failed");
   });
 
   it("runs the Phase 21 manifest trust bundle CLI", async () => {

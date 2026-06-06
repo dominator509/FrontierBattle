@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, and native origin presentation profile hashes.
-- Still internally fillable: local trusted-record signature verification for GUI/visual/content manifests, broader accessibility/controller/screen-reader snapshots, and final native asset coverage where not blocked by approval.
+- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, native origin presentation profile hashes, accessibility/controller/screen-reader snapshots, and local Ed25519 fixture signature verification for GUI/visual/content manifest trusted records.
+- Still internally fillable: additional manifest signature/accessibility/native-asset fixture coverage only when new visual/content surfaces are added by the roadmap.
 - External evidence required: externally approved art/content, platform UX review, real-device visual/accessibility certification, and signed production release evidence.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -33,7 +33,7 @@
 - No final sprite sheet, avatar rig, animation set, tileset, terrain atlas, or portrait system exists.
 - Godot visual runtime execution is now validated for the Phase 14 visual overlay, but production UI scene implementation remains incomplete.
 - No production UI scene implementation has been completed beyond scaffold/diagnostic overlay surfaces.
-- No visual manifest cryptographic signature flow has been implemented.
+- Local non-production visual/content/GUI trusted-record cryptographic signature verification is now implemented through the Phase 21 manifest trust bundle; production trust roots and signing custody remain external.
 - No real content-addressed asset pack fetch has been implemented.
 - No accessibility certification has been completed.
 - No localization/translation pass has been completed.
@@ -42,7 +42,7 @@
 ## Codex-Suitable Future Tasks
 - Implement Godot theme resources from Phase 14 tokens.
 - Add UI scenes for warning modals, tactical HUD, map overlays, character sheet, and inventory risk panels.
-- Add visual manifest signature verification.
+- Add production visual manifest signature verification against deployed trust roots once chain/indexer records and production signing custody exist.
 - Add automated contrast/readability tests.
 - Add placeholder icon atlas with original permissively licensed or project-created art.
 - Add visual regression tests for warning modal content.

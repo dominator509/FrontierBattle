@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Manifest Trust Signature Verification
+- Upgraded `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts` from signature-metadata presence checks to real local Ed25519 fixture signature verification.
+- Replaced placeholder local manifest signatures with SPKI public keys and detached signatures for GUI, visual, canon, and content manifest trusted records.
+- Extended Vitest and Phase 21 static validation to reject tampered trusted-record signatures while keeping production trust roots, key custody, chain/indexer registration, platform approval, and audit evidence external.
+
 ## 2026-06-06 - Phase 08 Title Expected-Data Compose Smoke
 - Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--expect-title-id` and `--expect-title-owner`.
 - Local compose smoke now asserts expected `/phase21/title/get` and `/phase21/title/by-owner` mirror records alongside settlement and economy expected-data checks.

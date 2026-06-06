@@ -3,8 +3,8 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, and high-risk warning UX.
-- Still internally fillable: repo-level localization catalog coverage beyond the integrated scene and local trusted signature verification for GUI/content/visual manifests.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
+- Still internally fillable: additional localization/signature fixture coverage only when new GUI/content/visual manifest families are added by the roadmap.
 - External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
@@ -35,7 +35,8 @@
 
 ### Gap: Real signed manifest verification not implemented
 - Status update 2026-05-27: `engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd` now performs deterministic local SHA-256 manifest hash verification and rejects mismatched expected hashes.
-- Remaining work: implement signed manifest verification against chain/indexer records and production trust roots.
+- Status update 2026-06-06: `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json` and `tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts` now verify local non-production Ed25519 fixture signatures for GUI/content/visual/canon trusted records and reject payload/signature drift.
+- Remaining work: production signed manifest verification against deployed chain/indexer trust-root records, production key custody, platform approval, and audit evidence.
 - Priority: Before production client sync.
 
 ### Gap: Production UI scenes not built
