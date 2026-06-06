@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 17 Creator Identity And Wallet UI
+- Upgraded the Godot creator proposal view so creator identity and proposer wallet are explicit runtime inputs instead of hardcoded proposal-preview placeholders.
+- Submitted creator packs now block packaging until identity is concrete and wallet syntax is valid; local packs stay preview-only with wallet-connection warnings.
+- Extended Godot headless coverage while keeping live identity provider/account custody, governance transaction submission, moderation/legal/IP review, marketplace/revenue, and live activation external.
+
 ## 2026-06-06 - Phase 09 Platform Capability Reports
 - Upgraded the Phase 09 platform capability detector from flat platform hints to deterministic desktop/web/mobile capability snapshots and manifest support reports.
 - Added platform allow-list checks, required-capability checks, unsafe authority-claim blockers, and explicit no-certification/no-canon/no-settlement metadata.

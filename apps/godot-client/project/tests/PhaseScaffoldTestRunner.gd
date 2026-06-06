@@ -1164,6 +1164,7 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	_expect(local_readiness.get("can_submit_proposal") == false, "phase17 creator proposal scene keeps local content from submission")
 	_expect(local_readiness.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene marks local editor authority")
 	_expect(local_readiness.get("warnings", []).has("creator_pack_status_not_submitted:local"), "phase17 creator proposal scene warns on local pack status")
+	_expect(local_readiness.get("warnings", []).has("creator_proposer_wallet_not_connected"), "phase17 creator proposal scene warns before wallet connection")
 	var pack := {
 		"schema_version": "phase17_20260521",
 		"content_pack_id": "dev-submitted-pack",
@@ -1202,14 +1203,19 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 		"validation_report_hash": "sha256:" + "7".repeat(64)
 	}
 	var readiness: Dictionary = view.load_content_pack(pack, report)
+	_expect(readiness.get("status") == "blocked", "phase17 creator proposal scene blocks submitted pack without proposer wallet")
+	_expect(readiness.get("blockers", []).has("creator_proposer_wallet_required_for_submission"), "phase17 creator proposal scene requires proposer wallet")
+	readiness = view.set_proposer_wallet("0x1111111111111111111111111111111111111111")
 	_expect(readiness.get("status") == "ready_for_proposal_review", "phase17 creator proposal scene reaches proposal review readiness")
 	_expect(readiness.get("can_submit_proposal") == true, "phase17 creator proposal scene allows proposal submission preview")
 	_expect(readiness.get("canonical_activation_allowed") == false, "phase17 creator proposal scene blocks canonical activation")
 	_expect(readiness.get("settlement_authority") == false, "phase17 creator proposal scene never becomes settlement authority")
 	_expect(readiness.get("checks", []).has("creator_canon_boundary_declared"), "phase17 creator proposal scene verifies canon boundary warning")
+	_expect(readiness.get("checks", []).has("creator_proposer_wallet_valid"), "phase17 creator proposal scene validates proposer wallet")
 	var proposal: Dictionary = view.build_proposal_preview("region_expansion", {"world_id": "dev_world", "region_id": "frontier_test"})
 	_expect(proposal.get("schema_version") == "phase13.20260521", "phase17 creator proposal scene emits Phase 13 proposal preview")
 	_expect(proposal.get("status") == "packaged", "phase17 creator proposal scene packages ready proposal")
+	_expect(proposal.get("proposer_wallet") == "0x1111111111111111111111111111111111111111", "phase17 creator proposal scene uses connected proposer wallet")
 	_expect(proposal.get("authority") == "PROPOSAL_PREVIEW_NOT_CANONICAL", "phase17 creator proposal scene keeps proposal non-canonical")
 	_expect(proposal.get("canonical_activation_allowed") == false, "phase17 creator proposal scene keeps preview from activation")
 	var snapshot: Dictionary = view.creator_snapshot()

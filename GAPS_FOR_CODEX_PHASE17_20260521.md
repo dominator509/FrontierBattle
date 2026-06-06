@@ -3,9 +3,9 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: creator proposal readiness view, data-only local mod loader, script/authority-key rejection, proposal-preview packaging boundary, `test:creator-content` coverage, Ajv-backed content-pack CLI validation, and the Phase 17 editor fixture library for map, quest/dialogue, item, proposal-review, blocked script, and blocked authority-claim coverage.
+- Filled locally since this file was written: creator proposal readiness view, submitted-pack creator identity/proposer-wallet UI validation, data-only local mod loader, script/authority-key rejection, proposal-preview packaging boundary, `test:creator-content` coverage, Ajv-backed content-pack CLI validation, and the Phase 17 editor fixture library for map, quest/dialogue, item, proposal-review, blocked script, and blocked authority-claim coverage.
 - Still internally fillable: richer editor UX around authoring workflows and additional fixture libraries when new editor module types are added.
-- External evidence required: moderation/legal review, marketplace/revenue flows, live governance submission execution, and any future sandbox approval for arbitrary executable creator content.
+- External evidence required: live creator identity provider/account custody, moderation/legal review, marketplace/revenue flows, live governance submission execution, and any future sandbox approval for arbitrary executable creator content.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
 ## Current Phase
@@ -20,6 +20,7 @@ Phase 17 is complete. Phase 18 is next.
 - Editor/proposal/content-validator scaffold files exist.
 - Phase 17 validation test passed.
 - Godot now mounts a local creator proposal view for content-pack readiness review, validation-report boundary checks, and Phase 13 proposal-preview packaging.
+- Godot creator proposal view now requires a concrete creator identity and valid proposer wallet before a submitted pack can reach packageable proposal-preview readiness; local packs remain preview-only.
 - Godot headless phase tests now cover the local/non-canonical creator editor boundary.
 - Godot local mod loader runtime now accepts data-only local content packs, blocks creator script/authority keys, exposes non-canonical warning/proposal-export evidence, and is covered by the headless phase runner.
 - Status update 2026-06-06: `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` and `tools/editor/phase17_editor_fixture_library_20260606.ts` now validate broader local editor fixture coverage for map risk warnings, quest reward-boundary previews, item balance shape, proposal-review controls, executable script rejection, and canonical/settlement authority-claim rejection.
@@ -32,7 +33,7 @@ Phase 17 is complete. Phase 18 is next.
 - Real asset import/transcoding.
 - Real content-addressed storage integration.
 - Real governance proposal transaction submission.
-- Real creator identity/wallet integration.
+- Real creator identity provider/account custody integration beyond local submitted-pack UI validation.
 - Production moderation, legal/IP review, and unsafe-content scanning.
 - Sandboxed creator scripting remains unimplemented; creator script/executable keys are rejected by the local loader instead of executed.
 - Creator marketplace, revenue sharing, or publishing.

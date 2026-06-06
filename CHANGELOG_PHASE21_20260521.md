@@ -96,6 +96,11 @@
 - Extended Vitest and Phase 10/21 validation for required archetype coverage, actor/team shape, objectives/statuses, anti-cheat replay review, validator reward review, no-settlement flags, and deterministic hashes.
 - Kept production balance approval, live multiplayer validation, hosted validator/anti-cheat deployment, device/platform QA, official settlement, and final gameplay approval external.
 
+## 2026-06-06 - Phase 17 Creator Identity And Wallet UI
+- Upgraded the Godot creator proposal view so creator identity and proposer wallet are explicit runtime inputs instead of hardcoded proposal-preview placeholders.
+- Submitted creator packs now block packaging until identity is concrete and wallet syntax is valid; local packs stay preview-only with wallet-connection warnings.
+- Extended Godot headless coverage while keeping live identity provider/account custody, governance transaction submission, moderation/legal/IP review, marketplace/revenue, and live activation external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal CLI
 - Upgraded Phase 13 governance proposal validation from hand checks to Ajv-backed JSON Schema validation plus roadmap authority-boundary rules.
 - Added deterministic non-canonical proposal packages with payload/package hashes, blockers/warnings/checks, and no canon/settlement/activation authority.
@@ -112,7 +117,7 @@
 - Added a Phase 17 local editor fixture library spanning project creation, map risk-warning previews, quest/dialogue reward-boundary previews, item balance-shape checks, editor surface control coverage, script rejection, and authority-claim rejection.
 - Added a TypeScript validator plus `npm run creator:editor-fixtures` and `npm run test:editor-fixtures`.
 - Extended Vitest and Phase 17/21 validation for required editor surfaces, blocked module cases, no client canon/reward/ownership/settlement authority, and deterministic local fixture hashes.
-- Kept production creator portal UX, real asset import/transcoding, creator identity/wallets, moderation/legal/IP review, live governance submission, marketplace/revenue, and executable creator scripting external or explicitly rejected.
+- Kept production creator portal UX, real asset import/transcoding, live identity provider/account custody, moderation/legal/IP review, live governance submission, marketplace/revenue, and executable creator scripting external or explicitly rejected. Local submitted-pack identity/proposer-wallet UI validation is covered by the later Phase 17 creator identity and wallet UI pass.
 
 ## 2026-06-06 - Phase 11 Progression Edge Matrix
 - Added a Phase 11 local progression edge matrix for XP clamp/cap/threshold behavior and build-legality drift checks.
