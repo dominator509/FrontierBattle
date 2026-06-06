@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 13 Governance Proposal Breadth Matrix
+- Added `content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json` covering all Phase 13 schema-declared governance proposal types.
+- Added `tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts`, `npm run governance:proposal-breadth`, and `npm run test:governance-proposal-breadth`.
+- Validates JSON Schema packaging, deterministic proposal/package hashes, rollout/rollback/risk disclosure policy, and no client canon/settlement/activation authority for every proposal type.
+- Extended Vitest plus Phase 13/21 static validation while keeping signatures, production content-addressed storage, duplicate detection, moderation/legal review, on-chain activation, Governor/Timelock review, and audits external.
+
 ## 2026-06-06 - Phase 19 Local Security Evidence Package
 - Added `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` for deterministic local security evidence packaging.
 - Added `tools/security/phase19_local_security_evidence_package_20260606.ts`, `npm run security:evidence-package`, and `npm run test:security-evidence-package`.

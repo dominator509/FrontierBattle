@@ -11,6 +11,13 @@ import {
 import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
 import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
 import {
+  evaluatePhase13GovernanceProposalBreadthMatrix,
+  parsePhase13GovernanceProposalBreadthMatrix,
+  PHASE13_GOVERNANCE_PROPOSAL_BREADTH_MATRIX_PATH,
+  PHASE13_REQUIRED_PROPOSAL_TYPES,
+  runPhase13GovernanceProposalBreadthMatrixCli,
+} from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
+import {
   evaluatePhase10EncounterArchetypeMatrix,
   parsePhase10EncounterArchetypeMatrix,
   PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
@@ -947,6 +954,84 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates Phase 13 governance proposal breadth for every schema proposal type", () => {
+    const matrix = parsePhase13GovernanceProposalBreadthMatrix(
+      readFileSync(PHASE13_GOVERNANCE_PROPOSAL_BREADTH_MATRIX_PATH, "utf8"),
+    );
+    const schema = JSON.parse(
+      readFileSync("content/schemas/governance_proposal_phase13_20260521.schema.json", "utf8"),
+    );
+    const report = evaluatePhase13GovernanceProposalBreadthMatrix(matrix, schema);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase13.governance_proposal_breadth_matrix_report.v1",
+      authority: "non_canonical_governance_proposal_breadth_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "passed",
+      blockers: [],
+    });
+    expect(report.caseCount).toBe(PHASE13_REQUIRED_PROPOSAL_TYPES.length);
+    expect(report.coveredProposalTypes).toEqual([...PHASE13_REQUIRED_PROPOSAL_TYPES].sort());
+    expect(report.missingProposalTypes).toEqual([]);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.cases.every((entry) => entry.status === "ready_for_governance_review")).toBe(true);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_type_declarations_present",
+        "matrix_required_proposal_types_present",
+        "governance_proposal_cases_packaged",
+      ]),
+    );
+  });
+
+  it("blocks Phase 13 governance proposal breadth matrices with missing types or activation authority", () => {
+    const matrix = JSON.parse(
+      readFileSync(PHASE13_GOVERNANCE_PROPOSAL_BREADTH_MATRIX_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase13GovernanceProposalBreadthMatrix>;
+    const schema = JSON.parse(
+      readFileSync("content/schemas/governance_proposal_phase13_20260521.schema.json", "utf8"),
+    );
+    matrix.activationAuthority = true as false;
+    matrix.validationPolicy.clientCanActivateProposal = true as false;
+    matrix.cases = matrix.cases.filter(([proposalType]) => proposalType !== "emergency_pause");
+
+    const report = evaluatePhase13GovernanceProposalBreadthMatrix(matrix, schema);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("matrix_claims_activation_authority");
+    expect(report.blockers).toContain("policy_allows_client_activation");
+    expect(report.blockers).toContain("matrix_missing_required_proposal_types");
+    expect(report.missingProposalTypes).toEqual(["emergency_pause"]);
+  });
+
+  it("runs the Phase 13 governance proposal breadth CLI", async () => {
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+
+    const report = await runPhase13GovernanceProposalBreadthMatrixCli(["--out", "proposal-breadth.json", "--pretty"], {
+      readText: async (path) => readFileSync(path, "utf8"),
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: (text) => {
+        stderr += text;
+      },
+    });
+
+    expect(report.status).toBe("passed");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("proposal-breadth.json")).toContain("phase13.governance_proposal_breadth_matrix_report.v1");
+    expect(writes.get("proposal-breadth.json")).toContain("emergency_pause");
+    expect(writes.get("proposal-breadth.json")).toContain("\"activationAuthority\": false");
   });
 
   it("validates Phase 10 encounter archetype matrix coverage", () => {

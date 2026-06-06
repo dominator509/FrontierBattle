@@ -42,6 +42,8 @@ required = [
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
+    'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json',
+    'tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
@@ -181,6 +183,42 @@ for term in [
     '--package-out',
 ]:
     assert term in phase13_proposal_cli, f'Phase 13 governance proposal CLI missing term: {term}'
+
+phase13_proposal_breadth_matrix = (ROOT / 'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_proposal_breadth_matrix.v1',
+    'LOCAL_GOVERNANCE_PROPOSAL_BREADTH_NOT_ACTIVATION',
+    'region_expansion',
+    'dungeon_expansion',
+    'item_set',
+    'questline',
+    'faction_lore',
+    'law_ruleset',
+    'combat_ruleset',
+    'rpg_ruleset',
+    'species_or_class',
+    'vehicle_mount_ship_set',
+    'land_claim_event',
+    'shop_vendor_economy',
+    'gui_content_pack',
+    'balance_patch',
+    'emergency_pause',
+    'deprecation_or_supersession',
+    'clientCanActivateProposal',
+]:
+    assert term in phase13_proposal_breadth_matrix, f'Phase 13 governance proposal breadth matrix missing term: {term}'
+
+phase13_proposal_breadth_tool = (ROOT / 'tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE13_REQUIRED_PROPOSAL_TYPES',
+    'phase13.governance_proposal_breadth_matrix_report.v1',
+    'non_canonical_governance_proposal_breadth_validator',
+    'matrix_required_proposal_types_present',
+    'matrix_claims_activation_authority',
+    'policy_allows_client_activation',
+    'governance_proposal_cases_packaged',
+]:
+    assert term in phase13_proposal_breadth_tool, f'Phase 13 governance proposal breadth validator missing term: {term}'
 
 localized_runtime_surfaces = {
     'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd': [

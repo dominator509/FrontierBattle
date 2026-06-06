@@ -3,10 +3,16 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, proposal-preview packaging, and non-canonical creator proposal boundaries.
-- Still internally fillable: broader local governance proposal fixture breadth for additional proposal types and any future creator content-pack schema cases added by the roadmap.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, proposal-preview packaging, non-canonical creator proposal boundaries, and a full schema-declared governance proposal breadth matrix.
+- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth gap is now filled locally by the Phase 13 matrix below.
 - External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, multisig/key custody, on-chain governance activation, and production proposal moderation.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Status Update 2026-06-06 - Governance Proposal Breadth Matrix
+
+- Added `content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json`, covering all 16 Phase 13 schema-declared proposal types: region, dungeon, item, questline, faction lore, law, combat, RPG, species/class, vehicle/mount/ship, land claim, shop/vendor/economy, GUI content, balance patch, emergency pause, and deprecation/supersession.
+- Added `tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts`, `npm run governance:proposal-breadth`, and `npm run test:governance-proposal-breadth` so every proposal type must package through JSON Schema validation, governance thresholds, rollout/rollback plans, no-active-canon disclosure, deterministic hashes, and no canon/settlement/activation authority.
+- Remaining evidence gap after this pass: audited Governor/Timelock design, real signatures/key custody, production content-addressed storage, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit remain external or later production evidence.
 
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE13_20260521.md`

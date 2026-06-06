@@ -18,11 +18,13 @@ required = [
     f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts",
     f"tools/proposal-builder/phase13_proposal_packager_{VER}.ts",
     "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts",
+    "tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
     f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
     f"content/schemas/governance_proposal_phase13_{VER}.schema.json",
     f"content/governance-fixtures/dev_governance_proposal_phase13_{VER}.json",
+    "content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 13 files: {missing}"
@@ -102,6 +104,31 @@ for phrase in [
     "--package-out",
 ]:
     assert phrase in cli, f"Phase 13 proposal CLI missing: {phrase}"
+
+proposal_breadth_matrix = (ROOT / "content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_proposal_breadth_matrix.v1",
+    "LOCAL_GOVERNANCE_PROPOSAL_BREADTH_NOT_ACTIVATION",
+    "region_expansion",
+    "dungeon_expansion",
+    "gui_content_pack",
+    "balance_patch",
+    "emergency_pause",
+    "deprecation_or_supersession",
+    '"clientCanActivateProposal": false',
+]:
+    assert phrase in proposal_breadth_matrix, f"Phase 13 proposal breadth matrix missing: {phrase}"
+
+proposal_breadth_tool = (ROOT / "tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "PHASE13_REQUIRED_PROPOSAL_TYPES",
+    "phase13.governance_proposal_breadth_matrix_report.v1",
+    "non_canonical_governance_proposal_breadth_validator",
+    "matrix_missing_required_proposal_types",
+    "policy_allows_client_activation",
+    "governance_proposal_cases_packaged",
+]:
+    assert phrase in proposal_breadth_tool, f"Phase 13 proposal breadth validator missing: {phrase}"
 
 # Contract scaffolds must disclaim production authority and emit events
 contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
