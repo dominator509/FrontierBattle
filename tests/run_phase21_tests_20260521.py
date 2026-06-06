@@ -38,6 +38,7 @@ required = [
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json',
     'tools/world/phase12_region_content_breadth_matrix_20260606.ts',
+    'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
@@ -281,6 +282,18 @@ for surface_path, terms in localized_runtime_surfaces.items():
     surface_text = (ROOT / surface_path).read_text(encoding='utf-8')
     for term in terms:
         assert term in surface_text, f'localized runtime surface missing term in {surface_path}: {term}'
+
+phase14_visual_asset_fetcher = (ROOT / 'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase14.visual_asset_pack_fetch.v1',
+    'non_canonical_visual_asset_pack_fetch',
+    'visual_asset_pack_all_packs_fetched',
+    'visual_asset_pack_hashes_verified',
+    'asset_pack_claims_canonical_authority',
+    'asset_pack_fetch_failed',
+    'local-cas://sha256/',
+]:
+    assert term in phase14_visual_asset_fetcher, f'Phase 14 visual asset fetcher missing term: {term}'
 
 device_accessibility_matrix = (ROOT / 'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

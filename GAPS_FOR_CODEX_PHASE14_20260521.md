@@ -3,9 +3,9 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, native origin presentation profile hashes, accessibility/controller/screen-reader snapshots, and local Ed25519 fixture signature verification for GUI/visual/content manifest trusted records.
-- Still internally fillable: additional manifest signature/accessibility/native-asset fixture coverage only when new visual/content surfaces are added by the roadmap.
-- External evidence required: externally approved art/content, platform UX review, real-device visual/accessibility certification, and signed production release evidence.
+- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, native origin presentation profile hashes, accessibility/controller/screen-reader snapshots, local content-addressed visual asset-pack fetch rehearsal, and local Ed25519 fixture signature verification for GUI/visual/content manifest trusted records.
+- Still internally fillable: additional manifest signature/accessibility/native-asset fixture coverage only when new visual/content surfaces are added by the roadmap; the listed local content-addressed asset-pack fetch gap is now filled by the Phase 14 fetcher below.
+- External evidence required: externally approved art/content, production asset hosting/storage, platform UX review, real-device visual/accessibility certification, and signed production release evidence.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
 ## Version Identity
@@ -25,6 +25,7 @@
 - Phase 14 visual identity/UI scaffold validation passed.
 - Status update 2026-05-27 reconciliation pass: visual asset-pack fixture hashes now use `sha256:<64 hex>` values and Phase 14 validation checks that asset-pack content hashes are content-addressed.
 - Status update 2026-05-27 Godot pass: `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd` now runs in the Godot headless phase runner and is mounted during bootstrap as a presentation-only visual runtime surface.
+- Status update 2026-06-06 asset-pack fetch pass: `tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts`, `npm run visual:asset-pack-fetch`, and `npm run test:visual-asset-fetch` now fetch Phase 14 visual asset packs from local content-addressed stores or mirrors, verify bytes against manifest `sha256:` hashes, redact local CAS paths, and block authority claims/hash drift without granting canon or settlement authority.
 
 ## Phase 14 Remaining Gaps
 - No final production art exists.
@@ -34,7 +35,7 @@
 - Godot visual runtime execution is now validated for the Phase 14 visual overlay, but production UI scene implementation remains incomplete.
 - No production UI scene implementation has been completed beyond scaffold/diagnostic overlay surfaces.
 - Local non-production visual/content/GUI trusted-record cryptographic signature verification is now implemented through the Phase 21 manifest trust bundle; production trust roots and signing custody remain external.
-- No real content-addressed asset pack fetch has been implemented.
+- Local content-addressed asset pack fetch is implemented as non-production visual review evidence; production asset hosting/storage, final art approval, and deployed asset distribution remain external evidence.
 - No accessibility certification has been completed.
 - No localization/translation pass has been completed.
 - No app-store platform UI compliance review has been completed.

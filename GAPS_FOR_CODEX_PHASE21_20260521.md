@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 13 governance proposal custody now signs/verifies local non-production packages, stores/fetches them through local CAS, and blocks duplicate proposal IDs/package hashes before review readiness.
+- Filled locally in the latest pass: Phase 14 visual asset-pack fetching now resolves local content-addressed visual packs, verifies bytes against manifest hashes, and blocks hash drift or authority claims before visual review readiness.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
@@ -17,6 +17,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Local compose smoke now sends the expected title ID to `/phase21/title/get`, sends the expected owner to `/phase21/title/by-owner`, and blocks unless both the direct title mirror and owner-list mirror contain the expected title/owner pair.
 - Extended Vitest plus Phase 08 and Phase 21 validation markers so local indexer deployment rehearsals prove expected settlement, economy balance, and title mirrors when fixture data is supplied.
 - Remaining evidence gap after this pass: live hosted indexer deployment, production RPC credentials, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 14 Visual Asset Pack Fetch
+- Added `tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts`, `npm run visual:asset-pack-fetch`, and `npm run test:visual-asset-fetch`.
+- The operator fetcher reads Phase 14 visual manifest asset packs, derives local content-addressed candidates from `sha256:` content hashes, fetches bytes from local CAS or mirrors, verifies byte hashes, redacts local CAS paths in reports, and blocks hash drift or canonical/settlement authority claims.
+- Extended Vitest plus Phase 14 and Phase 21 validation markers so the historical Phase 14 content-addressed asset-pack fetch gap is tracked directly.
+- Remaining evidence gap after this pass: final production art, production asset hosting/storage, deployed content distribution, platform UX review, real-device accessibility/visual QA, signed/platform-approved exports, and external approvals remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 13 Governance Proposal Custody CLI
 - Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.

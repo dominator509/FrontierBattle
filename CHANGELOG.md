@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 14 Visual Asset Pack Fetch
+- Added `tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts`, `npm run visual:asset-pack-fetch`, and `npm run test:visual-asset-fetch`.
+- Fetches Phase 14 visual asset packs from local content-addressed storage or mirrors, verifies bytes against manifest `sha256:` hashes, redacts local CAS paths, and blocks hash drift or authority claims.
+- Extended Vitest plus Phase 14/21 static validation while keeping final production art, production asset hosting/storage, platform UX review, real-device QA, signed/platform-approved exports, and external approvals external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal Custody CLI
 - Added `tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts`, `npm run governance:proposal-custody`, and `npm run test:governance-proposal-custody`.
 - The CLI signs deterministic proposal packages with local non-production Ed25519 keys, verifies signatures, writes/fetches packages through local CAS, and blocks duplicate proposal IDs/package hashes.

@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 14 Visual Asset Pack Fetch
+- Added a Phase 14 visual asset-pack fetcher for local content-addressed visual pack retrieval and byte-hash verification.
+- Added `npm run visual:asset-pack-fetch` and `npm run test:visual-asset-fetch`.
+- Extended Vitest and Phase 14/21 validation so local CAS fetch, mirror/hash verification, redacted local CAS reports, and authority-claim blocking are enforced locally.
+- Kept final production art, production asset hosting/storage, deployed distribution, platform UX review, real-device accessibility/visual QA, signed/platform-approved exports, and external approvals external.
+
 ## 2026-06-06 - Phase 13 Governance Proposal Custody CLI
 - Added a Phase 13 governance proposal custody CLI for local non-production Ed25519 package signing, signature verification, content-addressed package upload/fetch, and duplicate proposal/package detection.
 - Added `npm run governance:proposal-custody` and `npm run test:governance-proposal-custody`.

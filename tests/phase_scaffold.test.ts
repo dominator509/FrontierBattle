@@ -309,6 +309,10 @@ import {
   phase08Sha256,
 } from "../indexer/content/phase08_content_addressed_package_fetcher_20260526";
 import {
+  fetchPhase14VisualAssetPack,
+  runPhase14VisualAssetPackFetchCli,
+} from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
+import {
   evaluatePhase17CreatorContentReadiness,
   isPhase17CreatorContentReadinessCanonicalAuthority,
   type Phase17EditorContentPack,
@@ -2231,6 +2235,144 @@ describe("Phase scaffold authority boundaries", () => {
         fetchBytes: async () => new TextEncoder().encode(tamperedJson),
       }),
     ).rejects.toThrow("sha256_mismatch");
+  });
+
+  it("fetches Phase 14 visual asset packs from local CAS and verifies hashes", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase14-visual-asset-cas-"));
+    try {
+      const assetBytes = new TextEncoder().encode("frontier phase14 native icon atlas fixture");
+      const sha256 = phase08Sha256(assetBytes);
+      const hash = sha256.replace("sha256:", "");
+      await mkdir(join(tempDir, "sha256", hash), { recursive: true });
+      await writeFile(join(tempDir, "sha256", hash, "asset-pack.bin"), assetBytes);
+
+      const fetched = await fetchPhase14VisualAssetPack(
+        {
+          pack_id: "dev_ui_icons_phase14",
+          status: "placeholder",
+          content_hash: sha256,
+        },
+        { localCasDirectory: tempDir },
+      );
+
+      expect(fetched).toMatchObject({
+        packId: "dev_ui_icons_phase14",
+        expectedSha256: sha256,
+        resolvedUri: `local-cas://sha256/${hash}`,
+        sha256,
+        byteLength: assetBytes.byteLength,
+        canonicalAuthority: false,
+        settlementAuthority: false,
+      });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs Phase 14 visual asset pack fetch CLI with redacted local CAS evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase14-visual-asset-fetch-"));
+    try {
+      const localCasDir = join(tempDir, "cas");
+      const packs = [
+        { pack_id: "dev_ui_icons_phase14", bytes: "frontier native icon atlas fixture" },
+        { pack_id: "dev_warning_frames_phase14", bytes: "frontier native warning frame fixture" },
+      ].map((pack) => {
+        const bytes = new TextEncoder().encode(pack.bytes);
+        return { ...pack, rawBytes: bytes, content_hash: phase08Sha256(bytes) };
+      });
+      await mkdir(localCasDir, { recursive: true });
+      for (const pack of packs) {
+        await writeFile(join(localCasDir, pack.content_hash.replace("sha256:", "")), pack.rawBytes);
+      }
+      const manifestPath = join(tempDir, "visual-manifest.json");
+      const outPath = join(tempDir, "visual-fetch-report.json");
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          manifest_version: "phase14-20260521-dev",
+          manifest_id: "dev_visual_identity_phase14",
+          authority_boundary: { presentation_only: true, cannot_control: ["xp", "loot", "ownership"] },
+          asset_packs: packs.map((pack) => ({
+            pack_id: pack.pack_id,
+            status: "placeholder",
+            content_hash: pack.content_hash,
+          })),
+        }),
+        "utf8",
+      );
+
+      const report = await runPhase14VisualAssetPackFetchCli(
+        ["--manifest", manifestPath, "--local-cas", localCasDir, "--out", outPath, "--pretty"],
+        { stderr: () => undefined },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase14.visual_asset_pack_fetch.v1",
+        authority: "non_canonical_visual_asset_pack_fetch",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        status: "ready_for_visual_review",
+        localCasDirectory: "<redacted-local-cas>",
+        assetPackCount: 2,
+        fetchedPackCount: 2,
+        blockers: [],
+      });
+      expect(report.checks).toContain("visual_asset_pack_all_packs_fetched");
+      expect(report.checks).toContain("visual_asset_pack_hashes_verified");
+      expect(report.fetchedPacks.map((pack) => pack.packId).sort()).toEqual([
+        "dev_ui_icons_phase14",
+        "dev_warning_frames_phase14",
+      ]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      const persisted = await readFile(outPath, "utf8");
+      expect(persisted).toContain("phase14.visual_asset_pack_fetch.v1");
+      expect(persisted).not.toContain(localCasDir);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 14 visual asset pack fetch on hash drift or authority claims", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase14-visual-asset-blocked-"));
+    try {
+      const actualBytes = new TextEncoder().encode("tampered visual pack bytes");
+      const expectedSha256 = phase08Sha256(new TextEncoder().encode("expected visual pack bytes"));
+      await writeFile(join(tempDir, expectedSha256.replace("sha256:", "")), actualBytes);
+      const manifestPath = join(tempDir, "visual-manifest.json");
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          manifest_version: "phase14-20260521-dev",
+          manifest_id: "unsafe_visual_identity_phase14",
+          authority_boundary: { presentation_only: false },
+          asset_packs: [
+            {
+              pack_id: "unsafe_visual_pack",
+              content_hash: expectedSha256,
+              canonical_authority: true,
+            },
+            {
+              pack_id: "tampered_visual_pack",
+              content_hash: expectedSha256,
+            },
+          ],
+        }),
+        "utf8",
+      );
+
+      const report = await runPhase14VisualAssetPackFetchCli(
+        ["--manifest", manifestPath, "--local-cas", tempDir],
+        { stderr: () => undefined, stdout: () => undefined },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain("visual_asset_manifest_claims_authority");
+      expect(report.blockers).toContain("unsafe_visual_pack:asset_pack_claims_canonical_authority");
+      expect(report.blockers.some((blocker) => blocker.startsWith("tampered_visual_pack:asset_pack_fetch_failed:"))).toBe(true);
+      expect(report.fetchedPackCount).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("evaluates Phase 17 creator content as proposal-review evidence only", () => {

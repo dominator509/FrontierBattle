@@ -20,6 +20,7 @@ required = [
     f"content/schemas/visual_style_manifest_phase14_{DATE}.schema.json",
     f"content/visual-fixtures/dev_visual_style_manifest_phase14_{DATE}.json",
     f"apps/godot-client/project/src/visual/phase14_visual_debug_overlay_{DATE}.gd",
+    "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts",
 ]
 runtime = [
     "phase14_accessibility_settings_model_20260521.gd",
@@ -61,6 +62,18 @@ for accessibility_flag in ["color_only_indicators_allowed", "supports_reduced_mo
 assert manifest["accessibility"]["color_only_indicators_allowed"] is False
 for pack in manifest.get("asset_packs", []):
     assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", pack.get("content_hash", "")), "visual asset pack content_hash must be content-addressed sha256"
+
+asset_fetcher = (ROOT / "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase14.visual_asset_pack_fetch.v1",
+    "non_canonical_visual_asset_pack_fetch",
+    "visual_asset_pack_all_packs_fetched",
+    "visual_asset_pack_hashes_verified",
+    "asset_pack_claims_canonical_authority",
+    "asset_pack_fetch_failed",
+    "local-cas://sha256/",
+]:
+    assert phrase in asset_fetcher, f"Phase 14 visual asset pack fetcher missing: {phrase}"
 
 warning_model = (ROOT / "engine/visual-runtime" / f"phase14_warning_visual_model_{DATE}.gd").read_text(encoding="utf-8")
 for state in manifest["warning_states"]:
