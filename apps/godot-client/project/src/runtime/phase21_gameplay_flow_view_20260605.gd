@@ -1242,6 +1242,13 @@ func _runtime_fixture_specs() -> Array[Dictionary]:
 			"xp_delta": 40,
 			"character_patch": {"experience": 75, "level": 1},
 			"provided_confirmations": ["bounty_exception", "pvp_exposure"]
+		},
+		{
+			"fixture_id": "hardcore_death_review_hold",
+			"session_type": "hardcore_zone",
+			"xp_delta": 10,
+			"character_patch": {"experience": 40, "level": 1},
+			"provided_confirmations": ["hardcore_death"]
 		}
 	]
 
