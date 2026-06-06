@@ -94,6 +94,16 @@ assert collider.get("normal_unlock", {}).get("unlock_quest_id") == "the_converge
 assert collider.get("normal_unlock", {}).get("minimum_party_level") == 20
 assert collider.get("destination_authority") == "approved_canon_manifest_records_only"
 assert set(collider.get("approved_destination_ids", [])) <= actual_origin_world_ids
+starting_areas = package.get("starting_areas", [])
+starting_areas_by_world = {area.get("world_id"): area for area in starting_areas if area.get("world_id")}
+assert package.get("prologue", {}).get("hub_id") in {area.get("location_id") for area in starting_areas}
+assert expected_origin_world_ids <= set(starting_areas_by_world)
+assert starting_areas_by_world["nibiru"]["display_name"] == "Ekur-Nibiru"
+assert starting_areas_by_world["pleiades_erra"]["source_inspiration"] == "pleiadian_contactee_claim_lore"
+assert starting_areas_by_world["earth_patala_naga_loka"]["external_claim_status"] == "mythological_public_domain_inspiration"
+assert starting_areas_by_world["antares_khepra"]["external_claim_status"].startswith("fictional_original")
+assert all(area.get("copyright_boundary") for area in starting_areas)
+assert all("original" in area.get("copyright_boundary", "") or "public_domain" in area.get("copyright_boundary", "") for area in starting_areas)
 
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project

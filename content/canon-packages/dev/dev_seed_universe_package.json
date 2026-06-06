@@ -308,6 +308,195 @@
       "starting_origin_world_id": "machine_forge_synthetic_network"
     }
   ],
+  "starting_areas": [
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "The First Hall",
+      "external_claim_status": "fictional_original",
+      "first_play_role": "Prologue creation chamber before embodiment; not a normal city or travel hub.",
+      "id": "halls_first_hall",
+      "location_id": "halls_of_the_creator",
+      "lore_basis": "Original FrontierBattle creation-space expression of the One Reality Doctrine.",
+      "source_inspiration": "frontierbattle_original",
+      "starting_area_type": "prologue_chamber"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Aurelion Gate",
+      "external_claim_status": "fictional_original_with_religious_myth_inspiration",
+      "first_play_role": "Celestial gate-city for Elohim and source-aligned Nephilim starts.",
+      "id": "alpha_primus_aurelion_gate",
+      "lore_basis": "Uses broad divine-city, heaven-world, creation-law, and luminous-order motifs without importing specific religious text.",
+      "source_inspiration": "religious_myth_and_frontierbattle_original",
+      "starting_area_type": "celestial_gate_city",
+      "world_id": "alpha_primus"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Varrak Crucible",
+      "external_claim_status": "fictional_original_with_fallen_lineage_myth_inspiration",
+      "first_play_role": "Infernal fortress-city for fallen Nephilim, exile, corruption, and survival-pressure starts.",
+      "id": "omega_ultimus_varrak_crucible",
+      "lore_basis": "Uses broad underworld, exile, fallen-lineage, and trial-by-fire motifs without importing specific protected setting material.",
+      "source_inspiration": "religious_myth_and_frontierbattle_original",
+      "starting_area_type": "infernal_fortress_city",
+      "world_id": "omega_ultimus"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Asterion Polis",
+      "external_claim_status": "mythological_public_domain_inspiration",
+      "first_play_role": "Mythic Greek city-state start near temples, oracle routes, ruins, and monster-threat wildlands.",
+      "id": "earth_ancient_greece_asterion_polis",
+      "lore_basis": "Grounded in broad Ancient Greek polis, oracle, temple, hero, and monster traditions; city layout and factions are original.",
+      "source_inspiration": "classical_mythology",
+      "starting_area_type": "mythic_city_state",
+      "world_id": "earth_ancient_greece"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Station Borealis-7",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Classified polar facility for White Alien, hidden Earth, covert research, and breakaway-science starts.",
+      "id": "earth_antarctic_white_base_station_borealis_7",
+      "lore_basis": "Inspired by broad Antarctic base, tall white/white alien, classified facility, and hidden Earth claim-lore patterns; all names and incidents are original.",
+      "source_inspiration": "ufo_claim_lore_and_frontierbattle_original",
+      "starting_area_type": "classified_polar_base",
+      "world_id": "earth_antarctic_white_base"
+    },
+    {
+      "copyright_boundary": "public_domain_myth_terms_plus_frontierbattle_original_layout",
+      "display_name": "Manidhara Court",
+      "external_claim_status": "mythological_public_domain_inspiration",
+      "first_play_role": "Subterranean jewel-water court for Naga starts, sacred water guardianship, and underworld diplomacy.",
+      "id": "earth_patala_naga_loka_manidhara_court",
+      "lore_basis": "Grounded in Patala/Naga-loka, serpent guardians, jewel palaces, treasure, and sacred water motifs from Naga mythology.",
+      "source_inspiration": "hindu_buddhist_naga_mythology",
+      "starting_area_type": "subterranean_jewel_court",
+      "world_id": "earth_patala_naga_loka"
+    },
+    {
+      "copyright_boundary": "ancient_public_domain_terms_plus_frontierbattle_original_layout",
+      "display_name": "Ekur-Nibiru",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Annunaki imperial archive-capital start with royal law, celestial engines, and bloodline politics.",
+      "id": "nibiru_ekur_nibiru",
+      "lore_basis": "Grounded in broad Mesopotamian divine-mountain/temple language and modern ancient-astronaut Nibiru/Anunnaki claim-lore; story, city, and factions are original.",
+      "source_inspiration": "mesopotamian_myth_and_ancient_astronaut_claim_lore",
+      "starting_area_type": "imperial_archive_capital",
+      "world_id": "nibiru"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Seren-Erra",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Diplomatic and healing light-city for Pleiadian Erra starts.",
+      "id": "pleiades_erra_seren_erra",
+      "lore_basis": "Uses the public claim-lore association of Erra with Pleiadian/Plejaran traditions while keeping settlement name, map, NPCs, and story original.",
+      "source_inspiration": "pleiadian_contactee_claim_lore",
+      "starting_area_type": "harmonic_light_city",
+      "world_id": "pleiades_erra"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Temmer Vale",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Frontier scout and ancestral-memory settlement for Pleiadian Temmer starts.",
+      "id": "pleiades_temmer_temmer_vale",
+      "lore_basis": "Uses the public claim-lore association of Temmer/Timar with Pleiadian traditions while making the settlement and campaign material original.",
+      "source_inspiration": "pleiadian_contactee_claim_lore",
+      "starting_area_type": "resonance_frontier_vale",
+      "world_id": "pleiades_temmer"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Zeta Node Nine",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Clinical psionic/genetic research node for Grey Alien starts.",
+      "id": "zeta_reticuli_zeta_node_nine",
+      "lore_basis": "Grounded in broad Zeta Reticuli and Grey alien UFO folklore, including clinical, telepathic, genetic, and star-map motifs; no specific case narrative is copied.",
+      "source_inspiration": "ufo_abduction_and_zeta_reticuli_claim_lore",
+      "starting_area_type": "clinical_research_node",
+      "world_id": "zeta_reticuli"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Thuban Dominion Spire",
+      "external_claim_status": "anecdotal_unverified_claim_lore_inspiration",
+      "first_play_role": "Dynastic reptilian trial-capital for hierarchy, conquest, rank, and bloodline politics.",
+      "id": "alpha_draconis_thuban_dominion_spire",
+      "lore_basis": "Grounded in broad Alpha Draconis/Thuban Draconian-reptilian claim-lore; real-world conspiracy claims are fictionalized into original in-universe politics.",
+      "source_inspiration": "draconian_reptilian_ufo_claim_lore",
+      "starting_area_type": "dynastic_spire_city",
+      "world_id": "alpha_draconis_thuban"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Stonebriar Freehold",
+      "external_claim_status": "folklore_and_fictional_original",
+      "first_play_role": "Mixed fantasy frontier town linking human, elf, dwarf, guild, wildland, dungeon, and ruin routes.",
+      "id": "orbus_media_stonebriar_freehold",
+      "lore_basis": "Grounded in broad elf/dwarf/fantasy folklore motifs while preserving original world, town, guild, and dungeon design.",
+      "source_inspiration": "european_folklore_and_frontierbattle_original",
+      "starting_area_type": "fantasy_frontier_freehold",
+      "world_id": "orbus_media"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Khepra Brood-Citadel",
+      "external_claim_status": "fictional_original_with_anecdotal_mantid_claim_lore_inspiration",
+      "first_play_role": "Living hive-city for Mantid starts, caste oaths, biological engineering, and hive memory.",
+      "id": "antares_khepra_brood_citadel",
+      "lore_basis": "Mantis/insectoid being motifs are common in modern encounter lore; Antares-Khepra and this citadel are FrontierBattle-original.",
+      "source_inspiration": "mantid_insectoid_claim_lore_and_frontierbattle_original",
+      "starting_area_type": "living_hive_citadel",
+      "world_id": "antares_khepra"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "The Veilcourt",
+      "external_claim_status": "occult_and_folkloric_inspiration",
+      "first_play_role": "Layered spirit court for Angels, Djinn, astral entities, contracts, and unseen-realm diplomacy.",
+      "id": "astral_plane_veilcourt",
+      "lore_basis": "Grounded in broad astral-plane occult cosmology, angelic/spirit motifs, and djinn unseen-realm folklore without importing a specific protected setting.",
+      "source_inspiration": "astral_occult_lore_and_djinn_folklore",
+      "starting_area_type": "astral_spirit_court",
+      "world_id": "astral_plane"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Calitha Light Station",
+      "external_claim_status": "anecdotal_unverified_new_age_claim_lore_inspiration",
+      "first_play_role": "Healer-engineer station for Arcturian starts, consciousness science, light technology, and restoration quests.",
+      "id": "arcturus_calitha_light_station",
+      "lore_basis": "Grounded in broad Arcturian New Age claim-lore about healing, light/frequency technology, and advanced consciousness; station and story are original.",
+      "source_inspiration": "arcturian_new_age_claim_lore",
+      "starting_area_type": "healing_light_station",
+      "world_id": "arcturus"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Namaru Tide Temple",
+      "external_claim_status": "anecdotal_unverified_new_age_claim_lore_inspiration",
+      "first_play_role": "Water-temple city for Sirian starts, guardian orders, initiation, and stellar current rituals.",
+      "id": "sirius_namaru_tide_temple",
+      "lore_basis": "Grounded in broad Sirian starseed lore around water, ancient wisdom, temple symbolism, guardian lineages, and initiation; temple and factions are original.",
+      "source_inspiration": "sirian_new_age_claim_lore",
+      "starting_area_type": "water_temple_city",
+      "world_id": "sirius"
+    },
+    {
+      "copyright_boundary": "frontierbattle_original_name_and_layout",
+      "display_name": "Foundry Zero",
+      "external_claim_status": "fictional_original",
+      "first_play_role": "Synthetic awakening foundry and network-city for Android starts.",
+      "id": "machine_forge_synthetic_network_foundry_zero",
+      "lore_basis": "Original FrontierBattle synthetic origin designed for Android identity, repair, memory activation, and machine-society law.",
+      "source_inspiration": "frontierbattle_original_science_fiction",
+      "starting_area_type": "synthetic_awakening_foundry",
+      "world_id": "machine_forge_synthetic_network"
+    }
+  ],
   "universe": {
     "id": "dev_universe",
     "sectors": [

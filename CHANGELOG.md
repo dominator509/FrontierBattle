@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-05 - Canon Starting Areas
+- Added canon draft starting-area records for every distinctive origin world/realm in the dev seed canon package, including source-inspiration, external-claim-status, and copyright-boundary metadata.
+- Canonized The First Hall, Aurelion Gate, Varrak Crucible, Asterion Polis, Station Borealis-7, Manidhara Court, Ekur-Nibiru, Seren-Erra, Temmer Vale, Zeta Node Nine, Thuban Dominion Spire, Stonebriar Freehold, Khepra Brood-Citadel, The Veilcourt, Calitha Light Station, Namaru Tide Temple, and Foundry Zero as first playable starting areas.
+- Tightened Phase 06 validation so every origin world has a starting area and every starting area declares a copyright-safe original/public-domain boundary.
+- Updated species-origin, prologue/travel, world-design, gaps, and Phase 21 changelog docs to keep the canon package and roadmap handoff aligned.
+
 ## 2026-06-05 - Canon Origin Matrix and Parallax Collider
 - Ingested `canonupdates.zip` into repo-native canon docs for the One Reality Doctrine, Halls of The Creator prologue, species-based starting-origin resolver, Creator dialogue, and Parallax Collider travel rules.
 - Added machine-readable `prologue`, `species_origin_resolver`, origin-world, and `parallax_collider` records to the dev seed canon package.

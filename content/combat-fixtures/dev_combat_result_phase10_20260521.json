@@ -2,7 +2,7 @@
   "schema_version": "phase10_20260521",
   "match_id": "dev_match_phase10_001",
   "ruleset_id": "dev_square_grid_v0",
-  "canon_package_hash": "sha256:d46bf3b9a3d437b65ca4ee4b370bce301a05b6db43dd3f8dd564f2acbfe7501f",
+  "canon_package_hash": "sha256:19d9f5c2db6d45efbf3d253d136c4d5fd24314aefeb93f13078be264c9159328",
   "starting_state_hash": "sha256:f946e3ba6587286428d9c23bf87b9ece655be031f4fe1b42c71b45d3785271a5",
   "command_log_hash": "sha256:4cc001fad4ec4a67a05975c7a675d9e8d89a2e82095949276ecb467869047282",
   "final_state_hash": "sha256:062ca6b80b726081a1eacca31160d88e118451d877e6fe122de42f601fd2faaf",

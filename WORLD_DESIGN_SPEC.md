@@ -61,6 +61,8 @@ The main character's species determines the first playable world or realm. Party
 
 The current draft origin registry includes Alpha Primus, Omega Ultimus, Earth - Ancient Greece, Earth - Antarctic White Base, Earth - Patala / Naga-loka, Nibiru, Pleiades - Erra, Pleiades - Temmer, Zeta Reticuli, Alpha Draconis / Thuban, Orbus Media, Antares System - Khepra, Astral Plane, Arcturus, Sirius, and Machine Forge / Synthetic Network.
 
+Each distinctive starting world or realm must also define a first playable starting area. Current canon draft starts are Aurelion Gate, Varrak Crucible, Asterion Polis, Station Borealis-7, Manidhara Court, Ekur-Nibiru, Seren-Erra, Temmer Vale, Zeta Node Nine, Thuban Dominion Spire, Stonebriar Freehold, Khepra Brood-Citadel, The Veilcourt, Calitha Light Station, Namaru Tide Temple, and Foundry Zero. These areas may use public-domain mythology, broad folklore, occult lore, New Age/contactee claim-lore, and UFO claim-lore as inspiration, but their playable content must remain FrontierBattle-original.
+
 The Parallax Collider later unlocks approved travel across planets, star systems, dimensions, timelines, historical eras, and alternate realities. It should unlock at Act III / party level 20+ / after the first origin-world main arc through The Convergence Equation. Before that point, the first origin world remains the party's primary campaign space, with only scripted rifts, visions, dreams, or one-off story gates.
 
 ## 2.1 World
