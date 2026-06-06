@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Playtest Balance Matrix
+- Added `content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json` with 12 local non-canonical playtest scenarios across all canon origin families.
+- Added `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts`, `npm run gameplay:playtest-balance`, and `npm run test:playtest-balance`.
+- Validates scenario-kind coverage, all-origin coverage, preview reward/downed-unit/turn-count budgets, nonlethal/world traversal minimums, deterministic hashes, and no client reward/progression/settlement authority.
+- Kept real playtest telemetry, final balance signoff, hosted validators, canonical rewards/progression, and deployed settlement external.
+
 ## 2026-06-06 - External Evidence Operator Checklist
 - Added `production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json` with exact external-evidence credentials, commands, artifacts, and blocker behavior.
 - Added `tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts`, `npm run evidence:external-checklist`, and `npm run test:external-evidence-checklist`.

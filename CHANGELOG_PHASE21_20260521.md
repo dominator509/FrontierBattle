@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Playtest Balance Matrix
+- Added a Phase 21 local playtest-balance matrix with 12 authored origin/combat/RPG/world scenarios spanning all canon origin families.
+- Added a TypeScript validator plus `npm run gameplay:playtest-balance` and `npm run test:playtest-balance`.
+- Extended Vitest and Phase 21 validation for scenario-kind coverage, all-origin coverage, local budget thresholds, deterministic hashes, validator/indexer review requirements, settlement-before-official-reward boundaries, and no client authority.
+- Kept real playtest telemetry, final tuning signoff, hosted validators, production risk feeds, canonical rewards/progression, and deployed settlement external.
+
 ## 2026-06-06 - External Evidence Operator Checklist
 - Added a Phase 21 external-evidence operator checklist covering managed secrets/RPC, production database/restore, hosted indexer/validator/monitoring, Base Sepolia settlement execution, signed platform exports, and audits/legal/privacy/security/platform approvals.
 - Added a TypeScript validator plus `npm run evidence:external-checklist` and `npm run test:external-evidence-checklist`.

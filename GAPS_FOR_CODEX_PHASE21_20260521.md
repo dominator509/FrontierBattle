@@ -7,7 +7,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Still internally fillable: deeper production combat/RPG/world balance and playtest fixture depth, and additional runtime lookup migration for older hard-coded UI strings where justified.
+- Still internally fillable: additional runtime lookup migration for older hard-coded UI strings where justified.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
@@ -29,6 +29,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts`, `npm run evidence:external-checklist`, and `npm run test:external-evidence-checklist` so every external-evidence section must declare required credentials, exact `rtk` commands, expected output artifacts, and blocker behavior while preserving no canonical/settlement/release-approval authority.
 - Extended Vitest and Phase 21 validation so missing sections, vague blocker behavior, missing `rtk` prefixes, release-approval claims, production-complete claims, and fabricated-evidence policy drift fail locally.
 - Remaining evidence gap after this pass: executing those commands still requires real external credentials, hosted infrastructure, signing keys, audits, legal/privacy/security approvals, and platform/store approval artifacts. The checklist is executable operator guidance, not production completion evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Playtest Balance Matrix
+- Added `content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json`, a local non-canonical Phase 10/11/12/21 playtest-balance matrix with 12 authored scenarios covering origin tutorial, ranged pressure, melee pressure, status control, multi-objective, nonlethal resolution, retreat/failure, and world traversal cases across all canon origin families.
+- Added `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts`, `npm run gameplay:playtest-balance`, and `npm run test:playtest-balance` so local playtest coverage enforces all-origin coverage, required scenario kinds, nonlethal/world-traversal minimums, preview reward/downed-unit/turn-count budgets, deterministic scenario hashes, and no client reward/progression/settlement authority.
+- Extended Vitest and Phase 21 validation so missing origin families, missing scenario kinds, over-budget preview rewards, missing validator/indexer/settlement boundaries, duplicate scenario IDs, and unsafe client reward authority fail locally.
+- Remaining evidence gap after this pass: real playtest telemetry, hosted validator/indexer review, production anti-fraud/risk feeds, final tuning signoff, canonical rewards/progression, and deployed settlement remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Manifest Trust Bundle Reuse
 - Added `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`, a local non-production trusted-record bundle covering the Phase 09 GUI manifest, Phase 14 visual style manifest, Phase 06 canon manifest, and Phase 21 gameplay-scene content manifest.
@@ -52,7 +58,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json`, a non-canonical Phase 10/11/21 gameplay breadth matrix covering ranged blocked line-of-sight, melee engagement, status damage/stun, multi-objective extraction, retreat/failure, nonlethal resolution, and RPG species/class/equipment/skill legality and balance-preview cases.
 - Added `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `npm run gameplay:validate`, and `npm run test:gameplay-breadth` so the matrix is executable validation with deterministic hashes, required case coverage, duplicate detection, and explicit validator/indexer/settlement authority boundaries.
 - Extended Vitest plus Phase 10, Phase 11, and Phase 21 validation so missing combat/RPG breadth cases, unsafe official progression authority, missing replay/reward review, and invalid fixture hashes fail locally.
-- Remaining local code gap after this pass: deeper authored production encounter sets, tuning/balance sweeps, real playtest telemetry, and broader Godot scene scripting around these cases. Hosted validators, live anti-cheat/risk feeds, canonical rewards/progression, and deployed settlement remain external evidence.
+- Remaining local code gap after this pass was deeper authored production encounter sets and local tuning/balance fixture depth. That portion is now reduced by the playtest balance matrix above. Real playtest telemetry, hosted validators, live anti-cheat/risk feeds, canonical rewards/progression, and deployed settlement remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 World Streaming Stress Matrix
 - Added `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json`, a non-canonical Phase 12/21 stress matrix covering a nine-chunk neighbor ring, twenty-five-chunk desktop sweep, Web export streaming cap, and procedural seed replay stability.

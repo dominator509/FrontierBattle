@@ -27,6 +27,8 @@ required = [
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
+    'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
+    'tools/gameplay/phase21_playtest_balance_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
@@ -249,6 +251,31 @@ for term in [
     'settlement_required_before_official_reward',
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
+
+playtest_balance_matrix = (ROOT / 'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.playtest_balance_matrix.v1',
+    'LOCAL_PLAYTEST_BALANCE_MATRIX_NOT_CANONICAL',
+    'requiresAllOriginFamilies',
+    'origin_tutorial',
+    'world_traversal',
+    'nonlethal_resolution',
+    'android_synthetic',
+    'settlementRequiredBeforeOfficialReward',
+]:
+    assert term in playtest_balance_matrix, f'playtest balance matrix missing term: {term}'
+
+playtest_balance_tool = (ROOT / 'tools/gameplay/phase21_playtest_balance_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.playtest_balance_matrix_check.v1',
+    'non_canonical_playtest_balance_validator',
+    'matrix_missing_origin_family_coverage',
+    'matrix_missing_scenario_kind_coverage',
+    'matrix_preview_reward_delta_over_budget',
+    'matrix_policy_allows_official_rewards',
+    'settlement_reward_boundary_missing',
+]:
+    assert term in playtest_balance_tool, f'playtest balance validator missing term: {term}'
 
 world_stress_matrix = (ROOT / 'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

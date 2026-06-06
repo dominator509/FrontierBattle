@@ -291,6 +291,13 @@ import {
   PHASE21_REQUIRED_RPG_LEGALITY_CASES,
   runPhase21GameplayBreadthMatrixCli,
 } from "../tools/gameplay/phase21_gameplay_breadth_matrix_20260606";
+import {
+  evaluatePhase21PlaytestBalanceMatrix,
+  parsePhase21PlaytestBalanceMatrix,
+  PHASE21_PLAYTEST_BALANCE_MATRIX_PATH,
+  PHASE21_REQUIRED_PLAYTEST_SCENARIO_KINDS,
+  runPhase21PlaytestBalanceMatrixCli,
+} from "../tools/gameplay/phase21_playtest_balance_matrix_20260606";
 import type { Phase17AssetReference } from "../tools/content-validator/phase17_asset_reference_validator_20260521";
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
@@ -1148,6 +1155,77 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.gameplay_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase21_gameplay_breadth_matrix_20260606");
+  });
+
+  it("validates Phase 21 playtest balance matrix coverage", () => {
+    const matrix = parsePhase21PlaytestBalanceMatrix(readFileSync(PHASE21_PLAYTEST_BALANCE_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase21PlaytestBalanceMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.playtest_balance_matrix_check.v1",
+      authority: "non_canonical_playtest_balance_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      blockers: [],
+      missingScenarioKinds: [],
+      missingOriginFamilies: [],
+      duplicateScenarioIds: [],
+    });
+    expect(report.coveredScenarioKinds).toEqual(expect.arrayContaining([...PHASE21_REQUIRED_PLAYTEST_SCENARIO_KINDS]));
+    expect(report.scenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minScenarioCount);
+    expect(report.maxObservedPreviewRewardDelta).toBeLessThanOrEqual(matrix.metricBudgets.maxPreviewRewardDelta);
+    expect(report.maxObservedExpectedDownedUnits).toBeLessThanOrEqual(matrix.metricBudgets.maxExpectedDownedUnits);
+    expect(report.maxObservedExpectedTurnCount).toBeLessThanOrEqual(matrix.metricBudgets.maxExpectedTurnCount);
+    expect(report.nonlethalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minNonlethalScenarioCount);
+    expect(report.worldTraversalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minWorldTraversalScenarioCount);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const scenario of matrix.scenarios) {
+      expect(scenario.validatorReviewRequired).toBe(true);
+      expect(scenario.indexerProgressionReviewRequired).toBe(true);
+      expect(scenario.settlementRequiredBeforeOfficialReward).toBe(true);
+      expect(scenario.scenarioHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 21 playtest balance matrices with missing coverage or unsafe authority", () => {
+    const matrix = parsePhase21PlaytestBalanceMatrix(readFileSync(PHASE21_PLAYTEST_BALANCE_MATRIX_PATH, "utf8"));
+    const missingOriginReport = evaluatePhase21PlaytestBalanceMatrix({
+      ...matrix,
+      scenarios: matrix.scenarios.filter((scenario) => !scenario.originFamilyCoverage.includes("android_synthetic")),
+    });
+    expect(missingOriginReport.status).toBe("blocked");
+    expect(missingOriginReport.blockers).toContain("matrix_missing_origin_family_coverage");
+    expect(missingOriginReport.missingOriginFamilies).toContain("android_synthetic");
+
+    const overBudgetReport = evaluatePhase21PlaytestBalanceMatrix({
+      ...matrix,
+      scenarios: [
+        { ...matrix.scenarios[0], previewRewardDelta: matrix.metricBudgets.maxPreviewRewardDelta + 1 },
+        ...matrix.scenarios.slice(1),
+      ],
+    });
+    expect(overBudgetReport.status).toBe("blocked");
+    expect(overBudgetReport.blockers).toContain("matrix_preview_reward_delta_over_budget");
+
+    const unsafeReport = evaluatePhase21PlaytestBalanceMatrix({
+      ...matrix,
+      validationPolicy: { ...matrix.validationPolicy, clientCanApplyOfficialRewards: true },
+    });
+    expect(unsafeReport.status).toBe("blocked");
+    expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_rewards");
+  });
+
+  it("runs the Phase 21 playtest balance matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase21PlaytestBalanceMatrixCli(["--matrix", PHASE21_PLAYTEST_BALANCE_MATRIX_PATH], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase21.playtest_balance_matrix_check.v1");
+    expect(output.join("")).toContain("phase21_playtest_balance_matrix_20260606");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {
