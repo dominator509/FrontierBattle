@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_region_content_breadth_matrix_20260606",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/dev_region_manifest_phase12_20260521.json",
+  "chunkFixtureRef": "content/world-fixtures/dev_chunk_phase12_20260521.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "terrain_biome_safe_town_grid",
+      "categories": ["terrain_taxonomy", "biome_catalog", "city_layout", "travel_route", "map_event"],
+      "regionId": "dev_region_borderlands",
+      "zoneId": "dev_town_safe",
+      "chunkKey": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_town_safe/0/0/0",
+      "terrainTags": ["paved", "market_lane", "soft_cover"],
+      "biomeTags": ["temperate_frontier", "settled_valley"],
+      "poiTypes": ["vendor_square", "notice_board", "safe_return_anchor"],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": ["south_gate", "market_spawn"],
+        "safeReturnAnchors": ["clinic", "watch_post"],
+        "restrictedZones": ["militia_lockup"]
+      },
+      "travelWarnings": ["restricted_zone_warning"],
+      "encounterAnchors": ["first_conflict_training_lane"],
+      "mapEvents": ["notice_board_update"],
+      "memoryEstimateBytes": 24576,
+      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "hostile_wilderness_poi_encounter_mix",
+      "categories": ["terrain_taxonomy", "biome_catalog", "poi_taxonomy", "encounter_anchor", "travel_route"],
+      "regionId": "dev_region_borderlands",
+      "zoneId": "dev_scrubland_hostile",
+      "chunkKey": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_scrubland_hostile/1/0/0",
+      "terrainTags": ["scrub", "rocky_ridge", "broken_cover"],
+      "biomeTags": ["dry_frontier", "raider_corridor"],
+      "poiTypes": ["salvage_cache", "signal_marker", "ambush_site"],
+      "layoutProfile": {
+        "layoutType": "wilderness",
+        "entranceAnchors": ["ridge_path"],
+        "safeReturnAnchors": ["fallback_cairn"],
+        "restrictedZones": ["raider_overwatch"]
+      },
+      "travelWarnings": ["hostile_zone_warning", "pvp_review_warning"],
+      "encounterAnchors": ["raider_patrol", "nonlethal_capture_tutorial"],
+      "mapEvents": ["dust_storm_visibility_drop"],
+      "memoryEstimateBytes": 32768,
+      "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "dungeon_threshold_multilevel_preview",
+      "categories": ["dungeon_format", "poi_taxonomy", "encounter_anchor", "map_event"],
+      "regionId": "dev_region_borderlands",
+      "zoneId": "dev_ruin_threshold",
+      "chunkKey": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_ruin_threshold/0/1/0",
+      "terrainTags": ["ruin_floor", "collapsed_wall", "narrow_choke"],
+      "biomeTags": ["buried_ruin", "low_light"],
+      "poiTypes": ["sealed_door", "relic_plinth", "campfire_checkpoint"],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": ["surface_stair", "breach_gap"],
+        "safeReturnAnchors": ["campfire_checkpoint"],
+        "restrictedZones": ["sealed_lower_floor"]
+      },
+      "travelWarnings": ["low_light_warning", "retreat_route_warning"],
+      "encounterAnchors": ["blocked_terrain_tutorial", "status_effect_warning_room"],
+      "mapEvents": ["door_unlock_preview"],
+      "memoryEstimateBytes": 40960,
+      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "player_base_layout_storage_boundaries",
+      "categories": ["base_layout", "poi_taxonomy", "travel_route", "map_event"],
+      "regionId": "dev_region_borderlands",
+      "zoneId": "dev_player_base_preview",
+      "chunkKey": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_player_base_preview/-1/0/0",
+      "terrainTags": ["foundation", "workbench_floor", "fence_line"],
+      "biomeTags": ["settled_valley", "player_holding_preview"],
+      "poiTypes": ["storage_locker", "crafting_bench", "bedroll"],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": ["front_gate"],
+        "safeReturnAnchors": ["bedroll"],
+        "restrictedZones": ["locked_storage"]
+      },
+      "travelWarnings": ["storage_not_canonical_warning", "land_claim_requires_settlement"],
+      "encounterAnchors": ["base_defense_preview"],
+      "mapEvents": ["storage_access_preview"],
+      "memoryEstimateBytes": 28672,
+      "contentHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "ship_layout_transit_and_docking",
+      "categories": ["ship_layout", "travel_route", "poi_taxonomy", "map_event"],
+      "regionId": "dev_region_borderlands",
+      "zoneId": "dev_shipyard_preview",
+      "chunkKey": "dev_universe/dev_sector_alpha/dev_world_terran_frontier/dev_region_borderlands/dev_shipyard_preview/0/-1/0",
+      "terrainTags": ["dock_plate", "gangway", "cargo_lane"],
+      "biomeTags": ["industrial_yard", "transit_hub"],
+      "poiTypes": ["docking_clamp", "cargo_manifest", "pilot_console"],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": ["gangway"],
+        "safeReturnAnchors": ["dockmaster_booth"],
+        "restrictedZones": ["engine_room"]
+      },
+      "travelWarnings": ["vehicle_title_not_canonical_warning", "docking_permission_warning"],
+      "encounterAnchors": ["boarding_interdiction_preview"],
+      "mapEvents": ["dock_departure_preview"],
+      "memoryEstimateBytes": 36864,
+      "contentHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ]
+}

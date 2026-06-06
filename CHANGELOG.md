@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 12 Region Content Breadth Matrix
+- Added `content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json` for local Phase 12 region content breadth coverage.
+- Added `tools/world/phase12_region_content_breadth_matrix_20260606.ts`, `npm run world:content-breadth`, and `npm run test:world-content-breadth`.
+- Validates terrain, biome, POI, dungeon, city, base, ship, travel route, encounter anchor, and map-event coverage with content hashes, warnings, memory estimates, and no client canon/location-settlement authority.
+- Extended Vitest plus Phase 12/21 static validation while keeping durable content-addressed hosting, deployed loading, device profiling, canonical location settlement, and platform approval external.
+
 ## 2026-06-06 - Phase 10 Encounter Archetype Matrix
 - Added `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` for local Phase 10 encounter breadth coverage.
 - Added `tools/combat/phase10_encounter_archetype_matrix_20260606.ts`, `npm run combat:encounter-archetypes`, and `npm run test:combat-archetypes`.

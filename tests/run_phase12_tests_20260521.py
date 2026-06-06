@@ -21,6 +21,8 @@ required = [
     f"content/world-fixtures/dev_expansion_proposal_phase12_{VER}.json",
     "content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json",
     "tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
+    "content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json",
+    "tools/world/phase12_region_content_breadth_matrix_20260606.ts",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 12 files: {missing}"
@@ -104,4 +106,49 @@ for case in stress_matrix["stressCases"]:
     assert "client_cache_not_canonical" in case["warnings"], f"world stress case missing cache authority warning: {case['caseId']}"
     assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", case["stressHash"]), f"world stress hash invalid: {case['caseId']}"
 
-print("Phase 12 validation passed: 7 check groups passed.")
+content_breadth = json.loads((ROOT / "content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json").read_text(encoding="utf-8"))
+assert content_breadth["schemaVersion"] == "phase12.region_content_breadth_matrix.v1"
+assert content_breadth["authority"] == "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL"
+assert content_breadth["canonicalAuthority"] is False
+assert content_breadth["settlementAuthority"] is False
+content_policy = content_breadth["validationPolicy"]
+assert content_policy["requiresContentAddressedRefs"] is True
+assert content_policy["requiresTravelWarnings"] is True
+assert content_policy["requiresEncounterAnchors"] is True
+assert content_policy["requiresMinimapCoverage"] is True
+assert content_policy["requiresLocalMemoryEstimate"] is True
+assert content_policy["clientCanCanonizeRegion"] is False
+assert content_policy["clientCanSettleLocation"] is False
+required_categories = {
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event",
+}
+covered_categories = {category for case in content_breadth["cases"] for category in case["categories"]}
+missing_categories = required_categories - covered_categories
+assert not missing_categories, f"Phase 12 content breadth missing categories: {sorted(missing_categories)}"
+for case in content_breadth["cases"]:
+    assert case["travelWarnings"], f"Phase 12 content case missing travel warnings: {case['caseId']}"
+    assert case["encounterAnchors"], f"Phase 12 content case missing encounter anchors: {case['caseId']}"
+    assert case["mapEvents"], f"Phase 12 content case missing map events: {case['caseId']}"
+    assert case["memoryEstimateBytes"] > 0, f"Phase 12 content case missing memory estimate: {case['caseId']}"
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", case["contentHash"]), f"Phase 12 content case hash invalid: {case['caseId']}"
+
+content_tool = (ROOT / "tools/world/phase12_region_content_breadth_matrix_20260606.ts").read_text(encoding="utf-8")
+for marker in [
+    "PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES",
+    "phase12.region_content_breadth_matrix_check.v1",
+    "matrix_missing_required_category_cases",
+    "matrix_policy_allows_client_location_settlement",
+    "ship_layout_type_mismatch",
+]:
+    assert marker in content_tool, f"Phase 12 content breadth validator missing marker: {marker}"
+
+print("Phase 12 validation passed: 8 check groups passed.")

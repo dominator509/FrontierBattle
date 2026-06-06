@@ -17,6 +17,13 @@ import {
   PHASE10_REQUIRED_ARCHETYPES,
   runPhase10EncounterArchetypeMatrixCli,
 } from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
+import {
+  evaluatePhase12RegionContentBreadthMatrix,
+  parsePhase12RegionContentBreadthMatrix,
+  PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH,
+  PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES,
+  runPhase12RegionContentBreadthMatrixCli,
+} from "../tools/world/phase12_region_content_breadth_matrix_20260606";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -1566,6 +1573,100 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.playtest_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase21_playtest_balance_matrix_20260606");
+  });
+
+  it("validates Phase 12 region content breadth matrix coverage", () => {
+    const matrix = parsePhase12RegionContentBreadthMatrix(
+      readFileSync(PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase12RegionContentBreadthMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase12.region_content_breadth_matrix_check.v1",
+      authority: "non_canonical_phase12_region_content_breadth_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase12_region_content_breadth_matrix_20260606",
+      caseCount: 5,
+      missingCategories: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    for (const category of PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES) {
+      expect(report.coveredCategories).toContain(category);
+    }
+    expect(report.checks).toContain("matrix_required_category_cases_present");
+    expect(report.checks).toContain("matrix_required_categories_declared");
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const contentCase of matrix.cases) {
+      expect(contentCase.travelWarnings.length).toBeGreaterThan(0);
+      expect(contentCase.encounterAnchors.length).toBeGreaterThan(0);
+      expect(contentCase.mapEvents.length).toBeGreaterThan(0);
+      expect(contentCase.memoryEstimateBytes).toBeGreaterThan(0);
+      expect(contentCase.contentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 12 region content breadth matrices with missing cases or unsafe authority", () => {
+    const matrix = parsePhase12RegionContentBreadthMatrix(
+      readFileSync(PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.canonicalAuthority = true;
+    unsafeMatrix.settlementAuthority = true;
+    unsafeMatrix.validationPolicy.clientCanCanonizeRegion = true;
+    unsafeMatrix.validationPolicy.clientCanSettleLocation = true;
+    unsafeMatrix.validationPolicy.requiresTravelWarnings = false;
+    unsafeMatrix.requiredCategories = matrix.requiredCategories.filter((item) => item !== "ship_layout");
+    unsafeMatrix.cases = matrix.cases
+      .filter((item) => item.caseId !== "ship_layout_transit_and_docking")
+      .map((item, index) =>
+        index === 0
+          ? {
+              ...item,
+              travelWarnings: [],
+              encounterAnchors: [],
+              mapEvents: [],
+              memoryEstimateBytes: 0,
+              contentHash: "not-a-hash",
+            }
+          : item,
+      );
+    const report = evaluatePhase12RegionContentBreadthMatrix(unsafeMatrix);
+
+    expect(report.status).toBe("blocked");
+    expect(report.missingCategories).toContain("ship_layout");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_canonical_authority",
+        "matrix_claims_settlement_authority",
+        "matrix_policy_missing_travel_warnings",
+        "matrix_policy_allows_client_canon",
+        "matrix_policy_allows_client_location_settlement",
+        "matrix_missing_required_category_declarations",
+        "matrix_missing_required_category_cases",
+        "region_content_case:terrain_biome_safe_town_grid:travel_warnings_missing",
+        "region_content_case:terrain_biome_safe_town_grid:encounter_anchors_missing",
+        "region_content_case:terrain_biome_safe_town_grid:map_events_missing",
+        "region_content_case:terrain_biome_safe_town_grid:memory_estimate_invalid",
+        "region_content_case:terrain_biome_safe_town_grid:content_hash_invalid",
+      ]),
+    );
+  });
+
+  it("runs the Phase 12 region content breadth matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase12RegionContentBreadthMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase12.region_content_breadth_matrix_check.v1");
+    expect(output.join("")).toContain("phase12_region_content_breadth_matrix_20260606");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {

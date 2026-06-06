@@ -87,6 +87,7 @@
     "test:playtest-balance": "vitest run --testNamePattern \"Phase 21 playtest balance\"",
     "test:rpg-progression-edges": "vitest run --testNamePattern \"Phase 11 progression edge\"",
     "test:world-stress": "vitest run --testNamePattern \"Phase 21 world streaming stress\"",
+    "test:world-content-breadth": "vitest run --testNamePattern \"Phase 12 region content breadth\"",
     "test:signed-artifacts": "vitest run --testNamePattern \"Phase 21 signed artifact\"",
     "test:backup": "vitest run --testNamePattern \"Phase 08 .*backup restore\"",
     "test:telemetry": "vitest run --testNamePattern \"Phase 18 telemetry privacy\"",
@@ -121,6 +122,7 @@
     "validate:phase09-21": "npm run validate:phase09 && npm run validate:phase10 && npm run validate:phase11 && npm run validate:phase12 && npm run validate:phase13 && npm run validate:phase14 && npm run validate:phase15 && npm run validate:phase16 && npm run validate:phase17 && npm run validate:phase18 && npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "world:stress-validate": "tsx tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
+    "world:content-breadth": "tsx tools/world/phase12_region_content_breadth_matrix_20260606.ts",
     "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run build:godot:headless"
   },
   "devDependencies": {

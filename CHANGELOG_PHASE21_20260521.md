@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 12 Region Content Breadth Matrix
+- Added a Phase 12 region content breadth matrix for terrain, biome, POI, dungeon, city, base, ship, travel route, encounter anchor, and map-event fixture coverage.
+- Added a TypeScript validator plus `npm run world:content-breadth` and `npm run test:world-content-breadth`.
+- Extended Vitest and Phase 12/21 validation for content-category coverage, layout profiles, travel warnings, encounter anchors, map events, memory estimates, content hashes, and no canon/location-settlement authority.
+- Kept durable content-addressed asset hosting/fetching, deployed client loading, exported-build/device streaming evidence, canonical location settlement, device profiling, and platform approval external.
+
 ## 2026-06-06 - Phase 10 Encounter Archetype Matrix
 - Added a Phase 10 encounter archetype matrix for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution fixture coverage.
 - Added a TypeScript validator plus `npm run combat:encounter-archetypes` and `npm run test:combat-archetypes`.

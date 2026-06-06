@@ -7,10 +7,16 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 
 - Reconciliation status: authoritative active backlog.
 - Filled locally: later Phase 21 commits now cover Foundry build/tests/gas/deploy dry-run, Godot headless/runtime smoke, TypeScript typecheck/Vitest, local indexer/API/database/rebuild plumbing, settlement/title/Base Sepolia/export/signing evidence plumbing, origin-to-export content, renderer/tutorial/presentation profiles, and local non-canonical validator/readiness paths.
-- Filled locally in the latest pass: Phase 10 now has an executable non-canonical encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases.
+- Filled locally in the latest pass: Phase 12 now has an executable non-canonical region content breadth matrix for terrain, biome, POI, dungeon, city, base, ship, travel route, encounter anchor, and map-event coverage.
 - External evidence required: hosted validator/indexer services, production database/restore approval, managed secrets/RPC credentials, live anti-fraud feeds, signed/platform-approved exports, audits, and legal/security/privacy approvals.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
+
+## Latest Local Implementation Delta - 2026-06-06 Phase 12 Region Content Breadth Matrix
+- Added `content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json`, a local non-canonical Phase 12 content matrix covering terrain taxonomy, biome catalog, POI taxonomy, dungeon format, city layout, base layout, ship layout, travel routes, encounter anchors, and map events.
+- Added `tools/world/phase12_region_content_breadth_matrix_20260606.ts`, `npm run world:content-breadth`, and `npm run test:world-content-breadth` so content categories, layout profiles, warnings, encounter anchors, map events, memory estimates, content hashes, and no canon/location-settlement authority are executable local checks.
+- Extended Vitest plus Phase 12 and Phase 21 validation markers so the historical Phase 12 content breadth gap is tracked directly alongside the later world streaming stress matrix.
+- Remaining evidence gap after this pass: durable content-addressed asset hosting/fetching, exported-build/device streaming performance evidence, deployed client loading, canonical location settlement, platform/device memory profiling, and final art/content/platform approval remain external or later production evidence.
 
 ## Latest Local Implementation Delta - 2026-06-06 Phase 10 Encounter Archetype Matrix
 - Added `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json`, a local non-canonical Phase 10 fixture matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution encounter archetypes.

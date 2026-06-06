@@ -36,6 +36,8 @@ required = [
     'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
+    'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json',
+    'tools/world/phase12_region_content_breadth_matrix_20260606.ts',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
@@ -433,6 +435,31 @@ for term in [
     'memory_exceeds_${budgetId}',
 ]:
     assert term in world_stress_tool, f'world streaming stress validator missing term: {term}'
+
+region_content_matrix = (ROOT / 'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json').read_text(encoding='utf-8')
+for term in [
+    'phase12.region_content_breadth_matrix.v1',
+    'LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL',
+    'terrain_taxonomy',
+    'biome_catalog',
+    'poi_taxonomy',
+    'dungeon_format',
+    'city_layout',
+    'base_layout',
+    'ship_layout',
+    'clientCanSettleLocation',
+]:
+    assert term in region_content_matrix, f'Phase 12 region content breadth matrix missing term: {term}'
+
+region_content_tool = (ROOT / 'tools/world/phase12_region_content_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES',
+    'phase12.region_content_breadth_matrix_check.v1',
+    'non_canonical_phase12_region_content_breadth_validator',
+    'matrix_missing_required_category_cases',
+    'matrix_policy_allows_client_location_settlement',
+]:
+    assert term in region_content_tool, f'Phase 12 region content breadth validator missing term: {term}'
 
 creator_content_cli = (ROOT / 'tools/content-validator/phase17_creator_content_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [
