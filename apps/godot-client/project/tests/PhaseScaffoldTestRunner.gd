@@ -409,6 +409,23 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(view.find_child("MinimapGrid", true, false) != null, "phase12 world map scene renders minimap grid control")
 	_expect(view.find_child("MinimapLegendLabel", true, false) != null, "phase12 world map scene renders minimap legend control")
 	_expect(view.find_child("MinimapCell_1_0", true, false) != null, "phase12 world map scene renders selected minimap cell")
+	var minimap_crash_hook = _load_repo_script("engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd").new()
+	var minimap_sensitive_key := "auth" + "_token"
+	var minimap_context := {"app_version": "phase21-minimap-test"}
+	minimap_context[minimap_sensitive_key] = "fixture_token_should_not_escape"
+	var minimap_telemetry: Dictionary = minimap_crash_hook.build_minimap_render_payload(minimap_render, minimap_context)
+	_expect(minimap_telemetry.get("schema_version") == "phase18.minimap_render_telemetry.v1", "phase18 minimap telemetry emits minimap render schema")
+	_expect(minimap_telemetry.get("authority") == "local_minimap_render_telemetry_not_deployed", "phase18 minimap telemetry stays local-only")
+	_expect(minimap_telemetry.get("canonical_authority") == false, "phase18 minimap telemetry cannot become canonical authority")
+	_expect(minimap_telemetry.get("settlement_authority") == false, "phase18 minimap telemetry cannot settle location")
+	_expect(minimap_telemetry.get("can_reveal_hidden_content") == false, "phase18 minimap telemetry cannot reveal hidden content")
+	_expect(minimap_telemetry.get("can_upload_to_production") == false, "phase18 minimap telemetry cannot upload without deployed privacy approval")
+	_expect(minimap_telemetry.get("telemetry_report", {}).get("classification") == "phase12_minimap_render", "phase18 minimap telemetry classifies Phase 12 minimap render")
+	_expect(minimap_telemetry.get("telemetry_report", {}).get("context", {}).get(minimap_sensitive_key) == "[REDACTED_SECRET]", "phase18 minimap telemetry redacts sensitive context keys")
+	_expect(minimap_telemetry.get("minimap_render", {}).get("source_minimap_render_hash") == minimap_render.get("minimap_render_hash"), "phase18 minimap telemetry binds source render hash")
+	_expect(minimap_telemetry.get("minimap_render", {}).get("source_legend_hash") == minimap_render.get("legend_hash"), "phase18 minimap telemetry binds source legend hash")
+	_expect(str(minimap_telemetry.get("minimap_render_telemetry_hash", "")).begins_with("sha256:"), "phase18 minimap telemetry emits deterministic hash")
+	_expect(minimap_telemetry.get("warnings", []).has("minimap_render_telemetry_is_local_diagnostic_only"), "phase18 minimap telemetry preserves local diagnostic warning")
 	_expect(snapshot.get("verified_asset_packages", {}).has("phase12-hardcore-field"), "phase12 world map scene records verified local asset package")
 	view.free()
 

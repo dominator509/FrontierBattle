@@ -3,8 +3,10 @@ class_name Phase18CrashHookSmoke20260606
 
 const SCHEMA_VERSION := "phase18.godot_crash_hook_smoke.v1"
 const CHUNK_STRESS_SCHEMA_VERSION := "phase18.chunk_streaming_stress_telemetry.v1"
+const MINIMAP_RENDER_SCHEMA_VERSION := "phase18.minimap_render_telemetry.v1"
 const AUTHORITY := "local_godot_crash_hook_smoke_not_deployed_telemetry"
 const CHUNK_STRESS_AUTHORITY := "local_chunk_streaming_stress_telemetry_not_deployed"
+const MINIMAP_RENDER_AUTHORITY := "local_minimap_render_telemetry_not_deployed"
 const TELEMETRY_SCHEMA_VERSION := "phase18_20260521"
 const REDACTED := "[REDACTED_SECRET]"
 
@@ -108,6 +110,76 @@ func build_chunk_streaming_stress_payload(stress_snapshot: Dictionary, context_o
 		],
 	}
 	payload["chunk_streaming_stress_telemetry_hash"] = _stable_hash(payload)
+	return payload
+
+func build_minimap_render_payload(minimap_snapshot: Dictionary, context_overrides: Dictionary = {}) -> Dictionary:
+	var context := _default_context()
+	context["world_checkpoint"] = "phase12_minimap_render"
+	context["last_chunk_id"] = _redact_string(str(minimap_snapshot.get("selected_chunk_key", "unknown")))
+	for key in context_overrides.keys():
+		if _is_sensitive_key(str(key)):
+			context[key] = REDACTED
+		else:
+			context[key] = _redact_value(context_overrides[key])
+	var cells := []
+	for cell in minimap_snapshot.get("cells", []):
+		if cell is Dictionary:
+			cells.append({
+				"chunk_key": _redact_string(str(cell.get("chunk_key", ""))),
+				"zone_id": _redact_string(str(cell.get("zone_id", ""))),
+				"safety": str(cell.get("safety", "unknown")),
+				"symbol": str(cell.get("symbol", "?")),
+				"color_token": str(cell.get("color_token", "unknown")),
+				"selected": bool(cell.get("selected", false)),
+				"semantic_label": _redact_string(str(cell.get("semantic_label", ""))),
+				"poi_count": int(cell.get("poi_count", 0)),
+				"encounter_count": int(cell.get("encounter_count", 0)),
+				"hidden_content_omitted": bool(cell.get("hidden_content_omitted", true)),
+			})
+	var severity := "info"
+	if int(minimap_snapshot.get("cell_count", 0)) <= 0:
+		severity = "warning"
+	var minimap_summary := {
+		"source_schema_version": str(minimap_snapshot.get("schema_version", "")),
+		"source_minimap_render_hash": str(minimap_snapshot.get("minimap_render_hash", "")),
+		"source_legend_hash": str(minimap_snapshot.get("legend_hash", "")),
+		"selected_chunk_key": _redact_string(str(minimap_snapshot.get("selected_chunk_key", ""))),
+		"selected_cell_label": _redact_string(str(minimap_snapshot.get("selected_cell_label", ""))),
+		"cell_count": int(minimap_snapshot.get("cell_count", 0)),
+		"bounds": minimap_snapshot.get("bounds", {}).duplicate(true) if minimap_snapshot.get("bounds", {}) is Dictionary else {},
+		"safety_counts": minimap_snapshot.get("safety_counts", {}).duplicate(true) if minimap_snapshot.get("safety_counts", {}) is Dictionary else {},
+		"legend": minimap_snapshot.get("legend", []).duplicate(true) if minimap_snapshot.get("legend", []) is Array else [],
+		"cells": cells,
+		"visual_rule": str(minimap_snapshot.get("visual_rule", "")),
+		"accessibility_rule": str(minimap_snapshot.get("accessibility_rule", "")),
+		"semantic_rule": str(minimap_snapshot.get("semantic_rule", "")),
+	}
+	var telemetry_report := {
+		"schema_version": TELEMETRY_SCHEMA_VERSION,
+		"classification": "phase12_minimap_render",
+		"severity": severity,
+		"message": "Phase 12 minimap render snapshot captured for local diagnostics",
+		"repro_steps": "",
+		"context": context,
+		"attachments": [],
+	}
+	var payload := {
+		"schema_version": MINIMAP_RENDER_SCHEMA_VERSION,
+		"authority": MINIMAP_RENDER_AUTHORITY,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"telemetry_report": telemetry_report,
+		"minimap_render": minimap_summary,
+		"can_settle_location": false,
+		"can_reveal_hidden_content": false,
+		"can_upload_to_production": false,
+		"warnings": [
+			"minimap_render_telemetry_is_local_diagnostic_only",
+			"minimap_cells_are_client_cache_not_canonical_world_state",
+			"production_telemetry_upload_requires_deployed_privacy_approval"
+		],
+	}
+	payload["minimap_render_telemetry_hash"] = _stable_hash(payload)
 	return payload
 
 func _default_context() -> Dictionary:

@@ -512,7 +512,10 @@ for term in [
     'world_streaming_stress',
     'telemetry_crash_paths',
     'chunk_streaming_telemetry_stress',
+    'minimap_render_telemetry',
     'phase18.chunk_streaming_stress_telemetry.v1',
+    'phase18.minimap_render_telemetry.v1',
+    'minimap_render_telemetry_is_local_diagnostic_only',
     'production_telemetry_upload_requires_deployed_privacy_approval',
     'completed_smart_contract_audit',
     'production_penetration_test',
@@ -532,6 +535,7 @@ for term in [
     'package_claims_audit_authority',
     'required_markers_missing',
     'chunk_streaming_telemetry_stress',
+    'minimap_render_telemetry',
     'redactSecretScanReport',
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
@@ -557,6 +561,7 @@ for term in [
     'phase19_security_evidence_package_validated_for_release_manifest',
     'phase19_security_evidence_package_not_passed',
     'phase19_security_evidence_missing_chunk_telemetry_stress',
+    'phase19_security_evidence_missing_minimap_render_telemetry',
 ]:
     assert term in release_manifest_from_godot, f'Phase 21 release manifest bridge missing security evidence term: {term}'
 
@@ -777,12 +782,17 @@ crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606
 for term in [
     'phase18.godot_crash_hook_smoke.v1',
     'phase18.chunk_streaming_stress_telemetry.v1',
+    'phase18.minimap_render_telemetry.v1',
     'local_godot_crash_hook_smoke_not_deployed_telemetry',
     'local_chunk_streaming_stress_telemetry_not_deployed',
+    'local_minimap_render_telemetry_not_deployed',
     'source_map_evidence_required',
     'symbol_artifact_required',
     'crash_hook_smoke_is_local_only',
     'chunk_streaming_stress_telemetry_is_local_diagnostic_only',
+    'minimap_render_telemetry_is_local_diagnostic_only',
+    'source_minimap_render_hash',
+    'can_reveal_hidden_content',
     'production_telemetry_upload_requires_deployed_privacy_approval',
 ]:
     assert term in crash_hook, f'Phase 18 crash hook smoke missing term: {term}'

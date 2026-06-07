@@ -22,3 +22,9 @@
 - Telemetry is privacy-safe diagnostic evidence, not canonical gameplay authority.
 - Private keys, seed phrases, wallet secrets, auth tokens, and unnecessary personal data are explicitly forbidden from telemetry capture.
 - Private crash logs are not placed on-chain by default.
+
+## 2026-06-07 - Minimap Render Telemetry Hook
+
+- Added `phase18.minimap_render_telemetry.v1` to `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`.
+- The local payload binds Phase 12 minimap render hashes, legend hashes, bounds, safety counts, selected-cell labels, and semantic cell labels while preserving `can_reveal_hidden_content: false`, `can_upload_to_production: false`, and non-canonical/non-settlement authority.
+- Added Godot scaffold plus Phase 18/21 validation coverage; deployed ingest/storage, production symbolication, legal/privacy review, and external security approval remain external evidence.

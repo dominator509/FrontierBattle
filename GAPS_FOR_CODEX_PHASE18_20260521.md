@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot headless/runtime smoke, TypeScript compilation, telemetry privacy/admin model, symbol artifact metadata checks, local crash-hook smoke, Phase 12 chunk-streaming stress telemetry hook coverage, source-map/symbol evidence plumbing, local deletion/export privacy-request fixtures, local telemetry restore drill verification, Phase 18 crash family matrix coverage, and release/local validation wiring.
+- Filled locally since this file was written: Godot headless/runtime smoke, TypeScript compilation, telemetry privacy/admin model, symbol artifact metadata checks, local crash-hook smoke, Phase 12 chunk-streaming stress telemetry hook coverage, Phase 12 minimap render telemetry hook coverage, source-map/symbol evidence plumbing, local deletion/export privacy-request fixtures, local telemetry restore drill verification, Phase 18 crash family matrix coverage, and release/local validation wiring.
 - Still internally fillable: deeper runtime hook integration when new executable client surfaces expose additional crash contexts.
 - External evidence required: deployed telemetry ingest/storage, production admin UI, legal/privacy review, retention jobs, production authentication/rate limiting, real symbol upload/symbolication, real deletion/export operation against production records, and external security approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -13,6 +13,7 @@ Phase 18 is complete. Phase 19 is next.
 ## Not Yet Validated
 
 - Godot runtime crash hooks are locally smoke-tested through `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`; production deployed crash collection remains external.
+- Status update 2026-06-07 minimap telemetry pass: `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` now emits `phase18.minimap_render_telemetry.v1` local diagnostics for Phase 12 minimap render hashes, legend hashes, semantic cell labels, selected-cell state, and hidden-content boundaries.
 - Godot GDScript compilation is covered locally by Godot headless gates.
 - TypeScript compilation is covered locally by `typecheck`.
 - Production telemetry backend deployment.

@@ -34,6 +34,7 @@ export const PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES = [
   "world_streaming_stress",
   "telemetry_crash_paths",
   "chunk_streaming_telemetry_stress",
+  "minimap_render_telemetry",
   "managed_secret_gate",
   "external_scan_gate",
 ] as const;
@@ -43,6 +44,13 @@ const PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS: Partial<Record<Phase19Security
     "phase18.chunk_streaming_stress_telemetry.v1",
     "phase12.chunk_stream_stress_snapshot.v1",
     "chunk_streaming_stress_telemetry_is_local_diagnostic_only",
+    "production_telemetry_upload_requires_deployed_privacy_approval",
+  ],
+  minimap_render_telemetry: [
+    "phase18.minimap_render_telemetry.v1",
+    "phase12.minimap_render.v1",
+    "minimap_render_telemetry_is_local_diagnostic_only",
+    "can_reveal_hidden_content",
     "production_telemetry_upload_requires_deployed_privacy_approval",
   ],
 };

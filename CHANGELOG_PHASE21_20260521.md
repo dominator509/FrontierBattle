@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 18 Minimap Render Telemetry
+- Added `phase18.minimap_render_telemetry.v1` to the local Godot telemetry hook, binding Phase 12 minimap render hashes, legend hashes, semantic cell labels, bounds, safety counts, and selected-cell state without hidden-content reveal or production upload authority.
+- Added `minimap_render_telemetry` to the Phase 19 local security evidence package and required marker validation for Phase 12 minimap, Phase 18 telemetry, local diagnostic, hidden-content, and production-upload boundaries.
+- Extended the Phase 21 release-manifest security evidence bridge to require minimap render telemetry coverage in accepted Phase 19 packages.
+
 ## 2026-06-07 - Phase 12 Minimap Semantic Polish
 - Extended the Phase 12 Godot world-map minimap with `MinimapLegendLabel`, deterministic legend entries, selected-cell labels, bounds metadata, semantic cell labels, and `legend_hash` in `phase12.minimap_render.v1`.
 - Extended Godot scaffold plus Phase 12/21 validation markers so local minimap visual semantics remain symbol-plus-text and tooltip-backed without canonical or settlement authority.

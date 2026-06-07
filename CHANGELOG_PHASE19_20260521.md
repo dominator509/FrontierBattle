@@ -22,6 +22,12 @@
 - Expanded Phase 19 validation markers so anti-cheat coverage requires the replay enforcement layer as well as the integrity review layer.
 - Kept production account graph analysis, legal policy, device lab review, deployed validator service execution, and real transport/session enforcement open.
 
+## 2026-06-07 - Minimap Render Telemetry Evidence
+
+- Added `minimap_render_telemetry` as a required local evidence category in the Phase 19 local security evidence package.
+- Bound the Phase 18 minimap render telemetry hook to Phase 12 minimap render markers, local diagnostic markers, hidden-content boundaries, and production-upload approval boundaries.
+- Added Vitest plus Phase 19/21 validation coverage so marker drift blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, canon, or settlement authority.
+
 ## Not Added
 
 - No production security audit.

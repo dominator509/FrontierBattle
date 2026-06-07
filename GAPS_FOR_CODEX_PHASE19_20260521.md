@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot runtime/headless execution, TypeScript compilation, Foundry compilation/tests/gas, local security gates, anti-cheat replay enforcement, managed-secret/external-audit readiness gates, release/local validation, Phase 19 local security evidence packaging, and required chunk-streaming telemetry stress evidence coverage for the Phase 12/18 stress bridge.
+- Filled locally since this file was written: Godot runtime/headless execution, TypeScript compilation, Foundry compilation/tests/gas, local security gates, anti-cheat replay enforcement, managed-secret/external-audit readiness gates, release/local validation, Phase 19 local security evidence packaging, required chunk-streaming telemetry stress evidence coverage for the Phase 12/18 stress bridge, and required minimap render telemetry evidence coverage for the Phase 12/18 minimap bridge.
 - Still internally fillable: broader stress fixtures only when new networking/gameplay/chunk-streaming/telemetry crash surfaces are added by the roadmap; the previously listed local security evidence packaging gap is now filled locally by the Phase 19 package below.
 - External evidence required: smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, production anti-cheat deployment, and legal/security/privacy signoff.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -20,6 +20,13 @@
 - Added `chunk_streaming_telemetry_stress` as a required local evidence category in `tools/security/phase19_local_security_evidence_package_20260606.ts`.
 - Updated `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` to bind the Phase 18 chunk-streaming stress telemetry hook to required Phase 12 source-schema, Phase 18 telemetry-schema, local diagnostic, and production-upload boundary markers.
 - Added Vitest plus Phase 19/21 validation coverage so marker drift or missing local evidence blocks the Phase 19 security package without granting audit, release, canon, or settlement authority.
+- Remaining evidence gap after this pass: completed smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, deployed anti-cheat service, and legal/security/privacy signoff remain external evidence.
+
+## Status Update 2026-06-07 - Minimap Render Telemetry Evidence
+
+- Added `minimap_render_telemetry` as a required local evidence category in `tools/security/phase19_local_security_evidence_package_20260606.ts`.
+- Updated `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` to bind the Phase 18 minimap render telemetry hook to required Phase 12 minimap render, Phase 18 telemetry-schema, local diagnostic, hidden-content, and production-upload boundary markers.
+- Added Vitest plus Phase 19/21 validation coverage so marker drift or missing minimap telemetry evidence blocks the local security package without granting audit, release, canon, or settlement authority.
 - Remaining evidence gap after this pass: completed smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, deployed anti-cheat service, and legal/security/privacy signoff remain external evidence.
 
 Phase 19 is complete. Phase 20 is next.

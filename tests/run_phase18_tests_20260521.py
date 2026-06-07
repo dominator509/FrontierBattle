@@ -99,11 +99,16 @@ crash_hook = (ROOT / "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606
 for marker in [
     "phase18.godot_crash_hook_smoke.v1",
     "phase18.chunk_streaming_stress_telemetry.v1",
+    "phase18.minimap_render_telemetry.v1",
     "source_map_evidence_required",
     "symbol_artifact_required",
     "crash_hook_smoke_is_local_only",
     "local_chunk_streaming_stress_telemetry_not_deployed",
+    "local_minimap_render_telemetry_not_deployed",
     "chunk_streaming_stress_telemetry_is_local_diagnostic_only",
+    "minimap_render_telemetry_is_local_diagnostic_only",
+    "source_minimap_render_hash",
+    "can_reveal_hidden_content",
     "production_telemetry_upload_requires_deployed_privacy_approval",
 ]:
     assert marker in crash_hook, f"telemetry crash hook smoke missing marker {marker}"

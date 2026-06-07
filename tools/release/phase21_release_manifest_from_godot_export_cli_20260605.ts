@@ -285,6 +285,9 @@ function buildSecurityEvidenceArtifact(
   if (!report.coveredEvidenceCategories.includes("chunk_streaming_telemetry_stress")) {
     blockers.push("phase19_security_evidence_missing_chunk_telemetry_stress");
   }
+  if (!report.coveredEvidenceCategories.includes("minimap_render_telemetry")) {
+    blockers.push("phase19_security_evidence_missing_minimap_render_telemetry");
+  }
   if (!blockers.some((blocker) => blocker.startsWith("phase19_security_evidence"))) {
     checks.push("phase19_security_evidence_package_validated_for_release_manifest");
   }

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 18 Minimap Render Telemetry
+- Added `phase18.minimap_render_telemetry.v1` local diagnostics that bind Phase 12 minimap render hashes, legend hashes, semantic cell labels, bounds, safety counts, and selected-cell state without revealing hidden content.
+- Bound the minimap telemetry surface into the Phase 19 local security evidence package and release-manifest security evidence validation.
+- Kept deployed telemetry ingest/storage, production symbolication, external audits, live penetration testing, and legal/security/privacy approval external.
+
 ## 2026-06-07 - Phase 12 Minimap Semantic Polish
 - Extended the Godot Phase 12 world-map minimap with a deterministic legend, selected-cell label, grid bounds, semantic cell labels, and `legend_hash` in `phase12.minimap_render.v1` snapshots.
 - Added a `MinimapLegendLabel` control and Godot/Phase 12/Phase 21 validation markers so minimap semantics remain symbol-plus-text, tooltip-backed, and non-canonical.
