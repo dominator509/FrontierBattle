@@ -410,7 +410,6 @@ function toRuntimeCommand(
     payload: fixture.payload,
     client_timestamp_ms: fixture.clientTimestampMs,
     previous_hash: previous,
-    signature_placeholder: "local-transport-simulation",
     command_signature: fixture.commandSignature
       ? {
           algorithm: fixture.commandSignature.algorithm,

@@ -5347,6 +5347,21 @@ describe("Phase scaffold authority boundaries", () => {
       }),
     ).toEqual({ accepted: false, reason: "missing_risk_confirmation" });
 
+    expect(
+      runtime.submitCommand({
+        session_id: "lootable-session-a",
+        participant_id: "alpha",
+        character_id: "unit-alpha",
+        sequence: 1,
+        command_type: "move",
+        payload: { to: { x: 1, y: 0 } },
+        client_timestamp_ms: 1_100,
+        previous_hash: "sha256:" + "0".repeat(64),
+        signature_placeholder: "signed-by-alpha",
+        risk_confirmations: ["lootable_match", "at_risk_inventory"],
+      } as Phase15RuntimeCommand & { signature_placeholder: string }),
+    ).toEqual({ accepted: false, reason: "signature_placeholder_rejected" });
+
     const accepted = runtime.submitCommand({
       session_id: "lootable-session-a",
       participant_id: "alpha",
@@ -5356,7 +5371,12 @@ describe("Phase scaffold authority boundaries", () => {
       payload: { to: { x: 1, y: 0 } },
       client_timestamp_ms: 1_100,
       previous_hash: "sha256:" + "0".repeat(64),
-      signature_placeholder: "signed-by-alpha",
+      command_signature: {
+        algorithm: "ed25519_test_fixture",
+        signature_scope: "phase15_runtime_command_without_signature",
+        signature_base64: "bG9jYWxfZml4dHVyZV9zaWduYXR1cmU=",
+        local_fixture: true,
+      },
       risk_confirmations: ["lootable_match", "at_risk_inventory"],
     });
     expect(accepted.accepted).toBe(true);

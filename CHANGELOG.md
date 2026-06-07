@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 15 Runtime Signature Metadata Cleanup
+- Removed the legacy `signature_placeholder` field from Phase 15 runtime command typing and transport simulation command construction.
+- Updated the standalone Phase 15 command schema/fixture to require local Ed25519 fixture signature metadata and added runtime rejection coverage for legacy placeholder signature markers.
+- Kept production wallet authentication, deployed transport, live validator replay, and real anti-cheat service deployment external.
+
 ## 2026-06-06 - Phase 14 Production UI Surfaces
 - Added a mounted Phase 14 Godot surface controller for warning modal, tactical HUD, map overlay, character sheet, and inventory risk panel UI surfaces.
 - Added deterministic scene and warning payload hashes, named controls, accessible icon-label-text risk semantics, and no canon/settlement/final-art authority.

@@ -19,7 +19,10 @@
       "sessionConfig": {
         "sessionId": "transport-coop-20260606",
         "sessionType": "co_op_pve",
-        "participants": ["alpha", "beta"],
+        "participants": [
+          "alpha",
+          "beta"
+        ],
         "canonManifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "rulesetHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "preStateHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -31,13 +34,18 @@
         "latencyMs": 120,
         "jitterMs": 15,
         "packetLossRate": 0.25,
-        "packetLossPattern": ["deliver", "drop", "deliver", "deliver"],
+        "packetLossPattern": [
+          "deliver",
+          "drop",
+          "deliver",
+          "deliver"
+        ],
         "reconnectAtMs": 3500,
         "resyncSnapshotHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
       },
       "participantPublicKeys": {
-        "alpha": "spki-base64:MCowBQYDK2VwAyEAcLipOqKATzmPIgoBef1VxB80hjOoNC2ixnKtSsBWk7g=",
-        "beta": "spki-base64:MCowBQYDK2VwAyEAOUB8TG3xQ1RO4QBfc/joxFJzEyR5BRG/qi373eGvRYI="
+        "alpha": "spki-base64:MCowBQYDK2VwAyEAefb0r8+E9LjeeO24DXuzTE+KazTTN+WJGhLE74StHP4=",
+        "beta": "spki-base64:MCowBQYDK2VwAyEAZYeSbEJkHMxkIeUM2+cpy40Lt/a85JxFNkYj+zvk0ws="
       },
       "commands": [
         {
@@ -45,13 +53,22 @@
           "characterId": "alpha-ranger",
           "sequence": 1,
           "commandType": "MOVE_UNIT",
-          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 1, "y": 0 } },
+          "payload": {
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 1,
+              "y": 0
+            }
+          },
           "clientTimestampMs": 1100,
           "previousHashSource": "pre_state",
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "6HWF1bl774CbLR9wsD4fMVD2RsEJO1L5Xc0UVyfU+ijjgPxieEu35a2arlozfrZIv7IZahIhRqVx3hOLWOLdDw==",
+            "signatureBase64": "oG7M5VnqnpaP3af/gNqD8J3KQooaNCgPVRkcj/+pqTnvkpMS6D3M8bGMjCy8amj5fZy5SCCwUQh+V0deeDlfBg==",
             "localFixture": true
           }
         },
@@ -60,13 +77,15 @@
           "characterId": "beta-mender",
           "sequence": 1,
           "commandType": "BASIC_ATTACK",
-          "payload": { "target": "training-drone" },
+          "payload": {
+            "target": "training-drone"
+          },
           "clientTimestampMs": 1150,
           "previousHashSource": "pre_state",
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "jpZ5Ws1/rj3cso4o0vBn7RMpdMRG+6EykOf7rud/KZEERtpDc7yBtfRt6y6oP6F7W51P26dAQPTjJyT4b20PCw==",
+            "signatureBase64": "wIMXXMztTSuiaCe28Kf7Jx/jgaFA3lRLm641FcGmRfc5u/xORSB4eyP/ODKhSj3lt7YB8RlYwxumFxWgB/KsAw==",
             "localFixture": true
           }
         },
@@ -75,13 +94,15 @@
           "characterId": "beta-mender",
           "sequence": 1,
           "commandType": "BASIC_ATTACK",
-          "payload": { "target": "training-drone" },
+          "payload": {
+            "target": "training-drone"
+          },
           "clientTimestampMs": 1300,
           "previousHashSource": "pre_state",
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "9SGNhfM+7V94uiUe4HKMAx3Hc6qZ6P4LQF7/86L+P3aLSYRTNA0Hei7RUNwtDbV5VC8pW37+rL9wn6kMN4zMBg==",
+            "signatureBase64": "tfgR2Neh418bSM3x/+A+Yw6dcam8Kd7/DwCf1dOjbv10I/IGZIRCBd0Tjvjp136IkQZ3Uy6n93/jjfQpRl9NCQ==",
             "localFixture": true
           }
         },
@@ -90,18 +111,33 @@
           "characterId": "alpha-ranger",
           "sequence": 2,
           "commandType": "MOVE_UNIT",
-          "payload": { "from": { "x": 1, "y": 0 }, "to": { "x": 2, "y": 0 } },
+          "payload": {
+            "from": {
+              "x": 1,
+              "y": 0
+            },
+            "to": {
+              "x": 2,
+              "y": 0
+            }
+          },
           "clientTimestampMs": 1600,
           "previousHashSource": "last_participant_command",
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "dJXfeaB8ZSLwqgSsvTW84FeFeRycwxDw4dpPb9Px31tz4ik1eafdqG1guzxxjT+M8qj0QgtkL9qg+V74FAx8BA==",
+            "signatureBase64": "Rb8rNRK4Iha7w8XthmEgmTrqASEBwAMslTd6Bh7Yw9aGJ2aO3df17eAh/X0081we/qp7pF0L8CIRKgOGmcKqCw==",
             "localFixture": true
           }
         }
       ],
-      "disconnects": [{ "participantId": "alpha", "atMs": 3000, "reconnectAtMs": 3500 }],
+      "disconnects": [
+        {
+          "participantId": "alpha",
+          "atMs": 3000,
+          "reconnectAtMs": 3500
+        }
+      ],
       "postStateHashes": {
         "alpha": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "beta": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
@@ -120,12 +156,18 @@
       "sessionConfig": {
         "sessionId": "transport-lootable-20260606",
         "sessionType": "lootable_arena",
-        "participants": ["alpha", "beta"],
+        "participants": [
+          "alpha",
+          "beta"
+        ],
         "canonManifestHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "rulesetHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
         "preStateHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
         "reconnectGraceMs": 10000,
-        "requiredRiskConfirmations": ["lootable_match", "at_risk_inventory"],
+        "requiredRiskConfirmations": [
+          "lootable_match",
+          "at_risk_inventory"
+        ],
         "createdAtMs": 2000
       },
       "transportProfile": {
@@ -133,13 +175,18 @@
         "latencyMs": 180,
         "jitterMs": 40,
         "packetLossRate": 0.33,
-        "packetLossPattern": ["deliver", "deliver", "drop", "deliver"],
+        "packetLossPattern": [
+          "deliver",
+          "deliver",
+          "drop",
+          "deliver"
+        ],
         "reconnectAtMs": 7000,
         "resyncSnapshotHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
       },
       "participantPublicKeys": {
-        "alpha": "spki-base64:MCowBQYDK2VwAyEAcLipOqKATzmPIgoBef1VxB80hjOoNC2ixnKtSsBWk7g=",
-        "beta": "spki-base64:MCowBQYDK2VwAyEAOUB8TG3xQ1RO4QBfc/joxFJzEyR5BRG/qi373eGvRYI="
+        "alpha": "spki-base64:MCowBQYDK2VwAyEAefb0r8+E9LjeeO24DXuzTE+KazTTN+WJGhLE74StHP4=",
+        "beta": "spki-base64:MCowBQYDK2VwAyEAZYeSbEJkHMxkIeUM2+cpy40Lt/a85JxFNkYj+zvk0ws="
       },
       "commands": [
         {
@@ -147,14 +194,26 @@
           "characterId": "alpha-duelist",
           "sequence": 1,
           "commandType": "MOVE_UNIT",
-          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 1, "y": 1 } },
+          "payload": {
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 1,
+              "y": 1
+            }
+          },
           "clientTimestampMs": 2100,
           "previousHashSource": "pre_state",
-          "riskConfirmations": ["lootable_match", "at_risk_inventory"],
+          "riskConfirmations": [
+            "lootable_match",
+            "at_risk_inventory"
+          ],
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "wC8WIQJEfQcVBZEKEnXim1pdLnQ5dI0sNgSWfQn6/HUKvOCKH9TZE3+CYFR3yue0Xnshx4PRjv4Aj69lqHHaAg==",
+            "signatureBase64": "uu3AMb25OXyyhucsTFZqrSkf+NmkblgvEPsxU6T0zZIARL/3qN0DwQ+JHwCqZwzCh+T7tBO6/Us1Wg02kLvIAQ==",
             "localFixture": true
           }
         },
@@ -163,14 +222,26 @@
           "characterId": "beta-raider",
           "sequence": 1,
           "commandType": "MOVE_UNIT",
-          "payload": { "from": { "x": 0, "y": 0 }, "to": { "x": 8, "y": 0 } },
+          "payload": {
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 8,
+              "y": 0
+            }
+          },
           "clientTimestampMs": 2200,
           "previousHashSource": "pre_state",
-          "riskConfirmations": ["lootable_match", "at_risk_inventory"],
+          "riskConfirmations": [
+            "lootable_match",
+            "at_risk_inventory"
+          ],
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "TfuUAKzOXYVJV1srbpFVUO6w+Of3DGG+WcsUSlHA8Avba0f9zJr0Y57swLRpRtj8rBgwP6fIqBrMwgdONTUGCQ==",
+            "signatureBase64": "19Ym4tVepI+b1nIVqSeDqe2M/1cnCQiYe1d7aUer58Cr0Ka2iTNEnFKwF1vavwBAo+QfKYk18yiIxeEHYx7ZDg==",
             "localFixture": true
           }
         },
@@ -179,14 +250,19 @@
           "characterId": "alpha-duelist",
           "sequence": 2,
           "commandType": "BASIC_ATTACK",
-          "payload": { "target": "beta-raider" },
+          "payload": {
+            "target": "beta-raider"
+          },
           "clientTimestampMs": 2300,
           "previousHashSource": "last_participant_command",
-          "riskConfirmations": ["lootable_match", "at_risk_inventory"],
+          "riskConfirmations": [
+            "lootable_match",
+            "at_risk_inventory"
+          ],
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "KoKtuYxDcVnLjjpvvfGmatgVkBUFS5E+CibznTHlJYyZ8DIoh8Erj8SA7fqBAeDjvqSgJfxYrOmtPA61+NeoCQ==",
+            "signatureBase64": "I7y4LgkpdyD0O8+LLQ7bTM4avSwhdGDhoQtT6sjc4PTsTixf7H4W7Ft2IqpryI7ZP5QU7vOQlYwiamQxE3oCCA==",
             "localFixture": true
           }
         },
@@ -195,19 +271,30 @@
           "characterId": "alpha-duelist",
           "sequence": 2,
           "commandType": "BASIC_ATTACK",
-          "payload": { "target": "beta-raider" },
+          "payload": {
+            "target": "beta-raider"
+          },
           "clientTimestampMs": 2500,
           "previousHashSource": "last_participant_command",
-          "riskConfirmations": ["lootable_match", "at_risk_inventory"],
+          "riskConfirmations": [
+            "lootable_match",
+            "at_risk_inventory"
+          ],
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "tzq79RWcJaPwBh8jVvL+kNJXN1N7zIMjM5byvEGE5mZNoQefkt1wxqyF95r70B75xVPKRm/D2ZSWCWMx+U71CA==",
+            "signatureBase64": "e6ep8uqcg0to/5ro/JIZGykSfasvs3dTxThVJ1uXb5l702zH0hLm0KrmavuBLHgcEyRAMG+5HhWlwj96BZBJAQ==",
             "localFixture": true
           }
         }
       ],
-      "disconnects": [{ "participantId": "beta", "atMs": 6000, "reconnectAtMs": 7000 }],
+      "disconnects": [
+        {
+          "participantId": "beta",
+          "atMs": 6000,
+          "reconnectAtMs": 7000
+        }
+      ],
       "postStateHashes": {
         "alpha": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
         "beta": "sha256:6666666666666666666666666666666666666666666666666666666666666666"

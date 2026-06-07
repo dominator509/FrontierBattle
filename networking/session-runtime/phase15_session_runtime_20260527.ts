@@ -36,7 +36,6 @@ export interface Phase15RuntimeCommand {
   payload: Record<string, unknown>;
   client_timestamp_ms: number;
   previous_hash: string;
-  signature_placeholder?: string;
   command_signature?: {
     algorithm: "ed25519_test_fixture";
     signature_scope: "phase15_runtime_command_without_signature";
@@ -118,6 +117,10 @@ export class Phase15SessionRuntime {
     const participant = this.participants.get(command.participant_id);
     if (command.session_id !== this.config.sessionId) return { accepted: false, reason: "wrong_session" };
     if (!participant) return { accepted: false, reason: "unknown_participant" };
+    if (Object.prototype.hasOwnProperty.call(command, "signature_placeholder")) {
+      return { accepted: false, reason: "signature_placeholder_rejected" };
+    }
+    if (!this.hasValidSignatureMetadata(command)) return { accepted: false, reason: "bad_command_signature_metadata" };
     if (!command.previous_hash.startsWith("sha256:")) return { accepted: false, reason: "bad_previous_hash" };
     if (!this.hasRequiredRiskConfirmations(command)) return { accepted: false, reason: "missing_risk_confirmation" };
     if (!participant.connected && !this.isWithinReconnectGrace(participant, nowMs)) {
@@ -288,6 +291,18 @@ export class Phase15SessionRuntime {
     const required = this.config.requiredRiskConfirmations ?? [];
     const provided = new Set(command.risk_confirmations ?? []);
     return required.every((confirmation) => provided.has(confirmation));
+  }
+
+  private hasValidSignatureMetadata(command: Phase15RuntimeCommand): boolean {
+    const signature = command.command_signature;
+    if (!signature) return true;
+    return (
+      signature.algorithm === "ed25519_test_fixture" &&
+      signature.signature_scope === "phase15_runtime_command_without_signature" &&
+      signature.local_fixture === true &&
+      typeof signature.signature_base64 === "string" &&
+      signature.signature_base64.trim().length > 0
+    );
   }
 
   private isWithinReconnectGrace(participant: ParticipantRuntimeState, nowMs: number): boolean {

@@ -9,5 +9,10 @@
     "path": [[0, 0], [1, 0]]
   },
   "previous_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-  "signature_placeholder": "dev_only"
+  "command_signature": {
+    "algorithm": "ed25519_test_fixture",
+    "signature_scope": "phase15_runtime_command_without_signature",
+    "signature_base64": "ZGV2X29ubHlfc2lnbmF0dXJlX2ZpeHR1cmU=",
+    "local_fixture": true
+  }
 }

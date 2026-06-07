@@ -9,7 +9,8 @@
     "sequence",
     "command_type",
     "payload",
-    "previous_hash"
+    "previous_hash",
+    "command_signature"
   ],
   "properties": {
     "schema_version": { "const": "phase15.20260521" },
@@ -20,7 +21,17 @@
     "payload": { "type": "object" },
     "previous_hash": { "type": "string", "pattern": "^sha256:" },
     "client_timestamp": { "type": "string" },
-    "signature_placeholder": { "type": "string" }
+    "command_signature": {
+      "type": "object",
+      "required": ["algorithm", "signature_scope", "signature_base64", "local_fixture"],
+      "properties": {
+        "algorithm": { "const": "ed25519_test_fixture" },
+        "signature_scope": { "const": "phase15_runtime_command_without_signature" },
+        "signature_base64": { "type": "string", "minLength": 1 },
+        "local_fixture": { "const": true }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": true
 }

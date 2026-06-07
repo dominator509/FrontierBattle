@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 15 Runtime Signature Metadata Cleanup
+- Removed legacy Phase 15 `signature_placeholder` command metadata from the runtime command type, transport simulation handoff, and standalone command fixture.
+- Updated the Phase 15 network command schema to require local Ed25519 fixture signature metadata and added runtime regression coverage that rejects legacy placeholder signature markers before command acceptance.
+- Kept local fixture signatures non-production and preserved the external boundary for production wallet/account authentication, deployed relay/session services, live validator replay, and anti-cheat deployment.
+
 ## 2026-06-06 - Phase 09 Platform Capability Reports
 - Upgraded the Phase 09 platform capability detector from flat platform hints to deterministic desktop/web/mobile capability snapshots and manifest support reports.
 - Added platform allow-list checks, required-capability checks, unsafe authority-claim blockers, and explicit no-certification/no-canon/no-settlement metadata.
