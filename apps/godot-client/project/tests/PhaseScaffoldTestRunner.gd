@@ -1690,6 +1690,7 @@ func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
 	var discovery = _load_repo_script("engine/hosting-runtime/phase16_host_discovery_client_20260521.gd").new()
 	var relay_fallback = _load_repo_script("engine/hosting-runtime/phase16_relay_fallback_model_20260521.gd").new()
 	var host_migration = _load_repo_script("engine/hosting-runtime/phase16_host_migration_model_20260521.gd").new()
+	var hosting_adapter = _load_repo_script("engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd").new()
 	var trusted_manifest := {
 		"host_id": "host:trusted",
 		"host_public_key": "dev_public_key",
@@ -1728,6 +1729,59 @@ func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
 	)
 	_expect(migration.get("requires_client_ack") == true, "host migration requires client acknowledgement")
 	_expect(migration.get("preserve_replay_evidence") == true, "host migration preserves replay evidence")
+
+	var hosting_plan: Dictionary = hosting_adapter.build_hosting_session_plan(
+		{
+			"session_id": "session:frontier",
+			"session_type": "lootable_pvp",
+			"risk_tier": "high_review_required",
+			"ruleset_hash": "sha256:" + "5".repeat(64),
+			"manifest_hash": "sha256:" + "6".repeat(64),
+			"canonical_authority": false,
+			"client_can_settle_canon": false
+		},
+		[canonical_claim_manifest, trusted_manifest],
+		{
+			"host_id": "host:old",
+			"checkpoint_hash": "sha256:" + "7".repeat(64),
+			"command_log_hash": "sha256:" + "8".repeat(64),
+			"replay_hash": "sha256:" + "9".repeat(64),
+			"evidence_only": true,
+			"settlement_requires_validation": true
+		}
+	)
+	_expect(hosting_plan.get("schema_version") == "phase16.hosting_session_adapter.v1", "phase16 hosting adapter emits versioned schema")
+	_expect(hosting_plan.get("status") == "ready_for_validator_review", "phase16 hosting adapter selects reviewed host")
+	_expect(hosting_plan.get("authority") == "HOSTING_SESSION_ADAPTER_LOCAL_EVIDENCE_NOT_DEPLOYED_HOSTING", "phase16 hosting adapter is local evidence only")
+	_expect(hosting_plan.get("canonical_authority") == false, "phase16 hosting adapter cannot claim canon")
+	_expect(hosting_plan.get("settlement_authority") == false, "phase16 hosting adapter cannot settle")
+	_expect(hosting_plan.get("selected_host", {}).get("host_id") == "host:trusted", "phase16 hosting adapter chooses eligible host")
+	_expect(hosting_plan.get("rejected_hosts", []).size() == 1, "phase16 hosting adapter rejects unsafe host")
+	_expect(hosting_plan.get("fallback", {}).get("state") == "review_required", "phase16 hosting adapter requires review fallback for high risk")
+	_expect(hosting_plan.get("migration", {}).get("preserve_replay_evidence") == true, "phase16 hosting adapter preserves migration replay evidence")
+	_expect(hosting_plan.get("relay_evidence", {}).get("validator_replay_required") == true, "phase16 hosting adapter requires validator replay")
+	_expect(str(hosting_plan.get("hosting_plan_hash", "")).begins_with("sha256:"), "phase16 hosting adapter emits deterministic plan hash")
+
+	var unsafe_plan: Dictionary = hosting_adapter.build_hosting_session_plan(
+		{
+			"session_id": "session:unsafe",
+			"session_type": "lootable_pvp",
+			"risk_tier": "high_review_required",
+			"ruleset_hash": "sha256:" + "a".repeat(64),
+			"manifest_hash": "sha256:" + "b".repeat(64),
+			"client_can_settle_canon": true
+		},
+		[canonical_claim_manifest],
+		{
+			"host_id": "host:old",
+			"checkpoint_hash": "sha256:" + "c".repeat(64),
+			"evidence_only": true,
+			"settlement_requires_validation": true
+		}
+	)
+	_expect(unsafe_plan.get("status") == "blocked", "phase16 hosting adapter blocks unsafe hosting plan")
+	_expect(unsafe_plan.get("blockers", []).has("client_settlement_authority_claimed"), "phase16 hosting adapter blocks client settlement claims")
+	_expect(unsafe_plan.get("blockers", []).has("no_eligible_host"), "phase16 hosting adapter blocks when no host is eligible")
 
 func _test_phase08_world_sync_cache_repair_boundaries() -> void:
 	var sync_client = _load_repo_script("engine/canon-runtime/phase08_world_sync_client_20260521.gd").new()

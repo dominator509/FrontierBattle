@@ -781,6 +781,19 @@ for term in [
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'
 
+hosting_adapter = (ROOT / 'engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'phase16.hosting_session_adapter.v1',
+    'HOSTING_SESSION_ADAPTER_LOCAL_EVIDENCE_NOT_DEPLOYED_HOSTING',
+    'ready_for_validator_review',
+    'validator_replay_required_for_settlement',
+    'client_settlement_authority_claimed',
+    'no_eligible_host',
+    'host_migration_preserves_replay_evidence',
+    'relay_fallback_blocks_auto_settlement',
+]:
+    assert term in hosting_adapter, f'Phase 16 hosting adapter missing term: {term}'
+
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [
     'phase21.accessibility_surface_matrix.v1',

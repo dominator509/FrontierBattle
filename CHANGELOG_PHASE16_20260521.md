@@ -11,6 +11,7 @@
 
 - `DECENTRALIZED_HOSTING_SPEC_PHASE16_20260521.md`
 - `HOSTING_SECURITY_MODEL_PHASE16_20260521.md`
+- `engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd`
 - host manifest/session checkpoint schemas
 - Godot hosting runtime models
 - TypeScript hosting/discovery/security scaffolds
@@ -21,6 +22,7 @@
 
 - Project roadmap status advanced from Phase 15 complete / Phase 16 next to Phase 16 complete / Phase 17 next.
 - Decentralized hosting is now defined as optional infrastructure and evidence production, not canon authority.
+- Phase 21 local implementation now composes host discovery/trust, relay fallback, migration, checkpoint evidence, and validator replay handoff into a single Godot hosting session adapter with deterministic local hashes and unsafe-authority blockers.
 
 ## Not Changed
 

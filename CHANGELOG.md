@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 16 Godot Hosting Session Adapter
+- Added a composed Phase 16 Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages relay fallback, migration, and replay-review evidence.
+- Added deterministic hosting plan and relay evidence hashes plus blockers for client settlement claims, invalid hashes, unsafe checkpoints, and missing eligible hosts.
+- Extended Phase 16/Godot validation while keeping deployed relay/matchmaking/host discovery, live host reputation, audited validator networks, production moderation, and live high-risk multiplayer tests external.
+
 ## 2026-06-06 - Phase 15 Runtime Signature Metadata Cleanup
 - Removed the legacy `signature_placeholder` field from Phase 15 runtime command typing and transport simulation command construction.
 - Updated the standalone Phase 15 command schema/fixture to require local Ed25519 fixture signature metadata and added runtime rejection coverage for legacy placeholder signature markers.

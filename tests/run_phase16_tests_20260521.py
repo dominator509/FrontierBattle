@@ -25,6 +25,7 @@ required = [
     f"content/hosting-fixtures/dev_host_session_checkpoint_phase16_{DATE}.json",
 ]
 runtime = [
+    "phase16_hosting_session_adapter_20260521.gd",
     "phase16_host_discovery_client_20260521.gd",
     "phase16_host_manifest_model_20260521.gd",
     "phase16_host_migration_model_20260521.gd",
@@ -67,5 +68,17 @@ assert checkpoint_fixture["evidence_only"] is True and checkpoint_fixture["settl
 trust_policy = (ROOT / "engine/hosting-runtime" / f"phase16_host_trust_policy_{DATE}.gd").read_text(encoding="utf-8")
 for term in ["canonical_authority", "high_risk", "trusted_for_high_risk_with_review"]:
     assert term in trust_policy, f"host trust policy missing {term}"
+hosting_adapter = (ROOT / "engine/hosting-runtime" / f"phase16_hosting_session_adapter_{DATE}.gd").read_text(encoding="utf-8")
+for term in [
+    "phase16.hosting_session_adapter.v1",
+    "HOSTING_SESSION_ADAPTER_LOCAL_EVIDENCE_NOT_DEPLOYED_HOSTING",
+    "ready_for_validator_review",
+    "validator_replay_required_for_settlement",
+    "client_settlement_authority_claimed",
+    "no_eligible_host",
+    "host_migration_preserves_replay_evidence",
+    "relay_fallback_blocks_auto_settlement",
+]:
+    assert term in hosting_adapter, f"hosting session adapter missing {term}"
 
 print("Phase 16 validation passed: 12 check groups passed.")

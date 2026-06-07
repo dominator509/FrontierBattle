@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, indexer compose smoke, mock Base Sepolia RPC rehearsal, and startup/runtime environment plumbing.
+- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, indexer compose smoke, mock Base Sepolia RPC rehearsal, startup/runtime environment plumbing, and a composed Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages fallback/migration/replay-review evidence.
 - Still internally fillable: additional transport/hosting simulation coverage only when new roadmap-backed command families, session types, or host/relay adapters are added.
 - External evidence required: deployed relay/matchmaking/host discovery, live host reputation, audited validator network, production moderation, and live high-risk multiplayer tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -26,7 +26,7 @@
 - No production moderation system exists.
 - No privacy/legal review for community hosting has been completed.
 - No mainnet/Base deployment has occurred.
-- No Godot runtime networking execution has been validated.
+- Godot runtime hosting execution is now locally validated through `phase16_hosting_session_adapter_20260521.gd`; deployed relay/P2P/live-host execution remains unvalidated.
 - No TypeScript compilation has been validated.
 - No Foundry/Solidity compilation has been validated as part of Phase 16.
 
