@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 07 Settlement Registry Invariants
+- Added Foundry invariant coverage for SettlementRegistry records, participant flags, duplicate-session rejection, validator authorization, unauthorized mutation attempts, and economy balance mirrors.
+- Extended Phase 07 and Phase 21 validation markers so the settlement invariant harness is required by local gates.
+- Kept formal governance/timelock review, external gas/audit review, production key custody, mainnet deployment, and release approval external.
+
 ## 2026-06-07 - Phase 21 Origin Encounter Chain Preview
 - Added deterministic multi-stage origin encounter chain previews for every world-backed start, covering arrival, mentor, exploration, first conflict, and safe-return aftermath stages.
 - Exposed encounter chain hashes through the full origin pipeline and Godot runtime snapshot gate.

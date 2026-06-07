@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 07 Settlement Registry Invariants
+- Added `SettlementRegistryInvariantHandler` and `SettlementRegistryInvariantTest` to the Foundry invariant suite.
+- The new invariants fuzz governance and approved-validator settlements, duplicate-session attempts, adversary record attempts, validator updates, participant flags, record field consistency, and economy balance mirror consistency.
+- Wired Phase 07 and Phase 21 validation markers while preserving formal Governor/Timelock review, external gas/audit review, production key custody, mainnet deployment, and release approval as external evidence.
+
 ## 2026-06-07 - Phase 21 Origin Encounter Chain Preview
 - Added `phase21.origin_encounter_chain.v1` to the origin production runtime for deterministic all-origin arrival, mentor, exploration, first-conflict, and safe-return aftermath stage previews.
 - The full origin pipeline and runtime snapshot evidence now export 16 origin encounter chain hashes and block missing encounter-chain coverage.

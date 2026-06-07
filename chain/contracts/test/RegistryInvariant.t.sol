@@ -6,6 +6,7 @@ import {Vm} from "forge-std/Vm.sol";
 import {CanonicalTypes} from "../src/CanonicalTypes.sol";
 import {DefinitionRegistry} from "../src/DefinitionRegistry.sol";
 import {GovernanceProposalRegistry} from "../src/GovernanceProposalRegistry.sol";
+import {SettlementRegistry} from "../src/SettlementRegistry.sol";
 import {TitleRegistry} from "../src/TitleRegistry.sol";
 import {UniverseRegistry} from "../src/UniverseRegistry.sol";
 
@@ -780,6 +781,369 @@ contract TitleRegistryInvariantTest is Test {
         assertEq(titles.governance(), address(handler));
         assertEq(titles.guardian(), address(this));
         assertFalse(titles.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
+    }
+}
+
+contract SettlementRegistryInvariantHandler is InvariantAdversary {
+    address public constant VALIDATOR_A = address(0xDA7A);
+    address public constant VALIDATOR_B = address(0xB07);
+    address public constant ACCOUNT_A = address(0xA11CE);
+    address public constant ACCOUNT_B = address(0xB0B);
+    address public constant ACCOUNT_C = address(0xCAFE);
+
+    bytes32 public constant CREDIT_ASSET = keccak256("invariant-credit");
+    bytes32 public constant RELIC_ASSET = keccak256("invariant-relic");
+    bytes32 public constant TITLE_ASSET = keccak256("invariant-title");
+
+    uint256 public constant MAX_SETTLEMENTS = 24;
+
+    SettlementRegistry internal settlements;
+    bytes32[] internal settlementIds;
+
+    mapping(address => bool) public expectedValidatorApproved;
+    mapping(bytes32 => CanonicalTypes.SettlementKind) public expectedKind;
+    mapping(bytes32 => bytes32) public expectedSession;
+    mapping(bytes32 => bytes32) public expectedRuleset;
+    mapping(bytes32 => bytes32) public expectedPreState;
+    mapping(bytes32 => bytes32) public expectedCommandLog;
+    mapping(bytes32 => bytes32) public expectedReplay;
+    mapping(bytes32 => bytes32) public expectedResult;
+    mapping(bytes32 => bytes32) public expectedRewardRoot;
+    mapping(bytes32 => bytes32) public expectedFinalBalanceRoot;
+    mapping(bytes32 => bytes32) public expectedValidatorEvidence;
+    mapping(bytes32 => address) public expectedValidator;
+    mapping(bytes32 => uint256) public expectedParticipantCount;
+    mapping(bytes32 => uint256) public expectedBalanceDeltaCount;
+    mapping(bytes32 => mapping(address => bool)) public expectedParticipant;
+    mapping(bytes32 => address) public expectedParticipantA;
+    mapping(bytes32 => address) public expectedParticipantB;
+    mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
+    mapping(bytes32 => bool) public expectedSessionSettled;
+
+    uint256 public unauthorizedMutationSuccesses;
+    uint256 internal nonce;
+
+    function bindRegistry(SettlementRegistry boundSettlements) external {
+        require(address(settlements) == address(0), "registry already bound");
+        settlements = boundSettlements;
+    }
+
+    function setValidator(uint256 validatorSeed, bool approved) external {
+        if (address(settlements) == address(0)) return;
+        address validator = _validator(validatorSeed);
+        settlements.setValidator(validator, approved);
+        expectedValidatorApproved[validator] = approved;
+    }
+
+    function recordGovernanceSettlement(uint256 seed) external {
+        if (!_canRecord()) return;
+        _recordSettlement(seed, address(this), address(0));
+    }
+
+    function recordValidatorSettlement(uint256 seed, uint256 validatorSeed) external {
+        if (!_canRecord()) return;
+        address validator = _validator(validatorSeed);
+        if (!expectedValidatorApproved[validator]) return;
+
+        VM.prank(validator);
+        _recordSettlement(seed, validator, validator);
+    }
+
+    function adversaryRecordSettlement(uint256 seed) external {
+        if (address(settlements) == address(0)) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = CanonicalTypes.BalanceDelta({
+            account: ATTACKER,
+            assetId: _asset(seed),
+            amount: int256(uint256(1 + (seed % 100))),
+            reasonHash: _hash("attacker-reason", seed)
+        });
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, ATTACKER, _finalBalanceRoot(deltas));
+
+        VM.prank(ATTACKER);
+        try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
+            settlementIds.push(settlementId);
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryDuplicateSession(uint256 settlementSeed, uint256 nextSeed) external {
+        if (settlementIds.length == 0) return;
+        bytes32 existingSettlementId = settlementIds[settlementSeed % settlementIds.length];
+        bytes32 existingSessionId = expectedSession[existingSettlementId];
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(nextSeed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(nextSeed, address(this), _finalBalanceRoot(deltas));
+        input.sessionId = existingSessionId;
+
+        try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
+            settlementIds.push(settlementId);
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetValidator(uint256 validatorSeed) external {
+        if (address(settlements) == address(0)) return;
+        address validator = _validator(validatorSeed);
+
+        VM.prank(ATTACKER);
+        try settlements.setValidator(validator, true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryPause() external {
+        if (address(settlements) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try settlements.setPaused(true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function settlementCount() external view returns (uint256) {
+        return settlementIds.length;
+    }
+
+    function settlementAt(uint256 index) external view returns (bytes32) {
+        return settlementIds[index];
+    }
+
+    function _recordSettlement(uint256 seed, address caller, address validatorField) internal {
+        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        bytes32 finalBalanceRoot = _finalBalanceRoot(deltas);
+        SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
+
+        bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        _trackSettlement(settlementId, input, deltas, caller == address(this) ? address(this) : caller);
+    }
+
+    function _trackSettlement(
+        bytes32 settlementId,
+        SettlementRegistry.SettlementInput memory input,
+        CanonicalTypes.BalanceDelta[] memory deltas,
+        address actualValidator
+    )
+        internal
+    {
+        settlementIds.push(settlementId);
+        expectedKind[settlementId] = input.kind;
+        expectedSession[settlementId] = input.sessionId;
+        expectedRuleset[settlementId] = input.rulesetHash;
+        expectedPreState[settlementId] = input.preStateHash;
+        expectedCommandLog[settlementId] = input.commandLogHash;
+        expectedReplay[settlementId] = input.replayHash;
+        expectedResult[settlementId] = input.resultHash;
+        expectedRewardRoot[settlementId] = input.rewardRoot;
+        expectedFinalBalanceRoot[settlementId] = input.finalBalanceRoot;
+        expectedValidatorEvidence[settlementId] = input.validatorEvidenceHash;
+        expectedValidator[settlementId] = actualValidator;
+        expectedParticipantCount[settlementId] = input.participants.length;
+        expectedBalanceDeltaCount[settlementId] = deltas.length;
+        expectedSessionSettled[input.sessionId] = true;
+        expectedParticipantA[settlementId] = input.participants[0];
+        expectedParticipantB[settlementId] = input.participants[1];
+
+        for (uint256 index = 0; index < input.participants.length; index++) {
+            expectedParticipant[settlementId][input.participants[index]] = true;
+        }
+        for (uint256 index = 0; index < deltas.length; index++) {
+            expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+        }
+    }
+
+    function _input(
+        uint256 seed,
+        address validator,
+        bytes32 finalBalanceRoot
+    )
+        internal
+        returns (SettlementRegistry.SettlementInput memory input)
+    {
+        address[] memory participants = new address[](2);
+        participants[0] = _account(seed);
+        participants[1] = _account(seed + 1);
+        if (participants[1] == participants[0]) {
+            participants[1] = _account(seed + 2);
+        }
+
+        input = SettlementRegistry.SettlementInput({
+            kind: _kind(seed),
+            sessionId: _hash("session", nonce),
+            rulesetHash: _hash("ruleset", seed),
+            preStateHash: _hash("pre-state", seed),
+            commandLogHash: _hash("command-log", seed),
+            replayHash: _hash("replay", seed),
+            resultHash: _hash("result", seed),
+            rewardRoot: _hash("reward-root", seed),
+            finalBalanceRoot: finalBalanceRoot,
+            validatorEvidenceHash: _hash("validator-evidence", seed),
+            participants: participants,
+            validator: validator,
+            evidenceUri: "ipfs://frontierbattle/invariant/settlement",
+            salt: _salt(seed)
+        });
+    }
+
+    function _singlePositiveDelta(uint256 seed)
+        internal
+        pure
+        returns (CanonicalTypes.BalanceDelta[] memory deltas)
+    {
+        deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = CanonicalTypes.BalanceDelta({
+            account: _account(seed),
+            assetId: _asset(seed),
+            amount: int256(uint256(1 + (seed % 1_000_000))),
+            reasonHash: _hash("reason", seed)
+        });
+    }
+
+    function _finalBalanceRoot(CanonicalTypes.BalanceDelta[] memory deltas)
+        internal
+        view
+        returns (bytes32 root)
+    {
+        for (uint256 index = 0; index < deltas.length; index++) {
+            uint256 finalBalance =
+                expectedBalance[deltas[index].account][deltas[index].assetId] + uint256(deltas[index].amount);
+            root = settlements.computeNextBalanceRoot(
+                root,
+                deltas[index].account,
+                deltas[index].assetId,
+                finalBalance
+            );
+        }
+    }
+
+    function _canRecord() internal view returns (bool) {
+        return address(settlements) != address(0) && settlementIds.length < MAX_SETTLEMENTS;
+    }
+
+    function _kind(uint256 seed) internal pure returns (CanonicalTypes.SettlementKind) {
+        CanonicalTypes.SettlementKind[7] memory kinds = [
+            CanonicalTypes.SettlementKind.PvEResult,
+            CanonicalTypes.SettlementKind.PvPResult,
+            CanonicalTypes.SettlementKind.LootTransfer,
+            CanonicalTypes.SettlementKind.BountyClaim,
+            CanonicalTypes.SettlementKind.HardcoreDeath,
+            CanonicalTypes.SettlementKind.TitleTransfer,
+            CanonicalTypes.SettlementKind.EconomyReward
+        ];
+        return kinds[seed % kinds.length];
+    }
+
+    function _validator(uint256 seed) internal pure returns (address) {
+        return seed % 2 == 0 ? VALIDATOR_A : VALIDATOR_B;
+    }
+
+    function _account(uint256 seed) internal pure returns (address) {
+        if (seed % 3 == 0) return ACCOUNT_A;
+        if (seed % 3 == 1) return ACCOUNT_B;
+        return ACCOUNT_C;
+    }
+
+    function _asset(uint256 seed) internal pure returns (bytes32) {
+        if (seed % 3 == 0) return CREDIT_ASSET;
+        if (seed % 3 == 1) return RELIC_ASSET;
+        return TITLE_ASSET;
+    }
+
+    function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.settlement", tag, seed));
+    }
+
+    function _salt(uint256 seed) internal returns (bytes32) {
+        return keccak256(abi.encode("frontierbattle.settlement.salt", seed, nonce++));
+    }
+}
+
+contract SettlementRegistryInvariantTest is Test {
+    SettlementRegistry internal settlements;
+    SettlementRegistryInvariantHandler internal handler;
+
+    function setUp() public {
+        handler = new SettlementRegistryInvariantHandler();
+        settlements = new SettlementRegistry(address(handler), address(this));
+        handler.bindRegistry(settlements);
+
+        bytes4[] memory selectors = new bytes4[](7);
+        selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
+        selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
+        selectors[2] = SettlementRegistryInvariantHandler.recordValidatorSettlement.selector;
+        selectors[3] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
+        selectors[4] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
+        selectors[5] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
+        selectors[6] = SettlementRegistryInvariantHandler.adversaryPause.selector;
+
+        targetContract(address(handler));
+        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        excludeContract(address(settlements));
+    }
+
+    function invariant_settlementRecordsRemainSelfConsistent() public view {
+        uint256 count = handler.settlementCount();
+        assertLe(count, handler.MAX_SETTLEMENTS());
+
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 settlementId = handler.settlementAt(index);
+            CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+
+            assertTrue(settlements.settlementExists(settlementId));
+            assertTrue(settlements.sessionSettled(handler.expectedSession(settlementId)));
+            assertEq(settlement.settlementId, settlementId);
+            assertEq(uint256(settlement.kind), uint256(handler.expectedKind(settlementId)));
+            assertEq(settlement.sessionId, handler.expectedSession(settlementId));
+            assertEq(settlement.rulesetHash, handler.expectedRuleset(settlementId));
+            assertEq(settlement.preStateHash, handler.expectedPreState(settlementId));
+            assertEq(settlement.commandLogHash, handler.expectedCommandLog(settlementId));
+            assertEq(settlement.replayHash, handler.expectedReplay(settlementId));
+            assertEq(settlement.resultHash, handler.expectedResult(settlementId));
+            assertEq(settlement.rewardRoot, handler.expectedRewardRoot(settlementId));
+            assertEq(settlement.finalBalanceRoot, handler.expectedFinalBalanceRoot(settlementId));
+            assertEq(
+                settlement.validatorEvidenceHash,
+                handler.expectedValidatorEvidence(settlementId)
+            );
+            assertEq(settlement.validator, handler.expectedValidator(settlementId));
+            assertEq(settlement.participantCount, handler.expectedParticipantCount(settlementId));
+            assertEq(settlement.balanceDeltaCount, handler.expectedBalanceDeltaCount(settlementId));
+            assertTrue(settlement.recordedAt > 0);
+            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
+            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
+        }
+    }
+
+    function invariant_settlementBalancesMatchHandlerModel() public view {
+        address[3] memory accounts = [
+            handler.ACCOUNT_A(),
+            handler.ACCOUNT_B(),
+            handler.ACCOUNT_C()
+        ];
+        bytes32[3] memory assets = [
+            handler.CREDIT_ASSET(),
+            handler.RELIC_ASSET(),
+            handler.TITLE_ASSET()
+        ];
+
+        for (uint256 accountIndex = 0; accountIndex < accounts.length; accountIndex++) {
+            for (uint256 assetIndex = 0; assetIndex < assets.length; assetIndex++) {
+                assertEq(
+                    settlements.balanceOf(accounts[accountIndex], assets[assetIndex]),
+                    handler.expectedBalance(accounts[accountIndex], assets[assetIndex])
+                );
+            }
+        }
+    }
+
+    function invariant_settlementAccessBootstrapAddressesStayBound() public view {
+        assertEq(settlements.governance(), address(handler));
+        assertEq(settlements.guardian(), address(this));
+        assertFalse(settlements.paused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
     }
 }

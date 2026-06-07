@@ -43,6 +43,17 @@ settlement_registry = (ROOT / "chain/contracts/src/SettlementRegistry.sol").read
 for term in ["SettlementRecorded", "EconomyBalanceChanged", "FinalBalanceRootMismatch", "SessionAlreadySettled"]:
     assert term in settlement_registry, f"SettlementRegistry missing settlement/economy term {term}"
 
+registry_invariant = (ROOT / "chain/contracts/test/RegistryInvariant.t.sol").read_text(encoding="utf-8")
+for term in [
+    "SettlementRegistryInvariantHandler",
+    "SettlementRegistryInvariantTest",
+    "invariant_settlementRecordsRemainSelfConsistent",
+    "invariant_settlementBalancesMatchHandlerModel",
+    "adversaryDuplicateSession",
+    "expectedSessionSettled",
+]:
+    assert term in registry_invariant, f"RegistryInvariant missing settlement invariant term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",

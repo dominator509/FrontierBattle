@@ -448,6 +448,17 @@ for term in [
 ]:
     assert term in contract_deployment_evidence_audit, f'contract deployment evidence audit missing term: {term}'
 
+registry_invariant = (ROOT / 'chain/contracts/test/RegistryInvariant.t.sol').read_text(encoding='utf-8')
+for term in [
+    'SettlementRegistryInvariantHandler',
+    'SettlementRegistryInvariantTest',
+    'invariant_settlementRecordsRemainSelfConsistent',
+    'invariant_settlementBalancesMatchHandlerModel',
+    'adversaryDuplicateSession',
+    'expectedSessionSettled',
+]:
+    assert term in registry_invariant, f'Settlement registry invariant missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',

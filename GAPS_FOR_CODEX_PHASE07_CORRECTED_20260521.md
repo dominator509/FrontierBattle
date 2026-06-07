@@ -3,10 +3,16 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, and local dry-run validation.
-- Still internally fillable: deeper invariants/property tests when new contract state surfaces or settlement/governance invariants are added by the roadmap.
+- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, and local dry-run validation.
+- Still internally fillable: deeper invariants/property tests only when new contract state surfaces or settlement/governance invariants are added by the roadmap.
 - External evidence required: formal governance clock/timelock review, completed external gas/audit review, production-key custody, production release approval, and mainnet deployment approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Latest Local Implementation Delta - 2026-06-07 Settlement Registry Invariants
+- Added `SettlementRegistryInvariantHandler` and `SettlementRegistryInvariantTest` to `chain/contracts/test/RegistryInvariant.t.sol`.
+- The invariant suite fuzzes governance/approved-validator settlement recording, validator status updates, duplicate-session attempts, unauthorized settlement writes, unauthorized validator changes, participant flag persistence, record field consistency, and account/asset balance mirrors.
+- Extended Phase 07 and Phase 21 validation markers so this settlement invariant coverage remains part of the local release-controlled contract surface.
+- Remaining evidence gap after this pass: formal governance/timelock review, completed external gas/audit review, production-key custody, release approval, and mainnet deployment approval remain external.
 
 ## Latest Local Implementation Delta - 2026-06-07 Contract Deployment Evidence Audit
 - Added `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts`, `npm run contracts:deployment-evidence-audit`, and `npm run test:contracts-deployment-evidence`.
