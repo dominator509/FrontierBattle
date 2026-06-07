@@ -91,4 +91,17 @@ for phrase in [
     if phrase not in capability_detector:
         fail(f"Phase 09 platform capability detector missing marker: {phrase}")
 
+gui_manifest_status_endpoint = (ROOT / "indexer/api/phase09_gui_manifest_status_endpoint_20260607.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase09.gui_manifest_status.v1",
+    "/phase09/gui-manifest/status",
+    "non_canonical_gui_manifest_status_api",
+    "trustedRecordStatus",
+    "verified_local_fixture",
+    "gui_manifest_status_is_indexer_metadata_not_canonical_authority",
+    "production_trust_roots_chain_registration_and_platform_review_required",
+]:
+    if phrase not in gui_manifest_status_endpoint:
+        fail(f"Phase 09 GUI manifest status endpoint missing marker: {phrase}")
+
 print("Phase 09 validation passed: 6 checks passed.")

@@ -394,6 +394,12 @@ import {
   Phase08VerifiedCanonSyncEndpoint,
 } from "../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
 import {
+  PHASE09_GUI_MANIFEST_STATUS_PATH,
+  Phase09GuiManifestStatusEndpoint,
+  Phase09InMemoryGuiManifestStatusProvider,
+  type Phase09GuiManifestMetadata,
+} from "../indexer/api/phase09_gui_manifest_status_endpoint_20260607";
+import {
   PHASE21_ECONOMY_BALANCE_PATH,
   PHASE21_SETTLEMENT_SYNC_PATH,
   Phase21SettlementSyncEndpoint,
@@ -3044,6 +3050,76 @@ describe("Phase scaffold authority boundaries", () => {
     expect(harness.store.getCursor()).toBeUndefined();
   });
 
+  it("serves Phase 09 GUI manifest status through a non-canonical indexer endpoint", async () => {
+    const endpoint = new Phase09GuiManifestStatusEndpoint(
+      new Phase09InMemoryGuiManifestStatusProvider([buildPhase09GuiManifestMetadata()]),
+    );
+
+    const response = await endpoint.handle({
+      method: "POST",
+      path: PHASE09_GUI_MANIFEST_STATUS_PATH,
+      body: {
+        manifestId: "phase09_gui_dev_manifest",
+        manifestKind: "gui",
+        clientVersion: "0.0.1-phase09",
+      },
+    });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(response.statusCode).toBe(200);
+    expect(response.headers).toMatchObject({
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-phase09-authority": "non_canonical_gui_manifest_status_api",
+      "x-canonical-authority": "false",
+    });
+    expect(response.body).toMatchObject({
+      schemaVersion: "phase09.gui_manifest_status.v1",
+      authority: "non_canonical_gui_manifest_status_api",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      ok: true,
+      blockers: [],
+    });
+    expect("manifests" in response.body ? response.body.manifests : []).toEqual([
+      expect.objectContaining({
+        manifestId: "phase09_gui_dev_manifest",
+        manifestKind: "gui",
+        manifestVersion: "phase09-20260521",
+        minimumClientVersion: "0.0.1-phase09",
+        approvedStatus: "draft",
+        packageHash: "sha256:" + "3".repeat(64),
+        trustedRecordStatus: "verified_local_fixture",
+        trustRootId: "local_non_production_test_root",
+        localFixture: true,
+        canonicalAuthority: false,
+        settlementAuthority: false,
+      }),
+    ]);
+    expect("statusHash" in response.body ? response.body.statusHash : "").toMatch(/^sha256:/);
+    expect(JSON.stringify(response.body)).toContain("gui_manifest_status_is_indexer_metadata_not_canonical_authority");
+  });
+
+  it("rejects non-GUI manifest status requests before provider lookup", async () => {
+    const endpoint = new Phase09GuiManifestStatusEndpoint(new Phase09InMemoryGuiManifestStatusProvider([]));
+
+    const response = await endpoint.handle({
+      method: "POST",
+      path: PHASE09_GUI_MANIFEST_STATUS_PATH,
+      body: { manifestKind: "visual" },
+    });
+
+    expect(response).toMatchObject({
+      statusCode: 400,
+      body: {
+        authority: "non_canonical_gui_manifest_status_api",
+        endpoint: PHASE09_GUI_MANIFEST_STATUS_PATH,
+        ok: false,
+        errors: ["phase09_gui_manifest_status_only_supports_gui_kind"],
+      },
+    });
+  });
+
   it("profiles Phase 08 verified canon sync query latency as non-canonical telemetry", async () => {
     const harness = new Phase08IndexerSyncHarness([buildPhase08DevCanonRegisteredEvent()]);
     await expect(harness.ingestRange(100, 100)).resolves.toBe(1);
@@ -4558,6 +4634,7 @@ describe("Phase scaffold authority boundaries", () => {
     const serviceRuntime = new Phase08IndexerServiceRuntime({
       env: {},
       syncEndpoint,
+      guiManifestStatusEndpoint: buildPhase09GuiManifestStatusEndpoint(),
       healthEndpoint: new Phase08IndexerHealthEndpoint({
         getHealthReport: () =>
           evaluatePhase08IndexerHealth({
@@ -4707,6 +4784,7 @@ describe("Phase scaffold authority boundaries", () => {
     const serviceRuntime = new Phase08IndexerServiceRuntime({
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint,
+      guiManifestStatusEndpoint: buildPhase09GuiManifestStatusEndpoint(),
       healthEndpoint,
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
       titleEndpoint: buildEmptyPhase21TitleEndpoint(),
@@ -5064,6 +5142,7 @@ describe("Phase scaffold authority boundaries", () => {
     const runtime = new Phase08IndexerServiceRuntime({
       env: {},
       syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
+      guiManifestStatusEndpoint: buildPhase09GuiManifestStatusEndpoint(),
       healthEndpoint: new Phase08IndexerHealthEndpoint({
         getHealthReport: () =>
           evaluatePhase08IndexerHealth({
@@ -5100,6 +5179,7 @@ describe("Phase scaffold authority boundaries", () => {
       status: "blocked",
       mountedRoutes: [
         PHASE08_VERIFIED_CANON_SYNC_PATH,
+        PHASE09_GUI_MANIFEST_STATUS_PATH,
         PHASE08_INDEXER_HEALTH_PATH,
         PHASE21_SETTLEMENT_SYNC_PATH,
         PHASE21_ECONOMY_BALANCE_PATH,
@@ -5190,6 +5270,7 @@ describe("Phase scaffold authority boundaries", () => {
     const runtime = new Phase08IndexerServiceRuntime({
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
+      guiManifestStatusEndpoint: buildPhase09GuiManifestStatusEndpoint(),
       healthEndpoint: new Phase08IndexerHealthEndpoint({
         getHealthReport: () =>
           evaluatePhase08IndexerHealth({
@@ -5229,6 +5310,11 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     const healthResponse = await runtime.handle({ method: "GET", path: PHASE08_INDEXER_HEALTH_PATH });
+    const guiManifestStatusResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE09_GUI_MANIFEST_STATUS_PATH,
+      body: { manifestId: "phase09_gui_dev_manifest", manifestKind: "gui" },
+    });
     const settlementResponse = await runtime.handle({
       method: "POST",
       path: PHASE21_SETTLEMENT_SYNC_PATH,
@@ -5256,6 +5342,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(startup.runtimeConfig.config?.healthPort).toBe(8080);
     expect(startup.mountedRoutes).toEqual([
       PHASE08_VERIFIED_CANON_SYNC_PATH,
+      PHASE09_GUI_MANIFEST_STATUS_PATH,
       PHASE08_INDEXER_HEALTH_PATH,
       PHASE21_SETTLEMENT_SYNC_PATH,
       PHASE21_ECONOMY_BALANCE_PATH,
@@ -5264,6 +5351,10 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
+    expect("manifests" in guiManifestStatusResponse.body ? guiManifestStatusResponse.body.manifests[0]?.manifestId : undefined).toBe(
+      "phase09_gui_dev_manifest",
+    );
+    expect("statusHash" in guiManifestStatusResponse.body ? guiManifestStatusResponse.body.statusHash : "").toMatch(/^sha256:/);
     expect("diff" in settlementResponse.body ? settlementResponse.body.diff.changedSettlements : []).toHaveLength(1);
     expect("balance" in economyBalanceResponse.body ? economyBalanceResponse.body.balance?.balance : undefined).toBe("105");
     expect("title" in titleGetResponse.body ? titleGetResponse.body.title?.titleId : undefined).toBe(titleId);
@@ -14852,6 +14943,33 @@ function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21Settlem
     warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
   };
+}
+
+function buildPhase09GuiManifestMetadata(): Phase09GuiManifestMetadata {
+  return {
+    manifestId: "phase09_gui_dev_manifest",
+    manifestKind: "gui",
+    manifestPath: "content/gui-manifests/dev_gui_manifest_phase09_20260521.json",
+    manifestVersion: "phase09-20260521",
+    minimumClientVersion: "0.0.1-phase09",
+    approvedStatus: "draft",
+    packageHash: "sha256:" + "3".repeat(64),
+    trustedRecordStatus: "verified_local_fixture",
+    trustRootId: "local_non_production_test_root",
+    localFixture: true,
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    warnings: [
+      "gui_manifest_metadata_is_rebuildable_indexer_view",
+      "local_fixture_trust_root_is_not_production_approval",
+    ],
+  };
+}
+
+function buildPhase09GuiManifestStatusEndpoint(): Phase09GuiManifestStatusEndpoint {
+  return new Phase09GuiManifestStatusEndpoint(
+    new Phase09InMemoryGuiManifestStatusProvider([buildPhase09GuiManifestMetadata()]),
+  );
 }
 
 function buildEmptyPhase21SettlementEndpoint(): Phase21SettlementSyncEndpoint {

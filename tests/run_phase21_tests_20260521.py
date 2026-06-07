@@ -522,6 +522,26 @@ for term in [
 ]:
     assert term in phase09_capability_detector, f'Phase 09 platform capability detector missing term: {term}'
 
+phase09_gui_manifest_status_endpoint = (ROOT / 'indexer/api/phase09_gui_manifest_status_endpoint_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'phase09.gui_manifest_status.v1',
+    '/phase09/gui-manifest/status',
+    'non_canonical_gui_manifest_status_api',
+    'trustedRecordStatus',
+    'verified_local_fixture',
+    'gui_manifest_status_is_indexer_metadata_not_canonical_authority',
+    'production_trust_roots_chain_registration_and_platform_review_required',
+]:
+    assert term in phase09_gui_manifest_status_endpoint, f'Phase 09 GUI manifest status endpoint missing term: {term}'
+
+phase08_service_runtime = (ROOT / 'indexer/runtime/phase08_indexer_service_runtime_20260524.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE09_GUI_MANIFEST_STATUS_PATH',
+    'guiManifestStatusEndpoint',
+    'Phase09GuiManifestStatusHttpRequest',
+]:
+    assert term in phase08_service_runtime, f'Phase 08 service runtime missing GUI manifest status route term: {term}'
+
 local_security_evidence_package = (ROOT / 'content/security-fixtures/phase19_local_security_evidence_package_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase19.local_security_evidence_package.v1',

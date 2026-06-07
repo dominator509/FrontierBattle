@@ -5,6 +5,12 @@ import {
   type Phase08VerifiedCanonSyncHttpResponse,
 } from "../api/phase08_verified_canon_sync_endpoint_20260524";
 import {
+  PHASE09_GUI_MANIFEST_STATUS_PATH,
+  type Phase09GuiManifestStatusEndpoint,
+  type Phase09GuiManifestStatusHttpRequest,
+  type Phase09GuiManifestStatusHttpResponse,
+} from "../api/phase09_gui_manifest_status_endpoint_20260607";
+import {
   PHASE08_INDEXER_HEALTH_PATH,
   type Phase08IndexerHealthEndpoint,
   type Phase08IndexerHealthHttpRequest,
@@ -34,11 +40,13 @@ const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_service_runtime";
 export type Phase08IndexerServiceRuntimeStatus = "ready_for_dry_run" | "blocked";
 export type Phase08IndexerServiceRuntimeRequest =
   | Phase08VerifiedCanonSyncHttpRequest
+  | Phase09GuiManifestStatusHttpRequest
   | Phase08IndexerHealthHttpRequest
   | Phase21SettlementSyncHttpRequest
   | Phase21TitleSyncHttpRequest;
 export type Phase08IndexerServiceRuntimeResponse =
   | Phase08VerifiedCanonSyncHttpResponse
+  | Phase09GuiManifestStatusHttpResponse
   | Phase08IndexerHealthHttpResponse
   | Phase21SettlementSyncHttpResponse
   | Phase21TitleSyncHttpResponse
@@ -47,6 +55,7 @@ export type Phase08IndexerServiceRuntimeResponse =
 export interface Phase08IndexerServiceRuntimeOptions {
   env: Record<string, string | undefined>;
   syncEndpoint: Phase08VerifiedCanonSyncEndpoint;
+  guiManifestStatusEndpoint: Phase09GuiManifestStatusEndpoint;
   healthEndpoint: Phase08IndexerHealthEndpoint;
   settlementEndpoint: Phase21SettlementSyncEndpoint;
   titleEndpoint: Phase21TitleSyncEndpoint;
@@ -76,6 +85,7 @@ export class Phase08IndexerServiceRuntime {
   private readonly runtimeConfig: Phase08IndexerRuntimeConfigReport;
   private readonly mountedRoutes = [
     PHASE08_VERIFIED_CANON_SYNC_PATH,
+    PHASE09_GUI_MANIFEST_STATUS_PATH,
     PHASE08_INDEXER_HEALTH_PATH,
     PHASE21_SETTLEMENT_SYNC_PATH,
     PHASE21_ECONOMY_BALANCE_PATH,
@@ -105,6 +115,9 @@ export class Phase08IndexerServiceRuntime {
     }
     if (request.path === PHASE08_VERIFIED_CANON_SYNC_PATH) {
       return this.options.syncEndpoint.handle(request as Phase08VerifiedCanonSyncHttpRequest);
+    }
+    if (request.path === PHASE09_GUI_MANIFEST_STATUS_PATH) {
+      return this.options.guiManifestStatusEndpoint.handle(request as Phase09GuiManifestStatusHttpRequest);
     }
     if (request.path === PHASE08_INDEXER_HEALTH_PATH) {
       return this.options.healthEndpoint.handle(request as Phase08IndexerHealthHttpRequest);

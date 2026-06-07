@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 09 GUI Manifest Status API
+- Added `phase09.gui_manifest_status.v1` as a read-only TypeScript indexer endpoint at `/phase09/gui-manifest/status`.
+- Mounted the endpoint in the Phase 08 service runtime and HTTP server; the HTTP provider derives local GUI manifest package-hash/trusted-record status from `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`.
+- Extended Vitest and Phase 09/21 validators so GUI manifest metadata/package-hash status is wired through backend runtime without executable-code updates, canon authority, settlement authority, production trust-root claims, or platform approval.
+- Remaining external evidence: deployed chain/indexer trust roots, production key custody, hosted indexer deployment, platform review, audits, and signed/platform-approved exports.
+
 ## 2026-06-07 - Phase 14 Production Surface Accessibility Snapshot
 - Added `phase14.production_surface_accessibility.v1` to the Phase 14 production UI surface controller with screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and deterministic accessibility hashes.
 - Extended Godot scaffold plus Phase 14/21 validation markers so warning modal, tactical HUD, map overlay, character sheet, inventory risk, and minimap legend production-style surfaces must expose local accessibility metadata.

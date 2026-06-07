@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, Phase 14 minimap legend production-surface localization wiring across en_US/es_ES/fr_FR, Phase 14 production-surface accessibility metadata for screen-reader labels/controller focus/scaled text/high contrast, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, TypeScript/indexer GUI manifest metadata and package-hash status endpoint wiring, Phase 14 minimap legend production-surface localization wiring across en_US/es_ES/fr_FR, Phase 14 production-surface accessibility metadata for screen-reader labels/controller focus/scaled text/high contrast, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
 - Still internally fillable: additional localization/signature fixture coverage only when new GUI/content/visual manifest families are added by the roadmap.
 - External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -30,8 +30,9 @@
 - Priority: Phase 09 follow-up / Codex.
 
 ### Gap: TypeScript/indexer integration not connected to GUI manifest flow
-- Why: Phase 08 sync API scaffold is not compiled or connected to a real backend.
-- Recommended action: Define API endpoint for GUI manifest metadata and package hash status after TypeScript project setup.
+- Status update 2026-06-07: `indexer/api/phase09_gui_manifest_status_endpoint_20260607.ts` now exposes `phase09.gui_manifest_status.v1` at `/phase09/gui-manifest/status` for GUI manifest metadata, package hash, local trusted-record status, and deterministic status hashes.
+- Status update 2026-06-07: the Phase 08 TypeScript service runtime and HTTP server mount the route; the HTTP provider derives local status from the Phase 21 manifest-trust bundle.
+- Remaining work: deployed chain/indexer trust-root records, production key custody, hosted indexer deployment, platform approval, and audit evidence remain external.
 - Priority: Phase 10+ infrastructure.
 
 ### Gap: Real signed manifest verification not implemented

@@ -32,5 +32,9 @@
 - Existing Phase 06 and Phase 07 Python checks were considered regression inputs.
 - No live RPC, Foundry compile, contract deployment, Godot runtime, or production DB validation was performed.
 
+## 2026-06-07 - GUI Manifest Status Route
+- Added a Phase 21 follow-up route for `/phase09/gui-manifest/status` in the TypeScript indexer service runtime and HTTP server.
+- The route exposes non-canonical GUI manifest metadata/package-hash status from the local manifest-trust bundle while preserving deployed trust roots and platform approval as external evidence.
+
 ## Drift Correction Rule
 Every artifact generated in Phase 08 uses versioned naming. Older unversioned files should not override this changelog.

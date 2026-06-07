@@ -11,6 +11,13 @@ import {
   type Phase08VerifiedCanonSyncHttpRequest,
 } from "../api/phase08_verified_canon_sync_endpoint_20260524";
 import {
+  PHASE09_GUI_MANIFEST_STATUS_PATH,
+  Phase09GuiManifestStatusEndpoint,
+  Phase09InMemoryGuiManifestStatusProvider,
+  type Phase09GuiManifestMetadata,
+  type Phase09GuiManifestStatusHttpRequest,
+} from "../api/phase09_gui_manifest_status_endpoint_20260607";
+import {
   PHASE21_ECONOMY_BALANCE_PATH,
   PHASE21_SETTLEMENT_SYNC_PATH,
   Phase21SettlementSyncEndpoint,
@@ -51,6 +58,11 @@ import {
   FetchJsonRpcTransport,
   Phase08JsonRpcChainEventSource,
 } from "../rpc/phase08_json_rpc_chain_event_source_20260523";
+import {
+  evaluatePhase21ManifestTrustBundle,
+  parsePhase21ManifestTrustBundle,
+  PHASE21_MANIFEST_TRUST_BUNDLE_PATH,
+} from "../../tools/manifest-trust/phase21_manifest_trust_bundle_20260606";
 import type {
   Phase21IndexedEconomyBalance,
   Phase21IndexedSettlementRecord,
@@ -202,6 +214,7 @@ export async function startPhase08IndexerHttpServer(
   });
 
   const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
+  const guiManifestStatusEndpoint = new Phase09GuiManifestStatusEndpoint(await buildPhase09GuiManifestStatusProvider());
   const settlementEndpoint = new Phase21SettlementSyncEndpoint(settlementReadModel);
   const titleEndpoint = new Phase21TitleSyncEndpoint(titleReadModel);
   const healthEndpoint = new Phase08IndexerHealthEndpoint(
@@ -220,6 +233,17 @@ export async function startPhase08IndexerHttpServer(
           path,
           body,
         } satisfies Phase08VerifiedCanonSyncHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
+      if (path === PHASE09_GUI_MANIFEST_STATUS_PATH) {
+        const body = await readJsonBody(request);
+        const result = await guiManifestStatusEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+          body,
+        } satisfies Phase09GuiManifestStatusHttpRequest);
         writeJson(response, result.statusCode, result.headers, result.body);
         return;
       }
@@ -692,6 +716,36 @@ class Phase08LiveHealthProvider implements Phase08IndexerHealthProvider {
   }
 }
 
+async function buildPhase09GuiManifestStatusProvider(): Promise<Phase09InMemoryGuiManifestStatusProvider> {
+  const fs = await import("node:fs/promises");
+  const bundle = parsePhase21ManifestTrustBundle(await fs.readFile(PHASE21_MANIFEST_TRUST_BUNDLE_PATH, "utf8"));
+  const report = await evaluatePhase21ManifestTrustBundle(bundle, PHASE21_MANIFEST_TRUST_BUNDLE_PATH);
+  const manifests: Phase09GuiManifestMetadata[] = [];
+  for (const entry of bundle.manifests.filter((manifest) => manifest.manifestKind === "gui")) {
+    const entryReport = report.entryReports.find((candidate) => candidate.manifestId === entry.manifestId);
+    const manifest = JSON.parse(await fs.readFile(entry.manifestPath, "utf8")) as Record<string, unknown>;
+    manifests.push({
+      manifestId: entry.manifestId,
+      manifestKind: "gui",
+      manifestPath: entry.manifestPath,
+      manifestVersion: stringValue(manifest.manifest_version),
+      minimumClientVersion: stringValue(manifest.minimum_client_version),
+      approvedStatus: statusValue(manifest.approved_status, entryReport?.ok === true),
+      packageHash: entryReport?.computedPayloadHash ?? "",
+      trustedRecordStatus: entryReport?.ok === true ? "verified_local_fixture" : "blocked",
+      trustRootId: entryReport?.trustRootId,
+      localFixture: entry.trustedRecord?.localFixture === true || entry.trustedRecord?.local_fixture === true,
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      warnings: [
+        "gui_manifest_metadata_is_rebuildable_indexer_view",
+        "local_fixture_trust_root_is_not_production_approval",
+      ],
+    });
+  }
+  return new Phase09InMemoryGuiManifestStatusProvider(manifests);
+}
+
 interface VerifiedRecordRow extends QueryResultRow {
   record_id: string;
   record_type: string;
@@ -829,6 +883,16 @@ function optionalPositiveInteger(value: string | undefined, fallback: number): n
     throw new Error("Phase 08 indexer optional numeric runtime setting must be a positive integer");
   }
   return parsed;
+}
+
+function stringValue(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function statusValue(value: unknown, trustedRecordOk: boolean): Phase09GuiManifestMetadata["approvedStatus"] {
+  if (!trustedRecordOk) return "blocked";
+  if (value === "active" || value === "draft" || value === "deprecated") return value;
+  return "missing";
 }
 
 function settlementRegistryAddresses(env: Record<string, string | undefined>, fallback: readonly string[]): string[] {

@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, Phase 21 settlement/economy/title HTTP reads, and expected title-record compose-smoke rehearsal checks.
+- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, Phase 21 settlement/economy/title HTTP reads, Phase 09 GUI manifest status route mounting, and expected title-record compose-smoke rehearsal checks.
 - Still internally fillable: additional local deployment rehearsal coverage only when new service surfaces or fixture-backed mirrors are added by the roadmap; the prior local title expected-data smoke gap is now reduced below.
 - External evidence required: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -13,6 +13,12 @@
 - Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--expect-title-id` and `--expect-title-owner` so local Docker Compose rehearsals can assert `/phase21/title/get` and `/phase21/title/by-owner` mirror visibility, not just endpoint reachability.
 - Expanded Vitest plus Phase 08 and Phase 21 validation markers so expected settlement, economy, and title mirrors can all be checked in one local rehearsal without production RPC credentials.
 - Remaining evidence gap after this pass: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning remain external evidence.
+
+## Status Update 2026-06-07 - GUI Manifest Status Route
+
+- Added `/phase09/gui-manifest/status` to the TypeScript indexer service runtime and HTTP server as non-canonical GUI manifest metadata/package-hash status.
+- The HTTP provider reads the Phase 21 local manifest-trust bundle for GUI manifest trusted-record status without granting production trust-root, canon, settlement, or platform approval authority.
+- Remaining evidence gap after this pass: deployed indexer/API service, chain/indexer trust-root records, production key custody, platform approval, audit evidence, and managed secret provisioning remain external evidence.
 
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE08_20260521.md`

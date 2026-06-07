@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 09 GUI Manifest Status API
+- Added a read-only `/phase09/gui-manifest/status` TypeScript indexer endpoint that returns GUI manifest metadata, package hash, local trusted-record status, deterministic status hash, and non-canonical authority warnings.
+- Mounted the endpoint in the Phase 08 service runtime and HTTP server using the existing manifest-trust bundle as the local provider.
+- Extended Vitest plus Phase 09/21 validation markers so GUI manifest metadata is wired through the backend without serving executable code or claiming production trust-root/platform approval.
+
 ## 2026-06-07 - Phase 14 Production Surface Accessibility Snapshot
 - Added `phase14.production_surface_accessibility.v1` to the Phase 14 production UI surface controller with deterministic screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and accessibility hashes.
 - Extended Godot and Phase 14/21 validation so the six production-style surfaces, including the minimap legend panel, must expose local accessibility metadata without color-only indicators.

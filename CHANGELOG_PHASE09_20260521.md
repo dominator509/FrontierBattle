@@ -31,6 +31,11 @@
 - Added deterministic local accessibility metadata for the Phase 14 production UI surface set, including screen-reader labels, semantic roles, controller focus order, scaled-text policy, and high-contrast policy.
 - Extended Godot validation so warning modal, tactical HUD, map overlay, character sheet, inventory risk, and minimap legend production-style surfaces expose local accessibility metadata without claiming platform certification.
 
+## 2026-06-07 - GUI Manifest Status API
+
+- Added a read-only TypeScript indexer endpoint at `/phase09/gui-manifest/status` for GUI manifest metadata, package hash, local trusted-record status, and deterministic status hashes.
+- Mounted the route in the existing indexer service runtime and HTTP server while keeping GUI manifests presentation-only and non-canonical.
+
 ## Not Changed
 - No combat engine implementation.
 - No production GUI rendering implementation.
