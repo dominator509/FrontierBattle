@@ -28,3 +28,9 @@
 - Added `phase18.minimap_render_telemetry.v1` to `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`.
 - The local payload binds Phase 12 minimap render hashes, legend hashes, bounds, safety counts, selected-cell labels, and semantic cell labels while preserving `can_reveal_hidden_content: false`, `can_upload_to_production: false`, and non-canonical/non-settlement authority.
 - Added Godot scaffold plus Phase 18/21 validation coverage; deployed ingest/storage, production symbolication, legal/privacy review, and external security approval remain external evidence.
+
+## 2026-06-07 - Visual Surface Telemetry Hook
+
+- Added `phase18.visual_surface_telemetry.v1` to `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`.
+- The local payload binds Phase 14 minimap legend visual surface hashes to source minimap render and legend hashes while preserving redaction, hidden-content, final-art, production-upload, canon, and settlement boundaries.
+- Added Godot scaffold plus Phase 18/19/21 validation coverage; deployed telemetry ingest/storage, final art/platform certification, production symbolication, legal/privacy review, and external security approval remain external evidence.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 18 Visual Surface Telemetry Evidence
+- Added `phase18.visual_surface_telemetry.v1` local diagnostics for Phase 14 visual surface payloads, binding the minimap legend surface hash plus source minimap render and legend hashes.
+- Added `visual_surface_telemetry` to the Phase 19 local security evidence package and release-manifest security evidence bridge so drift or missing visual surface telemetry blocks local release handoff.
+- Kept production telemetry upload, final art approval, security audit, platform UX certification, and legal/privacy/security approval external.
+
 ## 2026-06-07 - Phase 14 Minimap Legend Visual Surface
 - Added `minimap_legend_panel` to the Phase 14 production UI surface controller so Phase 12 minimap legend/readability polish is represented in the production-style visual surface set.
 - Added `phase14.minimap_legend_payload.v1` evidence that binds Phase 12 minimap render and legend hashes while requiring symbol-plus-label-plus-tooltip display and omitting hidden content.

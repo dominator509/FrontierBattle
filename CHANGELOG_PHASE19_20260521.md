@@ -28,6 +28,12 @@
 - Bound the Phase 18 minimap render telemetry hook to Phase 12 minimap render markers, local diagnostic markers, hidden-content boundaries, and production-upload approval boundaries.
 - Added Vitest plus Phase 19/21 validation coverage so marker drift blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, canon, or settlement authority.
 
+## 2026-06-07 - Visual Surface Telemetry Evidence
+
+- Added `visual_surface_telemetry` as a required local evidence category in the Phase 19 local security evidence package.
+- Bound the Phase 18 visual surface telemetry hook to Phase 14 minimap legend payload markers, final-art boundaries, local diagnostic markers, and production-upload approval boundaries.
+- Added Vitest plus Phase 19/21 validation coverage so marker drift or missing visual surface telemetry blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, final-art, canon, or settlement authority.
+
 ## Not Added
 
 - No production security audit.

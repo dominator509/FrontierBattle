@@ -99,9 +99,13 @@ for term in [
     'telemetry_crash_paths',
     'chunk_streaming_telemetry_stress',
     'minimap_render_telemetry',
+    'visual_surface_telemetry',
     'phase18.chunk_streaming_stress_telemetry.v1',
     'phase18.minimap_render_telemetry.v1',
+    'phase18.visual_surface_telemetry.v1',
     'minimap_render_telemetry_is_local_diagnostic_only',
+    'visual_surface_telemetry_is_local_diagnostic_only',
+    'phase14_visual_surface_is_presentation_evidence_not_final_art',
     'production_telemetry_upload_requires_deployed_privacy_approval',
     'completed_smart_contract_audit',
     'legal_security_privacy_signoff',
@@ -119,6 +123,7 @@ for term in [
     'required_markers_missing',
     'chunk_streaming_telemetry_stress',
     'minimap_render_telemetry',
+    'visual_surface_telemetry',
     'redactSecretScanReport',
 ]:
     assert term in security_evidence_tool, f'Missing local security evidence tool term: {term}'

@@ -6840,6 +6840,60 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks release manifest security evidence binding when visual surface telemetry evidence is absent", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-visual-evidence-blocked-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const securityEvidence = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    securityEvidence.localEvidenceRefs = securityEvidence.localEvidenceRefs.filter(
+      (entry) => entry.category !== "visual_surface_telemetry",
+    );
+    try {
+      await writeFile(
+        godotExportReportPath,
+        JSON.stringify(buildPhase21GodotExportReportFixture(["android", "ios", "windows", "macos", "linux", "web"])),
+        "utf8",
+      );
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          godotWebSmokeReportPath,
+          settlementPackagePath,
+          securityEvidencePackagePath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+          manifestOut,
+          releaseId: "frontierbattle-visual-evidence-blocked",
+          version: "0.0.0-phase21",
+          channel: "release-candidate",
+          buildRef: "5ab3db9",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+          signedTargets: ["android", "ios", "windows", "macos", "linux", "web"],
+        },
+        {
+          readText: async (path) =>
+            path === PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH ? JSON.stringify(securityEvidence) : readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
+      expect(report.blockers).toContain("phase19_security_evidence_missing_visual_surface_telemetry");
+      expect(report.canonicalAuthority).toBe(false);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks Web release manifest bridging when Godot Web HTTP smoke evidence is missing or failed", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-from-godot-web-smoke-blocked-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
@@ -10124,6 +10178,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain(
       "local_security_evidence_ref:phase18_minimap_render_telemetry:required_markers_present",
     );
+    expect(report.checks).toContain(
+      "local_security_evidence_ref:phase18_visual_surface_telemetry:required_markers_present",
+    );
     expect(report.warnings).toContain("local_security_evidence_package_is_not_audit_evidence");
     expect(report.warnings).toContain("local_security_evidence_package_is_not_release_approval");
   });
@@ -10198,6 +10255,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain(
       "local_security_evidence_ref:phase18_minimap_render_telemetry:required_markers_missing",
+    );
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.auditAuthority).toBe(false);
+  });
+
+  it("blocks Phase 19 local security evidence when visual surface telemetry markers drift", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.map((entry) =>
+      entry.category === "visual_surface_telemetry"
+        ? {
+            ...entry,
+            evidenceMarkers: ["phase18.visual_surface_telemetry.v1"],
+          }
+        : entry,
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "local_security_evidence_ref:phase18_visual_surface_telemetry:required_markers_missing",
     );
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);

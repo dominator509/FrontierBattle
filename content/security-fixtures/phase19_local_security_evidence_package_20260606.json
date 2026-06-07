@@ -113,6 +113,19 @@
       ]
     },
     {
+      "evidenceId": "phase18_visual_surface_telemetry",
+      "category": "visual_surface_telemetry",
+      "path": "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd",
+      "contentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidenceMarkers": [
+        "phase18.visual_surface_telemetry.v1",
+        "phase14.minimap_legend_payload.v1",
+        "visual_surface_telemetry_is_local_diagnostic_only",
+        "phase14_visual_surface_is_presentation_evidence_not_final_art",
+        "production_telemetry_upload_requires_deployed_privacy_approval"
+      ]
+    },
+    {
       "evidenceId": "phase21_managed_secret_storage_gate",
       "category": "managed_secret_gate",
       "path": "tools/security/phase21_managed_secret_storage_gate_20260526.ts",

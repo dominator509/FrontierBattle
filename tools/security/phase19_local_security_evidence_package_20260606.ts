@@ -35,6 +35,7 @@ export const PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES = [
   "telemetry_crash_paths",
   "chunk_streaming_telemetry_stress",
   "minimap_render_telemetry",
+  "visual_surface_telemetry",
   "managed_secret_gate",
   "external_scan_gate",
 ] as const;
@@ -51,6 +52,13 @@ const PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS: Partial<Record<Phase19Security
     "phase12.minimap_render.v1",
     "minimap_render_telemetry_is_local_diagnostic_only",
     "can_reveal_hidden_content",
+    "production_telemetry_upload_requires_deployed_privacy_approval",
+  ],
+  visual_surface_telemetry: [
+    "phase18.visual_surface_telemetry.v1",
+    "phase14.minimap_legend_payload.v1",
+    "visual_surface_telemetry_is_local_diagnostic_only",
+    "phase14_visual_surface_is_presentation_evidence_not_final_art",
     "production_telemetry_upload_requires_deployed_privacy_approval",
   ],
 };

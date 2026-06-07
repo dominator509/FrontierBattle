@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 18 Visual Surface Telemetry Evidence
+- Added `phase18.visual_surface_telemetry.v1` to the local Godot crash/telemetry hook for Phase 14 visual surface payloads, including the minimap legend payload introduced for the Phase 12 minimap readability path.
+- The payload binds `source_visual_surface_hash`, `source_minimap_render_hash`, and `source_legend_hash`, redacts sensitive runtime context, requires local diagnostic authority, and blocks final-art approval, hidden-content reveal, production upload, canon authority, and settlement authority.
+- Added `visual_surface_telemetry` to the Phase 19 local security evidence package, package validator, Vitest drift coverage, and Phase 21 release-manifest security evidence bridge.
+- Remaining external evidence: deployed telemetry ingest/storage, real symbolication, external audit/penetration testing, final art/platform certification, and legal/security/privacy approval.
+
 ## 2026-06-07 - Phase 14 Minimap Legend Visual Surface
 - Added `minimap_legend_panel` to the Phase 14 Godot production UI surface controller so the Phase 12 minimap legend/semantic polish is represented by a named non-final-art visual surface.
 - Added `phase14.minimap_legend_payload.v1` evidence that binds `minimap_render_hash` and `legend_hash`, requires `symbol_label_tooltip_not_color_only`, omits hidden content, and blocks canon/settlement/final-art authority.

@@ -4,9 +4,11 @@ class_name Phase18CrashHookSmoke20260606
 const SCHEMA_VERSION := "phase18.godot_crash_hook_smoke.v1"
 const CHUNK_STRESS_SCHEMA_VERSION := "phase18.chunk_streaming_stress_telemetry.v1"
 const MINIMAP_RENDER_SCHEMA_VERSION := "phase18.minimap_render_telemetry.v1"
+const VISUAL_SURFACE_SCHEMA_VERSION := "phase18.visual_surface_telemetry.v1"
 const AUTHORITY := "local_godot_crash_hook_smoke_not_deployed_telemetry"
 const CHUNK_STRESS_AUTHORITY := "local_chunk_streaming_stress_telemetry_not_deployed"
 const MINIMAP_RENDER_AUTHORITY := "local_minimap_render_telemetry_not_deployed"
+const VISUAL_SURFACE_AUTHORITY := "local_visual_surface_telemetry_not_deployed"
 const TELEMETRY_SCHEMA_VERSION := "phase18_20260521"
 const REDACTED := "[REDACTED_SECRET]"
 
@@ -180,6 +182,64 @@ func build_minimap_render_payload(minimap_snapshot: Dictionary, context_override
 		],
 	}
 	payload["minimap_render_telemetry_hash"] = _stable_hash(payload)
+	return payload
+
+func build_visual_surface_payload(surface_payload: Dictionary, context_overrides: Dictionary = {}) -> Dictionary:
+	var context := _default_context()
+	context["world_checkpoint"] = "phase14_visual_surface"
+	context["last_zone_id"] = _redact_string(str(surface_payload.get("selected_cell_label", "unknown")))
+	for key in context_overrides.keys():
+		if _is_sensitive_key(str(key)):
+			context[key] = REDACTED
+		else:
+			context[key] = _redact_value(context_overrides[key])
+	var legend := []
+	if surface_payload.get("legend", []) is Array:
+		for entry in surface_payload.get("legend", []):
+			if entry is Dictionary:
+				legend.append({
+					"symbol": str(entry.get("symbol", "")),
+					"label": _redact_string(str(entry.get("label", ""))),
+				})
+	var severity := "info"
+	if str(surface_payload.get("display_rule", "")) != "symbol_label_tooltip_not_color_only":
+		severity = "warning"
+	var visual_summary := {
+		"source_schema_version": str(surface_payload.get("schema_version", "")),
+		"source_minimap_render_hash": str(surface_payload.get("source_minimap_render_hash", "")),
+		"source_legend_hash": str(surface_payload.get("source_legend_hash", "")),
+		"source_visual_surface_hash": str(surface_payload.get("minimap_legend_payload_hash", "")),
+		"selected_cell_label": _redact_string(str(surface_payload.get("selected_cell_label", ""))),
+		"display_rule": str(surface_payload.get("display_rule", "")),
+		"hidden_content_omitted": bool(surface_payload.get("hidden_content_omitted", true)),
+		"legend": legend,
+	}
+	var telemetry_report := {
+		"schema_version": TELEMETRY_SCHEMA_VERSION,
+		"classification": "phase14_visual_surface",
+		"severity": severity,
+		"message": "Phase 14 visual surface snapshot captured for local diagnostics",
+		"repro_steps": "",
+		"context": context,
+		"attachments": [],
+	}
+	var payload := {
+		"schema_version": VISUAL_SURFACE_SCHEMA_VERSION,
+		"authority": VISUAL_SURFACE_AUTHORITY,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"telemetry_report": telemetry_report,
+		"visual_surface": visual_summary,
+		"can_approve_final_art": false,
+		"can_reveal_hidden_content": false,
+		"can_upload_to_production": false,
+		"warnings": [
+			"visual_surface_telemetry_is_local_diagnostic_only",
+			"phase14_visual_surface_is_presentation_evidence_not_final_art",
+			"production_telemetry_upload_requires_deployed_privacy_approval"
+		],
+	}
+	payload["visual_surface_telemetry_hash"] = _stable_hash(payload)
 	return payload
 
 func _default_context() -> Dictionary:
