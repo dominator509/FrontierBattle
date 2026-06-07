@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_phase21_indexer_api_adapter_handoff()
 	_test_phase21_integrated_gameplay_boot_route_smoke()
 	_test_phase14_visual_debug_overlay_scene()
+	_test_phase14_production_ui_surfaces_scene()
 	_test_phase17_creator_proposal_view_scene()
 	_test_phase17_local_mod_loader_runtime()
 	_test_phase13_governance_status_runtime()
@@ -1166,6 +1167,41 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	var snapshot: Dictionary = view.visual_snapshot()
 	_expect(snapshot.get("authority") == "PRESENTATION_ONLY_NOT_CANONICAL", "phase14 visual overlay declares non-canonical authority")
 	_expect(snapshot.get("theme_resource_report", {}).get("ok") == true, "phase14 visual overlay snapshot carries ready theme resource report")
+	view.free()
+
+func _test_phase14_production_ui_surfaces_scene() -> void:
+	var view = load("res://src/visual/phase14_production_ui_surfaces_20260606.gd").new()
+	_expect(view != null, "phase14 production UI surfaces scene script loads")
+	if view == null:
+		return
+	view._ready()
+	var report: Dictionary = view.build_surface_scene_report()
+	_expect(report.get("schema_version") == "phase14.production_ui_surfaces.v1", "phase14 production UI surfaces emit schema")
+	_expect(report.get("authority") == "PHASE14_PRESENTATION_SURFACES_NOT_CANONICAL", "phase14 production UI surfaces preserve authority")
+	_expect(report.get("ok") == true, "phase14 production UI surfaces pass local scene checks")
+	_expect(report.get("canonical_authority") == false, "phase14 production UI surfaces cannot be canonical")
+	_expect(report.get("settlement_authority") == false, "phase14 production UI surfaces cannot settle")
+	_expect(report.get("final_art_approval") == false, "phase14 production UI surfaces do not claim final art")
+	_expect(int(report.get("surface_count", 0)) == 5, "phase14 production UI surfaces cover five required surfaces")
+	_expect(str(report.get("surface_scene_hash", "")).begins_with("sha256:"), "phase14 production UI surfaces emit deterministic hash")
+	var surface_ids: Array[String] = []
+	for surface in report.get("surfaces", []):
+		surface_ids.append(str(surface.get("surface_id", "")))
+		_expect(surface.get("uses_icon_label_text") == true, "phase14 production UI surface uses icon label text rule")
+		_expect(surface.get("color_only_indicators_allowed") == false, "phase14 production UI surface rejects color-only risk")
+		_expect(surface.get("missing_controls", []).is_empty(), "phase14 production UI surface has no missing controls")
+	_expect(surface_ids.has("warning_modal"), "phase14 production UI surfaces include warning modal")
+	_expect(surface_ids.has("tactical_hud"), "phase14 production UI surfaces include tactical HUD")
+	_expect(surface_ids.has("map_overlay"), "phase14 production UI surfaces include map overlay")
+	_expect(surface_ids.has("character_sheet"), "phase14 production UI surfaces include character sheet")
+	_expect(surface_ids.has("inventory_risk_panel"), "phase14 production UI surfaces include inventory risk panel")
+	var warning: Dictionary = view.warning_modal_payload("hardcore_zone", ["permadeath_review", "corpse_escrow"])
+	_expect(warning.get("requires_confirmation") == true, "phase14 production warning modal confirms hardcore risk")
+	_expect(warning.get("display_rule") == "icon_plus_label_plus_text_not_color_only", "phase14 production warning modal uses accessible display rule")
+	_expect(str(warning.get("warning_payload_hash", "")).begins_with("sha256:"), "phase14 production warning modal emits deterministic hash")
+	var snapshot: Dictionary = view.surface_snapshot()
+	_expect(snapshot.get("scene_report", {}).get("ok") == true, "phase14 production UI snapshot carries scene report")
+	_expect(str(snapshot.get("snapshot_hash", "")).begins_with("sha256:"), "phase14 production UI snapshot emits hash")
 	view.free()
 
 func _test_phase17_creator_proposal_view_scene() -> void:

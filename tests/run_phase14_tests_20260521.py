@@ -20,6 +20,7 @@ required = [
     f"content/schemas/visual_style_manifest_phase14_{DATE}.schema.json",
     f"content/visual-fixtures/dev_visual_style_manifest_phase14_{DATE}.json",
     f"apps/godot-client/project/src/visual/phase14_visual_debug_overlay_{DATE}.gd",
+    "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd",
     "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts",
 ]
 runtime = [
@@ -95,5 +96,22 @@ for phrase in [
     "final_art_approval",
 ]:
     assert phrase in visual_overlay, f"visual overlay missing theme resource evidence phrase: {phrase}"
+
+production_surfaces = (ROOT / "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase14.production_ui_surfaces.v1",
+    "PHASE14_PRESENTATION_SURFACES_NOT_CANONICAL",
+    "warning_modal",
+    "tactical_hud",
+    "map_overlay",
+    "character_sheet",
+    "inventory_risk_panel",
+    "icon_plus_label_plus_text_not_color_only",
+    "surface_scene_hash",
+    "final_art_approval",
+]:
+    assert phrase in production_surfaces, f"Phase 14 production UI surfaces missing: {phrase}"
+bootstrap = (ROOT / "apps/godot-client/project/src/bootstrap/Main.gd").read_text(encoding="utf-8")
+assert "Phase14ProductionUiSurfaces" in bootstrap, "bootstrap must mount Phase 14 production UI surfaces"
 
 print("Phase 14 validation passed: 11 check groups passed.")

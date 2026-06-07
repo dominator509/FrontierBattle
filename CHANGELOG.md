@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 14 Production UI Surfaces
+- Added a mounted Phase 14 Godot surface controller for warning modal, tactical HUD, map overlay, character sheet, and inventory risk panel UI surfaces.
+- Added deterministic scene and warning payload hashes, named controls, accessible icon-label-text risk semantics, and no canon/settlement/final-art authority.
+- Extended Godot headless plus Phase 14/21 validation while keeping final art, visual regression screenshots, real-device QA, app-store UI review, and signed exports external.
+
 ## 2026-06-06 - Phase 14 Godot Theme Resource Evidence
 - Added Phase 14 Godot theme-resource reporting from visual manifest tokens, including semantic color, rarity, typography, accessibility, and reviewable asset-pack status checks.
 - Replaced Phase 14 fixture asset-pack `placeholder` statuses with `local_native_review_asset` and added blockers for placeholder asset readiness.

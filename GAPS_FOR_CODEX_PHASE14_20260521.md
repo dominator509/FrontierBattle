@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, Godot theme-resource token evidence, placeholder asset-status rejection, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, native origin presentation profile hashes, accessibility/controller/screen-reader snapshots, local content-addressed visual asset-pack fetch rehearsal, and local Ed25519 fixture signature verification for GUI/visual/content manifest trusted records.
+- Filled locally since this file was written: visual manifest hash checks, mounted presentation-only overlay, mounted Phase 14 warning modal/tactical HUD/map overlay/character sheet/inventory-risk surfaces, Godot theme-resource token evidence, placeholder asset-status rejection, accessibility warning metadata, integrated scene theme/touch-target/focus-chain checks, native origin presentation profile hashes, accessibility/controller/screen-reader snapshots, local content-addressed visual asset-pack fetch rehearsal, and local Ed25519 fixture signature verification for GUI/visual/content manifest trusted records.
 - Still internally fillable: additional manifest signature/accessibility/native-asset fixture coverage only when new visual/content surfaces are added by the roadmap; the listed local content-addressed asset-pack fetch gap is now filled by the Phase 14 fetcher below.
 - External evidence required: externally approved art/content, production asset hosting/storage, platform UX review, real-device visual/accessibility certification, and signed production release evidence.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -27,14 +27,15 @@
 - Status update 2026-05-27 Godot pass: `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd` now runs in the Godot headless phase runner and is mounted during bootstrap as a presentation-only visual runtime surface.
 - Status update 2026-06-06 asset-pack fetch pass: `tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts`, `npm run visual:asset-pack-fetch`, and `npm run test:visual-asset-fetch` now fetch Phase 14 visual asset packs from local content-addressed stores or mirrors, verify bytes against manifest `sha256:` hashes, redact local CAS paths, and block authority claims/hash drift without granting canon or settlement authority.
 - Status update 2026-06-06 Godot theme-resource pass: `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd` now emits `phase14.godot_theme_resource_report.v1`, checks semantic colors, typography, rarity tiers, accessibility flags, and reviewable asset-pack status, and hashes the local non-final-art report.
+- Status update 2026-06-06 production UI surface pass: `apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd` now mounts local non-authoritative warning modal, tactical HUD, map overlay, character sheet, and inventory risk panel surfaces with deterministic scene and warning payload hashes.
 
 ## Phase 14 Remaining Gaps
 - No final production art exists.
 - No final logo/brand system exists.
 - No final icon pack exists.
 - No final sprite sheet, avatar rig, animation set, tileset, terrain atlas, or portrait system exists.
-- Godot visual runtime execution and local theme-resource token evidence are now validated for the Phase 14 visual overlay, but production UI scene implementation remains incomplete.
-- No production UI scene implementation has been completed beyond scaffold/diagnostic overlay surfaces.
+- Godot visual runtime execution, local theme-resource token evidence, and the five roadmap-listed production-style UI surfaces are now validated locally, but final production UX/art polish remains incomplete.
+- Local production-style UI surface implementation exists as non-final-art evidence; platform-approved UI scenes remain external evidence.
 - Local non-production visual/content/GUI trusted-record cryptographic signature verification is now implemented through the Phase 21 manifest trust bundle; production trust roots and signing custody remain external.
 - Local content-addressed asset pack fetch and local native asset status checks are implemented as non-production visual review evidence; production asset hosting/storage, final art approval, and deployed asset distribution remain external evidence.
 - No accessibility certification has been completed.
@@ -43,7 +44,7 @@
 
 ## Codex-Suitable Future Tasks
 - Extend Godot theme resources only when new roadmap-backed visual surfaces add token families or controls.
-- Add UI scenes for warning modals, tactical HUD, map overlays, character sheet, and inventory risk panels.
+- Add deeper visual regression screenshots and production UX polish for warning modals, tactical HUD, map overlays, character sheet, and inventory risk panels when final visual direction/assets are available.
 - Add production visual manifest signature verification against deployed trust roots once chain/indexer records and production signing custody exist.
 - Add automated contrast/readability tests.
 - Add original icon atlas when final or review-approved art direction/assets are available; do not use placeholder status as production evidence.

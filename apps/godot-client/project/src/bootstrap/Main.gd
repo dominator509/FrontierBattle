@@ -17,6 +17,7 @@ const Phase10TacticalCombatView = preload("res://src/combat/phase10_tactical_com
 const Phase11ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Phase12WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const Phase14VisualDebugOverlay = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
+const Phase14ProductionUiSurfaces = preload("res://src/visual/phase14_production_ui_surfaces_20260606.gd")
 const Phase17CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 const Phase21GameplayFlowView = preload("res://src/runtime/phase21_gameplay_flow_view_20260605.gd")
 
@@ -27,6 +28,7 @@ var tactical_combat_view: Phase10TacticalCombatView
 var progression_view: Phase11ProgressionView
 var world_map_view: Phase12WorldMapView
 var visual_debug_overlay: Phase14VisualDebugOverlay
+var phase14_production_ui_surfaces: Phase14ProductionUiSurfaces
 var creator_proposal_view: Phase17CreatorProposalView
 var phase21_gameplay_flow_view: Phase21GameplayFlowView
 var phase21_boot_route_smoke: Dictionary = {}
@@ -76,6 +78,11 @@ func _ready() -> void:
     visual_debug_overlay.name = "Phase14VisualDebugOverlay"
     visual_debug_overlay.visible = false
     add_child(visual_debug_overlay)
+
+    phase14_production_ui_surfaces = Phase14ProductionUiSurfaces.new()
+    phase14_production_ui_surfaces.name = "Phase14ProductionUiSurfaces"
+    phase14_production_ui_surfaces.visible = false
+    add_child(phase14_production_ui_surfaces)
 
     creator_proposal_view = Phase17CreatorProposalView.new()
     creator_proposal_view.name = "Phase17CreatorProposalView"
