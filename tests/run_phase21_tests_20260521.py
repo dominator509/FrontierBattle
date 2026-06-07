@@ -55,9 +55,11 @@ required = [
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
+    'telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
     'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json',
     'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
+    'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
@@ -764,6 +766,25 @@ for term in [
     'legal_privacy_approval_required_for_production_processing',
 ]:
     assert term in privacy_request_cli, f'Phase 18 privacy request CLI missing term: {term}'
+
+restore_fixture = (ROOT / 'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_restore_fixture.v1',
+    'LOCAL_TELEMETRY_RESTORE_FIXTURE_NOT_PRODUCTION_RESTORE',
+    'performsProductionRestore',
+    'phase18-restore-report-a',
+]:
+    assert term in restore_fixture, f'Phase 18 telemetry restore fixture missing term: {term}'
+
+restore_drill_cli = (ROOT / 'telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_restore_drill_report.v1',
+    'non_canonical_telemetry_restore_drill',
+    'telemetry_restore_privacy_queue_rebuilt',
+    'telemetry_restore_sensitive_marker_detected',
+    'production_telemetry_store_required_for_live_restore',
+]:
+    assert term in restore_drill_cli, f'Phase 18 telemetry restore drill missing term: {term}'
 
 transport_matrix = (ROOT / 'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

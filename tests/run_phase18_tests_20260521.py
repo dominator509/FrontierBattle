@@ -39,9 +39,11 @@ backend = [
     "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
     "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
+    "telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
     "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
     "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+    "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
 missing += [f"engine/telemetry-runtime/{name}" for name in runtime if not (ROOT / "engine/telemetry-runtime" / name).exists()]
@@ -148,5 +150,26 @@ for marker in [
     "legal_privacy_approval_required_for_production_processing",
 ]:
     assert marker in privacy_request, f"telemetry privacy request CLI missing marker {marker}"
+
+restore_fixture = (ROOT / "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_restore_fixture.v1",
+    "LOCAL_TELEMETRY_RESTORE_FIXTURE_NOT_PRODUCTION_RESTORE",
+    "performsProductionRestore",
+    "privacy-export-restore-20260607-001",
+    "phase18-restore-report-a",
+]:
+    assert marker in restore_fixture, f"telemetry restore fixture missing marker {marker}"
+
+restore_drill = (ROOT / "telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_restore_drill_report.v1",
+    "non_canonical_telemetry_restore_drill",
+    "telemetry_restore_records_accepted",
+    "telemetry_restore_privacy_queue_rebuilt",
+    "telemetry_restore_sensitive_marker_detected",
+    "production_telemetry_store_required_for_live_restore",
+]:
+    assert marker in restore_drill, f"telemetry restore drill missing marker {marker}"
 
 print("Phase 18 validation passed: 13 check groups passed.")

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 18 Telemetry Restore Drill
+- Added a sanitized local telemetry restore fixture plus `npm run telemetry:restore-drill`.
+- The drill replays restored reports through Phase 18 privacy triage, rebuilds developer export and privacy request queue evidence, blocks unsafe restored backups, and emits a deterministic restore hash.
+- Kept deployed telemetry restore, live deletion/export operations, legal/privacy approval, and external security approval external.
+
 ## 2026-06-07 - Phase 21 Godot Runtime Snapshot Gate
 - Added a dedicated headless Godot runtime snapshot runner for the integrated Phase 21 default flow, origin production pipeline, and production scene handoff matrix.
 - Added `npm run release:godot-runtime-snapshot`, which runs the snapshot twice and blocks deterministic hash drift or canon/settlement authority drift.

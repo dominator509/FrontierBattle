@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 18 Telemetry Restore Drill
+- Added `phase18.telemetry_restore_fixture.v1` and `phase18.telemetry_restore_drill_report.v1` for local restore verification over sanitized telemetry backup records.
+- Added `npm run telemetry:restore-drill` and `npm run test:telemetry-restore`; the drill rebuilds sanitized developer export evidence and privacy request tickets while blocking duplicate, missing, unsafe, or authority-claiming restore inputs.
+- Wired Phase 18 and Phase 21 validation markers while preserving deployed telemetry restore, live deletion/export operations, legal/privacy approval, and external security approval as external evidence.
+
 ## 2026-06-07 - Phase 21 Godot Runtime Snapshot Gate
 - Added `phase21.godot_runtime_snapshot.v1`, a dedicated headless Godot snapshot runner for the integrated default flow, origin production pipeline, and production scene handoff matrix.
 - Added `phase21.godot_runtime_snapshot_cli.v1` and `npm run release:godot-runtime-snapshot` to run the snapshot twice and reject deterministic hash drift or unsafe canon/settlement authority claims.

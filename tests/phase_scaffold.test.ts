@@ -103,6 +103,12 @@ import {
   runPhase18PrivacyRequestCli,
   type Phase18PrivacyRequestInput,
 } from "../telemetry/backend/phase18_privacy_request_cli_20260606";
+import {
+  evaluatePhase18TelemetryRestoreDrill,
+  parsePhase18TelemetryRestoreFixture,
+  runPhase18TelemetryRestoreDrillCli,
+  type Phase18TelemetryRestoreFixture,
+} from "../telemetry/backend/phase18_telemetry_restore_drill_cli_20260607";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -9139,6 +9145,87 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs a Phase 18 telemetry restore drill through local privacy triage", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json",
+      "utf8",
+    );
+    const fixture = parsePhase18TelemetryRestoreFixture(fixtureText);
+    const report = evaluatePhase18TelemetryRestoreDrill(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.telemetry_restore_drill_report.v1",
+      authority: "non_canonical_telemetry_restore_drill",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      restoredRecordCount: 2,
+      acceptedReportCount: 2,
+      rejectedReportCount: 0,
+      privacyRequestCount: 1,
+      developerExportEntryCount: 2,
+      restoredReportIds: ["phase18-restore-report-a", "phase18-restore-report-b"],
+      privacyRequestTicketIds: ["privacy-export-restore-20260607-001"],
+      blockers: [],
+    });
+    expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("telemetry_restore_records_accepted");
+    expect(report.checks).toContain("telemetry_restore_developer_export_rebuilt");
+    expect(report.checks).toContain("telemetry_restore_privacy_queue_rebuilt");
+    expect(report.warnings).toContain("production_telemetry_store_required_for_live_restore");
+    expect(fixture.policy.performsProductionRestore).toBe(false);
+
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-restore-"));
+    try {
+      const outPath = join(tempDir, "restore-report.json");
+      const cliReport = await runPhase18TelemetryRestoreDrillCli(["--out", outPath, "--pretty"], {
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      const rendered = await readFile(outPath, "utf8");
+      expect(cliReport.status).toBe("passed");
+      expect(rendered).toContain("phase18.telemetry_restore_drill_report.v1");
+      expect(rendered).toContain("telemetry_restore_privacy_queue_rebuilt");
+      expect(rendered).not.toContain("Restored reconnect desync report");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 18 telemetry restore drills with unsafe or incomplete restored backups", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json",
+      "utf8",
+    );
+    const fixture = parsePhase18TelemetryRestoreFixture(fixtureText);
+    const unsafeMarker = ["private", "_key"].join("");
+    const blocked: Phase18TelemetryRestoreFixture = {
+      ...fixture,
+      privacyRequests: [],
+      records: [
+        {
+          ...fixture.records[0],
+          reportId: "phase18-restore-report-a",
+          message: `Restored backup leaked ${unsafeMarker}`,
+        },
+        {
+          ...fixture.records[0],
+          reportId: "phase18-restore-report-a",
+        },
+      ],
+    };
+    const report = evaluatePhase18TelemetryRestoreDrill(blocked);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("telemetry_restore_privacy_request_queue_missing");
+    expect(report.blockers).toContain("telemetry_restore_duplicate_report_ids");
+    expect(report.blockers).toContain("telemetry_restore_sensitive_marker_detected:[REDACTED_SECRET_MARKER]");
+    expect(report.blockers).toContain("telemetry_restore_privacy_queue_not_rebuilt");
+    expect(report.restoreDrillHash).toBeUndefined();
+    expect(JSON.stringify(report)).not.toContain(unsafeMarker);
   });
 
   it("builds Phase 18 crash symbol evidence from accepted telemetry and uploaded source maps", async () => {

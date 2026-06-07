@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "phase18.telemetry_restore_fixture.v1",
+  "authority": "LOCAL_TELEMETRY_RESTORE_FIXTURE_NOT_PRODUCTION_RESTORE",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "policy": {
+    "requiresAcceptedTelemetry": true,
+    "requiresPrivacyRequestQueue": true,
+    "performsProductionRestore": false,
+    "performsLiveDeletion": false,
+    "performsLiveExport": false
+  },
+  "operations": {
+    "privacyNoticePublished": true,
+    "telemetryCategoryListPublished": true,
+    "redactionPipelineEnabled": true,
+    "offlineQueueBehaviorDocumented": true,
+    "deletionExportProcessDocumented": true,
+    "attachmentConsentRequired": true,
+    "environmentEndpointsSeparated": true,
+    "clientTelemetrySecretsAbsent": true,
+    "abuseSpamThrottlingConfigured": true,
+    "adminAccessLoggingConfigured": true,
+    "crashSymbolHandlingConfigured": true,
+    "retentionJobConfigured": true
+  },
+  "retentionPolicy": {
+    "rawReportDays": 30,
+    "groupedSummaryDays": 365,
+    "allowUserDeletionRequest": true,
+    "publishSanitizedIncidentReportsOnly": true
+  },
+  "privacyRequests": [
+    {
+      "requestId": "privacy-export-restore-20260607-001",
+      "requestType": "export",
+      "subjectHash": "userhash:phase18-local-restore-subject",
+      "requestedAtUnix": 1770087600
+    }
+  ],
+  "dashboardFilter": {
+    "classification": "NETWORK_DESYNC",
+    "appVersion": "0.0.0-phase21",
+    "chainNetwork": "base-sepolia",
+    "sinceUnix": 1770087000
+  },
+  "generatedAtUnix": 1770088200,
+  "expectedReportIds": [
+    "phase18-restore-report-a",
+    "phase18-restore-report-b"
+  ],
+  "records": [
+    {
+      "reportId": "phase18-restore-report-a",
+      "receivedAtUnix": 1770087610,
+      "submitterHash": "userhash:phase18-local-restore-subject",
+      "schema_version": "phase18_20260521",
+      "classification": "NETWORK_DESYNC",
+      "severity": "critical",
+      "message": "Restored reconnect desync report with [REDACTED_AUTH_HEADER].",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "platform": "windows-dev",
+        "chain_id": 84532,
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "world_checkpoint": "region:frontier-dev",
+        "last_zone_id": "zone-origin-preview",
+        "content_pack_id": "dev-seed-universe",
+        "content_pack_status": "canon-dev",
+        "mod_status": "none",
+        "on_chain": false,
+        "normalized_stack": "network/session/reconnect",
+        "top_failing_module": "phase15_transport_simulation",
+        "attachment_consent": true
+      }
+    },
+    {
+      "reportId": "phase18-restore-report-b",
+      "receivedAtUnix": 1770087660,
+      "submitterHash": "userhash:phase18-local-restore-subject",
+      "schema_version": "phase18_20260521",
+      "classification": "NETWORK_DESYNC",
+      "severity": "fatal",
+      "message": "Restored replay rebuild desync report.",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "platform": "windows-dev",
+        "chain_id": 84532,
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "world_checkpoint": "region:frontier-dev",
+        "last_zone_id": "zone-origin-preview",
+        "content_pack_id": "dev-seed-universe",
+        "content_pack_status": "canon-dev",
+        "mod_status": "none",
+        "on_chain": false,
+        "normalized_stack": "network/session/reconnect",
+        "top_failing_module": "phase15_transport_simulation",
+        "attachment_consent": true
+      }
+    }
+  ]
+}

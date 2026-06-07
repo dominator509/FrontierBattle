@@ -267,6 +267,7 @@ function isDocumentationPath(path: string): boolean {
 function isRedactionOrScannerRulePath(path: string): boolean {
   return (
     path.includes("phase18_telemetry_redactor") ||
+    path.includes("phase18_telemetry_restore_drill_cli") ||
     path.includes("phase18_telemetry_ingest_api") ||
     path.includes("phase08_indexer_runtime_config") ||
     path.includes("phase08_indexer_operations_readiness") ||
