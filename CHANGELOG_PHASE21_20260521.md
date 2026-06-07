@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 21 Parallax Collider Destination Preview
+- Added `phase21.parallax_collider_destination_preview.v1` to the origin production runtime for approved-destination checks, danger-warning acknowledgement, return-anchor confirmation, destination starting-area resolution, and deterministic destination handoff hashes.
+- The full origin pipeline now includes Parallax destination preview hashes for every world start.
+- Godot headless scaffold and Phase 21 validation now cover locked-collider rejection, non-approved destination rejection, accepted approved destinations, and no local travel/world-state/settlement authority.
+
 ## 2026-06-06 - Phase 21 Origin Act I Progression Preview
 - Added `phase21.act_i_origin_progression_preview.v1` to the origin production runtime for first-origin Act I objective completion previews, completion-flag candidates, Convergence-gate candidates, reputation preview, and deterministic `act_i_progression_hash` output.
 - The full origin pipeline now includes Act I progression preview hashes for every world start.

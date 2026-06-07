@@ -334,6 +334,12 @@ localized_runtime_surfaces = {
         'act_i_progression_hash',
         'convergence_gate_candidate',
         'can_apply_xp_locally',
+        'phase21.parallax_collider_destination_preview.v1',
+        'PARALLAX_COLLIDER_DESTINATION_PREVIEW_NOT_CANONICAL',
+        'destination_handoff_hash',
+        'parallax_destination_hash',
+        'can_apply_travel_locally',
+        'on_chain_confirmation_required',
     ],
 }
 for surface_path, terms in localized_runtime_surfaces.items():

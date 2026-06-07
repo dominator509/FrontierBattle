@@ -302,6 +302,10 @@ func convergence_equation_snapshot(origin_world_id: String, player_state: Dictio
 	_build_ui()
 	return origin_production_view.convergence_equation_snapshot(origin_world_id, player_state)
 
+func parallax_collider_destination_preview(origin_world_id: String, selected_destination_id: String, player_state: Dictionary = {}) -> Dictionary:
+	_build_ui()
+	return origin_production_view.parallax_collider_destination_preview(origin_world_id, selected_destination_id, player_state)
+
 func origin_production_pipeline_snapshot() -> Dictionary:
 	_build_ui()
 	return origin_production_view.full_origin_pipeline_snapshot()

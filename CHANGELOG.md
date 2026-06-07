@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 21 Parallax Collider Destination Preview
+- Added `phase21.parallax_collider_destination_preview.v1` to the Godot origin runtime for selected destination validation, return-anchor confirmation, danger-warning acknowledgement, destination start resolution, and deterministic handoff hashes.
+- Added Parallax destination preview hashes to the full origin pipeline for every world start.
+- Extended Godot scaffold and Phase 21 validation markers while keeping official travel unlock, world-state mutation, validator/indexer approval, on-chain confirmation, and platform approval external.
+
 ## 2026-06-06 - Phase 21 Origin Act I Progression Preview
 - Added a non-canonical Act I origin progression preview API for first-origin objective completion, completion-flag candidates, Convergence-gate candidates, reputation preview, and deterministic `act_i_progression_hash` output.
 - Folded Act I progression preview hashes into the full origin pipeline for every world start.

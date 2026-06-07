@@ -497,6 +497,68 @@ func convergence_equation_snapshot(origin_world_id: String, player_state: Dictio
 	snapshot["convergence_equation_hash"] = _hash(snapshot)
 	return snapshot
 
+func parallax_collider_destination_preview(
+	origin_world_id: String,
+	selected_destination_id: String,
+	player_state: Dictionary = {}
+) -> Dictionary:
+	load_canon_package()
+	var convergence := convergence_equation_snapshot(origin_world_id, player_state)
+	var approved_destinations: Array = convergence.get("first_approved_destination_ids", [])
+	var missing: Array[String] = []
+	for requirement in convergence.get("missing_requirements", []):
+		missing.append(str(requirement))
+	if selected_destination_id.strip_edges() == "":
+		missing.append("selected_destination_required")
+	elif not approved_destinations.has(selected_destination_id):
+		missing.append("destination_not_approved_for_origin:" + selected_destination_id)
+	if convergence.get("collider_unlock_preview_state", "") == "locked" and not missing.has("convergence_eligible_or_unlocked"):
+		missing.append("convergence_eligible_or_unlocked")
+	var destination_area := _starting_area_for_world(selected_destination_id)
+	if selected_destination_id.strip_edges() != "" and destination_area.is_empty():
+		missing.append("missing_destination_starting_area:" + selected_destination_id)
+	var accepted: bool = missing.is_empty() and convergence.get("ok") == true
+	var handoff := {
+		"origin_world_id": origin_world_id,
+		"origin_starting_area_id": convergence.get("starting_area_id", ""),
+		"selected_destination_id": selected_destination_id,
+		"destination_starting_area_id": destination_area.get("id", ""),
+		"convergence_equation_hash": convergence.get("convergence_equation_hash", ""),
+		"return_anchor_confirmed": player_state.get("return_anchor_confirmed") == true,
+		"danger_warning_acknowledged": player_state.get("danger_warning_acknowledged") == true
+	}
+	var snapshot := {
+		"schema_version": "phase21.parallax_collider_destination_preview.v1",
+		"client_authority": "PARALLAX_COLLIDER_DESTINATION_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"travel_authority": false,
+		"origin_world_id": origin_world_id,
+		"quest_id": convergence.get("quest_id", "the_convergence_equation"),
+		"collider_unlock_preview_state": convergence.get("collider_unlock_preview_state", "locked"),
+		"approved_destination_ids": approved_destinations,
+		"selected_destination_id": selected_destination_id,
+		"destination_starting_area_id": destination_area.get("id", ""),
+		"destination_display_name": destination_area.get("display_name", ""),
+		"return_anchor_required": convergence.get("return_anchor_required") == true,
+		"return_anchor_confirmed": player_state.get("return_anchor_confirmed") == true,
+		"danger_warning_acknowledgement_required": convergence.get("danger_warning_acknowledgement_required") == true,
+		"danger_warning_acknowledged": player_state.get("danger_warning_acknowledged") == true,
+		"missing_requirements": _dedupe(missing),
+		"destination_preview_accepted": accepted,
+		"validator_review_required": true,
+		"indexer_review_required": true,
+		"on_chain_confirmation_required": true,
+		"can_apply_travel_locally": false,
+		"can_apply_world_state_locally": false,
+		"can_settle_destination_locally": false,
+		"handoff": handoff,
+		"ok": convergence.get("ok") == true
+	}
+	snapshot["destination_handoff_hash"] = _hash(handoff)
+	snapshot["parallax_destination_hash"] = _hash(snapshot)
+	return snapshot
+
 func full_origin_pipeline_snapshot() -> Dictionary:
 	load_canon_package()
 	var creation := origin_creation_snapshot()
@@ -505,6 +567,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var law_snapshots: Array[Dictionary] = []
 	var progression_previews: Array[Dictionary] = []
 	var convergence_snapshots: Array[Dictionary] = []
+	var collider_destination_previews: Array[Dictionary] = []
 	var renderer_snapshots: Array[Dictionary] = []
 	var presentation_snapshots: Array[Dictionary] = []
 	for area in canon_package.get("starting_areas", []):
@@ -517,6 +580,13 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 			progression_previews.append(act_i_progression_preview(area_id, ["arrival_briefing", "mentor_contact", "explore_origin_poi", "resolve_first_conflict"]))
 			law_snapshots.append(local_law_warning_snapshot(area_id))
 			convergence_snapshots.append(convergence_equation_snapshot(str(area.get("world_id", ""))))
+			var convergence: Dictionary = canon_package.get("convergence_equation", {})
+			var variant: Dictionary = convergence.get("origin_discovery_variants", {}).get(str(area.get("world_id", "")), {})
+			var first_destination := ""
+			var destinations: Array = variant.get("first_approved_destination_ids", [])
+			if not destinations.is_empty():
+				first_destination = str(destinations[0])
+			collider_destination_previews.append(parallax_collider_destination_preview(str(area.get("world_id", "")), first_destination, {"party_level": 20, "completion_flags": ["first_origin_world_main_arc_complete"], "danger_warning_acknowledged": true, "return_anchor_confirmed": true}))
 			renderer_snapshots.append(origin_start_renderer_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
 			presentation_snapshots.append(origin_start_presentation_snapshot(area_id))
 	var species_resolutions: Array[Dictionary] = [
@@ -548,6 +618,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	content_snapshots.append_array(progression_previews)
 	content_snapshots.append_array(law_snapshots)
 	content_snapshots.append_array(convergence_snapshots)
+	content_snapshots.append_array(collider_destination_previews)
 	content_snapshots.append_array(renderer_snapshots)
 	content_snapshots.append_array(presentation_snapshots)
 	content_snapshots.append_array(species_resolutions)
@@ -571,6 +642,8 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		"local_law_hashes": _hashes(law_snapshots, "local_law_hash"),
 		"convergence_variant_count": convergence_snapshots.size(),
 		"convergence_hashes": _hashes(convergence_snapshots, "convergence_equation_hash"),
+		"parallax_destination_preview_count": collider_destination_previews.size(),
+		"parallax_destination_hashes": _hashes(collider_destination_previews, "parallax_destination_hash"),
 		"origin_start_renderer_count": renderer_snapshots.size(),
 		"origin_start_renderer_hashes": _hashes(renderer_snapshots, "origin_start_renderer_hash"),
 		"origin_start_presentation_count": presentation_snapshots.size(),
@@ -745,6 +818,17 @@ func _hashes(items: Array, field_name: String) -> Array[String]:
 		if value != "":
 			out.append(value)
 	out.sort()
+	return out
+
+func _dedupe(items: Array) -> Array[String]:
+	var seen := {}
+	var out: Array[String] = []
+	for item in items:
+		var value := str(item)
+		if value == "" or seen.has(value):
+			continue
+		seen[value] = true
+		out.append(value)
 	return out
 
 func _hash(value: Variant) -> String:
