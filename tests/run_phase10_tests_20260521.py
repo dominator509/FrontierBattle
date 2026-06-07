@@ -29,6 +29,8 @@ required = [
     'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json',
     'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
+    'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json',
+    'tools/combat/phase10_combat_balance_matrix_20260607.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
 ]
@@ -171,6 +173,56 @@ for phrase in [
 ]:
     if phrase not in archetype_tool:
         errors.append(f'Phase 10 archetype validator missing phrase: {phrase}')
+
+balance_matrix=json.loads((ROOT/'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json').read_text())
+if balance_matrix.get('schemaVersion') != 'phase10.combat_balance_matrix.v1':
+    errors.append('Phase 10 combat balance matrix schema invalid')
+if balance_matrix.get('authority') != 'LOCAL_COMBAT_BALANCE_MATRIX_NOT_CANONICAL':
+    errors.append('Phase 10 combat balance matrix authority invalid')
+if balance_matrix.get('canonicalAuthority') is not False:
+    errors.append('Phase 10 combat balance matrix must not claim canonical authority')
+if balance_matrix.get('settlementAuthority') is not False:
+    errors.append('Phase 10 combat balance matrix must not claim settlement authority')
+for phase in ['10', '11', '21']:
+    if phase not in balance_matrix.get('sourcePhases', []):
+        errors.append(f'Phase 10 combat balance matrix missing source phase: {phase}')
+for term in [
+    'phase10_rpg_stat_equipment_power_budget_v1',
+    'human_engineer_rifle_budget',
+    'grey_psion_status_budget',
+    'dwarf_guardian_armor_budget',
+    'reptilian_raider_melee_budget',
+    'android_tactician_nonlethal_budget',
+    'clientCanApplyOfficialRewards',
+]:
+    if term not in json.dumps(balance_matrix):
+        errors.append(f'Phase 10 combat balance matrix missing term: {term}')
+for case in balance_matrix.get('cases', []):
+    if case.get('expected', {}).get('officialRewardsAllowed') is not False:
+        errors.append(f"Phase 10 combat balance case can imply official rewards: {case.get('caseId')}")
+    for requirement in [
+        'manifest_formula_inputs_required',
+        'anti_cheat_replay_required',
+        'validator_review_for_rewards',
+        'settlement_required_before_official_reward',
+    ]:
+        if requirement not in case.get('reviewRequirements', []):
+            errors.append(f"Phase 10 combat balance case missing requirement {requirement}: {case.get('caseId')}")
+    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('caseHash',''))):
+        errors.append(f"Phase 10 combat balance case hash invalid: {case.get('caseId')}")
+
+balance_tool=(ROOT/'tools/combat/phase10_combat_balance_matrix_20260607.ts').read_text(encoding='utf-8')
+for phrase in [
+    'PHASE10_REQUIRED_COMBAT_BALANCE_CASES',
+    'phase10.combat_balance_matrix_check.v1',
+    'non_canonical_phase10_combat_balance_validator',
+    'damage_preview_mismatch',
+    'power_budget_exceeded',
+    'official_reward_boundary_missing',
+    'matrix_combat_formula_outputs_verified',
+]:
+    if phrase not in balance_tool:
+        errors.append(f'Phase 10 combat balance validator missing phrase: {phrase}')
 
 if errors:
     print('Phase 10 validation failed:')

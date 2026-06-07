@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, anti-cheat replay enforcement, and a Phase 10 encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution.
+- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, anti-cheat replay enforcement, a Phase 10 encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution, and a Phase 10 combat balance matrix that recomputes RPG stat/equipment/species/class formula outputs against power budgets.
 - Still internally fillable: additional production encounter fixture variants only when new authored combat mechanics or tuning targets are added by the roadmap.
 - External evidence required: live multiplayer combat validation, production anti-cheat service enforcement, hosted validator deployment, and final gameplay/balance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -27,12 +27,14 @@
 - Status update 2026-05-27 reconciliation pass: `engine/combat-runtime/phase10_combat_command_log_20260521.gd` now emits deterministic SHA-256 command-log hashes instead of placeholder hash strings, and Phase 10 validation requires content-addressed hashes in the combat result fixture.
 - Status update 2026-05-27 expanded encounter pass: `engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd` and `content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json` now validate a multi-unit, multi-objective encounter fixture with blockers, opposing teams, non-canonical authority, and reward-validation flags. The mounted combat view now rejects blocked orthogonal line-of-sight forecasts.
 - Status update 2026-06-06 encounter archetype pass: `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` and `tools/combat/phase10_encounter_archetype_matrix_20260606.ts` now enforce local coverage for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases with anti-cheat replay and validator reward-review boundaries.
-- Remaining work: editor visual polish, production combat balance, validator service integration, multiplayer authority, and platform/device QA.
+- Status update 2026-06-07 combat balance pass: `content/combat-fixtures/phase10_combat_balance_matrix_20260607.json` and `tools/combat/phase10_combat_balance_matrix_20260607.ts` now enforce local RPG stat, equipment power, species trait, class trait, deterministic formula, and power-budget checks while preserving non-canonical reward/settlement boundaries.
+- Remaining work: editor visual polish, final externally approved combat balance/playtest signoff, validator service integration, multiplayer authority, and platform/device QA.
 - Priority: Continue before production gameplay.
 
 ### Gap: Combat balance is placeholder only
 - Why: Phase 10 establishes deterministic plumbing, not final balance.
 - Recommended action: Integrate RPG stats, equipment, species/class traits, power budgets, and manifest-driven formulas in Phase 11+.
+- Status update 2026-06-07: Filled locally for executable validation. The Phase 10 combat balance matrix now recomputes deterministic damage, mitigation, and power-score previews from RPG stats, equipment power, species/class traits, and power budgets, and blocks formula drift, budget overruns, missing manifest inputs, or client reward authority. Remaining production work is final balance tuning approval, live validator enforcement, production playtest evidence, and platform/device QA.
 - Priority: High.
 
 ### Gap: PvP validation/session authority not implemented

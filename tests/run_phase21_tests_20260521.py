@@ -29,6 +29,8 @@ required = [
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
     'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
+    'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json',
+    'tools/combat/phase10_combat_balance_matrix_20260607.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
@@ -663,6 +665,34 @@ for term in [
     'matrix_policy_allows_client_settlement',
 ]:
     assert term in phase10_archetype_tool, f'Phase 10 encounter archetype validator missing term: {term}'
+
+phase10_balance_matrix = (ROOT / 'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json').read_text(encoding='utf-8')
+for term in [
+    'phase10.combat_balance_matrix.v1',
+    'LOCAL_COMBAT_BALANCE_MATRIX_NOT_CANONICAL',
+    'phase10_rpg_stat_equipment_power_budget_v1',
+    'human_engineer_rifle_budget',
+    'grey_psion_status_budget',
+    'dwarf_guardian_armor_budget',
+    'reptilian_raider_melee_budget',
+    'android_tactician_nonlethal_budget',
+    'clientCanApplyOfficialRewards',
+    'settlement_required_before_official_reward',
+]:
+    assert term in phase10_balance_matrix, f'Phase 10 combat balance matrix missing term: {term}'
+
+phase10_balance_tool = (ROOT / 'tools/combat/phase10_combat_balance_matrix_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE10_REQUIRED_COMBAT_BALANCE_CASES',
+    'phase10.combat_balance_matrix_check.v1',
+    'non_canonical_phase10_combat_balance_validator',
+    'matrix_missing_required_balance_cases',
+    'damage_preview_mismatch',
+    'power_budget_exceeded',
+    'official_reward_boundary_missing',
+    'matrix_combat_formula_outputs_verified',
+]:
+    assert term in phase10_balance_tool, f'Phase 10 combat balance validator missing term: {term}'
 
 progression_edge_matrix = (ROOT / 'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

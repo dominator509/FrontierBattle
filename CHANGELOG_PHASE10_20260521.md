@@ -6,6 +6,7 @@
 - Next phase: Phase 11 — RPG Progression Engine
 
 ## Added
+- 2026-06-07 follow-up: Phase 10 combat balance matrix fixture and validator for RPG stats, equipment power, species/class traits, deterministic formula outputs, and power-budget checks.
 - Versioned Phase 10 roadmap.
 - Versioned source review log for uploaded Markdown source files.
 - Versioned tactical combat engine design document.
@@ -28,4 +29,4 @@
 - No multiplayer/session server.
 - No on-chain settlement implementation.
 - No NFT loot transfer or corpse/ghost logic.
-- No final combat balance.
+- No final externally approved combat balance or production playtest signoff.

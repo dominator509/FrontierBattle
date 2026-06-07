@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "phase10.combat_balance_matrix.v1",
+  "matrixId": "phase10_combat_balance_matrix_20260607",
+  "authority": "LOCAL_COMBAT_BALANCE_MATRIX_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["10", "11", "21"],
+  "formula": {
+    "formulaId": "phase10_rpg_stat_equipment_power_budget_v1",
+    "damage": "max(1, attack + weaponPower + classPower + speciesPower - defense - armorPower)",
+    "mitigation": "defense + armorPower",
+    "powerScore": "attack + defense + weaponPower + armorPower + classPower + speciesPower",
+    "requiresManifestDrivenInputs": true,
+    "clientCanApplyOfficialBalance": false
+  },
+  "validationPolicy": {
+    "requiresRpgStats": true,
+    "requiresEquipmentPower": true,
+    "requiresSpeciesTraits": true,
+    "requiresClassTraits": true,
+    "requiresPowerBudget": true,
+    "requiresDeterministicFormulaHash": true,
+    "requiresValidatorReviewForRewards": true,
+    "clientCanApplyOfficialRewards": false,
+    "clientCanApplyOfficialProgression": false,
+    "clientCanSettleCombat": false
+  },
+  "cases": [
+    {
+      "caseId": "human_engineer_rifle_budget",
+      "speciesId": "human",
+      "classId": "engineer",
+      "level": 4,
+      "stats": {
+        "attack": 14,
+        "defense": 8
+      },
+      "equipment": {
+        "weaponId": "frontier_rifle_mk1",
+        "weaponPower": 6,
+        "armorId": "field_harness",
+        "armorPower": 3
+      },
+      "speciesTraits": {
+        "traitIds": ["adaptable_training"],
+        "speciesPower": 1
+      },
+      "classTraits": {
+        "traitIds": ["systems_overcharge"],
+        "classPower": 2
+      },
+      "powerBudget": {
+        "budgetId": "phase10_level_4_midrange_budget",
+        "maxPowerScore": 36,
+        "maxDamagePreview": 14
+      },
+      "expected": {
+        "damagePreview": 12,
+        "mitigationPreview": 11,
+        "powerScore": 34,
+        "withinBudget": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": [
+        "manifest_formula_inputs_required",
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
+      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "grey_psion_status_budget",
+      "speciesId": "grey_alien",
+      "classId": "psion",
+      "level": 4,
+      "stats": {
+        "attack": 9,
+        "defense": 7
+      },
+      "equipment": {
+        "weaponId": "neural_focus",
+        "weaponPower": 4,
+        "armorId": "thinfield_mesh",
+        "armorPower": 2
+      },
+      "speciesTraits": {
+        "traitIds": ["precision_telemetry"],
+        "speciesPower": 3
+      },
+      "classTraits": {
+        "traitIds": ["stun_vector"],
+        "classPower": 4
+      },
+      "powerBudget": {
+        "budgetId": "phase10_level_4_status_budget",
+        "maxPowerScore": 32,
+        "maxDamagePreview": 12
+      },
+      "expected": {
+        "damagePreview": 11,
+        "mitigationPreview": 9,
+        "powerScore": 29,
+        "withinBudget": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": [
+        "manifest_formula_inputs_required",
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
+      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "dwarf_guardian_armor_budget",
+      "speciesId": "dwarf",
+      "classId": "guardian",
+      "level": 5,
+      "stats": {
+        "attack": 11,
+        "defense": 15
+      },
+      "equipment": {
+        "weaponId": "stonebriar_hammer",
+        "weaponPower": 3,
+        "armorId": "oathplate",
+        "armorPower": 7
+      },
+      "speciesTraits": {
+        "traitIds": ["deep_resolve"],
+        "speciesPower": 2
+      },
+      "classTraits": {
+        "traitIds": ["shield_line"],
+        "classPower": 2
+      },
+      "powerBudget": {
+        "budgetId": "phase10_level_5_tank_budget",
+        "maxPowerScore": 42,
+        "maxDamagePreview": 8
+      },
+      "expected": {
+        "damagePreview": 1,
+        "mitigationPreview": 22,
+        "powerScore": 40,
+        "withinBudget": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": [
+        "manifest_formula_inputs_required",
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
+      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "reptilian_raider_melee_budget",
+      "speciesId": "reptilian",
+      "classId": "raider",
+      "level": 5,
+      "stats": {
+        "attack": 16,
+        "defense": 9
+      },
+      "equipment": {
+        "weaponId": "hookblade",
+        "weaponPower": 5,
+        "armorId": "scale_lamellar",
+        "armorPower": 2
+      },
+      "speciesTraits": {
+        "traitIds": ["predatory_burst"],
+        "speciesPower": 3
+      },
+      "classTraits": {
+        "traitIds": ["closing_strike"],
+        "classPower": 3
+      },
+      "powerBudget": {
+        "budgetId": "phase10_level_5_melee_budget",
+        "maxPowerScore": 40,
+        "maxDamagePreview": 16
+      },
+      "expected": {
+        "damagePreview": 16,
+        "mitigationPreview": 11,
+        "powerScore": 38,
+        "withinBudget": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": [
+        "manifest_formula_inputs_required",
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
+      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "android_tactician_nonlethal_budget",
+      "speciesId": "android",
+      "classId": "tactician",
+      "level": 5,
+      "stats": {
+        "attack": 12,
+        "defense": 12
+      },
+      "equipment": {
+        "weaponId": "pulse_baton",
+        "weaponPower": 4,
+        "armorId": "servo_shell",
+        "armorPower": 4
+      },
+      "speciesTraits": {
+        "traitIds": ["synthetic_baseline"],
+        "speciesPower": 0
+      },
+      "classTraits": {
+        "traitIds": ["suppression_grid"],
+        "classPower": 5
+      },
+      "powerBudget": {
+        "budgetId": "phase10_level_5_nonlethal_budget",
+        "maxPowerScore": 39,
+        "maxDamagePreview": 8
+      },
+      "expected": {
+        "damagePreview": 5,
+        "mitigationPreview": 16,
+        "powerScore": 37,
+        "withinBudget": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": [
+        "manifest_formula_inputs_required",
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
+      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ]
+}

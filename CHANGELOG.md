@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 10 Combat Balance Matrix
+- Added `phase10_combat_balance_matrix_20260607.json` plus `npm run combat:balance-matrix` to validate RPG stats, equipment power, species/class traits, deterministic combat formulas, and per-case power budgets.
+- Extended Phase 10/21 validators and Vitest coverage so formula drift, power-budget overruns, missing manifest inputs, or client reward/settlement authority claims block local gates.
+- Kept final combat balance approval, live validator enforcement, production playtest signoff, and platform/device QA external.
+
 ## 2026-06-07 - Phase 09 GUI Manifest Status API
 - Added a read-only `/phase09/gui-manifest/status` TypeScript indexer endpoint that returns GUI manifest metadata, package hash, local trusted-record status, deterministic status hash, and non-canonical authority warnings.
 - Mounted the endpoint in the Phase 08 service runtime and HTTP server using the existing manifest-trust bundle as the local provider.

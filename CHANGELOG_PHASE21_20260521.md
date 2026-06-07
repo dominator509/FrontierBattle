@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 10 Combat Balance Matrix
+- Added `content/combat-fixtures/phase10_combat_balance_matrix_20260607.json` and `tools/combat/phase10_combat_balance_matrix_20260607.ts`.
+- The validator recomputes deterministic damage, mitigation, and power-score outputs from RPG stats, equipment power, species traits, class traits, and power budgets for Human, Grey, Dwarf, Reptilian, and Android fixture cases.
+- Extended Phase 10/21 validation and Vitest coverage while preserving non-canonical client authority; final balance/playtest approval, live validator enforcement, and platform/device QA remain external evidence.
+
 ## 2026-06-07 - Phase 09 GUI Manifest Status API
 - Added `phase09.gui_manifest_status.v1` as a read-only TypeScript indexer endpoint at `/phase09/gui-manifest/status`.
 - Mounted the endpoint in the Phase 08 service runtime and HTTP server; the HTTP provider derives local GUI manifest package-hash/trusted-record status from `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json`.

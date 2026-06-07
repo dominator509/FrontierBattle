@@ -35,6 +35,13 @@ import {
   runPhase10EncounterArchetypeMatrixCli,
 } from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
 import {
+  evaluatePhase10CombatBalanceMatrix,
+  parsePhase10CombatBalanceMatrix,
+  PHASE10_COMBAT_BALANCE_MATRIX_PATH,
+  PHASE10_REQUIRED_COMBAT_BALANCE_CASES,
+  runPhase10CombatBalanceMatrixCli,
+} from "../tools/combat/phase10_combat_balance_matrix_20260607";
+import {
   evaluatePhase12RegionContentBreadthMatrix,
   parsePhase12RegionContentBreadthMatrix,
   PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH,
@@ -1458,6 +1465,93 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.encounter_archetype_matrix_check.v1");
     expect(output.join("")).toContain("phase10_encounter_archetype_matrix_20260606");
+  });
+
+  it("validates Phase 10 combat balance matrix formula and RPG budget coverage", () => {
+    const matrix = parsePhase10CombatBalanceMatrix(
+      readFileSync(PHASE10_COMBAT_BALANCE_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase10CombatBalanceMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase10.combat_balance_matrix_check.v1",
+      authority: "non_canonical_phase10_combat_balance_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase10_combat_balance_matrix_20260607",
+      caseCount: PHASE10_REQUIRED_COMBAT_BALANCE_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE10_REQUIRED_COMBAT_BALANCE_CASES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_balance_cases_present",
+        "matrix_combat_formula_outputs_verified",
+      ]),
+    );
+    expect(report.maxObservedPowerScore).toBeGreaterThan(0);
+    expect(report.maxObservedDamagePreview).toBeGreaterThan(0);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const combatCase of matrix.cases) {
+      expect(combatCase.reviewRequirements).toContain("manifest_formula_inputs_required");
+      expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(combatCase.reviewRequirements).toContain("validator_review_for_rewards");
+      expect(combatCase.reviewRequirements).toContain("settlement_required_before_official_reward");
+      expect(combatCase.expected.officialRewardsAllowed).toBe(false);
+      expect(combatCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 10 combat balance matrices with formula drift or unsafe reward authority", () => {
+    const matrix = parsePhase10CombatBalanceMatrix(
+      readFileSync(PHASE10_COMBAT_BALANCE_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.validationPolicy.clientCanApplyOfficialRewards = true;
+    unsafeMatrix.validationPolicy.clientCanApplyOfficialProgression = true;
+    unsafeMatrix.validationPolicy.clientCanSettleCombat = true;
+    unsafeMatrix.formula.requiresManifestDrivenInputs = false;
+    unsafeMatrix.cases[0].expected.damagePreview += 1;
+    unsafeMatrix.cases[0].expected.officialRewardsAllowed = true;
+    unsafeMatrix.cases[0].reviewRequirements = [];
+    unsafeMatrix.cases[1].powerBudget.maxPowerScore = 1;
+
+    const blocked = evaluatePhase10CombatBalanceMatrix(unsafeMatrix);
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_manifest_formula_input_missing",
+        "matrix_policy_allows_official_rewards",
+        "matrix_policy_allows_official_progression",
+        "matrix_policy_allows_client_settlement",
+        "case:human_engineer_rifle_budget:damage_preview_mismatch",
+        "case:human_engineer_rifle_budget:official_reward_boundary_missing",
+        "case:human_engineer_rifle_budget:manifest_formula_input_missing",
+        "case:human_engineer_rifle_budget:anti_cheat_replay_review_missing",
+        "case:human_engineer_rifle_budget:validator_reward_review_missing",
+        "case:human_engineer_rifle_budget:settlement_reward_boundary_missing",
+        "case:grey_psion_status_budget:budget_flag_mismatch",
+        "case:grey_psion_status_budget:power_budget_exceeded",
+      ]),
+    );
+  });
+
+  it("runs the Phase 10 combat balance matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase10CombatBalanceMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase10.combat_balance_matrix_check.v1");
+    expect(output.join("")).toContain("phase10_combat_balance_matrix_20260607");
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {
