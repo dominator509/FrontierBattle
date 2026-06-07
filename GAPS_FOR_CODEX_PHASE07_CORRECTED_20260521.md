@@ -3,10 +3,15 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, and local dry-run validation.
-- Still internally fillable: deeper invariants/property tests and local deployment/source-verification artifact hardening.
+- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, and local dry-run validation.
+- Still internally fillable: deeper invariants/property tests when new contract state surfaces or settlement/governance invariants are added by the roadmap.
 - External evidence required: formal governance clock/timelock review, completed external gas/audit review, production-key custody, production release approval, and mainnet deployment approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Latest Local Implementation Delta - 2026-06-07 Contract Deployment Evidence Audit
+- Added `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts`, `npm run contracts:deployment-evidence-audit`, and `npm run test:contracts-deployment-evidence`.
+- The audit binds Base Sepolia deployment artifacts, post-deploy reports, and source-verification reports by deployment artifact hash, deployment block, transaction hash, required contract addresses, constructor args, verified contract count, bytecode observations, and redaction checks.
+- Remaining evidence gap after this pass: formal governance/timelock review, completed external gas/audit review, production-key custody, release approval, and mainnet deployment approval remain external.
 
 ## Corrected Phase 07 Gaps
 - Foundry/Solidity compilation was not verified during Phase 07.

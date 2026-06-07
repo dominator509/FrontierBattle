@@ -20,6 +20,7 @@ required = [
     "chain/contracts/src/SettlementRegistry.sol",
     "chain/contracts/src/UniverseRegistry.sol",
     "chain/contracts/src/GovernanceProposalRegistry.sol",
+    "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts",
 ]
 
 missing = [path for path in required if not (ROOT / path).exists()]
@@ -41,6 +42,18 @@ for term in ["settlementOperator", "settleTitleTransfer", "TitleSettlementTransf
 settlement_registry = (ROOT / "chain/contracts/src/SettlementRegistry.sol").read_text(encoding="utf-8")
 for term in ["SettlementRecorded", "EconomyBalanceChanged", "FinalBalanceRootMismatch", "SessionAlreadySettled"]:
     assert term in settlement_registry, f"SettlementRegistry missing settlement/economy term {term}"
+
+deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
+for term in [
+    "phase21.contract_deployment_evidence_audit.v1",
+    "non_canonical_contract_deployment_evidence_audit",
+    "deployment_artifact_hash_bound_to_reports",
+    "all_contracts_source_verified",
+    "all_contracts_observed_post_deploy",
+    "constructor_args_mismatch",
+    "contract_deployment_evidence_audit_is_base_sepolia_testnet_evidence_only",
+]:
+    assert term in deployment_evidence_audit, f"contract deployment evidence audit missing term {term}"
 
 schema = json.loads((ROOT / "content/schemas/on_chain_record_phase07.schema.json").read_text(encoding="utf-8"))
 for status in ["Draft", "Proposed", "Validated", "UnderReview", "Approved", "Timelocked", "Active", "Paused", "Deprecated", "Superseded", "Rejected"]:

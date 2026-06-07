@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 21 Contract Deployment Evidence Audit
+- Added `npm run contracts:deployment-evidence-audit` to bind Base Sepolia deployment artifacts, post-deploy reports, and source-verification reports into one deterministic local audit.
+- The audit verifies artifact hashes, deployment block/transaction consistency, required contract addresses, constructor args, verified source count, post-deploy bytecode observations, redaction, and no canon/settlement/release-approval authority.
+- Kept mainnet deployment, formal audit, governance/timelock review, production key custody, and release approval external.
+
 ## 2026-06-07 - Phase 18 Telemetry Restore Drill
 - Added a sanitized local telemetry restore fixture plus `npm run telemetry:restore-drill`.
 - The drill replays restored reports through Phase 18 privacy triage, rebuilds developer export and privacy request queue evidence, blocks unsafe restored backups, and emits a deterministic restore hash.

@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 21 Contract Deployment Evidence Audit
+- Added `phase21.contract_deployment_evidence_audit.v1` and `npm run contracts:deployment-evidence-audit`.
+- The audit binds deployment artifact, post-deploy, and source-verification reports by artifact hash, deployment block/transaction hash, required contract addresses, constructor args, bytecode observations, verified source count, and redacted command evidence.
+- Wired Vitest plus Phase 07/21 validation markers while preserving Base Sepolia/testnet-only evidence status; mainnet deployment, formal audit, governance/timelock review, production key custody, and release approval remain external.
+
 ## 2026-06-07 - Phase 18 Telemetry Restore Drill
 - Added `phase18.telemetry_restore_fixture.v1` and `phase18.telemetry_restore_drill_report.v1` for local restore verification over sanitized telemetry backup records.
 - Added `npm run telemetry:restore-drill` and `npm run test:telemetry-restore`; the drill rebuilds sanitized developer export evidence and privacy request tickets while blocking duplicate, missing, unsafe, or authority-claiming restore inputs.

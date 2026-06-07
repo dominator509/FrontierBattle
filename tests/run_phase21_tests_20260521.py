@@ -67,6 +67,7 @@ required = [
     'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
     'tools/security/phase19_local_security_evidence_package_20260606.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
+    'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -427,6 +428,20 @@ for term in [
     'phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical',
 ]:
     assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing title expected-data term: {term}'
+
+contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.contract_deployment_evidence_audit.v1',
+    'non_canonical_contract_deployment_evidence_audit',
+    'deployment_artifact_hash_bound_to_reports',
+    'base_sepolia_chain_id_consistent',
+    'all_contracts_source_verified',
+    'all_contracts_observed_post_deploy',
+    'constructor_args_mismatch',
+    'reports_have_no_raw_secret_material',
+    'contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval',
+]:
+    assert term in contract_deployment_evidence_audit, f'contract deployment evidence audit missing term: {term}'
 
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [

@@ -275,6 +275,7 @@ function isRedactionOrScannerRulePath(path: string): boolean {
     path.includes("phase19_abuse_case_matrix") ||
     path.includes("phase19_security_gate_model") ||
     path.includes("phase21_canon_package_sign_cli") ||
+    path.includes("phase21_contract_deployment_evidence_audit_cli") ||
     path.includes("phase21_release_manifest_sign_cli") ||
     path.includes("phase21_settlement_broadcast_cli") ||
     path.includes("phase21_settlement_execute_cli") ||
