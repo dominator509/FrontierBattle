@@ -6,6 +6,7 @@ const CombatView = preload("res://src/combat/phase10_tactical_combat_view_202605
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const WorldMapView = preload("res://src/world/phase12_world_map_view_20260527.gd")
 const VisualWarningView = preload("res://src/visual/phase14_visual_debug_overlay_20260521.gd")
+const CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAdapter.gd")
 const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpClient.gd")
 const Phase21OriginProductionView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
@@ -84,6 +85,7 @@ const DEFAULT_CHARACTER := {
 var combat_view: Control
 var progression_view: Control
 var world_view: Control
+var creator_view
 var origin_production_view: Control
 var indexer_api_adapter: Phase21IndexerApiAdapter
 var last_flow_summary: Dictionary = {}
@@ -156,6 +158,13 @@ func run_default_flow() -> Dictionary:
 	var indexer_readiness_handoff: Dictionary = build_indexer_readiness_handoff(world_handoff, settlement_recommendation)
 	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
 	var origin_pipeline: Dictionary = origin_production_pipeline_snapshot()
+	var production_scene_handoffs: Dictionary = build_production_scene_handoff_matrix(
+		combat_snapshot,
+		progression_result,
+		world_handoff,
+		review_handoff,
+		settlement_recommendation
+	)
 	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
 		combat_snapshot,
 		progression_result,
@@ -183,6 +192,7 @@ func run_default_flow() -> Dictionary:
 		"indexer_readiness_handoff": indexer_readiness_handoff,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
+		"production_scene_handoffs": production_scene_handoffs,
 		"production_workflow": production_workflow,
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
@@ -205,6 +215,7 @@ func run_default_flow() -> Dictionary:
 		"indexer_readiness_handoff": indexer_readiness_handoff,
 		"production_navigation": production_navigation,
 		"production_scene_state": production_scene_state,
+		"production_scene_handoffs": production_scene_handoffs,
 		"production_workflow": production_workflow,
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
@@ -426,6 +437,120 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 		],
 		"focus_order": focus_order,
 		"navigation_hash": _hash({"active_section": active_section, "route_order": route_order, "controls": controls})
+	}
+
+func build_production_scene_handoff_matrix(
+	combat_snapshot: Dictionary = {},
+	progression_result: Dictionary = {},
+	world_handoff: Dictionary = {},
+	review_handoff: Dictionary = {},
+	settlement_recommendation: Dictionary = {}
+) -> Dictionary:
+	_build_ui()
+	var editor_snapshot: Dictionary = _build_editor_review_handoff_snapshot()
+	var combat_result: Dictionary = combat_snapshot.get("last_result", {})
+	var combat_result_hash := _hash({"combat_result": combat_result, "commands": combat_snapshot.get("command_count", 0)})
+	var world_hash := _hash(world_handoff)
+	var progression_hash := str(progression_result.get("result_hash", ""))
+	var review_hash := _hash(review_handoff)
+	var settlement_hash := _hash(settlement_recommendation)
+	var editor_hash := str(editor_snapshot.get("authoring_workflow_hash", ""))
+	var handoffs: Array[Dictionary] = [
+		_scene_handoff(
+			"world_to_combat",
+			"IntegratedWorldMapView",
+			"IntegratedCombatView",
+			world_hash,
+			combat_result_hash,
+			{
+				"zone_id": world_handoff.get("zone_id", ""),
+				"chunk_key": world_handoff.get("chunk_key", ""),
+				"phase10_result_schema": world_handoff.get("phase10_result_schema", ""),
+				"warning_count": world_handoff.get("warnings", []).size()
+			},
+			["validator_review", "session_replay_review"]
+		),
+		_scene_handoff(
+			"combat_to_progression",
+			"IntegratedCombatView",
+			"IntegratedProgressionView",
+			combat_result_hash,
+			progression_hash,
+			{
+				"combat_validation_status": combat_result.get("validation_status", ""),
+				"command_count": combat_snapshot.get("command_count", 0),
+				"xp_delta_candidate": progression_result.get("xp_delta_candidate", 0)
+			},
+			["validator_review", "anti_cheat_replay_review", "indexer_review"]
+		),
+		_scene_handoff(
+			"progression_to_settlement",
+			"IntegratedProgressionView",
+			"SettlementSectionActionButton",
+			progression_hash,
+			settlement_hash,
+			{
+				"review_handoff_hash": review_hash,
+				"settlement_recommendation": settlement_recommendation.get("recommendation", ""),
+				"client_can_apply_official_progression": review_handoff.get("client_can_apply_official_progression", true)
+			},
+			["validator_review", "indexer_review", "on_chain_confirmation"]
+		),
+		_scene_handoff(
+			"editor_to_governance_review",
+			"IntegratedCreatorProposalView",
+			"GovernanceProposalReview",
+			editor_hash,
+			_hash(editor_snapshot.get("proposal_preview", {})),
+			{
+				"project_id": editor_snapshot.get("project", {}).get("project_id", ""),
+				"workflow_stage": editor_snapshot.get("workflow_stage", ""),
+				"module_count": editor_snapshot.get("module_count", 0),
+				"authoring_blockers": editor_snapshot.get("blockers", []),
+				"creator_code_execution_allowed": editor_snapshot.get("creator_code_execution_allowed", true),
+				"governance_transaction_submission_allowed": editor_snapshot.get("governance_transaction_submission_allowed", true)
+			},
+			["creator_identity_provider", "moderation_legal_ip_review", "governance_transaction_submission"]
+		)
+	]
+	var all_review_bound := true
+	var all_non_authoritative := true
+	var missing_hashes: Array[String] = []
+	var handoff_ids: Array[String] = []
+	for handoff in handoffs:
+		handoff_ids.append(str(handoff.get("handoff_id", "")))
+		all_review_bound = all_review_bound and handoff.get("requires_review_for_canonical_effect") == true and handoff.get("client_can_apply_canonical_result") == false
+		all_non_authoritative = all_non_authoritative and handoff.get("canonical_authority") == false and handoff.get("settlement_authority") == false
+		if str(handoff.get("source_hash", "")).strip_edges() == "" or str(handoff.get("target_hash", "")).strip_edges() == "":
+			missing_hashes.append(str(handoff.get("handoff_id", "")))
+	return {
+		"schema_version": "phase21.production_scene_handoff_matrix.v1",
+		"authority": "CLIENT_PRODUCTION_SCENE_HANDOFFS_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"handoff_ids": handoff_ids,
+		"handoff_count": handoffs.size(),
+		"handoffs": handoffs,
+		"all_review_bound": all_review_bound,
+		"all_non_authoritative": all_non_authoritative,
+		"missing_hashes": missing_hashes,
+		"editor_authoring_workflow": editor_snapshot,
+		"external_requirements": [
+			"deployed_validator_review",
+			"deployed_indexer_review",
+			"on_chain_settlement_confirmation",
+			"creator_identity_provider",
+			"moderation_legal_ip_review",
+			"governance_transaction_submission"
+		],
+		"handoff_matrix_hash": _hash({"handoffs": handoffs, "external_requirements": [
+			"deployed_validator_review",
+			"deployed_indexer_review",
+			"on_chain_settlement_confirmation",
+			"creator_identity_provider",
+			"moderation_legal_ip_review",
+			"governance_transaction_submission"
+		]})
 	}
 
 func navigate_to_production_section(section_id: String) -> Dictionary:
@@ -1791,6 +1916,58 @@ func _scene_section(
 		"section_hash": _hash({"section_id": section_id, "title_key": title_key, "action_key": action_key, "summary": summary})
 	}
 
+func _scene_handoff(
+	handoff_id: String,
+	source_scene: String,
+	target_scene: String,
+	source_hash: String,
+	target_hash: String,
+	payload: Dictionary,
+	review_requirements: Array[String]
+) -> Dictionary:
+	return {
+		"handoff_id": handoff_id,
+		"source_scene": source_scene,
+		"target_scene": target_scene,
+		"source_hash": source_hash,
+		"target_hash": target_hash,
+		"payload": payload,
+		"review_requirements": review_requirements,
+		"requires_review_for_canonical_effect": true,
+		"client_can_apply_canonical_result": false,
+		"official_rewards_allowed": false,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"handoff_hash": _hash({
+			"handoff_id": handoff_id,
+			"source_scene": source_scene,
+			"target_scene": target_scene,
+			"source_hash": source_hash,
+			"target_hash": target_hash,
+			"payload": payload,
+			"review_requirements": review_requirements
+		})
+	}
+
+func _build_editor_review_handoff_snapshot() -> Dictionary:
+	_build_ui()
+	creator_view.start_authoring_project("phase21-integrated-creator-pack", "Integrated Creator Review Pack", "creator_integrated")
+	creator_view.add_authoring_module("map", "integrated-frontier-map", _hash(world_view.world_snapshot()), {
+		"source_scene": "IntegratedWorldMapView",
+		"review_target": "world_content_review"
+	})
+	creator_view.add_authoring_module("quest_dialogue", "integrated-act-i-quest", _hash(progression_view.progression_snapshot()), {
+		"source_scene": "IntegratedProgressionView",
+		"review_target": "quest_dialogue_review"
+	})
+	creator_view.mark_authoring_submitted("0x3333333333333333333333333333333333333333")
+	creator_view.build_proposal_preview("questline", {
+		"world_id": "dev_world",
+		"source_scene": "Phase21GameplayFlowView",
+		"review_path": "editor_to_governance_review"
+	})
+	return creator_view.authoring_workflow_snapshot()
+
 func _build_settlement_variant_handoff(
 	variant_id: String,
 	settlement_targets: Array[String],
@@ -2037,6 +2214,9 @@ func _build_ui() -> void:
 	world_view = WorldMapView.new()
 	world_view.name = "IntegratedWorldMapView"
 	_layout.add_child(world_view)
+	creator_view = CreatorProposalView.new()
+	creator_view.name = "IntegratedCreatorProposalView"
+	_layout.add_child(creator_view)
 	origin_production_view = Phase21OriginProductionView.new()
 	origin_production_view.name = "Phase21OriginProductionView"
 	_layout.add_child(origin_production_view)

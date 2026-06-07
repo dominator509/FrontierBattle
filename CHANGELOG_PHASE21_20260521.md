@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 21 Production Scene Handoff Matrix
+- Added `phase21.production_scene_handoff_matrix.v1` to the integrated Godot gameplay flow, covering world-to-combat, combat-to-progression, progression-to-settlement, and editor-to-governance-review handoffs.
+- Each handoff now emits deterministic source/target/handoff hashes, requires validator/indexer/on-chain or governance review as appropriate, and blocks client-applied canon, settlement, official rewards, creator code execution, and governance transaction submission.
+- Godot headless scaffold and Phase 21 validation now fail on missing handoff IDs, missing hashes, missing review requirements, editor workflow drift, or authority drift.
+
 ## 2026-06-06 - Phase 15 Runtime Signature Metadata Cleanup
 - Removed legacy Phase 15 `signature_placeholder` command metadata from the runtime command type, transport simulation handoff, and standalone command fixture.
 - Updated the Phase 15 network command schema to require local Ed25519 fixture signature metadata and added runtime regression coverage that rejects legacy placeholder signature markers before command acceptance.

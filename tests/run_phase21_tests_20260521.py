@@ -816,6 +816,15 @@ for term in [
     'TransportReviewButton',
     'deployed_relay_required_for_production',
     'external_platform_accessibility_certification_required',
+    'phase21.production_scene_handoff_matrix.v1',
+    'CLIENT_PRODUCTION_SCENE_HANDOFFS_NOT_CANONICAL',
+    'world_to_combat',
+    'combat_to_progression',
+    'progression_to_settlement',
+    'editor_to_governance_review',
+    'handoff_matrix_hash',
+    'creator_code_execution_allowed',
+    'governance_transaction_submission_allowed',
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 

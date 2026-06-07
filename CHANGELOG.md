@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 21 Production Scene Handoff Matrix
+- Added `phase21.production_scene_handoff_matrix.v1` to the integrated Godot gameplay flow, binding world-to-combat, combat-to-progression, progression-to-settlement, and editor-to-governance-review handoffs with deterministic hashes.
+- Embedded Phase 17 local authoring workflow evidence in the editor handoff while preserving no canon, settlement, reward, creator-code-execution, or governance-submission authority.
+- Extended Godot scaffold and Phase 21 validation markers so handoff coverage and authority boundaries are release-gated locally.
+
 ## 2026-06-06 - Phase 17 Editor Authoring Workflow
 - Extended the Godot creator proposal view with a local authoring workflow for project start, module draft additions, submitted-review staging, and proposal-preview packaging.
 - Added deterministic authoring workflow/event hashes plus blockers for executable script keys, settlement/canon/activation authority claims, official rewards, and live governance submission.
