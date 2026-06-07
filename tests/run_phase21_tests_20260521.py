@@ -532,6 +532,30 @@ for term in [
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
 
+release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'Phase21ReleaseEvidenceArtifact',
+    'releaseEvidenceArtifacts',
+    'phase19_local_security_evidence',
+    'release_evidence_not_release_approval',
+    'phase19_security_evidence_bound_to_release_manifest',
+    'release_evidence_hash_invalid',
+]:
+    assert term in release_export_manifest, f'Phase 21 release export manifest missing security evidence term: {term}'
+
+release_manifest_from_godot = (ROOT / 'tools/release/phase21_release_manifest_from_godot_export_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    '--security-evidence-package',
+    'PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON',
+    'parsePhase19LocalSecurityEvidencePackage',
+    'evaluatePhase19LocalSecurityEvidencePackage',
+    'phase19_security_evidence_package_loaded',
+    'phase19_security_evidence_package_validated_for_release_manifest',
+    'phase19_security_evidence_package_not_passed',
+    'phase19_security_evidence_missing_chunk_telemetry_stress',
+]:
+    assert term in release_manifest_from_godot, f'Phase 21 release manifest bridge missing security evidence term: {term}'
+
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.gameplay_breadth_matrix.v1',

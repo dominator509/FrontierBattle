@@ -6536,6 +6536,15 @@ describe("Phase scaffold authority boundaries", () => {
       },
       artifacts,
       settlementPackage,
+      releaseEvidenceArtifacts: [
+        {
+          artifactId: "phase19-local-security-evidence-20260606",
+          artifactKind: "phase19_local_security_evidence",
+          artifactPath: "content/security-fixtures/phase19_local_security_evidence_package_20260606.json",
+          sha256: `sha256:${"8".repeat(64)}`,
+          authority: "release_evidence_not_release_approval",
+        },
+      ],
     });
     const { publicKey, privateKey: signingKey } = generateKeyPairSync("ed25519");
     const signed = signPhase21ReleaseExportManifest(
@@ -6548,8 +6557,18 @@ describe("Phase scaffold authority boundaries", () => {
     expect(isPhase21ReleaseExportSigningCanonicalAuthority()).toBe(false);
     expect(manifest.blockers).toEqual([]);
     expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
+    expect(manifest.checks).toContain("phase19_security_evidence_bound_to_release_manifest");
     expect(manifest.settlementPackageHash).toBe(settlementPackage.exports.settlementPackageHash);
     expect(manifest.finalBalancesHash).toBe(settlementPackage.exports.finalBalancesHash);
+    expect(manifest.releaseEvidenceArtifacts).toEqual([
+      {
+        artifactId: "phase19-local-security-evidence-20260606",
+        artifactKind: "phase19_local_security_evidence",
+        artifactPath: "content/security-fixtures/phase19_local_security_evidence_package_20260606.json",
+        sha256: `sha256:${"8".repeat(64)}`,
+        authority: "release_evidence_not_release_approval",
+      },
+    ]);
     expect(signed.signatureAlgorithm).toBe("ed25519");
     expect(signed.signatureBase64.length).toBeGreaterThan(40);
     expect(verifyPhase21ReleaseExportManifestSignature(manifest, signed, publicKey)).toBe(true);
@@ -6703,6 +6722,119 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("manifest:release_export_signature_missing:web");
       expect(manifest.artifacts[0]?.sizeBytes).toBeGreaterThan(0);
       expect(manifest.blockers).toContain("release_export_missing:ios");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("binds Phase 19 local security evidence into release manifests from Godot export", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-security-evidence-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    try {
+      await writeFile(
+        godotExportReportPath,
+        JSON.stringify(buildPhase21GodotExportReportFixture(["android", "ios", "windows", "macos", "linux", "web"])),
+        "utf8",
+      );
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          godotWebSmokeReportPath,
+          settlementPackagePath,
+          securityEvidencePackagePath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+          manifestOut,
+          releaseId: "frontierbattle-security-evidence-export",
+          version: "0.0.0-phase21",
+          channel: "release-candidate",
+          buildRef: "58c7632",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+          signedTargets: ["android", "ios", "windows", "macos", "linux", "web"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+      const manifest = JSON.parse(await readFile(manifestOut, "utf8")) as Phase21ReleaseExportManifest;
+
+      expect(report.status).toBe("ready_for_signature");
+      expect(report.checks).toContain("phase19_security_evidence_package_loaded");
+      expect(report.checks).toContain("phase19_security_evidence_package_validated_for_release_manifest");
+      expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
+      expect(report.blockers).toEqual([]);
+      expect(manifest.releaseEvidenceArtifacts).toHaveLength(1);
+      expect(manifest.releaseEvidenceArtifacts[0]).toMatchObject({
+        artifactId: "phase19-local-security-evidence-20260606",
+        artifactKind: "phase19_local_security_evidence",
+        artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+        authority: "release_evidence_not_release_approval",
+      });
+      expect(manifest.releaseEvidenceArtifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(manifest.checks).toContain("phase19_security_evidence_bound_to_release_manifest");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks release manifest security evidence binding when Phase 19 package markers drift", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-security-evidence-blocked-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const securityEvidence = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    securityEvidence.localEvidenceRefs = securityEvidence.localEvidenceRefs.map((entry) =>
+      entry.category === "chunk_streaming_telemetry_stress" ? { ...entry, evidenceMarkers: [] } : entry,
+    );
+    try {
+      await writeFile(
+        godotExportReportPath,
+        JSON.stringify(buildPhase21GodotExportReportFixture(["android", "ios", "windows", "macos", "linux", "web"])),
+        "utf8",
+      );
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          godotWebSmokeReportPath,
+          settlementPackagePath,
+          securityEvidencePackagePath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+          manifestOut,
+          releaseId: "frontierbattle-security-evidence-blocked",
+          version: "0.0.0-phase21",
+          channel: "release-candidate",
+          buildRef: "58c7632",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+          signedTargets: ["android", "ios", "windows", "macos", "linux", "web"],
+        },
+        {
+          readText: async (path) =>
+            path === PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH ? JSON.stringify(securityEvidence) : readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
+      expect(report.blockers).toContain("phase19_security_evidence_package_has_blockers");
+      expect(report.manifest?.releaseEvidenceArtifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.canonicalAuthority).toBe(false);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

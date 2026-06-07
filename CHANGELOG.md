@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 21 Release Manifest Security Evidence Binding
+- Added `releaseEvidenceArtifacts` to Phase 21 release export manifests and bound Phase 19 local security evidence packages as non-approval release evidence.
+- `npm run release:manifest-from-godot-export` can now consume `--security-evidence-package` or `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON`, validates the package status/authority markers, requires the chunk-streaming telemetry stress category, and blocks drift before release-manifest handoff.
+- Kept completed audits, production release approval, real signed/platform-approved exports, and external security/legal/privacy signoff external.
+
 ## 2026-06-07 - Phase 19 Chunk Telemetry Stress Evidence
 - Added `chunk_streaming_telemetry_stress` as a required Phase 19 local security evidence category.
 - Extended the Phase 19 evidence package validator to require Phase 18 chunk-streaming telemetry markers for the Phase 12 stress snapshot bridge and to block marker drift.

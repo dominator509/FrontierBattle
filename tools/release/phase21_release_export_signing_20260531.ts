@@ -12,6 +12,14 @@ export interface Phase21ReleaseExportArtifact {
   signed: boolean;
 }
 
+export interface Phase21ReleaseEvidenceArtifact {
+  artifactId: string;
+  artifactKind: "phase19_local_security_evidence";
+  artifactPath: string;
+  sha256: string;
+  authority: "release_evidence_not_release_approval";
+}
+
 export interface Phase21ReleaseExportManifestInput {
   releaseId: string;
   version: string;
@@ -25,6 +33,7 @@ export interface Phase21ReleaseExportManifestInput {
   };
   artifacts: readonly Phase21ReleaseExportArtifact[];
   settlementPackage: Phase21OnChainSettlementPackage;
+  releaseEvidenceArtifacts?: readonly Phase21ReleaseEvidenceArtifact[];
 }
 
 export interface Phase21ReleaseExportManifest {
@@ -42,6 +51,7 @@ export interface Phase21ReleaseExportManifest {
     titleRegistry?: string;
   };
   artifacts: Phase21ReleaseExportArtifact[];
+  releaseEvidenceArtifacts: Phase21ReleaseEvidenceArtifact[];
   settlementPackageHash: string;
   finalBalancesHash: string;
   manifestHash: string;
@@ -61,9 +71,11 @@ export interface Phase21SignedReleaseExportManifest {
 }
 
 const REQUIRED_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const RELEASE_EVIDENCE_KINDS = ["phase19_local_security_evidence"];
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;
 const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
+const RELEASE_EVIDENCE_PATH_PATTERN = /^(content|production-evidence|security|reports)\/[a-z0-9._/-]+\.json$/i;
 
 export function buildPhase21ReleaseExportManifest(
   input: Phase21ReleaseExportManifestInput,
@@ -103,6 +115,23 @@ export function buildPhase21ReleaseExportManifest(
   if (missingTargets.length === 0) checks.push("release_export_required_targets_present");
   if (input.artifacts.every((artifact) => artifact.signed)) checks.push("release_export_artifacts_signed");
   if (input.settlementPackage.readyForBroadcast) checks.push("settlement_package_bound_to_release_export");
+  const releaseEvidenceArtifacts = (input.releaseEvidenceArtifacts ?? []).map((artifact) => ({ ...artifact }));
+  for (const evidence of releaseEvidenceArtifacts) {
+    if (!evidence.artifactId?.trim()) blockers.push(`release_evidence_artifact_id_missing:${evidence.artifactKind}`);
+    if (!RELEASE_EVIDENCE_KINDS.includes(evidence.artifactKind)) {
+      blockers.push(`release_evidence_kind_invalid:${evidence.artifactKind}`);
+    }
+    if (!RELEASE_EVIDENCE_PATH_PATTERN.test(evidence.artifactPath)) {
+      blockers.push(`release_evidence_path_invalid:${evidence.artifactKind}`);
+    }
+    if (!SHA256_PATTERN.test(evidence.sha256)) blockers.push(`release_evidence_hash_invalid:${evidence.artifactKind}`);
+    if (evidence.authority !== "release_evidence_not_release_approval") {
+      blockers.push(`release_evidence_authority_invalid:${evidence.artifactKind}`);
+    }
+  }
+  if (releaseEvidenceArtifacts.some((artifact) => artifact.artifactKind === "phase19_local_security_evidence")) {
+    checks.push("phase19_security_evidence_bound_to_release_manifest");
+  }
   if (blockers.length === 0) checks.push("release_export_manifest_ready_for_signature");
 
   const manifestWithoutHash: Omit<Phase21ReleaseExportManifest, "manifestHash"> = {
@@ -117,6 +146,7 @@ export function buildPhase21ReleaseExportManifest(
     chainId: input.chainId,
     contractAddresses: normalizeContractAddresses(input.contractAddresses),
     artifacts: input.artifacts.map((artifact) => ({ ...artifact })),
+    releaseEvidenceArtifacts,
     settlementPackageHash: input.settlementPackage.exports.settlementPackageHash,
     finalBalancesHash: input.settlementPackage.exports.finalBalancesHash,
     checks: [...new Set(checks)].sort(),

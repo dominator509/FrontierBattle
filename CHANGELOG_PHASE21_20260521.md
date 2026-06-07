@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 21 Release Manifest Security Evidence Binding
+- Added `releaseEvidenceArtifacts` to Phase 21 release export manifests with a `phase19_local_security_evidence` artifact kind and `release_evidence_not_release_approval` authority boundary.
+- Extended the Godot-export-to-release-manifest bridge with `--security-evidence-package` and `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON`, validates the Phase 19 local security evidence package, requires `chunk_streaming_telemetry_stress`, and emits deterministic manifest evidence hashes.
+- Added Vitest and Phase 21 validation markers so failed Phase 19 packages block release-manifest handoff without claiming audit, release approval, canon, settlement, or platform approval authority.
+
 ## 2026-06-07 - Phase 19 Chunk Telemetry Stress Evidence
 - Added `chunk_streaming_telemetry_stress` to the Phase 19 local security evidence package requirements.
 - The evidence package now binds the Phase 18 chunk-streaming stress telemetry bridge to required schema/privacy/authority markers and blocks marker drift before local security packaging passes.
