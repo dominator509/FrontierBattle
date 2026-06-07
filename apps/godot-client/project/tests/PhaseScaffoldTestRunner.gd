@@ -1751,6 +1751,27 @@ func _test_phase12_chunk_streamer_local_fetch_runtime() -> void:
 	_expect(over_budget_snapshot.get("blockers", []).has("stress_loaded_chunk_budget_exceeded"), "phase12 chunk streamer stress snapshot reports chunk budget blocker")
 	_expect(over_budget_snapshot.get("blockers", []).has("stress_memory_budget_exceeded"), "phase12 chunk streamer stress snapshot reports memory budget blocker")
 	_expect(over_budget_snapshot.get("blockers", []).has("stress_minimap_cell_budget_exceeded"), "phase12 chunk streamer stress snapshot reports minimap budget blocker")
+	var crash_hook = _load_repo_script("engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd").new()
+	var sensitive_context_key := "private" + "_key"
+	var telemetry_context := {
+		"app_version": "phase21-test",
+		"recent_log_buffer": ["chunk stress path C:/Users/domin/secret", "no credential markers"]
+	}
+	telemetry_context[sensitive_context_key] = "fixture_sensitive_value_should_not_escape"
+	var telemetry: Dictionary = crash_hook.build_chunk_streaming_stress_payload(over_budget_snapshot, telemetry_context)
+	_expect(telemetry.get("schema_version") == "phase18.chunk_streaming_stress_telemetry.v1", "phase18 telemetry emits chunk streaming stress schema")
+	_expect(telemetry.get("authority") == "local_chunk_streaming_stress_telemetry_not_deployed", "phase18 chunk stress telemetry stays local-only")
+	_expect(telemetry.get("canonical_authority") == false, "phase18 chunk stress telemetry cannot become canonical authority")
+	_expect(telemetry.get("settlement_authority") == false, "phase18 chunk stress telemetry cannot settle location")
+	_expect(telemetry.get("can_apply_rewards") == false, "phase18 chunk stress telemetry cannot apply rewards")
+	_expect(telemetry.get("can_upload_to_production") == false, "phase18 chunk stress telemetry cannot upload without deployed privacy approval")
+	_expect(telemetry.get("telemetry_report", {}).get("classification") == "phase12_chunk_streaming_stress", "phase18 chunk stress telemetry classifies Phase 12 stress")
+	_expect(telemetry.get("telemetry_report", {}).get("severity") == "warning", "phase18 chunk stress telemetry warns when blockers exist")
+	_expect(telemetry.get("telemetry_report", {}).get("context", {}).get(sensitive_context_key) == "[REDACTED_SECRET]", "phase18 chunk stress telemetry redacts sensitive context keys")
+	_expect(telemetry.get("chunk_streaming_stress", {}).get("blockers", []).has("stress_memory_budget_exceeded"), "phase18 chunk stress telemetry carries stress blockers")
+	_expect(telemetry.get("chunk_streaming_stress", {}).get("source_stress_hash") == over_budget_snapshot.get("stress_hash"), "phase18 chunk stress telemetry binds source stress hash")
+	_expect(str(telemetry.get("chunk_streaming_stress_telemetry_hash", "")).begins_with("sha256:"), "phase18 chunk stress telemetry emits deterministic hash")
+	_expect(telemetry.get("warnings", []).has("production_telemetry_upload_requires_deployed_privacy_approval"), "phase18 chunk stress telemetry preserves production upload boundary")
 
 func _test_network_session_replay_desync_boundaries() -> void:
 	var relay = _load_repo_script("engine/network-runtime/phase15_command_relay_client_20260521.gd").new()

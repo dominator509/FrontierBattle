@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 18 Chunk Streaming Stress Telemetry
+- Added `build_chunk_streaming_stress_payload()` to `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`.
+- The payload converts Phase 12 `phase12.chunk_stream_stress_snapshot.v1` records into `phase18.chunk_streaming_stress_telemetry.v1` local diagnostics, preserving source `stress_hash`, blocker lists, memory/minimap/chunk counts, privacy redaction, and deterministic telemetry hashes.
+- Wired Godot scaffold plus Phase 18 and Phase 21 validation markers while preserving deployed telemetry ingest/storage, legal/privacy approval, production symbolication, and real-device performance evidence as external evidence.
+
 ## 2026-06-07 - Phase 12 Chunk Streaming Stress Snapshot
 - Added `streaming_stress_snapshot()` to the Phase 12 Godot chunk streamer.
 - The snapshot emits local headless stress evidence for origin/neighbor-ring loading, loaded chunk counts, tile/anchor/minimap counts, memory estimates, platform budget blockers, deterministic `stress_hash`, and non-canonical/procedural-preview authority boundaries.

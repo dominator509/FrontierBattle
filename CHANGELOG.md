@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 18 Chunk Streaming Stress Telemetry
+- Added a Godot `phase18.chunk_streaming_stress_telemetry.v1` payload builder that converts Phase 12 chunk-streaming stress snapshots into privacy-safe local diagnostics.
+- Extended Godot scaffold plus Phase 18/21 validation markers so over-budget chunk, memory, and minimap blockers are telemetry-visible without canon, settlement, reward, location-settlement, or production-upload authority.
+- Kept deployed telemetry ingest/storage, production symbolication, legal/privacy approval, and real device performance evidence external.
+
 ## 2026-06-07 - Phase 12 Chunk Streaming Stress Snapshot
 - Added a Godot `phase12.chunk_stream_stress_snapshot.v1` report for local chunk-streaming stress evidence over origin/neighbor-ring loading, memory budgets, minimap cells, deterministic hashes, and over-budget blockers.
 - Extended Godot scaffold plus Phase 12/21 validation markers for the stress snapshot.

@@ -2,7 +2,9 @@ extends RefCounted
 class_name Phase18CrashHookSmoke20260606
 
 const SCHEMA_VERSION := "phase18.godot_crash_hook_smoke.v1"
+const CHUNK_STRESS_SCHEMA_VERSION := "phase18.chunk_streaming_stress_telemetry.v1"
 const AUTHORITY := "local_godot_crash_hook_smoke_not_deployed_telemetry"
+const CHUNK_STRESS_AUTHORITY := "local_chunk_streaming_stress_telemetry_not_deployed"
 const TELEMETRY_SCHEMA_VERSION := "phase18_20260521"
 const REDACTED := "[REDACTED_SECRET]"
 
@@ -50,6 +52,64 @@ func build_crash_hook_payload(
 	payload["crash_hook_hash"] = _stable_hash(payload)
 	return payload
 
+func build_chunk_streaming_stress_payload(stress_snapshot: Dictionary, context_overrides: Dictionary = {}) -> Dictionary:
+	var context := _default_context()
+	context["world_checkpoint"] = "phase12_chunk_streaming_stress"
+	context["last_zone_id"] = _redact_string(str(stress_snapshot.get("origin_chunk_key", "unknown")))
+	context["last_chunk_id"] = _redact_string(str(stress_snapshot.get("origin_chunk_key", "unknown")))
+	for key in context_overrides.keys():
+		if _is_sensitive_key(str(key)):
+			context[key] = REDACTED
+		else:
+			context[key] = _redact_value(context_overrides[key])
+	var blockers := _string_array(stress_snapshot.get("blockers", []))
+	var severity := "info"
+	if not blockers.is_empty():
+		severity = "warning"
+	var chunk_summary := {
+		"source_schema_version": str(stress_snapshot.get("schema_version", "")),
+		"source_stress_hash": str(stress_snapshot.get("stress_hash", "")),
+		"origin_chunk_key": _redact_string(str(stress_snapshot.get("origin_chunk_key", ""))),
+		"loaded_chunk_count": int(stress_snapshot.get("loaded_chunk_count", 0)),
+		"tile_count": int(stress_snapshot.get("tile_count", 0)),
+		"anchor_count": int(stress_snapshot.get("anchor_count", 0)),
+		"minimap_cell_count": int(stress_snapshot.get("minimap_cell_count", 0)),
+		"estimated_bytes": int(stress_snapshot.get("estimated_bytes", 0)),
+		"max_loaded_chunks": int(stress_snapshot.get("max_loaded_chunks", 0)),
+		"max_estimated_bytes": int(stress_snapshot.get("max_estimated_bytes", 0)),
+		"max_minimap_cells": int(stress_snapshot.get("max_minimap_cells", 0)),
+		"ok": bool(stress_snapshot.get("ok", false)),
+		"blockers": blockers,
+		"checks": _string_array(stress_snapshot.get("checks", [])),
+	}
+	var telemetry_report := {
+		"schema_version": TELEMETRY_SCHEMA_VERSION,
+		"classification": "phase12_chunk_streaming_stress",
+		"severity": severity,
+		"message": "Phase 12 chunk streaming stress snapshot captured for local diagnostics",
+		"repro_steps": "",
+		"context": context,
+		"attachments": [],
+	}
+	var payload := {
+		"schema_version": CHUNK_STRESS_SCHEMA_VERSION,
+		"authority": CHUNK_STRESS_AUTHORITY,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"telemetry_report": telemetry_report,
+		"chunk_streaming_stress": chunk_summary,
+		"can_apply_rewards": false,
+		"can_settle_location": false,
+		"can_upload_to_production": false,
+		"warnings": [
+			"chunk_streaming_stress_telemetry_is_local_diagnostic_only",
+			"loaded_chunks_are_client_cache_not_canonical_world_state",
+			"production_telemetry_upload_requires_deployed_privacy_approval"
+		],
+	}
+	payload["chunk_streaming_stress_telemetry_hash"] = _stable_hash(payload)
+	return payload
+
 func _default_context() -> Dictionary:
 	return {
 		"app_version": "0.0.0-phase21",
@@ -93,6 +153,13 @@ func _redact_string(value: String) -> String:
 		if lowered.find(marker) >= 0:
 			return REDACTED
 	return value
+
+func _string_array(value: Variant) -> Array[String]:
+	var output: Array[String] = []
+	if value is Array:
+		for item in value:
+			output.append(_redact_string(str(item)))
+	return output
 
 func _is_sensitive_key(key: String) -> bool:
 	var lowered := key.to_lower()

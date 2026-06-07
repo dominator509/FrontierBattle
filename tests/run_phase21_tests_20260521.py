@@ -743,10 +743,14 @@ for term in [
 crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd').read_text(encoding='utf-8')
 for term in [
     'phase18.godot_crash_hook_smoke.v1',
+    'phase18.chunk_streaming_stress_telemetry.v1',
     'local_godot_crash_hook_smoke_not_deployed_telemetry',
+    'local_chunk_streaming_stress_telemetry_not_deployed',
     'source_map_evidence_required',
     'symbol_artifact_required',
     'crash_hook_smoke_is_local_only',
+    'chunk_streaming_stress_telemetry_is_local_diagnostic_only',
+    'production_telemetry_upload_requires_deployed_privacy_approval',
 ]:
     assert term in crash_hook, f'Phase 18 crash hook smoke missing term: {term}'
 
