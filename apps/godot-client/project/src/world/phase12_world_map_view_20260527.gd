@@ -82,6 +82,7 @@ var _zone_label: Label
 var _chunk_strip: HBoxContainer
 var _tile_grid: GridContainer
 var _minimap_label: Label
+var _minimap_legend_label: Label
 var _minimap_grid: GridContainer
 var _warning_label: Label
 var _encounter_label: Label
@@ -302,6 +303,8 @@ func minimap_render_snapshot() -> Dictionary:
 		safety_counts[safety] = int(safety_counts.get(safety, 0)) + 1
 		if cell.get("selected", false):
 			selected_cell = str(cell.get("chunk_key", ""))
+	var legend := _minimap_legend(safety_counts)
+	var bounds := _minimap_bounds()
 	return {
 		"schema_version": "phase12.minimap_render.v1",
 		"authority": "CLIENT_MINIMAP_RENDER_NOT_CANONICAL",
@@ -309,11 +312,22 @@ func minimap_render_snapshot() -> Dictionary:
 		"settlement_authority": false,
 		"cell_count": minimap_render_cells.size(),
 		"selected_chunk_key": selected_cell,
+		"selected_cell_label": _minimap_selected_label(selected_cell),
+		"bounds": bounds,
 		"safety_counts": safety_counts,
+		"legend": legend,
 		"cells": minimap_render_cells.duplicate(true),
 		"visual_rule": "native_color_token_plus_text_symbol",
 		"accessibility_rule": "symbol_and_tooltip_not_color_only",
-		"minimap_render_hash": _stable_hash(minimap_render_cells)
+		"semantic_rule": "legend_plus_selected_state_plus_tooltips",
+		"legend_hash": _stable_hash(legend),
+		"minimap_render_hash": _stable_hash({
+			"bounds": bounds,
+			"cells": minimap_render_cells,
+			"legend": legend,
+			"safety_counts": safety_counts,
+			"selected_chunk_key": selected_cell
+		})
 	}
 
 func _build_ui() -> void:
@@ -343,6 +357,10 @@ func _build_ui() -> void:
 	_minimap_label = Label.new()
 	_minimap_label.name = "MinimapLabel"
 	_layout.add_child(_minimap_label)
+	_minimap_legend_label = Label.new()
+	_minimap_legend_label.name = "MinimapLegendLabel"
+	_minimap_legend_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layout.add_child(_minimap_legend_label)
 	_minimap_grid = GridContainer.new()
 	_minimap_grid.name = "MinimapGrid"
 	_minimap_grid.columns = 1
@@ -379,6 +397,8 @@ func _redraw() -> void:
 		_tile_grid.add_child(button)
 	_minimap_label.text = "%s: %d" % [_localized("phase12.world.minimap", "Minimap chunks"), minimap_summaries.size()]
 	_redraw_minimap_grid()
+	if is_instance_valid(_minimap_legend_label):
+		_minimap_legend_label.text = _minimap_legend_text(_minimap_legend(minimap_render_snapshot().get("safety_counts", {})))
 	_warning_label.text = "%s: %s" % [_localized("phase12.world.travel_warnings", "Travel warnings"), ",".join(last_travel_preview.get("warnings", []))]
 	_encounter_label.text = "%s: %s" % [_localized("phase12.world.encounter", "Encounter"), selected_encounter_anchor.get("encounter_id", "")]
 
@@ -397,7 +417,7 @@ func _redraw_minimap_grid() -> void:
 		button.name = "MinimapCell_%s_%s" % [cell.get("chunk_x", 0), cell.get("chunk_y", 0)]
 		button.custom_minimum_size = Vector2(42, 34)
 		button.text = str(cell.get("symbol", "?"))
-		button.tooltip_text = "%s | %s | %s" % [cell.get("zone_id", ""), cell.get("safety", "unknown"), cell.get("chunk_key", "")]
+		button.tooltip_text = str(cell.get("semantic_label", ""))
 		button.disabled = bool(cell.get("selected", false))
 		button.modulate = _minimap_color(str(cell.get("safety", "unknown")))
 		_minimap_grid.add_child(button)
@@ -463,7 +483,8 @@ func _build_minimap_cell(chunk: Dictionary) -> Dictionary:
 		"color_token": _minimap_color_token(safety),
 		"poi_count": poi_count,
 		"encounter_count": encounter_count,
-		"hidden_content_omitted": true
+		"hidden_content_omitted": true,
+		"semantic_label": _minimap_cell_label(chunk_key, str(chunk.get("zone_id", "")), safety, poi_count, encounter_count, chunk_key == selected_chunk_key)
 	}
 
 func _sorted_chunks_for_minimap() -> Array:
@@ -540,6 +561,53 @@ func _minimap_color(safety: String) -> Color:
 	if safety == "hardcore":
 		return Color(0.74, 0.55, 0.95)
 	return Color(0.82, 0.82, 0.82)
+
+func _minimap_legend(safety_counts: Dictionary) -> Array[Dictionary]:
+	return [
+		_minimap_legend_entry("encounter", "!", "encounter_marker", "encounter_anchor_present", _has_minimap_encounters()),
+		_minimap_legend_entry("poi", "+", "poi_marker", "point_of_interest_present", _has_minimap_pois()),
+		_minimap_legend_entry("safe", ".", "safe_green", "safe_chunk", int(safety_counts.get("safe", 0)) > 0),
+		_minimap_legend_entry("frontier", "F", "frontier_gold", "frontier_warning_chunk", int(safety_counts.get("frontier", 0)) > 0),
+		_minimap_legend_entry("hostile", "W", "hostile_red", "hostile_or_war_chunk", int(safety_counts.get("hostile", 0)) > 0 or int(safety_counts.get("war", 0)) > 0),
+		_minimap_legend_entry("hardcore", "H", "hardcore_violet", "hardcore_chunk", int(safety_counts.get("hardcore", 0)) > 0)
+	]
+
+func _minimap_legend_entry(kind: String, symbol: String, color_token: String, meaning: String, present: bool) -> Dictionary:
+	return {
+		"kind": kind,
+		"symbol": symbol,
+		"color_token": color_token,
+		"meaning": meaning,
+		"present_in_loaded_chunks": present
+	}
+
+func _minimap_legend_text(legend: Array) -> String:
+	var parts: Array[String] = []
+	for entry in legend:
+		if entry is Dictionary:
+			parts.append("%s %s" % [entry.get("symbol", "?"), entry.get("meaning", "unknown")])
+	return " | ".join(parts)
+
+func _minimap_cell_label(chunk_key: String, zone_id: String, safety: String, poi_count: int, encounter_count: int, selected: bool) -> String:
+	var selected_text := "selected" if selected else "available"
+	return "%s chunk %s in %s safety %s, %d points of interest, %d encounter anchors" % [selected_text, chunk_key, zone_id, safety, poi_count, encounter_count]
+
+func _minimap_selected_label(selected_chunk: String) -> String:
+	if selected_chunk.is_empty():
+		return "no selected minimap chunk"
+	return "selected minimap chunk: %s" % selected_chunk
+
+func _has_minimap_encounters() -> bool:
+	for cell in minimap_render_cells:
+		if int(cell.get("encounter_count", 0)) > 0:
+			return true
+	return false
+
+func _has_minimap_pois() -> bool:
+	for cell in minimap_render_cells:
+		if int(cell.get("poi_count", 0)) > 0:
+			return true
+	return false
 
 func _refresh_encounter_selection() -> void:
 	selected_encounter_anchor = {}

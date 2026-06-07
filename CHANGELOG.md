@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 12 Minimap Semantic Polish
+- Extended the Godot Phase 12 world-map minimap with a deterministic legend, selected-cell label, grid bounds, semantic cell labels, and `legend_hash` in `phase12.minimap_render.v1` snapshots.
+- Added a `MinimapLegendLabel` control and Godot/Phase 12/Phase 21 validation markers so minimap semantics remain symbol-plus-text, tooltip-backed, and non-canonical.
+- Kept exported-build/device performance evidence, CDN-backed chunk delivery, canonical location settlement, and platform/device QA external.
+
 ## 2026-06-07 - Phase 21 Release Manifest Security Evidence Binding
 - Added `releaseEvidenceArtifacts` to Phase 21 release export manifests and bound Phase 19 local security evidence packages as non-approval release evidence.
 - `npm run release:manifest-from-godot-export` can now consume `--security-evidence-package` or `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON`, validates the package status/authority markers, requires the chunk-streaming telemetry stress category, and blocks drift before release-manifest handoff.

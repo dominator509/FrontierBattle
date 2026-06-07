@@ -294,6 +294,10 @@ localized_runtime_surfaces = {
         'phase12.minimap_render.v1',
         'CLIENT_MINIMAP_RENDER_NOT_CANONICAL',
         'MinimapGrid',
+        'MinimapLegendLabel',
+        'legend_plus_selected_state_plus_tooltips',
+        'legend_hash',
+        'semantic_label',
     ],
     'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd': [
         'Phase21RepoLocalization',

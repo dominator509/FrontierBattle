@@ -56,8 +56,12 @@ for marker in [
     "phase12.minimap_render.v1",
     "CLIENT_MINIMAP_RENDER_NOT_CANONICAL",
     "MinimapGrid",
+    "MinimapLegendLabel",
     "native_color_token_plus_text_symbol",
     "symbol_and_tooltip_not_color_only",
+    "legend_plus_selected_state_plus_tooltips",
+    "legend_hash",
+    "semantic_label",
 ]:
     assert marker in world_map_view, f"Phase 12 Godot world map view missing marker: {marker}"
 

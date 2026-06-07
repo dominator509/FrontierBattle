@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-07 - Local Minimap Semantic Polish
+- Extended `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` so `phase12.minimap_render.v1` snapshots include grid bounds, selected-cell labels, a deterministic legend, semantic cell labels, and `legend_hash`.
+- Added `MinimapLegendLabel` and Godot scaffold/static validation markers for symbol-plus-text minimap semantics without granting canon, settlement, or location authority.
+- Kept durable CDN/content-addressed chunk hosting, exported-build/device streaming performance, real device QA, canonical location settlement, and platform approval external.
+
 ## Deferred
 - Production map rendering.
 - Live region governance approval.

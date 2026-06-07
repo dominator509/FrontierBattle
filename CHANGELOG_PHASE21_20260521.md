@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 12 Minimap Semantic Polish
+- Extended the Phase 12 Godot world-map minimap with `MinimapLegendLabel`, deterministic legend entries, selected-cell labels, bounds metadata, semantic cell labels, and `legend_hash` in `phase12.minimap_render.v1`.
+- Extended Godot scaffold plus Phase 12/21 validation markers so local minimap visual semantics remain symbol-plus-text and tooltip-backed without canonical or settlement authority.
+- Preserved exported-build/device streaming performance, CDN-backed content hosting, canonical location settlement, real-device QA, and platform approval as external evidence.
+
 ## 2026-06-07 - Phase 21 Release Manifest Security Evidence Binding
 - Added `releaseEvidenceArtifacts` to Phase 21 release export manifests with a `phase19_local_security_evidence` artifact kind and `release_evidence_not_release_approval` authority boundary.
 - Extended the Godot-export-to-release-manifest bridge with `--security-evidence-package` and `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON`, validates the Phase 19 local security evidence package, requires `chunk_streaming_telemetry_stress`, and emits deterministic manifest evidence hashes.
