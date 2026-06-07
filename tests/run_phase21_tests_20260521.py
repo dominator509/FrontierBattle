@@ -329,6 +329,11 @@ localized_runtime_surfaces = {
         'phase21.origin.halls.title',
         'phase21.origin.confirm_preview',
         'phase21.origin.start.safe_return',
+        'phase21.act_i_origin_progression_preview.v1',
+        'ACT_I_ORIGIN_PROGRESSION_PREVIEW_NOT_CANONICAL',
+        'act_i_progression_hash',
+        'convergence_gate_candidate',
+        'can_apply_xp_locally',
     ],
 }
 for surface_path, terms in localized_runtime_surfaces.items():

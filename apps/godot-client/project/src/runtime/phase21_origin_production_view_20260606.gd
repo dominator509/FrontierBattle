@@ -209,6 +209,73 @@ func act_i_content_snapshot(area_id: String) -> Dictionary:
 	snapshot["quest_state_hash"] = _hash(snapshot)
 	return snapshot
 
+func act_i_progression_preview(area_id: String, completed_objective_ids: Array = []) -> Dictionary:
+	load_canon_package()
+	var quest_snapshot := act_i_content_snapshot(area_id)
+	var quest := _act_i_quest(area_id)
+	var completed_lookup := {}
+	for objective_id in completed_objective_ids:
+		completed_lookup[str(objective_id)] = true
+	var objective_previews: Array[Dictionary] = []
+	var completed_count := 0
+	var required_count := 0
+	var missing_required: Array[String] = []
+	for objective in quest.get("objectives", []):
+		var objective_id := str(objective.get("objective_id", ""))
+		var required := bool(objective.get("required", true))
+		var complete := completed_lookup.has(objective_id)
+		if required:
+			required_count += 1
+			if not complete:
+				missing_required.append(objective_id)
+		if complete:
+			completed_count += 1
+		objective_previews.append({
+			"objective_id": objective_id,
+			"type": objective.get("type", ""),
+			"required": required,
+			"complete": complete,
+			"review_required_for_official_progression": true,
+			"can_apply_reward_locally": false,
+			"can_apply_reputation_locally": false
+		})
+	var all_required_complete := missing_required.is_empty() and required_count > 0 and not quest.is_empty()
+	var completion_flags: Array = []
+	if all_required_complete:
+		completion_flags = quest.get("completion_flags", []).duplicate(true)
+	var convergence_gate_candidate := all_required_complete and completion_flags.has("first_origin_arc_seed_complete")
+	var preview := {
+		"schema_version": "phase21.act_i_origin_progression_preview.v1",
+		"client_authority": "ACT_I_ORIGIN_PROGRESSION_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"area_id": area_id,
+		"origin_world_id": quest.get("origin_world_id", ""),
+		"quest_id": quest.get("quest_id", ""),
+		"objective_count": quest.get("objectives", []).size(),
+		"required_objective_count": required_count,
+		"completed_objective_count": completed_count,
+		"objective_previews": objective_previews,
+		"missing_required_objectives": missing_required,
+		"all_required_objectives_complete_preview": all_required_complete,
+		"completion_flags_preview": completion_flags,
+		"first_origin_arc_seed_complete_preview": completion_flags.has("first_origin_arc_seed_complete"),
+		"convergence_gate_candidate": convergence_gate_candidate,
+		"reputation_preview": quest.get("reputation_preview", []),
+		"reward_authority": quest.get("reward_authority", ""),
+		"quest_state_hash": quest_snapshot.get("quest_state_hash", ""),
+		"validator_review_required_for_official_completion": true,
+		"indexer_review_required_for_official_completion": true,
+		"can_apply_xp_locally": false,
+		"can_apply_rewards_locally": false,
+		"can_apply_reputation_locally": false,
+		"can_apply_world_state_locally": false,
+		"can_unlock_convergence_locally": false,
+		"ok": quest_snapshot.get("ok") == true
+	}
+	preview["act_i_progression_hash"] = _hash(preview)
+	return preview
+
 func local_law_warning_snapshot(area_id: String) -> Dictionary:
 	load_canon_package()
 	var law := _local_law(area_id)
@@ -436,6 +503,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var area_snapshots: Array[Dictionary] = []
 	var quest_snapshots: Array[Dictionary] = []
 	var law_snapshots: Array[Dictionary] = []
+	var progression_previews: Array[Dictionary] = []
 	var convergence_snapshots: Array[Dictionary] = []
 	var renderer_snapshots: Array[Dictionary] = []
 	var presentation_snapshots: Array[Dictionary] = []
@@ -446,6 +514,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		area_snapshots.append(starting_area_snapshot(area_id))
 		if area.has("world_id"):
 			quest_snapshots.append(act_i_content_snapshot(area_id))
+			progression_previews.append(act_i_progression_preview(area_id, ["arrival_briefing", "mentor_contact", "explore_origin_poi", "resolve_first_conflict"]))
 			law_snapshots.append(local_law_warning_snapshot(area_id))
 			convergence_snapshots.append(convergence_equation_snapshot(str(area.get("world_id", ""))))
 			renderer_snapshots.append(origin_start_renderer_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
@@ -476,6 +545,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var content_snapshots: Array[Dictionary] = []
 	content_snapshots.append_array(area_snapshots)
 	content_snapshots.append_array(quest_snapshots)
+	content_snapshots.append_array(progression_previews)
 	content_snapshots.append_array(law_snapshots)
 	content_snapshots.append_array(convergence_snapshots)
 	content_snapshots.append_array(renderer_snapshots)
@@ -495,6 +565,8 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		"starting_area_hashes": _hashes(area_snapshots, "starting_area_hash"),
 		"act_i_quest_count": quest_snapshots.size(),
 		"act_i_quest_hashes": _hashes(quest_snapshots, "quest_state_hash"),
+		"act_i_progression_preview_count": progression_previews.size(),
+		"act_i_progression_hashes": _hashes(progression_previews, "act_i_progression_hash"),
 		"local_law_count": law_snapshots.size(),
 		"local_law_hashes": _hashes(law_snapshots, "local_law_hash"),
 		"convergence_variant_count": convergence_snapshots.size(),

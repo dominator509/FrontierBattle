@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 21 Origin Act I Progression Preview
+- Added a non-canonical Act I origin progression preview API for first-origin objective completion, completion-flag candidates, Convergence-gate candidates, reputation preview, and deterministic `act_i_progression_hash` output.
+- Folded Act I progression preview hashes into the full origin pipeline for every world start.
+- Extended Godot scaffold and Phase 21 validation markers while keeping XP, rewards, reputation, world-state changes, Convergence unlocks, validator/indexer approval, and settlement external.
+
 ## 2026-06-06 - Phase 21 Production Scene Handoff Matrix
 - Added `phase21.production_scene_handoff_matrix.v1` to the integrated Godot gameplay flow, binding world-to-combat, combat-to-progression, progression-to-settlement, and editor-to-governance-review handoffs with deterministic hashes.
 - Embedded Phase 17 local authoring workflow evidence in the editor handoff while preserving no canon, settlement, reward, creator-code-execution, or governance-submission authority.

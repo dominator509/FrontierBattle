@@ -282,6 +282,10 @@ func act_i_content_snapshot(area_id: String) -> Dictionary:
 	_build_ui()
 	return origin_production_view.act_i_content_snapshot(area_id)
 
+func act_i_progression_preview(area_id: String, completed_objective_ids: Array = []) -> Dictionary:
+	_build_ui()
+	return origin_production_view.act_i_progression_preview(area_id, completed_objective_ids)
+
 func local_law_warning_snapshot(area_id: String) -> Dictionary:
 	_build_ui()
 	return origin_production_view.local_law_warning_snapshot(area_id)

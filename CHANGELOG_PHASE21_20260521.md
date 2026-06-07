@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-06 - Phase 21 Origin Act I Progression Preview
+- Added `phase21.act_i_origin_progression_preview.v1` to the origin production runtime for first-origin Act I objective completion previews, completion-flag candidates, Convergence-gate candidates, reputation preview, and deterministic `act_i_progression_hash` output.
+- The full origin pipeline now includes Act I progression preview hashes for every world start.
+- Godot headless scaffold and Phase 21 validation now cover partial/complete objective previews while preserving no local XP, reward, reputation, world-state, travel unlock, or settlement authority.
+
 ## 2026-06-06 - Phase 21 Production Scene Handoff Matrix
 - Added `phase21.production_scene_handoff_matrix.v1` to the integrated Godot gameplay flow, covering world-to-combat, combat-to-progression, progression-to-settlement, and editor-to-governance-review handoffs.
 - Each handoff now emits deterministic source/target/handoff hashes, requires validator/indexer/on-chain or governance review as appropriate, and blocks client-applied canon, settlement, official rewards, creator code execution, and governance transaction submission.
