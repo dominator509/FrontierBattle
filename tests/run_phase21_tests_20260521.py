@@ -316,6 +316,10 @@ localized_runtime_surfaces = {
     ],
     'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd': [
         'Phase21RepoLocalization',
+        'CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL',
+        'phase17.editor_authoring_workflow.v1',
+        'authoring_module_forbidden_key',
+        'authoring_workflow_hash',
         'phase17.creator.title',
         'phase17.creator.proposal',
         'phase17.creator.authority',

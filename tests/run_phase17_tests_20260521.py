@@ -112,5 +112,18 @@ assert report_fixture["canonical_activation_allowed"] is False
 loader = (ROOT / "engine/mod-runtime" / f"phase17_local_mod_loader_{DATE}.gd").read_text(encoding="utf-8")
 for phrase in ["LOCAL / NON-CANONICAL CONTENT", "no official XP", "ownership", "governance"]:
     assert phrase in loader, f"local mod loader missing warning phrase: {phrase}"
+creator_view = (ROOT / "apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.editor_authoring_workflow.v1",
+    "CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL",
+    "start_authoring_project",
+    "add_authoring_module",
+    "mark_authoring_submitted",
+    "authoring_module_forbidden_key",
+    "creator_code_execution_allowed",
+    "governance_transaction_submission_allowed",
+    "authoring_workflow_hash",
+]:
+    assert phrase in creator_view, f"creator proposal view missing authoring workflow marker: {phrase}"
 
 print("Phase 17 validation passed: 13 check groups passed.")

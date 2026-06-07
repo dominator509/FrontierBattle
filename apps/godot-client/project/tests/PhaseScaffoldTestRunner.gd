@@ -1270,6 +1270,39 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	_expect(proposal.get("canonical_activation_allowed") == false, "phase17 creator proposal scene keeps preview from activation")
 	var snapshot: Dictionary = view.creator_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene declares editor authority boundary")
+	var workflow: Dictionary = view.start_authoring_project("frontier-authoring-pack", "Frontier Authoring Pack", "creator_beta")
+	_expect(workflow.get("schema_version") == "phase17.editor_authoring_workflow.v1", "phase17 editor authoring workflow emits schema")
+	_expect(workflow.get("authority") == "CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL", "phase17 editor authoring workflow is non-canonical")
+	_expect(workflow.get("workflow_stage") == "draft", "phase17 editor authoring workflow starts in draft")
+	_expect(workflow.get("canonical_authority") == false, "phase17 editor authoring workflow cannot claim canon")
+	_expect(workflow.get("settlement_authority") == false, "phase17 editor authoring workflow cannot settle")
+	workflow = view.add_authoring_module("map", "frontier-authoring-map", "sha256:" + "8".repeat(64), {
+		"travel_warnings": ["hostile_zone_warning_required"]
+	})
+	workflow = view.add_authoring_module("quest", "frontier-authoring-quest", "sha256:" + "9".repeat(64), {
+		"script": "run_untrusted_code()",
+		"settlement_authority": true
+	})
+	_expect(int(workflow.get("module_count", 0)) == 2, "phase17 editor authoring workflow tracks drafted modules")
+	_expect(workflow.get("module_types", []).has("map"), "phase17 editor authoring workflow tracks map module")
+	_expect(workflow.get("module_types", []).has("quest"), "phase17 editor authoring workflow tracks quest module")
+	_expect(workflow.get("blockers", []).has("authoring_module_forbidden_key:frontier-authoring-quest:script"), "phase17 editor authoring workflow blocks script modules")
+	_expect(workflow.get("blockers", []).has("authoring_module_forbidden_key:frontier-authoring-quest:settlement_authority"), "phase17 editor authoring workflow blocks settlement authority modules")
+	_expect(str(workflow.get("authoring_workflow_hash", "")).begins_with("sha256:"), "phase17 editor authoring workflow emits deterministic hash")
+	workflow = view.start_authoring_project("frontier-ready-pack", "Frontier Ready Pack", "creator_gamma")
+	workflow = view.add_authoring_module("map", "frontier-ready-map", "sha256:" + "a".repeat(64), {})
+	workflow = view.add_authoring_module("dialogue", "frontier-ready-dialogue", "sha256:" + "b".repeat(64), {})
+	workflow = view.mark_authoring_submitted("0x2222222222222222222222222222222222222222")
+	_expect(workflow.get("workflow_stage") == "submitted", "phase17 editor authoring workflow reaches submitted stage")
+	_expect(workflow.get("can_package_for_proposal_review") == true, "phase17 editor authoring workflow packages review-ready content")
+	_expect(workflow.get("official_rewards_allowed") == false, "phase17 editor authoring workflow blocks official rewards")
+	_expect(workflow.get("creator_code_execution_allowed") == false, "phase17 editor authoring workflow blocks creator code execution")
+	_expect(workflow.get("governance_transaction_submission_allowed") == false, "phase17 editor authoring workflow blocks live governance submission")
+	var authoring_proposal: Dictionary = view.build_proposal_preview("questline", {"world_id": "dev_world", "questline_id": "frontier_ready"})
+	var workflow_snapshot: Dictionary = view.creator_snapshot().get("authoring_workflow", {})
+	_expect(authoring_proposal.get("status") == "packaged", "phase17 editor authoring workflow builds packaged proposal preview")
+	_expect(workflow_snapshot.get("proposal_preview", {}).get("authority") == "PROPOSAL_PREVIEW_NOT_CANONICAL", "phase17 editor authoring workflow carries proposal preview authority")
+	_expect(str(workflow_snapshot.get("authoring_workflow_hash", "")).begins_with("sha256:"), "phase17 creator snapshot carries authoring workflow hash")
 	view.free()
 
 func _test_phase17_local_mod_loader_runtime() -> void:

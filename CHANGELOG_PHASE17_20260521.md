@@ -11,6 +11,7 @@
 - Local mod loader scaffold.
 - Content pack registry scaffold.
 - Editor tool scaffolds for maps, items, quests, dialogue, packs, validation, and proposal handoff.
+- Phase 21 local implementation adds `phase17.editor_authoring_workflow.v1` in the Godot creator proposal view for local project start, module drafting, submitted-review staging, proposal-preview packaging, deterministic workflow hashes, and executable/authority blocker coverage.
 - Phase 17 tests and validation report.
 
 ## Clarified

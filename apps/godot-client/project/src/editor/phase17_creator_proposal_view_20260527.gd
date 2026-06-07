@@ -55,6 +55,8 @@ var content_pack: Dictionary = {}
 var validation_report: Dictionary = {}
 var readiness_report: Dictionary = {}
 var proposal_preview: Dictionary = {}
+var authoring_project: Dictionary = {}
+var authoring_events: Array[Dictionary] = []
 var creator_identity := ""
 var proposer_wallet := ""
 var _localization := Phase21RepoLocalization.new()
@@ -64,6 +66,7 @@ var _title_label: Label
 var _status_label: Label
 var _identity_label: Label
 var _module_label: Label
+var _workflow_label: Label
 var _warning_label: Label
 var _blocker_label: Label
 var _proposal_label: Label
@@ -80,8 +83,120 @@ func load_content_pack(next_content_pack: Dictionary, next_validation_report: Di
 	proposer_wallet = str(validation_report.get("proposer_wallet", content_pack.get("proposer_wallet", "")))
 	readiness_report = evaluate_readiness()
 	proposal_preview = {}
+	authoring_project = {}
+	authoring_events = []
 	_redraw()
 	return readiness_report.duplicate(true)
+
+func start_authoring_project(project_id: String, display_name: String, next_creator_identity: String) -> Dictionary:
+	_build_ui()
+	creator_identity = next_creator_identity.strip_edges()
+	content_pack = DEFAULT_CONTENT_PACK.duplicate(true)
+	content_pack["content_pack_id"] = project_id.strip_edges()
+	content_pack["creator_id"] = creator_identity
+	content_pack["content_mode"] = "local_draft"
+	content_pack["canon_status"] = "draft"
+	content_pack["activation_status"] = "not_submitted"
+	content_pack["content_modules"] = []
+	validation_report = DEFAULT_VALIDATION_REPORT.duplicate(true)
+	validation_report["content_pack_id"] = content_pack.get("content_pack_id", "")
+	validation_report["can_submit_proposal"] = false
+	authoring_project = {
+		"schema_version": "phase17.editor_authoring_project.v1",
+		"project_id": content_pack.get("content_pack_id", ""),
+		"display_name": display_name.strip_edges(),
+		"creator_identity": creator_identity,
+		"workflow_stage": "local_draft",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"activation_authority": false
+	}
+	authoring_events = []
+	_record_authoring_event("project_started", {"project_id": content_pack.get("content_pack_id", "")})
+	readiness_report = evaluate_readiness()
+	proposal_preview = {}
+	_redraw()
+	return authoring_workflow_snapshot()
+
+func add_authoring_module(module_type: String, module_id: String, content_hash: String, metadata: Dictionary = {}) -> Dictionary:
+	if authoring_project.is_empty():
+		start_authoring_project(str(content_pack.get("content_pack_id", "draft-pack")), "Draft content pack", creator_identity)
+	var module := {
+		"module_type": module_type.strip_edges(),
+		"module_id": module_id.strip_edges(),
+		"content_hash": content_hash.strip_edges()
+	}
+	for key in metadata.keys():
+		module[key] = metadata[key]
+	content_pack["content_modules"].append(module)
+	_record_authoring_event("module_added", {"module_id": module.get("module_id", ""), "module_type": module.get("module_type", "")})
+	readiness_report = evaluate_readiness()
+	proposal_preview = {}
+	_redraw()
+	return authoring_workflow_snapshot()
+
+func mark_authoring_submitted(target_wallet: String) -> Dictionary:
+	content_pack["content_mode"] = "submitted_proposal"
+	content_pack["canon_status"] = "submitted"
+	validation_report["can_submit_proposal"] = true
+	if _is_valid_wallet(target_wallet):
+		set_proposer_wallet(target_wallet)
+	_record_authoring_event("submitted_for_review", {"wallet_present": _is_valid_wallet(proposer_wallet)})
+	readiness_report = evaluate_readiness()
+	_redraw()
+	return authoring_workflow_snapshot()
+
+func authoring_workflow_snapshot() -> Dictionary:
+	var module_types: Array[String] = []
+	var module_ids: Array[String] = []
+	var blockers: Array[String] = []
+	for module in content_pack.get("content_modules", []):
+		var module_type := str(module.get("module_type", ""))
+		var module_id := str(module.get("module_id", ""))
+		if module_type != "" and not module_types.has(module_type):
+			module_types.append(module_type)
+		if module_id != "":
+			module_ids.append(module_id)
+		for key in module.keys():
+			if _is_forbidden_authoring_key(str(key)):
+				blockers.append("authoring_module_forbidden_key:%s:%s" % [module_id, key])
+	if bool(content_pack.get("canonical_authority", false)) or bool(content_pack.get("settlement_authority", false)):
+		blockers.append("authoring_pack_claims_forbidden_authority")
+	var report_blockers: Array = readiness_report.get("blockers", [])
+	for blocker in report_blockers:
+		blockers.append(str(blocker))
+	var snapshot := {
+		"schema_version": "phase17.editor_authoring_workflow.v1",
+		"authority": "CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL",
+		"project": authoring_project.duplicate(true),
+		"workflow_stage": str(content_pack.get("canon_status", "draft")),
+		"module_count": content_pack.get("content_modules", []).size(),
+		"module_types": module_types,
+		"module_ids": module_ids,
+		"events": authoring_events.duplicate(true),
+		"readiness": readiness_report.duplicate(true),
+		"proposal_preview": proposal_preview.duplicate(true),
+		"can_package_for_proposal_review": readiness_report.get("can_submit_proposal", false),
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"activation_authority": false,
+		"official_rewards_allowed": false,
+		"creator_code_execution_allowed": false,
+		"governance_transaction_submission_allowed": false,
+		"external_requirements": [
+			"creator_identity_provider_required_for_production",
+			"moderation_legal_ip_review_required",
+			"governance_transaction_submission_required_for_activation"
+		],
+		"blockers": _dedupe(blockers),
+		"checks": [
+			"authoring_workflow_local_only",
+			"proposal_packaging_requires_review",
+			"official_rewards_blocked"
+		]
+	}
+	snapshot["authoring_workflow_hash"] = _stable_hash(snapshot)
+	return snapshot
 
 func set_creator_identity(next_creator_identity: String) -> Dictionary:
 	creator_identity = next_creator_identity.strip_edges()
@@ -222,6 +337,7 @@ func creator_snapshot() -> Dictionary:
 		"validation_report": validation_report.duplicate(true),
 		"readiness_report": readiness_report.duplicate(true),
 		"proposal_preview": proposal_preview.duplicate(true),
+		"authoring_workflow": authoring_workflow_snapshot(),
 		"authority": "CLIENT_EDITOR_NOT_CANONICAL"
 	}
 
@@ -245,6 +361,8 @@ func _build_ui() -> void:
 	_layout.add_child(_identity_label)
 	_module_label = Label.new()
 	_layout.add_child(_module_label)
+	_workflow_label = Label.new()
+	_layout.add_child(_workflow_label)
 	_warning_label = Label.new()
 	_layout.add_child(_warning_label)
 	_blocker_label = Label.new()
@@ -259,6 +377,8 @@ func _redraw() -> void:
 	_status_label.text = "%s: %s | Submit: %s" % [_localized("phase17.creator.readiness", "Content readiness"), readiness_report.get("status", "unchecked"), str(readiness_report.get("can_submit_proposal", false))]
 	_identity_label.text = "Creator: %s | Wallet: %s" % [creator_identity if creator_identity != "" else "unverified", _redacted_wallet(proposer_wallet)]
 	_module_label.text = "%s: %d" % [_localized("phase17.creator.validation", "Validation report"), content_pack.get("content_modules", []).size()]
+	var workflow := authoring_workflow_snapshot()
+	_workflow_label.text = "Workflow: %s | Modules: %d" % [workflow.get("workflow_stage", "none"), int(workflow.get("module_count", 0))]
 	_warning_label.text = "Warnings: %d" % readiness_report.get("warnings", []).size()
 	_blocker_label.text = "Blockers: %d" % readiness_report.get("blockers", []).size()
 	_proposal_label.text = "%s: %s | %s" % [_localized("phase17.creator.proposal", "Proposal preview"), proposal_preview.get("status", "not_built"), _localized("phase17.creator.authority", "Creator content is local until approved")]
@@ -298,6 +418,45 @@ func _has_all(values: Array, required_values: Array) -> bool:
 		if not values.has(required):
 			return false
 	return true
+
+func _is_forbidden_authoring_key(key: String) -> bool:
+	return key in [
+		"script",
+		"executable",
+		"canonical_authority",
+		"settlement_authority",
+		"activation_authority",
+		"official_reward_grant",
+		"governance_activation"
+	]
+
+func _record_authoring_event(event_type: String, payload: Dictionary) -> void:
+	var event := {
+		"event_type": event_type,
+		"payload": payload.duplicate(true),
+		"canonical_authority": false,
+		"settlement_authority": false
+	}
+	event["event_hash"] = _stable_hash(event)
+	authoring_events.append(event)
+
+func _stable_hash(value: Variant) -> String:
+	return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()
+
+func _canonicalize(value: Variant) -> Variant:
+	if value is Dictionary:
+		var out := {}
+		var keys: Array = value.keys()
+		keys.sort()
+		for key in keys:
+			out[key] = _canonicalize(value[key])
+		return out
+	if value is Array:
+		var out_array := []
+		for item in value:
+			out_array.append(_canonicalize(item))
+		return out_array
+	return value
 
 func _dedupe(values: Array[String]) -> Array[String]:
 	var seen := {}

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 17 Editor Authoring Workflow
+- Extended the Godot creator proposal view with a local authoring workflow for project start, module draft additions, submitted-review staging, and proposal-preview packaging.
+- Added deterministic authoring workflow/event hashes plus blockers for executable script keys, settlement/canon/activation authority claims, official rewards, and live governance submission.
+- Extended Godot headless plus Phase 17/21 validation while keeping live creator identity, moderation/legal/IP review, real asset import/transcoding, marketplace/revenue, governance transactions, and executable creator scripting external.
+
 ## 2026-06-06 - Phase 16 Godot Hosting Session Adapter
 - Added a composed Phase 16 Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages relay fallback, migration, and replay-review evidence.
 - Added deterministic hosting plan and relay evidence hashes plus blockers for client settlement claims, invalid hashes, unsafe checkpoints, and missing eligible hosts.
