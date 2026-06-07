@@ -10,6 +10,7 @@ export type Phase21LocalizationSurfaceId =
   | "phase11_rpg"
   | "phase12_world"
   | "phase14_visual"
+  | "phase14_production_surfaces"
   | "phase17_creator"
   | "phase21_gameplay_flow"
   | "phase21_origin";
@@ -124,6 +125,18 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase14.visual.warning_states",
       "phase14.visual.accessibility",
       "phase14.visual.asset_packs",
+    ],
+  },
+  {
+    surfaceId: "phase14_production_surfaces",
+    phase: "14",
+    sourcePath: "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd",
+    requiredKeys: [
+      "phase14.production_surface.minimap_legend.title",
+      "phase14.production_surface.minimap_legend.symbols",
+      "phase14.production_surface.minimap_legend.selected",
+      "phase14.production_surface.minimap_legend.tooltips",
+      "phase14.production_surface.authority.preview_only",
     ],
   },
   {

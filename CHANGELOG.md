@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 14 Production Surface Localization
+- Added Phase 14 minimap legend production-surface keys to the repo localization contract and en_US/es_ES/fr_FR catalogs.
+- Wired the Phase 14 production UI surface controller through `Phase21RepoLocalization` for the minimap legend title, symbol, selected-cell, tooltip, and preview-authority labels.
+- Extended Godot and Phase 21 validation so missing localized minimap production-surface copy blocks local checks without claiming translation certification or platform accessibility approval.
+
 ## 2026-06-07 - Phase 18 Visual Surface Telemetry Evidence
 - Added `phase18.visual_surface_telemetry.v1` local diagnostics for Phase 14 visual surface payloads, binding the minimap legend surface hash plus source minimap render and legend hashes.
 - Added `visual_surface_telemetry` to the Phase 19 local security evidence package and release-manifest security evidence bridge so drift or missing visual surface telemetry blocks local release handoff.

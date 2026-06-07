@@ -16,6 +16,7 @@
 - Added Phase 14 validation tests.
 - Added Phase 21 follow-up local evidence for the roadmap-backed production UI surface set, including warning modal, tactical HUD, map overlay, character sheet, inventory risk panel, and minimap legend panel surfaces.
 - Added `phase14.minimap_legend_payload.v1` to bind Phase 12 minimap render/legend hashes into non-final-art visual surface evidence without hidden-content reveal, canon authority, or settlement authority.
+- Added Phase 21 follow-up localization wiring for the minimap legend production surface through repo en_US/es_ES/fr_FR catalogs and `Phase21RepoLocalization`.
 
 ## Updated Through Versioned Docs Only
 - Added `ROADMAP_STATUS_PHASE14_20260521.md`.

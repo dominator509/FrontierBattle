@@ -20,6 +20,12 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 14 Production Surface Localization
+- Added a `phase14_production_surfaces` required localization surface for `apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd`.
+- Added en_US/es_ES/fr_FR catalog entries for the minimap legend title, symbol/label rule, selected-cell text, tooltip text, and preview-only authority copy.
+- Wired the Phase 14 production UI surface controller to `Phase21RepoLocalization`, and extended Godot plus Phase 21 validation to require localized minimap legend production-surface copy.
+- Remaining external evidence: professional translation review, platform accessibility certification, real-device UI review, final art/content approval, and signed/platform-approved exports.
+
 ## 2026-06-07 - Phase 18 Visual Surface Telemetry Evidence
 - Added `phase18.visual_surface_telemetry.v1` to the local Godot crash/telemetry hook for Phase 14 visual surface payloads, including the minimap legend payload introduced for the Phase 12 minimap readability path.
 - The payload binds `source_visual_surface_hash`, `source_minimap_render_hash`, and `source_legend_hash`, redacts sensitive runtime context, requires local diagnostic authority, and blocks final-art approval, hidden-content reveal, production upload, canon authority, and settlement authority.

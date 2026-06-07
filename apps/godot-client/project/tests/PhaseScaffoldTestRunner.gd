@@ -1312,6 +1312,8 @@ func _test_phase14_production_ui_surfaces_scene() -> void:
 	_expect(report.get("final_art_approval") == false, "phase14 production UI surfaces do not claim final art")
 	_expect(int(report.get("surface_count", 0)) == 6, "phase14 production UI surfaces cover six required surfaces")
 	_expect(str(report.get("surface_scene_hash", "")).begins_with("sha256:"), "phase14 production UI surfaces emit deterministic hash")
+	_expect(report.get("localization_snapshot", {}).get("ok") == true, "phase14 production UI surfaces cover localization keys")
+	_expect(report.get("localization_snapshot", {}).get("missing_required_keys", []).is_empty(), "phase14 production UI surfaces have no missing localization keys")
 	var surface_ids: Array[String] = []
 	for surface in report.get("surfaces", []):
 		surface_ids.append(str(surface.get("surface_id", "")))
@@ -1324,6 +1326,12 @@ func _test_phase14_production_ui_surfaces_scene() -> void:
 	_expect(surface_ids.has("character_sheet"), "phase14 production UI surfaces include character sheet")
 	_expect(surface_ids.has("inventory_risk_panel"), "phase14 production UI surfaces include inventory risk panel")
 	_expect(surface_ids.has("minimap_legend_panel"), "phase14 production UI surfaces include minimap legend panel")
+	var minimap_surface: Dictionary = {}
+	for surface in report.get("surfaces", []):
+		if surface.get("surface_id") == "minimap_legend_panel":
+			minimap_surface = surface
+	_expect(minimap_surface.get("localization_keys", []).has("phase14.production_surface.minimap_legend.title"), "phase14 minimap legend surface exposes title localization key")
+	_expect(view.find_child("MinimapLegendTitle", true, false).text == "Minimap legend", "phase14 minimap legend title resolves localized text")
 	var warning: Dictionary = view.warning_modal_payload("hardcore_zone", ["permadeath_review", "corpse_escrow"])
 	_expect(warning.get("requires_confirmation") == true, "phase14 production warning modal confirms hardcore risk")
 	_expect(warning.get("display_rule") == "icon_plus_label_plus_text_not_color_only", "phase14 production warning modal uses accessible display rule")

@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, Phase 14 minimap legend production-surface localization wiring across en_US/es_ES/fr_FR, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
 - Still internally fillable: additional localization/signature fixture coverage only when new GUI/content/visual manifest families are added by the roadmap.
 - External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -46,8 +46,9 @@
 - Priority: GUI implementation phase.
 
 ### Gap: Localization pipeline not implemented
-- Why: Phase 09 fixture only includes inline localization placeholders.
-- Recommended action: Add localization asset pipeline and validation.
+- Status update 2026-06-06: repo-level localization catalog and locale-bundle validation now cover required Phase 09/10/11/12/14/17/21 visible UI strings across en_US/es_ES/fr_FR with deterministic hashes and client non-canonical authority.
+- Status update 2026-06-07 production surface localization pass: the Phase 14 minimap legend production surface now has required catalog keys and Godot runtime lookup through `Phase21RepoLocalization`.
+- Remaining work: professional translation review, real-device text fitting, platform accessibility certification, and localization QA approval remain external evidence.
 - Priority: Before public alpha.
 
 ### Gap: Accessibility QA not performed

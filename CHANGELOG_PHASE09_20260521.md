@@ -20,6 +20,12 @@
 - No unversioned control files were overwritten.
 - Phase 09 output policy uses versioned filenames only.
 
+## 2026-06-07 - Repo Localization Surface Coverage
+
+- Added repo-level localization coverage for the Phase 14 minimap legend production surface through `phase14_production_surfaces`.
+- Added en_US/es_ES/fr_FR strings for minimap legend title, symbol, selected-cell, tooltip, and preview-authority labels.
+- Wired the Godot Phase 14 production UI surface controller to `Phase21RepoLocalization` while keeping localization client-side and non-canonical.
+
 ## Not Changed
 - No combat engine implementation.
 - No production GUI rendering implementation.

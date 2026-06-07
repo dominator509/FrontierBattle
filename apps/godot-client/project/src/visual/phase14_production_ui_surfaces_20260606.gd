@@ -2,6 +2,7 @@ extends Control
 class_name Phase14ProductionUiSurfaces20260606
 
 const StateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
+const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
 
 const AUTHORITY := "PHASE14_PRESENTATION_SURFACES_NOT_CANONICAL"
 const REQUIRED_SURFACES := [
@@ -61,6 +62,7 @@ const SURFACE_DEFINITIONS := {
 var surface_reports: Array[Dictionary] = []
 var scene_report: Dictionary = {}
 var _layout: VBoxContainer
+var _localization := Phase21RepoLocalization.new()
 
 func _ready() -> void:
 	_build_ui()
@@ -89,6 +91,7 @@ func build_surface_scene_report() -> Dictionary:
 			"required_control_count": definition.get("required_controls", []).size(),
 			"missing_controls": missing_controls,
 			"risk_states": definition.get("risk_states", []).duplicate(true),
+			"localization_keys": _surface_localization_keys(surface_id),
 			"uses_icon_label_text": true,
 			"color_only_indicators_allowed": false,
 			"canonical_authority": false,
@@ -102,6 +105,7 @@ func build_surface_scene_report() -> Dictionary:
 		"final_art_approval": false,
 		"surface_count": reports.size(),
 		"surfaces": reports,
+		"localization_snapshot": _localization.snapshot(_all_localization_keys()),
 		"blockers": _dedupe(blockers),
 		"warnings": ["local_visual_scene_evidence_not_platform_certification"]
 	}
@@ -181,7 +185,7 @@ func _add_surface(surface_id: String, definition: Dictionary) -> void:
 	panel.add_child(panel_layout)
 	var title := Label.new()
 	title.name = "SurfaceTitleLabel"
-	title.text = str(definition.get("title", surface_id))
+	title.text = _surface_title_text(surface_id, str(definition.get("title", surface_id)))
 	panel_layout.add_child(title)
 	for control_name in definition.get("required_controls", []):
 		var label := Label.new()
@@ -193,18 +197,47 @@ func _add_surface(surface_id: String, definition: Dictionary) -> void:
 
 func _control_text(surface_id: String, control_name: String) -> String:
 	if control_name == "AuthorityLabel":
-		return "Preview only - not canon"
+		return _text("phase14.production_surface.authority.preview_only", "Preview only - not canon")
 	if control_name == "MinimapLegendTitle":
-		return "Minimap legend"
+		return _text("phase14.production_surface.minimap_legend.title", "Minimap legend")
 	if control_name == "MinimapSymbolLabel":
-		return "Symbols pair with labels and colors"
+		return _text("phase14.production_surface.minimap_legend.symbols", "Symbols pair with labels and colors")
 	if control_name == "MinimapSelectedLabel":
-		return "Selected chunk is named in text"
+		return _text("phase14.production_surface.minimap_legend.selected", "Selected chunk is named in text")
 	if control_name == "MinimapTooltipLabel":
-		return "Tooltips include zone, safety, and anchor counts"
+		return _text("phase14.production_surface.minimap_legend.tooltips", "Tooltips include zone, safety, and anchor counts")
 	if control_name.contains("Risk") or control_name.contains("Warning"):
 		return surface_id + " risk is icon, label, and text"
 	return surface_id + " " + control_name
+
+func _surface_title_text(surface_id: String, fallback: String) -> String:
+	if surface_id == "minimap_legend_panel":
+		return _text("phase14.production_surface.minimap_legend.title", fallback)
+	return fallback
+
+func _surface_localization_keys(surface_id: String) -> Array[String]:
+	if surface_id == "minimap_legend_panel":
+		return [
+			"phase14.production_surface.minimap_legend.title",
+			"phase14.production_surface.minimap_legend.symbols",
+			"phase14.production_surface.minimap_legend.selected",
+			"phase14.production_surface.minimap_legend.tooltips"
+		]
+	if surface_id == "character_sheet":
+		return ["phase14.production_surface.authority.preview_only"]
+	return []
+
+func _all_localization_keys() -> Array[String]:
+	return [
+		"phase14.production_surface.minimap_legend.title",
+		"phase14.production_surface.minimap_legend.symbols",
+		"phase14.production_surface.minimap_legend.selected",
+		"phase14.production_surface.minimap_legend.tooltips",
+		"phase14.production_surface.authority.preview_only"
+	]
+
+func _text(key: String, fallback: String) -> String:
+	return _localization.text(key, fallback)
 
 func _hash(value: Variant) -> String:
 	return StateHasher.stable_hash(value)
