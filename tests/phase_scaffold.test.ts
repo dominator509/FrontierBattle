@@ -635,6 +635,7 @@ function buildPhase21GodotRuntimeSnapshotFixture(
     starting_area_count: 17,
     act_i_progression_preview_count: 16,
     parallax_destination_preview_count: 16,
+    origin_encounter_chain_count: 16,
     origin_pipeline_all_ok: true,
     handoff_matrix_all_ok: true,
     checks: [

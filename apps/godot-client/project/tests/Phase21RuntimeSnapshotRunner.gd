@@ -26,6 +26,7 @@ func _init() -> void:
 		"starting_area_count": origin_pipeline.get("starting_area_count", 0),
 		"act_i_progression_preview_count": origin_pipeline.get("act_i_progression_preview_count", 0),
 		"parallax_destination_preview_count": origin_pipeline.get("parallax_destination_preview_count", 0),
+		"origin_encounter_chain_count": origin_pipeline.get("origin_encounter_chain_count", 0),
 		"origin_pipeline_all_ok": origin_pipeline.get("all_origin_content_ok", false),
 		"handoff_matrix_all_ok": handoff_matrix.get("all_review_bound", false) == true and handoff_matrix.get("all_non_authoritative", false) == true,
 		"checks": [
@@ -53,6 +54,8 @@ func _init() -> void:
 		blockers.append("act_i_progression_preview_count_incomplete")
 	if int(report.get("parallax_destination_preview_count", 0)) < 16:
 		blockers.append("parallax_destination_preview_count_incomplete")
+	if int(report.get("origin_encounter_chain_count", 0)) < 16:
+		blockers.append("origin_encounter_chain_count_incomplete")
 	if report.get("origin_pipeline_all_ok") != true:
 		blockers.append("origin_pipeline_not_ok")
 	if report.get("handoff_matrix_all_ok") != true:

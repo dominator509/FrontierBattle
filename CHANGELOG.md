@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 21 Origin Encounter Chain Preview
+- Added deterministic multi-stage origin encounter chain previews for every world-backed start, covering arrival, mentor, exploration, first conflict, and safe-return aftermath stages.
+- Exposed encounter chain hashes through the full origin pipeline and Godot runtime snapshot gate.
+- Preserved preview-only client authority: official rewards, reputation, world-state, travel, validator/indexer approval, and settlement remain external/review-bound.
+
 ## 2026-06-07 - Phase 21 Contract Deployment Evidence Audit
 - Added `npm run contracts:deployment-evidence-audit` to bind Base Sepolia deployment artifacts, post-deploy reports, and source-verification reports into one deterministic local audit.
 - The audit verifies artifact hashes, deployment block/transaction consistency, required contract addresses, constructor args, verified source count, post-deploy bytecode observations, redaction, and no canon/settlement/release-approval authority.

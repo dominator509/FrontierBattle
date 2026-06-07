@@ -343,6 +343,11 @@ localized_runtime_surfaces = {
         'parallax_destination_hash',
         'can_apply_travel_locally',
         'on_chain_confirmation_required',
+        'phase21.origin_encounter_chain.v1',
+        'ORIGIN_ENCOUNTER_CHAIN_PREVIEW_NOT_CANONICAL',
+        'origin_encounter_chain_hash',
+        'beyond_first_conflict_stage_count',
+        'validator_review_required_for_official_resolution',
     ],
 }
 for surface_path, terms in localized_runtime_surfaces.items():
@@ -870,6 +875,7 @@ for term in [
     'progression_to_settlement',
     'editor_to_governance_review',
     'handoff_matrix_hash',
+    'origin_encounter_chain_snapshot',
     'creator_code_execution_allowed',
     'governance_transaction_submission_allowed',
 ]:
@@ -883,6 +889,7 @@ for term in [
     'origin_pipeline_hash_missing',
     'handoff_matrix_hash_missing',
     'parallax_destination_preview_count_incomplete',
+    'origin_encounter_chain_count_incomplete',
     'runtime_snapshot_is_headless_local_evidence_not_device_or_platform_approval',
 ]:
     assert term in runtime_snapshot_runner, f'Phase 21 runtime snapshot runner missing term: {term}'
@@ -894,6 +901,7 @@ for term in [
     'godot_runtime_snapshot_drift:flow_hash',
     'godot_runtime_snapshot_stable:origin_pipeline_hash',
     'godot_runtime_snapshot_pair_incomplete',
+    'origin_encounter_chain_count_incomplete',
     'godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval',
 ]:
     assert term in runtime_snapshot_cli, f'Phase 21 runtime snapshot CLI missing term: {term}'

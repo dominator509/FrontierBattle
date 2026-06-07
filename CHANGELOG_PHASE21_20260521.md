@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 21 Origin Encounter Chain Preview
+- Added `phase21.origin_encounter_chain.v1` to the origin production runtime for deterministic all-origin arrival, mentor, exploration, first-conflict, and safe-return aftermath stage previews.
+- The full origin pipeline and runtime snapshot evidence now export 16 origin encounter chain hashes and block missing encounter-chain coverage.
+- Godot headless scaffold and Phase 21 validation now cover partial/completed encounter chains, nonlethal resolution, post-conflict aftermath, high-risk conflict staging, and no local reward/reputation/world-state authority.
+
 ## 2026-06-07 - Phase 21 Contract Deployment Evidence Audit
 - Added `phase21.contract_deployment_evidence_audit.v1` and `npm run contracts:deployment-evidence-audit`.
 - The audit binds deployment artifact, post-deploy, and source-verification reports by artifact hash, deployment block/transaction hash, required contract addresses, constructor args, bytecode observations, verified source count, and redacted command evidence.

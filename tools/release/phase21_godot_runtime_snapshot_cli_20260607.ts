@@ -17,6 +17,7 @@ export interface Phase21GodotRuntimeSnapshot {
   starting_area_count: number;
   act_i_progression_preview_count: number;
   parallax_destination_preview_count: number;
+  origin_encounter_chain_count: number;
   origin_pipeline_all_ok: boolean;
   handoff_matrix_all_ok: boolean;
   checks: string[];
@@ -160,6 +161,7 @@ function validateSnapshot(
   if (snapshot.starting_area_count < 17) blockers.push(`starting_area_count_incomplete:${runId}`);
   if (snapshot.act_i_progression_preview_count < 16) blockers.push(`act_i_progression_preview_count_incomplete:${runId}`);
   if (snapshot.parallax_destination_preview_count < 16) blockers.push(`parallax_destination_preview_count_incomplete:${runId}`);
+  if (snapshot.origin_encounter_chain_count < 16) blockers.push(`origin_encounter_chain_count_incomplete:${runId}`);
   if (snapshot.origin_pipeline_all_ok !== true) blockers.push(`origin_pipeline_not_ok:${runId}`);
   if (snapshot.handoff_matrix_all_ok !== true) blockers.push(`handoff_matrix_not_ok:${runId}`);
   if (!blockers.some((blocker) => blocker.endsWith(`:${runId}`))) checks.push(`godot_runtime_snapshot_${runId}_validated`);

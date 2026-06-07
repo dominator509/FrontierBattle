@@ -454,6 +454,91 @@ func origin_start_presentation_snapshot(area_id: String) -> Dictionary:
 	snapshot["origin_start_presentation_hash"] = _hash(snapshot)
 	return snapshot
 
+func origin_encounter_chain_snapshot(area_id: String, completed_action_ids: Array = []) -> Dictionary:
+	load_canon_package()
+	var tutorial := _origin_start_tutorial(area_id)
+	var presentation := origin_start_presentation_snapshot(area_id)
+	var quest := act_i_content_snapshot(area_id)
+	var law := local_law_warning_snapshot(area_id)
+	var errors: Array[String] = []
+	if tutorial.is_empty():
+		errors.append("missing_origin_start_tutorial:" + area_id)
+	if presentation.get("ok") != true:
+		errors.append("origin_start_presentation_not_ready:" + area_id)
+	var action_set := {}
+	for action_id in completed_action_ids:
+		action_set[str(action_id)] = true
+	var variants_by_role := {}
+	for variant in presentation.get("encounter_variants", []):
+		variants_by_role[str(variant.get("role", ""))] = variant
+	for required_role in ["movement_tutorial", "mentor_dialogue", "first_conflict_tutorial"]:
+		if not variants_by_role.has(required_role):
+			errors.append("missing_encounter_variant_role:" + area_id + ":" + required_role)
+	var tutorial_encounter: Dictionary = tutorial.get("encounter_script", {})
+	if tutorial_encounter.is_empty():
+		errors.append("missing_tutorial_encounter_script:" + area_id)
+	var stages: Array[Dictionary] = [
+		_origin_encounter_stage("arrival_orientation", "arrival_briefing", "movement_tutorial", variants_by_role.get("movement_tutorial", {}), ["acknowledge_arrival"], action_set, "safe"),
+		_origin_encounter_stage("mentor_read", "mentor_contact", "mentor_dialogue", variants_by_role.get("mentor_dialogue", {}), ["speak_to_mentor"], action_set, "safe"),
+		_origin_encounter_stage("local_recon", "explore_origin_poi", "exploration_probe", {}, ["inspect_safe_return"], action_set, "warning_preview"),
+		_origin_encounter_stage("first_conflict", "resolve_first_conflict", "first_conflict_tutorial", variants_by_role.get("first_conflict_tutorial", {}), tutorial_encounter.get("tutorial_actions", []), action_set, "high_risk_confirm_required"),
+		_origin_encounter_stage("aftermath_safe_return", "safe_return_confirmed", "safe_return_anchor", {}, ["confirm_safe_return_anchor"], action_set, "safe")
+	]
+	var completed_stage_count := 0
+	var high_risk_stage_count := 0
+	var nonlethal_resolution_present := false
+	var beyond_first_conflict_stage_count := 0
+	var stage_hashes: Array[String] = []
+	for stage in stages:
+		if stage.get("complete") == true:
+			completed_stage_count += 1
+		if str(stage.get("risk_level", "")).contains("high_risk"):
+			high_risk_stage_count += 1
+		if stage.get("required_actions", []).has("nonlethal_finish"):
+			nonlethal_resolution_present = true
+		if stage.get("stage_id") == "aftermath_safe_return":
+			beyond_first_conflict_stage_count += 1
+		stage_hashes.append(str(stage.get("stage_hash", "")))
+	if beyond_first_conflict_stage_count < 1:
+		errors.append("missing_post_conflict_stage:" + area_id)
+	if not nonlethal_resolution_present:
+		errors.append("missing_nonlethal_resolution:" + area_id)
+	if high_risk_stage_count < 1:
+		errors.append("missing_high_risk_conflict_stage:" + area_id)
+	var preview_bindings: Dictionary = tutorial.get("local_law_preview_bindings", {})
+	var snapshot := {
+		"schema_version": "phase21.origin_encounter_chain.v1",
+		"client_authority": "ORIGIN_ENCOUNTER_CHAIN_PREVIEW_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"reward_authority": false,
+		"area_id": area_id,
+		"world_id": tutorial.get("world_id", ""),
+		"quest_id": quest.get("quest_id", ""),
+		"tutorial_script_id": tutorial.get("script_id", ""),
+		"encounter_id": tutorial_encounter.get("encounter_id", ""),
+		"stage_count": stages.size(),
+		"completed_stage_count": completed_stage_count,
+		"beyond_first_conflict_stage_count": beyond_first_conflict_stage_count,
+		"high_risk_stage_count": high_risk_stage_count,
+		"nonlethal_resolution_present": nonlethal_resolution_present,
+		"stage_hashes": stage_hashes,
+		"stages": stages,
+		"local_law_warning_keys": _dedupe(tutorial_encounter.get("law_warning_keys", []) + preview_bindings.get("warning_actions", []) + preview_bindings.get("hostile_actions", [])),
+		"law_hash": law.get("local_law_hash", ""),
+		"presentation_hash": presentation.get("origin_start_presentation_hash", ""),
+		"quest_state_hash": quest.get("quest_state_hash", ""),
+		"validator_review_required_for_official_resolution": true,
+		"indexer_review_required_for_official_resolution": true,
+		"can_apply_rewards_locally": false,
+		"can_apply_reputation_locally": false,
+		"can_apply_world_state_locally": false,
+		"errors": errors,
+		"ok": errors.is_empty() and presentation.get("ok") == true and quest.get("ok") == true and law.get("ok") == true
+	}
+	snapshot["origin_encounter_chain_hash"] = _hash(snapshot)
+	return snapshot
+
 func convergence_equation_snapshot(origin_world_id: String, player_state: Dictionary = {}) -> Dictionary:
 	load_canon_package()
 	var convergence: Dictionary = canon_package.get("convergence_equation", {})
@@ -570,6 +655,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	var collider_destination_previews: Array[Dictionary] = []
 	var renderer_snapshots: Array[Dictionary] = []
 	var presentation_snapshots: Array[Dictionary] = []
+	var encounter_chain_snapshots: Array[Dictionary] = []
 	for area in canon_package.get("starting_areas", []):
 		var area_id := str(area.get("id", ""))
 		if area_id == "":
@@ -589,6 +675,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 			collider_destination_previews.append(parallax_collider_destination_preview(str(area.get("world_id", "")), first_destination, {"party_level": 20, "completion_flags": ["first_origin_world_main_arc_complete"], "danger_warning_acknowledged": true, "return_anchor_confirmed": true}))
 			renderer_snapshots.append(origin_start_renderer_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
 			presentation_snapshots.append(origin_start_presentation_snapshot(area_id))
+			encounter_chain_snapshots.append(origin_encounter_chain_snapshot(area_id, ["acknowledge_arrival", "speak_to_mentor", "inspect_safe_return", "resolve_tutorial_conflict", "guard", "basic_attack", "nonlethal_finish", "confirm_safe_return_anchor"]))
 	var species_resolutions: Array[Dictionary] = [
 		resolve_origin_for_species("human_terran"),
 		resolve_origin_for_species("grey_alien"),
@@ -621,6 +708,7 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 	content_snapshots.append_array(collider_destination_previews)
 	content_snapshots.append_array(renderer_snapshots)
 	content_snapshots.append_array(presentation_snapshots)
+	content_snapshots.append_array(encounter_chain_snapshots)
 	content_snapshots.append_array(species_resolutions)
 	for item in content_snapshots:
 		all_ok = all_ok and item.get("ok") == true
@@ -648,6 +736,8 @@ func full_origin_pipeline_snapshot() -> Dictionary:
 		"origin_start_renderer_hashes": _hashes(renderer_snapshots, "origin_start_renderer_hash"),
 		"origin_start_presentation_count": presentation_snapshots.size(),
 		"origin_start_presentation_hashes": _hashes(presentation_snapshots, "origin_start_presentation_hash"),
+		"origin_encounter_chain_count": encounter_chain_snapshots.size(),
+		"origin_encounter_chain_hashes": _hashes(encounter_chain_snapshots, "origin_encounter_chain_hash"),
 		"origin_asset_ids": _origin_asset_ids(),
 		"all_origin_content_ok": all_ok,
 		"export_plumbing_only": true,
@@ -839,6 +929,33 @@ func _has_required_actions(action_set: Dictionary, required_actions: Array) -> b
 		if not action_set.has(str(action)):
 			return false
 	return true
+
+func _origin_encounter_stage(
+	stage_id: String,
+	objective_id: String,
+	role: String,
+	variant: Dictionary,
+	required_actions: Array,
+	action_set: Dictionary,
+	risk_level: String
+) -> Dictionary:
+	var complete := _has_required_actions(action_set, required_actions)
+	var stage := {
+		"stage_id": stage_id,
+		"objective_id": objective_id,
+		"role": role,
+		"variant_id": variant.get("variant_id", ""),
+		"trigger_step_id": variant.get("trigger_step_id", objective_id),
+		"risk_level": variant.get("risk_level", risk_level),
+		"required_actions": required_actions,
+		"complete": complete,
+		"preview_only": true,
+		"validator_review_required": true,
+		"can_apply_reward_locally": false,
+		"can_apply_world_state_locally": false
+	}
+	stage["stage_hash"] = _hash(stage)
+	return stage
 
 func _all_audio_cues_native(audio_cues: Array) -> bool:
 	if audio_cues.is_empty():
