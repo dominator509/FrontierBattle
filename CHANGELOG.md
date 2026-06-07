@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 21 Godot Runtime Snapshot Gate
+- Added a dedicated headless Godot runtime snapshot runner for the integrated Phase 21 default flow, origin production pipeline, and production scene handoff matrix.
+- Added `npm run release:godot-runtime-snapshot`, which runs the snapshot twice and blocks deterministic hash drift or canon/settlement authority drift.
+- Wired the snapshot gate into `release:local`, Vitest, and Phase 21 validation while keeping real-device QA, signed exports, store certification, and external approvals external.
+
 ## 2026-06-06 - Phase 21 Parallax Collider Destination Preview
 - Added `phase21.parallax_collider_destination_preview.v1` to the Godot origin runtime for selected destination validation, return-anchor confirmation, danger-warning acknowledgement, destination start resolution, and deterministic handoff hashes.
 - Added Parallax destination preview hashes to the full origin pipeline for every world start.

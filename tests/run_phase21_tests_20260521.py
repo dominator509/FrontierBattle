@@ -839,4 +839,35 @@ for term in [
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
 
+runtime_snapshot_runner = (ROOT / 'apps/godot-client/project/tests/Phase21RuntimeSnapshotRunner.gd').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_runtime_snapshot.v1',
+    'PHASE21_GODOT_RUNTIME_SNAPSHOT_NOT_CANONICAL',
+    'flow_hash_missing',
+    'origin_pipeline_hash_missing',
+    'handoff_matrix_hash_missing',
+    'parallax_destination_preview_count_incomplete',
+    'runtime_snapshot_is_headless_local_evidence_not_device_or_platform_approval',
+]:
+    assert term in runtime_snapshot_runner, f'Phase 21 runtime snapshot runner missing term: {term}'
+
+runtime_snapshot_cli = (ROOT / 'tools/release/phase21_godot_runtime_snapshot_cli_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_runtime_snapshot_cli.v1',
+    'non_canonical_godot_runtime_snapshot_evidence',
+    'godot_runtime_snapshot_drift:flow_hash',
+    'godot_runtime_snapshot_stable:origin_pipeline_hash',
+    'godot_runtime_snapshot_pair_incomplete',
+    'godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval',
+]:
+    assert term in runtime_snapshot_cli, f'Phase 21 runtime snapshot CLI missing term: {term}'
+
+package_json = (ROOT / 'package.json').read_text(encoding='utf-8')
+for term in [
+    'release:godot-runtime-snapshot',
+    'phase21_godot_runtime_snapshot_cli_20260607.ts',
+    'npm run release:godot-runtime-snapshot',
+]:
+    assert term in package_json, f'Phase 21 runtime snapshot package wiring missing term: {term}'
+
 print('Phase 21 validation passed: 11 check groups passed.')

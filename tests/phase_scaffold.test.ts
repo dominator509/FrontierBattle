@@ -193,6 +193,11 @@ import {
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import { runPhase21GodotExportedRuntimeDriftCli } from "../tools/release/phase21_godot_exported_runtime_drift_cli_20260605";
 import {
+  buildPhase21GodotRuntimeSnapshotCliReport,
+  runPhase21GodotRuntimeSnapshotCli,
+  type Phase21GodotRuntimeSnapshot,
+} from "../tools/release/phase21_godot_runtime_snapshot_cli_20260607";
+import {
   buildPhase21GodotWebExportSmokeReport,
   runPhase21GodotWebExportSmokeCli,
 } from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
@@ -602,6 +607,38 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
 
 function generateHash(text: string): string {
   return createHash("sha256").update(text).digest("hex");
+}
+
+function buildPhase21GodotRuntimeSnapshotFixture(
+  overrides: Partial<Phase21GodotRuntimeSnapshot> = {},
+): Phase21GodotRuntimeSnapshot {
+  return {
+    schema_version: "phase21.godot_runtime_snapshot.v1",
+    authority: "PHASE21_GODOT_RUNTIME_SNAPSHOT_NOT_CANONICAL",
+    canonical_authority: false,
+    settlement_authority: false,
+    status: "passed",
+    flow_hash: "sha256:" + "a".repeat(64),
+    origin_pipeline_hash: "sha256:" + "b".repeat(64),
+    handoff_matrix_hash: "sha256:" + "c".repeat(64),
+    species_resolution_count: 17,
+    starting_area_count: 17,
+    act_i_progression_preview_count: 16,
+    parallax_destination_preview_count: 16,
+    origin_pipeline_all_ok: true,
+    handoff_matrix_all_ok: true,
+    checks: [
+      "phase21_default_flow_executed",
+      "phase21_origin_pipeline_snapshot_emitted",
+      "phase21_handoff_matrix_snapshot_emitted",
+    ],
+    blockers: [],
+    warnings: [
+      "runtime_snapshot_is_headless_local_evidence_not_device_or_platform_approval",
+      "signed_platform_exports_and_external_approvals_remain_external",
+    ],
+    ...overrides,
+  };
 }
 
 function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarget[]) {
@@ -10761,6 +10798,82 @@ export_path="../../../../build/exports/production/index.html"
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs deterministic Phase 21 Godot runtime snapshots outside the scaffold harness", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-runtime-snapshot-"));
+    const outputPath = join(tempDir, "runtime-snapshot-report.json");
+    const snapshots = [
+      buildPhase21GodotRuntimeSnapshotFixture(),
+      buildPhase21GodotRuntimeSnapshotFixture(),
+    ];
+    const writtenSnapshots = new Map<string, string>();
+    try {
+      const report = await runPhase21GodotRuntimeSnapshotCli(
+        ["--project-path", "apps/godot-client/project", "--godot", "godot-test", "--out", outputPath, "--pretty"],
+        {
+          runCommand: async (_command, _args, _cwd, env) => {
+            const snapshotPath = String(env?.PHASE21_RUNTIME_SNAPSHOT_OUT);
+            const snapshot = snapshots[writtenSnapshots.size] ?? snapshots[0];
+            writtenSnapshots.set(snapshotPath, JSON.stringify(snapshot));
+            return { exitCode: 0, stdout: "ok", stderr: "" };
+          },
+          readText: async (path) => writtenSnapshots.get(path) ?? "",
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          makeTempDir: async () => tempDir,
+          removeDir: async () => undefined,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.canonicalAuthority).toBe(false);
+      expect(report.settlementAuthority).toBe(false);
+      expect(report.snapshotScript).toBe("res://tests/Phase21RuntimeSnapshotRunner.gd");
+      expect(report.snapshots).toHaveLength(2);
+      expect(report.checks).toContain("godot_runtime_snapshot_first_validated");
+      expect(report.checks).toContain("godot_runtime_snapshot_second_validated");
+      expect(report.checks).toContain("godot_runtime_snapshot_stable:flow_hash");
+      expect(report.checks).toContain("godot_runtime_snapshot_stable:origin_pipeline_hash");
+      expect(report.checks).toContain("godot_runtime_snapshot_stable:handoff_matrix_hash");
+      expect(report.blockers).toEqual([]);
+      expect(report.warnings).toContain("godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval");
+      expect(persisted).toContain("phase21.godot_runtime_snapshot_cli.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 Godot runtime snapshots when deterministic hashes drift", async () => {
+    const first = buildPhase21GodotRuntimeSnapshotFixture();
+    const second = {
+      ...buildPhase21GodotRuntimeSnapshotFixture(),
+      flow_hash: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    };
+    const writtenSnapshots = new Map<string, string>();
+
+    const report = await buildPhase21GodotRuntimeSnapshotCliReport(
+      { projectPath: "apps/godot-client/project", godotExecutable: "godot-test" },
+      {
+        runCommand: async (_command, _args, _cwd, env) => {
+          const snapshotPath = String(env?.PHASE21_RUNTIME_SNAPSHOT_OUT);
+          const snapshot = writtenSnapshots.size === 0 ? first : second;
+          writtenSnapshots.set(snapshotPath, JSON.stringify(snapshot));
+          return { exitCode: 0, stdout: "ok", stderr: "" };
+        },
+        readText: async (path) => writtenSnapshots.get(path) ?? "",
+        makeTempDir: async () => "frontier-runtime-snapshot-test",
+        removeDir: async () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("godot_runtime_snapshot_drift:flow_hash");
+    expect(report.blockers).not.toContain("godot_runtime_snapshot_drift:origin_pipeline_hash");
+    expect(report.canonicalAuthority).toBe(false);
   });
 
   it("serves and probes the exported Godot Web bundle with local COOP/COEP smoke", async () => {

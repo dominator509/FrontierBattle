@@ -43,6 +43,7 @@
     "security:evidence-package": "tsx tools/security/phase19_local_security_evidence_package_20260606.ts",
     "release:godot-export": "tsx tools/release/phase21_godot_export_execution_cli_20260531.ts",
     "release:godot-exported-runtime-drift": "tsx tools/release/phase21_godot_exported_runtime_drift_cli_20260605.ts",
+    "release:godot-runtime-snapshot": "tsx tools/release/phase21_godot_runtime_snapshot_cli_20260607.ts",
     "release:godot-web-browser-smoke": "tsx tools/release/phase21_godot_web_browser_smoke_cli_20260605.ts",
     "release:godot-platform-promotion": "tsx tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts",
     "release:godot-promotion-pipeline": "tsx tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts",
@@ -131,7 +132,7 @@
     "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "world:stress-validate": "tsx tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
     "world:content-breadth": "tsx tools/world/phase12_region_content_breadth_matrix_20260606.ts",
-    "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run build:godot:headless"
+    "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run release:godot-runtime-snapshot && npm run build:godot:headless"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

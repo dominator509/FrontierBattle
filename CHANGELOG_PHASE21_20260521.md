@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 21 Godot Runtime Snapshot Gate
+- Added `phase21.godot_runtime_snapshot.v1`, a dedicated headless Godot snapshot runner for the integrated default flow, origin production pipeline, and production scene handoff matrix.
+- Added `phase21.godot_runtime_snapshot_cli.v1` and `npm run release:godot-runtime-snapshot` to run the snapshot twice and reject deterministic hash drift or unsafe canon/settlement authority claims.
+- Wired the runtime snapshot into `release:local`, Vitest, and Phase 21 validation; real-device QA, platform/browser matrix evidence, signed exports, certification, and approvals remain external.
+
 ## 2026-06-06 - Phase 21 Parallax Collider Destination Preview
 - Added `phase21.parallax_collider_destination_preview.v1` to the origin production runtime for approved-destination checks, danger-warning acknowledgement, return-anchor confirmation, destination starting-area resolution, and deterministic destination handoff hashes.
 - The full origin pipeline now includes Parallax destination preview hashes for every world start.
