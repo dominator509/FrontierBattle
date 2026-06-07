@@ -88,6 +88,18 @@
       "contentHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
     },
     {
+      "evidenceId": "phase18_chunk_streaming_stress_telemetry",
+      "category": "chunk_streaming_telemetry_stress",
+      "path": "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd",
+      "contentHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "evidenceMarkers": [
+        "phase18.chunk_streaming_stress_telemetry.v1",
+        "phase12.chunk_stream_stress_snapshot.v1",
+        "chunk_streaming_stress_telemetry_is_local_diagnostic_only",
+        "production_telemetry_upload_requires_deployed_privacy_approval"
+      ]
+    },
+    {
       "evidenceId": "phase21_managed_secret_storage_gate",
       "category": "managed_secret_gate",
       "path": "tools/security/phase21_managed_secret_storage_gate_20260526.ts",

@@ -33,9 +33,19 @@ export const PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES = [
   "gameplay_breadth",
   "world_streaming_stress",
   "telemetry_crash_paths",
+  "chunk_streaming_telemetry_stress",
   "managed_secret_gate",
   "external_scan_gate",
 ] as const;
+
+const PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS: Partial<Record<Phase19SecurityEvidenceCategory, string[]>> = {
+  chunk_streaming_telemetry_stress: [
+    "phase18.chunk_streaming_stress_telemetry.v1",
+    "phase12.chunk_stream_stress_snapshot.v1",
+    "chunk_streaming_stress_telemetry_is_local_diagnostic_only",
+    "production_telemetry_upload_requires_deployed_privacy_approval",
+  ],
+};
 
 export const PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES = [
   "completed_smart_contract_audit",
@@ -100,6 +110,7 @@ export interface Phase19LocalSecurityEvidenceRef {
   category: Phase19SecurityEvidenceCategory;
   path: string;
   contentHash: string;
+  evidenceMarkers?: string[];
 }
 
 export interface Phase19LocalSecurityEvidenceReport {
@@ -222,6 +233,13 @@ export function evaluatePhase19LocalSecurityEvidencePackage(
     }
     if (!ref.path?.trim()) blockers.push(`${prefix}:path_missing`);
     if (!SHA256_PATTERN.test(ref.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    const requiredMarkers = PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS[ref.category] ?? [];
+    if (requiredMarkers.length > 0) {
+      const evidenceMarkers = Array.isArray(ref.evidenceMarkers) ? ref.evidenceMarkers : [];
+      const missingMarkers = requiredMarkers.filter((marker) => !evidenceMarkers.includes(marker));
+      if (missingMarkers.length === 0) checks.push(`${prefix}:required_markers_present`);
+      else blockers.push(`${prefix}:required_markers_missing`);
+    }
   }
 
   const disclosedExternalBoundaries = Array.isArray(input.externalBoundaries) ? input.externalBoundaries.slice().sort() : [];

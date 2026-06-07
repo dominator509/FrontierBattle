@@ -97,6 +97,9 @@ for term in [
     'transport_simulation',
     'world_streaming_stress',
     'telemetry_crash_paths',
+    'chunk_streaming_telemetry_stress',
+    'phase18.chunk_streaming_stress_telemetry.v1',
+    'production_telemetry_upload_requires_deployed_privacy_approval',
     'completed_smart_contract_audit',
     'legal_security_privacy_signoff',
     '"auditAuthority": false',
@@ -110,6 +113,8 @@ for term in [
     'local_security_evidence_package_is_not_audit_evidence',
     'package_claims_audit_authority',
     'package_claims_release_approval',
+    'required_markers_missing',
+    'chunk_streaming_telemetry_stress',
     'redactSecretScanReport',
 ]:
     assert term in security_evidence_tool, f'Missing local security evidence tool term: {term}'

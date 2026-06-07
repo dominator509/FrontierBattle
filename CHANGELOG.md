@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 19 Chunk Telemetry Stress Evidence
+- Added `chunk_streaming_telemetry_stress` as a required Phase 19 local security evidence category.
+- Extended the Phase 19 evidence package validator to require Phase 18 chunk-streaming telemetry markers for the Phase 12 stress snapshot bridge and to block marker drift.
+- Kept production penetration testing, live multiplayer load/desync tests, mobile device profiling, audits, and legal/security/privacy signoff external.
+
 ## 2026-06-07 - Phase 18 Chunk Streaming Stress Telemetry
 - Added a Godot `phase18.chunk_streaming_stress_telemetry.v1` payload builder that converts Phase 12 chunk-streaming stress snapshots into privacy-safe local diagnostics.
 - Extended Godot scaffold plus Phase 18/21 validation markers so over-budget chunk, memory, and minimap blockers are telemetry-visible without canon, settlement, reward, location-settlement, or production-upload authority.

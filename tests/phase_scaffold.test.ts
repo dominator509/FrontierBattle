@@ -9986,6 +9986,9 @@ describe("Phase scaffold authority boundaries", () => {
       managedSecretStatus: "ready_for_secret_provisioning",
       externalScanAuditStatus: "ready_for_external_scan_rehearsal",
     });
+    expect(report.checks).toContain(
+      "local_security_evidence_ref:phase18_chunk_streaming_stress_telemetry:required_markers_present",
+    );
     expect(report.warnings).toContain("local_security_evidence_package_is_not_audit_evidence");
     expect(report.warnings).toContain("local_security_evidence_package_is_not_release_approval");
   });
@@ -10016,6 +10019,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("external_security_boundaries_missing");
     expect(report.missingEvidenceCategories).toEqual(["telemetry_crash_paths"]);
     expect(report.missingExternalBoundaries).toEqual([PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES[0]]);
+  });
+
+  it("blocks Phase 19 local security evidence when chunk streaming telemetry markers drift", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.map((entry) =>
+      entry.category === "chunk_streaming_telemetry_stress"
+        ? {
+            ...entry,
+            evidenceMarkers: ["phase18.chunk_streaming_stress_telemetry.v1"],
+          }
+        : entry,
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "local_security_evidence_ref:phase18_chunk_streaming_stress_telemetry:required_markers_missing",
+    );
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.auditAuthority).toBe(false);
   });
 
   it("runs the Phase 19 local security evidence CLI with redacted secret-scan excerpts", async () => {

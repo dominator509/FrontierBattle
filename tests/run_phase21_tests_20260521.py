@@ -507,6 +507,9 @@ for term in [
     'gameplay_breadth',
     'world_streaming_stress',
     'telemetry_crash_paths',
+    'chunk_streaming_telemetry_stress',
+    'phase18.chunk_streaming_stress_telemetry.v1',
+    'production_telemetry_upload_requires_deployed_privacy_approval',
     'completed_smart_contract_audit',
     'production_penetration_test',
     'legal_security_privacy_signoff',
@@ -523,6 +526,8 @@ for term in [
     'managed_secret_gate_ready',
     'external_scan_audit_gate_ready_for_rehearsal',
     'package_claims_audit_authority',
+    'required_markers_missing',
+    'chunk_streaming_telemetry_stress',
     'redactSecretScanReport',
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'

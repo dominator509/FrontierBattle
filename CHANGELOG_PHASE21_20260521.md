@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 19 Chunk Telemetry Stress Evidence
+- Added `chunk_streaming_telemetry_stress` to the Phase 19 local security evidence package requirements.
+- The evidence package now binds the Phase 18 chunk-streaming stress telemetry bridge to required schema/privacy/authority markers and blocks marker drift before local security packaging passes.
+- Wired Vitest plus Phase 19 and Phase 21 validation markers while preserving smart-contract audits, production penetration testing, live load/desync tests, mobile profiling, deployed anti-cheat, and legal/security/privacy signoff as external evidence.
+
 ## 2026-06-07 - Phase 18 Chunk Streaming Stress Telemetry
 - Added `build_chunk_streaming_stress_payload()` to `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd`.
 - The payload converts Phase 12 `phase12.chunk_stream_stress_snapshot.v1` records into `phase18.chunk_streaming_stress_telemetry.v1` local diagnostics, preserving source `stress_hash`, blocker lists, memory/minimap/chunk counts, privacy redaction, and deterministic telemetry hashes.
