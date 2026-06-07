@@ -70,6 +70,12 @@ for marker in [
     "fetch_chunk_from_file",
     "fetch_chunk_from_catalog",
     "stream_neighbor_ring",
+    "streaming_stress_snapshot",
+    "phase12.chunk_stream_stress_snapshot.v1",
+    "phase12_chunk_stream_stress_snapshot_emitted",
+    "phase12_streaming_stress_preserves_non_canonical_boundary",
+    "stress_memory_budget_exceeded",
+    "local_preview_only_requires_canon_approval",
     "chunk_fetch_is_local_rehearsal_not_cdn_or_canonical_evidence",
     "phase12_chunk_streamer_preserves_non_canonical_boundary",
 ]:

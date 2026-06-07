@@ -181,6 +181,91 @@ func streaming_snapshot() -> Dictionary:
 		"warnings": ["loaded_chunks_are_client_cache_not_canonical_world_state"]
 	}
 
+func streaming_stress_snapshot(origin_chunk_key: String, catalog: Dictionary = {}, platform_profile: Dictionary = {}) -> Dictionary:
+	var max_new_chunks := int(platform_profile.get("max_new_chunks", platform_profile.get("maxLoadedChunks", 8)))
+	var ring := stream_neighbor_ring(origin_chunk_key, catalog, max_new_chunks)
+	var loaded_keys: Array[String] = []
+	for key in loaded_chunks.keys():
+		loaded_keys.append(str(key))
+	loaded_keys.sort()
+	var tile_count := 0
+	var anchor_count := 0
+	var minimap_cells: Array[Dictionary] = []
+	for chunk_key in loaded_keys:
+		var chunk: Dictionary = loaded_chunks.get(chunk_key, {})
+		var coordinate: Dictionary = chunk.get("coordinate", {})
+		tile_count += chunk.get("tiles", []).size()
+		anchor_count += chunk.get("poi_anchors", []).size()
+		anchor_count += chunk.get("encounter_anchors", []).size()
+		anchor_count += chunk.get("event_anchors", []).size()
+		minimap_cells.append({
+			"chunk_key": chunk_key,
+			"zone_id": str(chunk.get("zone_id", "")),
+			"safety": str(chunk.get("safety", "unknown")),
+			"chunk_x": int(coordinate.get("chunk_x", 0)),
+			"chunk_y": int(coordinate.get("chunk_y", 0)),
+			"symbol": _stress_minimap_symbol(chunk),
+			"hidden_content_omitted": true
+		})
+	var tile_bytes := int(platform_profile.get("tile_bytes", 96))
+	var anchor_bytes := int(platform_profile.get("anchor_bytes", 256))
+	var chunk_overhead_bytes := int(platform_profile.get("chunk_overhead_bytes", 512))
+	var minimap_bytes := int(platform_profile.get("minimap_bytes", 48))
+	var estimated_bytes := (tile_count * tile_bytes) + (anchor_count * anchor_bytes) + (loaded_keys.size() * chunk_overhead_bytes) + (minimap_cells.size() * minimap_bytes)
+	var blockers: Array[String] = []
+	if not ring.get("ok", false):
+		blockers.append_array(ring.get("blockers", []))
+	var max_loaded_chunks := int(platform_profile.get("max_loaded_chunks", platform_profile.get("maxLoadedChunks", 32)))
+	var max_estimated_bytes := int(platform_profile.get("max_estimated_bytes", platform_profile.get("maxEstimatedBytes", 1024 * 1024)))
+	var max_minimap_cells := int(platform_profile.get("max_minimap_cells", platform_profile.get("maxMinimapCells", 64)))
+	if loaded_keys.size() > max_loaded_chunks:
+		blockers.append("stress_loaded_chunk_budget_exceeded")
+	if estimated_bytes > max_estimated_bytes:
+		blockers.append("stress_memory_budget_exceeded")
+	if minimap_cells.size() > max_minimap_cells:
+		blockers.append("stress_minimap_cell_budget_exceeded")
+	var stress_basis := {
+		"origin_chunk_key": origin_chunk_key,
+		"loaded_chunk_keys": loaded_keys,
+		"tile_count": tile_count,
+		"anchor_count": anchor_count,
+		"estimated_bytes": estimated_bytes,
+		"minimap_cells": minimap_cells,
+		"platform_profile": platform_profile
+	}
+	var report := {
+		"schema_version": "phase12.chunk_stream_stress_snapshot.v1",
+		"authority": AUTHORITY,
+		"origin_chunk_key": origin_chunk_key,
+		"loaded_chunk_keys": loaded_keys,
+		"loaded_chunk_count": loaded_keys.size(),
+		"tile_count": tile_count,
+		"anchor_count": anchor_count,
+		"minimap_cell_count": minimap_cells.size(),
+		"estimated_bytes": estimated_bytes,
+		"max_loaded_chunks": max_loaded_chunks,
+		"max_estimated_bytes": max_estimated_bytes,
+		"max_minimap_cells": max_minimap_cells,
+		"ring_report": ring,
+		"minimap_cells": minimap_cells,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"procedural_preview_authority": "local_preview_only_requires_canon_approval",
+		"checks": [
+			"phase12_chunk_stream_stress_snapshot_emitted",
+			"phase12_streaming_stress_preserves_non_canonical_boundary"
+		],
+		"blockers": blockers.duplicate(),
+		"warnings": [
+			"chunk_stream_stress_is_local_headless_evidence_not_device_performance",
+			"loaded_chunks_are_client_cache_not_canonical_world_state"
+		]
+	}
+	report["ok"] = report.get("blockers", []).is_empty()
+	report["stress_hash"] = _stable_hash(stress_basis)
+	last_stream_report = report
+	return report
+
 func unload_chunk(chunk_key: String) -> void:
 	loaded_chunks.erase(chunk_key)
 
@@ -204,3 +289,23 @@ func _valid_sha256(value: String) -> bool:
 
 func _redact_path(file_path: String) -> String:
 	return "<redacted>/" + file_path.get_file()
+
+func _stress_minimap_symbol(chunk: Dictionary) -> String:
+	if chunk.get("encounter_anchors", []).size() > 0:
+		return "!"
+	if chunk.get("poi_anchors", []).size() > 0:
+		return "+"
+	var safety := str(chunk.get("safety", "unknown"))
+	if safety == "hardcore":
+		return "H"
+	if safety == "hostile" or safety == "war":
+		return "W"
+	if safety == "frontier":
+		return "F"
+	return "."
+
+func _stable_hash(value: Variant) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(JSON.stringify(value).to_utf8_buffer())
+	return "sha256:" + context.finish().hex_encode()

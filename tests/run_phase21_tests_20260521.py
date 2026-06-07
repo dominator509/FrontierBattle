@@ -917,6 +917,19 @@ for term in [
 ]:
     assert term in runtime_snapshot_cli, f'Phase 21 runtime snapshot CLI missing term: {term}'
 
+phase12_chunk_streamer = (ROOT / 'engine/world-runtime/phase12_chunk_streamer_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'streaming_stress_snapshot',
+    'phase12.chunk_stream_stress_snapshot.v1',
+    'phase12_chunk_stream_stress_snapshot_emitted',
+    'phase12_streaming_stress_preserves_non_canonical_boundary',
+    'stress_loaded_chunk_budget_exceeded',
+    'stress_memory_budget_exceeded',
+    'stress_minimap_cell_budget_exceeded',
+    'local_preview_only_requires_canon_approval',
+]:
+    assert term in phase12_chunk_streamer, f'Phase 12 chunk streamer stress snapshot missing term: {term}'
+
 package_json = (ROOT / 'package.json').read_text(encoding='utf-8')
 for term in [
     'release:godot-runtime-snapshot',

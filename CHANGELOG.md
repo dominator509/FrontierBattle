@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 12 Chunk Streaming Stress Snapshot
+- Added a Godot `phase12.chunk_stream_stress_snapshot.v1` report for local chunk-streaming stress evidence over origin/neighbor-ring loading, memory budgets, minimap cells, deterministic hashes, and over-budget blockers.
+- Extended Godot scaffold plus Phase 12/21 validation markers for the stress snapshot.
+- Kept exported-build/device profiling, CDN-backed content loading, canonical location settlement, and platform performance approval external.
+
 ## 2026-06-07 - Phase 07 Settlement Registry Invariants
 - Added Foundry invariant coverage for SettlementRegistry records, participant flags, duplicate-session rejection, validator authorization, unauthorized mutation attempts, and economy balance mirrors.
 - Extended Phase 07 and Phase 21 validation markers so the settlement invariant harness is required by local gates.

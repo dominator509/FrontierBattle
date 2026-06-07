@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 12 Chunk Streaming Stress Snapshot
+- Added `streaming_stress_snapshot()` to the Phase 12 Godot chunk streamer.
+- The snapshot emits local headless stress evidence for origin/neighbor-ring loading, loaded chunk counts, tile/anchor/minimap counts, memory estimates, platform budget blockers, deterministic `stress_hash`, and non-canonical/procedural-preview authority boundaries.
+- Wired Godot scaffold plus Phase 12 and Phase 21 validation markers while preserving exported-build/device performance profiling, CDN-backed content loading, canonical location settlement, and platform approval as external evidence.
+
 ## 2026-06-07 - Phase 07 Settlement Registry Invariants
 - Added `SettlementRegistryInvariantHandler` and `SettlementRegistryInvariantTest` to the Foundry invariant suite.
 - The new invariants fuzz governance and approved-validator settlements, duplicate-session attempts, adversary record attempts, validator updates, participant flags, record field consistency, and economy balance mirror consistency.

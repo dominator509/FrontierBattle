@@ -1724,6 +1724,33 @@ func _test_phase12_chunk_streamer_local_fetch_runtime() -> void:
 	_expect(snapshot.get("authority") == "CLIENT_CHUNK_STREAMER_NOT_CANONICAL", "phase12 chunk streamer declares non-canonical authority")
 	_expect(int(snapshot.get("loaded_chunk_count", 0)) >= 3, "phase12 chunk streamer snapshot counts loaded local chunks")
 	_expect(snapshot.get("settlement_authority") == false, "phase12 chunk streamer has no settlement authority")
+	var stress_streamer = _load_repo_script("engine/world-runtime/phase12_chunk_streamer_20260521.gd").new()
+	var stress_snapshot: Dictionary = stress_streamer.streaming_stress_snapshot(str(origin.get("chunk_key")), catalog, {
+		"max_loaded_chunks": 4,
+		"max_estimated_bytes": 32_000,
+		"max_minimap_cells": 4,
+		"max_new_chunks": 4
+	})
+	_expect(stress_snapshot.get("schema_version") == "phase12.chunk_stream_stress_snapshot.v1", "phase12 chunk streamer emits stress snapshot schema")
+	_expect(stress_snapshot.get("ok") == true, "phase12 chunk streamer stress snapshot fits local budget")
+	_expect(stress_snapshot.get("authority") == "CLIENT_CHUNK_STREAMER_NOT_CANONICAL", "phase12 chunk streamer stress snapshot is non-canonical")
+	_expect(stress_snapshot.get("canonical_authority") == false, "phase12 chunk streamer stress snapshot blocks canonical authority")
+	_expect(stress_snapshot.get("settlement_authority") == false, "phase12 chunk streamer stress snapshot blocks settlement authority")
+	_expect(int(stress_snapshot.get("loaded_chunk_count", 0)) == 2, "phase12 chunk streamer stress snapshot counts origin plus neighbor")
+	_expect(int(stress_snapshot.get("minimap_cell_count", 0)) == int(stress_snapshot.get("loaded_chunk_count", 0)), "phase12 chunk streamer stress snapshot projects one minimap cell per chunk")
+	_expect(str(stress_snapshot.get("stress_hash", "")).begins_with("sha256:"), "phase12 chunk streamer stress snapshot emits deterministic hash")
+	_expect(stress_snapshot.get("procedural_preview_authority") == "local_preview_only_requires_canon_approval", "phase12 chunk streamer stress snapshot keeps procedural previews approval-bound")
+	_expect(stress_snapshot.get("checks", []).has("phase12_streaming_stress_preserves_non_canonical_boundary"), "phase12 chunk streamer stress snapshot reports authority boundary")
+	var over_budget_snapshot: Dictionary = stress_streamer.streaming_stress_snapshot(str(origin.get("chunk_key")), catalog, {
+		"max_loaded_chunks": 1,
+		"max_estimated_bytes": 128,
+		"max_minimap_cells": 1,
+		"max_new_chunks": 4
+	})
+	_expect(over_budget_snapshot.get("ok") == false, "phase12 chunk streamer stress snapshot blocks over-budget profiles")
+	_expect(over_budget_snapshot.get("blockers", []).has("stress_loaded_chunk_budget_exceeded"), "phase12 chunk streamer stress snapshot reports chunk budget blocker")
+	_expect(over_budget_snapshot.get("blockers", []).has("stress_memory_budget_exceeded"), "phase12 chunk streamer stress snapshot reports memory budget blocker")
+	_expect(over_budget_snapshot.get("blockers", []).has("stress_minimap_cell_budget_exceeded"), "phase12 chunk streamer stress snapshot reports minimap budget blocker")
 
 func _test_network_session_replay_desync_boundaries() -> void:
 	var relay = _load_repo_script("engine/network-runtime/phase15_command_relay_client_20260521.gd").new()

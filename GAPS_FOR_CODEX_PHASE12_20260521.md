@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, and presentation profiles.
+- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, Godot chunk-streaming stress snapshots with memory/minimap budget blockers, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, and presentation profiles.
 - Still internally fillable: additional region content fixture breadth only when new authored map/layout formats or production tuning targets are added by the roadmap.
 - External evidence required: durable content-addressed asset hosting, deployed client loading, device memory profiling, networked/canonical location settlement, and platform performance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -19,8 +19,9 @@
 - Status update 2026-05-27: Godot headless runtime validation now includes `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`.
 - The mounted Phase 12 world map view loads region manifests, renders chunk/tile grids, projects minimap summaries, previews travel warnings for dangerous zone transitions, exposes validation-bound encounter anchors as non-canonical client cache state, verifies content-addressed asset package references for local client loading, builds non-canonical Phase 10 combat-session handoff previews, and estimates loaded-chunk memory budgets.
 - Status update 2026-06-06 chunk streaming pass: `engine/world-runtime/phase12_chunk_streamer_20260521.gd` now fetches local chunk JSON files and in-memory chunk catalogs, validates schema/key/content-hash/authority boundaries, streams neighbor rings, emits non-canonical fetch/stream/snapshot reports, and is covered by Godot headless validation.
+- Status update 2026-06-07 stress snapshot pass: `engine/world-runtime/phase12_chunk_streamer_20260521.gd` now emits `phase12.chunk_stream_stress_snapshot.v1` local headless evidence for origin/neighbor-ring loading, tile/anchor/minimap counts, memory estimates, deterministic stress hashes, non-canonical/procedural-preview authority boundaries, and explicit loaded-chunk/memory/minimap over-budget blockers.
 - Remaining work: editor visual polish, durable CDN/content-addressed storage fetch, exported-build/device chunk-streaming performance evidence, production combat-session launch/return flow, networked/canonical location settlement, and platform/device memory-budget testing.
-- No exported-build/device performance-tested chunk streaming.
+- No exported-build/device performance-tested chunk streaming; the stress snapshot is local headless evidence only.
 - Status update 2026-06-06: `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` now renders a native `MinimapGrid` with safety color tokens, text symbols, tooltips, deterministic `phase12.minimap_render.v1` snapshots, and explicit no-canonical/no-settlement authority.
 - No mobile/web memory budget testing beyond local loaded-chunk estimate coverage.
 
