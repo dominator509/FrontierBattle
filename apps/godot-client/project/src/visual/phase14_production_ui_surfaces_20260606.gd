@@ -9,7 +9,8 @@ const REQUIRED_SURFACES := [
 	"tactical_hud",
 	"map_overlay",
 	"character_sheet",
-	"inventory_risk_panel"
+	"inventory_risk_panel",
+	"minimap_legend_panel"
 ]
 
 const SURFACE_DEFINITIONS := {
@@ -47,6 +48,13 @@ const SURFACE_DEFINITIONS := {
 		"role": "ownership_and_loss_readability",
 		"required_controls": ["InventoryRiskLabel", "CorpseEscrowLabel", "GhostGuardianLabel", "StorageSafetyLabel"],
 		"risk_states": ["at_risk_inventory", "corpse_escrow", "ghost_guardian", "contraband"]
+	},
+	"minimap_legend_panel": {
+		"node_name": "MinimapLegendSurface",
+		"title": "Minimap Legend",
+		"role": "world_map_symbol_readability",
+		"required_controls": ["MinimapLegendTitle", "MinimapSymbolLabel", "MinimapSelectedLabel", "MinimapTooltipLabel"],
+		"risk_states": ["frontier_zone", "hostile_zone", "hardcore_zone", "hidden_content_omitted"]
 	}
 }
 
@@ -117,6 +125,24 @@ func warning_modal_payload(risk_state: String, consequence_keys: Array = []) -> 
 	payload["warning_payload_hash"] = _hash(payload)
 	return payload
 
+func minimap_legend_payload(minimap_render: Dictionary) -> Dictionary:
+	var payload := {
+		"schema_version": "phase14.minimap_legend_payload.v1",
+		"authority": AUTHORITY,
+		"source_schema_version": str(minimap_render.get("schema_version", "")),
+		"source_minimap_render_hash": str(minimap_render.get("minimap_render_hash", "")),
+		"source_legend_hash": str(minimap_render.get("legend_hash", "")),
+		"legend": minimap_render.get("legend", []).duplicate(true) if minimap_render.get("legend", []) is Array else [],
+		"selected_cell_label": str(minimap_render.get("selected_cell_label", "")),
+		"display_rule": "symbol_label_tooltip_not_color_only",
+		"hidden_content_omitted": true,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"final_art_approval": false
+	}
+	payload["minimap_legend_payload_hash"] = _hash(payload)
+	return payload
+
 func surface_snapshot() -> Dictionary:
 	if scene_report.is_empty():
 		scene_report = build_surface_scene_report()
@@ -168,6 +194,14 @@ func _add_surface(surface_id: String, definition: Dictionary) -> void:
 func _control_text(surface_id: String, control_name: String) -> String:
 	if control_name == "AuthorityLabel":
 		return "Preview only - not canon"
+	if control_name == "MinimapLegendTitle":
+		return "Minimap legend"
+	if control_name == "MinimapSymbolLabel":
+		return "Symbols pair with labels and colors"
+	if control_name == "MinimapSelectedLabel":
+		return "Selected chunk is named in text"
+	if control_name == "MinimapTooltipLabel":
+		return "Tooltips include zone, safety, and anchor counts"
 	if control_name.contains("Risk") or control_name.contains("Warning"):
 		return surface_id + " risk is icon, label, and text"
 	return surface_id + " " + control_name

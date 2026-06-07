@@ -14,6 +14,8 @@
 - Added visual style manifest schema and dev fixture.
 - Added GDScript visual runtime scaffolds for tokens, theme manifest loading, warning visuals, tactical board visuals, universe-map visuals, accessibility settings, icon registry, avatar preview, visual manifest verification, and debug overlay.
 - Added Phase 14 validation tests.
+- Added Phase 21 follow-up local evidence for the roadmap-backed production UI surface set, including warning modal, tactical HUD, map overlay, character sheet, inventory risk panel, and minimap legend panel surfaces.
+- Added `phase14.minimap_legend_payload.v1` to bind Phase 12 minimap render/legend hashes into non-final-art visual surface evidence without hidden-content reveal, canon authority, or settlement authority.
 
 ## Updated Through Versioned Docs Only
 - Added `ROADMAP_STATUS_PHASE14_20260521.md`.
@@ -27,7 +29,7 @@
 
 ## Not Completed
 - Final production art.
-- Final UI scenes.
+- Final platform-approved UI scenes.
 - Final animation/audio/brand package.
 - Godot editor/runtime validation.
 - Full accessibility certification.

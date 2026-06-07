@@ -106,7 +106,12 @@ for phrase in [
     "map_overlay",
     "character_sheet",
     "inventory_risk_panel",
+    "minimap_legend_panel",
+    "MinimapLegendSurface",
     "icon_plus_label_plus_text_not_color_only",
+    "phase14.minimap_legend_payload.v1",
+    "symbol_label_tooltip_not_color_only",
+    "hidden_content_omitted",
     "surface_scene_hash",
     "final_art_approval",
 ]:

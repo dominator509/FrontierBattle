@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 14 Minimap Legend Visual Surface
+- Added `minimap_legend_panel` to the Phase 14 production UI surface controller so Phase 12 minimap legend/readability polish is represented in the production-style visual surface set.
+- Added `phase14.minimap_legend_payload.v1` evidence that binds Phase 12 minimap render and legend hashes while requiring symbol-plus-label-plus-tooltip display and omitting hidden content.
+- Kept final art approval, real-device accessibility review, platform UX certification, and signed/platform-approved exports external.
+
 ## 2026-06-07 - Phase 18 Minimap Render Telemetry
 - Added `phase18.minimap_render_telemetry.v1` local diagnostics that bind Phase 12 minimap render hashes, legend hashes, semantic cell labels, bounds, safety counts, and selected-cell state without revealing hidden content.
 - Bound the minimap telemetry surface into the Phase 19 local security evidence package and release-manifest security evidence validation.

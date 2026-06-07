@@ -1310,7 +1310,7 @@ func _test_phase14_production_ui_surfaces_scene() -> void:
 	_expect(report.get("canonical_authority") == false, "phase14 production UI surfaces cannot be canonical")
 	_expect(report.get("settlement_authority") == false, "phase14 production UI surfaces cannot settle")
 	_expect(report.get("final_art_approval") == false, "phase14 production UI surfaces do not claim final art")
-	_expect(int(report.get("surface_count", 0)) == 5, "phase14 production UI surfaces cover five required surfaces")
+	_expect(int(report.get("surface_count", 0)) == 6, "phase14 production UI surfaces cover six required surfaces")
 	_expect(str(report.get("surface_scene_hash", "")).begins_with("sha256:"), "phase14 production UI surfaces emit deterministic hash")
 	var surface_ids: Array[String] = []
 	for surface in report.get("surfaces", []):
@@ -1323,10 +1323,31 @@ func _test_phase14_production_ui_surfaces_scene() -> void:
 	_expect(surface_ids.has("map_overlay"), "phase14 production UI surfaces include map overlay")
 	_expect(surface_ids.has("character_sheet"), "phase14 production UI surfaces include character sheet")
 	_expect(surface_ids.has("inventory_risk_panel"), "phase14 production UI surfaces include inventory risk panel")
+	_expect(surface_ids.has("minimap_legend_panel"), "phase14 production UI surfaces include minimap legend panel")
 	var warning: Dictionary = view.warning_modal_payload("hardcore_zone", ["permadeath_review", "corpse_escrow"])
 	_expect(warning.get("requires_confirmation") == true, "phase14 production warning modal confirms hardcore risk")
 	_expect(warning.get("display_rule") == "icon_plus_label_plus_text_not_color_only", "phase14 production warning modal uses accessible display rule")
 	_expect(str(warning.get("warning_payload_hash", "")).begins_with("sha256:"), "phase14 production warning modal emits deterministic hash")
+	var minimap_render := {
+		"schema_version": "phase12.minimap_render.v1",
+		"minimap_render_hash": "sha256:" + "a".repeat(64),
+		"legend_hash": "sha256:" + "b".repeat(64),
+		"selected_cell_label": "Aurelion Gate arrival plaza",
+		"legend": [
+			{"symbol": "@", "label": "arrival"},
+			{"symbol": "!", "label": "first conflict"}
+		]
+	}
+	var minimap_legend: Dictionary = view.minimap_legend_payload(minimap_render)
+	_expect(minimap_legend.get("schema_version") == "phase14.minimap_legend_payload.v1", "phase14 minimap legend payload emits schema")
+	_expect(minimap_legend.get("source_minimap_render_hash") == minimap_render.get("minimap_render_hash"), "phase14 minimap legend payload binds minimap render hash")
+	_expect(minimap_legend.get("source_legend_hash") == minimap_render.get("legend_hash"), "phase14 minimap legend payload binds legend hash")
+	_expect(minimap_legend.get("display_rule") == "symbol_label_tooltip_not_color_only", "phase14 minimap legend payload uses symbol label tooltip rule")
+	_expect(minimap_legend.get("hidden_content_omitted") == true, "phase14 minimap legend payload omits hidden content")
+	_expect(minimap_legend.get("canonical_authority") == false, "phase14 minimap legend payload cannot be canonical")
+	_expect(minimap_legend.get("settlement_authority") == false, "phase14 minimap legend payload cannot settle")
+	_expect(minimap_legend.get("final_art_approval") == false, "phase14 minimap legend payload does not claim final art")
+	_expect(str(minimap_legend.get("minimap_legend_payload_hash", "")).begins_with("sha256:"), "phase14 minimap legend payload emits deterministic hash")
 	var snapshot: Dictionary = view.surface_snapshot()
 	_expect(snapshot.get("scene_report", {}).get("ok") == true, "phase14 production UI snapshot carries scene report")
 	_expect(str(snapshot.get("snapshot_hash", "")).begins_with("sha256:"), "phase14 production UI snapshot emits hash")
