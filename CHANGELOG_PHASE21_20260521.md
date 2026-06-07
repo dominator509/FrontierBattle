@@ -78,6 +78,11 @@
 - Extended Vitest and Phase 13/21 validation so missing proposal types, duplicate types, failed schema packaging, invalid hashes, missing rollout/rollback/risk policy, and client activation/canon/settlement authority claims fail locally.
 - Kept audited Governor/Timelock design, real signatures/key custody, production content-addressed storage, duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit external.
 
+## 2026-06-06 - Phase 14 Godot Theme Resource Evidence
+- Added Phase 14 Godot theme-resource reporting from visual manifest tokens, including semantic color, rarity, typography, accessibility, and reviewable asset-pack status checks.
+- Replaced Phase 14 fixture asset-pack `placeholder` statuses with `local_native_review_asset` and added blockers for placeholder asset readiness.
+- Extended Godot headless plus Phase 14/21 validation while keeping final art approval, production asset hosting, platform UX review, and signed/platform-approved exports external.
+
 ## 2026-06-06 - Phase 19 Local Security Evidence Package
 - Added a Phase 19 local security evidence package for abuse-control, redacted secret-scan, managed-secret, external scan/audit rehearsal, and local stress/security reference coverage.
 - Added a TypeScript validator plus `npm run security:evidence-package` and `npm run test:security-evidence-package`.

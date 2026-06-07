@@ -62,6 +62,7 @@ for accessibility_flag in ["color_only_indicators_allowed", "supports_reduced_mo
 assert manifest["accessibility"]["color_only_indicators_allowed"] is False
 for pack in manifest.get("asset_packs", []):
     assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", pack.get("content_hash", "")), "visual asset pack content_hash must be content-addressed sha256"
+    assert pack.get("status") == "local_native_review_asset", "visual asset pack must be local review evidence, not placeholder status"
 
 asset_fetcher = (ROOT / "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts").read_text(encoding="utf-8")
 for phrase in [
@@ -83,5 +84,16 @@ assert "icon_plus_label_plus_text_not_color_only" in warning_model
 for name in runtime:
     text = (ROOT / "engine/visual-runtime" / name).read_text(encoding="utf-8")
     assert "class_name" in text, f"{name} missing class_name"
+
+visual_overlay = (ROOT / f"apps/godot-client/project/src/visual/phase14_visual_debug_overlay_{DATE}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase14.godot_theme_resource_report.v1",
+    "LOCAL_THEME_RESOURCE_EVIDENCE_NOT_FINAL_ART",
+    "theme_asset_pack_not_reviewable",
+    "theme_resource_hash",
+    "local_native_review_asset",
+    "final_art_approval",
+]:
+    assert phrase in visual_overlay, f"visual overlay missing theme resource evidence phrase: {phrase}"
 
 print("Phase 14 validation passed: 11 check groups passed.")

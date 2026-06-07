@@ -38,9 +38,9 @@
         "trustRootId": "local_non_production_test_root",
         "algorithm": "ed25519_test_fixture",
         "signatureScope": "manifest_without_trusted_record",
-        "signedPayloadHash": "sha256:88a29bee27f7b50cea932015e80763bd2253e32acd6abc1193dd9f13e5496369",
-        "publicKey": "spki-base64:MCowBQYDK2VwAyEAjarEXbsPxiPGDfxgglqRd/dhPg2bBXpyt+5TSiVtA1w=",
-        "signature": "bvqPUXwGgHaIMYIql60Pe5s9jDsFYiuiLj/az8HGACehzQPBgAsCY6dgFhu19zN0gaHlLv4rtDGcnZBNIxcnDQ==",
+        "signedPayloadHash": "sha256:d068ac54e1ad519210bc2ad49fcc67366dd10777f864c3474977d73ca3308132",
+        "publicKey": "spki-base64:MCowBQYDK2VwAyEAzvhNfnWtkkXzQSAQPqa78ZOl+e9wKNFX4kst2TgG020=",
+        "signature": "hDSGcNtjgUrAcp9qmESF1UU+DzUu3FCHVrEAhipwu4Zyc3gx4Yq0hHRE75Nl1x8aUgb1R6sp0A+QAlNaaZMODA==",
         "localFixture": true,
         "canonicalAuthority": false,
         "settlementAuthority": false

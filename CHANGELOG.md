@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-06 - Phase 14 Godot Theme Resource Evidence
+- Added Phase 14 Godot theme-resource reporting from visual manifest tokens, including semantic color, rarity, typography, accessibility, and reviewable asset-pack status checks.
+- Replaced Phase 14 fixture asset-pack `placeholder` statuses with `local_native_review_asset` and added blockers for placeholder asset readiness.
+- Extended Godot headless plus Phase 14/21 validation while keeping final art approval, production asset hosting, platform UX review, and signed/platform-approved exports external.
+
 ## 2026-06-06 - Phase 17 Creator Identity And Wallet UI
 - Upgraded the Godot creator proposal view so creator identity and proposer wallet are explicit runtime inputs instead of hardcoded proposal-preview placeholders.
 - Submitted creator packs now block packaging until identity is concrete and wallet syntax is valid; local packs stay preview-only with wallet-connection warnings.

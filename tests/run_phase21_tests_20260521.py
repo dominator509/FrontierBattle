@@ -296,6 +296,10 @@ localized_runtime_surfaces = {
         'phase14.visual.title',
         'phase14.visual.accessibility',
         'phase14.visual.asset_packs',
+        'phase14.godot_theme_resource_report.v1',
+        'LOCAL_THEME_RESOURCE_EVIDENCE_NOT_FINAL_ART',
+        'theme_asset_pack_not_reviewable',
+        'theme_resource_hash',
     ],
     'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd': [
         'Phase21RepoLocalization',
@@ -314,6 +318,10 @@ for surface_path, terms in localized_runtime_surfaces.items():
     surface_text = (ROOT / surface_path).read_text(encoding='utf-8')
     for term in terms:
         assert term in surface_text, f'localized runtime surface missing term in {surface_path}: {term}'
+
+phase14_visual_manifest = json.loads((ROOT / 'content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json').read_text(encoding='utf-8'))
+for pack in phase14_visual_manifest.get('asset_packs', []):
+    assert pack.get('status') == 'local_native_review_asset', 'Phase 14 visual asset packs must use local review evidence status'
 
 phase14_visual_asset_fetcher = (ROOT / 'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [

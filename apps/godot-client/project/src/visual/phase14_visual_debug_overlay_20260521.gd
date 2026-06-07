@@ -62,12 +62,12 @@ const DEFAULT_VISUAL_MANIFEST := {
 	"asset_packs": [
 		{
 			"pack_id": "dev_ui_icons_phase14",
-			"status": "placeholder",
+			"status": "local_native_review_asset",
 			"content_hash": "sha256:d745e2d95c98555fda647a50c85120e6c7ba247877f5df40af6a55c129146a3e"
 		},
 		{
 			"pack_id": "dev_warning_frames_phase14",
-			"status": "placeholder",
+			"status": "local_native_review_asset",
 			"content_hash": "sha256:fb1a5b6d452695c8df5f263b9b4527e0abd3f19ab00e0471acf4df5f90d58ef6"
 		}
 	],
@@ -104,6 +104,7 @@ const AUTHORITY_PROHIBITIONS := [
 var visual_state_summary: Dictionary = {}
 var visual_manifest: Dictionary = {}
 var last_warning_payload: Dictionary = {}
+var theme_resource_report: Dictionary = {}
 var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
@@ -128,10 +129,62 @@ func load_visual_manifest(manifest: Dictionary) -> Dictionary:
 	_build_ui()
 	visual_manifest = manifest.duplicate(true)
 	visual_state_summary = _build_summary(visual_manifest)
+	theme_resource_report = build_theme_resource_report(visual_manifest)
 	if visual_state_summary.get("missing_warning_states", []).is_empty():
 		last_warning_payload = build_warning_payload("hostile_zone", ["equipped_field_tool"], visual_manifest.get("manifest_version", "unknown"))
 	_redraw()
 	return visual_state_summary.duplicate(true)
+
+func build_theme_resource_report(manifest: Dictionary) -> Dictionary:
+	var style_tokens: Dictionary = manifest.get("style_tokens", {})
+	var accessibility: Dictionary = manifest.get("accessibility", {})
+	var semantic_colors: Array = style_tokens.get("semantic_colors", [])
+	var rarity_tokens: Array = style_tokens.get("rarity_tokens", [])
+	var typography_tokens: Array = style_tokens.get("typography_tokens", [])
+	var blockers: Array[String] = []
+	var warnings: Array[String] = []
+	for required_color in ["safe", "hostile", "hardcore", "bounty", "contraband", "warning", "danger", "success", "neutral"]:
+		if not semantic_colors.has(required_color):
+			blockers.append("theme_missing_semantic_color:" + required_color)
+	for required_type in ["ui_body", "ui_title", "numeric_log", "warning_header"]:
+		if not typography_tokens.has(required_type):
+			blockers.append("theme_missing_typography_token:" + required_type)
+	if rarity_tokens.size() < 6:
+		blockers.append("theme_missing_rarity_tiers")
+	if accessibility.get("color_only_indicators_allowed", true) != false:
+		blockers.append("theme_allows_color_only_risk")
+	if accessibility.get("supports_high_contrast", false) != true:
+		blockers.append("theme_missing_high_contrast_support")
+	if accessibility.get("supports_scalable_text", false) != true:
+		blockers.append("theme_missing_scalable_text_support")
+	var asset_statuses: Array[String] = []
+	for pack in manifest.get("asset_packs", []):
+		var status := str(pack.get("status", ""))
+		asset_statuses.append(status)
+		if status == "" or status == "placeholder":
+			blockers.append("theme_asset_pack_not_reviewable:" + str(pack.get("pack_id", "unknown")))
+		elif status != "local_native_review_asset" and status != "externally_approved_production_asset":
+			warnings.append("theme_asset_pack_status_unrecognized:" + str(pack.get("pack_id", "unknown")))
+	var report := {
+		"schema_version": "phase14.godot_theme_resource_report.v1",
+		"authority": "LOCAL_THEME_RESOURCE_EVIDENCE_NOT_FINAL_ART",
+		"theme_family": style_tokens.get("theme_family", ""),
+		"semantic_color_count": semantic_colors.size(),
+		"rarity_token_count": rarity_tokens.size(),
+		"typography_token_count": typography_tokens.size(),
+		"asset_pack_statuses": asset_statuses,
+		"high_contrast_supported": accessibility.get("supports_high_contrast", false),
+		"scalable_text_supported": accessibility.get("supports_scalable_text", false),
+		"color_only_indicators_allowed": accessibility.get("color_only_indicators_allowed", true),
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"final_art_approval": false,
+		"blockers": _dedupe(blockers),
+		"warnings": _dedupe(warnings)
+	}
+	report["theme_resource_hash"] = _stable_hash(report)
+	report["ok"] = report.get("blockers", []).is_empty()
+	return report
 
 func build_warning_payload(state: String, risk_items: Array = [], ruleset_version: String = "unknown") -> Dictionary:
 	return {
@@ -149,6 +202,7 @@ func visual_snapshot() -> Dictionary:
 	return {
 		"manifest": visual_manifest.duplicate(true),
 		"summary": visual_state_summary.duplicate(true),
+		"theme_resource_report": theme_resource_report.duplicate(true),
 		"last_warning_payload": last_warning_payload.duplicate(true),
 		"authority": "PRESENTATION_ONLY_NOT_CANONICAL",
 		"canonical_authority": false
@@ -216,6 +270,7 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 		"missing_warning_states": missing_warning_states,
 		"ui_surface_count": manifest.get("ui_surfaces", []).size(),
 		"asset_pack_count": manifest.get("asset_packs", []).size(),
+		"reviewable_asset_pack_count": _reviewable_asset_pack_count(manifest.get("asset_packs", [])),
 		"accessibility": accessibility.duplicate(true),
 		"errors": errors,
 		"ok": errors.is_empty() and missing_warning_states.is_empty()
@@ -233,7 +288,12 @@ func _redraw() -> void:
 		str(visual_state_summary.get("accessibility", {}).get("supports_scalable_text", false)),
 		str(visual_state_summary.get("accessibility", {}).get("supports_reduced_motion", false))
 	]
-	_asset_label.text = "%s: %d | Hash checked" % [_localized("phase14.visual.asset_packs", "Asset packs"), int(visual_state_summary.get("asset_pack_count", 0))]
+	_asset_label.text = "%s: %d | Reviewable: %d | Theme: %s" % [
+		_localized("phase14.visual.asset_packs", "Asset packs"),
+		int(visual_state_summary.get("asset_pack_count", 0)),
+		int(visual_state_summary.get("reviewable_asset_pack_count", 0)),
+		"ready" if theme_resource_report.get("ok", false) else "blocked"
+	]
 
 func _headline_for_state(state: String) -> String:
 	match state:
@@ -262,3 +322,38 @@ func _is_sha256(value: String) -> bool:
 		if not body.substr(i, 1).to_lower() in "0123456789abcdef":
 			return false
 	return true
+
+func _reviewable_asset_pack_count(asset_packs: Array) -> int:
+	var count := 0
+	for pack in asset_packs:
+		var status := str(pack.get("status", ""))
+		if status == "local_native_review_asset" or status == "externally_approved_production_asset":
+			count += 1
+	return count
+
+func _stable_hash(value: Variant) -> String:
+	return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()
+
+func _canonicalize(value: Variant) -> Variant:
+	if typeof(value) == TYPE_DICTIONARY:
+		var keys: Array = value.keys()
+		keys.sort()
+		var output: Dictionary = {}
+		for key in keys:
+			output[str(key)] = _canonicalize(value[key])
+		return output
+	if typeof(value) == TYPE_ARRAY:
+		var output_array: Array = []
+		for item in value:
+			output_array.append(_canonicalize(item))
+		return output_array
+	return value
+
+func _dedupe(values: Array[String]) -> Array[String]:
+	var seen := {}
+	var output: Array[String] = []
+	for value in values:
+		if not seen.has(value):
+			seen[value] = true
+			output.append(value)
+	return output

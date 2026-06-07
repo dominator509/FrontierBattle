@@ -69,12 +69,12 @@
   "asset_packs": [
     {
       "pack_id": "dev_ui_icons_phase14",
-      "status": "placeholder",
+      "status": "local_native_review_asset",
       "content_hash": "sha256:d745e2d95c98555fda647a50c85120e6c7ba247877f5df40af6a55c129146a3e"
     },
     {
       "pack_id": "dev_warning_frames_phase14",
-      "status": "placeholder",
+      "status": "local_native_review_asset",
       "content_hash": "sha256:fb1a5b6d452695c8df5f263b9b4527e0abd3f19ab00e0471acf4df5f90d58ef6"
     }
   ],
