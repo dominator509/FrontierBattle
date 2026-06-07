@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 14 Production Surface Accessibility Snapshot
+- Added `phase14.production_surface_accessibility.v1` to the Phase 14 production UI surface controller with screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and deterministic accessibility hashes.
+- Extended Godot scaffold plus Phase 14/21 validation markers so warning modal, tactical HUD, map overlay, character sheet, inventory risk, and minimap legend production-style surfaces must expose local accessibility metadata.
+- Remaining external evidence: real-device accessibility review, platform accessibility certification, final UI/art/content approval, professional localization QA, signed/platform-approved exports, and external approvals.
+
 ## 2026-06-07 - Phase 14 Production Surface Localization
 - Added a `phase14_production_surfaces` required localization surface for `apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd`.
 - Added en_US/es_ES/fr_FR catalog entries for the minimap legend title, symbol/label rule, selected-cell text, tooltip text, and preview-only authority copy.

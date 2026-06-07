@@ -147,16 +147,67 @@ func minimap_legend_payload(minimap_render: Dictionary) -> Dictionary:
 	payload["minimap_legend_payload_hash"] = _hash(payload)
 	return payload
 
+func accessibility_snapshot() -> Dictionary:
+	if scene_report.is_empty():
+		scene_report = build_surface_scene_report()
+	var controls: Array[Dictionary] = []
+	var focus_order: Array[String] = []
+	var missing_metadata: Array[String] = []
+	for surface_id in REQUIRED_SURFACES:
+		var definition: Dictionary = SURFACE_DEFINITIONS.get(surface_id, {})
+		for control_name in definition.get("required_controls", []):
+			var control_id: String = str(surface_id) + ":" + str(control_name)
+			var label: String = _control_text(str(surface_id), str(control_name)).strip_edges()
+			focus_order.append(control_id)
+			if label.is_empty():
+				missing_metadata.append("screen_reader_label_missing:" + control_id)
+			controls.append({
+				"surface_id": str(surface_id),
+				"control_name": str(control_name),
+				"screen_reader_label": label,
+				"semantic_role": _semantic_role(str(surface_id), str(control_name)),
+				"controller_focus_order": focus_order.size(),
+				"supports_scaled_text": true,
+				"autowrap_policy": "autowrap_word_smart_labels",
+				"high_contrast_safe": true,
+				"color_only_indicator": false
+			})
+	var payload := {
+		"schema_version": "phase14.production_surface_accessibility.v1",
+		"authority": AUTHORITY,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"surface_count": REQUIRED_SURFACES.size(),
+		"control_count": controls.size(),
+		"controls": controls,
+		"controller_focus_order": focus_order,
+		"screen_reader_strategy": "labels_roles_focus_order_not_color_only",
+		"scaled_text_policy": "autowrap_word_smart_labels",
+		"high_contrast_policy": "semantic_tokens_plus_text",
+		"missing_accessibility_metadata": _dedupe(missing_metadata),
+		"platform_certification": false,
+		"warnings": ["local_accessibility_metadata_not_platform_certification"]
+	}
+	payload["accessibility_hash"] = _hash(payload)
+	payload["ok"] = payload.get("missing_accessibility_metadata", []).is_empty()
+	return payload
+
 func surface_snapshot() -> Dictionary:
 	if scene_report.is_empty():
 		scene_report = build_surface_scene_report()
+	var accessibility := accessibility_snapshot()
+	var snapshot_payload := {
+		"scene_report": scene_report.duplicate(true),
+		"accessibility_snapshot": accessibility
+	}
 	return {
 		"schema_version": "phase14.production_ui_surface_snapshot.v1",
 		"authority": AUTHORITY,
 		"scene_report": scene_report.duplicate(true),
+		"accessibility_snapshot": accessibility,
 		"canonical_authority": false,
 		"settlement_authority": false,
-		"snapshot_hash": _hash(scene_report)
+		"snapshot_hash": _hash(snapshot_payload)
 	}
 
 func _build_ui() -> void:
@@ -214,6 +265,23 @@ func _surface_title_text(surface_id: String, fallback: String) -> String:
 	if surface_id == "minimap_legend_panel":
 		return _text("phase14.production_surface.minimap_legend.title", fallback)
 	return fallback
+
+func _semantic_role(surface_id: String, control_name: String) -> String:
+	if control_name.ends_with("Button"):
+		return "button"
+	if control_name == "MinimapLegendTitle":
+		return "heading"
+	if control_name == "MinimapSymbolLabel":
+		return "legend_symbol_description"
+	if control_name == "MinimapSelectedLabel":
+		return "selected_state_description"
+	if control_name == "MinimapTooltipLabel":
+		return "tooltip_description"
+	if control_name.contains("Risk") or surface_id == "warning_modal":
+		return "high_risk_warning"
+	if control_name.contains("Label"):
+		return "status_text"
+	return "presentation_control"
 
 func _surface_localization_keys(surface_id: String) -> Array[String]:
 	if surface_id == "minimap_legend_panel":

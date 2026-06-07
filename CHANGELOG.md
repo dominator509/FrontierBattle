@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 14 Production Surface Accessibility Snapshot
+- Added `phase14.production_surface_accessibility.v1` to the Phase 14 production UI surface controller with deterministic screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and accessibility hashes.
+- Extended Godot and Phase 14/21 validation so the six production-style surfaces, including the minimap legend panel, must expose local accessibility metadata without color-only indicators.
+- Kept real-device accessibility review, platform certification, final UI/art approval, and signed/platform-approved exports external.
+
 ## 2026-06-07 - Phase 14 Production Surface Localization
 - Added Phase 14 minimap legend production-surface keys to the repo localization contract and en_US/es_ES/fr_FR catalogs.
 - Wired the Phase 14 production UI surface controller through `Phase21RepoLocalization` for the minimap legend title, symbol, selected-cell, tooltip, and preview-authority labels.

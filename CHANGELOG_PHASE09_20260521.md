@@ -26,6 +26,11 @@
 - Added en_US/es_ES/fr_FR strings for minimap legend title, symbol, selected-cell, tooltip, and preview-authority labels.
 - Wired the Godot Phase 14 production UI surface controller to `Phase21RepoLocalization` while keeping localization client-side and non-canonical.
 
+## 2026-06-07 - Production Surface Accessibility Metadata
+
+- Added deterministic local accessibility metadata for the Phase 14 production UI surface set, including screen-reader labels, semantic roles, controller focus order, scaled-text policy, and high-contrast policy.
+- Extended Godot validation so warning modal, tactical HUD, map overlay, character sheet, inventory risk, and minimap legend production-style surfaces expose local accessibility metadata without claiming platform certification.
+
 ## Not Changed
 - No combat engine implementation.
 - No production GUI rendering implementation.

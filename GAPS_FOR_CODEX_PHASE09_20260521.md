@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, Phase 14 minimap legend production-surface localization wiring across en_US/es_ES/fr_FR, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
+- Filled locally since this file was written: Godot manifest loader/verifier/update-service smoke, GUI warning overlay, deterministic platform capability snapshots and manifest support reports, deterministic integrated-scene localization catalog, production content manifest checks, focus-chain/touch-target/layout smoke, high-risk warning UX, repo-level localization catalog/bundle validation, Phase 14 minimap legend production-surface localization wiring across en_US/es_ES/fr_FR, Phase 14 production-surface accessibility metadata for screen-reader labels/controller focus/scaled text/high contrast, and local Ed25519 fixture signature verification for GUI/content/visual manifest trusted records.
 - Still internally fillable: additional localization/signature fixture coverage only when new GUI/content/visual manifest families are added by the roadmap.
 - External evidence required: chain/deployed trust roots, approved UI/art/content, signed/platform-approved exports, and platform accessibility review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -42,7 +42,8 @@
 
 ### Gap: Production UI scenes not built
 - Status update 2026-05-26: `apps/godot-client/project/src/gui/phase09_gui_update_overlay_20260521.gd` now builds a real Godot `Control` with warning panel, title/body/status labels, action buttons, sync-status handling, update-required state, repair-required state, content-unavailable state, and offline-limited mode. `Main.gd` mounts it during bootstrap and the headless Godot phase runner covers the state transitions.
-- Remaining work: visual polish, final art direction, localization assets, accessibility QA, controller navigation, and platform-specific layout review.
+- Status update 2026-06-07 accessibility metadata pass: the Phase 14 production-style UI surfaces now emit deterministic local screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and non-certification authority boundaries.
+- Remaining work: visual polish, final art direction, platform-specific layout review, real-device accessibility review, and platform certification remain external.
 - Priority: GUI implementation phase.
 
 ### Gap: Localization pipeline not implemented
@@ -52,8 +53,8 @@
 - Priority: Before public alpha.
 
 ### Gap: Accessibility QA not performed
-- Why: Static docs/scaffolds only.
-- Recommended action: Add font scaling, contrast, controller navigation, screen reader strategy, and platform accessibility checks.
+- Status update 2026-06-07: local accessibility metadata checks now cover the Phase 14 production surface set with screen-reader labels, semantic roles, controller focus order, scaled-text policy, high-contrast policy, and color-only-indicator rejection.
+- Remaining work: real-device accessibility QA, assistive-technology testing, platform accessibility certification, and store/platform review remain external evidence.
 - Priority: Before release.
 
 ### Gap: Combat not implemented

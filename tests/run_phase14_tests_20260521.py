@@ -113,6 +113,12 @@ for phrase in [
     "symbol_label_tooltip_not_color_only",
     "hidden_content_omitted",
     "surface_scene_hash",
+    "phase14.production_surface_accessibility.v1",
+    "labels_roles_focus_order_not_color_only",
+    "autowrap_word_smart_labels",
+    "semantic_tokens_plus_text",
+    "platform_certification",
+    "accessibility_hash",
     "final_art_approval",
 ]:
     assert phrase in production_surfaces, f"Phase 14 production UI surfaces missing: {phrase}"
