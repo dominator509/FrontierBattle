@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-07 - Local Combat Session Lifecycle
+- Extended `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` with local combat-session launch, return, and lifecycle snapshots for encounter anchors.
+- Added deterministic handoff, launch, return, and lifecycle hashes while preserving validator/indexer/on-chain review requirements before rewards, progression, or location settlement can become official.
+- Kept networked combat-session execution, canonical location settlement, exported-build/device performance proof, and platform approval external.
+
 ## 2026-06-07 - Local Minimap Semantic Polish
 - Extended `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` so `phase12.minimap_render.v1` snapshots include grid bounds, selected-cell labels, a deterministic legend, semantic cell labels, and `legend_hash`.
 - Added `MinimapLegendLabel` and Godot scaffold/static validation markers for symbol-plus-text minimap semantics without granting canon, settlement, or location authority.

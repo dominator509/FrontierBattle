@@ -74,6 +74,8 @@ var last_travel_preview: Dictionary = {}
 var minimap_summaries: Array[Dictionary] = []
 var minimap_render_cells: Array[Dictionary] = []
 var verified_asset_packages: Dictionary = {}
+var active_combat_session: Dictionary = {}
+var last_combat_return: Dictionary = {}
 var _localization := Phase21RepoLocalization.new()
 
 var _layout: VBoxContainer
@@ -255,7 +257,132 @@ func build_combat_session_handoff(anchor: Dictionary = {}) -> Dictionary:
 		"canonical_authority": false,
 		"settlement_authority": false,
 		"warnings": warnings,
-		"authority": "COMBAT_HANDOFF_PREVIEW_ONLY"
+		"authority": "COMBAT_HANDOFF_PREVIEW_ONLY",
+		"handoff_hash": _stable_hash({
+			"anchor_id": selected_anchor.get("anchor_id", ""),
+			"combat_board_ref": selected_anchor.get("combat_board_ref", ""),
+			"encounter_id": selected_anchor.get("encounter_id", ""),
+			"phase10_result_schema": "phase10_20260521",
+			"reward_authority_class": selected_anchor.get("reward_authority_class", ""),
+			"warnings": warnings,
+			"zone_id": selected_anchor.get("zone_id", "")
+		})
+	}
+
+func launch_combat_session(anchor: Dictionary = {}) -> Dictionary:
+	var handoff := build_combat_session_handoff(anchor)
+	if not handoff.get("ok", false):
+		active_combat_session = {}
+		return {
+			"ok": false,
+			"errors": handoff.get("errors", ["combat_handoff_not_ready"]),
+			"schema_version": "phase12.combat_session_launch.v1",
+			"authority": "CLIENT_COMBAT_SESSION_LAUNCH_NOT_CANONICAL",
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"can_apply_official_rewards": false,
+			"can_settle_location": false
+		}
+	active_combat_session = {
+		"schema_version": "phase12.combat_session_launch.v1",
+		"authority": "CLIENT_COMBAT_SESSION_LAUNCH_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"session_state": "launched_preview",
+		"encounter_id": handoff.get("encounter_id", ""),
+		"anchor_id": handoff.get("anchor_id", ""),
+		"zone_id": handoff.get("zone_id", ""),
+		"source_chunk_key": selected_chunk_key,
+		"combat_board_ref": handoff.get("combat_board_ref", ""),
+		"phase10_result_schema": handoff.get("phase10_result_schema", "phase10_20260521"),
+		"requires_validator_review": true,
+		"requires_return_anchor": true,
+		"return_anchor_chunk_key": selected_chunk_key,
+		"warnings": handoff.get("warnings", []),
+		"handoff_hash": handoff.get("handoff_hash", ""),
+		"launch_hash": _stable_hash({
+			"anchor_id": handoff.get("anchor_id", ""),
+			"combat_board_ref": handoff.get("combat_board_ref", ""),
+			"encounter_id": handoff.get("encounter_id", ""),
+			"handoff_hash": handoff.get("handoff_hash", ""),
+			"source_chunk_key": selected_chunk_key,
+			"zone_id": handoff.get("zone_id", "")
+		}),
+		"can_apply_official_rewards": false,
+		"can_settle_location": false
+	}
+	last_combat_return = {}
+	return active_combat_session.duplicate(true)
+
+func return_from_combat_session(combat_result: Dictionary = {}) -> Dictionary:
+	if active_combat_session.is_empty():
+		return {
+			"ok": false,
+			"errors": ["missing_active_combat_session"],
+			"schema_version": "phase12.combat_session_return.v1",
+			"authority": "CLIENT_COMBAT_SESSION_RETURN_NOT_CANONICAL",
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"can_apply_official_rewards": false,
+			"can_settle_location": false
+		}
+	var errors: Array[String] = []
+	var result_hash := str(combat_result.get("combat_result_hash", combat_result.get("result_hash", "")))
+	if result_hash == "":
+		result_hash = _stable_hash(combat_result)
+	if not _is_sha256_hash(result_hash):
+		errors.append("combat_result_hash_invalid")
+	if str(combat_result.get("validation_status", "UNVALIDATED_CLIENT_SUMMARY")) != "UNVALIDATED_CLIENT_SUMMARY":
+		errors.append("combat_result_must_remain_unvalidated_client_summary")
+	if bool(combat_result.get("canonical_authority", false)):
+		errors.append("combat_result_claims_canonical_authority")
+	if bool(combat_result.get("settlement_authority", false)):
+		errors.append("combat_result_claims_settlement_authority")
+	last_combat_return = {
+		"ok": errors.is_empty(),
+		"errors": errors,
+		"schema_version": "phase12.combat_session_return.v1",
+		"authority": "CLIENT_COMBAT_SESSION_RETURN_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"session_state": "returned_pending_review",
+		"encounter_id": active_combat_session.get("encounter_id", ""),
+		"anchor_id": active_combat_session.get("anchor_id", ""),
+		"return_anchor_chunk_key": active_combat_session.get("return_anchor_chunk_key", selected_chunk_key),
+		"combat_result_hash": result_hash,
+		"requires_validator_review": true,
+		"requires_indexer_review": true,
+		"requires_on_chain_settlement_before_rewards": true,
+		"can_apply_official_rewards": false,
+		"can_apply_progression": false,
+		"can_settle_location": false,
+		"review_targets": ["combat_result_review", "xp_award_review", "location_return_review"],
+		"return_hash": _stable_hash({
+			"combat_result_hash": result_hash,
+			"encounter_id": active_combat_session.get("encounter_id", ""),
+			"handoff_hash": active_combat_session.get("handoff_hash", ""),
+			"return_anchor_chunk_key": active_combat_session.get("return_anchor_chunk_key", selected_chunk_key)
+		})
+	}
+	active_combat_session = {}
+	return last_combat_return.duplicate(true)
+
+func combat_session_lifecycle_snapshot() -> Dictionary:
+	return {
+		"schema_version": "phase12.combat_session_lifecycle.v1",
+		"authority": "CLIENT_COMBAT_SESSION_LIFECYCLE_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"active_session": active_combat_session.duplicate(true),
+		"last_return": last_combat_return.duplicate(true),
+		"has_active_session": not active_combat_session.is_empty(),
+		"has_return_evidence": not last_combat_return.is_empty(),
+		"can_apply_official_rewards": false,
+		"can_settle_location": false,
+		"lifecycle_hash": _stable_hash({
+			"active_session": active_combat_session,
+			"last_return": last_combat_return
+		})
 	}
 
 func estimate_streaming_memory_budget(platform_profile: Dictionary = {}) -> Dictionary:
@@ -291,6 +418,7 @@ func world_snapshot() -> Dictionary:
 		"minimap_render": minimap_render_snapshot(),
 		"last_travel_preview": last_travel_preview.duplicate(true),
 		"selected_encounter_anchor": selected_encounter_anchor.duplicate(true),
+		"combat_session_lifecycle": combat_session_lifecycle_snapshot(),
 		"verified_asset_packages": verified_asset_packages.duplicate(true),
 		"authority": "CLIENT_CACHE_NOT_CANONICAL"
 	}

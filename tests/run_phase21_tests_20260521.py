@@ -305,6 +305,13 @@ localized_runtime_surfaces = {
         'legend_plus_selected_state_plus_tooltips',
         'legend_hash',
         'semantic_label',
+        'phase12.combat_session_launch.v1',
+        'phase12.combat_session_return.v1',
+        'phase12.combat_session_lifecycle.v1',
+        'CLIENT_COMBAT_SESSION_LAUNCH_NOT_CANONICAL',
+        'CLIENT_COMBAT_SESSION_RETURN_NOT_CANONICAL',
+        'CLIENT_COMBAT_SESSION_LIFECYCLE_NOT_CANONICAL',
+        'requires_on_chain_settlement_before_rewards',
     ],
     'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd': [
         'Phase21RepoLocalization',

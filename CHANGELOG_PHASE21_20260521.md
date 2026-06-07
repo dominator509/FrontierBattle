@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 12 Combat Session Lifecycle
+- Extended the Phase 12 Godot world map view with `launch_combat_session`, `return_from_combat_session`, and `combat_session_lifecycle_snapshot`.
+- The local lifecycle binds encounter handoffs to return anchors and unvalidated Phase 10 combat result evidence through deterministic hashes, while requiring validator/indexer/on-chain review before rewards, progression, or location settlement can become official.
+- Extended Godot and Phase 12/21 validation markers while preserving networked combat, canonical location settlement, production validator/indexer approval, device QA, and platform approval as external evidence.
+
 ## 2026-06-07 - Phase 10 Combat Balance Matrix
 - Added `content/combat-fixtures/phase10_combat_balance_matrix_20260607.json` and `tools/combat/phase10_combat_balance_matrix_20260607.ts`.
 - The validator recomputes deterministic damage, mitigation, and power-score outputs from RPG stats, equipment power, species traits, class traits, and power budgets for Human, Grey, Dwarf, Reptilian, and Android fixture cases.

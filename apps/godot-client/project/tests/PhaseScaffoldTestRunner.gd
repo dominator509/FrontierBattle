@@ -381,12 +381,47 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(handoff.get("requires_validator_review") == true, "phase12 combat handoff requires validator review")
 	_expect(handoff.get("settlement_authority") == false, "phase12 combat handoff is not settlement authority")
 	_expect(handoff.get("warnings", []).has("hardcore_zone_warning_required"), "phase12 combat handoff preserves zone warnings")
+	_expect(str(handoff.get("handoff_hash", "")).begins_with("sha256:"), "phase12 combat handoff emits deterministic handoff hash")
+	var launch: Dictionary = view.launch_combat_session(anchor)
+	_expect(launch.get("schema_version") == "phase12.combat_session_launch.v1", "phase12 world map scene launches local combat session preview")
+	_expect(launch.get("authority") == "CLIENT_COMBAT_SESSION_LAUNCH_NOT_CANONICAL", "phase12 combat launch remains non-canonical")
+	_expect(launch.get("requires_return_anchor") == true, "phase12 combat launch requires return anchor")
+	_expect(launch.get("return_anchor_chunk_key") == "phase12/hardcore_field/1/0", "phase12 combat launch binds selected return chunk")
+	_expect(launch.get("can_apply_official_rewards") == false, "phase12 combat launch cannot apply official rewards")
+	_expect(str(launch.get("launch_hash", "")).begins_with("sha256:"), "phase12 combat launch emits deterministic hash")
+	var return_report: Dictionary = view.return_from_combat_session({
+		"validation_status": "UNVALIDATED_CLIENT_SUMMARY",
+		"combat_result_hash": "sha256:" + "c".repeat(64),
+		"canonical_authority": false,
+		"settlement_authority": false
+	})
+	_expect(return_report.get("schema_version") == "phase12.combat_session_return.v1", "phase12 world map scene returns from combat session")
+	_expect(return_report.get("authority") == "CLIENT_COMBAT_SESSION_RETURN_NOT_CANONICAL", "phase12 combat return remains non-canonical")
+	_expect(return_report.get("requires_validator_review") == true, "phase12 combat return requires validator review")
+	_expect(return_report.get("requires_on_chain_settlement_before_rewards") == true, "phase12 combat return preserves settlement-before-rewards boundary")
+	_expect(return_report.get("can_apply_progression") == false, "phase12 combat return cannot apply progression")
+	_expect(return_report.get("review_targets", []).has("location_return_review"), "phase12 combat return includes location return review")
+	_expect(str(return_report.get("return_hash", "")).begins_with("sha256:"), "phase12 combat return emits deterministic hash")
+	var unsafe_launch: Dictionary = view.launch_combat_session(anchor)
+	_expect(unsafe_launch.get("ok", true), "phase12 combat relaunch creates a fresh local preview")
+	var unsafe_return: Dictionary = view.return_from_combat_session({
+		"validation_status": "VALIDATED_CANONICAL",
+		"combat_result_hash": "bad",
+		"canonical_authority": true,
+		"settlement_authority": true
+	})
+	_expect(not unsafe_return.get("ok", true), "phase12 combat return rejects unsafe authority claims")
+	_expect(unsafe_return.get("errors", []).has("combat_result_hash_invalid"), "phase12 combat return rejects invalid result hash")
+	_expect(unsafe_return.get("errors", []).has("combat_result_claims_canonical_authority"), "phase12 combat return rejects canonical result claim")
 	var memory_budget: Dictionary = view.estimate_streaming_memory_budget({"budget_bytes": 2048})
 	_expect(memory_budget.get("ok") == true, "phase12 world map scene estimates chunk memory budget")
 	_expect(int(memory_budget.get("loaded_chunk_count", 0)) == 2, "phase12 memory budget counts loaded chunks")
 	var snapshot: Dictionary = view.world_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_CACHE_NOT_CANONICAL", "phase12 world map scene declares non-canonical cache authority")
 	_expect(snapshot.get("minimap_summaries", []).size() == 2, "phase12 world map scene projects minimap summaries")
+	_expect(snapshot.get("combat_session_lifecycle", {}).get("schema_version") == "phase12.combat_session_lifecycle.v1", "phase12 world snapshot includes combat session lifecycle")
+	_expect(snapshot.get("combat_session_lifecycle", {}).get("has_return_evidence") == true, "phase12 world snapshot preserves combat return evidence")
+	_expect(str(snapshot.get("combat_session_lifecycle", {}).get("lifecycle_hash", "")).begins_with("sha256:"), "phase12 combat lifecycle emits deterministic hash")
 	var minimap_render: Dictionary = snapshot.get("minimap_render", {})
 	_expect(minimap_render.get("schema_version") == "phase12.minimap_render.v1", "phase12 world map scene emits minimap render schema")
 	_expect(minimap_render.get("authority") == "CLIENT_MINIMAP_RENDER_NOT_CANONICAL", "phase12 minimap render is not canonical")

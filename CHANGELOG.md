@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 12 Combat Session Lifecycle
+- Added local `phase12.combat_session_launch.v1`, `phase12.combat_session_return.v1`, and `phase12.combat_session_lifecycle.v1` evidence to the Godot world map view.
+- The world map can now launch an encounter handoff into a preview combat session, bind a return anchor, accept unvalidated Phase 10 result evidence, and emit deterministic launch/return/lifecycle hashes while blocking client reward, progression, location-settlement, canon, and settlement authority.
+- Extended Godot plus Phase 12/21 validation markers; real networked combat sessions, canonical location settlement, validator/indexer approval, device QA, and platform approval remain external.
+
 ## 2026-06-07 - Phase 10 Combat Balance Matrix
 - Added `phase10_combat_balance_matrix_20260607.json` plus `npm run combat:balance-matrix` to validate RPG stats, equipment power, species/class traits, deterministic combat formulas, and per-case power budgets.
 - Extended Phase 10/21 validators and Vitest coverage so formula drift, power-budget overruns, missing manifest inputs, or client reward/settlement authority claims block local gates.
