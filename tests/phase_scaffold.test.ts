@@ -531,6 +531,7 @@ import {
   buildPhase17CreatorGovernanceHandoff,
   runPhase17CreatorGovernanceHandoffCli,
 } from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
+import { runPhase17CreatorManifestSignCli } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
 import {
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
@@ -4720,6 +4721,153 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_report_claims_canonical_authority",
           "creator_report_claims_activation_authority",
           "creator_report_has_blockers",
+        ]),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs Phase 17 creator manifest signing with local key verification", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase17-creator-manifest-sign-"));
+    try {
+      const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+      const privateKeyPath = join(tempDir, "creator-test-private.pem");
+      const publicKeyPath = join(tempDir, "creator-test-public.pem");
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }), "utf8");
+
+      const readyReport = {
+        schemaVersion: "phase17.creator_content_cli.v1",
+        authority: "non_canonical_creator_content_operator_cli",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        status: "ready_for_proposal_review",
+        contentPackId: "dev-local-content-pack-phase17",
+        schemaValidation: {
+          contentPack: { schemaPath: "pack.schema.json", ok: true, errorCount: 0, errors: [] },
+          validationReport: { schemaPath: "report.schema.json", ok: true, errorCount: 0, errors: [] },
+        },
+        readiness: {
+          schemaVersion: "phase17.creator_content_readiness.v1",
+          authority: "non_canonical_creator_content_validator",
+          canonicalAuthority: false,
+          settlementAuthority: false,
+          activationAuthority: false,
+          status: "ready_for_proposal_review",
+          contentPackId: "dev-local-content-pack-phase17",
+          blockers: [],
+          warnings: [],
+          checks: ["creator_content_pack_shape_valid"],
+        },
+        proposalPreview: {
+          proposalTitle: "Creator content review: dev-local-content-pack-phase17",
+          contentPackId: "dev-local-content-pack-phase17",
+          manifestHash: "sha256:" + "1".repeat(64),
+          validationReportHash: "sha256:" + "2".repeat(64),
+          requestedAction: "submit_for_review",
+          canonicalAuthority: false,
+          settlementAuthority: false,
+          activationAuthority: false,
+        },
+        blockers: [],
+        warnings: [],
+        checks: [],
+      };
+      const creatorReportPath = join(tempDir, "creator-report.json");
+      const signedOutPath = join(tempDir, "signed-creator-manifest.json");
+      const signatureOutPath = join(tempDir, "creator-signature.sig");
+      await writeFile(creatorReportPath, JSON.stringify(readyReport), "utf8");
+
+      const report = await runPhase17CreatorManifestSignCli(
+        [
+          "--creator-report",
+          creatorReportPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--out",
+          signedOutPath,
+          "--signature-out",
+          signatureOutPath,
+          "--pretty",
+        ],
+        {
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase17.creator_manifest_sign_cli.v1",
+        authority: "non_canonical_creator_manifest_signer",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        status: "signed",
+        verificationPassed: true,
+        contentPackId: "dev-local-content-pack-phase17",
+        blockers: [],
+      });
+      expect(report.privateKeyPathRedacted).toBe("<external-key:creator-test-private.pem>");
+      expect(report.publicKeyPathRedacted).toBe("<external-key:creator-test-public.pem>");
+      expect(report.signatureArtifact).toMatchObject({
+        schemaVersion: "phase17.creator_manifest_signature.v1",
+        signatureScope: "phase17_creator_governance_handoff_hash",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+      });
+      expect(report.signatureArtifact?.signatureBase64).toMatch(/^[A-Za-z0-9+/=]+$/);
+      expect(report.signatureArtifact?.publicKeyFingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.signatureArtifact?.signaturePayloadHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "creator_manifest_signature_verified",
+          "creator_manifest_signature_file_written",
+          "creator_manifest_signer_preserves_non_canonical_boundary",
+        ]),
+      );
+      expect(await readFile(signedOutPath, "utf8")).toContain("phase17.creator_manifest_signature.v1");
+      expect((await readFile(signatureOutPath, "utf8")).trim()).toBe(report.signatureArtifact?.signatureBase64);
+
+      const blockedReportPath = join(tempDir, "blocked-report.json");
+      await writeFile(
+        blockedReportPath,
+        JSON.stringify({
+          ...readyReport,
+          status: "blocked",
+          canonicalAuthority: true,
+          blockers: ["unsafe_content"],
+        }),
+        "utf8",
+      );
+      const blocked = await runPhase17CreatorManifestSignCli(
+        [
+          "--creator-report",
+          blockedReportPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--out",
+          join(tempDir, "blocked-signature-report.json"),
+        ],
+        {
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.verificationPassed).toBe(false);
+      expect(blocked.signatureArtifact).toBeUndefined();
+      expect(blocked.blockers).toEqual(
+        expect.arrayContaining([
+          "creator_report_not_ready_for_proposal_review",
+          "creator_report_claims_canonical_authority",
+          "creator_report_has_blockers",
+          "creator_governance_handoff_not_ready",
         ]),
       );
     } finally {

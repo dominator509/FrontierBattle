@@ -68,6 +68,7 @@ required = [
     'apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts',
+    'tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
@@ -1416,6 +1417,23 @@ for term in [
     'marketplace_revenue_and_live_activation_remain_external',
 ]:
     assert term in creator_governance_handoff, f'creator governance handoff missing term: {term}'
+
+creator_manifest_sign = (ROOT / 'tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase17.creator_manifest_sign_cli.v1',
+    'phase17.creator_manifest_signature.v1',
+    'non_canonical_creator_manifest_signer',
+    'non_canonical_creator_manifest_signature_rehearsal',
+    'phase17_creator_governance_handoff_hash',
+    'creator_manifest_signature_verified',
+    'creator_manifest_signer_preserves_non_canonical_boundary',
+    'creator_manifest_signature_requires_external_key_paths',
+    'creator_manifest_signature_is_local_rehearsal_not_canon_activation',
+    'production_creator_signing_keys_must_use_managed_external_custody',
+    'creator_content_activation_requires_governance_transaction_and_on_chain_confirmation',
+    'creator_governance_handoff_not_ready',
+]:
+    assert term in creator_manifest_sign, f'creator manifest signing missing term: {term}'
 
 editor_fixture_library = (ROOT / 'content/mod-fixtures/phase17_editor_fixture_library_20260606.json').read_text(encoding='utf-8')
 for term in [

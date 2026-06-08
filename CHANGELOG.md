@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 17 Creator Manifest Signing
+- Added `creator:sign-manifest` for local Ed25519 signing and verification of Phase 17 creator governance handoff hashes.
+- The report signs a deterministic creator handoff payload, writes optional detached signature output, redacts key paths, and blocks unsafe creator reports before producing signature artifacts.
+- Kept production creator signing-key custody, moderation/legal approval, governance transaction submission, on-chain activation, indexer confirmation, marketplace/revenue, and live publishing external.
+
 ## 2026-06-08 - Phase 17 Creator Governance Handoff
 - Added `creator:governance-handoff` for deterministic local handoff packaging from ready Phase 17 creator content reports.
 - The report binds creator readiness and proposal-preview hashes to Phase 13 packaging/custody command templates, identity-wallet review, moderation/legal/IP review, and external governance submission actions without activation authority.

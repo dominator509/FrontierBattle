@@ -20,6 +20,7 @@ required = [
     f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts",
     "tools/content-validator/phase17_creator_content_cli_20260606.ts",
     "tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts",
+    "tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
     "tools/editor/phase17_editor_fixture_library_20260606.ts",
@@ -86,6 +87,26 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in creator_handoff_cli, f"creator governance handoff CLI missing {phrase}"
+creator_manifest_sign_cli = (ROOT / "tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_manifest_sign_cli.v1",
+    "phase17.creator_manifest_signature.v1",
+    "non_canonical_creator_manifest_signer",
+    "non_canonical_creator_manifest_signature_rehearsal",
+    "phase17_creator_governance_handoff_hash",
+    "creator_manifest_signature_verified",
+    "creator_manifest_signature_file_written",
+    "creator_manifest_signature_is_local_rehearsal_not_canon_activation",
+    "production_creator_signing_keys_must_use_managed_external_custody",
+    "creator_content_activation_requires_governance_transaction_and_on_chain_confirmation",
+    "creator_governance_handoff_not_ready",
+    "private_key_loaded_from_external_path",
+    "public_key_loaded_from_external_path",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+]:
+    assert phrase in creator_manifest_sign_cli, f"creator manifest signing CLI missing {phrase}"
 editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library.v1",
@@ -145,4 +166,4 @@ for phrase in [
 ]:
     assert phrase in creator_view, f"creator proposal view missing authoring workflow marker: {phrase}"
 
-print("Phase 17 validation passed: 14 check groups passed.")
+print("Phase 17 validation passed: 15 check groups passed.")

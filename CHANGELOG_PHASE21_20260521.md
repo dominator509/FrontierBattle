@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 17 Creator Manifest Signing
+- Added `tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts`, `npm run creator:sign-manifest`, and `npm run test:creator-manifest-sign`.
+- The command consumes ready Phase 17 creator content reports, rebuilds the creator governance handoff, signs the handoff hash with local Ed25519 key files, verifies the signature, emits optional detached signature output, redacts key paths, and blocks unsafe creator reports before signature artifacts are produced.
+- Extended Phase 17/21 validation and Vitest coverage while preserving production creator signing-key custody, moderation/legal approval, governance transaction submission, on-chain activation, indexer confirmation, marketplace/revenue, and live publishing as external evidence.
+
 ## 2026-06-08 - Phase 17 Creator Governance Handoff
 - Added `tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts`, `npm run creator:governance-handoff`, and `npm run test:creator-governance-handoff`.
 - The command consumes ready Phase 17 creator content CLI reports and emits deterministic non-canonical handoff packages that bind creator readiness/proposal-preview hashes to Phase 13 packaging and custody command templates, identity-wallet review, moderation/legal/IP review, and external governance submission actions.
