@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 15 Transport Replay Storage Handoff
+- Added `networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts`, `npm run network:transport-replay-handoff`, and `npm run test:network-transport-handoff`.
+- The command converts passed Phase 15 transport simulation reports into deterministic non-canonical replay archive handoff items with command-log, transport-transcript, replay-evidence, archive-item, source-report, and handoff hashes.
+- Extended Vitest plus Phase 15/21 validation while preserving deployed relay storage, durable archive retention, live validator replay, production anti-cheat, real transport transcripts, settlement execution, and approvals as external evidence.
+
 ## 2026-06-08 - Governance Proposal Vote Invariants
 - Extended `chain/contracts/test/RegistryInvariant.t.sol` so `GovernanceProposalRegistryInvariantHandler` fuzzes adversarial duplicate-vote, before-window vote, and after-window vote attempts.
 - The invariant suite now checks those paths alongside proposal creation, valid signal voting, governance status changes, invalid-window creation, zero-weight vote rejection, unauthorized status changes, and unauthorized pause attempts.

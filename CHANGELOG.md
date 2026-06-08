@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 15 Transport Replay Storage Handoff
+- Added `network:transport-replay-handoff` for local replay archive handoff packaging from passed transport simulation reports.
+- The report binds command-log, transport-transcript, replay-evidence, archive-item, source-report, and handoff hashes without canon or settlement authority.
+- Kept deployed relay storage, live validator replay, production anti-cheat, real session transcripts, settlement execution, and approvals external.
+
 ## 2026-06-08 - Governance Proposal Vote Invariants
 - Added adversarial duplicate-vote, before-window vote, and after-window vote paths to the Foundry governance proposal invariant harness.
 - Extended Phase 07/21 validation markers so the deeper vote-window coverage stays release-controlled.

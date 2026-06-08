@@ -44,6 +44,7 @@ ts_files = [
     "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
     "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
+    "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
@@ -196,6 +197,20 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in transport_sim, f"transport simulation harness missing term: {term}"
+transport_replay_handoff = (ROOT / "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.transport_replay_storage_handoff.v1",
+    "non_canonical_transport_replay_storage_handoff",
+    "transport_replay_storage_handoff_is_local_only",
+    "deployed_relay_storage_required_for_production",
+    "validator_replay_service_required_for_production",
+    "transport_replay_archive_items_built",
+    "transport_replay_hashes_bound",
+    "source_report_not_passed",
+    "source_report_claims_canonical_authority",
+    "settlementAuthority: false",
+]:
+    assert term in transport_replay_handoff, f"transport replay storage handoff missing term: {term}"
 phase10_validator_replay_fixture = json.loads((ROOT / "content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json").read_text(encoding="utf-8"))
 assert phase10_validator_replay_fixture["schemaVersion"] == "phase15.phase10_validator_replay_fixture.v1"
 assert phase10_validator_replay_fixture["authority"] == "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR"

@@ -94,6 +94,7 @@ required = [
     'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
+    'networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
@@ -1592,6 +1593,20 @@ for term in [
     'deployed_relay_matchmaking_required_for_production',
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'
+
+transport_replay_handoff = (ROOT / 'networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.transport_replay_storage_handoff.v1',
+    'non_canonical_transport_replay_storage_handoff',
+    'transport_replay_storage_handoff_is_local_only',
+    'deployed_relay_storage_required_for_production',
+    'validator_replay_service_required_for_production',
+    'transport_replay_archive_items_built',
+    'transport_replay_hashes_bound',
+    'source_report_not_passed',
+    'source_report_claims_canonical_authority',
+]:
+    assert term in transport_replay_handoff, f'Phase 15 transport replay handoff missing term: {term}'
 
 replay_operator_review = (ROOT / 'networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [

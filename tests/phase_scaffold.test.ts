@@ -170,6 +170,10 @@ import {
   runPhase15TransportSimulationCli,
 } from "../networking/transport/phase15_transport_simulation_harness_20260606";
 import {
+  buildPhase15TransportReplayStorageHandoff,
+  runPhase15TransportReplayStorageHandoffCli,
+} from "../networking/transport/phase15_transport_replay_storage_handoff_cli_20260608";
+import {
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
   PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH,
@@ -8148,6 +8152,108 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("coop_latency_reconnect_replay:command_signature_verification_failed:alpha:1");
     expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
+  });
+
+  it("builds Phase 15 transport replay storage handoff from a passed simulation report", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const report = evaluatePhase15TransportSimulationMatrix(matrix);
+    const handoff = buildPhase15TransportReplayStorageHandoff(report, "transport-report.json");
+
+    expect(handoff).toMatchObject({
+      schemaVersion: "phase15.transport_replay_storage_handoff.v1",
+      authority: "non_canonical_transport_replay_storage_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_local_archive",
+      caseCount: 2,
+      archiveItemCount: 2,
+      validatorReviewItemCount: 1,
+      quarantineItemCount: 1,
+      blockedItemCount: 0,
+      blockers: [],
+    });
+    expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.checks).toEqual(
+      expect.arrayContaining([
+        "transport_replay_archive_items_built",
+        "transport_replay_hashes_bound",
+        "validator_review_items_present",
+        "quarantine_items_present",
+        "transport_replay_storage_handoff_non_canonical",
+      ]),
+    );
+    expect(handoff.warnings).toEqual(
+      expect.arrayContaining([
+        "transport_replay_storage_handoff_is_local_only",
+        "deployed_relay_storage_required_for_production",
+        "validator_replay_service_required_for_production",
+        "settlement_execution_remains_external",
+      ]),
+    );
+    for (const item of handoff.archiveItems) {
+      expect(item.archiveKey).toContain(`phase15/transport-replay/${item.caseId}/`);
+      expect(item.sourceCommandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(item.sourceTransportTranscriptHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(item.sourceReplayEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(item.archiveItemHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(item.requiresDeployedRelayStorage).toBe(true);
+      expect(item.requiresValidatorReplayService).toBe(true);
+      expect(item.canonicalAuthority).toBe(false);
+      expect(item.settlementAuthority).toBe(false);
+    }
+  });
+
+  it("blocks Phase 15 transport replay storage handoff for unsafe simulation reports", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const report = evaluatePhase15TransportSimulationMatrix(matrix);
+    const handoff = buildPhase15TransportReplayStorageHandoff({
+      ...report,
+      status: "blocked",
+      canonicalAuthority: true as false,
+      caseReports: [
+        {
+          ...report.caseReports[0],
+          commandLogHash: "sha256:invalid",
+        },
+      ],
+    });
+
+    expect(handoff.status).toBe("blocked");
+    expect(handoff.blockers).toContain("source_report_not_passed");
+    expect(handoff.blockers).toContain("source_report_claims_canonical_authority");
+    expect(handoff.blockers).toContain("coop_latency_reconnect_replay:command_log_hash_invalid");
+  });
+
+  it("persists Phase 15 transport replay storage handoff through the CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase15-transport-handoff-"));
+    try {
+      const reportPath = join(tempDir, "transport-report.json");
+      const handoffPath = join(tempDir, "transport-handoff.json");
+      const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+      const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+      const report = evaluatePhase15TransportSimulationMatrix(matrix);
+      await writeFile(reportPath, JSON.stringify(report, null, 2), "utf8");
+
+      const cliReport = await runPhase15TransportReplayStorageHandoffCli(
+        ["--report", reportPath, "--out", handoffPath, "--pretty"],
+        {
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = JSON.parse(await readFile(handoffPath, "utf8"));
+
+      expect(cliReport.status).toBe("ready_for_local_archive");
+      expect(persisted.schemaVersion).toBe("phase15.transport_replay_storage_handoff.v1");
+      expect(persisted.authority).toBe("non_canonical_transport_replay_storage_handoff");
+      expect(persisted.archiveItemCount).toBe(2);
+      expect(persisted.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates Phase 16 host abuse and reputation decisions without live discovery authority", () => {
