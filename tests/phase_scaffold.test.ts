@@ -691,6 +691,7 @@ import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_star
 import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
 import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
 import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
+import { runPhase21TitlePersistCli } from "../tools/indexer/phase21_title_persist_cli_20260608";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -10881,6 +10882,108 @@ describe("Phase scaffold authority boundaries", () => {
     expect(readerCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 21 title rebuild blocked");
     expect(stdout.join("")).not.toContain("rpc-secret");
+  });
+
+  it("persists Phase 21 title diffs through the title persist CLI without canonical authority", async () => {
+    const diff = buildReadyPhase21TitleIndexerDiff();
+    const pool = new FakePhase08PgPool();
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase21TitlePersistCli(
+      [
+        "--diff",
+        "title-diff.json",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--out",
+        "title-persist-report.json",
+        "--pretty",
+      ],
+      {
+        readText: async () => JSON.stringify(diff),
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          return pool;
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.title_persist_report.v1",
+      authority: "non_canonical_title_persistence_operator",
+      canonicalAuthority: false,
+      status: "persisted",
+      chainId: 84532,
+      titleCount: 1,
+      titleIds: [diff.changedTitles[0].titleId],
+      owners: [diff.changedTitles[0].owner],
+      statementLabels: ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
+      blockers: [],
+    });
+    expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.warnings).toContain("title_persistence_is_rebuildable_indexer_mirror_not_chain_finality");
+    expect(report.warnings).toContain("title_indexer_is_rebuildable_not_canonical");
+    expect(poolCreates).toBe(1);
+    expect(pool.client.queries.map((query) => query.text)).toEqual([
+      "BEGIN",
+      expect.stringContaining("INSERT INTO phase21_settlement_indexer_metadata"),
+      expect.stringContaining("INSERT INTO phase21_title_records"),
+      "COMMIT",
+    ]);
+    expect(pool.client.queries[2]?.values).toContain(diff.changedTitles[0].titleId);
+    expect(pool.client.queries[2]?.values).toContain(diff.changedTitles[0].lastSettlementId);
+    expect(stderr).toEqual([]);
+    expect(stdout.join("")).toContain("<redacted-database-url>");
+    expect(stdout.join("")).not.toContain("password");
+  });
+
+  it("blocks Phase 21 title persist before database transactions when diff authority or config is invalid", async () => {
+    const unsafeDiff = {
+      ...buildReadyPhase21TitleIndexerDiff(),
+      authority: "canonical_title_registry",
+      canonicalAuthority: true,
+      changedTitles: [],
+    };
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase21TitlePersistCli(
+      ["--diff", "title-diff.json", "--pretty"],
+      {
+        readText: async () => JSON.stringify(unsafeDiff),
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool");
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "database_url_missing",
+      "title_diff_authority_invalid",
+      "title_diff_canonical_authority_invalid",
+      "title_diff_empty",
+    ]);
+    expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(poolCreates).toBe(0);
+    expect(stderr.join("")).toContain("Phase 21 title persistence blocked");
+    expect(stdout.join("")).not.toContain("password");
   });
 
   it("serves Phase 21 title mirror reads without canonical authority", () => {

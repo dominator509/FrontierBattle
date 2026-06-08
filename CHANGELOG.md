@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Title Persistence CLI
+- Added `title:persist` for direct operator persistence of decoded Phase 21 title indexer diffs into the rebuildable Postgres mirror.
+- The report redacts database URLs, emits title IDs, owner summaries, statement labels, and blocks unsafe authority claims or empty diffs before opening a database pool.
+- Kept production title records, deployed database evidence, live chain/indexer records, hosted monitoring, and release approval external.
+
 ## 2026-06-08 - Phase 17 Creator Asset CAS
 - Added `creator:asset-cas` for local content-addressed storage upload/fetch rehearsal of imported Phase 17 creator assets.
 - The report writes normalized assets into a local CAS, fetches them back by hash, emits local CAS URIs, redacts local paths, and binds a deterministic CAS manifest hash.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 21 Title Persistence CLI
+- Added `tools/indexer/phase21_title_persist_cli_20260608.ts`, `npm run title:persist`, and `npm run test:title-persist`.
+- The command persists decoded `phase21.title_indexer_diff.v1` artifacts through the real Phase 21 Postgres title writer and retrying Phase 08 transaction runner, emits redacted database reports with title IDs, owners, and statement labels, and blocks missing DB config, empty diffs, or authority violations before opening a pool.
+- Extended Vitest plus Phase 21 static validation while preserving production title records, deployed database evidence, live chain/indexer records, hosted monitoring, and release approval as external evidence.
+
 ## 2026-06-08 - Phase 17 Creator Asset CAS
 - Added `tools/editor/phase17_creator_asset_cas_cli_20260608.ts`, `npm run creator:asset-cas`, and `npm run test:creator-asset-cas`.
 - The command writes normalized imported creator assets into a local content-addressed store, fetches each asset back by hash, emits local CAS URIs plus a deterministic manifest hash, and redacts local CAS paths.

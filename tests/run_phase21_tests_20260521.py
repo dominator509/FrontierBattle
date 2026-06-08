@@ -115,6 +115,7 @@ required = [
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
+    'tools/indexer/phase21_title_persist_cli_20260608.ts',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
     'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts',
     'tools/schema/phase21_schema_fixture_matrix_20260608.ts',
@@ -1491,6 +1492,19 @@ for term in [
     'on_chain_manifest_approval_required',
 ]:
     assert term in asset_cas_tool, f'creator asset CAS tool missing term: {term}'
+
+title_persist_tool = (ROOT / 'tools/indexer/phase21_title_persist_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.title_persist_report.v1',
+    'non_canonical_title_persistence_operator',
+    'title_persistence_is_rebuildable_indexer_mirror_not_chain_finality',
+    'title_diff_empty',
+    'title_diff_authority_invalid',
+    'title_diff_canonical_authority_invalid',
+    'upsert_phase21_title_record',
+    'PHASE08_INDEXER_DATABASE_URL',
+]:
+    assert term in title_persist_tool, f'title persist tool missing term: {term}'
 
 creator_submission_bundle = (ROOT / 'tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
