@@ -491,7 +491,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(indexer_readiness.get("all_required_endpoints_prepared") == true, "phase21 indexer readiness prepares required client read endpoints")
 	_expect(indexer_readiness.get("all_responses_non_canonical") == true, "phase21 indexer readiness validates non-canonical mirror responses")
 	_expect(indexer_readiness.get("http_responses_non_canonical") == true, "phase21 indexer readiness validates decoded HTTP response authority")
-	_expect(int(indexer_readiness.get("request_count", 0)) == 5, "phase21 indexer readiness covers canon settlement economy and title reads")
+	_expect(int(indexer_readiness.get("request_count", 0)) == 8, "phase21 indexer readiness covers canon settlement economy title and governance reads")
 	_expect(str(indexer_readiness.get("http_response_validation_hash", "")).begins_with("sha256:"), "phase21 indexer readiness emits HTTP validation hash")
 	_expect(str(indexer_readiness.get("handoff_hash", "")).begins_with("sha256:"), "phase21 indexer readiness emits deterministic handoff hash")
 	var production_navigation: Dictionary = first.get("production_navigation", {})
@@ -1146,7 +1146,13 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	_expect(handoff.get("canonical_authority") == false, "phase21 indexer adapter cannot claim canonical authority")
 	_expect(handoff.get("settlement_authority") == false, "phase21 indexer adapter cannot settle")
 	_expect(handoff.get("base_url_redacted") == "https://<redacted>@indexer.example.invalid", "phase21 indexer adapter redacts credentialed endpoint")
-	_expect(int(handoff.get("request_count", 0)) == 5, "phase21 indexer adapter prepares required read requests")
+	_expect(int(handoff.get("request_count", 0)) == 8, "phase21 indexer adapter prepares required read requests")
+	_expect(handoff.get("checks", []).has("phase13_governance_sync_request_prepared"), "phase21 indexer adapter prepares governance sync requests")
+	_expect(handoff.get("checks", []).has("phase13_governance_proposal_request_prepared"), "phase21 indexer adapter prepares governance proposal requests")
+	_expect(handoff.get("checks", []).has("phase13_governance_votes_request_prepared"), "phase21 indexer adapter prepares governance votes requests")
+	_expect(handoff.get("checks", []).has("governance_sync_non_canonical_authority_valid"), "phase21 indexer adapter validates governance sync authority")
+	_expect(handoff.get("checks", []).has("governance_proposal_non_canonical_authority_valid"), "phase21 indexer adapter validates governance proposal authority")
+	_expect(handoff.get("checks", []).has("governance_votes_non_canonical_authority_valid"), "phase21 indexer adapter validates governance votes authority")
 	_expect(handoff.get("all_required_endpoints_prepared") == true, "phase21 indexer adapter marks read endpoints prepared")
 	_expect(handoff.get("all_responses_non_canonical") == true, "phase21 indexer adapter validates mirror authority")
 	_expect(handoff.get("client_can_apply_canonical_changes") == false, "phase21 indexer adapter blocks client canonical application")
@@ -1157,7 +1163,7 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	_expect(credentialed_plan.get("status") == "blocked", "phase21 indexer adapter blocks credentialed executable URLs")
 	_expect(credentialed_plan.get("canonical_authority") == false, "phase21 indexer HTTP request plan cannot claim canonical authority")
 	_expect(credentialed_plan.get("settlement_authority") == false, "phase21 indexer HTTP request plan cannot settle")
-	_expect(int(credentialed_plan.get("request_count", 0)) == 5, "phase21 indexer HTTP request plan covers required reads")
+	_expect(int(credentialed_plan.get("request_count", 0)) == 8, "phase21 indexer HTTP request plan covers required reads")
 	_expect(int(credentialed_plan.get("executable_request_count", 0)) == 0, "phase21 indexer HTTP request plan with credentialed URL exposes no executable requests")
 	_expect(credentialed_plan.get("blockers", []).has("phase08_verified_canon_sync_http_request_credentialed_base_url_blocked"), "phase21 indexer HTTP request plan reports credential blocker")
 	var local_adapter = load("res://src/adapters/Phase21IndexerApiAdapter.gd").new()
@@ -1171,7 +1177,7 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	var local_plan: Dictionary = local_handoff.get("http_request_plan", {})
 	_expect(local_plan.get("status") == "ready", "phase21 indexer HTTP request plan is executable for local endpoint")
 	_expect(local_plan.get("all_requests_safe_for_execution") == true, "phase21 indexer HTTP request plan marks local requests safe")
-	_expect(int(local_plan.get("executable_request_count", 0)) == 5, "phase21 indexer HTTP request plan exposes all local endpoint requests")
+	_expect(int(local_plan.get("executable_request_count", 0)) == 8, "phase21 indexer HTTP request plan exposes all local endpoint requests")
 	_expect(local_plan.get("checks", []).has("phase21_indexer_http_request_batch_ready"), "phase21 indexer HTTP request plan emits ready check")
 	_expect(str(local_plan.get("request_batch_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP request plan emits deterministic hash")
 	for planned_request in local_plan.get("requests", []):
@@ -1189,7 +1195,7 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	})
 	_expect(execution_plan.get("schema_version") == "phase21.client_indexer_http_execution_plan.v1", "phase21 indexer HTTP client emits execution plan")
 	_expect(execution_plan.get("ready_for_http_request_execution") == true, "phase21 indexer HTTP client marks local execution plan ready")
-	_expect(int(execution_plan.get("executable_request_count", 0)) == 5, "phase21 indexer HTTP client covers five executable reads")
+	_expect(int(execution_plan.get("executable_request_count", 0)) == 8, "phase21 indexer HTTP client covers eight executable reads")
 	_expect(str(execution_plan.get("execution_plan_hash", "")).begins_with("sha256:"), "phase21 indexer HTTP client emits execution plan hash")
 	var execution_result: Dictionary = http_client.complete_with_http_results(
 		execution_plan,
@@ -1252,6 +1258,18 @@ func _test_phase21_indexer_api_adapter_handoff() -> void:
 	_expect(unsafe_validation.get("all_responses_non_canonical") == false, "phase21 indexer adapter rejects unsafe response authority")
 	_expect(unsafe_validation.get("blockers", []).has("canon_sync_claims_canonical_authority"), "phase21 indexer adapter reports canonical authority claims")
 	_expect(unsafe_validation.get("blockers", []).has("settlement_sync_response_missing"), "phase21 indexer adapter reports missing required endpoints")
+	var unsafe_governance_validation: Dictionary = adapter.validate_indexer_responses({
+		"canon_sync": {"authority": "non_canonical_indexer_api", "canonicalAuthority": false},
+		"settlement_sync": {"authority": "non_canonical_settlement_indexer_api", "canonicalAuthority": false},
+		"economy_balance": {"authority": "non_canonical_settlement_indexer_api", "canonicalAuthority": false},
+		"title_get": {"authority": "non_canonical_title_indexer_api", "canonicalAuthority": false},
+		"titles_by_owner": {"authority": "non_canonical_title_indexer_api", "canonicalAuthority": false},
+		"governance_sync": {"authority": "non_canonical_governance_indexer_api", "canonicalAuthority": false, "activationAuthority": true},
+		"governance_proposal": {"authority": "non_canonical_governance_indexer_api", "canonicalAuthority": false, "activationAuthority": false},
+		"governance_votes": {"authority": "non_canonical_governance_indexer_api", "canonicalAuthority": false, "activationAuthority": false}
+	})
+	_expect(unsafe_governance_validation.get("all_responses_non_canonical") == false, "phase21 indexer adapter rejects governance activation authority")
+	_expect(unsafe_governance_validation.get("blockers", []).has("governance_sync_claims_activation_authority"), "phase21 indexer adapter reports governance activation authority claims")
 
 func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	var bootstrap = load("res://src/bootstrap/Main.gd").new()
@@ -1276,7 +1294,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("production_content_asset_exists") == true, "phase21 boot route smoke carries production content asset proof")
 	_expect(smoke.get("indexer_readiness_handoff_non_canonical") == true, "phase21 boot route smoke carries non-canonical indexer handoff proof")
 	_expect(smoke.get("indexer_http_responses_non_canonical") == true, "phase21 boot route smoke carries non-canonical HTTP response proof")
-	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 5, "phase21 boot route smoke carries required indexer endpoint count")
+	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 8, "phase21 boot route smoke carries required indexer endpoint count")
 	_expect(int(smoke.get("production_navigation_route_count", 0)) == 5, "phase21 boot route smoke carries production navigation routes")
 	_expect(int(smoke.get("production_scene_section_count", 0)) == 5, "phase21 boot route smoke carries production scene sections")
 	_expect(int(smoke.get("settlement_variant_case_count", 0)) == 4, "phase21 boot route smoke carries settlement variant handoffs")

@@ -12,6 +12,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Godot Governance Indexer Reads
+- Extended `apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd` so the Godot client read-planning path now prepares and validates Phase 13 governance sync/proposal/votes requests alongside canon, settlement, economy, and title mirrors.
+- The adapter now rejects governance mirror responses that claim canonical or activation authority, emits deterministic hashes for the expanded eight-request handoff, and carries the new requests through `Phase21IndexerHttpClient.gd` execution planning/response validation.
+- Extended the Godot headless scaffold and Phase 21 static validation markers for governance read preparation, non-canonical governance authority, and activation-authority rejection.
+- Remaining evidence gap after this pass: deployed governance indexer/client endpoint proof, live proposal/vote records, on-chain activation, production database proof, moderation/legal approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 21 Compose Smoke Governance Probes
 - Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with Phase 13 governance sync/proposal/votes API route probes during local Docker Compose startup rehearsals.
 - Added optional `--expect-governance-proposal-id` / `--expect-governance-voter` expected-data checks so Compose rehearsals can prove known rebuildable governance proposal/vote mirrors are visible through the mounted indexer API.

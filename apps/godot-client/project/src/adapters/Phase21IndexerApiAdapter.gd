@@ -9,6 +9,9 @@ const PHASE21_SETTLEMENT_SYNC_PATH := "/phase21/settlement/sync"
 const PHASE21_ECONOMY_BALANCE_PATH := "/phase21/economy/balance"
 const PHASE21_TITLE_GET_PATH := "/phase21/title/get"
 const PHASE21_TITLES_BY_OWNER_PATH := "/phase21/title/by-owner"
+const PHASE13_GOVERNANCE_SYNC_PATH := "/phase13/governance/sync"
+const PHASE13_GOVERNANCE_PROPOSAL_PATH := "/phase13/governance/proposal"
+const PHASE13_GOVERNANCE_VOTES_PATH := "/phase13/governance/votes"
 
 var base_url := DEFAULT_BASE_URL
 var _hasher := DeterministicStateHasher.new()
@@ -20,6 +23,7 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 	var chain_id := int(input.get("chain_id", 84532))
 	var account := str(input.get("account", "0x1111111111111111111111111111111111111111")).to_lower()
 	var title_id := str(input.get("title_id", "0x" + "7".repeat(64))).to_lower()
+	var proposal_id := str(input.get("governance_proposal_id", "0x" + "9".repeat(64))).to_lower()
 	var zone_id := str(input.get("zone_id", "frontier_pass"))
 	var requests := [
 		_request_envelope("phase08_verified_canon_sync", PHASE08_CANON_SYNC_PATH, {
@@ -43,9 +47,21 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 		_request_envelope("phase21_titles_by_owner", PHASE21_TITLES_BY_OWNER_PATH, {
 			"chainId": chain_id,
 			"owner": account
+		}),
+		_request_envelope("phase13_governance_sync", PHASE13_GOVERNANCE_SYNC_PATH, {
+			"chainId": chain_id,
+			"fromVersion": str(input.get("governance_from_version", "phase13-governance-empty"))
+		}),
+		_request_envelope("phase13_governance_proposal", PHASE13_GOVERNANCE_PROPOSAL_PATH, {
+			"chainId": chain_id,
+			"proposalId": proposal_id
+		}),
+		_request_envelope("phase13_governance_votes", PHASE13_GOVERNANCE_VOTES_PATH, {
+			"chainId": chain_id,
+			"proposalId": proposal_id
 		})
 	]
-	var simulated_responses := _simulated_non_canonical_responses(chain_id, account, title_id)
+	var simulated_responses := _simulated_non_canonical_responses(chain_id, account, title_id, proposal_id)
 	var validation := validate_indexer_responses(simulated_responses)
 	var checks: Array[String] = [
 		"phase21_indexer_api_adapter_configured",
@@ -53,7 +69,10 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 		"phase21_settlement_sync_request_prepared",
 		"phase21_economy_balance_request_prepared",
 		"phase21_title_get_request_prepared",
-		"phase21_titles_by_owner_request_prepared"
+		"phase21_titles_by_owner_request_prepared",
+		"phase13_governance_sync_request_prepared",
+		"phase13_governance_proposal_request_prepared",
+		"phase13_governance_votes_request_prepared"
 	]
 	checks.append_array(validation.get("checks", []))
 	var blockers: Array[String] = validation.get("blockers", []).duplicate(true)
@@ -67,10 +86,11 @@ func build_phase21_client_readiness_handoff(input: Dictionary = {}) -> Dictionar
 		"zone_id": zone_id,
 		"account": account,
 		"title_id": title_id,
+		"governance_proposal_id": proposal_id,
 		"request_count": requests.size(),
 		"requests": requests,
 		"validated_response_count": int(validation.get("validated_response_count", 0)),
-		"all_required_endpoints_prepared": requests.size() == 5,
+		"all_required_endpoints_prepared": requests.size() == 8,
 		"http_request_plan": build_http_request_batch(requests),
 		"all_responses_non_canonical": validation.get("all_responses_non_canonical", false),
 		"client_can_apply_canonical_changes": false,
@@ -217,7 +237,10 @@ func validate_indexer_responses(responses: Dictionary) -> Dictionary:
 		"settlement_sync": "non_canonical_settlement_indexer_api",
 		"economy_balance": "non_canonical_settlement_indexer_api",
 		"title_get": "non_canonical_title_indexer_api",
-		"titles_by_owner": "non_canonical_title_indexer_api"
+		"titles_by_owner": "non_canonical_title_indexer_api",
+		"governance_sync": "non_canonical_governance_indexer_api",
+		"governance_proposal": "non_canonical_governance_indexer_api",
+		"governance_votes": "non_canonical_governance_indexer_api"
 	}
 	for key in required.keys():
 		if not responses.has(key):
@@ -226,6 +249,8 @@ func validate_indexer_responses(responses: Dictionary) -> Dictionary:
 		var response: Dictionary = responses.get(key, {})
 		if response.get("canonicalAuthority") != false:
 			blockers.append("%s_claims_canonical_authority" % key)
+		if str(key).begins_with("governance_") and response.get("activationAuthority") != false:
+			blockers.append("%s_claims_activation_authority" % key)
 		if response.get("authority") != required.get(key):
 			blockers.append("%s_authority_invalid" % key)
 		else:
@@ -244,13 +269,17 @@ func build_simulated_http_results(input: Dictionary = {}) -> Dictionary:
 	var chain_id := int(input.get("chain_id", 84532))
 	var account := str(input.get("account", "0x1111111111111111111111111111111111111111")).to_lower()
 	var title_id := str(input.get("title_id", "0x" + "7".repeat(64))).to_lower()
-	var responses := _simulated_non_canonical_responses(chain_id, account, title_id)
+	var proposal_id := str(input.get("governance_proposal_id", "0x" + "9".repeat(64))).to_lower()
+	var responses := _simulated_non_canonical_responses(chain_id, account, title_id, proposal_id)
 	return {
 		"phase08_verified_canon_sync": _http_ok(responses.get("canon_sync", {})),
 		"phase21_settlement_sync": _http_ok(responses.get("settlement_sync", {})),
 		"phase21_economy_balance": _http_ok(responses.get("economy_balance", {})),
 		"phase21_title_get": _http_ok(responses.get("title_get", {})),
-		"phase21_titles_by_owner": _http_ok(responses.get("titles_by_owner", {}))
+		"phase21_titles_by_owner": _http_ok(responses.get("titles_by_owner", {})),
+		"phase13_governance_sync": _http_ok(responses.get("governance_sync", {})),
+		"phase13_governance_proposal": _http_ok(responses.get("governance_proposal", {})),
+		"phase13_governance_votes": _http_ok(responses.get("governance_votes", {}))
 	}
 
 func _request_envelope(endpoint_id: String, path: String, body: Dictionary) -> Dictionary:
@@ -271,7 +300,10 @@ func _response_key_for_endpoint(endpoint_id: String) -> String:
 		"phase21_settlement_sync": "settlement_sync",
 		"phase21_economy_balance": "economy_balance",
 		"phase21_title_get": "title_get",
-		"phase21_titles_by_owner": "titles_by_owner"
+		"phase21_titles_by_owner": "titles_by_owner",
+		"phase13_governance_sync": "governance_sync",
+		"phase13_governance_proposal": "governance_proposal",
+		"phase13_governance_votes": "governance_votes"
 	}
 	return str(mapping.get(endpoint_id, endpoint_id))
 
@@ -290,7 +322,7 @@ func _http_ok(body: Dictionary) -> Dictionary:
 		"body_text": JSON.stringify(body)
 	}
 
-func _simulated_non_canonical_responses(chain_id: int, account: String, title_id: String) -> Dictionary:
+func _simulated_non_canonical_responses(chain_id: int, account: String, title_id: String, proposal_id: String) -> Dictionary:
 	return {
 		"canon_sync": {
 			"authority": "non_canonical_indexer_api",
@@ -320,6 +352,26 @@ func _simulated_non_canonical_responses(chain_id: int, account: String, title_id
 			"canonicalAuthority": false,
 			"owner": account,
 			"titles": []
+		},
+		"governance_sync": {
+			"authority": "non_canonical_governance_indexer_api",
+			"canonicalAuthority": false,
+			"activationAuthority": false,
+			"diff": {"changedProposals": [], "changedVotes": []}
+		},
+		"governance_proposal": {
+			"authority": "non_canonical_governance_indexer_api",
+			"canonicalAuthority": false,
+			"activationAuthority": false,
+			"proposalId": proposal_id,
+			"found": false
+		},
+		"governance_votes": {
+			"authority": "non_canonical_governance_indexer_api",
+			"canonicalAuthority": false,
+			"activationAuthority": false,
+			"proposalId": proposal_id,
+			"votes": []
 		}
 	}
 

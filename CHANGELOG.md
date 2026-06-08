@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Godot Governance Indexer Reads
+- Extended the Godot Phase 21 indexer adapter and HTTP client planning path with Phase 13 governance sync/proposal/votes mirror reads.
+- Added Godot scaffold and Phase 21 validation markers for governance read preparation, non-canonical governance authority, and activation-authority rejection.
+- Kept deployed governance indexer proof, live proposal/vote records, on-chain activation, production database proof, moderation/legal approval, and release approval external.
+
 ## 2026-06-08 - Phase 21 Compose Smoke Governance Probes
 - Extended `indexer:compose-smoke` with Phase 13 governance sync/proposal/votes route probes and optional expected proposal/voter mirror checks.
 - Added `test:indexer-compose-smoke` and Phase 21 validation markers for governance compose-smoke coverage.

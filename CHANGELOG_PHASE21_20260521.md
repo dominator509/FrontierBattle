@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 21 Godot Governance Indexer Reads
+- Extended `apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd` with Phase 13 governance sync/proposal/votes request planning and simulated non-canonical mirror response validation.
+- The Phase 21 Godot HTTP client path now carries eight read endpoints through execution planning/response validation, and governance responses that claim canonical or activation authority are rejected.
+- Extended Godot scaffold and Phase 21 static validation markers while preserving deployed governance indexer proof, live proposal/vote records, on-chain activation, production database proof, moderation/legal approval, and release approval as external evidence.
+
 ## 2026-06-08 - Phase 21 Compose Smoke Governance Probes
 - Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with Phase 13 governance sync/proposal/votes route probes and optional `--expect-governance-proposal-id` / `--expect-governance-voter` checks.
 - Added `npm run test:indexer-compose-smoke` and updated Phase 21 static validation so the governance compose-smoke surface stays covered.

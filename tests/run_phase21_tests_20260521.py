@@ -119,6 +119,8 @@ required = [
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
     'tools/indexer/phase21_title_persist_cli_20260608.ts',
+    'apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd',
+    'apps/godot-client/project/src/adapters/Phase21IndexerHttpClient.gd',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
     'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts',
     'tools/schema/phase21_schema_fixture_matrix_20260608.ts',
@@ -633,6 +635,30 @@ for term in [
     'section_blocker_behavior_lacks_blocking_rule',
 ]:
     assert term in external_evidence_tool, f'external evidence checklist validator missing term: {term}'
+
+phase21_indexer_adapter = (ROOT / 'apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd').read_text(encoding='utf-8')
+for term in [
+    'PHASE13_GOVERNANCE_SYNC_PATH',
+    'PHASE13_GOVERNANCE_PROPOSAL_PATH',
+    'PHASE13_GOVERNANCE_VOTES_PATH',
+    'phase13_governance_sync_request_prepared',
+    'phase13_governance_proposal_request_prepared',
+    'phase13_governance_votes_request_prepared',
+    'non_canonical_governance_indexer_api',
+    'claims_activation_authority',
+    'governance_proposal',
+    'governance_votes',
+]:
+    assert term in phase21_indexer_adapter, f'Phase 21 indexer adapter missing governance read term: {term}'
+
+phase21_indexer_http_client = (ROOT / 'apps/godot-client/project/src/adapters/Phase21IndexerHttpClient.gd').read_text(encoding='utf-8')
+for term in [
+    'phase21.client_indexer_http_execution_plan.v1',
+    'ready_for_http_request_execution',
+    'execute_read_plan',
+    'CLIENT_INDEXER_HTTP_EXECUTION_RESULT_NOT_CANONICAL',
+]:
+    assert term in phase21_indexer_http_client, f'Phase 21 indexer HTTP client missing execution term: {term}'
 
 indexer_compose_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts').read_text(encoding='utf-8')
 for term in [
