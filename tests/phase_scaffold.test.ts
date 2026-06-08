@@ -287,6 +287,10 @@ import {
   runPhase21ContractDeploymentEvidenceAuditCli,
 } from "../tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607";
 import {
+  buildPhase21ContractAccessControlReviewReport,
+  runPhase21ContractAccessControlReviewCli,
+} from "../tools/contracts/phase21_contract_access_control_review_cli_20260608";
+import {
   collectPhase21SecretScanFiles,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
@@ -16877,6 +16881,115 @@ export_path="../../../../build/exports/production/index.html"
       expect(persisted).toContain("phase21.contract_deployment_evidence_audit.v1");
       expect(persisted).toContain("contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval");
       expect(persisted).not.toContain("basescan-secret");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds a Phase 21 contract access-control review package from Solidity sources", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: (path) => readFile(path, "utf8"),
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.contract_access_control_review.v1",
+      authority: "non_canonical_contract_access_control_review",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      auditAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "ready_for_external_access_control_review",
+      reviewedCaseCount: 26,
+      passedCaseCount: 26,
+      failedCaseCount: 0,
+      unguardedMutationWarnings: [],
+      blockers: [],
+    });
+    expect(report.reviewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "contract_access_control_matrix_loaded",
+        "all_required_access_control_cases_evaluated",
+        "all_required_access_modifiers_present",
+        "no_unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "contract_access_control_review_is_not_external_audit",
+        "formal_governance_timelock_review_required_for_production",
+        "independent_security_audit_required_for_mainnet",
+      ]),
+    );
+    expect(report.cases).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "recordSettlement",
+          expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "settleTitleTransfer",
+          expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          observedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseRegistry",
+          functionName: "registerWorld",
+          expectedDelegatedGuard: "registerCanonRecord",
+          checks: expect.arrayContaining(["delegated_guard_call_present:registerCanonRecord"]),
+        }),
+      ]),
+    );
+    expect(report.sourceFileHashes["SettlementRegistry.sol"]).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 21 contract access-control review when a guarded mutation loses its modifier", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace("function setValidator(address validator, bool approved) external onlyGovernance", "function setValidator(address validator, bool approved) external");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry.setValidator:modifier_missing:onlyGovernance",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:setValidator");
+  });
+
+  it("runs the Phase 21 contract access-control review CLI with persisted report output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-contract-access-control-"));
+    try {
+      const reportPath = join(tempDir, "access-control-review.json");
+      const report = await runPhase21ContractAccessControlReviewCli(
+        ["--source-root", "chain/contracts/src", "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_external_access_control_review");
+      expect(persisted).toContain("phase21.contract_access_control_review.v1");
+      expect(persisted).toContain("contract_access_control_review_is_not_external_audit");
+      expect(persisted).not.toContain("DEPLOYER_PRIVATE_KEY");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

@@ -22,6 +22,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The command consumes passed local Phase 15 transport simulation reports and emits deterministic non-canonical replay archive handoff items with command-log, transport-transcript, replay-evidence, archive-item, source-report, and handoff hashes.
 - Extended Phase 15/21 static validation and Vitest coverage while preserving deployed relay storage, durable archive retention, live validator replay service, production anti-cheat, real session transcripts, settlement execution, and approvals as external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Contract Access-Control Review Package
+- Added `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts`, `npm run contracts:access-control-review`, and `npm run test:contracts-access-control`.
+- The command reads the current Solidity registry sources and emits a deterministic non-canonical access-control review package covering 26 mutation surfaces, expected privileged modifiers, delegated guarded registry helper calls, source hashes, unexpected unguarded mutation detection, and review hashes.
+- Extended Phase 07/21 static validation and Vitest coverage while preserving formal governance/timelock review, independent audit, production key custody, release approval, and mainnet approval as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 18 Origin Renderer Telemetry Hook
 - Extended `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` with `phase18.origin_renderer_telemetry.v1` diagnostics for Phase 21 origin start renderer/tutorial snapshots.
 - The hook binds source renderer hashes, pending tutorial steps, local-law warning actions, reusable-scene evidence, high-risk confirmation, and validator-review requirements while redacting sensitive context/log buffers.

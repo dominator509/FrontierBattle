@@ -23,6 +23,7 @@ required = [
     "chain/contracts/src/UniverseRegistry.sol",
     "chain/contracts/src/GovernanceProposalRegistry.sol",
     "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts",
+    "tools/contracts/phase21_contract_access_control_review_cli_20260608.ts",
 ]
 
 missing = [path for path in required if not (ROOT / path).exists()]
@@ -72,6 +73,22 @@ for term in [
     "contract_deployment_evidence_audit_is_base_sepolia_testnet_evidence_only",
 ]:
     assert term in deployment_evidence_audit, f"contract deployment evidence audit missing term {term}"
+
+access_control_review = (ROOT / "tools/contracts/phase21_contract_access_control_review_cli_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase21.contract_access_control_review.v1",
+    "non_canonical_contract_access_control_review",
+    "ready_for_external_access_control_review",
+    "onlyValidatorOrGovernance",
+    "onlySettlementOperatorOrGovernance",
+    "delegated_guard_call_present",
+    "no_unexpected_unguarded_mutation_surfaces_detected",
+    "contract_access_control_review_is_not_external_audit",
+    "formal_governance_timelock_review_required_for_production",
+    "independent_security_audit_required_for_mainnet",
+    "releaseApprovalAuthority: false",
+]:
+    assert term in access_control_review, f"contract access-control review missing term {term}"
 
 schema = json.loads((ROOT / "content/schemas/on_chain_record_phase07.schema.json").read_text(encoding="utf-8"))
 fixture = json.loads((ROOT / "content/blockchain-fixtures/dev_on_chain_record_phase07.json").read_text(encoding="utf-8"))

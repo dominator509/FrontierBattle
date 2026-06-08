@@ -1,0 +1,532 @@
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const DEFAULT_SOURCE_ROOT = "chain/contracts/src";
+interface RequiredAccessCase {
+  contractName: string;
+  sourcePath: string;
+  functionName: string;
+  expectedModifiers: readonly string[];
+  expectedDelegatedGuard?: string;
+  reviewCategory: string;
+}
+
+const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    functionName: "registerUniverseRoot",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerCanonRecord",
+    reviewCategory: "universe_root_write",
+  },
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    functionName: "registerSector",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerCanonRecord",
+    reviewCategory: "sector_write",
+  },
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    functionName: "registerWorld",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerCanonRecord",
+    reviewCategory: "world_write",
+  },
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    functionName: "registerRegion",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerCanonRecord",
+    reviewCategory: "region_write",
+  },
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    functionName: "registerZone",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerCanonRecord",
+    reviewCategory: "zone_write",
+  },
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    functionName: "transferGovernance",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "governance_rotation",
+  },
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    functionName: "setGuardian",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "guardian_rotation",
+  },
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    functionName: "setPaused",
+    expectedModifiers: ["onlyGuardianOrGovernance"],
+    reviewCategory: "emergency_pause",
+  },
+  {
+    contractName: "CanonManifestRegistry",
+    sourcePath: "CanonManifestRegistry.sol",
+    functionName: "registerCanonRecord",
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    reviewCategory: "canon_write",
+  },
+  {
+    contractName: "CanonManifestRegistry",
+    sourcePath: "CanonManifestRegistry.sol",
+    functionName: "setCanonStatus",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "canon_status",
+  },
+  {
+    contractName: "CanonManifestRegistry",
+    sourcePath: "CanonManifestRegistry.sol",
+    functionName: "supersedeCanonRecord",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "canon_supersession",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    functionName: "registerDefinition",
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    reviewCategory: "definition_write",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    functionName: "registerSpeciesDefinition",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerDefinition",
+    reviewCategory: "species_definition_write",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    functionName: "registerClassDefinition",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerDefinition",
+    reviewCategory: "class_definition_write",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    functionName: "registerItemDefinition",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerDefinition",
+    reviewCategory: "item_definition_write",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    functionName: "registerLawRuleset",
+    expectedModifiers: [],
+    expectedDelegatedGuard: "registerDefinition",
+    reviewCategory: "law_definition_write",
+  },
+  {
+    contractName: "GovernanceProposalRegistry",
+    sourcePath: "GovernanceProposalRegistry.sol",
+    functionName: "createProposal",
+    expectedModifiers: ["whenNotPaused"],
+    reviewCategory: "proposal_public_signal_write",
+  },
+  {
+    contractName: "GovernanceProposalRegistry",
+    sourcePath: "GovernanceProposalRegistry.sol",
+    functionName: "castSignalVote",
+    expectedModifiers: ["whenNotPaused"],
+    reviewCategory: "proposal_public_signal_vote",
+  },
+  {
+    contractName: "GovernanceProposalRegistry",
+    sourcePath: "GovernanceProposalRegistry.sol",
+    functionName: "setProposalStatus",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "proposal_status",
+  },
+  {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    functionName: "setValidator",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "validator_allowlist",
+  },
+  {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    functionName: "recordSettlement",
+    expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+    reviewCategory: "settlement_write",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    functionName: "setSettlementOperator",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "settlement_operator_rotation",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    functionName: "createTitle",
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    reviewCategory: "title_mint",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    functionName: "settleTitleTransfer",
+    expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+    reviewCategory: "title_settlement_transfer",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    functionName: "setTitleRisk",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "title_risk",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    functionName: "setTitleLocation",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "title_location",
+  },
+] as const;
+
+const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "transferTitle"]);
+const PRIVILEGED_MODIFIERS = [
+  "onlyGovernance",
+  "onlyGuardianOrGovernance",
+  "onlyValidatorOrGovernance",
+  "onlySettlementOperatorOrGovernance",
+];
+
+export interface Phase21ContractAccessControlCaseReport {
+  contractName: string;
+  sourcePath: string;
+  functionName: string;
+  reviewCategory: string;
+  expectedModifiers: string[];
+  expectedDelegatedGuard?: string;
+  observedModifiers: string[];
+  status: "passed" | "failed";
+  checks: string[];
+  blockers: string[];
+  caseHash: string;
+}
+
+export interface Phase21ContractAccessControlReviewReport {
+  schemaVersion: "phase21.contract_access_control_review.v1";
+  authority: "non_canonical_contract_access_control_review";
+  canonicalAuthority: false;
+  settlementAuthority: false;
+  auditAuthority: false;
+  releaseApprovalAuthority: false;
+  status: "ready_for_external_access_control_review" | "blocked";
+  sourceRoot: string;
+  reviewedCaseCount: number;
+  passedCaseCount: number;
+  failedCaseCount: number;
+  sourceFileHashes: Record<string, string>;
+  cases: Phase21ContractAccessControlCaseReport[];
+  unguardedMutationWarnings: string[];
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  reviewHash?: string;
+}
+
+export interface Phase21ContractAccessControlReviewIo {
+  readText(path: string): Promise<string>;
+  writeText(path: string, text: string): Promise<void>;
+  stdout(text: string): void;
+  stderr(text: string): void;
+}
+
+interface ParsedArgs {
+  sourceRoot: string;
+  outputPath?: string;
+  pretty: boolean;
+}
+
+const USAGE = [
+  "Usage: npm run contracts:access-control-review -- [--source-root chain/contracts/src] [--out report.json] [--pretty]",
+  "",
+  "Builds a local Solidity access-control review package. This is not an external audit, timelock review, or release approval.",
+].join("\n");
+
+export async function runPhase21ContractAccessControlReviewCli(
+  args: readonly string[] = process.argv.slice(2),
+  io: Phase21ContractAccessControlReviewIo = nodeIo,
+): Promise<Phase21ContractAccessControlReviewReport> {
+  const parsed = parseArgs(args);
+  const report = await buildPhase21ContractAccessControlReviewReport(parsed.sourceRoot, io);
+  const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
+  if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
+  else io.stdout(json);
+  if (report.status !== "ready_for_external_access_control_review") {
+    io.stderr(`Phase 21 contract access-control review blocked: ${report.blockers.join(", ")}\n`);
+  }
+  return report;
+}
+
+export async function buildPhase21ContractAccessControlReviewReport(
+  sourceRoot = DEFAULT_SOURCE_ROOT,
+  io: Pick<Phase21ContractAccessControlReviewIo, "readText"> = nodeIo,
+): Promise<Phase21ContractAccessControlReviewReport> {
+  const sourceFileHashes: Record<string, string> = {};
+  const sourceCache = new Map<string, string>();
+  const blockers: string[] = [];
+  const checks = [
+    "contract_access_control_matrix_loaded",
+    "access_control_review_is_local_source_analysis",
+  ];
+  const warnings = [
+    "contract_access_control_review_is_not_external_audit",
+    "formal_governance_timelock_review_required_for_production",
+    "independent_security_audit_required_for_mainnet",
+    "release_approval_required_before_mainnet_use",
+  ];
+
+  async function readSource(sourcePath: string): Promise<string> {
+    const cached = sourceCache.get(sourcePath);
+    if (cached !== undefined) return cached;
+    const fullPath = `${sourceRoot.replace(/[\\/]+$/, "")}/${sourcePath}`;
+    const text = await io.readText(fullPath);
+    sourceCache.set(sourcePath, text);
+    sourceFileHashes[sourcePath] = stableHash(text);
+    return text;
+  }
+
+  const cases: Phase21ContractAccessControlCaseReport[] = [];
+  for (const item of REQUIRED_ACCESS_CASES) {
+    try {
+      const source = await readSource(item.sourcePath);
+      cases.push(evaluateAccessCase(item, source));
+    } catch (error) {
+      const failed = {
+        contractName: item.contractName,
+        sourcePath: item.sourcePath,
+        functionName: item.functionName,
+        reviewCategory: item.reviewCategory,
+        expectedModifiers: [...item.expectedModifiers],
+        expectedDelegatedGuard: item.expectedDelegatedGuard,
+        observedModifiers: [],
+        status: "failed" as const,
+        checks: [],
+        blockers: [`source_read_failed:${messageFromError(error)}`],
+      };
+      cases.push({ ...failed, caseHash: stableHash(failed) });
+    }
+  }
+
+  const unguardedMutationWarnings: string[] = [];
+  for (const [sourcePath, source] of sourceCache.entries()) {
+    for (const fn of extractFunctionSignatures(source)) {
+      if (ALLOWED_UNPRIVILEGED_WRITES.has(fn.functionName)) continue;
+      if (fn.delegatedGuardFunction) continue;
+      if (fn.modifiers.some((modifier) => PRIVILEGED_MODIFIERS.includes(modifier))) continue;
+      if (looksLikeReadOnlyFunction(fn.signature)) continue;
+      if (looksLikePureUtility(fn.functionName, fn.signature)) continue;
+      unguardedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
+    }
+  }
+
+  blockers.push(...cases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.${item.functionName}:${blocker}`)));
+  if (cases.length !== REQUIRED_ACCESS_CASES.length) blockers.push("access_control_case_count_mismatch");
+  else checks.push("all_required_access_control_cases_evaluated");
+  if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
+  if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
+  else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
+
+  const uniqueBlockers = Array.from(new Set(blockers));
+  const base: Phase21ContractAccessControlReviewReport = {
+    schemaVersion: "phase21.contract_access_control_review.v1",
+    authority: "non_canonical_contract_access_control_review",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    auditAuthority: false,
+    releaseApprovalAuthority: false,
+    status: uniqueBlockers.length === 0 ? "ready_for_external_access_control_review" : "blocked",
+    sourceRoot: redactPath(sourceRoot),
+    reviewedCaseCount: cases.length,
+    passedCaseCount: cases.filter((item) => item.status === "passed").length,
+    failedCaseCount: cases.filter((item) => item.status === "failed").length,
+    sourceFileHashes,
+    cases,
+    unguardedMutationWarnings,
+    checks: Array.from(new Set(checks)),
+    blockers: uniqueBlockers,
+    warnings,
+  };
+  return uniqueBlockers.length === 0 ? { ...base, reviewHash: stableHash(base) } : base;
+}
+
+function evaluateAccessCase(
+  item: RequiredAccessCase,
+  source: string,
+): Phase21ContractAccessControlCaseReport {
+  const blockers: string[] = [];
+  const checks: string[] = [];
+  const signature = findFunctionSignature(source, item.functionName);
+  const body = findFunctionBlock(source, item.functionName);
+  const observedModifiers = signature ? extractModifiers(signature) : [];
+
+  if (!signature) blockers.push("function_signature_missing");
+  else checks.push("function_signature_found");
+  for (const modifier of item.expectedModifiers) {
+    if (observedModifiers.includes(modifier)) checks.push(`modifier_present:${modifier}`);
+    else blockers.push(`modifier_missing:${modifier}`);
+  }
+  if (item.expectedDelegatedGuard) {
+    if (body?.includes(`${item.expectedDelegatedGuard}(`)) checks.push(`delegated_guard_call_present:${item.expectedDelegatedGuard}`);
+    else blockers.push(`delegated_guard_call_missing:${item.expectedDelegatedGuard}`);
+  }
+  if (observedModifiers.some((modifier) => modifier.startsWith("only"))) checks.push("privileged_modifier_observed");
+  if (observedModifiers.includes("whenNotPaused")) checks.push("pause_guard_observed");
+
+  const base = {
+    contractName: item.contractName,
+    sourcePath: item.sourcePath,
+    functionName: item.functionName,
+    reviewCategory: item.reviewCategory,
+    expectedModifiers: [...item.expectedModifiers],
+    expectedDelegatedGuard: item.expectedDelegatedGuard,
+    observedModifiers,
+    status: blockers.length === 0 ? ("passed" as const) : ("failed" as const),
+    checks,
+    blockers,
+  };
+  return { ...base, caseHash: stableHash(base) };
+}
+
+function findFunctionSignature(source: string, functionName: string): string | undefined {
+  const pattern = new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\([\\s\\S]*?\\)\\s*[^{;]*[\\{;]`, "m");
+  return source.match(pattern)?.[0];
+}
+
+function extractFunctionSignatures(source: string): Array<{
+  functionName: string;
+  signature: string;
+  modifiers: string[];
+  delegatedGuardFunction?: string;
+}> {
+  const matches = source.matchAll(/function\s+([A-Za-z0-9_]+)\s*\([\s\S]*?\)\s*[^{;]*[\{;]/gm);
+  return [...matches].map((match) => ({
+    functionName: match[1],
+    signature: match[0],
+    modifiers: extractModifiers(match[0]),
+    delegatedGuardFunction: delegatedGuardFunctionForBody(findFunctionBlock(source, match[1])),
+  }));
+}
+
+function findFunctionBlock(source: string, functionName: string): string | undefined {
+  const start = source.search(new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\(`));
+  if (start < 0) return undefined;
+  const bodyStart = source.indexOf("{", start);
+  if (bodyStart < 0) return undefined;
+  let depth = 0;
+  for (let index = bodyStart; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") depth -= 1;
+    if (depth === 0) return source.slice(bodyStart, index + 1);
+  }
+  return undefined;
+}
+
+function delegatedGuardFunctionForBody(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  if (body.includes("registerCanonRecord(")) return "registerCanonRecord";
+  if (body.includes("registerDefinition(")) return "registerDefinition";
+  return undefined;
+}
+
+function extractModifiers(signature: string): string[] {
+  const compact = signature.replace(/\s+/g, " ");
+  return [...new Set([...compact.matchAll(/\b(only[A-Za-z0-9_]+|whenNotPaused)\b/g)].map((match) => match[1]))];
+}
+
+function looksLikeReadOnlyFunction(signature: string): boolean {
+  return /\b(view|pure)\b/.test(signature);
+}
+
+function looksLikePureUtility(functionName: string, signature: string): boolean {
+  return functionName.startsWith("compute") || /\binternal\b/.test(signature);
+}
+
+function parseArgs(args: readonly string[]): ParsedArgs {
+  const parsed: ParsedArgs = { sourceRoot: DEFAULT_SOURCE_ROOT, pretty: false };
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    const value = args[i + 1];
+    if (arg === "--source-root") {
+      parsed.sourceRoot = value;
+      i += 1;
+    } else if (arg === "--out") {
+      parsed.outputPath = value;
+      i += 1;
+    } else if (arg === "--pretty") {
+      parsed.pretty = true;
+    } else if (arg === "--help" || arg === "-h") {
+      throw new Error(USAGE);
+    } else {
+      throw new Error(`unknown_arg:${arg}`);
+    }
+  }
+  return parsed;
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, item]) => item !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
+}
+
+function redactPath(path: string): string {
+  return path.replace(/\\/g, "/").replace(/[A-Za-z]:\/[^/]+\/[^/]+/g, "<repo>");
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+const nodeIo: Phase21ContractAccessControlReviewIo = {
+  readText: (path) => readFile(path, "utf8"),
+  writeText: (path, text) => writeFile(path, text, "utf8"),
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  runPhase21ContractAccessControlReviewCli().then((report) => {
+    process.exitCode = report.status === "ready_for_external_access_control_review" ? 0 : 2;
+  });
+}

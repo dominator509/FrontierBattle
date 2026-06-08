@@ -5,6 +5,8 @@
 - Reconciliation status: partially filled locally by later Phase 21 work.
 - Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, local dry-run validation, and Ajv-backed schema fixture validation for the Phase 07 on-chain record schema.
 - Still internally fillable: deeper invariants/property tests only when new contract state surfaces or settlement/governance invariants are added by the roadmap.
+- Status update 2026-06-08 access-control review package: `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` and `npm run contracts:access-control-review` now build a deterministic local source-analysis package over Universe/Definition/Canon/Governance/Settlement/Title registry mutation surfaces, expected privileged modifiers, delegated guarded helper calls, source hashes, and unexpected unguarded mutation detection.
+- Remaining evidence gap after this pass: formal governance/timelock review, independent contract audit, production key custody, mainnet/release approval, and external access-control signoff remain external.
 - External evidence required: formal governance clock/timelock review, completed external gas/audit review, production-key custody, production release approval, and mainnet deployment approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 

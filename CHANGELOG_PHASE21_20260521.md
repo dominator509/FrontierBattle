@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Contract Access-Control Review Package
+- Added `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts`, `npm run contracts:access-control-review`, and `npm run test:contracts-access-control`.
+- The report reads current Solidity registry sources and covers expected privileged modifiers, delegated guarded helper calls, source hashes, unexpected unguarded mutation detection, and deterministic review hashes across 26 mutation surfaces.
+- Extended Vitest plus Phase 07/21 validation while preserving formal governance/timelock review, independent audit, production key custody, release approval, and mainnet approval as external evidence.
+
 ## 2026-06-08 - Phase 15 Transport Replay Storage Handoff
 - Added `networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts`, `npm run network:transport-replay-handoff`, and `npm run test:network-transport-handoff`.
 - The command converts passed Phase 15 transport simulation reports into deterministic non-canonical replay archive handoff items with command-log, transport-transcript, replay-evidence, archive-item, source-report, and handoff hashes.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Contract Access-Control Review Package
+- Added `contracts:access-control-review` for local Solidity registry access-control source analysis.
+- The report covers expected privileged modifiers, delegated guarded helper calls, source hashes, unguarded mutation detection, and deterministic review hashes.
+- Kept formal governance/timelock review, independent audit, production key custody, release approval, and mainnet approval external.
+
 ## 2026-06-08 - Phase 15 Transport Replay Storage Handoff
 - Added `network:transport-replay-handoff` for local replay archive handoff packaging from passed transport simulation reports.
 - The report binds command-log, transport-transcript, replay-evidence, archive-item, source-report, and handoff hashes without canon or settlement authority.

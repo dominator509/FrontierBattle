@@ -105,6 +105,7 @@ required = [
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
+    'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts',
     'tools/schema/phase21_schema_fixture_matrix_20260608.ts',
 ]
 for name in required:
@@ -613,6 +614,21 @@ for term in [
     'contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval',
 ]:
     assert term in contract_deployment_evidence_audit, f'contract deployment evidence audit missing term: {term}'
+
+contract_access_control_review = (ROOT / 'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.contract_access_control_review.v1',
+    'non_canonical_contract_access_control_review',
+    'ready_for_external_access_control_review',
+    'onlyValidatorOrGovernance',
+    'onlySettlementOperatorOrGovernance',
+    'delegated_guard_call_present',
+    'no_unexpected_unguarded_mutation_surfaces_detected',
+    'contract_access_control_review_is_not_external_audit',
+    'formal_governance_timelock_review_required_for_production',
+    'independent_security_audit_required_for_mainnet',
+]:
+    assert term in contract_access_control_review, f'contract access-control review missing term: {term}'
 
 registry_invariant = (ROOT / 'chain/contracts/test/RegistryInvariant.t.sol').read_text(encoding='utf-8')
 for term in [
