@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 17 Creator Submission Bundle
+- Added `tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts`, `npm run creator:submission-bundle`, and `npm run test:creator-submission-bundle`.
+- The command composes creator content validation, local asset import/transcoding rehearsal, and governance handoff into a deterministic non-canonical local submission bundle with content, asset-import, handoff, and bundle hashes.
+- Extended Phase 17/21 validation and Vitest coverage while preserving production creator identity/proposer wallet custody, moderation/legal/IP review, unsafe-content scanning approval, durable content-addressed storage upload, governance transaction submission, on-chain activation/indexer confirmation, marketplace/revenue, and live publishing as external evidence.
+
 ## 2026-06-08 - Phase 17 Creator Asset Import
 - Added `content/mod-fixtures/phase17_asset_import_fixture_20260608.json`, `tools/editor/phase17_asset_import_transcode_cli_20260608.ts`, `npm run creator:asset-import`, and `npm run test:creator-asset-import`.
 - The command imports real repo fixture assets, normalizes safe SVG/JSON/text formats, hashes source and normalized bytes, writes optional staged outputs, blocks unsafe SVG executable payloads and production-upload/canon authority claims, and emits a deterministic non-canonical import report.

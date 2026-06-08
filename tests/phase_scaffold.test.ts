@@ -532,6 +532,7 @@ import {
   runPhase17CreatorGovernanceHandoffCli,
 } from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
 import { runPhase17CreatorManifestSignCli } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
+import { runPhase17CreatorSubmissionBundleCli } from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
 import {
   evaluatePhase17AssetImportFixture,
   parsePhase17AssetImportFixture,
@@ -5072,6 +5073,123 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs Phase 17 creator submission bundle through local portal packaging only", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase17-creator-submission-"));
+    try {
+      const manifest = {
+        schema_version: "phase17_20260521",
+        modules: [
+          {
+            module_id: "dev-private-test-map",
+            module_type: "map",
+            content_hash: "sha256:" + "9".repeat(64),
+          },
+          {
+            module_id: "dev-private-test-quest",
+            module_type: "quest",
+            content_hash: "sha256:" + "a".repeat(64),
+          },
+        ],
+      };
+      const assetManifest = {
+        schema_version: "phase17_20260521",
+        assets: [
+          { assetId: "dev-map-tiles", contentHash: "sha256:" + "1".repeat(64), licenseStatus: "original" },
+          { assetId: "dev-quest-copy", contentHash: "sha256:" + "2".repeat(64), licenseStatus: "licensed" },
+        ],
+      };
+      const contentPack = {
+        ...(JSON.parse(readFileSync(PHASE17_EDITOR_CONTENT_PACK_PATH, "utf8")) as Phase17EditorContentPack),
+        canon_status: "local",
+        manifest_hash: "sha256:" + "0".repeat(64),
+        asset_manifest_hash: "sha256:" + "0".repeat(64),
+      };
+      const validationReport = {
+        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
+        content_pack_id: contentPack.content_pack_id,
+        can_submit_proposal: true,
+        findings: [
+          {
+            severity: "info",
+            code: "LOCAL_CONTENT_NON_CANONICAL",
+            message: "Content may be reviewed but cannot activate canon directly.",
+          },
+        ],
+      };
+      const contentPackPath = join(tempDir, "pack.json");
+      const manifestPath = join(tempDir, "manifest.json");
+      const assetManifestPath = join(tempDir, "asset-manifest.json");
+      const validationReportPath = join(tempDir, "validation-report.json");
+      const outPath = join(tempDir, "submission-bundle.json");
+      await writeFile(contentPackPath, JSON.stringify(contentPack), "utf8");
+      await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+      await writeFile(assetManifestPath, JSON.stringify(assetManifest), "utf8");
+      await writeFile(validationReportPath, JSON.stringify(validationReport), "utf8");
+
+      const report = await runPhase17CreatorSubmissionBundleCli(
+        [
+          "--content-pack",
+          contentPackPath,
+          "--manifest",
+          manifestPath,
+          "--asset-manifest",
+          assetManifestPath,
+          "--validation-report",
+          validationReportPath,
+          "--asset-import-fixture",
+          PHASE17_ASSET_IMPORT_FIXTURE_PATH,
+          "--out",
+          outPath,
+          "--pretty",
+        ],
+        { stdout: () => undefined, stderr: () => undefined },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase17.creator_submission_bundle.v1",
+        authority: "non_canonical_creator_portal_submission_bundle",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        marketplaceAuthority: false,
+        status: "ready_for_operator_review",
+        contentPackId: "dev-local-content-pack-phase17",
+        blockers: [],
+      });
+      expect(report.contentReport?.status).toBe("ready_for_proposal_review");
+      expect(report.assetImportReport?.status).toBe("passed");
+      expect(report.governanceHandoff?.status).toBe("ready_for_operator_review");
+      expect(report.checks).toContain("creator_submission_content_report_bound");
+      expect(report.checks).toContain("creator_submission_asset_import_report_bound");
+      expect(report.checks).toContain("creator_submission_governance_handoff_bound");
+      expect(report.externalBoundaries).toContain("marketplace_revenue_and_live_publishing_remain_external");
+      expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(await readFile(outPath, "utf8")).toContain("phase17.creator_submission_bundle.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 17 creator submission bundle before opening missing inputs", async () => {
+    const report = await runPhase17CreatorSubmissionBundleCli([], {
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "content_pack_path_missing",
+        "manifest_path_missing",
+        "asset_manifest_path_missing",
+        "validation_report_path_missing",
+      ]),
+    );
+    expect(report.authority).toBe("non_canonical_creator_portal_submission_bundle");
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.marketplaceAuthority).toBe(false);
   });
 
   it("validates Phase 21 schema fixture matrix with Ajv 2020", async () => {

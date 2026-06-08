@@ -21,6 +21,7 @@ required = [
     "tools/content-validator/phase17_creator_content_cli_20260606.ts",
     "tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts",
     "tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts",
+    "tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
     "tools/editor/phase17_asset_import_transcode_cli_20260608.ts",
@@ -138,6 +139,31 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in asset_import_cli, f"creator asset import CLI missing {phrase}"
+creator_submission_bundle_cli = (ROOT / "tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_submission_bundle.v1",
+    "non_canonical_creator_portal_submission_bundle",
+    "ready_for_operator_review",
+    "creator_submission_content_report_bound",
+    "creator_submission_asset_import_report_bound",
+    "creator_submission_governance_handoff_bound",
+    "creator_submission_preserves_non_canonical_boundary",
+    "creator_submission_marketplace_live_publishing_external",
+    "creator_content_report_not_ready",
+    "creator_asset_import_report_not_passed",
+    "creator_governance_handoff_not_ready",
+    "production_creator_identity_provider_required",
+    "moderation_legal_ip_review_required",
+    "durable_content_addressed_storage_upload_required",
+    "phase13_governance_transaction_submission_required",
+    "on_chain_activation_and_indexer_confirmation_required",
+    "marketplace_revenue_and_live_publishing_remain_external",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+    "marketplaceAuthority: false",
+]:
+    assert phrase in creator_submission_bundle_cli, f"creator submission bundle CLI missing {phrase}"
 editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library.v1",

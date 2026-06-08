@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 17 Creator Submission Bundle
+- Added `creator:submission-bundle` for one-shot local operator packaging of Phase 17 creator content validation, asset import rehearsal, and governance handoff.
+- The report binds content, asset-import, governance-handoff, and bundle hashes while preserving no-canon, no-settlement, no-activation, and no-marketplace authority.
+- Kept live creator identity/proposer wallet custody, moderation/legal/IP review, unsafe-content scanning approval, durable content-addressed storage upload, governance transaction submission, on-chain activation, marketplace/revenue, and live publishing external.
+
 ## 2026-06-08 - Phase 17 Creator Asset Import
 - Added `creator:asset-import` for deterministic local creator asset import/transcoding rehearsal across safe SVG, JSON, and UTF-8 text assets.
 - The report validates clean-room/license metadata, blocks executable SVG payloads and production-upload authority claims, writes optional staged normalized outputs, and binds content-addressed hashes.
