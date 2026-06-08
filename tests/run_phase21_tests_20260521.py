@@ -713,6 +713,34 @@ for term in [
 ]:
     assert term in release_export_manifest, f'Phase 21 release export manifest missing security evidence term: {term}'
 
+signed_artifact_gate = (ROOT / 'tools/release/phase21_signed_artifact_evidence_gate_20260526.ts').read_text(encoding='utf-8')
+for term in [
+    'Phase21SignedArtifactReleaseEvidenceRef',
+    'releaseEvidenceArtifacts',
+    'release_evidence_artifacts_parsed',
+    'release_evidence_hash_invalid',
+    'release_evidence_path_invalid',
+    'release_evidence_authority_invalid',
+]:
+    assert term in signed_artifact_gate, f'Phase 21 signed artifact gate missing release evidence term: {term}'
+
+signed_artifacts_from_manifest = (ROOT / 'tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'releaseEvidenceArtifacts: (manifest.releaseEvidenceArtifacts ?? [])',
+    'non_canonical_signed_artifact_evidence_generator',
+]:
+    assert term in signed_artifacts_from_manifest, f'Phase 21 signed artifact generator missing release evidence term: {term}'
+
+public_verification_bundle = (ROOT / 'tools/release/phase21_public_verification_bundle_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'releaseEvidenceArtifactCount',
+    'releaseEvidenceArtifacts',
+    'release_evidence_artifacts_bound_to_public_verification',
+    'Required Release Evidence',
+    'Evidence SHA-256',
+]:
+    assert term in public_verification_bundle, f'Phase 21 public verification bundle missing release evidence term: {term}'
+
 release_manifest_from_godot = (ROOT / 'tools/release/phase21_release_manifest_from_godot_export_cli_20260605.ts').read_text(encoding='utf-8')
 for term in [
     '--security-evidence-package',
@@ -736,6 +764,8 @@ for term in [
     'release_manifest_phase19_security_evidence_check_missing',
     'phase19_security_evidence_bound_to_release_manifest',
     'release_manifest_ready_for_platform_promotion',
+    'verification_bundle_release_evidence_count_mismatch',
+    'release_evidence_artifacts_bound_to_public_verification',
 ]:
     assert term in platform_promotion_evidence, f'Phase 21 platform promotion evidence missing security term: {term}'
 

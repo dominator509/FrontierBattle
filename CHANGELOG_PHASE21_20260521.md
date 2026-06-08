@@ -5,6 +5,11 @@
 - The Godot platform-promotion evidence validator now blocks manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest`.
 - Extended Vitest and Phase 21 validation while preserving real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, and legal/privacy/security approvals as external evidence.
 
+## 2026-06-08 - Phase 20 Public Verification Release Evidence Binding
+- Signed-artifact evidence generation now carries release evidence artifacts from manifests as evidence-only refs.
+- Public verification bundle reports/instructions now expose release evidence artifact counts, hashes, paths, authority boundaries, and a `Required Release Evidence` section.
+- Platform-promotion evidence checks verification-bundle release-evidence count consistency while preserving signing, notarization, platform approval, audit, and legal/privacy/security signoff as external evidence.
+
 ## 2026-06-08 - Phase 19 Host Abuse Security Evidence
 - Added `host_abuse_reputation_rehearsal` to the Phase 19 local security evidence package requirements and fixture.
 - The Phase 19 validator now requires Phase 16 host abuse/reputation report markers for required-case coverage, high-risk eligibility, ban, suspension, and non-canonical rehearsal authority.

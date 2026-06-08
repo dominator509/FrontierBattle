@@ -37,6 +37,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Extended the Godot platform-promotion evidence validator so manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest` block platform-review handoff.
 - Extended Vitest plus Phase 21 static validation. Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 20 Public Verification Release Evidence Binding
+- Extended signed-artifact evidence generation to carry release evidence artifacts from release manifests as evidence-only refs.
+- Extended public verification bundle reports/instructions with release evidence artifact counts, hashes, paths, authority boundaries, and a `Required Release Evidence` section for Phase 19 security evidence.
+- Extended platform-promotion validation, Vitest, and Phase 21 static validation so release evidence cannot disappear before public verification handoff. Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 11 PvP Anti-Farm XP Matrix
 - Added `content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json`, a local non-canonical fixture matrix for ranked PvP clean review, lootable-arena repeated-pair XP quarantine, and hostile-zone restricted-trust XP hold.
 - Added `tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts` plus `npm run rpg:pvp-anti-farm-xp` / `npm run test:rpg-pvp-anti-farm` to bind Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, enforce pair-event anti-farm checks, cap preview XP, quarantine repeated-pair XP, and block client official-XP/reward-settlement authority.

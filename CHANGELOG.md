@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 20 Public Verification Release Evidence Binding
+- Carried release evidence artifacts from release manifests into signed-artifact evidence as evidence-only refs.
+- Public verification bundles now include release evidence counts, hashes, paths, authority boundaries, and a Required Release Evidence section for Phase 19 security evidence.
+- Platform-promotion evidence checks release-evidence count consistency before platform-review handoff.
+
 ## 2026-06-08 - Phase 20 Promotion Security Evidence Binding
 - Added Phase 19 security evidence input to the one-shot Godot promotion pipeline.
 - Platform-promotion evidence now blocks release manifests that omit the Phase 19 security evidence artifact/check before platform-review handoff.

@@ -15,6 +15,13 @@
 - Extended Vitest and Phase 21 static validation so signed-artifact, verification-bundle, and platform-promotion handoff cannot bypass Phase 19 security evidence without remaining blocked.
 - Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
 
+## Status Update 2026-06-08 - Public Verification Release Evidence Binding
+
+- Extended `tools/release/phase21_signed_artifact_evidence_gate_20260526.ts` and `tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605.ts` so release evidence artifacts from the manifest are carried into signed-artifact evidence as evidence-only refs.
+- Extended `tools/release/phase21_public_verification_bundle_cli_20260531.ts` with `releaseEvidenceArtifactCount`, `releaseEvidenceArtifacts`, and a generated `Required Release Evidence` section so Phase 19 security evidence hashes/paths are visible in public verification instructions.
+- Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts`, Vitest, and Phase 21 validation so platform-promotion evidence checks the verification bundle release-evidence count against signed-artifact evidence.
+- Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
+
 ## Current Status
 Phase 20 is complete. Phase 21 is next.
 

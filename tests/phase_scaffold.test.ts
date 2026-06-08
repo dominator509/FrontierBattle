@@ -13158,6 +13158,15 @@ export_path="../../../../build/exports/production/index.html"
           rawSigningMaterialPresent: false,
         },
       ],
+      releaseEvidenceArtifacts: [
+        {
+          artifactId: "phase19-local-security-evidence-20260606",
+          artifactKind: "phase19_local_security_evidence",
+          artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+          sha256: `sha256:${"a".repeat(64)}`,
+          authority: "release_evidence_not_release_approval",
+        },
+      ],
       releaseManifestSignaturePresent: true,
       canonPackageSignaturePresent: true,
       signingSecretsManaged: true,
@@ -13417,6 +13426,15 @@ export_path="../../../../build/exports/production/index.html"
         manualApprovalRecorded: true,
         rawSigningMaterialPresent: false,
       })),
+      releaseEvidenceArtifacts: [
+        {
+          artifactId: "phase19-local-security-evidence-20260606",
+          artifactKind: "phase19_local_security_evidence",
+          artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+          sha256: `sha256:${"a".repeat(64)}`,
+          authority: "release_evidence_not_release_approval",
+        },
+      ],
       releaseManifestSignaturePresent: true,
       canonPackageSignaturePresent: true,
       signingSecretsManaged: true,
@@ -13454,10 +13472,12 @@ export_path="../../../../build/exports/production/index.html"
         canonicalAuthority: false,
         status: "ready_for_publication",
         artifactCount: targets.length,
+        releaseEvidenceArtifactCount: 1,
       });
       expect(report.checks).toEqual([
         "signed_artifact_evidence_loaded",
         "signed_artifact_evidence_valid_for_public_instructions",
+        "release_evidence_artifacts_bound_to_public_verification",
         "public_verification_instructions_written",
       ]);
       expect(report.blockers).toEqual([]);
@@ -13465,6 +13485,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.evidenceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(instructions).toContain("FrontierBattle Phase 21 Release Verification");
       expect(instructions).toContain("Artifact SHA-256");
+      expect(instructions).toContain("Required Release Evidence");
+      expect(instructions).toContain("phase19_local_security_evidence");
       expect(instructions).toContain("release approval requires the external signoffs");
       expect(persisted).toContain("phase21.public_verification_bundle.v1");
     } finally {
@@ -13669,6 +13691,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.checks).toContain("signed_artifact_evidence_ready_for_review");
       expect(report.checks).toContain("verification_bundle_bound_to_signed_evidence");
+      expect(report.checks).toContain("release_evidence_artifacts_bound_to_public_verification");
       expect(report.verificationInstructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(persisted).toContain("phase21.godot_platform_promotion_evidence.v1");
     } finally {
@@ -13742,12 +13765,14 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       status: "ready_for_publication",
       artifactCount: evidence.artifacts.length,
+      releaseEvidenceArtifactCount: 0,
       evidenceSha256: `sha256:${generateHash(evidenceText)}`,
       instructionsSha256: `sha256:${"5".repeat(64)}`,
       checks: [],
       blockers: [],
       warnings: [],
       artifacts: evidence.artifacts,
+      releaseEvidenceArtifacts: [],
     };
 
     const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
@@ -13839,12 +13864,14 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       status: "ready_for_publication",
       artifactCount: evidence.artifacts.length,
+      releaseEvidenceArtifactCount: 0,
       evidenceSha256: `sha256:${generateHash(evidenceText)}`,
       instructionsSha256: `sha256:${"5".repeat(64)}`,
       checks: [],
       blockers: [],
       warnings: [],
       artifacts: evidence.artifacts,
+      releaseEvidenceArtifacts: [],
     };
 
     const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
@@ -14068,6 +14095,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.signedArtifactValidation?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
+      expect(report.verificationBundle?.releaseEvidenceArtifactCount).toBe(1);
       expect(report.webBrowserSmoke?.status).toBe("passed");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
       expect(report.platformPromotion?.checks).toContain("release_manifest_ready_for_platform_promotion");

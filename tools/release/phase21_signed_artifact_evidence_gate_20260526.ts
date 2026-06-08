@@ -21,8 +21,17 @@ export interface Phase21SignedArtifactEvidence {
   rawSigningMaterialPresent: boolean;
 }
 
+export interface Phase21SignedArtifactReleaseEvidenceRef {
+  artifactId: string;
+  artifactKind: "phase19_local_security_evidence";
+  artifactPath: string;
+  sha256: string;
+  authority: "release_evidence_not_release_approval";
+}
+
 export interface Phase21SignedArtifactEvidenceInput {
   artifacts: Phase21SignedArtifactEvidence[];
+  releaseEvidenceArtifacts?: Phase21SignedArtifactReleaseEvidenceRef[];
   releaseManifestSignaturePresent: boolean;
   canonPackageSignaturePresent: boolean;
   signingSecretsManaged: boolean;
@@ -54,6 +63,7 @@ export const PHASE21_REQUIRED_SIGNED_ARTIFACT_TARGETS: Phase21SignedArtifactTarg
 
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const SIGNATURE_PATH_PATTERN = /^release\/signatures\/[a-z0-9._/-]+\.(sig|minisig|asc)$/;
+const RELEASE_EVIDENCE_PATH_PATTERN = /^(content|production-evidence|security|reports)\/[a-z0-9._/-]+\.json$/i;
 const MANAGED_KEY_PATTERN = /^[A-Z][A-Z0-9_]{3,}$/;
 
 export function isPhase21SignedArtifactEvidenceCanonicalAuthority(): false {
@@ -86,6 +96,20 @@ export function evaluatePhase21SignedArtifactEvidenceReadiness(
     if (artifact.rawSigningMaterialPresent) blockers.push(`signed_artifact_raw_signing_material_present:${artifact.target}`);
   }
 
+  for (const evidence of input.releaseEvidenceArtifacts ?? []) {
+    if (!evidence.artifactId?.trim()) blockers.push(`release_evidence_artifact_id_missing:${evidence.artifactKind}`);
+    if (evidence.artifactKind !== "phase19_local_security_evidence") {
+      blockers.push(`release_evidence_kind_invalid:${evidence.artifactKind}`);
+    }
+    if (!RELEASE_EVIDENCE_PATH_PATTERN.test(evidence.artifactPath)) {
+      blockers.push(`release_evidence_path_invalid:${evidence.artifactKind}`);
+    }
+    if (!/^sha256:[a-f0-9]{64}$/.test(evidence.sha256)) blockers.push(`release_evidence_hash_invalid:${evidence.artifactKind}`);
+    if (evidence.authority !== "release_evidence_not_release_approval") {
+      blockers.push(`release_evidence_authority_invalid:${evidence.artifactKind}`);
+    }
+  }
+
   const missingTargets = PHASE21_REQUIRED_SIGNED_ARTIFACT_TARGETS.filter(
     (target) => !artifactsByTarget.has(target),
   );
@@ -93,6 +117,7 @@ export function evaluatePhase21SignedArtifactEvidenceReadiness(
 
   if (missingTargets.length === 0) checks.push("signed_artifact_required_targets_present");
   if (input.artifacts.length > 0) checks.push("signed_artifact_evidence_parsed");
+  if ((input.releaseEvidenceArtifacts ?? []).length > 0) checks.push("release_evidence_artifacts_parsed");
   if (input.releaseManifestSignaturePresent) checks.push("release_manifest_signature_present");
   else blockers.push("release_manifest_signature_missing");
   if (input.canonPackageSignaturePresent) checks.push("canon_package_signature_present");

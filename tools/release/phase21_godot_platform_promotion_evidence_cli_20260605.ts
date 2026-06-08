@@ -315,6 +315,12 @@ function validateVerificationBundle(
   if (report.status !== "ready_for_publication") blockers.push(`verification_bundle_not_ready:${report.status}`);
   if (report.blockers.length > 0) blockers.push("verification_bundle_has_blockers");
   if (report.artifactCount !== evidence.artifacts.length) blockers.push("verification_bundle_artifact_count_mismatch");
+  if (report.releaseEvidenceArtifactCount !== (evidence.releaseEvidenceArtifacts ?? []).length) {
+    blockers.push("verification_bundle_release_evidence_count_mismatch");
+  }
+  if ((evidence.releaseEvidenceArtifacts ?? []).length > 0 && report.releaseEvidenceArtifactCount === evidence.releaseEvidenceArtifacts?.length) {
+    checks.push("release_evidence_artifacts_bound_to_public_verification");
+  }
   if (report.evidenceSha256 !== sha256Text(evidenceText)) blockers.push("verification_bundle_evidence_hash_mismatch");
   if (!report.instructionsSha256) blockers.push("verification_bundle_instructions_hash_missing");
   if (!blockers.some((blocker) => blocker.startsWith("verification_bundle_"))) checks.push("verification_bundle_bound_to_signed_evidence");

@@ -27,6 +27,11 @@
 - Platform-promotion evidence now blocks release manifests that omit the Phase 19 security evidence artifact/check before platform-review handoff.
 - Real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, and legal/privacy/security approvals remain external.
 
+## 2026-06-08 - Public Verification Release Evidence Binding
+- Signed-artifact evidence now carries release evidence artifacts from release manifests as evidence-only refs.
+- Public verification bundles now include release evidence counts, hashes, paths, authority boundaries, and a Required Release Evidence section.
+- Platform-promotion evidence checks release-evidence count consistency before platform-review handoff.
+
 ## Not Changed
 - No production deployment was performed.
 - No unversioned control docs were overwritten.

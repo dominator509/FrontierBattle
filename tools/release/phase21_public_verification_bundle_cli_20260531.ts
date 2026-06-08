@@ -5,6 +5,7 @@ import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   type Phase21SignedArtifactEvidence,
   type Phase21SignedArtifactEvidenceInput,
+  type Phase21SignedArtifactReleaseEvidenceRef,
 } from "./phase21_signed_artifact_evidence_gate_20260526";
 
 export interface Phase21PublicVerificationBundleReport {
@@ -18,10 +19,12 @@ export interface Phase21PublicVerificationBundleReport {
   artifactCount: number;
   instructionsSha256?: string;
   evidenceSha256?: string;
+  releaseEvidenceArtifactCount: number;
   checks: string[];
   blockers: string[];
   warnings: string[];
   artifacts: Phase21SignedArtifactEvidence[];
+  releaseEvidenceArtifacts: Phase21SignedArtifactReleaseEvidenceRef[];
 }
 
 export interface Phase21PublicVerificationBundleIo {
@@ -94,11 +97,12 @@ export async function buildPhase21PublicVerificationBundleReport(
     );
     if (validationBlockers.length > 0) {
       blockers.push(...validationBlockers);
-      return baseReport(input, "blocked", checks, blockers, warnings, evidence.artifacts, sha256Text(evidenceText));
+      return baseReport(input, "blocked", checks, blockers, warnings, evidence.artifacts, evidence.releaseEvidenceArtifacts ?? [], sha256Text(evidenceText));
     }
 
     checks.push("signed_artifact_evidence_valid_for_public_instructions");
-    const instructions = buildVerificationInstructions(evidence.artifacts);
+    if ((evidence.releaseEvidenceArtifacts ?? []).length > 0) checks.push("release_evidence_artifacts_bound_to_public_verification");
+    const instructions = buildVerificationInstructions(evidence.artifacts, evidence.releaseEvidenceArtifacts ?? []);
     const instructionsSha256 = sha256Text(instructions);
     await io.writeText(input.instructionsOut as string, instructions);
     checks.push("public_verification_instructions_written");
@@ -110,6 +114,7 @@ export async function buildPhase21PublicVerificationBundleReport(
       blockers,
       warnings,
       evidence.artifacts,
+      evidence.releaseEvidenceArtifacts ?? [],
       sha256Text(evidenceText),
       instructionsSha256,
     );
@@ -129,7 +134,10 @@ function parseEvidence(text: string): Phase21SignedArtifactEvidenceInput {
   return parsed;
 }
 
-function buildVerificationInstructions(artifacts: readonly Phase21SignedArtifactEvidence[]): string {
+function buildVerificationInstructions(
+  artifacts: readonly Phase21SignedArtifactEvidence[],
+  releaseEvidenceArtifacts: readonly Phase21SignedArtifactReleaseEvidenceRef[],
+): string {
   const lines = [
     "# FrontierBattle Phase 21 Release Verification",
     "",
@@ -156,6 +164,26 @@ function buildVerificationInstructions(artifacts: readonly Phase21SignedArtifact
       "",
     );
   }
+  if (releaseEvidenceArtifacts.length > 0) {
+    lines.push("## Required Release Evidence", "");
+    for (const artifact of [...releaseEvidenceArtifacts].sort((left, right) => left.artifactId.localeCompare(right.artifactId))) {
+      lines.push(
+        `### ${artifact.artifactId}`,
+        "",
+        `- Evidence kind: \`${artifact.artifactKind}\``,
+        `- Evidence path: \`${artifact.artifactPath}\``,
+        `- Evidence SHA-256: \`${artifact.sha256}\``,
+        `- Authority: \`${artifact.authority}\``,
+        "",
+        "Verification steps:",
+        "",
+        "1. Download the evidence artifact from the published release evidence location.",
+        "2. Hash the evidence artifact bytes and compare the result to the Evidence SHA-256 above.",
+        "3. Confirm the evidence authority is evidence-only and does not claim audit, release, canon, or settlement approval.",
+        "",
+      );
+    }
+  }
   lines.push(
     "## Authority Boundary",
     "",
@@ -176,6 +204,7 @@ function baseReport(
   blockers: string[],
   warnings: string[],
   artifacts: Phase21SignedArtifactEvidence[],
+  releaseEvidenceArtifacts: Phase21SignedArtifactReleaseEvidenceRef[] = [],
   evidenceSha256?: string,
   instructionsSha256?: string,
 ): Phase21PublicVerificationBundleReport {
@@ -190,10 +219,12 @@ function baseReport(
     artifactCount: artifacts.length,
     instructionsSha256,
     evidenceSha256,
+    releaseEvidenceArtifactCount: releaseEvidenceArtifacts.length,
     checks,
     blockers,
     warnings,
     artifacts,
+    releaseEvidenceArtifacts,
   };
 }
 

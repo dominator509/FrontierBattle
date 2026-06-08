@@ -194,6 +194,7 @@ function buildEvidenceFromManifest(
   if (artifacts.length > 0) checks.push("signed_artifact_evidence_assembled_from_release_manifest");
   return {
     artifacts,
+    releaseEvidenceArtifacts: (manifest.releaseEvidenceArtifacts ?? []).map((artifact) => ({ ...artifact })),
     releaseManifestSignaturePresent: metadata.releaseManifestSignaturePresent,
     canonPackageSignaturePresent: metadata.canonPackageSignaturePresent,
     signingSecretsManaged: metadata.signingSecretsManaged,
