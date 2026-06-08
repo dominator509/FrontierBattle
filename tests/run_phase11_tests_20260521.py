@@ -27,6 +27,7 @@ required = [
     "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
     "tools/rpg/phase11_rpg_balance_matrix_20260608.ts",
     "tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts",
+    "tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts",
     "tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts",
     "tools/rpg/phase11_species_readiness_manifest_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
@@ -266,6 +267,25 @@ for marker in [
 ]:
     if marker not in economy_title_tool:
         errors.append(f"economy/title settlement validator missing marker: {marker}")
+economy_operation_handoff = (ROOT/"tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase11.economy_operation_handoff.v1",
+    "non_canonical_phase11_economy_operation_handoff",
+    "ready_for_operator_review",
+    "source_report_not_passed",
+    "source_report_claims_canonical_authority",
+    "source_report_matrix_hash_invalid",
+    "economy_operation_handoff_is_local_review_not_production_marketplace_service",
+    "official_economy_outcomes_require_validator_indexer_and_settlement_registry",
+    "official_ownership_outcomes_require_title_registry_and_on_chain_confirmation",
+    "production_marketplace_shop_crafting_services_remain_external",
+    "production_crafting_service_required",
+    "title_registry_review_required",
+    "settlement_registry_record_required",
+    "productionServiceAuthority: false",
+]:
+    if marker not in economy_operation_handoff:
+        errors.append(f"economy operation handoff missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",
@@ -305,4 +325,4 @@ if errors:
     for e in errors:
         print("-", e)
     sys.exit(1)
-print("Phase 11 validation passed: 11 check groups passed.")
+print("Phase 11 validation passed: 12 check groups passed.")

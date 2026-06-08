@@ -120,6 +120,10 @@ import {
   runPhase11EconomyTitleSettlementMatrixCli,
 } from "../tools/rpg/phase11_economy_title_settlement_matrix_20260608";
 import {
+  buildPhase11EconomyOperationHandoff,
+  runPhase11EconomyOperationHandoffCli,
+} from "../tools/rpg/phase11_economy_operation_handoff_cli_20260608";
+import {
   evaluatePhase11PvpAntiFarmXpMatrix,
   parsePhase11PvpAntiFarmXpMatrix,
   PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH,
@@ -2789,6 +2793,137 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.caseCount).toBe(9);
     expect(output.join("")).toContain("phase11.economy_title_settlement_matrix_check.v1");
     expect(output.join("")).toContain("phase11_economy_title_settlement_matrix_20260608");
+  });
+
+  it("builds Phase 11 economy operation handoff packages from a passed matrix report", () => {
+    const matrix = parsePhase11EconomyTitleSettlementMatrix(
+      readFileSync(PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase11EconomyTitleSettlementMatrix(matrix);
+    const handoff = buildPhase11EconomyOperationHandoff(sourceReport, "economy-title-report.json");
+
+    expect(handoff).toMatchObject({
+      schemaVersion: "phase11.economy_operation_handoff.v1",
+      authority: "non_canonical_phase11_economy_operation_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionServiceAuthority: false,
+      status: "ready_for_operator_review",
+      sourceReportPath: "economy-title-report.json",
+      matrixId: "phase11_economy_title_settlement_matrix_20260608",
+      operationCount: 9,
+      marketplaceOrShopCount: 2,
+      craftingCount: 1,
+      titleOrStorageCount: 2,
+      mixedEconomyTitleCount: 4,
+      blockers: [],
+    });
+    expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.checks).toEqual(
+      expect.arrayContaining([
+        "source_economy_title_report_passed",
+        "economy_operation_handoff_items_built",
+        "marketplace_shop_operations_packaged",
+        "crafting_operations_packaged",
+        "title_registry_operations_packaged",
+        "economy_operation_handoff_non_canonical",
+      ]),
+    );
+    expect(handoff.warnings).toEqual(
+      expect.arrayContaining([
+        "economy_operation_handoff_is_local_review_not_production_marketplace_service",
+        "official_economy_outcomes_require_validator_indexer_and_settlement_registry",
+        "official_ownership_outcomes_require_title_registry_and_on_chain_confirmation",
+        "production_marketplace_shop_crafting_services_remain_external",
+      ]),
+    );
+    expect(handoff.operations.find((item) => item.caseId === "crafting_upgrade_economy_review")).toMatchObject({
+      operationKind: "crafting",
+      requiredOperatorActions: expect.arrayContaining([
+        "production_crafting_service_required",
+        "settlement_registry_record_required",
+        "on_chain_confirmation_required_for_official_state",
+      ]),
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionServiceAuthority: false,
+    });
+    expect(handoff.operations.find((item) => item.caseId === "land_deed_claim_review")).toMatchObject({
+      operationKind: "mixed_economy_title",
+      requiredOperatorActions: expect.arrayContaining([
+        "title_registry_review_required",
+        "settlement_registry_record_required",
+      ]),
+    });
+    expect(handoff.operations.every((item) => item.operationHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+  });
+
+  it("blocks Phase 11 economy operation handoff for unsafe source reports", () => {
+    const matrix = parsePhase11EconomyTitleSettlementMatrix(
+      readFileSync(PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase11EconomyTitleSettlementMatrix(matrix);
+    const handoff = buildPhase11EconomyOperationHandoff({
+      ...sourceReport,
+      status: "blocked",
+      canonicalAuthority: true as false,
+      matrixHash: "sha256:invalid",
+      caseReports: [
+        {
+          ...sourceReport.caseReports[0],
+          accepted: false,
+          handoffHash: "sha256:invalid",
+        },
+      ],
+    });
+
+    expect(handoff.status).toBe("blocked");
+    expect(handoff.blockers).toEqual(
+      expect.arrayContaining([
+        "source_report_not_passed",
+        "source_report_claims_canonical_authority",
+        "source_report_matrix_hash_invalid",
+        "economy_operation:marketplace_shop_purchase_review:source_case_not_accepted",
+        "economy_operation:marketplace_shop_purchase_review:source_handoff_hash_invalid",
+      ]),
+    );
+  });
+
+  it("runs the Phase 11 economy operation handoff CLI with persisted output", async () => {
+    const matrix = parsePhase11EconomyTitleSettlementMatrix(
+      readFileSync(PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase11EconomyTitleSettlementMatrix(matrix);
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+
+    const handoff = await runPhase11EconomyOperationHandoffCli(
+      ["--report", "economy-title-report.json", "--out", "economy-operation-handoff.json", "--pretty"],
+      {
+        readText: async (path) => {
+          expect(path).toBe("economy-title-report.json");
+          return JSON.stringify(sourceReport);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: (text) => {
+          stderr += text;
+        },
+      },
+    );
+
+    expect(handoff.status).toBe("ready_for_operator_review");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("economy-operation-handoff.json")).toContain("phase11.economy_operation_handoff.v1");
+    expect(writes.get("economy-operation-handoff.json")).toContain("non_canonical_phase11_economy_operation_handoff");
+    expect(writes.get("economy-operation-handoff.json")).toContain("production_marketplace_shop_crafting_services_remain_external");
   });
 
   it("validates Phase 21 gameplay breadth matrix coverage", () => {

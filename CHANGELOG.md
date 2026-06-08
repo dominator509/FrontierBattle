@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 11 Economy Operation Handoff
+- Added `rpg:economy-operation-handoff` for deterministic operator handoff packaging from passed Phase 11 economy/title settlement matrix reports.
+- The report classifies marketplace/shop, crafting, title/storage, and mixed economy-title operations, emits required validator/indexer/TitleRegistry/SettlementRegistry review actions, hashes every operation, and rejects unsafe source reports before handoff.
+- Kept production marketplace/shop/crafting services, official ownership outcomes, deployed validators/indexers, live anti-fraud feeds, and on-chain settlement external.
+
 ## 2026-06-08 - Phase 15 Wallet Auth Challenge Rehearsal
 - Added `network:wallet-auth` for local Ethereum signed-message wallet challenge verification through Foundry `cast wallet verify`.
 - The report enforces session, nonce, and expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.

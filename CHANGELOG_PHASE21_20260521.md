@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 11 Economy Operation Handoff
+- Added `tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts`, `npm run rpg:economy-operation-handoff`, and `npm run test:rpg-economy-operation`.
+- The command consumes passed Phase 11 economy/title settlement matrix reports and emits deterministic non-canonical operator handoff packages with per-case operation hashes, operation-kind counts, required validator/indexer/TitleRegistry/SettlementRegistry actions, and source-report safety checks.
+- Extended Phase 11/21 validation and Vitest coverage while preserving production marketplace/shop/crafting service execution, official ownership outcomes, deployed validator/indexer review, live anti-fraud feeds, and on-chain settlement as external evidence.
+
 ## 2026-06-08 - Phase 15 Wallet Auth Challenge Rehearsal
 - Added `content/network-fixtures/phase15_wallet_auth_challenge_20260608.json`, `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`, `npm run network:wallet-auth`, and `npm run test:wallet-auth`.
 - The command verifies local Ethereum signed-message wallet challenges through Foundry `cast wallet verify`, enforces session/nonce/expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.

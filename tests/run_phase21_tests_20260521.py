@@ -44,6 +44,7 @@ required = [
     'tools/rpg/phase11_rpg_balance_matrix_20260608.ts',
     'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json',
     'tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts',
+    'tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts',
     'content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json',
     'tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts',
     'content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json',
@@ -1126,6 +1127,25 @@ for term in [
     'land_claim_title_review_covered',
 ]:
     assert term in economy_title_tool, f'economy title settlement validator missing term: {term}'
+
+economy_operation_handoff = (ROOT / 'tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase11.economy_operation_handoff.v1',
+    'non_canonical_phase11_economy_operation_handoff',
+    'ready_for_operator_review',
+    'source_report_not_passed',
+    'source_report_claims_canonical_authority',
+    'source_report_matrix_hash_invalid',
+    'economy_operation_handoff_is_local_review_not_production_marketplace_service',
+    'official_economy_outcomes_require_validator_indexer_and_settlement_registry',
+    'official_ownership_outcomes_require_title_registry_and_on_chain_confirmation',
+    'production_marketplace_shop_crafting_services_remain_external',
+    'production_crafting_service_required',
+    'title_registry_review_required',
+    'settlement_registry_record_required',
+    'productionServiceAuthority: false',
+]:
+    assert term in economy_operation_handoff, f'economy operation handoff missing term: {term}'
 
 playtest_balance_matrix = (ROOT / 'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
