@@ -122,6 +122,7 @@ required = [
     'tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts',
     'apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd',
     'apps/godot-client/project/src/adapters/Phase21IndexerHttpClient.gd',
+    'apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
     'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts',
     'tools/schema/phase21_schema_fixture_matrix_20260608.ts',
@@ -660,6 +661,19 @@ for term in [
     'CLIENT_INDEXER_HTTP_EXECUTION_RESULT_NOT_CANONICAL',
 ]:
     assert term in phase21_indexer_http_client, f'Phase 21 indexer HTTP client missing execution term: {term}'
+
+phase21_canon_mirror_loader = (ROOT / 'apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd').read_text(encoding='utf-8')
+for term in [
+    'phase21.canon_package_mirror_loading.v1',
+    'PHASE21_CANON_PACKAGE_MIRROR_LOADING_NOT_CANONICAL',
+    'canon_package_loaded_from_verified_local_mirror',
+    'local_file_mirror_hash_verified',
+    'deployed_http_ipfs_arweave_cdn_mirrors_require_external_endpoint_evidence',
+    'mirror_claims_canonical_authority',
+    'mirror_claims_settlement_authority',
+    'release_approval_authority": false',
+]:
+    assert term in phase21_canon_mirror_loader, f'Phase 21 canon mirror loader missing term: {term}'
 
 governance_rebuild_tool = (ROOT / 'tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [

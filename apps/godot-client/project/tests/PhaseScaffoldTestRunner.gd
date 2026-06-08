@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_phase12_world_map_view_scene()
 	_test_phase21_integrated_gameplay_flow_scene()
 	_test_phase21_origin_production_pipeline_scene()
+	_test_phase21_canon_package_mirror_loading()
 	_test_phase21_indexer_api_adapter_handoff()
 	_test_phase21_integrated_gameplay_boot_route_smoke()
 	_test_phase14_visual_debug_overlay_scene()
@@ -41,7 +42,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 37 checks")
+		print("Godot phase scaffold tests passed: 38 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -1131,6 +1132,49 @@ func _test_phase21_origin_production_pipeline_scene() -> void:
 	_expect(default_flow.get("origin_production_pipeline", {}).get("all_origin_content_ok") == true, "phase21 default flow carries origin production pipeline")
 	_expect(str(default_flow.get("origin_production_pipeline", {}).get("origin_pipeline_hash", "")).begins_with("sha256:"), "phase21 default flow carries origin pipeline hash")
 	view.free()
+
+func _test_phase21_canon_package_mirror_loading() -> void:
+	var loader = load("res://src/runtime/Phase21CanonPackageMirrorLoader.gd").new()
+	var mirrors := [
+		{
+			"mirror_id": "repo_dev_seed_package",
+			"kind": "local_file",
+			"repo_path": "content/canon-packages/dev/dev_seed_universe_package.json",
+			"canonical_authority": false,
+			"settlement_authority": false
+		},
+		{
+			"mirror_id": "production_http_cdn_pending",
+			"kind": "https",
+			"uri": "https://example.invalid/frontierbattle/dev_seed_universe_package.json",
+			"canonical_authority": false,
+			"settlement_authority": false
+		}
+	]
+	var snapshot: Dictionary = loader.mirror_loading_snapshot("content/manifests/dev_seed_manifest_phase06.json", mirrors)
+	_expect(snapshot.get("schema_version") == "phase21.canon_package_mirror_loading.v1", "phase21 canon mirror loader emits schema version")
+	_expect(snapshot.get("status") == "passed", "phase21 canon mirror loader verifies local package mirror")
+	_expect(snapshot.get("canonical_authority") == false, "phase21 canon mirror loader has no canonical authority")
+	_expect(snapshot.get("settlement_authority") == false, "phase21 canon mirror loader has no settlement authority")
+	_expect(int(snapshot.get("verified_local_mirror_count", 0)) == 1, "phase21 canon mirror loader records verified local mirror")
+	_expect(int(snapshot.get("planned_external_mirror_count", 0)) == 1, "phase21 canon mirror loader records planned external mirror")
+	_expect(snapshot.get("checks", []).has("canon_package_loaded_from_verified_local_mirror"), "phase21 canon mirror loader loads verified local package")
+	_expect(snapshot.get("checks", []).has("loaded_canon_package_species_present"), "phase21 canon mirror loader validates loaded species")
+	_expect(snapshot.get("warnings", []).has("deployed_http_ipfs_arweave_cdn_mirrors_require_external_endpoint_evidence"), "phase21 canon mirror loader preserves deployed mirror boundary")
+	_expect(str(snapshot.get("mirror_loading_hash", "")).begins_with("sha256:"), "phase21 canon mirror loader emits deterministic hash")
+	var unsafe_mirrors := [
+		{
+			"mirror_id": "unsafe_authority_mirror",
+			"kind": "local_file",
+			"repo_path": "content/canon-packages/dev/dev_seed_universe_package.json",
+			"canonical_authority": true,
+			"settlement_authority": true
+		}
+	]
+	var blocked: Dictionary = loader.mirror_loading_snapshot("content/manifests/dev_seed_manifest_phase06.json", unsafe_mirrors)
+	_expect(blocked.get("status") == "blocked", "phase21 canon mirror loader blocks authority-claiming mirrors")
+	_expect(blocked.get("blockers", []).has("mirror_claims_canonical_authority:unsafe_authority_mirror"), "phase21 canon mirror loader reports canonical authority blocker")
+	_expect(blocked.get("blockers", []).has("mirror_claims_settlement_authority:unsafe_authority_mirror"), "phase21 canon mirror loader reports settlement authority blocker")
 
 func _test_phase21_indexer_api_adapter_handoff() -> void:
 	var adapter = load("res://src/adapters/Phase21IndexerApiAdapter.gd").new()

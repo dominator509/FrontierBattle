@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Godot Canon Package Mirror Loader
+- Added `Phase21CanonPackageMirrorLoader.gd` so Godot can verify the Phase 06 canon package through manifest-declared raw SHA-256 before local mirror use.
+- Added headless scaffold coverage for verified local package mirrors, planned external mirror metadata, deterministic mirror-loading hashes, and canon/settlement authority blockers.
+- Kept deployed canon mirrors, CDN integrity, production client endpoint loading, signing custody, release approval, and platform approval external.
+
 ## 2026-06-08 - Phase 13 Governance Rebuild From Chain
 - Added `indexer:governance-rebuild` for replaying governance registry logs into the rebuildable Phase 13 Postgres governance mirror.
 - Extended the Phase 21 indexer rebuild script generator so operator recovery scripts include governance, settlement, and title rebuild commands.
