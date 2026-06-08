@@ -291,6 +291,9 @@ function buildSecurityEvidenceArtifact(
   if (!report.coveredEvidenceCategories.includes("visual_surface_telemetry")) {
     blockers.push("phase19_security_evidence_missing_visual_surface_telemetry");
   }
+  if (!report.coveredEvidenceCategories.includes("host_abuse_reputation_rehearsal")) {
+    blockers.push("phase19_security_evidence_missing_host_abuse_reputation_rehearsal");
+  }
   if (!blockers.some((blocker) => blocker.startsWith("phase19_security_evidence"))) {
     checks.push("phase19_security_evidence_package_validated_for_release_manifest");
   }

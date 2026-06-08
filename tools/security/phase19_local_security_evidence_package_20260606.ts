@@ -36,6 +36,7 @@ export const PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES = [
   "chunk_streaming_telemetry_stress",
   "minimap_render_telemetry",
   "visual_surface_telemetry",
+  "host_abuse_reputation_rehearsal",
   "managed_secret_gate",
   "external_scan_gate",
 ] as const;
@@ -60,6 +61,14 @@ const PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS: Partial<Record<Phase19Security
     "visual_surface_telemetry_is_local_diagnostic_only",
     "phase14_visual_surface_is_presentation_evidence_not_final_art",
     "production_telemetry_upload_requires_deployed_privacy_approval",
+  ],
+  host_abuse_reputation_rehearsal: [
+    "phase16.host_abuse_reputation_matrix_report.v1",
+    "non_canonical_host_abuse_reputation_rehearsal",
+    "matrix_required_host_abuse_cases_present",
+    "host_high_risk_eligibility_covered",
+    "host_ban_state_covered",
+    "host_suspension_state_covered",
   ],
 };
 

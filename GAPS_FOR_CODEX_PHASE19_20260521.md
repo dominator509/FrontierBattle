@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot runtime/headless execution, TypeScript compilation, Foundry compilation/tests/gas, local security gates, anti-cheat replay enforcement, managed-secret/external-audit readiness gates, release/local validation, Phase 19 local security evidence packaging, required chunk-streaming telemetry stress evidence coverage for the Phase 12/18 stress bridge, required minimap render telemetry evidence coverage for the Phase 12/18 minimap bridge, and required visual surface telemetry evidence coverage for the Phase 14/18 minimap legend surface bridge.
+- Filled locally since this file was written: Godot runtime/headless execution, TypeScript compilation, Foundry compilation/tests/gas, local security gates, anti-cheat replay enforcement, managed-secret/external-audit readiness gates, release/local validation, Phase 19 local security evidence packaging, required chunk-streaming telemetry stress evidence coverage for the Phase 12/18 stress bridge, required minimap render telemetry evidence coverage for the Phase 12/18 minimap bridge, required visual surface telemetry evidence coverage for the Phase 14/18 minimap legend surface bridge, and required host abuse/reputation evidence coverage for the Phase 16 hosting rehearsal surface.
 - Still internally fillable: broader stress fixtures only when new networking/gameplay/chunk-streaming/telemetry crash surfaces are added by the roadmap; the previously listed local security evidence packaging gap is now filled locally by the Phase 19 package below.
 - External evidence required: smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, production anti-cheat deployment, and legal/security/privacy signoff.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -35,6 +35,13 @@
 - Updated `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` to bind the Phase 18 visual surface telemetry hook to required Phase 14 minimap legend payload, Phase 18 telemetry-schema, local diagnostic, final-art-boundary, and production-upload boundary markers.
 - Added Vitest plus Phase 19/21 validation coverage so marker drift or missing visual surface telemetry evidence blocks the local security package and release-manifest security evidence bridge without granting audit, release, final-art, canon, or settlement authority.
 - Remaining evidence gap after this pass: completed smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, final art/platform certification, deployed anti-cheat service, and legal/security/privacy signoff remain external evidence.
+
+## Status Update 2026-06-08 - Host Abuse Reputation Evidence
+
+- Added `host_abuse_reputation_rehearsal` as a required local evidence category in `tools/security/phase19_local_security_evidence_package_20260606.ts`.
+- Updated `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` to bind the Phase 16 host abuse/reputation rehearsal to required report-schema, non-canonical authority, required-case, high-risk eligibility, ban, and suspension markers.
+- Extended the Godot-export release-manifest security bridge, Vitest, and Phase 19/21 validation coverage so missing or drifted host abuse/reputation evidence blocks local security evidence packaging and release handoff without granting moderation, audit, release, canon, or settlement authority.
+- Remaining evidence gap after this pass: completed smart-contract audit, production penetration testing, live multiplayer load/desync tests, mobile device profiling, final art/platform certification, deployed anti-cheat/hosting services, production moderation, and legal/security/privacy signoff remain external evidence.
 
 Phase 19 is complete. Phase 20 is next.
 

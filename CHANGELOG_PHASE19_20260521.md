@@ -34,6 +34,12 @@
 - Bound the Phase 18 visual surface telemetry hook to Phase 14 minimap legend payload markers, final-art boundaries, local diagnostic markers, and production-upload approval boundaries.
 - Added Vitest plus Phase 19/21 validation coverage so marker drift or missing visual surface telemetry blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, final-art, canon, or settlement authority.
 
+## 2026-06-08 - Host Abuse Reputation Evidence
+
+- Added `host_abuse_reputation_rehearsal` as a required local evidence category in the Phase 19 local security evidence package.
+- Bound the Phase 16 host abuse/reputation rehearsal to report-schema, non-canonical authority, required-case, high-risk eligibility, ban, and suspension markers.
+- Added Vitest plus Phase 19/21 validation coverage so marker drift blocks local security evidence packaging and release-manifest security evidence handoff without granting moderation, audit, release, canon, or settlement authority.
+
 ## Not Added
 
 - No production security audit.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 19 Host Abuse Security Evidence
+- Added `host_abuse_reputation_rehearsal` as a required Phase 19 local security evidence category.
+- Bound the Phase 16 host abuse/reputation rehearsal into the Phase 19 package and Phase 21 Godot-export release-manifest security bridge so missing or drifted hosting abuse evidence blocks local release handoff.
+- Kept deployed hosting/anti-cheat services, production moderation, live load/desync tests, audits, mobile profiling, final art/platform certification, and legal/security/privacy signoff external.
+
 ## 2026-06-08 - Phase 16 Host Abuse And Reputation Rehearsal
 - Added `phase16_host_abuse_reputation_matrix_20260608.json` plus `npm run hosting:abuse-reputation` for local host discoverability/reputation decisions.
 - The validator recomputes reputation scores through the existing Phase 16 helper and covers clean high-risk eligibility, probation high-risk lockout, abuse-report suspension, and governance-moderation ban while blocking client host-discovery approval, session settlement, and abuse-report clearance authority.

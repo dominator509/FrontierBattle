@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 19 Host Abuse Security Evidence
+- Added `host_abuse_reputation_rehearsal` to the Phase 19 local security evidence package requirements and fixture.
+- The Phase 19 validator now requires Phase 16 host abuse/reputation report markers for required-case coverage, high-risk eligibility, ban, suspension, and non-canonical rehearsal authority.
+- Extended the Phase 21 Godot-export release-manifest security bridge, Vitest, and Phase 19/21 validation markers while preserving deployed hosting/anti-cheat services, production moderation, live load/desync tests, audits, and legal/security/privacy signoff as external evidence.
+
 ## 2026-06-08 - Phase 16 Host Abuse And Reputation Rehearsal
 - Added `content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json` and `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts`.
 - The validator recomputes Phase 16 host reputation scores, validates discoverability/high-risk eligibility, suspension, and ban decisions, and blocks client host-discovery approval, session settlement, abuse-report clearance, and production-moderation authority claims.
