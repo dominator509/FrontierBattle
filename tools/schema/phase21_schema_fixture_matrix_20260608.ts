@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020";
 import type { AnySchema, ValidateFunction } from "ajv";
@@ -9,6 +9,16 @@ export const PHASE21_SCHEMA_FIXTURE_PAIRS = [
     schemaPath: "content/schemas/canon_manifest_phase06.schema.json",
     fixturePath: "content/manifests/dev_seed_manifest_phase06.json",
     phase: "06",
+  },
+  {
+    schemaPath: "content/schemas/on_chain_record_phase07.schema.json",
+    fixturePath: "content/blockchain-fixtures/dev_on_chain_record_phase07.json",
+    phase: "07",
+  },
+  {
+    schemaPath: "content/schemas/world_sync_event_phase08_20260521.schema.json",
+    fixturePath: "content/sync-fixtures/dev_world_sync_event_phase08_20260521.json",
+    phase: "08",
   },
   {
     schemaPath: "content/schemas/gui_manifest_phase09_20260521.schema.json",
@@ -124,6 +134,8 @@ export interface Phase21SchemaFixtureMatrixReport {
   pairCount: number;
   passedCount: number;
   blockedCount: number;
+  schemaInventoryCount: number;
+  uncoveredSchemaPaths: string[];
   phasesCovered: string[];
   blockers: string[];
   warnings: string[];
@@ -136,6 +148,7 @@ export interface Phase21SchemaFixtureMatrixReport {
 export async function buildPhase21SchemaFixtureMatrixReport(
   input: {
     pairs?: readonly Phase21SchemaFixturePairInput[];
+    schemaPaths?: readonly string[];
     readText?: (path: string) => Promise<string>;
   } = {},
 ): Promise<Phase21SchemaFixtureMatrixReport> {
@@ -158,12 +171,18 @@ export async function buildPhase21SchemaFixtureMatrixReport(
   }
 
   const phaseSet = new Set(cases.map((entry) => entry.phase));
-  for (const phase of ["06", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]) {
+  for (const phase of ["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]) {
     if (!phaseSet.has(phase)) blockers.push(`schema_fixture_phase_missing:${phase}`);
   }
   if (!blockedCases.length && !blockers.some((blocker) => blocker.startsWith("schema_fixture_phase_missing:"))) {
     checks.push("required_schema_fixture_phases_covered");
   }
+
+  const schemaPaths = input.schemaPaths ?? (await discoverContentSchemaPaths());
+  const pairSchemaPathSet = new Set(pairs.map((pair) => pair.schemaPath));
+  const uncoveredSchemaPaths = schemaPaths.filter((path) => !pairSchemaPathSet.has(path)).sort();
+  blockers.push(...uncoveredSchemaPaths.map((path) => `schema_fixture_schema_uncovered:${path}`));
+  if (uncoveredSchemaPaths.length === 0) checks.push("all_content_schemas_have_fixture_pairs");
 
   const reportWithoutHash = {
     schemaVersion: "phase21.schema_fixture_matrix.v1" as const,
@@ -174,6 +193,8 @@ export async function buildPhase21SchemaFixtureMatrixReport(
     pairCount: cases.length,
     passedCount: cases.filter((entry) => entry.status === "passed").length,
     blockedCount: blockedCases.length,
+    schemaInventoryCount: schemaPaths.length,
+    uncoveredSchemaPaths,
     phasesCovered: [...phaseSet].sort(),
     blockers: [...new Set(blockers)].sort(),
     warnings: ["schema_fixture_matrix_is_local_ci_validation_not_production_content_approval"],
@@ -190,6 +211,14 @@ export async function buildPhase21SchemaFixtureMatrixReport(
     ...reportWithoutHash,
     matrixHash: stableHash(reportWithoutHash),
   };
+}
+
+async function discoverContentSchemaPaths(): Promise<string[]> {
+  const entries = await readdir("content/schemas", { withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".schema.json"))
+    .map((entry) => `content/schemas/${entry.name}`)
+    .sort();
 }
 
 export async function runPhase21SchemaFixtureMatrixCli(

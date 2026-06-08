@@ -3,10 +3,16 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, Phase 21 settlement/economy/title HTTP reads, Phase 09 GUI manifest status route mounting, and expected title-record compose-smoke rehearsal checks.
+- Filled locally since this file was written: Foundry build/tests, local JSON-RPC ingestion, verified canon sync endpoint, Postgres writers/migrations/dry-runs/restore drills, runtime startup, container/compose smoke, settlement/title rebuild-from-chain, Phase 21 settlement/economy/title HTTP reads, Phase 09 GUI manifest status route mounting, expected title-record compose-smoke rehearsal checks, and Ajv-backed schema fixture validation for the Phase 08 world-sync schema.
 - Still internally fillable: additional local deployment rehearsal coverage only when new service surfaces or fixture-backed mirrors are added by the roadmap; the prior local title expected-data smoke gap is now reduced below.
 - External evidence required: production RPC credentials, deployed indexer/API service, production database dry run, deployed monitoring, production DR approval, and managed secret provisioning.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Status Update 2026-06-08 - Schema Fixture Matrix Coverage
+
+- Added `content/sync-fixtures/dev_world_sync_event_phase08_20260521.json` and bound `content/schemas/world_sync_event_phase08_20260521.schema.json` into `tools/schema/phase21_schema_fixture_matrix_20260608.ts`.
+- Extended Phase 08 and Phase 21 validation so Phase 08 sync-schema drift, missing fixture coverage, and orphan schema additions fail locally and in CI.
+- Remaining evidence gap after this pass: deployed indexer/API service, production RPC finality, production database deployment, monitoring, DR approval, and managed secret provisioning remain external evidence.
 
 ## Status Update 2026-06-06 - Title Expected-Data Compose Smoke
 

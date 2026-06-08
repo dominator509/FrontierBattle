@@ -1,8 +1,8 @@
 # CHANGELOG.md
 
 ## 2026-06-08 - Repo Schema Fixture Matrix
-- Added `schema:validate` and `test:schema-validation` backed by Ajv 2020 for Phase 06/09/10/11/12/13/14/15/16/17/18 schema-fixture validation.
-- Wired the schema matrix into `release:local` and GitHub CI, and aligned the Phase 09 GUI manifest schema with deterministic `dev_manifest_sha256` metadata.
+- Added `schema:validate` and `test:schema-validation` backed by Ajv 2020 for all committed content schemas from Phase 06 through Phase 18.
+- Added Phase 07 on-chain record and Phase 08 world-sync dev fixtures, wired schema inventory coverage into `release:local` and GitHub CI, and aligned the Phase 09 GUI manifest schema with deterministic `dev_manifest_sha256` metadata.
 - Kept production content review, deployed validator enforcement, platform approval, and live service policy enforcement external.
 
 ## 2026-06-08 - Phase 15 Phase 10 Validator Replay Harness

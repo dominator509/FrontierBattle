@@ -12,6 +12,8 @@ required = [
     "SMART_CONTRACT_SPEC.md",
     "ON_CHAIN_DATA_SCHEMA.md",
     "content/schemas/on_chain_record_phase07.schema.json",
+    "content/blockchain-fixtures/dev_on_chain_record_phase07.json",
+    "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
     "chain/contracts/src/UniverseAccess.sol",
     "chain/contracts/src/CanonicalTypes.sol",
     "chain/contracts/src/CanonManifestRegistry.sol",
@@ -67,8 +69,20 @@ for term in [
     assert term in deployment_evidence_audit, f"contract deployment evidence audit missing term {term}"
 
 schema = json.loads((ROOT / "content/schemas/on_chain_record_phase07.schema.json").read_text(encoding="utf-8"))
+fixture = json.loads((ROOT / "content/blockchain-fixtures/dev_on_chain_record_phase07.json").read_text(encoding="utf-8"))
 for status in ["Draft", "Proposed", "Validated", "UnderReview", "Approved", "Timelocked", "Active", "Paused", "Deprecated", "Superseded", "Rejected"]:
     assert status in schema["properties"]["status"]["enum"], f"schema missing status {status}"
+assert fixture["status"] in schema["properties"]["status"]["enum"]
+assert re.fullmatch(r"0x[a-fA-F0-9]{64}", fixture["record_id"])
+assert re.fullmatch(r"0x[a-fA-F0-9]{64}", fixture["manifest_hash"])
+
+schema_fixture_matrix = (ROOT / "tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "content/schemas/on_chain_record_phase07.schema.json",
+    "content/blockchain-fixtures/dev_on_chain_record_phase07.json",
+    "all_content_schemas_have_fixture_pairs",
+]:
+    assert term in schema_fixture_matrix, f"schema fixture matrix missing Phase 07 term {term}"
 
 contract_text = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT / "chain/contracts/src").glob("*.sol"))
 for pattern in [r"private[_-]?key\s*=", r"mnemonic\s*=", r"mainnet.*broadcast"]:

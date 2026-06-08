@@ -16,6 +16,7 @@ required = [
     f"GAPS_FOR_CODEX_PHASE08_{DATE}.md",
     f"BUILD_ROADMAP_PHASE08_{DATE}.md",
     f"content/schemas/world_sync_event_phase08_{DATE}.schema.json",
+    f"content/sync-fixtures/dev_world_sync_event_phase08_{DATE}.json",
     f"indexer/world-indexer/phase08_chain_event_listener_{DATE}.ts",
     f"indexer/event-processor/phase08_event_cursor_store_{DATE}.ts",
     f"indexer/cache/phase08_verified_universe_cache_{DATE}.ts",
@@ -23,6 +24,7 @@ required = [
     f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
     f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",
     "tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts",
+    "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
 ]
 
 missing = [path for path in required if not (ROOT / path).exists()]
@@ -33,9 +35,22 @@ for phrase in ["blockchain records canon", "indexer mirrors canon", "local cache
     assert phrase in sync_doc, f"Phase 08 sync doc missing authority phrase: {phrase}"
 
 schema = json.loads((ROOT / f"content/schemas/world_sync_event_phase08_{DATE}.schema.json").read_text(encoding="utf-8"))
+fixture = json.loads((ROOT / f"content/sync-fixtures/dev_world_sync_event_phase08_{DATE}.json").read_text(encoding="utf-8"))
 for key in ["schema_version", "chain_id", "from_version", "to_version", "changed_records", "minimum_client_version", "repair_required"]:
     assert key in schema["required"], f"Phase 08 sync schema missing required key: {key}"
 assert schema["properties"]["schema_version"]["const"] == "phase08.sync.v1"
+assert fixture["schema_version"] == "phase08.sync.v1"
+assert fixture["repair_required"] is False
+assert fixture["changed_records"][0]["status"] in schema["properties"]["changed_records"]["items"]["properties"]["status"]["enum"]
+assert fixture["warnings"] == ["dev_world_sync_fixture_not_chain_finality"]
+
+schema_fixture_matrix = (ROOT / "tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    f"content/schemas/world_sync_event_phase08_{DATE}.schema.json",
+    f"content/sync-fixtures/dev_world_sync_event_phase08_{DATE}.json",
+    "all_content_schemas_have_fixture_pairs",
+]:
+    assert term in schema_fixture_matrix, f"schema fixture matrix missing Phase 08 term {term}"
 
 for rel in [f"ROADMAP_STATUS_PHASE08_{DATE}.md", f"BUILD_ROADMAP_PHASE08_{DATE}.md", f"GAPS_FOR_CODEX_PHASE08_{DATE}.md"]:
     text = (ROOT / rel).read_text(encoding="utf-8")

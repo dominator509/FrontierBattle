@@ -1,5 +1,9 @@
 # CHANGELOG — PHASE 08 VERSION 20260521
 
+## 2026-06-08 - Schema Fixture Matrix Coverage
+- Added a Phase 08 world-sync dev fixture and bound it into the Phase 21 Ajv schema fixture matrix so the Phase 08 sync schema is validated in local release and CI gates.
+- The fixture remains local sync evidence only and does not claim deployed indexer service, production RPC finality, database deployment, or client canon authority.
+
 ## Version Identity
 - Versioned filename: `CHANGELOG_PHASE08_20260521.md`
 - Created: 2026-05-21

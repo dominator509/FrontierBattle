@@ -4407,11 +4407,14 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       pairCount: PHASE21_SCHEMA_FIXTURE_PAIRS.length,
       blockedCount: 0,
+      schemaInventoryCount: PHASE21_SCHEMA_FIXTURE_PAIRS.length,
+      uncoveredSchemaPaths: [],
     });
-    expect(report.phasesCovered).toEqual(["06", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+    expect(report.phasesCovered).toEqual(["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
     expect(report.checks).toContain("repo_json_schema_validation_uses_ajv_2020");
     expect(report.checks).toContain("all_schema_fixture_pairs_valid");
     expect(report.checks).toContain("required_schema_fixture_phases_covered");
+    expect(report.checks).toContain("all_content_schemas_have_fixture_pairs");
     expect(report.cases.every((entry) => entry.schemaHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.fixtureHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.externalEvidenceRequired).toContain("deployed_validator_schema_enforcement_required_for_live_services");
@@ -4442,6 +4445,21 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases[0]?.validationErrors.join("\n")).toContain("required");
     expect(report.cases[0]?.status).toBe("blocked");
     expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("blocks Phase 21 schema fixture matrix when a content schema lacks fixture coverage", async () => {
+    const report = await buildPhase21SchemaFixtureMatrixReport({
+      schemaPaths: [
+        ...PHASE21_SCHEMA_FIXTURE_PAIRS.map((pair) => pair.schemaPath),
+        "content/schemas/uncovered_future_phase.schema.json",
+      ],
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.uncoveredSchemaPaths).toEqual(["content/schemas/uncovered_future_phase.schema.json"]);
+    expect(report.blockers).toContain("schema_fixture_schema_uncovered:content/schemas/uncovered_future_phase.schema.json");
+    expect(report.checks).not.toContain("all_content_schemas_have_fixture_pairs");
+    expect(report.canonicalAuthority).toBe(false);
   });
 
   it("runs the Phase 21 schema fixture matrix CLI", async () => {

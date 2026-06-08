@@ -3,10 +3,15 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, and local dry-run validation.
+- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, local dry-run validation, and Ajv-backed schema fixture validation for the Phase 07 on-chain record schema.
 - Still internally fillable: deeper invariants/property tests only when new contract state surfaces or settlement/governance invariants are added by the roadmap.
 - External evidence required: formal governance clock/timelock review, completed external gas/audit review, production-key custody, production release approval, and mainnet deployment approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Latest Local Implementation Delta - 2026-06-08 Schema Fixture Matrix Coverage
+- Added `content/blockchain-fixtures/dev_on_chain_record_phase07.json` and bound `content/schemas/on_chain_record_phase07.schema.json` into `tools/schema/phase21_schema_fixture_matrix_20260608.ts`.
+- Extended Phase 07 and Phase 21 validation so Phase 07 schema drift, missing fixture coverage, and orphan schema additions fail locally and in CI.
+- Remaining evidence gap after this pass: chain finality, deployed trust roots, external audit approval, production governance approval, and mainnet deployment approval remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-07 Settlement Registry Invariants
 - Added `SettlementRegistryInvariantHandler` and `SettlementRegistryInvariantTest` to `chain/contracts/test/RegistryInvariant.t.sol`.

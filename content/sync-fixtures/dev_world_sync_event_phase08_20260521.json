@@ -1,0 +1,23 @@
+{
+  "schema_version": "phase08.sync.v1",
+  "chain_id": 84532,
+  "from_version": "phase07.bootstrap.1",
+  "to_version": "phase08.sync.1",
+  "changed_records": [
+    {
+      "record_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "record_type": "UniverseRoot",
+      "status": "ACTIVE",
+      "manifest_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "content_uri": "ipfs://dev-phase07-canon-root",
+      "schema_version": "1",
+      "ruleset_version": "1"
+    }
+  ],
+  "minimum_client_version": "phase08-dev",
+  "repair_required": false,
+  "removed_or_paused_record_ids": [],
+  "warnings": [
+    "dev_world_sync_fixture_not_chain_finality"
+  ]
+}
