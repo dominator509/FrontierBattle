@@ -12575,6 +12575,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain(
       "local_security_evidence_ref:phase16_host_abuse_reputation_rehearsal:required_markers_present",
     );
+    expect(report.checks).toContain(
+      "local_security_evidence_ref:phase21_repo_schema_fixture_matrix:required_markers_present",
+    );
     expect(report.warnings).toContain("local_security_evidence_package_is_not_audit_evidence");
     expect(report.warnings).toContain("local_security_evidence_package_is_not_release_approval");
   });
@@ -12697,6 +12700,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain(
       "local_security_evidence_ref:phase16_host_abuse_reputation_rehearsal:required_markers_missing",
+    );
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.auditAuthority).toBe(false);
+  });
+
+  it("blocks Phase 19 local security evidence when schema fixture matrix markers drift", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.map((entry) =>
+      entry.category === "repo_schema_fixture_matrix"
+        ? {
+            ...entry,
+            evidenceMarkers: ["phase21.schema_fixture_matrix.v1"],
+          }
+        : entry,
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "local_security_evidence_ref:phase21_repo_schema_fixture_matrix:required_markers_missing",
     );
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);

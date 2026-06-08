@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 19 Schema Matrix Security Evidence
+- Added `repo_schema_fixture_matrix` as a required Phase 19 local security evidence category.
+- Bound the Phase 21 Ajv 2020 schema fixture matrix into `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` with all-schema coverage, required phase coverage, and non-canonical/non-settlement authority markers.
+- Extended Vitest plus Phase 19/21 static validation so schema evidence drift blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, canon, or settlement authority.
+
 ## 2026-06-08 - Repo Schema Fixture Matrix
 - Added `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation`.
 - The matrix validates every committed content schema through Phase 18, including new Phase 07 on-chain record and Phase 08 world-sync fixtures, with Ajv 2020, deterministic schema/fixture/matrix hashes, and non-canonical authority markers.

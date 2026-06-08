@@ -37,6 +37,7 @@ export const PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES = [
   "minimap_render_telemetry",
   "visual_surface_telemetry",
   "host_abuse_reputation_rehearsal",
+  "repo_schema_fixture_matrix",
   "managed_secret_gate",
   "external_scan_gate",
 ] as const;
@@ -69,6 +70,15 @@ const PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS: Partial<Record<Phase19Security
     "host_high_risk_eligibility_covered",
     "host_ban_state_covered",
     "host_suspension_state_covered",
+  ],
+  repo_schema_fixture_matrix: [
+    "phase21.schema_fixture_matrix.v1",
+    "repo_json_schema_validation_uses_ajv_2020",
+    "all_schema_fixture_pairs_valid",
+    "all_content_schemas_have_fixture_pairs",
+    "required_schema_fixture_phases_covered",
+    "schema_fixture_matrix_has_no_canonical_authority",
+    "schema_fixture_matrix_has_no_settlement_authority",
   ],
 };
 

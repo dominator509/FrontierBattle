@@ -40,6 +40,12 @@
 - Bound the Phase 16 host abuse/reputation rehearsal to report-schema, non-canonical authority, required-case, high-risk eligibility, ban, and suspension markers.
 - Added Vitest plus Phase 19/21 validation coverage so marker drift blocks local security evidence packaging and release-manifest security evidence handoff without granting moderation, audit, release, canon, or settlement authority.
 
+## 2026-06-08 - Repo Schema Matrix Security Evidence
+
+- Added `repo_schema_fixture_matrix` as a required local evidence category in the Phase 19 local security evidence package.
+- Bound the Phase 21 Ajv 2020 schema fixture matrix to all-schema coverage, required phase coverage, and non-canonical/non-settlement authority markers.
+- Added Vitest plus Phase 19/21 validation coverage so schema evidence drift blocks local security evidence packaging and release-manifest security evidence handoff without granting audit, release, canon, or settlement authority.
+
 ## Not Added
 
 - No production security audit.

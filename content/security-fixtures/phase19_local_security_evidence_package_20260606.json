@@ -140,6 +140,21 @@
       ]
     },
     {
+      "evidenceId": "phase21_repo_schema_fixture_matrix",
+      "category": "repo_schema_fixture_matrix",
+      "path": "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
+      "contentHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evidenceMarkers": [
+        "phase21.schema_fixture_matrix.v1",
+        "repo_json_schema_validation_uses_ajv_2020",
+        "all_schema_fixture_pairs_valid",
+        "all_content_schemas_have_fixture_pairs",
+        "required_schema_fixture_phases_covered",
+        "schema_fixture_matrix_has_no_canonical_authority",
+        "schema_fixture_matrix_has_no_settlement_authority"
+      ]
+    },
+    {
       "evidenceId": "phase21_managed_secret_storage_gate",
       "category": "managed_secret_gate",
       "path": "tools/security/phase21_managed_secret_storage_gate_20260526.ts",
