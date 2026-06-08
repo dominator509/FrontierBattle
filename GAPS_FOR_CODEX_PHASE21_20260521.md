@@ -477,6 +477,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Extended Phase 17 and Phase 21 validation so the Ajv-backed CLI, schema-validation checks, proposal adapter use, and non-canonical preview warnings remain part of the release control set.
 - Remaining local code gap after this pass was broader editor fixture libraries. That portion is now reduced by the Phase 17 editor fixture library above. Richer editor UX around authoring workflows and sandbox design if executable mod scripts are ever allowed remain future roadmap-backed work; governance activation, official canon registration, platform review, and arbitrary script execution remain external or explicitly rejected boundaries.
 
+## Latest Local Implementation Delta - 2026-06-08 Repo Schema Fixture Matrix
+- Added `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, an Ajv 2020 based repo schema-fixture matrix covering Phase 06 canon, Phase 09 GUI, Phase 10 combat, Phase 11 RPG, Phase 12 world, Phase 13 governance, Phase 14 visual, Phase 15 network, Phase 16 hosting, Phase 17 editor/mod, and Phase 18 telemetry fixtures.
+- Added `npm run schema:validate`, `npm run test:schema-validation`, and CI/release wiring so JSON Schema drift now fails locally, in `release:local`, and in GitHub Actions rather than relying only on lightweight Python scaffold checks.
+- Extended Vitest plus Phase 09/11/15/21 validation so invalid fixtures, missing Ajv markers, missing phase coverage, and Phase 09 deterministic `dev_manifest_sha256` schema drift are caught.
+- Remaining evidence gap after this pass: production content approval, deployed validator/service-side schema enforcement, platform approval, and live service policy enforcement remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-06 Gap Reconciliation And Manifest Trust
 - Added Phase 21 reconciliation sections to every `GAPS_FOR_CODEX*.md` file so historical gap claims are explicitly classified against current code evidence as filled locally, partially filled, still internally fillable, or external-evidence-required.
 - Extended `tests/run_phase21_tests_20260521.py` so `validate:phase21` fails if any Codex gap file loses the Phase 21 reconciliation marker, required reconciliation terms, or pointer to this active backlog.

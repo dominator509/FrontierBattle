@@ -47,6 +47,7 @@ ts_files = [
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
+    "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
 ]
 missing = [p for p in required + ts_files if not (ROOT / p).exists()]
 missing += [f"engine/network-runtime/{name}" for name in runtime if not (ROOT / "engine/network-runtime" / name).exists()]
@@ -77,6 +78,17 @@ result_fixture = json.loads((ROOT / f"content/network-fixtures/dev_network_match
 assert_matches_schema(result_fixture, result_schema, "Phase 15 network match result fixture")
 assert result_fixture["evidence_only"] is True
 assert result_fixture["settlement_recommendation"] in result_schema["properties"]["settlement_recommendation"]["enum"]
+schema_fixture_matrix_tool = (ROOT / "tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase21.schema_fixture_matrix.v1",
+    "non_canonical_repo_json_schema_validator",
+    "repo_json_schema_validation_uses_ajv_2020",
+    "all_schema_fixture_pairs_valid",
+    "content/schemas/network_session_phase15_20260521.schema.json",
+    "content/schemas/network_command_phase15_20260521.schema.json",
+    "content/schemas/network_match_result_phase15_20260521.schema.json",
+]:
+    assert term in schema_fixture_matrix_tool, f"schema fixture matrix missing Phase 15 term: {term}"
 matrix_fixture = json.loads((ROOT / "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json").read_text(encoding="utf-8"))
 assert matrix_fixture["canonical_authority"] is False
 assert matrix_fixture["settlement_authority"] is False

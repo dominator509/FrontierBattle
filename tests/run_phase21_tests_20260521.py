@@ -103,6 +103,7 @@ required = [
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
+    'tools/schema/phase21_schema_fixture_matrix_20260608.ts',
 ]
 for name in required:
     assert (ROOT / name).exists(), f'missing {name}'
@@ -648,6 +649,22 @@ for term in [
     'production_trust_roots_chain_registration_and_audits_required',
 ]:
     assert term in manifest_trust_tool, f'manifest trust validator missing term: {term}'
+
+schema_fixture_matrix_tool = (ROOT / 'tools/schema/phase21_schema_fixture_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.schema_fixture_matrix.v1',
+    'non_canonical_repo_json_schema_validator',
+    'repo_json_schema_validation_uses_ajv_2020',
+    'all_schema_fixture_pairs_valid',
+    'required_schema_fixture_phases_covered',
+    'production_content_review_required',
+    'deployed_validator_schema_enforcement_required_for_live_services',
+    'platform_approval_required_for_release_content',
+    'content/schemas/canon_manifest_phase06.schema.json',
+    'content/schemas/network_command_phase15_20260521.schema.json',
+    'content/schemas/telemetry_report_phase18_20260521.schema.json',
+]:
+    assert term in schema_fixture_matrix_tool, f'schema fixture matrix missing term: {term}'
 
 phase09_capability_detector = (ROOT / 'engine/gui-runtime/phase09_platform_capability_detector_20260521.gd').read_text(encoding='utf-8')
 for term in [

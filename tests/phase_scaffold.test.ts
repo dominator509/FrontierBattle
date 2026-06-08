@@ -240,6 +240,11 @@ import {
   runPhase18TelemetryRestoreDrillCli,
   type Phase18TelemetryRestoreFixture,
 } from "../telemetry/backend/phase18_telemetry_restore_drill_cli_20260607";
+import {
+  buildPhase21SchemaFixtureMatrixReport,
+  PHASE21_SCHEMA_FIXTURE_PAIRS,
+  runPhase21SchemaFixtureMatrixCli,
+} from "../tools/schema/phase21_schema_fixture_matrix_20260608";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
@@ -4389,6 +4394,78 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
     expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
+  });
+
+  it("validates Phase 21 schema fixture matrix with Ajv 2020", async () => {
+    const report = await buildPhase21SchemaFixtureMatrixReport();
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.schema_fixture_matrix.v1",
+      authority: "non_canonical_repo_json_schema_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      pairCount: PHASE21_SCHEMA_FIXTURE_PAIRS.length,
+      blockedCount: 0,
+    });
+    expect(report.phasesCovered).toEqual(["06", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+    expect(report.checks).toContain("repo_json_schema_validation_uses_ajv_2020");
+    expect(report.checks).toContain("all_schema_fixture_pairs_valid");
+    expect(report.checks).toContain("required_schema_fixture_phases_covered");
+    expect(report.cases.every((entry) => entry.schemaHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.cases.every((entry) => entry.fixtureHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.externalEvidenceRequired).toContain("deployed_validator_schema_enforcement_required_for_live_services");
+  });
+
+  it("blocks Phase 21 schema fixture matrix when fixtures drift from schema", async () => {
+    const report = await buildPhase21SchemaFixtureMatrixReport({
+      pairs: [
+        {
+          schemaPath: "content/schemas/network_command_phase15_20260521.schema.json",
+          fixturePath: "content/network-fixtures/dev_network_command_phase15_20260521.json",
+          phase: "15",
+        },
+      ],
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("dev_network_command_phase15_20260521.json")) {
+          const fixture = JSON.parse(text) as Record<string, unknown>;
+          delete fixture.command_signature;
+          return JSON.stringify(fixture);
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("schema_fixture_pair_blocked:content/network-fixtures/dev_network_command_phase15_20260521.json");
+    expect(report.cases[0]?.validationErrors.join("\n")).toContain("required");
+    expect(report.cases[0]?.status).toBe("blocked");
+    expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("runs the Phase 21 schema fixture matrix CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-schema-fixture-matrix-"));
+    const outputPath = join(tempDir, "schema-fixture-report.json");
+    try {
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      const report = await runPhase21SchemaFixtureMatrixCli(["--out", outputPath, "--pretty"], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+      });
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(persisted).toContain("phase21.schema_fixture_matrix.v1");
+      expect(persisted).toContain("non_canonical_repo_json_schema_validator");
+      expect(stdout).toEqual([]);
+      expect(stderr).toEqual([]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("serves Phase 08 verified canon sync through a non-canonical API endpoint", async () => {

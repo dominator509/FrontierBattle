@@ -189,6 +189,10 @@
           "type": "string"
         }
       }
+    },
+    "dev_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
     }
   }
 }

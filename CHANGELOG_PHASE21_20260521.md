@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Repo Schema Fixture Matrix
+- Added `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation`.
+- The matrix validates Phase 06/09/10/11/12/13/14/15/16/17/18 schema-fixture pairs with Ajv 2020, deterministic schema/fixture/matrix hashes, and non-canonical authority markers.
+- Wired schema validation into `release:local`, GitHub CI, Vitest, and Phase 09/11/15/21 validation while keeping production content review, deployed validator enforcement, and platform approval external.
+
 ## 2026-06-08 - Phase 15 Phase 10 Validator Replay Harness
 - Added `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts`, `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json`, `npm run network:phase10-validator-replay`, and `npm run test:phase10-validator-replay`.
 - The harness replays Phase 10 combat command families through Phase 15 anti-cheat replay enforcement, producing deterministic command/replay/report hashes plus validator-review/quarantine gates without client reward or combat-settlement authority.

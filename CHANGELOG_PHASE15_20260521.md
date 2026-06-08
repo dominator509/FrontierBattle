@@ -6,6 +6,7 @@
 - Next phase: Phase 16 — Decentralized / autonomous hosting model
 
 ## Added
+- 2026-06-08 follow-up: Phase 21 repo schema fixture matrix now validates Phase 15 network session, command, and match-result schema-fixture pairs with Ajv 2020 in local release and CI gates.
 - Phase 15 roadmap and source-review log.
 - Networking model for PvE, co-op, PvP, lootable arena, hostile zone, bounty, and hardcore sessions.
 - Session validation model for command acceptance, replay validation, desync policy, disconnect handling, and settlement recommendations.

@@ -46,6 +46,7 @@
     "localization:bundle": "tsx tools/localization/phase21_repo_locale_bundle_20260606.ts",
     "localization:validate": "tsx tools/localization/phase21_repo_localization_catalog_20260606.ts",
     "manifest-trust:validate": "tsx tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts",
+    "schema:validate": "tsx tools/schema/phase21_schema_fixture_matrix_20260608.ts",
     "security:evidence-package": "tsx tools/security/phase19_local_security_evidence_package_20260606.ts",
     "release:godot-export": "tsx tools/release/phase21_godot_export_execution_cli_20260531.ts",
     "release:godot-exported-runtime-drift": "tsx tools/release/phase21_godot_exported_runtime_drift_cli_20260605.ts",
@@ -154,6 +155,7 @@
     "test:world-procedural-preview": "vitest run --testNamePattern \"Phase 12 procedural preview\"",
     "test:network-transport": "vitest run --testNamePattern \"Phase 15 transport simulation\"",
     "test:phase10-validator-replay": "vitest run --testNamePattern \"Phase 15 Phase 10 validator replay\"",
+    "test:schema-validation": "vitest run --testNamePattern \"Phase 21 schema fixture matrix\"",
     "test:canon-package": "vitest run --testNamePattern \"Phase 06 local canon package\"",
     "test:creator-content": "vitest run --testNamePattern \"Phase 17 creator content\"",
     "test:editor-fixtures": "vitest run --testNamePattern \"Phase 17 editor fixture\"",
@@ -182,7 +184,7 @@
     "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "world:stress-validate": "tsx tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
     "world:content-breadth": "tsx tools/world/phase12_region_content_breadth_matrix_20260606.ts",
-    "release:local": "npm run validate:phase06-21 && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run release:godot-runtime-snapshot && npm run build:godot:headless"
+    "release:local": "npm run validate:phase06-21 && npm run schema:validate && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run release:godot-runtime-snapshot && npm run build:godot:headless"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

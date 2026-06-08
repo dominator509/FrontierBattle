@@ -6,6 +6,7 @@
 - Next phase: Phase 12 — Large World + Map System
 
 ## Added
+- 2026-06-08 follow-up: Phase 21 repo schema fixture matrix now validates Phase 11 RPG character/progression schema-fixture pairs with Ajv 2020 in local release and CI gates.
 - 2026-06-08 follow-up: Phase 11 species readiness manifest fixture and validator covering all canon playable species against the Phase 06 canon package, including traits, drawbacks, avatar-rig metadata, equipment compatibility, environment rules, balance budgets, Starseed overlay handling, and non-canonical authority boundaries.
 - 2026-06-08 follow-up: Phase 11 PvP anti-farm XP matrix fixture and validator for clean ranked review, repeated-pair XP quarantine, restricted-trust XP hold, preview XP caps, and Phase 15 risk-policy binding.
 - 2026-06-08 follow-up: Phase 11 economy/title settlement matrix fixture and validator for marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting review paths.

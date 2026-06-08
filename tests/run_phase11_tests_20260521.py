@@ -30,6 +30,7 @@ required = [
     "tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts",
     "tools/rpg/phase11_species_readiness_manifest_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
+    "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
 ]
 required_runtime = [
     "phase11_rpg_types_20260521.gd",
@@ -99,6 +100,18 @@ if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash"
     errors.append("character fixture build_hash must be content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
+schema_fixture_matrix_tool = (ROOT/"tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase21.schema_fixture_matrix.v1",
+    "non_canonical_repo_json_schema_validator",
+    "repo_json_schema_validation_uses_ajv_2020",
+    "all_schema_fixture_pairs_valid",
+    "required_schema_fixture_phases_covered",
+    "content/schemas/rpg_character_manifest_phase11_20260521.schema.json",
+    "content/schemas/progression_result_phase11_20260521.schema.json",
+]:
+    if marker not in schema_fixture_matrix_tool:
+        errors.append(f"schema fixture matrix missing Phase 11 marker: {marker}")
 progression_edge_matrix_text = (ROOT/"content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json").read_text(encoding="utf-8")
 for marker in [
     "phase11.progression_edge_matrix.v1",

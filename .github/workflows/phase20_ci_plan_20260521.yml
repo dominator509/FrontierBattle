@@ -97,6 +97,7 @@ jobs:
         run: npm run validate:phase06-21
       - name: Run TypeScript scaffold checks
         run: |
+          npm run schema:validate
           npm run typecheck
           npm test
       - name: Secret scan classification gate

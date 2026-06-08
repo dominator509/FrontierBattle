@@ -67,6 +67,10 @@ if manifest["security"]["allows_executable_code"] is not False:
     fail("GUI manifest allows executable code")
 if manifest["security"]["allows_eval"] is not False:
     fail("GUI manifest allows eval")
+if "dev_manifest_sha256" not in schema.get("properties", {}):
+    fail("GUI manifest schema missing deterministic dev_manifest_sha256 metadata field")
+if not re.fullmatch(r"[a-fA-F0-9]{64}", str(manifest.get("dev_manifest_sha256", ""))):
+    fail("GUI manifest dev_manifest_sha256 must be 64 hex characters")
 if "HOSTILE_ZONE_ENTRY" not in [w["warning_id"] for w in manifest["warnings"]]:
     fail("hostile zone warning missing from GUI manifest")
 if "HARDCORE_ZONE_ENTRY" not in [w["warning_id"] for w in manifest["warnings"]]:
