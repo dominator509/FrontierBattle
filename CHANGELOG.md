@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 18 Screenshot Permission Rehearsal
+- Added `telemetry:screenshot-permission` for local screenshot attachment consent and permission evidence.
+- The command validates explicit consent, platform permission, redaction-before-export, metadata-only reporting, type/size bounds, omission paths, and raw-image-byte rejection without live screenshot capture.
+- Kept real platform permission APIs, real-device prompt evidence, production attachment redaction review, deployed telemetry storage, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Phase 18 Retention Job Rehearsal
 - Added `telemetry:retention-job` for local non-canonical retention evidence.
 - The command builds raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention hashes without mutating a live telemetry store.

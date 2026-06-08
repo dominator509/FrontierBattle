@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "phase18.screenshot_permission_fixture.v1",
+  "authority": "LOCAL_SCREENSHOT_PERMISSION_FIXTURE_NOT_PRODUCTION_CAPTURE",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "productionTelemetryAuthority": false,
+  "generatedAtUnix": 1770200000,
+  "policy": {
+    "requiresExplicitAttachmentConsent": true,
+    "requiresPlatformPermission": true,
+    "requiresMetadataOnlyReport": true,
+    "requiresRedactionBeforeExport": true,
+    "performsLiveScreenshotCapture": false,
+    "storesRawImageBytes": false,
+    "maxAttachmentBytes": 524288
+  },
+  "operations": {
+    "privacyNoticePublished": true,
+    "telemetryCategoryListPublished": true,
+    "redactionPipelineEnabled": true,
+    "offlineQueueBehaviorDocumented": true,
+    "deletionExportProcessDocumented": true,
+    "attachmentConsentRequired": true,
+    "environmentEndpointsSeparated": true,
+    "clientTelemetrySecretsAbsent": true,
+    "abuseSpamThrottlingConfigured": true,
+    "adminAccessLoggingConfigured": true,
+    "crashSymbolHandlingConfigured": true,
+    "retentionJobConfigured": true
+  },
+  "cases": [
+    {
+      "caseId": "screenshot-consented-redacted",
+      "reportId": "phase18-screenshot-report-consented",
+      "classification": "ENGINE_CRASH",
+      "severity": "error",
+      "platform": "windows-dev",
+      "requestedAtUnix": 1770199000,
+      "includeScreenshotRequested": true,
+      "explicitAttachmentConsent": true,
+      "platformPermissionGranted": true,
+      "redactionApplied": true,
+      "metadataOnly": true,
+      "attachment": {
+        "attachmentId": "shot-redacted-001",
+        "type": "screenshot",
+        "mimeType": "image/png",
+        "byteSize": 183420,
+        "width": 1280,
+        "height": 720,
+        "imageBytesPresent": false,
+        "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "expectedDecision": "attach_redacted_metadata"
+    },
+    {
+      "caseId": "screenshot-consent-denied",
+      "reportId": "phase18-screenshot-report-denied",
+      "classification": "GUI_STATE",
+      "severity": "warning",
+      "platform": "android-dev",
+      "requestedAtUnix": 1770199050,
+      "includeScreenshotRequested": true,
+      "explicitAttachmentConsent": false,
+      "platformPermissionGranted": true,
+      "redactionApplied": false,
+      "metadataOnly": true,
+      "expectedDecision": "omit_screenshot_no_consent"
+    },
+    {
+      "caseId": "screenshot-platform-permission-denied",
+      "reportId": "phase18-screenshot-report-platform-denied",
+      "classification": "RENDER_ERROR",
+      "severity": "error",
+      "platform": "web-dev",
+      "requestedAtUnix": 1770199100,
+      "includeScreenshotRequested": true,
+      "explicitAttachmentConsent": true,
+      "platformPermissionGranted": false,
+      "redactionApplied": false,
+      "metadataOnly": true,
+      "expectedDecision": "omit_screenshot_no_platform_permission"
+    },
+    {
+      "caseId": "screenshot-oversized",
+      "reportId": "phase18-screenshot-report-oversized",
+      "classification": "ENGINE_CRASH",
+      "severity": "critical",
+      "platform": "windows-dev",
+      "requestedAtUnix": 1770199150,
+      "includeScreenshotRequested": true,
+      "explicitAttachmentConsent": true,
+      "platformPermissionGranted": true,
+      "redactionApplied": true,
+      "metadataOnly": true,
+      "attachment": {
+        "attachmentId": "shot-oversized-001",
+        "type": "screenshot",
+        "mimeType": "image/png",
+        "byteSize": 1048576,
+        "width": 3840,
+        "height": 2160,
+        "imageBytesPresent": false,
+        "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "expectedDecision": "reject_screenshot_size"
+    },
+    {
+      "caseId": "screenshot-raw-bytes-blocked",
+      "reportId": "phase18-screenshot-report-raw-bytes",
+      "classification": "ENGINE_CRASH",
+      "severity": "fatal",
+      "platform": "windows-dev",
+      "requestedAtUnix": 1770199200,
+      "includeScreenshotRequested": true,
+      "explicitAttachmentConsent": true,
+      "platformPermissionGranted": true,
+      "redactionApplied": false,
+      "metadataOnly": false,
+      "attachment": {
+        "attachmentId": "shot-raw-001",
+        "type": "screenshot",
+        "mimeType": "image/png",
+        "byteSize": 120000,
+        "width": 1280,
+        "height": 720,
+        "imageBytesPresent": true,
+        "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "expectedDecision": "reject_raw_image_bytes"
+    },
+    {
+      "caseId": "screenshot-not-requested",
+      "reportId": "phase18-screenshot-report-not-requested",
+      "classification": "NETWORK_DESYNC",
+      "severity": "info",
+      "platform": "windows-dev",
+      "requestedAtUnix": 1770199250,
+      "includeScreenshotRequested": false,
+      "explicitAttachmentConsent": false,
+      "platformPermissionGranted": false,
+      "redactionApplied": false,
+      "metadataOnly": true,
+      "expectedDecision": "no_screenshot_requested"
+    }
+  ],
+  "expectedAttachedCaseIds": [
+    "screenshot-consented-redacted"
+  ],
+  "expectedOmittedCaseIds": [
+    "screenshot-consent-denied",
+    "screenshot-platform-permission-denied",
+    "screenshot-not-requested"
+  ],
+  "expectedRejectedCaseIds": [
+    "screenshot-oversized",
+    "screenshot-raw-bytes-blocked"
+  ]
+}

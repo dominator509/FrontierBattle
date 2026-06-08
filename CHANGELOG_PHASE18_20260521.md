@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE18_20260521
 
+## 2026-06-08 - Screenshot Permission Rehearsal
+- Added `telemetry/backend/phase18_screenshot_permission_cli_20260608.ts`, `content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json`, and `npm run telemetry:screenshot-permission`.
+- The report validates consented metadata-only screenshot attachment paths, user/platform omission paths, oversized/raw-byte rejection, and existing privacy-triage binding without live screenshot capture.
+- Real platform screenshot permission APIs, real-device prompt evidence, production attachment redaction review, deployed telemetry storage, and legal/privacy/security approval remain external.
+
 ## 2026-06-08 - Retention Job Rehearsal
 - Added `telemetry/backend/phase18_retention_job_cli_20260608.ts`, `content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json`, and `npm run telemetry:retention-job`.
 - The report builds local raw purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention hashes without production telemetry authority.

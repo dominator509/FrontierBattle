@@ -222,6 +222,12 @@ import {
   type Phase18RetentionJobFixture,
 } from "../telemetry/backend/phase18_retention_job_cli_20260608";
 import {
+  buildPhase18ScreenshotPermissionReport,
+  parsePhase18ScreenshotPermissionFixture,
+  runPhase18ScreenshotPermissionCli,
+  type Phase18ScreenshotPermissionFixture,
+} from "../telemetry/backend/phase18_screenshot_permission_cli_20260608";
+import {
   evaluatePhase18TelemetryRestoreDrill,
   parsePhase18TelemetryRestoreFixture,
   runPhase18TelemetryRestoreDrillCli,
@@ -11422,6 +11428,116 @@ describe("Phase scaffold authority boundaries", () => {
       expect(persisted).toContain("non_canonical_local_telemetry_retention_job");
       expect(persisted).toContain("retention_job_tombstones_built");
       expect(persisted).not.toContain("Old raw report");
+      expect(persisted).not.toContain("\"message\"");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds Phase 18 screenshot permission evidence without raw image capture", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18ScreenshotPermissionFixture(fixtureText);
+    const report = buildPhase18ScreenshotPermissionReport(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.screenshot_permission_report.v1",
+      authority: "non_canonical_local_screenshot_permission_evidence",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionTelemetryAuthority: false,
+      status: "ready_for_local_screenshot_permission_review",
+      caseCount: 6,
+      attachedCount: 1,
+      omittedCount: 3,
+      rejectedCount: 2,
+      privacyAcceptedReportCount: 4,
+      privacyRejectedReportCount: 0,
+      blockers: [],
+    });
+    expect(report.actions.find((action) => action.caseId === "screenshot-consented-redacted")).toMatchObject({
+      decision: "attach_redacted_metadata",
+      attachmentIncluded: true,
+      attachmentMetadataOnly: true,
+      attachmentByteSize: 183420,
+    });
+    expect(report.actions.find((action) => action.caseId === "screenshot-raw-bytes-blocked")?.decision).toBe(
+      "reject_raw_image_bytes",
+    );
+    expect(report.checks).toContain("screenshot_permission_explicit_consent_required");
+    expect(report.checks).toContain("screenshot_permission_no_live_capture");
+    expect(report.checks).toContain("screenshot_permission_no_raw_image_storage");
+    expect(report.checks).toContain("screenshot_permission_privacy_triage_bound");
+    expect(report.screenshotPermissionHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.externalEvidenceRequired).toContain("real_platform_screenshot_permission_api");
+    expect(JSON.stringify(report)).not.toContain("imageBytes");
+  });
+
+  it("blocks Phase 18 screenshot permission evidence on unsafe capture policy or expected drift", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18ScreenshotPermissionFixture(fixtureText);
+    const blocked: Phase18ScreenshotPermissionFixture = {
+      ...fixture,
+      policy: {
+        ...fixture.policy,
+        requiresExplicitAttachmentConsent: false,
+        requiresPlatformPermission: false,
+        performsLiveScreenshotCapture: true as false,
+        storesRawImageBytes: true as false,
+      },
+      operations: {
+        ...fixture.operations,
+        attachmentConsentRequired: false,
+      },
+      expectedAttachedCaseIds: [],
+      expectedOmittedCaseIds: [],
+      expectedRejectedCaseIds: [],
+    };
+    const report = buildPhase18ScreenshotPermissionReport(blocked);
+
+    expect(report.status).toBe("blocked");
+    expect(report.screenshotPermissionHash).toBeUndefined();
+    expect(report.blockers).toContain("screenshot_permission_explicit_consent_not_required");
+    expect(report.blockers).toContain("screenshot_permission_platform_permission_not_required");
+    expect(report.blockers).toContain("screenshot_permission_policy_allows_live_capture");
+    expect(report.blockers).toContain("screenshot_permission_policy_allows_raw_image_storage");
+    expect(report.blockers).toContain("screenshot_permission_operation_consent_missing");
+    expect(report.blockers).toContain("screenshot_permission_expected_attached_drift");
+    expect(report.blockers).toContain("screenshot_permission_expected_omitted_drift");
+    expect(report.blockers).toContain("screenshot_permission_expected_rejected_drift");
+  });
+
+  it("runs the Phase 18 screenshot permission CLI with metadata-only output", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json",
+      "utf8",
+    );
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-screenshot-permission-"));
+    try {
+      const fixturePath = join(tempDir, "screenshot-permission.json");
+      const reportPath = join(tempDir, "screenshot-permission-report.json");
+      await writeFile(fixturePath, fixtureText, "utf8");
+      const report = await runPhase18ScreenshotPermissionCli(
+        ["--fixture", fixturePath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_local_screenshot_permission_review");
+      expect(persisted).toContain("phase18.screenshot_permission_report.v1");
+      expect(persisted).toContain("non_canonical_local_screenshot_permission_evidence");
+      expect(persisted).toContain("screenshot_permission_metadata_only_report");
+      expect(persisted).not.toContain("imageBytesPresent");
       expect(persisted).not.toContain("\"message\"");
     } finally {
       await rm(tempDir, { recursive: true, force: true });

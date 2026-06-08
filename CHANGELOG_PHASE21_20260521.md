@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 18 Screenshot Permission Rehearsal
+- Added `telemetry/backend/phase18_screenshot_permission_cli_20260608.ts`, `content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json`, `npm run telemetry:screenshot-permission`, and `npm run test:telemetry-screenshot-permission`.
+- The local report validates consented metadata-only screenshot attachment paths, user/platform omission paths, oversized/raw-byte rejection, existing privacy-triage binding, and no-live-capture/no-raw-storage authority boundaries.
+- Extended Vitest and Phase 18/21 validation while keeping real platform permission APIs, real-device prompt evidence, production attachment redaction review, deployed telemetry storage, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Phase 18 Retention Job Rehearsal
 - Added `telemetry/backend/phase18_retention_job_cli_20260608.ts`, `content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json`, `npm run telemetry:retention-job`, and `npm run test:telemetry-retention-job`.
 - The local report builds raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention hashes without production telemetry authority or live-store mutation.

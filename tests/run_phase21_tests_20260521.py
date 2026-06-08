@@ -82,12 +82,14 @@ required = [
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
     'telemetry/backend/phase18_retention_job_cli_20260608.ts',
+    'telemetry/backend/phase18_screenshot_permission_cli_20260608.ts',
     'telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
     'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json',
     'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json',
     'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
     'content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json',
+    'content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json',
     'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
@@ -1459,6 +1461,28 @@ for term in [
     'expectedExpiredGroupKeys',
 ]:
     assert term in retention_job_fixture, f'Phase 18 retention job fixture missing term: {term}'
+
+screenshot_permission_cli = (ROOT / 'telemetry/backend/phase18_screenshot_permission_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.screenshot_permission_report.v1',
+    'non_canonical_local_screenshot_permission_evidence',
+    'LOCAL_SCREENSHOT_PERMISSION_FIXTURE_NOT_PRODUCTION_CAPTURE',
+    'screenshot_permission_explicit_consent_required',
+    'screenshot_permission_no_live_capture',
+    'screenshot_permission_no_raw_image_storage',
+    'real_platform_screenshot_permission_api_required_for_release',
+]:
+    assert term in screenshot_permission_cli, f'Phase 18 screenshot permission CLI missing term: {term}'
+
+screenshot_permission_fixture = (ROOT / 'content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase18.screenshot_permission_fixture.v1',
+    'LOCAL_SCREENSHOT_PERMISSION_FIXTURE_NOT_PRODUCTION_CAPTURE',
+    'screenshot-consented-redacted',
+    'expectedAttachedCaseIds',
+    'expectedRejectedCaseIds',
+]:
+    assert term in screenshot_permission_fixture, f'Phase 18 screenshot permission fixture missing term: {term}'
 
 restore_fixture = (ROOT / 'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json').read_text(encoding='utf-8')
 for term in [

@@ -12,6 +12,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 18 Screenshot Permission Rehearsal
+- Added `content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json`, a local non-canonical matrix covering consented screenshot metadata, user-denied attachment consent, platform-permission denial, oversized screenshot rejection, raw-image-byte rejection, and no-screenshot-requested flow.
+- Added `telemetry/backend/phase18_screenshot_permission_cli_20260608.ts` plus `npm run telemetry:screenshot-permission` / `npm run test:telemetry-screenshot-permission` to validate explicit consent, platform permission, metadata-only reporting, redaction-before-export, type/size bounds, existing Phase 18 privacy-triage binding, and no-live-capture/no-raw-image-storage authority boundaries.
+- Extended Phase 18/21 static validation and Vitest coverage. Remaining evidence gap after this pass: real platform screenshot permission APIs, real-device prompt evidence, production attachment redaction review, deployed telemetry storage, and legal/privacy/security approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 18 Retention Job Rehearsal
 - Added `content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json`, a local non-canonical retention fixture with raw report, grouped summary, expected purge, and expected expiration coverage.
 - Added `telemetry/backend/phase18_retention_job_cli_20260608.ts` plus `npm run telemetry:retention-job` / `npm run test:telemetry-retention-job` to build raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention evidence without production telemetry authority or live-store mutation.
