@@ -54,18 +54,19 @@ jobs:
           foundry_tag="${FOUNDRY_VERSION}"
           foundry_version="${foundry_tag#v}"
           asset="foundry_v${foundry_version}_linux_amd64.tar.gz"
+          checksum="foundry_v${foundry_version}_linux_amd64.sha256"
           release_base="https://github.com/foundry-rs/foundry/releases/download/${foundry_tag}"
           for attempt in 1 2 3 4 5; do
             rm -rf /tmp/foundry-release
             mkdir -p /tmp/foundry-release
             if ! (curl -fsSLo "/tmp/foundry-release/${asset}" "${release_base}/${asset}" \
-              && curl -fsSLo "/tmp/foundry-release/${asset}.sha256" "${release_base}/${asset}.sha256"); then
-              rm -f "/tmp/foundry-release/${asset}" "/tmp/foundry-release/${asset}.sha256"
-              gh release download "${foundry_tag}" --repo foundry-rs/foundry --dir /tmp/foundry-release --pattern "${asset}" --pattern "${asset}.sha256" || true
+              && curl -fsSLo "/tmp/foundry-release/${checksum}" "${release_base}/${checksum}"); then
+              rm -f "/tmp/foundry-release/${asset}" "/tmp/foundry-release/${checksum}"
+              gh release download "${foundry_tag}" --repo foundry-rs/foundry --dir /tmp/foundry-release --pattern "${asset}" --pattern "${checksum}" || true
             fi
             if [ -f "/tmp/foundry-release/${asset}" ] \
-              && [ -f "/tmp/foundry-release/${asset}.sha256" ] \
-              && (cd /tmp/foundry-release && sha256sum -c "${asset}.sha256") \
+              && [ -f "/tmp/foundry-release/${checksum}" ] \
+              && (cd /tmp/foundry-release && sha256sum -c "${checksum}") \
               && tar -xzf "/tmp/foundry-release/${asset}" -C "$HOME/.foundry/bin" \
               && chmod +x "$HOME/.foundry/bin/forge" "$HOME/.foundry/bin/cast" "$HOME/.foundry/bin/anvil" "$HOME/.foundry/bin/chisel"; then
               forge --version
