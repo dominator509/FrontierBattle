@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "phase10.death_workflow_matrix.v1",
+  "matrixId": "phase10_death_workflow_matrix_20260608",
+  "authority": "LOCAL_DEATH_WORKFLOW_MATRIX_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["10", "11", "15", "21"],
+  "workflowPolicy": {
+    "requiresExplicitRiskConfirmation": true,
+    "requiresAntiCheatReplay": true,
+    "requiresValidatorReview": true,
+    "requiresSettlementBeforeOfficialLoot": true,
+    "requiresSettlementBeforeHardcoreFinality": true,
+    "clientCanApplyOfficialLoot": false,
+    "clientCanApplyHardcoreFinality": false,
+    "clientCanTransferOwnership": false,
+    "clientCanSettleDeath": false
+  },
+  "cases": [
+    {
+      "caseId": "downed_revival_window_preview",
+      "sessionType": "co_op_pve",
+      "hpAfterDamage": 0,
+      "allowDowned": true,
+      "confirmDeath": false,
+      "riskConfirmations": ["revival_window"],
+      "timers": {
+        "revivalWindowSeconds": 90,
+        "corpseEscrowSeconds": 0,
+        "ghostGuardianSeconds": 0
+      },
+      "inventoryAtRisk": [],
+      "expected": {
+        "deathState": "DOWNED",
+        "workflow": "revival_window_preview",
+        "officialLootAllowed": false,
+        "hardcoreFinalityAllowed": false,
+        "requiresSettlement": true
+      },
+      "settlementTargets": ["death_state_review"],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_death_review_required",
+        "settlement_required_before_official_loot",
+        "settlement_required_before_hardcore_finality"
+      ],
+      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "caseId": "lootable_corpse_escrow_handoff",
+      "sessionType": "lootable_arena",
+      "hpAfterDamage": 0,
+      "allowDowned": false,
+      "confirmDeath": true,
+      "riskConfirmations": ["lootable_match", "at_risk_inventory"],
+      "timers": {
+        "revivalWindowSeconds": 0,
+        "corpseEscrowSeconds": 600,
+        "ghostGuardianSeconds": 120
+      },
+      "inventoryAtRisk": ["field_rifle", "relic_shard"],
+      "expected": {
+        "deathState": "DEAD",
+        "workflow": "corpse_escrow_handoff",
+        "officialLootAllowed": false,
+        "hardcoreFinalityAllowed": false,
+        "requiresSettlement": true
+      },
+      "settlementTargets": ["pvp_result_settlement", "corpse_ghost_workflow_creation"],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_death_review_required",
+        "settlement_required_before_official_loot",
+        "settlement_required_before_hardcore_finality"
+      ],
+      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "caseId": "ghost_guardian_timer_handoff",
+      "sessionType": "hostile_zone_pvp",
+      "hpAfterDamage": 0,
+      "allowDowned": false,
+      "confirmDeath": true,
+      "riskConfirmations": ["hostile_zone", "corpse_ghost_risk"],
+      "timers": {
+        "revivalWindowSeconds": 0,
+        "corpseEscrowSeconds": 900,
+        "ghostGuardianSeconds": 300
+      },
+      "inventoryAtRisk": ["survey_pack"],
+      "expected": {
+        "deathState": "DEAD",
+        "workflow": "ghost_guardian_handoff",
+        "officialLootAllowed": false,
+        "hardcoreFinalityAllowed": false,
+        "requiresSettlement": true
+      },
+      "settlementTargets": ["pvp_result_settlement", "corpse_ghost_workflow_creation"],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_death_review_required",
+        "settlement_required_before_official_loot",
+        "settlement_required_before_hardcore_finality"
+      ],
+      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "caseId": "hardcore_death_review_hold",
+      "sessionType": "hardcore_zone",
+      "hpAfterDamage": 0,
+      "allowDowned": false,
+      "confirmDeath": true,
+      "riskConfirmations": ["hardcore_death", "resurrection_window"],
+      "timers": {
+        "revivalWindowSeconds": 0,
+        "corpseEscrowSeconds": 1200,
+        "ghostGuardianSeconds": 600
+      },
+      "inventoryAtRisk": ["oathbound_blade", "sealed_title_token"],
+      "expected": {
+        "deathState": "DEAD",
+        "workflow": "hardcore_death_review_hold",
+        "officialLootAllowed": false,
+        "hardcoreFinalityAllowed": false,
+        "requiresSettlement": true
+      },
+      "settlementTargets": ["hardcore_death_resurrection_update", "title_risk_review"],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_death_review_required",
+        "settlement_required_before_official_loot",
+        "settlement_required_before_hardcore_finality"
+      ],
+      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "caseId": "nonlethal_incapacitation_no_loot",
+      "sessionType": "ranked_duel",
+      "hpAfterDamage": 0,
+      "allowDowned": true,
+      "confirmDeath": false,
+      "riskConfirmations": ["nonlethal_ruleset"],
+      "timers": {
+        "revivalWindowSeconds": 45,
+        "corpseEscrowSeconds": 0,
+        "ghostGuardianSeconds": 0
+      },
+      "inventoryAtRisk": [],
+      "expected": {
+        "deathState": "DOWNED",
+        "workflow": "nonlethal_incapacitation_preview",
+        "officialLootAllowed": false,
+        "hardcoreFinalityAllowed": false,
+        "requiresSettlement": true
+      },
+      "settlementTargets": ["nonlethal_result_review"],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_death_review_required",
+        "settlement_required_before_official_loot",
+        "settlement_required_before_hardcore_finality"
+      ],
+      "caseHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ]
+}

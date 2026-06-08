@@ -31,6 +31,8 @@ required = [
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
     'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json',
     'tools/combat/phase10_combat_balance_matrix_20260607.ts',
+    'content/combat-fixtures/phase10_death_workflow_matrix_20260608.json',
+    'tools/combat/phase10_death_workflow_matrix_20260608.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
@@ -727,6 +729,35 @@ for term in [
     'matrix_combat_formula_outputs_verified',
 ]:
     assert term in phase10_balance_tool, f'Phase 10 combat balance validator missing term: {term}'
+
+phase10_death_matrix = (ROOT / 'content/combat-fixtures/phase10_death_workflow_matrix_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase10.death_workflow_matrix.v1',
+    'LOCAL_DEATH_WORKFLOW_MATRIX_NOT_CANONICAL',
+    'downed_revival_window_preview',
+    'lootable_corpse_escrow_handoff',
+    'ghost_guardian_timer_handoff',
+    'hardcore_death_review_hold',
+    'nonlethal_incapacitation_no_loot',
+    'clientCanApplyOfficialLoot',
+    'clientCanApplyHardcoreFinality',
+    'settlement_required_before_official_loot',
+    'settlement_required_before_hardcore_finality',
+]:
+    assert term in phase10_death_matrix, f'Phase 10 death workflow matrix missing term: {term}'
+
+phase10_death_tool = (ROOT / 'tools/combat/phase10_death_workflow_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE10_REQUIRED_DEATH_WORKFLOW_CASES',
+    'phase10.death_workflow_matrix_check.v1',
+    'non_canonical_phase10_death_workflow_validator',
+    'matrix_missing_required_death_workflow_cases',
+    'death_state_mismatch',
+    'corpse_escrow_timer_missing',
+    'hardcore_confirmation_missing',
+    'matrix_policy_allows_client_death_settlement',
+]:
+    assert term in phase10_death_tool, f'Phase 10 death workflow validator missing term: {term}'
 
 progression_edge_matrix = (ROOT / 'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

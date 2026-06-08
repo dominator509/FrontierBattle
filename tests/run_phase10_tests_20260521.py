@@ -31,6 +31,8 @@ required = [
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
     'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json',
     'tools/combat/phase10_combat_balance_matrix_20260607.ts',
+    'content/combat-fixtures/phase10_death_workflow_matrix_20260608.json',
+    'tools/combat/phase10_death_workflow_matrix_20260608.ts',
     'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json',
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
 ]
@@ -223,6 +225,58 @@ for phrase in [
 ]:
     if phrase not in balance_tool:
         errors.append(f'Phase 10 combat balance validator missing phrase: {phrase}')
+
+death_matrix=json.loads((ROOT/'content/combat-fixtures/phase10_death_workflow_matrix_20260608.json').read_text())
+if death_matrix.get('schemaVersion') != 'phase10.death_workflow_matrix.v1':
+    errors.append('Phase 10 death workflow matrix schema invalid')
+if death_matrix.get('authority') != 'LOCAL_DEATH_WORKFLOW_MATRIX_NOT_CANONICAL':
+    errors.append('Phase 10 death workflow matrix authority invalid')
+if death_matrix.get('canonicalAuthority') is not False:
+    errors.append('Phase 10 death workflow matrix must not claim canonical authority')
+if death_matrix.get('settlementAuthority') is not False:
+    errors.append('Phase 10 death workflow matrix must not claim settlement authority')
+for phase in ['10', '11', '15', '21']:
+    if phase not in death_matrix.get('sourcePhases', []):
+        errors.append(f'Phase 10 death workflow matrix missing source phase: {phase}')
+for term in [
+    'downed_revival_window_preview',
+    'lootable_corpse_escrow_handoff',
+    'ghost_guardian_timer_handoff',
+    'hardcore_death_review_hold',
+    'nonlethal_incapacitation_no_loot',
+    'clientCanApplyOfficialLoot',
+    'clientCanApplyHardcoreFinality',
+]:
+    if term not in json.dumps(death_matrix):
+        errors.append(f'Phase 10 death workflow matrix missing term: {term}')
+for case in death_matrix.get('cases', []):
+    if case.get('expected', {}).get('officialLootAllowed') is not False:
+        errors.append(f"Phase 10 death workflow case can imply official loot: {case.get('caseId')}")
+    if case.get('expected', {}).get('hardcoreFinalityAllowed') is not False:
+        errors.append(f"Phase 10 death workflow case can imply hardcore finality: {case.get('caseId')}")
+    for requirement in [
+        'anti_cheat_replay_required',
+        'validator_death_review_required',
+        'settlement_required_before_official_loot',
+        'settlement_required_before_hardcore_finality',
+    ]:
+        if requirement not in case.get('reviewRequirements', []):
+            errors.append(f"Phase 10 death workflow case missing requirement {requirement}: {case.get('caseId')}")
+    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('caseHash',''))):
+        errors.append(f"Phase 10 death workflow case hash invalid: {case.get('caseId')}")
+
+death_tool=(ROOT/'tools/combat/phase10_death_workflow_matrix_20260608.ts').read_text(encoding='utf-8')
+for phrase in [
+    'PHASE10_REQUIRED_DEATH_WORKFLOW_CASES',
+    'phase10.death_workflow_matrix_check.v1',
+    'non_canonical_phase10_death_workflow_validator',
+    'death_state_mismatch',
+    'corpse_escrow_timer_missing',
+    'hardcore_confirmation_missing',
+    'matrix_policy_allows_client_death_settlement',
+]:
+    if phrase not in death_tool:
+        errors.append(f'Phase 10 death workflow validator missing phrase: {phrase}')
 
 if errors:
     print('Phase 10 validation failed:')

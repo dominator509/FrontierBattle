@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 10 Death Workflow Matrix
+- Added `phase10_death_workflow_matrix_20260608.json` plus `npm run combat:death-workflow` for local downed, corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoff validation.
+- The validator recomputes Phase 10 death-state previews and blocks missing confirmations, timers, replay/validator review, or client loot/hardcore-finality/death-settlement authority.
+- Kept official loot transfer, hardcore finality, ownership transfer, validator approval, on-chain settlement, and production playtest/device approval external.
+
 ## 2026-06-07 - Phase 13 Governance Policy Matrix
 - Added `phase13_governance_policy_matrix_20260607.json` plus `npm run governance:policy-matrix` for local quorum, approval-threshold, voting-period, timelock, and consensus-preview validation.
 - The validator recomputes pass/fail previews through the existing `previewConsensus` helper and blocks unsafe client activation/governance-policy mutation/settlement authority.

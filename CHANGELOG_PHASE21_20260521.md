@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 10 Death Workflow Matrix
+- Added `content/combat-fixtures/phase10_death_workflow_matrix_20260608.json` and `tools/combat/phase10_death_workflow_matrix_20260608.ts`.
+- The validator recomputes local downed/dead previews and verifies corpse escrow, ghost guardian, hardcore review-hold, nonlethal incapacitation, risk-confirmation, timer, anti-cheat replay, validator-review, and settlement-boundary coverage.
+- Extended Phase 10/21 validation and Vitest coverage while preserving official loot, hardcore finality, ownership transfer, validator approval, on-chain settlement, and platform/device approval as external evidence.
+
 ## Added
 - `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md`
 - `CODEX_IMPLEMENTATION_BACKLOG_PHASE21_20260521.md`

@@ -6,6 +6,7 @@
 - Next phase: Phase 11 — RPG Progression Engine
 
 ## Added
+- 2026-06-08 follow-up: Phase 10 death workflow matrix fixture and validator for downed, corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoff checks.
 - 2026-06-07 follow-up: Phase 10 combat balance matrix fixture and validator for RPG stats, equipment power, species/class traits, deterministic formula outputs, and power-budget checks.
 - Versioned Phase 10 roadmap.
 - Versioned source review log for uploaded Markdown source files.
@@ -28,5 +29,5 @@
 - No Godot runtime/editor validation.
 - No multiplayer/session server.
 - No on-chain settlement implementation.
-- No NFT loot transfer or corpse/ghost logic.
+- No official NFT loot transfer, hardcore finality, validator approval, or corpse/ghost on-chain settlement.
 - No final externally approved combat balance or production playtest signoff.

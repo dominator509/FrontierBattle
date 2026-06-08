@@ -49,6 +49,13 @@ import {
   runPhase10CombatBalanceMatrixCli,
 } from "../tools/combat/phase10_combat_balance_matrix_20260607";
 import {
+  evaluatePhase10DeathWorkflowMatrix,
+  parsePhase10DeathWorkflowMatrix,
+  PHASE10_DEATH_WORKFLOW_MATRIX_PATH,
+  PHASE10_REQUIRED_DEATH_WORKFLOW_CASES,
+  runPhase10DeathWorkflowMatrixCli,
+} from "../tools/combat/phase10_death_workflow_matrix_20260608";
+import {
   evaluatePhase12RegionContentBreadthMatrix,
   parsePhase12RegionContentBreadthMatrix,
   PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH,
@@ -1631,6 +1638,98 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.combat_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase10_combat_balance_matrix_20260607");
+  });
+
+  it("validates Phase 10 death workflow matrix corpse, ghost, and hardcore handoffs", () => {
+    const matrix = parsePhase10DeathWorkflowMatrix(
+      readFileSync(PHASE10_DEATH_WORKFLOW_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase10DeathWorkflowMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase10.death_workflow_matrix_check.v1",
+      authority: "non_canonical_phase10_death_workflow_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase10_death_workflow_matrix_20260608",
+      caseCount: PHASE10_REQUIRED_DEATH_WORKFLOW_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE10_REQUIRED_DEATH_WORKFLOW_CASES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_death_workflow_cases_present",
+        "matrix_death_state_outputs_verified",
+        "matrix_corpse_ghost_workflow_covered",
+        "matrix_hardcore_review_hold_covered",
+      ]),
+    );
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const deathCase of matrix.cases) {
+      expect(deathCase.expected.officialLootAllowed).toBe(false);
+      expect(deathCase.expected.hardcoreFinalityAllowed).toBe(false);
+      expect(deathCase.expected.requiresSettlement).toBe(true);
+      expect(deathCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(deathCase.reviewRequirements).toContain("validator_death_review_required");
+      expect(deathCase.reviewRequirements).toContain("settlement_required_before_official_loot");
+      expect(deathCase.reviewRequirements).toContain("settlement_required_before_hardcore_finality");
+      expect(deathCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 10 death workflow matrices with unsafe death or loot authority", () => {
+    const matrix = parsePhase10DeathWorkflowMatrix(
+      readFileSync(PHASE10_DEATH_WORKFLOW_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.workflowPolicy.clientCanApplyOfficialLoot = true;
+    unsafeMatrix.workflowPolicy.clientCanApplyHardcoreFinality = true;
+    unsafeMatrix.workflowPolicy.clientCanTransferOwnership = true;
+    unsafeMatrix.workflowPolicy.clientCanSettleDeath = true;
+    unsafeMatrix.cases[0].expected.deathState = "DEAD";
+    unsafeMatrix.cases[0].expected.officialLootAllowed = true;
+    unsafeMatrix.cases[0].expected.hardcoreFinalityAllowed = true;
+    unsafeMatrix.cases[0].expected.requiresSettlement = false;
+    unsafeMatrix.cases[0].reviewRequirements = [];
+    unsafeMatrix.cases[1].timers.corpseEscrowSeconds = 0;
+
+    const blocked = evaluatePhase10DeathWorkflowMatrix(unsafeMatrix);
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_policy_allows_client_loot",
+        "matrix_policy_allows_hardcore_finality",
+        "matrix_policy_allows_ownership_transfer",
+        "matrix_policy_allows_client_death_settlement",
+        "case:downed_revival_window_preview:death_state_mismatch",
+        "case:downed_revival_window_preview:official_loot_boundary_missing",
+        "case:downed_revival_window_preview:hardcore_finality_boundary_missing",
+        "case:downed_revival_window_preview:settlement_requirement_missing",
+        "case:downed_revival_window_preview:anti_cheat_replay_required_missing",
+        "case:downed_revival_window_preview:validator_death_review_required_missing",
+        "case:downed_revival_window_preview:settlement_required_before_official_loot_missing",
+        "case:downed_revival_window_preview:settlement_required_before_hardcore_finality_missing",
+        "case:lootable_corpse_escrow_handoff:corpse_escrow_timer_missing",
+      ]),
+    );
+  });
+
+  it("runs the Phase 10 death workflow matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase10DeathWorkflowMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase10.death_workflow_matrix_check.v1");
+    expect(output.join("")).toContain("phase10_death_workflow_matrix_20260608");
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {

@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, anti-cheat replay enforcement, a Phase 10 encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution, and a Phase 10 combat balance matrix that recomputes RPG stat/equipment/species/class formula outputs against power budgets.
+- Filled locally since this file was written: mounted tactical combat view, deterministic command-log hashing, multi-unit encounter fixtures, blocked line-of-sight forecasts, death/status checks, integrated Phase 21 combat flow, anti-cheat replay enforcement, a Phase 10 encounter archetype matrix covering ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution, a Phase 10 combat balance matrix that recomputes RPG stat/equipment/species/class formula outputs against power budgets, and a Phase 10 death workflow matrix covering downed revival, lootable corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoffs.
 - Still internally fillable: additional production encounter fixture variants only when new authored combat mechanics or tuning targets are added by the roadmap.
 - External evidence required: live multiplayer combat validation, production anti-cheat service enforcement, hosted validator deployment, and final gameplay/balance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -28,6 +28,7 @@
 - Status update 2026-05-27 expanded encounter pass: `engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd` and `content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json` now validate a multi-unit, multi-objective encounter fixture with blockers, opposing teams, non-canonical authority, and reward-validation flags. The mounted combat view now rejects blocked orthogonal line-of-sight forecasts.
 - Status update 2026-06-06 encounter archetype pass: `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` and `tools/combat/phase10_encounter_archetype_matrix_20260606.ts` now enforce local coverage for ranged, melee, blocked terrain, status effects, multi-objective, retreat/failure, and nonlethal resolution cases with anti-cheat replay and validator reward-review boundaries.
 - Status update 2026-06-07 combat balance pass: `content/combat-fixtures/phase10_combat_balance_matrix_20260607.json` and `tools/combat/phase10_combat_balance_matrix_20260607.ts` now enforce local RPG stat, equipment power, species trait, class trait, deterministic formula, and power-budget checks while preserving non-canonical reward/settlement boundaries.
+- Status update 2026-06-08 death workflow pass: `content/combat-fixtures/phase10_death_workflow_matrix_20260608.json` and `tools/combat/phase10_death_workflow_matrix_20260608.ts` now enforce local downed, corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoff coverage with explicit risk confirmations, timers, anti-cheat replay, validator review, and settlement-before-loot/finality boundaries.
 - Remaining work: editor visual polish, final externally approved combat balance/playtest signoff, validator service integration, multiplayer authority, and platform/device QA.
 - Priority: Continue before production gameplay.
 
@@ -50,6 +51,7 @@
 ### Gap: Full-loot corpse/ghost/hardcore death not implemented
 - Why: Phase 10 only produces hooks/outcome placeholders.
 - Recommended action: Implement in dedicated PvP/death/economy phases after progression and inventory exist.
+- Status update 2026-06-08: Filled locally for executable workflow evidence. The Phase 10 death workflow matrix validates downed revival, lootable corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoffs while refusing client official-loot, hardcore-finality, ownership-transfer, or death-settlement authority. Remaining production work is live validator approval, on-chain settlement, real ownership/loot transfer finality, hardcore finality policy approval, multiplayer authority, and platform/device QA.
 - Priority: Later.
 
 ### Gap: No production networking
