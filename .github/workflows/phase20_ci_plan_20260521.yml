@@ -31,12 +31,25 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - name: Setup Foundry
+      - name: Setup Foundry action
+        id: setup-foundry
+        continue-on-error: true
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - name: Validate or install Foundry
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo "Installing Foundry from the pinned GitHub release asset."
           echo "$HOME/.foundry/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.foundry/bin:$PATH"
+          if command -v forge >/dev/null 2>&1 && forge --version; then
+            echo "Foundry action installed usable binaries."
+            exit 0
+          fi
+          echo "Installing Foundry from the pinned GitHub release asset."
           mkdir -p "$HOME/.foundry/bin"
           foundry_tag="${FOUNDRY_VERSION}"
           foundry_version="${foundry_tag#v}"
@@ -45,12 +58,16 @@ jobs:
           for attempt in 1 2 3 4 5; do
             rm -rf /tmp/foundry-release
             mkdir -p /tmp/foundry-release
-            if curl -fsSLo "/tmp/foundry-release/${asset}" "${release_base}/${asset}" \
-              && curl -fsSLo "/tmp/foundry-release/${asset}.sha256" "${release_base}/${asset}.sha256" \
+            if ! (curl -fsSLo "/tmp/foundry-release/${asset}" "${release_base}/${asset}" \
+              && curl -fsSLo "/tmp/foundry-release/${asset}.sha256" "${release_base}/${asset}.sha256"); then
+              rm -f "/tmp/foundry-release/${asset}" "/tmp/foundry-release/${asset}.sha256"
+              gh release download "${foundry_tag}" --repo foundry-rs/foundry --dir /tmp/foundry-release --pattern "${asset}" --pattern "${asset}.sha256" || true
+            fi
+            if [ -f "/tmp/foundry-release/${asset}" ] \
+              && [ -f "/tmp/foundry-release/${asset}.sha256" ] \
               && (cd /tmp/foundry-release && sha256sum -c "${asset}.sha256") \
               && tar -xzf "/tmp/foundry-release/${asset}" -C "$HOME/.foundry/bin" \
               && chmod +x "$HOME/.foundry/bin/forge" "$HOME/.foundry/bin/cast" "$HOME/.foundry/bin/anvil" "$HOME/.foundry/bin/chisel"; then
-              export PATH="$HOME/.foundry/bin:$PATH"
               forge --version
               exit 0
             fi
