@@ -528,6 +528,10 @@ import {
 } from "../tools/accessibility/phase21_device_accessibility_matrix_20260606";
 import { runPhase17CreatorContentCli } from "../tools/content-validator/phase17_creator_content_cli_20260606";
 import {
+  buildPhase17CreatorGovernanceHandoff,
+  runPhase17CreatorGovernanceHandoffCli,
+} from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
+import {
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
   PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
@@ -4552,6 +4556,172 @@ describe("Phase scaffold authority boundaries", () => {
         ]),
       );
       expect(report.proposalPreview).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds Phase 17 creator governance handoff packages from ready creator reports", () => {
+    const creatorReport = {
+      schemaVersion: "phase17.creator_content_cli.v1",
+      authority: "non_canonical_creator_content_operator_cli",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_proposal_review",
+      contentPackId: "dev-local-content-pack-phase17",
+      schemaValidation: {
+        contentPack: { schemaPath: "pack.schema.json", ok: true, errorCount: 0, errors: [] },
+        validationReport: { schemaPath: "report.schema.json", ok: true, errorCount: 0, errors: [] },
+      },
+      readiness: {
+        schemaVersion: "phase17.creator_content_readiness.v1",
+        authority: "non_canonical_creator_content_validator",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        status: "ready_for_proposal_review",
+        contentPackId: "dev-local-content-pack-phase17",
+        blockers: [],
+        warnings: ["creator_content_readiness_gate_is_not_canonical_activation"],
+        checks: ["creator_content_pack_shape_valid"],
+      },
+      proposalPreview: {
+        proposalTitle: "Creator content review: dev-local-content-pack-phase17",
+        contentPackId: "dev-local-content-pack-phase17",
+        manifestHash: "sha256:" + "1".repeat(64),
+        validationReportHash: "sha256:" + "2".repeat(64),
+        requestedAction: "submit_for_review",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+      },
+      blockers: [],
+      warnings: ["creator_content_cli_is_non_canonical_preview"],
+      checks: ["content_pack_json_schema_valid"],
+    } as any;
+
+    const handoff = buildPhase17CreatorGovernanceHandoff(creatorReport, "creator-report.json");
+
+    expect(handoff).toMatchObject({
+      schemaVersion: "phase17.creator_governance_handoff.v1",
+      authority: "non_canonical_creator_governance_submission_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "ready_for_operator_review",
+      contentPackId: "dev-local-content-pack-phase17",
+      handoffActionCount: 6,
+      blockers: [],
+    });
+    expect(handoff.actions.map((action) => action.actionKind)).toEqual([
+      "creator_content_review",
+      "identity_and_wallet_review",
+      "moderation_legal_ip_review",
+      "phase13_packaging",
+      "custody_signature_cas",
+      "governance_submission_external",
+    ]);
+    expect(handoff.actions.every((action) => action.actionHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(handoff.checks).toEqual(
+      expect.arrayContaining([
+        "creator_governance_handoff_ready_for_operator_review",
+        "creator_governance_handoff_proposal_preview_bound",
+        "creator_governance_handoff_readiness_hash_bound",
+        "phase13_governance_submission_requires_external_execution",
+      ]),
+    );
+    expect(handoff.externalBoundaries).toEqual(
+      expect.arrayContaining([
+        "moderation_legal_ip_review_required",
+        "phase13_governance_transaction_submission_required",
+        "on_chain_activation_and_indexer_confirmation_required",
+      ]),
+    );
+    expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("runs Phase 17 creator governance handoff CLI and blocks unsafe source reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase17-creator-governance-handoff-"));
+    try {
+      const readyReport = {
+        schemaVersion: "phase17.creator_content_cli.v1",
+        authority: "non_canonical_creator_content_operator_cli",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        status: "ready_for_proposal_review",
+        contentPackId: "dev-local-content-pack-phase17",
+        schemaValidation: {
+          contentPack: { schemaPath: "pack.schema.json", ok: true, errorCount: 0, errors: [] },
+          validationReport: { schemaPath: "report.schema.json", ok: true, errorCount: 0, errors: [] },
+        },
+        readiness: {
+          schemaVersion: "phase17.creator_content_readiness.v1",
+          authority: "non_canonical_creator_content_validator",
+          canonicalAuthority: false,
+          settlementAuthority: false,
+          activationAuthority: false,
+          status: "ready_for_proposal_review",
+          contentPackId: "dev-local-content-pack-phase17",
+          blockers: [],
+          warnings: [],
+          checks: ["creator_content_pack_shape_valid"],
+        },
+        proposalPreview: {
+          proposalTitle: "Creator content review: dev-local-content-pack-phase17",
+          contentPackId: "dev-local-content-pack-phase17",
+          manifestHash: "sha256:" + "1".repeat(64),
+          validationReportHash: "sha256:" + "2".repeat(64),
+          requestedAction: "submit_for_review",
+          canonicalAuthority: false,
+          settlementAuthority: false,
+          activationAuthority: false,
+        },
+        blockers: [],
+        warnings: [],
+        checks: [],
+      };
+      const readyPath = join(tempDir, "creator-report.json");
+      const outPath = join(tempDir, "handoff.json");
+      await writeFile(readyPath, JSON.stringify(readyReport), "utf8");
+
+      const output: string[] = [];
+      const handoff = await runPhase17CreatorGovernanceHandoffCli(
+        ["--creator-report", readyPath, "--out", outPath, "--pretty"],
+        {
+          stdout: (text) => output.push(text),
+          stderr: (text) => output.push(text),
+        },
+      );
+
+      expect(handoff.status).toBe("ready_for_operator_review");
+      expect(handoff.handoffActionCount).toBe(6);
+      expect(await readFile(outPath, "utf8")).toContain("phase17.creator_governance_handoff.v1");
+
+      const blockedPath = join(tempDir, "blocked-report.json");
+      await writeFile(
+        blockedPath,
+        JSON.stringify({
+          ...readyReport,
+          status: "blocked",
+          canonicalAuthority: true,
+          proposalPreview: { ...readyReport.proposalPreview, activationAuthority: true },
+          blockers: ["unsafe_content"],
+        }),
+        "utf8",
+      );
+      const blocked = await runPhase17CreatorGovernanceHandoffCli(["--creator-report", blockedPath], {
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.blockers).toEqual(
+        expect.arrayContaining([
+          "creator_report_not_ready_for_proposal_review",
+          "creator_report_claims_canonical_authority",
+          "creator_report_claims_activation_authority",
+          "creator_report_has_blockers",
+        ]),
+      );
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

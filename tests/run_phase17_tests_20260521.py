@@ -19,6 +19,7 @@ required = [
     f"tools/content-validator/phase17_asset_reference_validator_{DATE}.ts",
     f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts",
     "tools/content-validator/phase17_creator_content_cli_20260606.ts",
+    "tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
     "tools/editor/phase17_editor_fixture_library_20260606.ts",
@@ -67,6 +68,24 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in creator_cli, f"creator content CLI missing {phrase}"
+creator_handoff_cli = (ROOT / "tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_governance_handoff.v1",
+    "non_canonical_creator_governance_submission_handoff",
+    "ready_for_operator_review",
+    "creator_report_not_ready_for_proposal_review",
+    "creator_report_claims_canonical_authority",
+    "creator_report_claims_activation_authority",
+    "creator_governance_handoff_is_local_review_not_live_governance_submission",
+    "phase13_governance_submission_requires_external_execution",
+    "phase13_governance_transaction_submission_required",
+    "on_chain_activation_and_indexer_confirmation_required",
+    "marketplace_revenue_and_live_activation_remain_external",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+]:
+    assert phrase in creator_handoff_cli, f"creator governance handoff CLI missing {phrase}"
 editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library.v1",
@@ -126,4 +145,4 @@ for phrase in [
 ]:
     assert phrase in creator_view, f"creator proposal view missing authoring workflow marker: {phrase}"
 
-print("Phase 17 validation passed: 13 check groups passed.")
+print("Phase 17 validation passed: 14 check groups passed.")

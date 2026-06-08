@@ -67,6 +67,7 @@ required = [
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
     'apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
+    'tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
@@ -1399,6 +1400,22 @@ for term in [
     'activationAuthority: false',
 ]:
     assert term in creator_content_cli, f'creator content CLI missing term: {term}'
+
+creator_governance_handoff = (ROOT / 'tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase17.creator_governance_handoff.v1',
+    'non_canonical_creator_governance_submission_handoff',
+    'ready_for_operator_review',
+    'creator_governance_handoff_proposal_preview_bound',
+    'creator_governance_handoff_readiness_hash_bound',
+    'phase13_governance_submission_requires_external_execution',
+    'creator_report_claims_canonical_authority',
+    'creator_report_claims_activation_authority',
+    'phase13_governance_transaction_submission_required',
+    'on_chain_activation_and_indexer_confirmation_required',
+    'marketplace_revenue_and_live_activation_remain_external',
+]:
+    assert term in creator_governance_handoff, f'creator governance handoff missing term: {term}'
 
 editor_fixture_library = (ROOT / 'content/mod-fixtures/phase17_editor_fixture_library_20260606.json').read_text(encoding='utf-8')
 for term in [

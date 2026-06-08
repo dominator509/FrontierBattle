@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 17 Creator Governance Handoff
+- Added `creator:governance-handoff` for deterministic local handoff packaging from ready Phase 17 creator content reports.
+- The report binds creator readiness and proposal-preview hashes to Phase 13 packaging/custody command templates, identity-wallet review, moderation/legal/IP review, and external governance submission actions without activation authority.
+- Kept live creator identity custody, production moderation/legal review, production content hosting, governance transaction submission, on-chain activation, marketplace/revenue, and live publishing external.
+
 ## 2026-06-08 - Phase 11 Economy Operation Handoff
 - Added `rpg:economy-operation-handoff` for deterministic operator handoff packaging from passed Phase 11 economy/title settlement matrix reports.
 - The report classifies marketplace/shop, crafting, title/storage, and mixed economy-title operations, emits required validator/indexer/TitleRegistry/SettlementRegistry review actions, hashes every operation, and rejects unsafe source reports before handoff.

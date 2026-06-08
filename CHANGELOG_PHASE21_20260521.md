@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 17 Creator Governance Handoff
+- Added `tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts`, `npm run creator:governance-handoff`, and `npm run test:creator-governance-handoff`.
+- The command consumes ready Phase 17 creator content CLI reports and emits deterministic non-canonical handoff packages that bind creator readiness/proposal-preview hashes to Phase 13 packaging and custody command templates, identity-wallet review, moderation/legal/IP review, and external governance submission actions.
+- Extended Phase 17/21 validation and Vitest coverage while preserving live creator identity custody, production moderation/legal review, production content hosting, governance transaction submission, on-chain activation/indexer confirmation, marketplace/revenue, and live publishing as external evidence.
+
 ## 2026-06-08 - Phase 11 Economy Operation Handoff
 - Added `tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts`, `npm run rpg:economy-operation-handoff`, and `npm run test:rpg-economy-operation`.
 - The command consumes passed Phase 11 economy/title settlement matrix reports and emits deterministic non-canonical operator handoff packages with per-case operation hashes, operation-kind counts, required validator/indexer/TitleRegistry/SettlementRegistry actions, and source-report safety checks.
