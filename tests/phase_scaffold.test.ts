@@ -41,6 +41,7 @@ import {
   isPhase13GovernanceIndexerCanonicalAuthority,
   PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
   Phase13GovernanceEventStore,
+  type Phase13GovernanceIndexerDiff,
 } from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
 import {
   evaluatePhase10EncounterArchetypeMatrix,
@@ -661,6 +662,7 @@ import {
 } from "../indexer/persistence/phase08_postgres_verified_record_writer_20260524";
 import { Phase21PostgresSettlementWriter } from "../indexer/persistence/phase21_postgres_settlement_writer_20260531";
 import { Phase21PostgresTitleWriter } from "../indexer/persistence/phase21_postgres_title_writer_20260604";
+import { Phase13PostgresGovernanceWriter } from "../indexer/persistence/phase13_postgres_governance_writer_20260608";
 import {
   checksumMigration,
   Phase08PostgresMigrationExecutor,
@@ -692,6 +694,7 @@ import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_index
 import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
 import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
 import { runPhase21TitlePersistCli } from "../tools/indexer/phase21_title_persist_cli_20260608";
+import { runPhase13GovernancePersistCli } from "../tools/indexer/phase13_governance_persist_cli_20260608";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -1647,6 +1650,134 @@ describe("Phase scaffold authority boundaries", () => {
     expect(diff.changedVotes).toHaveLength(1);
     expect(diff.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
     expect(isPhase13GovernanceIndexerCanonicalAuthority()).toBe(false);
+  });
+
+  it("persists Phase 13 governance proposal/vote mirrors through Postgres without activation authority", async () => {
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase13PostgresGovernanceWriter(runner);
+    const diff = buildReadyPhase13GovernanceIndexerDiff();
+
+    const result = await writer.writeGovernanceDiff(diff);
+
+    expect(result).toMatchObject({
+      authority: "non_canonical_governance_indexer_mirror",
+      chainId: 84532,
+      proposalCount: 1,
+      voteCount: 1,
+      statementLabels: [
+        "upsert_phase13_governance_metadata",
+        "upsert_phase13_governance_proposal",
+        "upsert_phase13_governance_vote",
+      ],
+    });
+    expect(runner.transactions).toHaveLength(1);
+    expect(runner.transactions[0][1].text).toContain("INSERT INTO phase13_governance_proposals");
+    expect(runner.transactions[0][2].text).toContain("INSERT INTO phase13_governance_votes");
+    expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].proposalId);
+    expect(runner.transactions[0][2].values).toContain(diff.changedVotes[0].vote.voter);
+  });
+
+  it("persists Phase 13 governance diffs through the governance persist CLI with redacted database reporting", async () => {
+    const diff = buildReadyPhase13GovernanceIndexerDiff();
+    const pool = new FakePhase08PgPool();
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase13GovernancePersistCli(
+      [
+        "--diff",
+        "governance-diff.json",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--out",
+        "governance-persist-report.json",
+        "--pretty",
+      ],
+      {
+        readText: async () => JSON.stringify(diff),
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          return pool;
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase13.governance_persist_report.v1",
+      authority: "non_canonical_governance_persistence_operator",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      status: "persisted",
+      chainId: 84532,
+      proposalCount: 1,
+      voteCount: 1,
+      proposalIds: [diff.changedProposals[0].proposalId],
+      voterKeys: [`${diff.changedVotes[0].proposalId}:${diff.changedVotes[0].vote.voter}`],
+      blockers: [],
+    });
+    expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.warnings).toContain("governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality");
+    expect(report.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
+    expect(poolCreates).toBe(1);
+    expect(pool.client.queries.map((query) => query.text)).toEqual([
+      "BEGIN",
+      expect.stringContaining("INSERT INTO phase21_settlement_indexer_metadata"),
+      expect.stringContaining("INSERT INTO phase13_governance_proposals"),
+      expect.stringContaining("INSERT INTO phase13_governance_votes"),
+      "COMMIT",
+    ]);
+    expect(stderr).toEqual([]);
+    expect(stdout.join("")).toContain("<redacted-database-url>");
+    expect(stdout.join("")).not.toContain("password");
+  });
+
+  it("blocks Phase 13 governance persist before database transactions when diff authority or config is invalid", async () => {
+    const unsafeDiff = {
+      ...buildReadyPhase13GovernanceIndexerDiff(),
+      authority: "canonical_governance_authority",
+      canonicalAuthority: true,
+      activationAuthority: true,
+      changedProposals: [],
+      changedVotes: [],
+    };
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase13GovernancePersistCli(
+      ["--diff", "governance-diff.json", "--pretty"],
+      {
+        readText: async () => JSON.stringify(unsafeDiff),
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool");
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual([
+      "database_url_missing",
+      "governance_diff_activation_authority_invalid",
+      "governance_diff_authority_invalid",
+      "governance_diff_canonical_authority_invalid",
+      "governance_diff_empty",
+    ]);
+    expect(poolCreates).toBe(0);
+    expect(stderr.join("")).toContain("Phase 13 governance persistence blocked");
   });
 
   it("decodes Phase 13 governance registry logs and rejects out-of-order mirror updates", async () => {
@@ -11792,6 +11923,8 @@ describe("Phase scaffold authority boundaries", () => {
       "phase21_settlement_records",
       "phase21_economy_balances",
       "phase21_title_records",
+      "phase13_governance_proposals",
+      "phase13_governance_votes",
     ]);
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_schema_migrations");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_settlement_indexer_metadata");
@@ -11803,6 +11936,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase21_title_records");
     expect(migrationSql).toContain("non_canonical_title_indexer_mirror");
     expect(migrationSql).toContain("phase21_title_records_owner_idx");
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_proposals");
+    expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_votes");
+    expect(migrationSql).toContain("non_canonical_governance_indexer_mirror");
+    expect(migrationSql).toContain("phase13_governance_proposals_status_idx");
+    expect(migrationSql).toContain("phase13_governance_votes_proposal_idx");
   });
 
   it("executes the Phase 21 settlement migration body and journals its checksum", async () => {
@@ -11843,6 +11981,7 @@ describe("Phase scaffold authority boundaries", () => {
       runner,
       probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
       probeTitleDiff: buildReadyPhase21TitleIndexerDiff(),
+      probeGovernanceDiff: buildReadyPhase13GovernanceIndexerDiff(),
     });
 
     const result = await dryRun.run();
@@ -11863,11 +12002,16 @@ describe("Phase scaffold authority boundaries", () => {
       probeTitleWrite: {
         titleCount: 1,
       },
+      probeGovernanceWrite: {
+        proposalCount: 1,
+        voteCount: 1,
+      },
     });
     expect(result.readiness.checks).toContain("phase21_settlement_postgres_migration_contract_passed");
     expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
     expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
     expect(result.checks).toContain("phase21_title_probe_write_dry_run_executed");
+    expect(result.checks).toContain("phase13_governance_probe_write_dry_run_executed");
     expect(result.statementLabels).toEqual([
       "guard_migration_checksum",
       "execute_migration",
@@ -11877,11 +12021,15 @@ describe("Phase scaffold authority boundaries", () => {
       "upsert_phase21_economy_balance",
       "upsert_phase21_title_metadata",
       "upsert_phase21_title_record",
+      "upsert_phase13_governance_metadata",
+      "upsert_phase13_governance_proposal",
+      "upsert_phase13_governance_vote",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
       ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
+      ["upsert_phase13_governance_metadata", "upsert_phase13_governance_proposal", "upsert_phase13_governance_vote"],
     ]);
   });
 
@@ -11902,6 +12050,7 @@ describe("Phase scaffold authority boundaries", () => {
       runner,
       probeDiff: buildReadyPhase21SettlementConfirmation().indexerDiff,
       probeTitleDiff: buildReadyPhase21TitleIndexerDiff(),
+      probeGovernanceDiff: buildReadyPhase13GovernanceIndexerDiff(),
     });
 
     const result = await dryRun.run();
@@ -11943,6 +12092,7 @@ describe("Phase scaffold authority boundaries", () => {
       "phase08_postgres_database_dry_run_passed",
       "phase21_settlement_postgres_database_dry_run_passed",
       "phase21_title_postgres_probe_write_passed",
+      "phase13_governance_postgres_probe_write_passed",
     ]);
     expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example/frontier?sslmode=<redacted>");
     expect(JSON.stringify(report)).not.toContain("super-secret");
@@ -11961,6 +12111,9 @@ describe("Phase scaffold authority boundaries", () => {
       "upsert_phase21_economy_balance",
       "upsert_phase21_title_metadata",
       "upsert_phase21_title_record",
+      "upsert_phase13_governance_metadata",
+      "upsert_phase13_governance_proposal",
+      "upsert_phase13_governance_vote",
     ]);
     expect(runner.transactions.map((transaction) => transaction.map((statement) => statement.label))).toEqual([
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
@@ -11968,6 +12121,7 @@ describe("Phase scaffold authority boundaries", () => {
       ["guard_migration_checksum", "execute_migration", "journal_migration"],
       ["upsert_phase21_settlement_metadata", "upsert_phase21_settlement", "upsert_phase21_economy_balance"],
       ["upsert_phase21_title_metadata", "upsert_phase21_title_record"],
+      ["upsert_phase13_governance_metadata", "upsert_phase13_governance_proposal", "upsert_phase13_governance_vote"],
     ]);
   });
 
@@ -19437,6 +19591,61 @@ function buildReadyPhase21TitleIndexerDiff() {
     warnings: ["title_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
   } satisfies Phase21TitleIndexerDiff;
+}
+
+function buildReadyPhase13GovernanceIndexerDiff() {
+  const proposalId = "0x" + "8".repeat(64);
+  return {
+    schemaVersion: "phase13.governance_indexer_diff.v1",
+    authority: "non_canonical_governance_indexer_mirror",
+    chainId: 84532,
+    fromVersion: "phase13-governance-empty",
+    toVersion: "phase13-governance-84532-301-2",
+    changedProposals: [
+      {
+        proposalId,
+        targetRecordId: "0x" + "1".repeat(64),
+        manifestHash: "sha256:" + "2".repeat(64),
+        proposer: "0x" + "3".repeat(40),
+        contentPackageHash: "0x" + "4".repeat(64),
+        proposalKind: "RegionExpansion",
+        status: "APPROVED",
+        previousStatus: "VOTING",
+        yesVotes: "7",
+        noVotes: "1",
+        voteCount: 1,
+        votingStartsAt: 100,
+        votingEndsAt: 200,
+        timelockEndsAt: 300,
+        reasonHash: "0x" + "5".repeat(64),
+        sourceBlockNumber: 301,
+        sourceLogIndex: 2,
+        sourceTransactionHash: "0x" + "6".repeat(64),
+        lastEventName: "ProposalStatusChanged",
+        canonicalAuthority: false,
+      },
+    ],
+    changedVotes: [
+      {
+        proposalId,
+        vote: {
+          voter: "0x" + "7".repeat(40),
+          supportVote: true,
+          weight: "7",
+          sourceBlockNumber: 301,
+          sourceLogIndex: 1,
+          sourceTransactionHash: "0x" + "9".repeat(64),
+          canonicalAuthority: false,
+        },
+      },
+    ],
+    warnings: [
+      "governance_indexer_is_rebuildable_not_canonical",
+      "governance_indexer_cannot_activate_or_approve_canon",
+    ],
+    canonicalAuthority: false,
+    activationAuthority: false,
+  } satisfies Phase13GovernanceIndexerDiff;
 }
 
 function buildReadyPhase21SettlementConfirmation() {

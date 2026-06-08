@@ -15,6 +15,7 @@ import {
 import { buildPhase08DevCanonRegisteredEvent } from "../../indexer/rpc/phase08_fixture_chain_event_source_20260523";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
 import type { Phase21TitleIndexerDiff } from "../../indexer/title/phase21_title_event_indexer_20260604";
+import type { Phase13GovernanceIndexerDiff } from "../../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
 
 export interface Phase21IndexerDatabaseDryRunReport {
   schemaVersion: "phase21.indexer_database_dry_run.v1";
@@ -135,6 +136,7 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
     runner: input.runner,
     probeDiff: buildProbeSettlementDiff(),
     probeTitleDiff: buildProbeTitleDiff(),
+    probeGovernanceDiff: buildProbeGovernanceDiff(),
   }).run();
   const status = deriveStatus([phase08.status, phase21.status]);
   const blockers = [
@@ -156,6 +158,7 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
             "phase08_postgres_database_dry_run_passed",
             "phase21_settlement_postgres_database_dry_run_passed",
             "phase21_title_postgres_probe_write_passed",
+            "phase13_governance_postgres_probe_write_passed",
           ]
         : [],
     blockers,
@@ -235,6 +238,61 @@ function buildProbeTitleDiff(): Phase21TitleIndexerDiff {
     ],
     warnings: ["title_indexer_is_rebuildable_not_canonical"],
     canonicalAuthority: false,
+  };
+}
+
+function buildProbeGovernanceDiff(): Phase13GovernanceIndexerDiff {
+  const proposalId = "0x" + "8".repeat(64);
+  const voter = "0x" + "9".repeat(40);
+  return {
+    schemaVersion: "phase13.governance_indexer_diff.v1",
+    authority: "non_canonical_governance_indexer_mirror",
+    chainId: 84532,
+    fromVersion: "phase13-governance-database-dry-run-empty",
+    toVersion: "phase13-governance-database-dry-run-12345678-4",
+    changedProposals: [
+      {
+        proposalId,
+        targetRecordId: "0x" + "a".repeat(64),
+        manifestHash: "sha256:" + "b".repeat(64),
+        proposer: "0x" + "c".repeat(40),
+        contentPackageHash: "0x" + "d".repeat(64),
+        proposalKind: "RegionExpansion",
+        status: "APPROVED",
+        previousStatus: "VOTING",
+        yesVotes: "7",
+        noVotes: "1",
+        voteCount: 1,
+        votingStartsAt: 100,
+        votingEndsAt: 200,
+        reasonHash: "0x" + "e".repeat(64),
+        sourceBlockNumber: 12_345_678,
+        sourceLogIndex: 4,
+        sourceTransactionHash: "0x" + "f".repeat(64),
+        lastEventName: "ProposalStatusChanged",
+        canonicalAuthority: false,
+      },
+    ],
+    changedVotes: [
+      {
+        proposalId,
+        vote: {
+          voter,
+          supportVote: true,
+          weight: "7",
+          sourceBlockNumber: 12_345_678,
+          sourceLogIndex: 5,
+          sourceTransactionHash: "0x" + "1".repeat(64),
+          canonicalAuthority: false,
+        },
+      },
+    ],
+    warnings: [
+      "governance_indexer_is_rebuildable_not_canonical",
+      "governance_indexer_cannot_activate_or_approve_canon",
+    ],
+    canonicalAuthority: false,
+    activationAuthority: false,
   };
 }
 

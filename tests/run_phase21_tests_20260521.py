@@ -77,6 +77,8 @@ required = [
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts',
+    'indexer/persistence/phase13_postgres_governance_writer_20260608.ts',
+    'tools/indexer/phase13_governance_persist_cli_20260608.ts',
     'indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts',
     'engine/governance-runtime/phase13_governance_status_model_20260521.gd',
     'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json',
@@ -365,6 +367,30 @@ for term in [
     'isPhase13GovernanceIndexerCanonicalAuthority',
 ]:
     assert term in phase13_governance_indexer, f'Phase 13 governance indexer missing term: {term}'
+
+phase13_governance_writer = (ROOT / 'indexer/persistence/phase13_postgres_governance_writer_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'non_canonical_governance_indexer_mirror',
+    'upsert_phase13_governance_metadata',
+    'upsert_phase13_governance_proposal',
+    'upsert_phase13_governance_vote',
+    'INSERT INTO phase13_governance_proposals',
+    'INSERT INTO phase13_governance_votes',
+    'activationAuthority !== false',
+]:
+    assert term in phase13_governance_writer, f'Phase 13 governance Postgres writer missing term: {term}'
+
+phase13_governance_persist = (ROOT / 'tools/indexer/phase13_governance_persist_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_persist_report.v1',
+    'non_canonical_governance_persistence_operator',
+    'governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality',
+    'governance_diff_authority_invalid',
+    'governance_diff_activation_authority_invalid',
+    'governance_diff_empty',
+    'PHASE08_INDEXER_DATABASE_URL',
+]:
+    assert term in phase13_governance_persist, f'Phase 13 governance persist CLI missing term: {term}'
 
 phase13_governance_runtime = (ROOT / 'engine/governance-runtime/phase13_governance_status_model_20260521.gd').read_text(encoding='utf-8')
 for term in [

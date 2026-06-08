@@ -12,6 +12,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 13 Governance Persistence CLI
+- Added `indexer/persistence/phase13_postgres_governance_writer_20260608.ts`, `tools/indexer/phase13_governance_persist_cli_20260608.ts`, `npm run governance:persist`, and `npm run test:governance-persist`.
+- Extended the Phase 21 Postgres migration/readiness/dry-run path with rebuildable `phase13_governance_proposals` and `phase13_governance_votes` mirror tables plus governance probe writes, statement labels, and early blocking for unsafe canonical or activation authority claims.
+- This fills the local executable governance diff persistence connection. Live governance submission, on-chain activation, deployed governance indexing, production database evidence, audited Governor/Timelock design, moderation/legal review, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 21 Title Persistence CLI
 - Added `tools/indexer/phase21_title_persist_cli_20260608.ts`, `npm run title:persist`, and `npm run test:title-persist`.
 - The command persists already-decoded `phase21.title_indexer_diff.v1` artifacts through the real Phase 21 Postgres title writer with retrying Phase 08 transaction runner plumbing, redacted database reporting, statement labels, title IDs, owner summaries, and early blocking before pool creation for missing database config, unsafe authority claims, or empty diffs.

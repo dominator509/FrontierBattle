@@ -22,6 +22,7 @@ INSERT INTO phase21_settlement_indexer_metadata (key, value)
 VALUES
   ('authority', 'non_canonical_settlement_indexer_mirror'),
   ('title_authority', 'non_canonical_title_indexer_mirror'),
+  ('governance_authority', 'non_canonical_governance_indexer_mirror'),
   ('schema_version', 'phase21.settlement.postgres.v1')
 ON CONFLICT (key) DO UPDATE
 SET value = EXCLUDED.value,
@@ -106,5 +107,102 @@ WHERE last_settlement_id IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS phase21_title_records_source_order_idx
 ON phase21_title_records (chain_id, source_block_number, source_log_index);
+
+CREATE TABLE IF NOT EXISTS phase13_governance_proposals (
+  chain_id integer NOT NULL CHECK (chain_id > 0),
+  proposal_id char(66) NOT NULL CHECK (proposal_id ~ '^0x[0-9a-f]{64}$'),
+  target_record_id char(66) CHECK (target_record_id IS NULL OR target_record_id ~ '^0x[0-9a-f]{64}$'),
+  manifest_hash text CHECK (manifest_hash IS NULL OR manifest_hash ~ '^(0x[0-9a-f]{64}|sha256:[0-9a-f]{64})$'),
+  proposer char(42) CHECK (proposer IS NULL OR proposer ~ '^0x[0-9a-f]{40}$'),
+  content_package_hash char(66) CHECK (content_package_hash IS NULL OR content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  proposal_kind text CHECK (proposal_kind IS NULL OR length(trim(proposal_kind)) > 0),
+  status text NOT NULL CHECK (
+    status IN (
+      'DRAFT',
+      'PROPOSED',
+      'SUBMITTED',
+      'VALIDATED',
+      'REVIEW',
+      'VOTING',
+      'APPROVED',
+      'REJECTED',
+      'APPEALED',
+      'TIMELOCKED',
+      'ACTIVE',
+      'PAUSED',
+      'DEPRECATED',
+      'SUPERSEDED',
+      'MIGRATED',
+      'UNKNOWN'
+    )
+  ),
+  previous_status text CHECK (
+    previous_status IS NULL OR previous_status IN (
+      'DRAFT',
+      'PROPOSED',
+      'SUBMITTED',
+      'VALIDATED',
+      'REVIEW',
+      'VOTING',
+      'APPROVED',
+      'REJECTED',
+      'APPEALED',
+      'TIMELOCKED',
+      'ACTIVE',
+      'PAUSED',
+      'DEPRECATED',
+      'SUPERSEDED',
+      'MIGRATED',
+      'UNKNOWN'
+    )
+  ),
+  yes_votes numeric(78, 0) NOT NULL CHECK (yes_votes >= 0),
+  no_votes numeric(78, 0) NOT NULL CHECK (no_votes >= 0),
+  vote_count integer NOT NULL CHECK (vote_count >= 0),
+  voting_starts_at bigint CHECK (voting_starts_at IS NULL OR voting_starts_at >= 0),
+  voting_ends_at bigint CHECK (voting_ends_at IS NULL OR voting_ends_at >= 0),
+  timelock_ends_at bigint CHECK (timelock_ends_at IS NULL OR timelock_ends_at >= 0),
+  supersedes_proposal_id char(66) CHECK (supersedes_proposal_id IS NULL OR supersedes_proposal_id ~ '^0x[0-9a-f]{64}$'),
+  superseded_by_proposal_id char(66) CHECK (superseded_by_proposal_id IS NULL OR superseded_by_proposal_id ~ '^0x[0-9a-f]{64}$'),
+  reason_hash char(66) CHECK (reason_hash IS NULL OR reason_hash ~ '^0x[0-9a-f]{64}$'),
+  source_block_number bigint NOT NULL CHECK (source_block_number >= 0),
+  source_log_index integer NOT NULL CHECK (source_log_index >= 0),
+  source_transaction_hash char(66) NOT NULL CHECK (source_transaction_hash ~ '^0x[0-9a-f]{64}$'),
+  last_event_name text NOT NULL CHECK (
+    last_event_name IN (
+      'ProposalCreated',
+      'ProposalVoteCast',
+      'ProposalStatusChanged',
+      'ProposalSubmitted',
+      'ProposalTimelockScheduled',
+      'ProposalActivated',
+      'ProposalSuperseded'
+    )
+  ),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (chain_id, proposal_id)
+);
+
+CREATE INDEX IF NOT EXISTS phase13_governance_proposals_status_idx
+ON phase13_governance_proposals (chain_id, status);
+
+CREATE INDEX IF NOT EXISTS phase13_governance_proposals_source_order_idx
+ON phase13_governance_proposals (chain_id, source_block_number, source_log_index);
+
+CREATE TABLE IF NOT EXISTS phase13_governance_votes (
+  chain_id integer NOT NULL CHECK (chain_id > 0),
+  proposal_id char(66) NOT NULL CHECK (proposal_id ~ '^0x[0-9a-f]{64}$'),
+  voter char(42) NOT NULL CHECK (voter ~ '^0x[0-9a-f]{40}$'),
+  support_vote boolean NOT NULL,
+  weight numeric(78, 0) NOT NULL CHECK (weight >= 0),
+  source_block_number bigint NOT NULL CHECK (source_block_number >= 0),
+  source_log_index integer NOT NULL CHECK (source_log_index >= 0),
+  source_transaction_hash char(66) NOT NULL CHECK (source_transaction_hash ~ '^0x[0-9a-f]{64}$'),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (chain_id, proposal_id, voter, source_block_number, source_log_index)
+);
+
+CREATE INDEX IF NOT EXISTS phase13_governance_votes_proposal_idx
+ON phase13_governance_votes (chain_id, proposal_id);
 
 COMMIT;

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 13 Governance Persistence CLI
+- Added `governance:persist` for direct operator persistence of decoded Phase 13 governance proposal/vote indexer diffs into a rebuildable Postgres mirror.
+- Extended the Phase 21 database migration and dry-run probe with `phase13_governance_proposals` and `phase13_governance_votes`.
+- Kept live governance submission, on-chain activation, deployed governance indexing, production database evidence, audited Governor/Timelock design, moderation/legal review, and release approval external.
+
 ## 2026-06-08 - Phase 21 Title Persistence CLI
 - Added `title:persist` for direct operator persistence of decoded Phase 21 title indexer diffs into the rebuildable Postgres mirror.
 - The report redacts database URLs, emits title IDs, owner summaries, statement labels, and blocks unsafe authority claims or empty diffs before opening a database pool.

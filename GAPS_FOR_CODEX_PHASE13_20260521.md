@@ -36,6 +36,12 @@
 - Remaining evidence gap after this pass: production moderation engine, production duplicate detection, legal/IP review staffing and approval, live governance submission, on-chain activation, and governance audit remain external evidence.
 - Remaining evidence gap after this pass: audited Governor/Timelock design, production key custody, legal review, on-chain governance activation, and governance audit remain external evidence.
 
+## Status Update 2026-06-08 - Governance Mirror Persistence
+
+- Added `indexer/persistence/phase13_postgres_governance_writer_20260608.ts`, `tools/indexer/phase13_governance_persist_cli_20260608.ts`, `npm run governance:persist`, and `npm run test:governance-persist`.
+- The writer and CLI persist decoded `phase13.governance_indexer_diff.v1` proposal/vote mirrors into rebuildable Postgres tables with redacted database reports, statement labels, proposal IDs, voter keys, and blockers for canonical or activation authority claims before opening a pool.
+- Extended the Phase 21 migration/readiness/dry-run path with `phase13_governance_proposals` and `phase13_governance_votes` probe writes. Live governance submission, on-chain activation, deployed governance indexing, production database proof, audited Governor/Timelock design, moderation/legal review, and release approval remain external evidence.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE13_20260521.md`
 - Current phase status: Phase 13 complete

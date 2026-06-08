@@ -21,6 +21,8 @@ required = [
     "tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts",
     "tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts",
     "tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts",
+    "indexer/persistence/phase13_postgres_governance_writer_20260608.ts",
+    "tools/indexer/phase13_governance_persist_cli_20260608.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
     f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
@@ -212,6 +214,30 @@ for phrase in [
 ]:
     assert phrase in governance_indexer, f"Phase 13 governance indexer missing: {phrase}"
 
+governance_writer = (ROOT / "indexer/persistence/phase13_postgres_governance_writer_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "non_canonical_governance_indexer_mirror",
+    "upsert_phase13_governance_metadata",
+    "upsert_phase13_governance_proposal",
+    "upsert_phase13_governance_vote",
+    "INSERT INTO phase13_governance_proposals",
+    "INSERT INTO phase13_governance_votes",
+    "activationAuthority !== false",
+]:
+    assert phrase in governance_writer, f"Phase 13 governance Postgres writer missing: {phrase}"
+
+governance_persist = (ROOT / "tools/indexer/phase13_governance_persist_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_persist_report.v1",
+    "non_canonical_governance_persistence_operator",
+    "governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality",
+    "governance_diff_authority_invalid",
+    "governance_diff_activation_authority_invalid",
+    "governance_diff_empty",
+    "PHASE08_INDEXER_DATABASE_URL",
+]:
+    assert phrase in governance_persist, f"Phase 13 governance persist CLI missing: {phrase}"
+
 governance_runtime = (ROOT / f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd").read_text(encoding="utf-8")
 for phrase in [
     "phase13.governance_runtime_status.v1",
@@ -231,4 +257,4 @@ contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}
 for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
-print("Phase 13 validation passed: 12 check groups passed.")
+print("Phase 13 validation passed: 13 check groups passed.")

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 13 Governance Persistence CLI
+- Added `indexer/persistence/phase13_postgres_governance_writer_20260608.ts`, `tools/indexer/phase13_governance_persist_cli_20260608.ts`, `npm run governance:persist`, and `npm run test:governance-persist`.
+- Extended the Phase 21 Postgres migration/readiness/dry-run path with rebuildable `phase13_governance_proposals` and `phase13_governance_votes` mirror tables plus governance probe writes, while preserving no canonical or activation authority.
+- Extended Vitest plus Phase 13/21 static validation while preserving live governance submission, on-chain activation, deployed governance indexing, production database evidence, audited Governor/Timelock design, moderation/legal review, and release approval as external evidence.
+
 ## 2026-06-08 - Phase 21 Title Persistence CLI
 - Added `tools/indexer/phase21_title_persist_cli_20260608.ts`, `npm run title:persist`, and `npm run test:title-persist`.
 - The command persists decoded `phase21.title_indexer_diff.v1` artifacts through the real Phase 21 Postgres title writer and retrying Phase 08 transaction runner, emits redacted database reports with title IDs, owners, and statement labels, and blocks missing DB config, empty diffs, or authority violations before opening a pool.

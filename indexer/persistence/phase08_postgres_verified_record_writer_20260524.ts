@@ -19,7 +19,10 @@ export type Phase08PostgresStatementLabel =
   | "upsert_phase21_settlement"
   | "upsert_phase21_economy_balance"
   | "upsert_phase21_title_metadata"
-  | "upsert_phase21_title_record";
+  | "upsert_phase21_title_record"
+  | "upsert_phase13_governance_metadata"
+  | "upsert_phase13_governance_proposal"
+  | "upsert_phase13_governance_vote";
 
 export interface Phase08PostgresStatement {
   label: Phase08PostgresStatementLabel;

@@ -1,11 +1,16 @@
 import type { Phase21SettlementIndexerDiff } from "../settlement/phase21_settlement_event_indexer_20260531";
 import type { Phase21TitleIndexerDiff } from "../title/phase21_title_event_indexer_20260604";
+import type { Phase13GovernanceIndexerDiff } from "../governance-indexer/phase13_governance_event_indexer_20260521";
 import type {
   Phase08PostgresStatementLabel,
   Phase08PostgresTransactionRunner,
 } from "./phase08_postgres_verified_record_writer_20260524";
 import { Phase21PostgresSettlementWriter, type Phase21PostgresSettlementWriteResult } from "./phase21_postgres_settlement_writer_20260531";
 import { Phase21PostgresTitleWriter, type Phase21PostgresTitleWriteResult } from "./phase21_postgres_title_writer_20260604";
+import {
+  Phase13PostgresGovernanceWriter,
+  type Phase13PostgresGovernanceWriteResult,
+} from "./phase13_postgres_governance_writer_20260608";
 import {
   validatePhase21SettlementPostgresMigration,
   type Phase21SettlementPostgresMigrationValidation,
@@ -27,6 +32,7 @@ export interface Phase21SettlementPostgresDatabaseDryRunInput {
   runner: Phase08PostgresTransactionRunner;
   probeDiff: Phase21SettlementIndexerDiff;
   probeTitleDiff: Phase21TitleIndexerDiff;
+  probeGovernanceDiff: Phase13GovernanceIndexerDiff;
 }
 
 export interface Phase21SettlementDatabaseReadinessReport {
@@ -47,6 +53,7 @@ export interface Phase21SettlementPostgresDatabaseDryRunResult {
   migration?: Phase21SettlementPostgresMigrationExecutionResult;
   probeWrite?: Phase21PostgresSettlementWriteResult;
   probeTitleWrite?: Phase21PostgresTitleWriteResult;
+  probeGovernanceWrite?: Phase13PostgresGovernanceWriteResult;
   failureCode?: "phase21_settlement_database_dry_run_failed";
 }
 
@@ -71,6 +78,7 @@ export class Phase21SettlementPostgresDatabaseDryRun {
     try {
       assertProbeDiff(this.input.probeDiff);
       assertProbeTitleDiff(this.input.probeTitleDiff);
+      assertProbeGovernanceDiff(this.input.probeGovernanceDiff);
       const migration = await new Phase21SettlementPostgresMigrationExecutor(this.input.runner).execute(
         this.input.migrationSql,
       );
@@ -83,16 +91,26 @@ export class Phase21SettlementPostgresDatabaseDryRun {
         this.input.probeTitleDiff,
       );
       checks.push("phase21_title_probe_write_dry_run_executed");
+      const probeGovernanceWrite = await new Phase13PostgresGovernanceWriter(this.input.runner).writeGovernanceDiff(
+        this.input.probeGovernanceDiff,
+      );
+      checks.push("phase13_governance_probe_write_dry_run_executed");
       return {
         authority: NON_CANONICAL_AUTHORITY,
         status: "passed",
         readiness,
         checks,
         blockers,
-        statementLabels: [...migration.statementLabels, ...probeWrite.statementLabels, ...probeTitleWrite.statementLabels],
+        statementLabels: [
+          ...migration.statementLabels,
+          ...probeWrite.statementLabels,
+          ...probeTitleWrite.statementLabels,
+          ...probeGovernanceWrite.statementLabels,
+        ],
         migration,
         probeWrite,
         probeTitleWrite,
+        probeGovernanceWrite,
       };
     } catch {
       return {
@@ -153,5 +171,18 @@ function assertProbeTitleDiff(diff: Phase21TitleIndexerDiff): void {
   }
   if (diff.changedTitles.length === 0) {
     throw new Error("Phase 21 title database dry run probe diff must include title rows");
+  }
+}
+
+function assertProbeGovernanceDiff(diff: Phase13GovernanceIndexerDiff): void {
+  if (
+    diff.authority !== "non_canonical_governance_indexer_mirror" ||
+    diff.canonicalAuthority !== false ||
+    diff.activationAuthority !== false
+  ) {
+    throw new Error("Phase 13 governance database dry run probe diff must be non-canonical governance mirror data");
+  }
+  if (diff.changedProposals.length === 0 || diff.changedVotes.length === 0) {
+    throw new Error("Phase 13 governance database dry run probe diff must include proposal and vote rows");
   }
 }
