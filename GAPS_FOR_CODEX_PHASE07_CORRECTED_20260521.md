@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, local dry-run validation, and Ajv-backed schema fixture validation for the Phase 07 on-chain record schema.
+- Filled locally since this file was written: Solidity/Foundry compilation, unit tests, gas snapshot drift gate, deployment scripts, SettlementRegistry, TitleRegistry settlement-operator transfer path, Base Sepolia deployment/source-verification/post-deploy evidence plumbing, local deployment/source-verification evidence audit hardening, settlement registry invariant coverage, TitleRegistry settlement-operator invariant coverage, local dry-run validation, and Ajv-backed schema fixture validation for the Phase 07 on-chain record schema.
 - Still internally fillable: deeper invariants/property tests only when new contract state surfaces or settlement/governance invariants are added by the roadmap.
 - Status update 2026-06-08 access-control review package: `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` and `npm run contracts:access-control-review` now build a deterministic local source-analysis package over Universe/Definition/Canon/Governance/Settlement/Title registry mutation surfaces, expected privileged modifiers, delegated guarded helper calls, source hashes, and unexpected unguarded mutation detection.
 - Remaining evidence gap after this pass: formal governance/timelock review, independent contract audit, production key custody, mainnet/release approval, and external access-control signoff remain external.
@@ -15,6 +15,11 @@
 - The invariant selector set now fuzzes those paths alongside proposal creation, valid signal voting, governance status changes, invalid-window creation, zero-weight votes, unauthorized status changes, and unauthorized pause attempts.
 - Extended Phase 07 and Phase 21 validation markers so deeper governance proposal vote-window and duplicate-vote invariant coverage remains part of the local release-controlled contract surface.
 - Remaining evidence gap after this pass: formal governance clock/timelock review, completed external gas/audit review, production-key custody, release approval, and mainnet deployment approval remain external.
+
+## Latest Local Implementation Delta - 2026-06-08 Title Settlement Operator Invariants
+- Extended `TitleRegistryInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with governance-approved settlement-operator rotation and settlement-backed title transfers through the real `TitleRegistry` interface.
+- Added adversarial settlement-operator rotation and settlement-transfer attempts plus `invariant_titleSettlementOperatorMatchesHandlerModel`.
+- This reduces the local title/settlement invariant gap without claiming formal governance review, audit, production-key custody, mainnet approval, or release approval.
 
 ## Latest Local Implementation Delta - 2026-06-08 Schema Fixture Matrix Coverage
 - Added `content/blockchain-fixtures/dev_on_chain_record_phase07.json` and bound `content/schemas/on_chain_record_phase07.schema.json` into `tools/schema/phase21_schema_fixture_matrix_20260608.ts`.

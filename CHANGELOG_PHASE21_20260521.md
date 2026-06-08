@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Title Settlement Operator Invariants
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so the TitleRegistry invariant handler exercises `setSettlementOperator` and `settleTitleTransfer` through the real contract interface.
+- Added adversarial settlement-operator rotation and settlement-transfer attempts plus `invariant_titleSettlementOperatorMatchesHandlerModel`.
+- Extended Phase 21 static validation while preserving formal governance/timelock review, completed gas review, independent audit, production key custody, and release approval as external evidence.
+
 ## 2026-06-08 - Phase 17 Creator Manifest Signing
 - Added `tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts`, `npm run creator:sign-manifest`, and `npm run test:creator-manifest-sign`.
 - The command consumes ready Phase 17 creator content reports, rebuilds the creator governance handoff, signs the handoff hash with local Ed25519 key files, verifies the signature, emits optional detached signature output, redacts key paths, and blocks unsafe creator reports before signature artifacts are produced.

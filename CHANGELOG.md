@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Title Settlement Operator Invariants
+- Deepened Foundry `TitleRegistry` invariants with settlement-operator rotation, settlement-backed title transfers, and adversarial operator mutation/transfer attempts.
+- Added a handler-model invariant proving the on-chain settlement operator stays synchronized with allowed governance rotations.
+- Kept formal governance/timelock review, completed gas review, independent audit, production key custody, and release approval external.
+
 ## 2026-06-08 - Phase 17 Creator Manifest Signing
 - Added `creator:sign-manifest` for local Ed25519 signing and verification of Phase 17 creator governance handoff hashes.
 - The report signs a deterministic creator handoff payload, writes optional detached signature output, redacts key paths, and blocks unsafe creator reports before producing signature artifacts.
