@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 16 Host Abuse And Reputation Rehearsal
+- Added `content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json` and `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts`.
+- The validator recomputes Phase 16 host reputation scores, validates discoverability/high-risk eligibility, suspension, and ban decisions, and blocks client host-discovery approval, session settlement, abuse-report clearance, and production-moderation authority claims.
+- Extended Phase 16/21 validation and Vitest coverage while preserving deployed relay/matchmaking/host discovery, live reputation, production moderation, audited validators, privacy/legal review, and live high-risk multiplayer tests as external evidence.
+
 ## 2026-06-08 - Phase 13 Proposal Moderation Rehearsal
 - Added `content/governance-fixtures/phase13_proposal_moderation_matrix_20260608.json` and `tools/proposal-builder/phase13_proposal_moderation_matrix_20260608.ts`.
 - The validator recomputes moderation decisions from local fixture signals for duplicate content, protected visual/IP provenance, executable creator scripts, authority claims, and unsafe-content failure while enforcing required review categories, appeal/revision paths, and no client production-moderation/canon/activation authority.

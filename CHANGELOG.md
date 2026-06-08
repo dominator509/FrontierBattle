@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 16 Host Abuse And Reputation Rehearsal
+- Added `phase16_host_abuse_reputation_matrix_20260608.json` plus `npm run hosting:abuse-reputation` for local host discoverability/reputation decisions.
+- The validator recomputes reputation scores through the existing Phase 16 helper and covers clean high-risk eligibility, probation high-risk lockout, abuse-report suspension, and governance-moderation ban while blocking client host-discovery approval, session settlement, and abuse-report clearance authority.
+- Kept deployed relay/matchmaking/host discovery, live reputation, production moderation, audited validators, privacy/legal review, and live high-risk multiplayer tests external.
+
 ## 2026-06-08 - Phase 13 Proposal Moderation Rehearsal
 - Added `phase13_proposal_moderation_matrix_20260608.json` plus `npm run governance:proposal-moderation` for local proposal moderation rejection rehearsal.
 - The validator recomputes clean/blocked moderation decisions for duplicate content, protected visual/IP provenance, executable creator payloads, authority claims, and unsafe-content failure while enforcing appeal/revision paths and no client production-moderation/canon/activation authority.

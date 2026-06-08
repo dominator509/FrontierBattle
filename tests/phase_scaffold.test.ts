@@ -149,6 +149,13 @@ import {
   runPhase15TransportSimulationCli,
 } from "../networking/transport/phase15_transport_simulation_harness_20260606";
 import {
+  evaluatePhase16HostAbuseReputationMatrix,
+  parsePhase16HostAbuseReputationMatrix,
+  PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH,
+  PHASE16_REQUIRED_HOST_ABUSE_CASES,
+  runPhase16HostAbuseReputationMatrixCli,
+} from "../networking/hosting/phase16_host_abuse_reputation_matrix_20260608";
+import {
   evaluatePhase21ManifestTrustBundle,
   parsePhase21ManifestTrustBundle,
   runPhase21ManifestTrustBundleCli,
@@ -7500,6 +7507,110 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("coop_latency_reconnect_replay:command_signature_verification_failed:alpha:1");
     expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
+  });
+
+  it("validates Phase 16 host abuse and reputation decisions without live discovery authority", () => {
+    const matrix = parsePhase16HostAbuseReputationMatrix(
+      readFileSync(PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase16HostAbuseReputationMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase16.host_abuse_reputation_matrix_report.v1",
+      authority: "non_canonical_host_abuse_reputation_rehearsal",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionModerationAuthority: false,
+      status: "passed",
+      matrixId: "phase16_host_abuse_reputation_matrix_20260608",
+      caseCount: PHASE16_REQUIRED_HOST_ABUSE_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE16_REQUIRED_HOST_ABUSE_CASES].sort());
+    expect(report.discoverableHostIds).toEqual(["community-host-probation-a", "official-lightweight-host-a"]);
+    expect(report.highRiskEligibleHostIds).toEqual(["official-lightweight-host-a"]);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.cases.find((entry) => entry.caseId === "community_host_probation_standard_only")).toMatchObject({
+      reputationScore: 60,
+      hostState: "probation_standard_only",
+      discoverable: true,
+      highRiskEligible: false,
+      reasonCodes: ["high_risk_lockout_until_reputation_recovers"],
+    });
+    expect(report.cases.find((entry) => entry.caseId === "host_banned_by_governance_moderation")?.reasonCodes).toEqual([
+      "host_banned_by_moderation",
+      "host_banned_for_abuse_reports",
+      "reputation_below_probation_minimum",
+      "validator_disagreement_threshold_exceeded",
+    ]);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_host_abuse_cases_present",
+        "host_high_risk_eligibility_covered",
+        "host_ban_state_covered",
+        "host_suspension_state_covered",
+      ]),
+    );
+  });
+
+  it("blocks Phase 16 host abuse matrices with authority drift or missing host states", () => {
+    const matrix = parsePhase16HostAbuseReputationMatrix(
+      readFileSync(PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH, "utf8"),
+    );
+    const unsafe = JSON.parse(JSON.stringify(matrix));
+    unsafe.canonicalAuthority = true;
+    unsafe.productionModerationAuthority = true;
+    unsafe.validationPolicy.clientCanApproveHostDiscovery = true;
+    unsafe.validationPolicy.clientCanClearAbuseReports = true;
+    unsafe.cases = unsafe.cases.filter(
+      (entry: { caseId: string }) => entry.caseId !== "host_banned_by_governance_moderation",
+    );
+    unsafe.cases[0].hostManifest.canonical_authority = true;
+    unsafe.cases[1].expected.highRiskEligible = true;
+
+    const report = evaluatePhase16HostAbuseReputationMatrix(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_canonical_authority",
+        "matrix_claims_production_moderation_authority",
+        "policy_allows_client_host_discovery_approval",
+        "policy_allows_client_abuse_report_clearance",
+        "matrix_missing_required_host_abuse_cases",
+        "host_abuse_case:official_host_clean_high_risk_ready:host_claims_canonical_authority",
+        "host_abuse_case:community_host_probation_standard_only:high_risk_eligibility_mismatch",
+      ]),
+    );
+    expect(report.missingCaseIds).toEqual(["host_banned_by_governance_moderation"]);
+  });
+
+  it("runs the Phase 16 host abuse and reputation CLI", async () => {
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+
+    const report = await runPhase16HostAbuseReputationMatrixCli(["--out", "host-abuse.json", "--pretty"], {
+      readText: async (path) => readFileSync(path, "utf8"),
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: (text) => {
+        stderr += text;
+      },
+    });
+
+    expect(report.status).toBe("passed");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("host-abuse.json")).toContain("phase16.host_abuse_reputation_matrix_report.v1");
+    expect(writes.get("host-abuse.json")).toContain("banned_from_discovery");
+    expect(writes.get("host-abuse.json")).toContain("\"productionModerationAuthority\": false");
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

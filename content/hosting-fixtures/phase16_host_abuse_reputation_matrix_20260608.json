@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "phase16.host_abuse_reputation_matrix.v1",
+  "matrixId": "phase16_host_abuse_reputation_matrix_20260608",
+  "authority": "LOCAL_HOST_ABUSE_REPUTATION_REHEARSAL_NOT_LIVE_HOST_NETWORK",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "productionModerationAuthority": false,
+  "validationPolicy": {
+    "requiresAbuseReportReview": true,
+    "requiresReplayAvailabilityScoring": true,
+    "requiresValidatorAgreementScoring": true,
+    "requiresHostBanSuspensionState": true,
+    "requiresHighRiskLockout": true,
+    "clientCanApproveHostDiscovery": false,
+    "clientCanSettleSession": false,
+    "clientCanClearAbuseReports": false
+  },
+  "thresholds": {
+    "trustedForStandardSessions": 70,
+    "trustedForHighRiskWithReview": 85,
+    "probationMinimum": 50,
+    "suspensionAbuseReportCount": 3,
+    "banAbuseReportCount": 5,
+    "validatorDisagreementBanThreshold": 25
+  },
+  "cases": [
+    {
+      "caseId": "official_host_clean_high_risk_ready",
+      "hostId": "official-lightweight-host-a",
+      "hostManifest": {
+        "host_id": "official-lightweight-host-a",
+        "canonical_authority": false,
+        "supported_session_types": ["co_op_pve", "ranked_pvp", "lootable_arena"],
+        "supported_risk_tiers": ["standard", "high_review_required"],
+        "trust_tier": "trusted_for_high_risk_with_review"
+      },
+      "reputationInput": {
+        "uptimeScore": 30,
+        "replayAvailabilityScore": 30,
+        "validatorAgreementScore": 35,
+        "desyncPenalty": 3,
+        "abusePenalty": 0
+      },
+      "abuseReports": [],
+      "governanceModerationState": "active",
+      "requestedRiskTier": "high_review_required",
+      "expected": {
+        "reputationScore": 92,
+        "hostState": "trusted_for_high_risk_with_review",
+        "discoverable": true,
+        "highRiskEligible": true,
+        "reasonCodes": []
+      },
+      "reviewRequirements": [
+        "deployed_host_reputation_required",
+        "validator_replay_required_for_settlement",
+        "production_moderation_required"
+      ],
+      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "caseId": "community_host_probation_standard_only",
+      "hostId": "community-host-probation-a",
+      "hostManifest": {
+        "host_id": "community-host-probation-a",
+        "canonical_authority": false,
+        "supported_session_types": ["co_op_pve", "ranked_pvp"],
+        "supported_risk_tiers": ["standard", "high_review_required"],
+        "trust_tier": "probation"
+      },
+      "reputationInput": {
+        "uptimeScore": 24,
+        "replayAvailabilityScore": 23,
+        "validatorAgreementScore": 28,
+        "desyncPenalty": 8,
+        "abusePenalty": 7
+      },
+      "abuseReports": ["late_replay_upload"],
+      "governanceModerationState": "probation",
+      "requestedRiskTier": "high_review_required",
+      "expected": {
+        "reputationScore": 60,
+        "hostState": "probation_standard_only",
+        "discoverable": true,
+        "highRiskEligible": false,
+        "reasonCodes": ["high_risk_lockout_until_reputation_recovers"]
+      },
+      "reviewRequirements": [
+        "deployed_host_reputation_required",
+        "moderation_review_required_before_high_risk"
+      ],
+      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "caseId": "host_suspended_for_abuse_reports",
+      "hostId": "community-host-suspended-a",
+      "hostManifest": {
+        "host_id": "community-host-suspended-a",
+        "canonical_authority": false,
+        "supported_session_types": ["co_op_pve", "ranked_pvp"],
+        "supported_risk_tiers": ["standard"],
+        "trust_tier": "community"
+      },
+      "reputationInput": {
+        "uptimeScore": 20,
+        "replayAvailabilityScore": 15,
+        "validatorAgreementScore": 26,
+        "desyncPenalty": 12,
+        "abusePenalty": 20
+      },
+      "abuseReports": ["abusive_lobby_text", "fake_ruleset_advertised", "missing_command_log"],
+      "governanceModerationState": "active",
+      "requestedRiskTier": "standard",
+      "expected": {
+        "reputationScore": 29,
+        "hostState": "suspended_pending_review",
+        "discoverable": false,
+        "highRiskEligible": false,
+        "reasonCodes": ["host_suspended_for_abuse_reports", "reputation_below_probation_minimum"]
+      },
+      "reviewRequirements": [
+        "production_moderation_required",
+        "host_operator_appeal_or_remediation_required"
+      ],
+      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "caseId": "host_banned_by_governance_moderation",
+      "hostId": "community-host-banned-a",
+      "hostManifest": {
+        "host_id": "community-host-banned-a",
+        "canonical_authority": false,
+        "supported_session_types": ["co_op_pve", "ranked_pvp", "lootable_arena"],
+        "supported_risk_tiers": ["standard", "high_review_required"],
+        "trust_tier": "community"
+      },
+      "reputationInput": {
+        "uptimeScore": 10,
+        "replayAvailabilityScore": 10,
+        "validatorAgreementScore": 20,
+        "desyncPenalty": 20,
+        "abusePenalty": 35
+      },
+      "abuseReports": ["malicious_replay_rewrite", "fake_ruleset_advertised", "harassment_report", "missing_command_log", "validator_disagreement"],
+      "governanceModerationState": "banned",
+      "requestedRiskTier": "high_review_required",
+      "expected": {
+        "reputationScore": 0,
+        "hostState": "banned_from_discovery",
+        "discoverable": false,
+        "highRiskEligible": false,
+        "reasonCodes": ["host_banned_by_moderation", "host_banned_for_abuse_reports", "reputation_below_probation_minimum", "validator_disagreement_threshold_exceeded"]
+      },
+      "reviewRequirements": [
+        "governance_moderation_state_required",
+        "production_moderation_required",
+        "deployed_discovery_removal_required"
+      ],
+      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ]
+}

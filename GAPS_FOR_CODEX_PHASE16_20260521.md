@@ -3,10 +3,16 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, indexer compose smoke, mock Base Sepolia RPC rehearsal, startup/runtime environment plumbing, and a composed Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages fallback/migration/replay-review evidence.
-- Still internally fillable: additional transport/hosting simulation coverage only when new roadmap-backed command families, session types, or host/relay adapters are added.
+- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, local host abuse/reputation rehearsal for discoverability, high-risk lockout, suspension, and ban decisions, indexer compose smoke, mock Base Sepolia RPC rehearsal, startup/runtime environment plumbing, and a composed Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages fallback/migration/replay-review evidence.
+- Still internally fillable: additional transport/hosting simulation coverage only when new roadmap-backed command families, session types, host/relay adapters, or abuse/reputation decision families are added.
 - External evidence required: deployed relay/matchmaking/host discovery, live host reputation, audited validator network, production moderation, and live high-risk multiplayer tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Status Update 2026-06-08 - Host Abuse And Reputation Rehearsal
+
+- Added `content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json`, covering clean official high-risk host eligibility, probation community-host standard-only discovery, abuse-report suspension, and governance-moderation ban from discovery.
+- Added `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts`, `npm run hosting:abuse-reputation`, and `npm run test:hosting-abuse-reputation`; the validator recomputes reputation scores through the existing Phase 16 helper, enforces abuse-report review, ban/suspension state, high-risk lockout, and non-authority boundaries.
+- Remaining evidence gap after this pass: deployed relay/matchmaking/host discovery, live host reputation network, production moderation, audited validator network, privacy/legal review, and live high-risk multiplayer tests remain external evidence.
 
 - Version: `20260521`
 - Phase: `16`
@@ -20,15 +26,15 @@
 - No production decentralized hosting deployment exists.
 - No real P2P transport or relay infrastructure has been deployed.
 - No production host discovery service exists.
-- No live host reputation network exists.
+- No live host reputation network exists; local abuse/reputation decision rehearsal now exists for host discoverability, suspension, ban, and high-risk lockout.
 - No audited validator network exists.
 - No final anti-cheat implementation exists.
 - No production moderation system exists.
 - No privacy/legal review for community hosting has been completed.
 - No mainnet/Base deployment has occurred.
 - Godot runtime hosting execution is now locally validated through `phase16_hosting_session_adapter_20260521.gd`; deployed relay/P2P/live-host execution remains unvalidated.
-- No TypeScript compilation has been validated.
-- No Foundry/Solidity compilation has been validated as part of Phase 16.
+- TypeScript compilation is validated locally by the Phase 21 `typecheck` and `release:local` gates for Phase 16 tooling.
+- Foundry/Solidity compilation is validated by the Phase 21 `release:local` gate, but not as proof of deployed Phase 16 hosting infrastructure.
 
 ## Do Not Claim
 

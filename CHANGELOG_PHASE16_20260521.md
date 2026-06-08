@@ -24,6 +24,11 @@
 - Decentralized hosting is now defined as optional infrastructure and evidence production, not canon authority.
 - Phase 21 local implementation now composes host discovery/trust, relay fallback, migration, checkpoint evidence, and validator replay handoff into a single Godot hosting session adapter with deterministic local hashes and unsafe-authority blockers.
 
+## 2026-06-08 - Local Host Abuse And Reputation Rehearsal
+- Added a local host abuse/reputation matrix and validator for official high-risk host eligibility, probation standard-only discovery, abuse-report suspension, and governance-moderation ban decisions.
+- The validator uses the existing Phase 16 reputation helper and blocks client host-discovery approval, client session settlement, client abuse-report clearance, and production-moderation authority claims.
+- Deployed host discovery, live reputation, production moderation, audited validators, privacy/legal review, and live high-risk multiplayer tests remain external.
+
 ## Not Changed
 
 - Blockchain canon registry remains the source of truth.

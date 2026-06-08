@@ -1342,6 +1342,31 @@ for term in [
 ]:
     assert term in hosting_adapter, f'Phase 16 hosting adapter missing term: {term}'
 
+phase16_host_abuse_matrix = (ROOT / 'content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase16.host_abuse_reputation_matrix.v1',
+    'LOCAL_HOST_ABUSE_REPUTATION_REHEARSAL_NOT_LIVE_HOST_NETWORK',
+    'official_host_clean_high_risk_ready',
+    'community_host_probation_standard_only',
+    'host_suspended_for_abuse_reports',
+    'host_banned_by_governance_moderation',
+    'productionModerationAuthority',
+]:
+    assert term in phase16_host_abuse_matrix, f'Phase 16 host abuse reputation matrix missing term: {term}'
+
+phase16_host_abuse_tool = (ROOT / 'networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE16_REQUIRED_HOST_ABUSE_CASES',
+    'phase16.host_abuse_reputation_matrix_report.v1',
+    'non_canonical_host_abuse_reputation_rehearsal',
+    'matrix_missing_required_host_abuse_cases',
+    'policy_allows_client_host_discovery_approval',
+    'host_high_risk_eligibility_covered',
+    'host_ban_state_covered',
+    'host_suspension_state_covered',
+]:
+    assert term in phase16_host_abuse_tool, f'Phase 16 host abuse reputation validator missing term: {term}'
+
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [
     'phase21.accessibility_surface_matrix.v1',
