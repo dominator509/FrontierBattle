@@ -3,9 +3,9 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted progression view, deterministic progression-result hashing, XP/inventory/skill/quest/reputation preview boundaries, validator/indexer handoffs, integrated combat-to-settlement flow, Phase 21 gameplay breadth RPG legality cases, Phase 21 playtest balance scenarios, the Phase 11 progression edge matrix for XP clamps/caps/thresholds plus species/class/equipment/skill legality drift, and a Phase 11 RPG balance matrix for local XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation caps.
+- Filled locally since this file was written: mounted progression view, deterministic progression-result hashing, XP/inventory/skill/quest/reputation preview boundaries, validator/indexer handoffs, integrated combat-to-settlement flow, Phase 21 gameplay breadth RPG legality cases, Phase 21 playtest balance scenarios, the Phase 11 progression edge matrix for XP clamps/caps/thresholds plus species/class/equipment/skill legality drift, a Phase 11 RPG balance matrix for local XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation caps, and a Phase 11 economy/title settlement review matrix for marketplace, shop/vendor, land, home base, vehicle, mount, ship, locker, and crafting categories.
 - Still internally fillable: deeper production balance data only when new authored tuning targets or economy formulas are added by the roadmap; richer first-origin quest progression previews are now filled locally by the Phase 21 origin Act I progression preview path.
-- External evidence required: official reward/reputation/world-state settlement, live validator/indexer confirmation, and production balance approval.
+- External evidence required: official reward/reputation/world-state settlement, production marketplace/shop/crafting service execution, official ownership/title transfers, live validator/indexer confirmation, on-chain settlement execution, and production balance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
 ## Version Identity
@@ -30,6 +30,7 @@
 - Status update 2026-05-31: `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` and the mounted progression view now build a local non-canonical validator/indexer review handoff for session-verified progression results, including source/before/after/result hash checks, review targets, validator/indexer review requirements, and client settlement rejection.
 - Status update 2026-06-06: `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json` and `tools/rpg/phase11_progression_edge_matrix_20260606.ts` now provide executable local checks for XP/level edge cases, negative XP clamp, max-level cap, required build-legality cases, official-progression policy rejection, and validator/indexer reward-review boundaries.
 - Status update 2026-06-08: `content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json` and `tools/rpg/phase11_rpg_balance_matrix_20260608.ts` now provide executable local checks for XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, reputation caps, required tuning cases, and validator/indexer/settlement review boundaries.
+- Status update 2026-06-08: `content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json` and `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` now provide executable local checks for marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting economy/title review paths, including required validator, indexer, TitleRegistry, SettlementRegistry, and no-client-authority boundaries.
 - Remaining work: editor visual polish, externally approved final production balance, deployed validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas now have local cap/cadence fixtures but remain provisional scaffold values until production balance approval.
 - Skill tree, class, and species balance now have local legality and modifier fixtures but are not final.
@@ -37,7 +38,7 @@
 - Quest/reputation hooks are not full quest/event scripting.
 - No production anti-cheat, deployed validator replay service, or live session verification exists yet.
 - No on-chain progression settlement exists yet.
-- No marketplace, shop, land/base, vehicle, locker, or crafting economy implementation exists yet.
+- No production marketplace, shop, land/base, vehicle, locker, or crafting economy execution exists yet; local non-canonical review matrix coverage now exists for those economy/title categories, but official ownership, balance, marketplace, and crafting outcomes still require validator/indexer review and on-chain settlement.
 - No PvP anti-farm XP validation exists yet.
 
 ## Recommended Codex Tasks Later
@@ -47,3 +48,4 @@
 - Extend the local validator/indexer review handoff into deployed validator/indexer services when live service infrastructure exists.
 - Status update 2026-06-06: XP/level edge-case and build-legality fixture coverage is now filled locally by the Phase 11 progression edge matrix and enforced by Vitest plus Phase 11/21 static validation.
 - Status update 2026-06-08: Local production-tuning fixture coverage is now filled by the Phase 11 RPG balance matrix; continue only when final authored balance targets or economy formulas change.
+- Status update 2026-06-08: Local economy/title settlement category coverage is now filled by the Phase 11 economy title settlement matrix; continue only when production marketplace/shop/crafting formulas, official ownership transfer flows, or deployed settlement/indexer wiring are available.

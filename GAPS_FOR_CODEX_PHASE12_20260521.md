@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, minimap legend/selected-cell/semantic-label polish, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, local combat-session launch/return lifecycle evidence, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, Godot chunk-streaming stress snapshots with memory/minimap budget blockers, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, local deterministic procedural preview generation/validation, local coordinate registry hook validation, local rebuildable region/proposal event-indexer ingestion, and presentation profiles.
+- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, minimap legend/selected-cell/semantic-label polish, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, local combat-session launch/return lifecycle evidence, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, Godot chunk-streaming stress snapshots with memory/minimap budget blockers, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, local deterministic procedural preview generation/validation, local coordinate registry hook validation, local rebuildable region/proposal event-indexer ingestion, local economy/title settlement review matrix coverage for land/base/shop/vehicle/mount/ship/locker/crafting boundaries, and presentation profiles.
 - Still internally fillable: additional region content fixture breadth only when new authored map/layout formats or production tuning targets are added by the roadmap.
 - External evidence required: durable content-addressed asset hosting, deployed client loading, device memory profiling, networked/canonical location settlement, and platform performance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -40,7 +40,7 @@
 - World-coordinate registry hooks now have local executable fixture validation for nested Region/Zone/Chunk coordinate bounds and TitleRegistry location handoff review boundaries, but no deployed canonical registry hook.
 - No live Base/Base Sepolia coordinate registry deployment.
 - No live deployed event-indexer ingestion for map/region proposals; local fixture-backed rebuildable ingestion now exists for Region/Zone canon events and `REGION_EXPANSION` proposal events.
-- No final land-claim, deed, shop, vehicle, ship, mount, base, or locker settlement.
+- No final land-claim, deed, shop, vehicle, ship, mount, base, locker, or crafting settlement. Local Phase 11 economy/title matrix coverage now validates review-ready handoff categories, but official settlement still requires deployed validator/indexer evidence and TitleRegistry/SettlementRegistry execution.
 
 ### Governance
 - Region expansion proposals are draft structures only.

@@ -6,6 +6,7 @@
 - Next phase: Phase 12 — Large World + Map System
 
 ## Added
+- 2026-06-08 follow-up: Phase 11 economy/title settlement matrix fixture and validator for marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting review paths.
 - 2026-06-08 follow-up: Phase 11 RPG balance matrix fixture and validator for XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation caps.
 - Versioned Phase 11 roadmap.
 - Versioned source review log for all uploaded top-level Markdown source files.
@@ -20,6 +21,7 @@
 ## Confirmed
 - No unversioned control docs were overwritten.
 - Phase 11 does not implement production NFT economy, final loot, shops, marketplace, land/base storage, or on-chain settlement.
+- Phase 11 now has local non-canonical review coverage for economy/title settlement categories; production economy execution and official ownership transfer remain external.
 - Phase 11 separates local-only, session-verified, hybrid, and canonical progression authority.
 - Phase 11 keeps Phase 12 as the next phase.
 

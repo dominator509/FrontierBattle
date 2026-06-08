@@ -41,6 +41,8 @@ required = [
     'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
     'content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json',
     'tools/rpg/phase11_rpg_balance_matrix_20260608.ts',
+    'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json',
+    'tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'engine/world-runtime/phase12_chunk_streamer_20260521.gd',
@@ -855,6 +857,42 @@ for term in [
     'policy_allows_client_economy_settlement',
 ]:
     assert term in rpg_balance_tool, f'RPG balance validator missing term: {term}'
+
+economy_title_matrix = (ROOT / 'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase11.economy_title_settlement_matrix.v1',
+    'LOCAL_ECONOMY_TITLE_SETTLEMENT_MATRIX_NOT_CANONICAL',
+    'marketplace_purchase',
+    'shop_vendor_economy',
+    'land_claim',
+    'home_base',
+    'vehicle_title',
+    'mount_title',
+    'ship_title',
+    'locker_storage',
+    'crafting_upgrade',
+    'clientCanSettleEconomy',
+    'clientCanTransferOwnership',
+    'clientCanApplyCraftingOutcome',
+    'settlement_registry_record',
+    'title_registry_review',
+]:
+    assert term in economy_title_matrix, f'economy title settlement matrix missing term: {term}'
+
+economy_title_tool = (ROOT / 'tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE11_REQUIRED_ECONOMY_TITLE_CATEGORIES',
+    'phase11.economy_title_settlement_matrix_check.v1',
+    'non_canonical_phase11_economy_title_settlement_validator',
+    'matrix_missing_required_economy_title_categories',
+    'policy_allows_client_economy_settlement',
+    'policy_allows_client_ownership_transfer',
+    'policy_allows_client_crafting_outcome',
+    'crafting_upgrade_economy_review_covered',
+    'marketplace_and_shop_review_covered',
+    'land_claim_title_review_covered',
+]:
+    assert term in economy_title_tool, f'economy title settlement validator missing term: {term}'
 
 playtest_balance_matrix = (ROOT / 'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

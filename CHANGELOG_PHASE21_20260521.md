@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 11 Economy Title Settlement Matrix
+- Added `content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json` and `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts`.
+- The validator recomputes world-settlement handoffs for marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting categories while enforcing validator/indexer/TitleRegistry/SettlementRegistry review requirements and no client economy/title/crafting authority.
+- Extended Phase 11/21 validation and Vitest coverage while preserving production marketplace/shop/crafting execution, official ownership transfers, deployed validator/indexer review, live anti-fraud inputs, and real on-chain settlement as external evidence.
+
 ## 2026-06-08 - Phase 12 Coordinate Registry Hook
 - Added `content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json` and `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts`.
 - The validator proves local nested Region/Zone/Chunk coordinate bounds, chunk placement, content-addressed manifest hashes, governance approval references, and TitleRegistry location handoff review boundaries while blocking client canon, activation, and location-settlement authority.

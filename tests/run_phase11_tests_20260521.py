@@ -20,9 +20,11 @@ required = [
     f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json",
     "content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json",
     "content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json",
+    "content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json",
     "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
     "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
     "tools/rpg/phase11_rpg_balance_matrix_20260608.ts",
+    "tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
@@ -149,6 +151,42 @@ for marker in [
 ]:
     if marker not in rpg_balance_tool:
         errors.append(f"RPG balance validator missing marker: {marker}")
+economy_title_matrix_text = (ROOT/"content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase11.economy_title_settlement_matrix.v1",
+    "LOCAL_ECONOMY_TITLE_SETTLEMENT_MATRIX_NOT_CANONICAL",
+    "marketplace_purchase",
+    "shop_vendor_economy",
+    "land_claim",
+    "home_base",
+    "vehicle_title",
+    "mount_title",
+    "ship_title",
+    "locker_storage",
+    "crafting_upgrade",
+    "clientCanSettleEconomy",
+    "clientCanTransferOwnership",
+    "clientCanApplyCraftingOutcome",
+    "settlement_registry_record",
+    "title_registry_review",
+]:
+    if marker not in economy_title_matrix_text:
+        errors.append(f"economy/title settlement matrix missing marker: {marker}")
+economy_title_tool = (ROOT/"tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "PHASE11_REQUIRED_ECONOMY_TITLE_CATEGORIES",
+    "phase11.economy_title_settlement_matrix_check.v1",
+    "non_canonical_phase11_economy_title_settlement_validator",
+    "matrix_missing_required_economy_title_categories",
+    "policy_allows_client_economy_settlement",
+    "policy_allows_client_ownership_transfer",
+    "policy_allows_client_crafting_outcome",
+    "crafting_upgrade_economy_review_covered",
+    "marketplace_and_shop_review_covered",
+    "land_claim_title_review_covered",
+]:
+    if marker not in economy_title_tool:
+        errors.append(f"economy/title settlement validator missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",
@@ -188,4 +226,4 @@ if errors:
     for e in errors:
         print("-", e)
     sys.exit(1)
-print("Phase 11 validation passed: 8 check groups passed.")
+print("Phase 11 validation passed: 9 check groups passed.")

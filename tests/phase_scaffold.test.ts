@@ -92,6 +92,13 @@ import {
   PHASE11_RPG_BALANCE_MATRIX_PATH,
   runPhase11RpgBalanceMatrixCli,
 } from "../tools/rpg/phase11_rpg_balance_matrix_20260608";
+import {
+  evaluatePhase11EconomyTitleSettlementMatrix,
+  parsePhase11EconomyTitleSettlementMatrix,
+  PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH,
+  PHASE11_REQUIRED_ECONOMY_TITLE_CATEGORIES,
+  runPhase11EconomyTitleSettlementMatrixCli,
+} from "../tools/rpg/phase11_economy_title_settlement_matrix_20260608";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -2285,6 +2292,84 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
+  });
+
+  it("validates Phase 11 economy title settlement matrix coverage", () => {
+    const matrix = parsePhase11EconomyTitleSettlementMatrix(
+      readFileSync(PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase11EconomyTitleSettlementMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase11.economy_title_settlement_matrix_check.v1",
+      authority: "non_canonical_phase11_economy_title_settlement_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      caseCount: 9,
+      missingCategories: [],
+      blockers: [],
+    });
+    expect(report.coveredCategories).toEqual([...PHASE11_REQUIRED_ECONOMY_TITLE_CATEGORIES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "marketplace_and_shop_review_covered",
+        "land_claim_title_review_covered",
+        "crafting_upgrade_economy_review_covered",
+        "all_economy_title_handoffs_review_ready",
+      ]),
+    );
+    expect(report.caseReports.every((item) => item.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 11 economy title settlement matrices with unsafe client authority", () => {
+    const matrix = parsePhase11EconomyTitleSettlementMatrix(
+      readFileSync(PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = {
+      ...matrix,
+      canonicalAuthority: true as false,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanSettleEconomy: true,
+        clientCanApplyCraftingOutcome: true,
+      },
+      cases: [
+        {
+          ...matrix.cases[0]!,
+          requiredReviews: ["validator_evidence"],
+          clientRequestedCanonicalSettlement: true,
+          expectedSettlementTargets: ["land_deed_title_review" as const],
+        },
+        ...matrix.cases.slice(1).filter((item) => item.category !== "crafting_upgrade"),
+      ],
+    };
+    const report = evaluatePhase11EconomyTitleSettlementMatrix(unsafeMatrix);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("matrix_claims_canonical_authority");
+    expect(report.blockers).toContain("policy_allows_client_economy_settlement");
+    expect(report.blockers).toContain("policy_allows_client_crafting_outcome");
+    expect(report.blockers).toContain("matrix_missing_required_economy_title_categories");
+    expect(report.blockers).toContain("economy_title_case:marketplace_shop_purchase_review:required_review_missing:indexer_mirror");
+    expect(report.blockers).toContain("economy_title_case:marketplace_shop_purchase_review:settlement_registry_record_missing");
+    expect(report.blockers).toContain("economy_title_case:marketplace_shop_purchase_review:client_requested_canonical_settlement");
+    expect(report.blockers).toContain(
+      "economy_title_case:marketplace_shop_purchase_review:expected_settlement_target_missing:land_deed_title_review",
+    );
+  });
+
+  it("runs the Phase 11 economy title settlement matrix CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase11EconomyTitleSettlementMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(report.caseCount).toBe(9);
+    expect(output.join("")).toContain("phase11.economy_title_settlement_matrix_check.v1");
+    expect(output.join("")).toContain("phase11_economy_title_settlement_matrix_20260608");
   });
 
   it("validates Phase 21 gameplay breadth matrix coverage", () => {

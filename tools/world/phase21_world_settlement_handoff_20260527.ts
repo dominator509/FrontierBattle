@@ -5,6 +5,7 @@ export type Phase21WorldSettlementAction =
   | "home_base_update"
   | "locker_storage_update"
   | "shop_purchase"
+  | "crafting_update"
   | "vehicle_title_update"
   | "nft_title_update";
 
@@ -13,10 +14,19 @@ export type Phase21WorldSettlementTarget =
   | "home_base_permission_review"
   | "locker_vault_storage_review"
   | "shop_inventory_purchase_review"
+  | "crafting_upgrade_economy_review"
   | "vehicle_mount_ship_title_review"
   | "ownership_title_registry_review";
 
-export type Phase21WorldContentKind = "LandParcel" | "Structure" | "Locker" | "Shop" | "Vehicle" | "Mount" | "Ship";
+export type Phase21WorldContentKind =
+  | "LandParcel"
+  | "Structure"
+  | "Locker"
+  | "Shop"
+  | "CraftingStation"
+  | "Vehicle"
+  | "Mount"
+  | "Ship";
 
 export type Phase21WorldTitleKind =
   | "LandDeed"
@@ -130,6 +140,8 @@ function settlementTargetsFor(intent: Phase21WorldSettlementIntent): Phase21Worl
       return intent.contentKind === "Locker" && intent.titleKind === "LockerVault" ? ["locker_vault_storage_review"] : [];
     case "shop_purchase":
       return intent.contentKind === "Shop" ? ["shop_inventory_purchase_review"] : [];
+    case "crafting_update":
+      return intent.contentKind === "CraftingStation" ? ["crafting_upgrade_economy_review"] : [];
     case "vehicle_title_update":
       return ["Vehicle", "Mount", "Ship"].includes(intent.contentKind) &&
         ["VehicleTitle", "MountTitle", "ShipTitle"].includes(intent.titleKind ?? "")
