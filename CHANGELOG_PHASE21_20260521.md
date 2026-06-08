@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Governance Proposal Vote Invariants
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so `GovernanceProposalRegistryInvariantHandler` fuzzes adversarial duplicate-vote, before-window vote, and after-window vote attempts.
+- The invariant suite now checks those paths alongside proposal creation, valid signal voting, governance status changes, invalid-window creation, zero-weight vote rejection, unauthorized status changes, and unauthorized pause attempts.
+- Extended Phase 07/21 static validation while keeping formal governance/timelock review, external gas/audit review, production key custody, release approval, and mainnet approval external.
+
 ## 2026-06-08 - Phase 18 Origin Renderer Telemetry Hook
 - Extended `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` with `phase18.origin_renderer_telemetry.v1` diagnostics for Phase 21 origin start renderer/tutorial snapshots.
 - The hook binds source renderer hashes, pending tutorial steps, local-law warning actions, reusable-scene evidence, high-risk confirmation, and validator-review requirements while redacting sensitive context/log buffers.

@@ -53,6 +53,11 @@ for term in [
     "invariant_settlementBalancesMatchHandlerModel",
     "adversaryDuplicateSession",
     "expectedSessionSettled",
+    "GovernanceProposalRegistryInvariantHandler",
+    "GovernanceProposalRegistryInvariantTest",
+    "adversaryCastDuplicateVote",
+    "adversaryCastBeforeWindow",
+    "adversaryCastAfterWindow",
 ]:
     assert term in registry_invariant, f"RegistryInvariant missing settlement invariant term {term}"
 

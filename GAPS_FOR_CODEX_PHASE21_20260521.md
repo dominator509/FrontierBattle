@@ -22,6 +22,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The hook binds source renderer hashes, pending tutorial steps, local-law warning actions, reusable-scene evidence, high-risk confirmation, and validator-review requirements while redacting sensitive context/log buffers.
 - Extended Godot scaffold plus Phase 18/21 validation so this runtime telemetry bridge remains local-only and cannot apply origin completion, rewards, reputation, upload, canon state, or settlement.
 
+## Latest Local Implementation Delta - 2026-06-08 Governance Proposal Vote Invariants
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so the governance proposal invariant harness fuzzes adversarial duplicate-vote, before-window vote, and after-window vote attempts.
+- The invariant suite now checks those vote-window and duplicate-vote paths without mutating expected proposal records, vote totals, status, access-control bindings, or pause state.
+- Extended Phase 07/21 validation so the governance proposal invariant coverage remains required local evidence while formal governance clock/timelock review, gas/audit review, production key custody, release approval, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 19 Schema Matrix Security Evidence
 - Added `repo_schema_fixture_matrix` as a required Phase 19 local security evidence category.
 - Updated `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` to bind the Phase 21 Ajv 2020 schema fixture matrix to all-schema coverage, required phase coverage, and non-canonical/non-settlement authority markers.

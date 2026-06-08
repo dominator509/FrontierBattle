@@ -8,6 +8,12 @@
 - External evidence required: formal governance clock/timelock review, completed external gas/audit review, production-key custody, production release approval, and mainnet deployment approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
+## Latest Local Implementation Delta - 2026-06-08 Governance Proposal Vote Invariants
+- Extended `GovernanceProposalRegistryInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with adversarial duplicate-vote, before-window vote, and after-window vote attempts.
+- The invariant selector set now fuzzes those paths alongside proposal creation, valid signal voting, governance status changes, invalid-window creation, zero-weight votes, unauthorized status changes, and unauthorized pause attempts.
+- Extended Phase 07 and Phase 21 validation markers so deeper governance proposal vote-window and duplicate-vote invariant coverage remains part of the local release-controlled contract surface.
+- Remaining evidence gap after this pass: formal governance clock/timelock review, completed external gas/audit review, production-key custody, release approval, and mainnet deployment approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-08 Schema Fixture Matrix Coverage
 - Added `content/blockchain-fixtures/dev_on_chain_record_phase07.json` and bound `content/schemas/on_chain_record_phase07.schema.json` into `tools/schema/phase21_schema_fixture_matrix_20260608.ts`.
 - Extended Phase 07 and Phase 21 validation so Phase 07 schema drift, missing fixture coverage, and orphan schema additions fail locally and in CI.

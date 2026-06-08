@@ -1237,6 +1237,43 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function adversaryCastDuplicateVote(uint256 proposalSeed, bool supportVote) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        if (!handlerVoted[proposalId]) return;
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+
+        VM.warp(proposal.votingStartsAt);
+        try proposals.castSignalVote(proposalId, supportVote, 1) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryCastBeforeWindow(uint256 proposalSeed) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        if (handlerVoted[proposalId]) return;
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        if (proposal.votingStartsAt == 0) return;
+
+        VM.warp(uint256(proposal.votingStartsAt) - 1);
+        try proposals.castSignalVote(proposalId, true, 1) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryCastAfterWindow(uint256 proposalSeed) external {
+        if (proposalIds.length == 0) return;
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        if (handlerVoted[proposalId]) return;
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+
+        VM.warp(uint256(proposal.votingEndsAt) + 1);
+        try proposals.castSignalVote(proposalId, false, 1) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
     function setStatus(uint256 proposalSeed, uint256 statusSeed) external {
         if (proposalIds.length == 0) return;
 
@@ -1300,7 +1337,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](7);
+        bytes4[] memory selectors = new bytes4[](10);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
@@ -1309,6 +1346,9 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         selectors[5] =
             GovernanceProposalRegistryInvariantHandler.adversaryCreateInvalidWindow.selector;
         selectors[6] = GovernanceProposalRegistryInvariantHandler.adversaryCastZeroWeight.selector;
+        selectors[7] = GovernanceProposalRegistryInvariantHandler.adversaryCastDuplicateVote.selector;
+        selectors[8] = GovernanceProposalRegistryInvariantHandler.adversaryCastBeforeWindow.selector;
+        selectors[9] = GovernanceProposalRegistryInvariantHandler.adversaryCastAfterWindow.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));

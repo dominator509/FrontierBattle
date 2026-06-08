@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Governance Proposal Vote Invariants
+- Added adversarial duplicate-vote, before-window vote, and after-window vote paths to the Foundry governance proposal invariant harness.
+- Extended Phase 07/21 validation markers so the deeper vote-window coverage stays release-controlled.
+- Kept formal governance/timelock review, external audit/gas review, production key custody, and release approval external.
+
 ## 2026-06-08 - Phase 18 Origin Renderer Telemetry Hook
 - Added local Phase 18 telemetry diagnostics for Phase 21 origin start renderer/tutorial snapshots.
 - The hook records renderer hash, pending tutorial steps, warning actions, reusable-scene evidence, and validator-review requirements with sensitive context redaction.
