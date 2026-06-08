@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 13 Governance Read API And Runtime
+- Added non-canonical Phase 13 governance sync/proposal/votes indexer API endpoints.
+- Mounted the endpoints into the Phase 08 service runtime and real HTTP server, backed by Postgres governance proposal/vote mirrors and live registry-topic polling.
+- Kept governance approval, activation, hosted deployment, production database evidence, Governor/Timelock audit, moderation/legal approval, and release approval external.
+
 ## 2026-06-08 - Phase 13 Governance Persistence CLI
 - Added `governance:persist` for direct operator persistence of decoded Phase 13 governance proposal/vote indexer diffs into a rebuildable Postgres mirror.
 - Extended the Phase 21 database migration and dry-run probe with `phase13_governance_proposals` and `phase13_governance_votes`.

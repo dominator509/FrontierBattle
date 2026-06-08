@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 13 Governance Read API And Runtime
+- Added `indexer/api/phase13_governance_sync_endpoint_20260608.ts`, mounted Phase 13 governance sync/proposal/votes routes into `Phase08IndexerServiceRuntime`, and wired the real Phase 08 HTTP server.
+- The runtime now reads `phase13_governance_proposals` and `phase13_governance_votes` from Postgres and polls governance registry topics through `Phase13GovernanceEventStore` plus `Phase13PostgresGovernanceWriter`.
+- Extended `npm run test:governance-api`, Vitest coverage, and Phase 13/21 validation while preserving no canonical proposal approval, no activation authority, no hosted deployment claim, and no production database evidence claim.
+
 ## 2026-06-08 - Phase 13 Governance Persistence CLI
 - Added `indexer/persistence/phase13_postgres_governance_writer_20260608.ts`, `tools/indexer/phase13_governance_persist_cli_20260608.ts`, `npm run governance:persist`, and `npm run test:governance-persist`.
 - Extended the Phase 21 Postgres migration/readiness/dry-run path with rebuildable `phase13_governance_proposals` and `phase13_governance_votes` mirror tables plus governance probe writes, while preserving no canonical or activation authority.

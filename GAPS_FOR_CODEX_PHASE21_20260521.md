@@ -12,6 +12,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 13 Governance Read API And Runtime
+- Added `indexer/api/phase13_governance_sync_endpoint_20260608.ts`, mounted it into `Phase08IndexerServiceRuntime`, and wired the real Phase 08 HTTP server with `/phase13/governance/sync`, `/phase13/governance/proposal`, and `/phase13/governance/votes`.
+- Added a Postgres-backed governance read model over `phase13_governance_proposals` and `phase13_governance_votes`, plus live HTTP-runtime polling for governance registry topics through the existing Phase 13 event store and governance writer.
+- Extended `npm run test:governance-api`, Phase 13/21 static validation, and Vitest coverage while preserving no canonical proposal approval, no governance activation authority, no production database proof, and no hosted deployment claim.
+- This fills the local executable governance mirror read/runtime connection. Hosted governance indexing, live proposal submission, on-chain activation, audited Governor/Timelock design, moderation/legal approval, production database evidence, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 13 Governance Persistence CLI
 - Added `indexer/persistence/phase13_postgres_governance_writer_20260608.ts`, `tools/indexer/phase13_governance_persist_cli_20260608.ts`, `npm run governance:persist`, and `npm run test:governance-persist`.
 - Extended the Phase 21 Postgres migration/readiness/dry-run path with rebuildable `phase13_governance_proposals` and `phase13_governance_votes` mirror tables plus governance probe writes, statement labels, and early blocking for unsafe canonical or activation authority claims.

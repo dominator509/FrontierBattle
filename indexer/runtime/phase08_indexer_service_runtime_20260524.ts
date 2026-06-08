@@ -31,6 +31,14 @@ import {
   type Phase21TitleSyncHttpResponse,
 } from "../api/phase21_title_sync_endpoint_20260604";
 import {
+  PHASE13_GOVERNANCE_PROPOSAL_PATH,
+  PHASE13_GOVERNANCE_SYNC_PATH,
+  PHASE13_GOVERNANCE_VOTES_PATH,
+  type Phase13GovernanceSyncEndpoint,
+  type Phase13GovernanceSyncHttpRequest,
+  type Phase13GovernanceSyncHttpResponse,
+} from "../api/phase13_governance_sync_endpoint_20260608";
+import {
   evaluatePhase08IndexerRuntimeConfig,
   type Phase08IndexerRuntimeConfigReport,
 } from "./phase08_indexer_runtime_config_20260524";
@@ -43,13 +51,15 @@ export type Phase08IndexerServiceRuntimeRequest =
   | Phase09GuiManifestStatusHttpRequest
   | Phase08IndexerHealthHttpRequest
   | Phase21SettlementSyncHttpRequest
-  | Phase21TitleSyncHttpRequest;
+  | Phase21TitleSyncHttpRequest
+  | Phase13GovernanceSyncHttpRequest;
 export type Phase08IndexerServiceRuntimeResponse =
   | Phase08VerifiedCanonSyncHttpResponse
   | Phase09GuiManifestStatusHttpResponse
   | Phase08IndexerHealthHttpResponse
   | Phase21SettlementSyncHttpResponse
   | Phase21TitleSyncHttpResponse
+  | Phase13GovernanceSyncHttpResponse
   | Phase08IndexerServiceRuntimeErrorResponse;
 
 export interface Phase08IndexerServiceRuntimeOptions {
@@ -59,6 +69,7 @@ export interface Phase08IndexerServiceRuntimeOptions {
   healthEndpoint: Phase08IndexerHealthEndpoint;
   settlementEndpoint: Phase21SettlementSyncEndpoint;
   titleEndpoint: Phase21TitleSyncEndpoint;
+  governanceEndpoint: Phase13GovernanceSyncEndpoint;
 }
 
 export interface Phase08IndexerServiceRuntimeReport {
@@ -91,6 +102,9 @@ export class Phase08IndexerServiceRuntime {
     PHASE21_ECONOMY_BALANCE_PATH,
     PHASE21_TITLE_GET_PATH,
     PHASE21_TITLES_BY_OWNER_PATH,
+    PHASE13_GOVERNANCE_SYNC_PATH,
+    PHASE13_GOVERNANCE_PROPOSAL_PATH,
+    PHASE13_GOVERNANCE_VOTES_PATH,
   ] as const;
 
   constructor(private readonly options: Phase08IndexerServiceRuntimeOptions) {
@@ -127,6 +141,13 @@ export class Phase08IndexerServiceRuntime {
     }
     if (request.path === PHASE21_TITLE_GET_PATH || request.path === PHASE21_TITLES_BY_OWNER_PATH) {
       return this.options.titleEndpoint.handle(request as Phase21TitleSyncHttpRequest);
+    }
+    if (
+      request.path === PHASE13_GOVERNANCE_SYNC_PATH ||
+      request.path === PHASE13_GOVERNANCE_PROPOSAL_PATH ||
+      request.path === PHASE13_GOVERNANCE_VOTES_PATH
+    ) {
+      return this.options.governanceEndpoint.handle(request as Phase13GovernanceSyncHttpRequest);
     }
     return this.error(404, ["phase08_indexer_service_route_not_found"]);
   }

@@ -8,6 +8,13 @@
 - External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation/legal review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
+## Status Update 2026-06-08 - Governance Mirror Read API And Runtime Wiring
+
+- Added `indexer/api/phase13_governance_sync_endpoint_20260608.ts` with non-canonical proposal diff sync, proposal lookup, and proposal-vote listing endpoints.
+- Mounted governance read endpoints into `Phase08IndexerServiceRuntime` and the real Phase 08 HTTP server, backed by a Postgres read model over `phase13_governance_proposals` and `phase13_governance_votes`.
+- Wired live HTTP runtime polling for Phase 13 governance registry topics through `Phase13GovernanceEventStore` and `Phase13PostgresGovernanceWriter`; local validation covers the mounted API while preserving `canonicalAuthority: false` and `activationAuthority: false`.
+- Remaining evidence gap after this pass: hosted governance indexer deployment, live governance proposal submission, on-chain activation, production database proof, audited Governor/Timelock design, moderation/legal approval, and release approval remain external evidence.
+
 ## Status Update 2026-06-06 - Governance Proposal Custody And Breadth
 
 - Added `Phase13GovernanceEventStore` and `decodePhase13GovernanceRegistryLog` in `indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts`.
@@ -66,8 +73,9 @@
 
 ### Indexer / Runtime
 - Governance indexer placeholder gap is filled locally by `Phase13GovernanceEventStore` and `decodePhase13GovernanceRegistryLog`, which provide a rebuildable non-canonical mirror for proposal/vote/status/timelock/activation/supersession events.
+- Governance mirror read API and HTTP runtime wiring are filled locally by `Phase13GovernanceSyncEndpoint`, mounted Phase 08 service/runtime routes, and the Postgres-backed governance read model over proposal/vote mirror tables.
 - Engine governance runtime placeholder gap is filled locally by `Phase13GovernanceStatusModel20260521`, which interprets proposal mirror snapshots and indexer diffs for client display while blocking canon/activation/settlement authority claims.
-- No live deployed chain event ingestion for governance proposals has been validated.
+- Local live HTTP runtime polling for governance registry topics is wired, but no hosted deployed chain event ingestion for governance proposals has been validated.
 
 ### Security / Abuse Prevention
 - Full sybil-resistance model remains unresolved.

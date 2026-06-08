@@ -138,6 +138,7 @@
     "test:governance-proposal": "vitest run --testNamePattern \"Phase 13 governance proposal\"",
     "test:governance-proposal-breadth": "vitest run --testNamePattern \"Phase 13 governance proposal breadth\"",
     "test:governance-proposal-custody": "vitest run --testNamePattern \"Phase 13 governance proposal custody\"",
+    "test:governance-api": "vitest run --testNamePattern \"Phase 13 governance.*API|service runtime dispatches mounted APIs\"",
     "test:governance-persist": "vitest run --testNamePattern \"governance.*persist|persists Phase 13 governance\"",
     "test:governance-proposal-moderation": "vitest run --testNamePattern \"Phase 13 proposal moderation\"",
     "test:governance-policy": "vitest run --testNamePattern \"Phase 13 governance policy\"",

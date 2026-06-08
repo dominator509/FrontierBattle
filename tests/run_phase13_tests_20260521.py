@@ -23,6 +23,7 @@ required = [
     "tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts",
     "indexer/persistence/phase13_postgres_governance_writer_20260608.ts",
     "tools/indexer/phase13_governance_persist_cli_20260608.ts",
+    "indexer/api/phase13_governance_sync_endpoint_20260608.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
     f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
@@ -237,6 +238,31 @@ for phrase in [
     "PHASE08_INDEXER_DATABASE_URL",
 ]:
     assert phrase in governance_persist, f"Phase 13 governance persist CLI missing: {phrase}"
+
+governance_api = (ROOT / "indexer/api/phase13_governance_sync_endpoint_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "PHASE13_GOVERNANCE_SYNC_PATH",
+    "PHASE13_GOVERNANCE_PROPOSAL_PATH",
+    "PHASE13_GOVERNANCE_VOTES_PATH",
+    "non_canonical_governance_indexer_api",
+    "createGovernanceDiff",
+    "getProposal",
+    "listVotes",
+    "activationAuthority: false",
+    "governance_api_is_rebuildable_not_activation_or_canon",
+]:
+    assert phrase in governance_api, f"Phase 13 governance API missing: {phrase}"
+
+indexer_http_runtime = (ROOT / "indexer/runtime/phase08_indexer_http_server_20260526.ts").read_text(encoding="utf-8")
+for phrase in [
+    "Phase13GovernanceSyncEndpoint",
+    "Phase13PostgresGovernanceReadModel",
+    "Phase13LiveGovernancePostgresSink",
+    "PHASE13_GOVERNANCE_INDEXER_BATCH_SIZE",
+    "PHASE13_GOVERNANCE_REGISTRY_ADDRESSES",
+    "decodePhase13GovernanceRegistryLog",
+]:
+    assert phrase in indexer_http_runtime, f"Phase 13 governance HTTP runtime wiring missing: {phrase}"
 
 governance_runtime = (ROOT / f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd").read_text(encoding="utf-8")
 for phrase in [

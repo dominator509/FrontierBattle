@@ -608,6 +608,12 @@ import {
   Phase21TitleSyncEndpoint,
 } from "../indexer/api/phase21_title_sync_endpoint_20260604";
 import {
+  PHASE13_GOVERNANCE_PROPOSAL_PATH,
+  PHASE13_GOVERNANCE_SYNC_PATH,
+  PHASE13_GOVERNANCE_VOTES_PATH,
+  Phase13GovernanceSyncEndpoint,
+} from "../indexer/api/phase13_governance_sync_endpoint_20260608";
+import {
   buildPhase08DevCanonRegisteredEvent,
   Phase08FixtureChainEventSource,
 } from "../indexer/rpc/phase08_fixture_chain_event_source_20260523";
@@ -1778,6 +1784,94 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(poolCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 13 governance persistence blocked");
+  });
+
+  it("serves Phase 13 governance proposal and vote mirrors through a non-canonical API", () => {
+    const diff = buildReadyPhase13GovernanceIndexerDiff();
+    const proposal = diff.changedProposals[0];
+    const vote = diff.changedVotes[0];
+    const endpoint = new Phase13GovernanceSyncEndpoint({
+      createGovernanceDiff: (fromVersion, chainId) => ({ ...diff, fromVersion, chainId }),
+      getProposal: (chainId, proposalId) =>
+        chainId === 84532 && proposalId === proposal.proposalId ? proposal : undefined,
+      listVotes: (chainId, proposalId) => (chainId === 84532 && proposalId === vote.proposalId ? [vote.vote] : []),
+    });
+
+    const syncResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_SYNC_PATH,
+      body: { chainId: 84532, fromVersion: "phase13-governance-empty" },
+    });
+    const proposalResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      body: { chainId: 84532, proposalId: proposal.proposalId },
+    });
+    const votesResponse = endpoint.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_VOTES_PATH,
+      body: { chainId: 84532, proposalId: proposal.proposalId },
+    });
+    const invalidResponse = endpoint.handle({
+      method: "GET",
+      path: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      body: { chainId: 84532, proposalId: proposal.proposalId },
+    });
+
+    expect(endpoint.isCanonicalAuthority()).toBe(false);
+    expect(endpoint.isActivationAuthority()).toBe(false);
+    expect(syncResponse).toMatchObject({
+      statusCode: 200,
+      headers: {
+        "x-phase13-authority": "non_canonical_governance_indexer_api",
+        "x-canonical-authority": "false",
+        "x-activation-authority": "false",
+      },
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_SYNC_PATH,
+        diff: {
+          schemaVersion: "phase13.governance_indexer_diff.v1",
+          authority: "non_canonical_governance_indexer_mirror",
+          changedProposals: [{ proposalId: proposal.proposalId }],
+          changedVotes: [{ proposalId: proposal.proposalId }],
+          canonicalAuthority: false,
+          activationAuthority: false,
+        },
+      },
+    });
+    expect(proposalResponse).toMatchObject({
+      statusCode: 200,
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+        found: true,
+        canonicalAuthority: false,
+        activationAuthority: false,
+        proposal: {
+          proposalId: proposal.proposalId,
+          status: "APPROVED",
+          canonicalAuthority: false,
+        },
+      },
+    });
+    expect(votesResponse).toMatchObject({
+      statusCode: 200,
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_VOTES_PATH,
+        canonicalAuthority: false,
+        activationAuthority: false,
+        votes: [{ voter: vote.vote.voter, canonicalAuthority: false }],
+      },
+    });
+    expect(invalidResponse).toMatchObject({
+      statusCode: 405,
+      body: {
+        ok: false,
+        errors: ["phase13_governance_proposal_requires_post"],
+      },
+    });
   });
 
   it("decodes Phase 13 governance registry logs and rejects out-of-order mirror updates", async () => {
@@ -7164,6 +7258,7 @@ describe("Phase scaffold authority boundaries", () => {
       }),
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
       titleEndpoint: buildEmptyPhase21TitleEndpoint(),
+      governanceEndpoint: buildEmptyPhase13GovernanceEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -7302,6 +7397,7 @@ describe("Phase scaffold authority boundaries", () => {
       healthEndpoint,
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
       titleEndpoint: buildEmptyPhase21TitleEndpoint(),
+      governanceEndpoint: buildEmptyPhase13GovernanceEndpoint(),
     }).startupReport();
     const databaseDryRun = await new Phase08PostgresDatabaseDryRun({
       migrationSql,
@@ -7672,6 +7768,7 @@ describe("Phase scaffold authority boundaries", () => {
       }),
       settlementEndpoint: buildEmptyPhase21SettlementEndpoint(),
       titleEndpoint: buildEmptyPhase21TitleEndpoint(),
+      governanceEndpoint: buildEmptyPhase13GovernanceEndpoint(),
     });
 
     const startup = runtime.startupReport();
@@ -7699,6 +7796,9 @@ describe("Phase scaffold authority boundaries", () => {
         PHASE21_ECONOMY_BALANCE_PATH,
         PHASE21_TITLE_GET_PATH,
         PHASE21_TITLES_BY_OWNER_PATH,
+        PHASE13_GOVERNANCE_SYNC_PATH,
+        PHASE13_GOVERNANCE_PROPOSAL_PATH,
+        PHASE13_GOVERNANCE_VOTES_PATH,
       ],
       blockers: [
         "missing_phase08_indexer_rpc_url",
@@ -7781,6 +7881,9 @@ describe("Phase scaffold authority boundaries", () => {
       sourceTransactionHash: "0x" + "8".repeat(64),
       canonicalAuthority: false,
     };
+    const governanceDiff = buildReadyPhase13GovernanceIndexerDiff();
+    const governanceProposal = governanceDiff.changedProposals[0];
+    const governanceVote = governanceDiff.changedVotes[0];
     const runtime = new Phase08IndexerServiceRuntime({
       env: buildReadyPhase08RuntimeEnv(),
       syncEndpoint: new Phase08VerifiedCanonSyncEndpoint(harness.api),
@@ -7809,6 +7912,13 @@ describe("Phase scaffold authority boundaries", () => {
         getTitle: (chainId, requestedTitleId) =>
           chainId === 84532 && requestedTitleId === titleId ? titleRecord : undefined,
         listTitlesByOwner: (chainId, owner) => (chainId === 84532 && owner === titleOwner ? [titleRecord] : []),
+      }),
+      governanceEndpoint: new Phase13GovernanceSyncEndpoint({
+        createGovernanceDiff: (fromVersion, chainId) => ({ ...governanceDiff, fromVersion, chainId }),
+        getProposal: (chainId, proposalId) =>
+          chainId === 84532 && proposalId === governanceProposal.proposalId ? governanceProposal : undefined,
+        listVotes: (chainId, proposalId) =>
+          chainId === 84532 && proposalId === governanceVote.proposalId ? [governanceVote.vote] : [],
       }),
     });
 
@@ -7849,6 +7959,21 @@ describe("Phase scaffold authority boundaries", () => {
       path: PHASE21_TITLES_BY_OWNER_PATH,
       body: { chainId: 84532, owner: titleOwner },
     });
+    const governanceSyncResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_SYNC_PATH,
+      body: { chainId: 84532, fromVersion: "phase13-governance-empty" },
+    });
+    const governanceProposalResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      body: { chainId: 84532, proposalId: governanceProposal.proposalId },
+    });
+    const governanceVotesResponse = await runtime.handle({
+      method: "POST",
+      path: PHASE13_GOVERNANCE_VOTES_PATH,
+      body: { chainId: 84532, proposalId: governanceProposal.proposalId },
+    });
     const missingResponse = await runtime.handle({ method: "GET", path: "/phase08/missing" });
 
     expect(startup.status).toBe("ready_for_dry_run");
@@ -7862,6 +7987,9 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE21_ECONOMY_BALANCE_PATH,
       PHASE21_TITLE_GET_PATH,
       PHASE21_TITLES_BY_OWNER_PATH,
+      PHASE13_GOVERNANCE_SYNC_PATH,
+      PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      PHASE13_GOVERNANCE_VOTES_PATH,
     ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
@@ -7869,12 +7997,30 @@ describe("Phase scaffold authority boundaries", () => {
       "phase09_gui_dev_manifest",
     );
     expect("statusHash" in guiManifestStatusResponse.body ? guiManifestStatusResponse.body.statusHash : "").toMatch(/^sha256:/);
-    expect("diff" in settlementResponse.body ? settlementResponse.body.diff.changedSettlements : []).toHaveLength(1);
+    expect(
+      "diff" in settlementResponse.body && "changedSettlements" in settlementResponse.body.diff
+        ? settlementResponse.body.diff.changedSettlements
+        : [],
+    ).toHaveLength(1);
     expect("balance" in economyBalanceResponse.body ? economyBalanceResponse.body.balance?.balance : undefined).toBe("105");
     expect("title" in titleGetResponse.body ? titleGetResponse.body.title?.titleId : undefined).toBe(titleId);
     expect("titles" in titlesByOwnerResponse.body ? titlesByOwnerResponse.body.titles.map((title) => title.titleId) : []).toEqual([
       titleId,
     ]);
+    expect(
+      "diff" in governanceSyncResponse.body && "changedProposals" in governanceSyncResponse.body.diff
+        ? governanceSyncResponse.body.diff.changedProposals
+        : [],
+    ).toHaveLength(1);
+    expect("proposal" in governanceProposalResponse.body ? governanceProposalResponse.body.proposal?.proposalId : undefined).toBe(
+      governanceProposal.proposalId,
+    );
+    expect("votes" in governanceVotesResponse.body ? governanceVotesResponse.body.votes[0]?.voter : undefined).toBe(
+      governanceVote.vote.voter,
+    );
+    expect("activationAuthority" in governanceProposalResponse.body ? governanceProposalResponse.body.activationAuthority : true).toBe(
+      false,
+    );
     expect(missingResponse).toMatchObject({
       statusCode: 404,
       body: {
@@ -19557,6 +19703,28 @@ function buildEmptyPhase21TitleEndpoint(): Phase21TitleSyncEndpoint {
   return new Phase21TitleSyncEndpoint({
     getTitle: () => undefined,
     listTitlesByOwner: () => [],
+  });
+}
+
+function buildEmptyPhase13GovernanceEndpoint(): Phase13GovernanceSyncEndpoint {
+  return new Phase13GovernanceSyncEndpoint({
+    createGovernanceDiff: (fromVersion, chainId) => ({
+      schemaVersion: "phase13.governance_indexer_diff.v1",
+      authority: "non_canonical_governance_indexer_mirror",
+      chainId,
+      fromVersion,
+      toVersion: `phase13-governance-empty-${chainId}`,
+      changedProposals: [],
+      changedVotes: [],
+      warnings: [
+        "governance_indexer_is_rebuildable_not_canonical",
+        "governance_indexer_cannot_activate_or_approve_canon",
+      ],
+      canonicalAuthority: false,
+      activationAuthority: false,
+    }),
+    getProposal: () => undefined,
+    listVotes: () => [],
   });
 }
 

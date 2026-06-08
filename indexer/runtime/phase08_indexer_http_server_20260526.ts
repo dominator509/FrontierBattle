@@ -32,6 +32,14 @@ import {
   type Phase21TitleSyncHttpRequest,
 } from "../api/phase21_title_sync_endpoint_20260604";
 import {
+  PHASE13_GOVERNANCE_PROPOSAL_PATH,
+  PHASE13_GOVERNANCE_SYNC_PATH,
+  PHASE13_GOVERNANCE_VOTES_PATH,
+  Phase13GovernanceSyncEndpoint,
+  type Phase13GovernanceReadProvider,
+  type Phase13GovernanceSyncHttpRequest,
+} from "../api/phase13_governance_sync_endpoint_20260608";
+import {
   type ClientSyncDiff,
   type VerifiedCanonRecord,
 } from "../cache/phase08_verified_universe_cache_20260521";
@@ -48,6 +56,7 @@ import { Phase08PostgresVerifiedRecordWriter } from "../persistence/phase08_post
 import { Phase21SettlementPostgresMigrationExecutor } from "../persistence/phase21_settlement_postgres_migration_executor_20260531";
 import { Phase21PostgresSettlementWriter } from "../persistence/phase21_postgres_settlement_writer_20260531";
 import { Phase21PostgresTitleWriter } from "../persistence/phase21_postgres_title_writer_20260604";
+import { Phase13PostgresGovernanceWriter } from "../persistence/phase13_postgres_governance_writer_20260608";
 import { Phase08RetryingTransactionRunner } from "../persistence/phase08_retrying_transaction_runner_20260524";
 import {
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
@@ -86,6 +95,23 @@ import {
   type Phase21IndexedTitleEventKind,
   type Phase21IndexedTitleRecord,
 } from "../title/phase21_title_event_indexer_20260604";
+import {
+  decodePhase13GovernanceRegistryLog,
+  GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
+  GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
+  GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
+  PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+  PHASE13_PROPOSAL_STATUS_CHANGED_TOPIC0,
+  PHASE13_PROPOSAL_SUBMITTED_TOPIC0,
+  PHASE13_PROPOSAL_SUPERSEDED_TOPIC0,
+  PHASE13_PROPOSAL_TIMELOCK_SCHEDULED_TOPIC0,
+  Phase13GovernanceEventStore,
+  type GovernanceEventName,
+  type Phase13GovernanceIndexerDiff,
+  type Phase13IndexedGovernanceProposal,
+  type Phase13IndexedGovernanceProposalStatus,
+  type Phase13IndexedGovernanceVote,
+} from "../governance-indexer/phase13_governance_event_indexer_20260521";
 import { Phase08LiveIndexerWorker } from "./phase08_live_indexer_worker_20260526";
 import type { ChainEventEnvelope, ChainEventSink, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
 
@@ -137,9 +163,11 @@ export async function startPhase08IndexerHttpServer(
   const readModel = new Phase08PostgresReadModel(pool, runtime.config);
   const settlementReadModel = new Phase21PostgresSettlementReadModel(pool, runtime.config.chainId);
   const titleReadModel = new Phase21PostgresTitleReadModel(pool, runtime.config.chainId);
+  const governanceReadModel = new Phase13PostgresGovernanceReadModel(pool, runtime.config.chainId);
   await readModel.refresh();
   await settlementReadModel.refresh();
   await titleReadModel.refresh();
+  await governanceReadModel.refresh();
   const transactionRunner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
   const eventSource = new Phase08JsonRpcChainEventSource({
     rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
@@ -166,6 +194,22 @@ export async function startPhase08IndexerHttpServer(
     ],
     decodeLog: decodePhase21TitleRegistryLog,
   });
+  const governanceEventSource = new Phase08JsonRpcChainEventSource({
+    rpcUrl: options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl],
+    chainId: runtime.config.chainId,
+    contractAddresses: governanceRegistryAddresses(options.env, runtime.config.contractAddresses),
+    topic0: [
+      GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
+      GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
+      GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
+      PHASE13_PROPOSAL_SUBMITTED_TOPIC0,
+      PHASE13_PROPOSAL_STATUS_CHANGED_TOPIC0,
+      PHASE13_PROPOSAL_TIMELOCK_SCHEDULED_TOPIC0,
+      PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+      PHASE13_PROPOSAL_SUPERSEDED_TOPIC0,
+    ],
+    decodeLog: decodePhase13GovernanceRegistryLog,
+  });
   const eventWriter = new Phase08PostgresVerifiedRecordWriter(transactionRunner, {
     finalizedBlockLag: runtime.config.confirmationDepth,
     clock: options.now,
@@ -177,6 +221,10 @@ export async function startPhase08IndexerHttpServer(
   const titleEventWriter = new Phase21LiveTitlePostgresSink(
     new Phase21PostgresTitleWriter(transactionRunner),
     new Phase21TitleRegistryStateReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
+    runtime.config.chainId,
+  );
+  const governanceEventWriter = new Phase13LiveGovernancePostgresSink(
+    new Phase13PostgresGovernanceWriter(transactionRunner),
     runtime.config.chainId,
   );
   const liveIndexer = new Phase08LiveIndexerWorker({
@@ -212,11 +260,23 @@ export async function startPhase08IndexerHttpServer(
     cursorReader: titleReadModel,
     headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
   });
+  const liveGovernanceIndexer = new Phase08LiveIndexerWorker({
+    chainId: runtime.config.chainId,
+    deploymentStartBlock: runtime.config.deploymentStartBlock,
+    confirmationDepth: runtime.config.confirmationDepth,
+    batchSize: optionalPositiveInteger(options.env.PHASE13_GOVERNANCE_INDEXER_BATCH_SIZE, 500),
+    pollIntervalMs: optionalPositiveInteger(options.env.PHASE13_GOVERNANCE_INDEXER_POLL_INTERVAL_MS, 5_000),
+    source: governanceEventSource,
+    sink: governanceEventWriter,
+    cursorReader: governanceReadModel,
+    headReader: new Phase08RpcHeadReader(options.env[PHASE08_INDEXER_RUNTIME_ENV_KEYS.rpcUrl] ?? ""),
+  });
 
   const syncEndpoint = new Phase08VerifiedCanonSyncEndpoint(new Phase08ClientSyncApi(readModel));
   const guiManifestStatusEndpoint = new Phase09GuiManifestStatusEndpoint(await buildPhase09GuiManifestStatusProvider());
   const settlementEndpoint = new Phase21SettlementSyncEndpoint(settlementReadModel);
   const titleEndpoint = new Phase21TitleSyncEndpoint(titleReadModel);
+  const governanceEndpoint = new Phase13GovernanceSyncEndpoint(governanceReadModel);
   const healthEndpoint = new Phase08IndexerHealthEndpoint(
     new Phase08LiveHealthProvider(readModel, runtime.config, options.env),
     () => options.now?.().getTime() ?? Date.now(),
@@ -272,6 +332,22 @@ export async function startPhase08IndexerHttpServer(
         return;
       }
 
+      if (
+        path === PHASE13_GOVERNANCE_SYNC_PATH ||
+        path === PHASE13_GOVERNANCE_PROPOSAL_PATH ||
+        path === PHASE13_GOVERNANCE_VOTES_PATH
+      ) {
+        const body = await readJsonBody(request);
+        await governanceReadModel.refresh();
+        const result = governanceEndpoint.handle({
+          method: request.method ?? "GET",
+          path,
+          body,
+        } satisfies Phase13GovernanceSyncHttpRequest);
+        writeJson(response, result.statusCode, result.headers, result.body);
+        return;
+      }
+
       if (path === PHASE08_INDEXER_HEALTH_PATH) {
         const result = await healthEndpoint.handle({
           method: request.method ?? "GET",
@@ -305,6 +381,11 @@ export async function startPhase08IndexerHttpServer(
   liveTitleIndexer.start((error) => {
     process.stderr.write(`Phase 21 title live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`);
   });
+  liveGovernanceIndexer.start((error) => {
+    process.stderr.write(
+      `Phase 13 governance live indexer poll failed: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+  });
   return {
     server,
     pool,
@@ -313,6 +394,7 @@ export async function startPhase08IndexerHttpServer(
       liveIndexer.stop();
       liveSettlementIndexer.stop();
       liveTitleIndexer.stop();
+      liveGovernanceIndexer.stop();
       await closeServer(server);
       await pool.end();
     },
@@ -668,6 +750,183 @@ class Phase21LiveTitlePostgresSink implements ChainEventSink {
   }
 }
 
+class Phase13PostgresGovernanceReadModel implements Phase13GovernanceReadProvider {
+  private proposals: Phase13IndexedGovernanceProposal[] = [];
+  private votes: Array<{ proposalId: string; vote: Phase13IndexedGovernanceVote }> = [];
+
+  constructor(
+    private readonly pool: Pool,
+    private readonly configuredChainId: number,
+  ) {}
+
+  async refresh(): Promise<void> {
+    const [proposals, votes] = await Promise.all([this.readProposals(), this.readVotes()]);
+    this.proposals = proposals;
+    this.votes = votes;
+  }
+
+  createGovernanceDiff(fromVersion: string, chainId: number): Phase13GovernanceIndexerDiff {
+    const changedProposals = chainId === this.configuredChainId ? this.proposals : [];
+    const changedVotes = chainId === this.configuredChainId ? this.votes : [];
+    const warnings = [
+      "governance_indexer_is_rebuildable_not_canonical",
+      "governance_indexer_cannot_activate_or_approve_canon",
+    ];
+    if (chainId !== this.configuredChainId) warnings.push("requested_chain_id_does_not_match_indexer_chain");
+    return {
+      schemaVersion: "phase13.governance_indexer_diff.v1",
+      authority: "non_canonical_governance_indexer_mirror",
+      chainId,
+      fromVersion,
+      toVersion: this.version(),
+      changedProposals,
+      changedVotes,
+      warnings,
+      canonicalAuthority: false,
+      activationAuthority: false,
+    };
+  }
+
+  getProposal(chainId: number, proposalId: string): Phase13IndexedGovernanceProposal | undefined {
+    if (chainId !== this.configuredChainId) return undefined;
+    const normalizedProposalId = proposalId.toLowerCase();
+    return this.proposals.find((proposal) => proposal.proposalId === normalizedProposalId);
+  }
+
+  listVotes(chainId: number, proposalId: string): Phase13IndexedGovernanceVote[] {
+    if (chainId !== this.configuredChainId) return [];
+    const normalizedProposalId = proposalId.toLowerCase();
+    return this.votes.filter((entry) => entry.proposalId === normalizedProposalId).map((entry) => entry.vote);
+  }
+
+  async getCursor(): Promise<EventCursor | undefined> {
+    await this.refresh();
+    const latest = [...this.proposals, ...this.votes.map((entry) => entry.vote)].sort(compareGovernanceSourceOrder).at(-1);
+    if (!latest) return undefined;
+    return {
+      chainId: this.configuredChainId,
+      lastFinalizedBlock: Number(latest.sourceBlockNumber),
+      lastProcessedBlock: Number(latest.sourceBlockNumber),
+      lastProcessedLogIndex: latest.sourceLogIndex,
+    };
+  }
+
+  private version(): string {
+    const latest = [...this.proposals, ...this.votes.map((entry) => entry.vote)].sort(compareGovernanceSourceOrder).at(-1);
+    if (!latest) return `phase13-governance-postgres-${this.configuredChainId}-empty`;
+    return `phase13-governance-postgres-${this.configuredChainId}-${this.proposals.length}-${this.votes.length}-${latest.sourceBlockNumber}-${latest.sourceLogIndex}`;
+  }
+
+  private async readProposals(): Promise<Phase13IndexedGovernanceProposal[]> {
+    const result = await this.pool.query<GovernanceProposalRow>(
+      `
+        SELECT proposal_id,
+               target_record_id,
+               manifest_hash,
+               proposer,
+               content_package_hash,
+               proposal_kind,
+               status,
+               previous_status,
+               yes_votes,
+               no_votes,
+               vote_count,
+               voting_starts_at,
+               voting_ends_at,
+               timelock_ends_at,
+               supersedes_proposal_id,
+               superseded_by_proposal_id,
+               reason_hash,
+               source_block_number,
+               source_log_index,
+               source_transaction_hash,
+               last_event_name
+        FROM phase13_governance_proposals
+        WHERE chain_id = $1
+        ORDER BY source_block_number ASC, source_log_index ASC, proposal_id ASC
+      `,
+      [this.configuredChainId],
+    );
+    return result.rows.map((row) => ({
+      proposalId: row.proposal_id,
+      targetRecordId: row.target_record_id ?? undefined,
+      manifestHash: row.manifest_hash ?? undefined,
+      proposer: row.proposer ?? undefined,
+      contentPackageHash: row.content_package_hash ?? undefined,
+      proposalKind: row.proposal_kind ?? undefined,
+      status: row.status,
+      previousStatus: row.previous_status ?? undefined,
+      yesVotes: String(row.yes_votes),
+      noVotes: String(row.no_votes),
+      voteCount: row.vote_count,
+      votingStartsAt: optionalNumber(row.voting_starts_at),
+      votingEndsAt: optionalNumber(row.voting_ends_at),
+      timelockEndsAt: optionalNumber(row.timelock_ends_at),
+      supersedesProposalId: row.supersedes_proposal_id ?? undefined,
+      supersededByProposalId: row.superseded_by_proposal_id ?? undefined,
+      reasonHash: row.reason_hash ?? undefined,
+      sourceBlockNumber: Number(row.source_block_number),
+      sourceLogIndex: row.source_log_index,
+      sourceTransactionHash: row.source_transaction_hash,
+      lastEventName: row.last_event_name,
+      canonicalAuthority: false,
+    }));
+  }
+
+  private async readVotes(): Promise<Array<{ proposalId: string; vote: Phase13IndexedGovernanceVote }>> {
+    const result = await this.pool.query<GovernanceVoteRow>(
+      `
+        SELECT proposal_id,
+               voter,
+               support_vote,
+               weight,
+               source_block_number,
+               source_log_index,
+               source_transaction_hash
+        FROM phase13_governance_votes
+        WHERE chain_id = $1
+        ORDER BY proposal_id ASC, source_block_number ASC, source_log_index ASC, voter ASC
+      `,
+      [this.configuredChainId],
+    );
+    return result.rows.map((row) => ({
+      proposalId: row.proposal_id,
+      vote: {
+        voter: row.voter,
+        supportVote: row.support_vote,
+        weight: String(row.weight),
+        sourceBlockNumber: Number(row.source_block_number),
+        sourceLogIndex: row.source_log_index,
+        sourceTransactionHash: row.source_transaction_hash,
+        canonicalAuthority: false,
+      },
+    }));
+  }
+}
+
+function compareGovernanceSourceOrder(
+  left: Pick<Phase13IndexedGovernanceProposal | Phase13IndexedGovernanceVote, "sourceBlockNumber" | "sourceLogIndex">,
+  right: Pick<Phase13IndexedGovernanceProposal | Phase13IndexedGovernanceVote, "sourceBlockNumber" | "sourceLogIndex">,
+): number {
+  return left.sourceBlockNumber - right.sourceBlockNumber || left.sourceLogIndex - right.sourceLogIndex;
+}
+
+class Phase13LiveGovernancePostgresSink implements ChainEventSink {
+  private readonly store = new Phase13GovernanceEventStore();
+
+  constructor(
+    private readonly writer: Phase13PostgresGovernanceWriter,
+    private readonly chainId: number,
+  ) {}
+
+  async acceptVerifiedEvent(event: ChainEventEnvelope): Promise<void> {
+    if (event.chainId !== this.chainId) throw new Error("Phase 13 governance event chainId mismatch");
+    await this.store.acceptVerifiedEvent(event);
+    const diff = this.store.createDiff("phase13-live-governance-worker", this.chainId);
+    await this.writer.writeGovernanceDiff(diff);
+  }
+}
+
 class Phase08RpcHeadReader {
   private readonly transport: FetchJsonRpcTransport;
 
@@ -811,6 +1070,40 @@ interface TitleRow extends QueryResultRow {
   source_transaction_hash: string;
 }
 
+interface GovernanceProposalRow extends QueryResultRow {
+  proposal_id: string;
+  target_record_id: string | null;
+  manifest_hash: string | null;
+  proposer: string | null;
+  content_package_hash: string | null;
+  proposal_kind: string | null;
+  status: Phase13IndexedGovernanceProposalStatus;
+  previous_status: Phase13IndexedGovernanceProposalStatus | null;
+  yes_votes: string;
+  no_votes: string;
+  vote_count: number;
+  voting_starts_at: string | number | null;
+  voting_ends_at: string | number | null;
+  timelock_ends_at: string | number | null;
+  supersedes_proposal_id: string | null;
+  superseded_by_proposal_id: string | null;
+  reason_hash: string | null;
+  source_block_number: string;
+  source_log_index: number;
+  source_transaction_hash: string;
+  last_event_name: GovernanceEventName;
+}
+
+interface GovernanceVoteRow extends QueryResultRow {
+  proposal_id: string;
+  voter: string;
+  support_vote: boolean;
+  weight: string;
+  source_block_number: string;
+  source_log_index: number;
+  source_transaction_hash: string;
+}
+
 async function runMigrations(pool: Pool): Promise<void> {
   const fs = await import("node:fs/promises");
   const runner = new Phase08NodePostgresTransactionRunner(pool);
@@ -911,6 +1204,21 @@ function titleRegistryAddresses(env: Record<string, string | undefined>, fallbac
     .split(",")
     .map((address) => address.trim().toLowerCase())
     .filter(Boolean);
+}
+
+function governanceRegistryAddresses(env: Record<string, string | undefined>, fallback: readonly string[]): string[] {
+  const configured = env.PHASE13_GOVERNANCE_REGISTRY_ADDRESSES?.trim();
+  if (!configured) return [...fallback];
+  return configured
+    .split(",")
+    .map((address) => address.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function optionalNumber(value: string | number | null): number | undefined {
+  if (value === null) return undefined;
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
