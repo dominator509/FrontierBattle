@@ -32,17 +32,10 @@ jobs:
         with:
           python-version: "3.13"
       - name: Setup Foundry
-        id: setup-foundry
-        continue-on-error: true
-        uses: foundry-rs/foundry-toolchain@v1
-        with:
-          version: ${{ env.FOUNDRY_VERSION }}
-      - name: Retry Foundry setup after transient installer failure
-        if: steps.setup-foundry.outcome != 'success'
         shell: bash
         run: |
           set -euo pipefail
-          echo "Foundry toolchain action failed; installing from the pinned GitHub release asset."
+          echo "Installing Foundry from the pinned GitHub release asset."
           echo "$HOME/.foundry/bin" >> "$GITHUB_PATH"
           mkdir -p "$HOME/.foundry/bin"
           foundry_tag="${FOUNDRY_VERSION}"
