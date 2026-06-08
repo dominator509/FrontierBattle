@@ -26,6 +26,8 @@ required = [
     "tools/world/phase12_region_content_breadth_matrix_20260606.ts",
     "content/world-fixtures/phase12_procedural_preview_plan_20260608.json",
     "tools/world/phase12_procedural_preview_generator_20260608.ts",
+    "content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json",
+    "tools/world/phase12_coordinate_registry_hook_validator_20260608.ts",
     "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json",
     "indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts",
 ]
@@ -234,6 +236,58 @@ for marker in [
 ]:
     assert marker in procedural_hook, f"Phase 12 procedural generation hook missing marker: {marker}"
 
+coordinate_fixture = json.loads((ROOT / "content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json").read_text(encoding="utf-8"))
+assert coordinate_fixture["schemaVersion"] == "phase12.coordinate_registry_hook_fixture.v1"
+assert coordinate_fixture["authority"] == "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL"
+assert coordinate_fixture["canonicalAuthority"] is False
+assert coordinate_fixture["activationAuthority"] is False
+assert coordinate_fixture["settlementAuthority"] is False
+coordinate_policy = coordinate_fixture["registryPolicy"]
+assert coordinate_policy["requiresApprovedWorldRecord"] is True
+assert coordinate_policy["requiresRegionBounds"] is True
+assert coordinate_policy["requiresZoneBoundsInsideRegion"] is True
+assert coordinate_policy["requiresChunkBoundsInsideZone"] is True
+assert coordinate_policy["requiresContentAddressedManifestHash"] is True
+assert coordinate_policy["requiresGovernanceApprovalReference"] is True
+assert coordinate_policy["requiresValidatorReviewBeforeLocationSettlement"] is True
+assert coordinate_policy["clientCanRegisterCanonRegion"] is False
+assert coordinate_policy["clientCanActivateRegion"] is False
+assert coordinate_policy["clientCanSettleLocation"] is False
+assert coordinate_fixture["expected"]["regionCount"] == len(coordinate_fixture["regions"])
+assert coordinate_fixture["expected"]["zoneCount"] == len(coordinate_fixture["zones"])
+assert coordinate_fixture["expected"]["chunkCount"] == len(coordinate_fixture["chunks"])
+assert coordinate_fixture["expected"]["titleLocationHandoffCount"] == len(coordinate_fixture["titleLocationHandoffs"])
+for region_record in coordinate_fixture["regions"]:
+    assert re.fullmatch(r"0x[a-fA-F0-9]{64}", region_record["recordId"]), f"coordinate region record id invalid: {region_record['regionId']}"
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", region_record["manifestHash"]), f"coordinate region manifest hash invalid: {region_record['regionId']}"
+    assert region_record["assetManifestRef"].startswith("cid://"), f"coordinate region asset ref is not content-addressed: {region_record['regionId']}"
+for zone_record in coordinate_fixture["zones"]:
+    assert re.fullmatch(r"0x[a-fA-F0-9]{64}", zone_record["recordId"]), f"coordinate zone record id invalid: {zone_record['zoneId']}"
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", zone_record["manifestHash"]), f"coordinate zone manifest hash invalid: {zone_record['zoneId']}"
+for chunk_record in coordinate_fixture["chunks"]:
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", chunk_record["contentHash"]), f"coordinate chunk content hash invalid: {chunk_record['chunkKey']}"
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", chunk_record["collisionHash"]), f"coordinate chunk collision hash invalid: {chunk_record['chunkKey']}"
+for handoff in coordinate_fixture["titleLocationHandoffs"]:
+    assert "validator_review" in handoff["requiredReviews"], f"title location handoff missing validator review: {handoff['handoffId']}"
+    assert "indexer_mirror_confirmation" in handoff["requiredReviews"], f"title location handoff missing indexer review: {handoff['handoffId']}"
+    assert "on_chain_title_registry_setTitleLocation" in handoff["requiredReviews"], f"title location handoff missing on-chain review: {handoff['handoffId']}"
+    assert handoff["clientCanSettleLocation"] is False
+    assert handoff["settlementAuthority"] is False
+
+coordinate_tool = (ROOT / "tools/world/phase12_coordinate_registry_hook_validator_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase12.coordinate_registry_hook_check.v1",
+    "non_canonical_phase12_coordinate_registry_hook_validator",
+    "evaluatePhase12CoordinateRegistryHookFixture",
+    "coordinate_bounds_nested",
+    "chunk_coordinates_inside_zones",
+    "title_location_handoffs_review_bound",
+    "policy_allows_client_location_settlement",
+    "on_chain_title_registry_setTitleLocation",
+    "coordinate_registry_hook_is_local_not_deployed",
+]:
+    assert marker in coordinate_tool, f"Phase 12 coordinate registry hook validator missing marker: {marker}"
+
 region_proposal_fixture = json.loads((ROOT / "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json").read_text(encoding="utf-8"))
 assert region_proposal_fixture["schemaVersion"] == "phase12.world_region_proposal_indexer_fixture.v1"
 assert region_proposal_fixture["authority"] == "LOCAL_WORLD_REGION_PROPOSAL_INDEXER_FIXTURE_NOT_CANONICAL"
@@ -262,4 +316,4 @@ for marker in [
 ]:
     assert marker in region_proposal_indexer, f"Phase 12 region proposal indexer missing marker: {marker}"
 
-print("Phase 12 validation passed: 10 check groups passed.")
+print("Phase 12 validation passed: 11 check groups passed.")

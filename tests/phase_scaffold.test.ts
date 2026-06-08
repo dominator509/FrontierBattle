@@ -71,6 +71,12 @@ import {
   runPhase12ProceduralPreviewCli,
 } from "../tools/world/phase12_procedural_preview_generator_20260608";
 import {
+  evaluatePhase12CoordinateRegistryHookFixture,
+  parsePhase12CoordinateRegistryHookFixture,
+  PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH,
+  runPhase12CoordinateRegistryHookCli,
+} from "../tools/world/phase12_coordinate_registry_hook_validator_20260608";
+import {
   buildPhase12WorldRegionProposalIndexerDiffFromFixture,
   decodePhase12WorldRegionOrProposalLog,
   isPhase12WorldRegionProposalIndexerCanonicalAuthority,
@@ -2683,6 +2689,84 @@ describe("Phase scaffold authority boundaries", () => {
     expect(diff.changedRegionProposals).toHaveLength(1);
     expect(output.join("")).toContain("phase12.world_region_proposal_indexer_diff.v1");
     expect(output.join("")).toContain("non_canonical_world_region_proposal_indexer_mirror");
+  });
+
+  it("validates Phase 12 coordinate registry hook fixtures without canon authority", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = evaluatePhase12CoordinateRegistryHookFixture(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase12.coordinate_registry_hook_check.v1",
+      authority: "non_canonical_phase12_coordinate_registry_hook_validator",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      regionCount: 1,
+      zoneCount: 2,
+      chunkCount: 2,
+      titleLocationHandoffCount: 2,
+    });
+    expect(report.checks).toContain("coordinate_bounds_nested");
+    expect(report.checks).toContain("chunk_coordinates_inside_zones");
+    expect(report.checks).toContain("title_location_handoffs_review_bound");
+    expect(report.warnings).toContain("coordinate_registry_hook_is_local_not_deployed");
+    expect(report.coordinateRegistryHookHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 12 coordinate registry hooks that claim authority or leave bounds", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const unsafeFixture = {
+      ...fixture,
+      canonicalAuthority: true as false,
+      registryPolicy: {
+        ...fixture.registryPolicy,
+        clientCanSettleLocation: true,
+      },
+      zones: [
+        {
+          ...fixture.zones[0]!,
+          bounds: { minX: -64, maxX: 7, minY: -8, maxY: 7, minLayer: 0, maxLayer: 0 },
+        },
+      ],
+      titleLocationHandoffs: [
+        {
+          ...fixture.titleLocationHandoffs[0]!,
+          requiredReviews: ["validator_review"],
+          clientCanSettleLocation: true as false,
+        },
+      ],
+    };
+    const report = evaluatePhase12CoordinateRegistryHookFixture(unsafeFixture);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("fixture_claims_canonical_authority");
+    expect(report.blockers).toContain("policy_allows_client_location_settlement");
+    expect(report.blockers).toContain("zone:dev_zone_safe_town:bounds_outside_parent_region");
+    expect(report.blockers).toContain(
+      "title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:indexer_mirror_confirmation",
+    );
+    expect(report.blockers).toContain(
+      "title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:on_chain_title_registry_setTitleLocation",
+    );
+    expect(report.blockers).toContain("title_location_handoff:safe_town_land_deed_location_preview:client_can_settle_location");
+  });
+
+  it("runs the Phase 12 coordinate registry hook CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase12CoordinateRegistryHookCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(report.regionCount).toBe(1);
+    expect(report.zoneCount).toBe(2);
+    expect(output.join("")).toContain("phase12.coordinate_registry_hook_check.v1");
+    expect(output.join("")).toContain("non_canonical_phase12_coordinate_registry_hook_validator");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {

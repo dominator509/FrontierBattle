@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-08 - Local Coordinate Registry Hook
+- Added `content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json` and `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts`.
+- The validator checks nested Region/Zone/Chunk coordinate bounds, chunk placement, content-addressed manifest hashes, governance approval references, and TitleRegistry location handoff review boundaries without granting canon, activation, settlement, or location-settlement authority.
+- Kept live deployed coordinate registry hooks, Base/Base Sepolia registry deployment, on-chain title-location execution, production database persistence, and platform approval external.
+
 ## 2026-06-08 - Local Region Proposal Event Indexer
 - Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` and `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`.
 - The indexer mirrors Region/Zone canon registration events and `REGION_EXPANSION` governance proposal events into deterministic rebuildable diffs without canon, activation, settlement, reward, or location-settlement authority.

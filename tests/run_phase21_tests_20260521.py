@@ -49,6 +49,8 @@ required = [
     'content/world-fixtures/phase12_procedural_preview_plan_20260608.json',
     'tools/world/phase12_procedural_preview_generator_20260608.ts',
     'engine/world-runtime/phase12_procedural_generation_hook_20260521.gd',
+    'content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json',
+    'tools/world/phase12_coordinate_registry_hook_validator_20260608.ts',
     'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json',
     'indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts',
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
@@ -980,6 +982,37 @@ for term in [
     'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
 ]:
     assert term in procedural_preview_hook, f'Phase 12 procedural preview hook missing term: {term}'
+
+coordinate_registry_fixture = (ROOT / 'content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase12.coordinate_registry_hook_fixture.v1',
+    'LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL',
+    'requiresApprovedWorldRecord',
+    'requiresRegionBounds',
+    'requiresZoneBoundsInsideRegion',
+    'requiresChunkBoundsInsideZone',
+    'requiresValidatorReviewBeforeLocationSettlement',
+    'clientCanRegisterCanonRegion',
+    'clientCanActivateRegion',
+    'clientCanSettleLocation',
+    'titleLocationHandoffs',
+    'on_chain_title_registry_setTitleLocation',
+]:
+    assert term in coordinate_registry_fixture, f'Phase 12 coordinate registry fixture missing term: {term}'
+
+coordinate_registry_tool = (ROOT / 'tools/world/phase12_coordinate_registry_hook_validator_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase12.coordinate_registry_hook_check.v1',
+    'non_canonical_phase12_coordinate_registry_hook_validator',
+    'evaluatePhase12CoordinateRegistryHookFixture',
+    'coordinate_bounds_nested',
+    'chunk_coordinates_inside_zones',
+    'title_location_handoffs_review_bound',
+    'policy_allows_client_location_settlement',
+    'target_location_not_registered',
+    'coordinate_registry_hook_is_local_not_deployed',
+]:
+    assert term in coordinate_registry_tool, f'Phase 12 coordinate registry validator missing term: {term}'
 
 region_proposal_fixture = (ROOT / 'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

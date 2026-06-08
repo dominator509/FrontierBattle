@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_coordinate_registry_hook_fixture_20260608",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "world_origin_frontier_dev",
+  "worldRecordId": "0x9999999999999999999999999999999999999999999999999999999999999999",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "dev_region_borderlands",
+      "recordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "parentWorldRecordId": "0x9999999999999999999999999999999999999999999999999999999999999999",
+      "bounds": { "minX": -32, "maxX": 31, "minY": -32, "maxY": 31, "minLayer": 0, "maxLayer": 0 },
+      "manifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "assetManifestRef": "cid://frontier/dev-region-borderlands",
+      "status": "APPROVED",
+      "approvalProposalId": "0x7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "dev_zone_safe_town",
+      "recordId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "parentRegionRecordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bounds": { "minX": -8, "maxX": 15, "minY": -8, "maxY": 15, "minLayer": 0, "maxLayer": 0 },
+      "manifestHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "assetManifestRef": "cid://frontier/dev-zone-safe-town",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "dev_zone_frontier_ring",
+      "recordId": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "parentRegionRecordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bounds": { "minX": -24, "maxX": 31, "minY": -24, "maxY": 23, "minLayer": 0, "maxLayer": 0 },
+      "manifestHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "assetManifestRef": "cid://frontier/dev-zone-frontier-ring",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "dev_region_borderlands/dev_zone_safe_town/0/0/0",
+      "zoneRecordId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "coordinate": { "chunkX": 0, "chunkY": 0, "layer": 0 },
+      "tileSpan": { "width": 16, "height": 16 },
+      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "collisionHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "dev_region_borderlands/dev_zone_frontier_ring/1/0/0",
+      "zoneRecordId": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "coordinate": { "chunkX": 1, "chunkY": 0, "layer": 0 },
+      "tileSpan": { "width": 16, "height": 16 },
+      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "collisionHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "safe_town_land_deed_location_preview",
+      "titleKind": "LandDeed",
+      "titleId": "0x1212121212121212121212121212121212121212121212121212121212121212",
+      "targetLocationId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "targetLocationType": "Zone",
+      "requiredReviews": ["validator_review", "indexer_mirror_confirmation", "on_chain_title_registry_setTitleLocation"],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    },
+    {
+      "handoffId": "frontier_vehicle_title_location_preview",
+      "titleKind": "VehicleTitle",
+      "titleId": "0x3434343434343434343434343434343434343434343434343434343434343434",
+      "targetLocationId": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "targetLocationType": "Zone",
+      "requiredReviews": ["validator_review", "indexer_mirror_confirmation", "on_chain_title_registry_setTitleLocation"],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 2,
+    "chunkCount": 2,
+    "titleLocationHandoffCount": 2,
+    "warnings": [
+      "coordinate_registry_hook_is_local_not_deployed",
+      "title_location_handoffs_require_validator_indexer_and_on_chain_review"
+    ]
+  }
+}

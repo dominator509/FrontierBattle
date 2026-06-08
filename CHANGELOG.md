@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 12 Coordinate Registry Hook
+- Added `phase12_coordinate_registry_hook_fixture_20260608.json` plus `npm run world:coordinate-registry-hook` for local World/Region/Zone/Chunk coordinate-bound validation.
+- The validator checks nested bounds, chunk placement, content-addressed manifest hashes, governance approval references, and TitleRegistry location handoff review requirements while blocking client canon, activation, and location-settlement authority.
+- Kept live deployed coordinate registry hooks, on-chain title-location execution, production database persistence, platform QA, and external approvals external.
+
 ## 2026-06-08 - Phase 12 Region Proposal Event Indexer
 - Added `phase12_region_proposal_indexer_fixture_20260608.json` plus `npm run world:region-proposal-index` for local rebuildable Region/Zone canon event and `REGION_EXPANSION` proposal ingestion.
 - The indexer emits deterministic non-canonical mirror diffs, decodes fixture/RPC-style logs, and blocks fixture authority claims before mirror output.
