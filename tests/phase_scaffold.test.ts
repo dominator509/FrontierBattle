@@ -71,6 +71,15 @@ import {
   runPhase12ProceduralPreviewCli,
 } from "../tools/world/phase12_procedural_preview_generator_20260608";
 import {
+  buildPhase12WorldRegionProposalIndexerDiffFromFixture,
+  decodePhase12WorldRegionOrProposalLog,
+  isPhase12WorldRegionProposalIndexerCanonicalAuthority,
+  parsePhase12RegionProposalIndexerFixture,
+  PHASE12_REGION_PROPOSAL_INDEXER_FIXTURE_PATH,
+  Phase12WorldRegionProposalEventStore,
+  runPhase12WorldRegionProposalIndexerCli,
+} from "../indexer/world-indexer/phase12_world_region_proposal_indexer_20260608";
+import {
   evaluatePhase11RpgBalanceMatrix,
   parsePhase11RpgBalanceMatrix,
   PHASE11_REQUIRED_RPG_BALANCE_CASES,
@@ -2578,6 +2587,102 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase12.procedural_preview_check.v1");
     expect(output.join("")).toContain("phase12_procedural_preview_plan_20260608");
+  });
+
+  it("mirrors Phase 12 world region proposal indexer events without canon authority", async () => {
+    const fixture = parsePhase12RegionProposalIndexerFixture(
+      readFileSync(PHASE12_REGION_PROPOSAL_INDEXER_FIXTURE_PATH, "utf8"),
+    );
+    const diff = await buildPhase12WorldRegionProposalIndexerDiffFromFixture(fixture);
+
+    expect(diff).toMatchObject({
+      schemaVersion: "phase12.world_region_proposal_indexer_diff.v1",
+      authority: "non_canonical_world_region_proposal_indexer_mirror",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      settlementAuthority: false,
+      chainId: 84532,
+      fromVersion: "phase12-world-region-empty",
+    });
+    expect(diff.changedRegionRecords).toHaveLength(2);
+    expect(diff.changedRegionRecords.map((record) => record.recordType).sort()).toEqual(["Region", "Zone"]);
+    expect(diff.changedRegionRecords.every((record) => record.canonicalAuthority === false)).toBe(true);
+    expect(diff.changedRegionProposals).toHaveLength(1);
+    expect(diff.changedRegionProposals[0]).toMatchObject({
+      proposalKind: "REGION_EXPANSION",
+      status: "SUBMITTED",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      settlementAuthority: false,
+    });
+    expect(diff.warnings).toContain("world_region_proposal_indexer_is_rebuildable_not_canonical");
+    expect(isPhase12WorldRegionProposalIndexerCanonicalAuthority()).toBe(false);
+  });
+
+  it("blocks Phase 12 world region proposal indexer fixtures that claim authority", async () => {
+    const fixture = parsePhase12RegionProposalIndexerFixture(
+      readFileSync(PHASE12_REGION_PROPOSAL_INDEXER_FIXTURE_PATH, "utf8"),
+    );
+    const unsafeFixture = {
+      ...fixture,
+      canonicalAuthority: true as false,
+    };
+
+    await expect(buildPhase12WorldRegionProposalIndexerDiffFromFixture(unsafeFixture)).rejects.toThrow(
+      "fixture_claims_authority",
+    );
+  });
+
+  it("decodes Phase 12 world region proposal indexer canon logs and ignores non-world canon records", async () => {
+    const rawRegionLog = buildCanonRecordRegisteredRpcLog({
+      address: "0x" + "a".repeat(40),
+      blockNumber: 221,
+      logIndex: 3,
+      recordId: "0x" + "b".repeat(64),
+      contentKind: 4,
+      contentUri: "cid://frontier/region",
+      manifestHash: "0x" + "c".repeat(64),
+      schemaVersion: 12n,
+      rulesetVersion: 21n,
+      creator: "0x" + "d".repeat(40),
+    });
+    const decoded = decodePhase12WorldRegionOrProposalLog(rawRegionLog, { chainId: 84532 });
+
+    expect(decoded?.kind).toBe("CANON_REGISTERED");
+    expect(decoded?.payload.recordType).toBe("Region");
+    expect(decoded?.manifestHash).toBe("sha256:" + "c".repeat(64));
+
+    const rawItemLog = buildCanonRecordRegisteredRpcLog({
+      address: "0x" + "a".repeat(40),
+      blockNumber: 221,
+      logIndex: 4,
+      recordId: "0x" + "e".repeat(64),
+      contentKind: 17,
+      contentUri: "cid://frontier/item",
+      manifestHash: "0x" + "f".repeat(64),
+      schemaVersion: 12n,
+      rulesetVersion: 21n,
+      creator: "0x" + "d".repeat(40),
+    });
+    expect(decodePhase12WorldRegionOrProposalLog(rawItemLog, { chainId: 84532 })).toBeUndefined();
+
+    const store = new Phase12WorldRegionProposalEventStore();
+    await store.acceptVerifiedEvent(decoded!);
+    const mirror = store.createDiff("empty");
+    expect(mirror.changedRegionRecords[0]?.recordId).toBe("0x" + "b".repeat(64));
+    expect(mirror.changedRegionRecords[0]?.settlementAuthority).toBe(false);
+  });
+
+  it("runs the Phase 12 world region proposal indexer CLI", async () => {
+    const output: string[] = [];
+    const diff = await runPhase12WorldRegionProposalIndexerCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+    });
+
+    expect(diff.changedRegionRecords).toHaveLength(2);
+    expect(diff.changedRegionProposals).toHaveLength(1);
+    expect(output.join("")).toContain("phase12.world_region_proposal_indexer_diff.v1");
+    expect(output.join("")).toContain("non_canonical_world_region_proposal_indexer_mirror");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {

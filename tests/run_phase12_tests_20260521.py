@@ -26,6 +26,8 @@ required = [
     "tools/world/phase12_region_content_breadth_matrix_20260606.ts",
     "content/world-fixtures/phase12_procedural_preview_plan_20260608.json",
     "tools/world/phase12_procedural_preview_generator_20260608.ts",
+    "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json",
+    "indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 12 files: {missing}"
@@ -232,4 +234,32 @@ for marker in [
 ]:
     assert marker in procedural_hook, f"Phase 12 procedural generation hook missing marker: {marker}"
 
-print("Phase 12 validation passed: 9 check groups passed.")
+region_proposal_fixture = json.loads((ROOT / "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json").read_text(encoding="utf-8"))
+assert region_proposal_fixture["schemaVersion"] == "phase12.world_region_proposal_indexer_fixture.v1"
+assert region_proposal_fixture["authority"] == "LOCAL_WORLD_REGION_PROPOSAL_INDEXER_FIXTURE_NOT_CANONICAL"
+assert region_proposal_fixture["canonicalAuthority"] is False
+assert region_proposal_fixture["activationAuthority"] is False
+assert region_proposal_fixture["settlementAuthority"] is False
+event_kinds = {event["kind"] for event in region_proposal_fixture["events"]}
+assert "CANON_REGISTERED" in event_kinds, "Phase 12 region proposal index fixture missing canon registration"
+assert "GOVERNANCE_PROPOSAL_REGISTERED" in event_kinds, "Phase 12 region proposal index fixture missing governance proposal"
+assert any(event["payload"].get("recordType") == "Region" for event in region_proposal_fixture["events"]), "fixture missing Region record"
+assert any(event["payload"].get("recordType") == "Zone" for event in region_proposal_fixture["events"]), "fixture missing Zone record"
+assert any(event["payload"].get("proposalKind") == "REGION_EXPANSION" for event in region_proposal_fixture["events"]), "fixture missing REGION_EXPANSION proposal"
+
+region_proposal_indexer = (ROOT / "indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase12.world_region_proposal_indexer_diff.v1",
+    "non_canonical_world_region_proposal_indexer_mirror",
+    "Phase12WorldRegionProposalEventStore",
+    "decodePhase12WorldRegionOrProposalLog",
+    "GOVERNANCE_PROPOSAL_REGISTERED",
+    "REGION_EXPANSION",
+    "world_region_proposal_indexer_cannot_activate_regions_or_settle_locations",
+    "isPhase12WorldRegionProposalIndexerCanonicalAuthority",
+    "activationAuthority: false",
+    "settlementAuthority: false",
+]:
+    assert marker in region_proposal_indexer, f"Phase 12 region proposal indexer missing marker: {marker}"
+
+print("Phase 12 validation passed: 10 check groups passed.")

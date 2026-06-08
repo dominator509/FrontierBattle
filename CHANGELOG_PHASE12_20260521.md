@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-08 - Local Region Proposal Event Indexer
+- Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` and `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`.
+- The indexer mirrors Region/Zone canon registration events and `REGION_EXPANSION` governance proposal events into deterministic rebuildable diffs without canon, activation, settlement, reward, or location-settlement authority.
+- Kept live deployed coordinate registry/indexer ingestion, Base/Base Sepolia deployment, on-chain activation, production database persistence, and platform approval external.
+
 ## 2026-06-08 - Local Procedural Preview Generator
 - Added `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` and `tools/world/phase12_procedural_preview_generator_20260608.ts`.
 - Extended `engine/world-runtime/phase12_procedural_generation_hook_20260521.gd` with local preview generation and validation snapshots for deterministic chunk/tile/anchor output.

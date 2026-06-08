@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "phase12.world_region_proposal_indexer_fixture.v1",
+  "fixtureId": "phase12_region_proposal_indexer_fixture_20260608",
+  "authority": "LOCAL_WORLD_REGION_PROPOSAL_INDEXER_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "fromVersion": "phase12-world-region-empty",
+  "events": [
+    {
+      "chainId": 84532,
+      "blockNumber": 1200,
+      "transactionHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "logIndex": 0,
+      "contractAddress": "0x2222222222222222222222222222222222222222",
+      "kind": "CANON_REGISTERED",
+      "recordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "manifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "APPROVED",
+      "schemaVersion": "12",
+      "payload": {
+        "recordType": "Region",
+        "parentId": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "contentUri": "cid://frontier/dev-region-borderlands",
+        "rulesetVersion": "21",
+        "creator": "0x3333333333333333333333333333333333333333",
+        "canonStatus": "APPROVED"
+      }
+    },
+    {
+      "chainId": 84532,
+      "blockNumber": 1201,
+      "transactionHash": "0x4444444444444444444444444444444444444444444444444444444444444444",
+      "logIndex": 1,
+      "contractAddress": "0x2222222222222222222222222222222222222222",
+      "kind": "CANON_REGISTERED",
+      "recordId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "manifestHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "status": "APPROVED",
+      "schemaVersion": "12",
+      "payload": {
+        "recordType": "Zone",
+        "parentId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contentUri": "cid://frontier/dev-zone-safe-town",
+        "rulesetVersion": "21",
+        "creator": "0x3333333333333333333333333333333333333333",
+        "canonStatus": "APPROVED"
+      }
+    },
+    {
+      "chainId": 84532,
+      "blockNumber": 1202,
+      "transactionHash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+      "logIndex": 2,
+      "contractAddress": "0x6666666666666666666666666666666666666666",
+      "kind": "GOVERNANCE_PROPOSAL_REGISTERED",
+      "recordId": "0x7777777777777777777777777777777777777777777777777777777777777777",
+      "manifestHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "status": "SUBMITTED",
+      "schemaVersion": "phase13.governance_event.v1",
+      "payload": {
+        "eventName": "ProposalSubmitted",
+        "proposalKind": "REGION_EXPANSION",
+        "targetRecordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contentPackageHash": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "proposer": "0x8888888888888888888888888888888888888888"
+      }
+    }
+  ]
+}

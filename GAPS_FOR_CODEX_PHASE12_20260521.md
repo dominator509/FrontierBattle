@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, minimap legend/selected-cell/semantic-label polish, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, local combat-session launch/return lifecycle evidence, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, Godot chunk-streaming stress snapshots with memory/minimap budget blockers, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, local deterministic procedural preview generation/validation, and presentation profiles.
+- Filled locally since this file was written: mounted world map view, minimap summaries, native minimap render controls with deterministic render snapshots, minimap legend/selected-cell/semantic-label polish, travel warnings, encounter anchors, content-addressed asset package checks, combat handoff previews, local combat-session launch/return lifecycle evidence, loaded-chunk estimates, local chunk file/catalog fetching, neighbor-ring chunk streaming, Godot chunk-streaming stress snapshots with memory/minimap budget blockers, origin starting-area maps, world streaming stress fixtures, a Phase 12 region content breadth matrix for terrain/biome/POI/dungeon/city/base/ship/travel/encounter/event coverage, local deterministic procedural preview generation/validation, local rebuildable region/proposal event-indexer ingestion, and presentation profiles.
 - Still internally fillable: additional region content fixture breadth only when new authored map/layout formats or production tuning targets are added by the roadmap.
 - External evidence required: durable content-addressed asset hosting, deployed client loading, device memory profiling, networked/canonical location settlement, and platform performance approval.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -31,13 +31,14 @@
 - Region/chunk/proposal schemas remain first-pass scaffolds, but the reconciliation pass now requires content-addressed `sha256:<64 hex>` hashes for chunk, region, and proposal hash fields covered by the Phase 12 schemas and validation.
 - Status update 2026-06-06 content breadth pass: `content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json` and `tools/world/phase12_region_content_breadth_matrix_20260606.ts` now enforce local fixture coverage for terrain taxonomy, biome catalog, POI taxonomy, dungeon format, city layout, base layout, ship layout, travel routes, encounter anchors, and map events without client canon/location-settlement authority.
 - Status update 2026-06-08 procedural preview pass: `content/world-fixtures/phase12_procedural_preview_plan_20260608.json`, `tools/world/phase12_procedural_preview_generator_20260608.ts`, and `engine/world-runtime/phase12_procedural_generation_hook_20260521.gd` now generate and validate a deterministic local procedural preview with bounded chunk/tile counts, anchor coverage, memory estimates, replay-stable preview hashes, and protocol-approval boundaries.
+- Status update 2026-06-08 region proposal indexer pass: `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` and `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts` now mirror Region/Zone canon registration events plus `REGION_EXPANSION` governance proposal events into a rebuildable, non-canonical indexer diff with no canon, activation, settlement, reward, or location-settlement authority.
 - No production content-addressed asset fetcher; the Godot runtime now fetches local chunk files/catalogs only and the scene validates asset package hash/path/reference shape.
 - No protocol-approved/canonical procedural generator implementation exists; local deterministic procedural preview generation now exists.
 
 ### Blockchain / Indexer
-- World-coordinate registry hooks are conceptual/scaffolded only.
+- World-coordinate registry hooks are conceptual/scaffolded only beyond the local rebuildable region/proposal mirror.
 - No live Base/Base Sepolia coordinate registry deployment.
-- No event-indexer ingestion for map/region proposals.
+- No live deployed event-indexer ingestion for map/region proposals; local fixture-backed rebuildable ingestion now exists for Region/Zone canon events and `REGION_EXPANSION` proposal events.
 - No final land-claim, deed, shop, vehicle, ship, mount, base, or locker settlement.
 
 ### Governance

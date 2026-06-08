@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 12 Region Proposal Event Indexer
+- Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` and `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`.
+- The indexer decodes local fixture/RPC-style Region/Zone canon registration events plus `REGION_EXPANSION` governance proposal events into deterministic rebuildable mirror diffs while blocking fixture authority claims.
+- Extended Phase 12/21 validation and Vitest coverage while preserving live deployed coordinate registry/indexer ingestion, on-chain activation/finality, production database persistence, platform QA, and external approvals as external evidence.
+
 ## 2026-06-08 - Phase 12 Procedural Preview Generator
 - Added `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` and `tools/world/phase12_procedural_preview_generator_20260608.ts`.
 - The generator produces deterministic local preview chunks, anchor coverage, memory estimates, and replay-stable preview hashes while blocking canon, settlement, reward, unsafe generator authority, missing validation, and over-budget output.

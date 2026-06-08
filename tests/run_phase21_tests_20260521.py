@@ -49,6 +49,8 @@ required = [
     'content/world-fixtures/phase12_procedural_preview_plan_20260608.json',
     'tools/world/phase12_procedural_preview_generator_20260608.ts',
     'engine/world-runtime/phase12_procedural_generation_hook_20260521.gd',
+    'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json',
+    'indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts',
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
     'apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
@@ -978,6 +980,31 @@ for term in [
     'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
 ]:
     assert term in procedural_preview_hook, f'Phase 12 procedural preview hook missing term: {term}'
+
+region_proposal_fixture = (ROOT / 'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase12.world_region_proposal_indexer_fixture.v1',
+    'LOCAL_WORLD_REGION_PROPOSAL_INDEXER_FIXTURE_NOT_CANONICAL',
+    'CANON_REGISTERED',
+    'GOVERNANCE_PROPOSAL_REGISTERED',
+    'REGION_EXPANSION',
+    'activationAuthority',
+    'settlementAuthority',
+]:
+    assert term in region_proposal_fixture, f'Phase 12 region proposal indexer fixture missing term: {term}'
+
+region_proposal_indexer = (ROOT / 'indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase12.world_region_proposal_indexer_diff.v1',
+    'non_canonical_world_region_proposal_indexer_mirror',
+    'Phase12WorldRegionProposalEventStore',
+    'decodePhase12WorldRegionOrProposalLog',
+    'GOVERNANCE_PROPOSAL_REGISTERED',
+    'REGION_EXPANSION',
+    'world_region_proposal_indexer_cannot_activate_regions_or_settle_locations',
+    'isPhase12WorldRegionProposalIndexerCanonicalAuthority',
+]:
+    assert term in region_proposal_indexer, f'Phase 12 region proposal indexer missing term: {term}'
 
 creator_content_cli = (ROOT / 'tools/content-validator/phase17_creator_content_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [

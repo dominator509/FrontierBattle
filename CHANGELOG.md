@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 12 Region Proposal Event Indexer
+- Added `phase12_region_proposal_indexer_fixture_20260608.json` plus `npm run world:region-proposal-index` for local rebuildable Region/Zone canon event and `REGION_EXPANSION` proposal ingestion.
+- The indexer emits deterministic non-canonical mirror diffs, decodes fixture/RPC-style logs, and blocks fixture authority claims before mirror output.
+- Kept live deployed coordinate-registry ingestion, on-chain activation/finality, production database persistence, platform QA, and external approvals external.
+
 ## 2026-06-08 - Phase 12 Procedural Preview Generator
 - Added `phase12_procedural_preview_plan_20260608.json` plus `npm run world:procedural-preview` for deterministic local procedural region preview generation.
 - The validator derives preview chunks, anchors, memory estimates, and replay-stable hashes while blocking canon, settlement, reward, unsafe generator authority, missing output validation, missing result hashes, and over-budget output.
