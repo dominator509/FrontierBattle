@@ -85,6 +85,10 @@ import {
   runPhase12CoordinateRegistryHookCli,
 } from "../tools/world/phase12_coordinate_registry_hook_validator_20260608";
 import {
+  buildPhase12TitleLocationHandoffPackage,
+  runPhase12TitleLocationHandoffPackageCli,
+} from "../tools/world/phase12_title_location_handoff_package_20260608";
+import {
   evaluatePhase12ContentAddressedAssetManifest,
   fetchPhase12WorldAssetPackage,
   parsePhase12ContentAddressedAssetManifest,
@@ -3329,6 +3333,98 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.zoneCount).toBe(2);
     expect(output.join("")).toContain("phase12.coordinate_registry_hook_check.v1");
     expect(output.join("")).toContain("non_canonical_phase12_coordinate_registry_hook_validator");
+  });
+
+  it("packages Phase 12 title location handoffs for governance execution only", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = buildPhase12TitleLocationHandoffPackage({
+      fixture,
+      titleRegistryAddress: "0x1234567890123456789012345678901234567890",
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase12.title_location_handoff_package.v1",
+      authority: "non_canonical_title_location_handoff_packager",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      settlementAuthority: false,
+      locationSettlementAuthority: false,
+      status: "ready",
+      handoffCount: 2,
+      callPackageCount: 2,
+      blockers: [],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "coordinate_fixture_validated",
+        "title_registry_address_valid",
+        "all_title_location_handoffs_packaged",
+        "call_package_hashes_emitted",
+      ]),
+    );
+    expect(report.warnings).toContain("title_location_handoff_package_is_not_location_finality");
+    expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.callPackages[0]).toMatchObject({
+      contractName: "TitleRegistry",
+      functionSignature: "setTitleLocation(bytes32,bytes32)",
+      requiredSigner: "governance",
+      callArgs: {
+        titleId: "0x1212121212121212121212121212121212121212121212121212121212121212",
+        locationId: "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      },
+    });
+    expect(report.callPackages[0]?.castCalldataCommand).toContain("setTitleLocation(bytes32,bytes32)");
+    expect(report.callPackages[0]?.castSendCommandTemplate).toContain("<governance-signer-profile>");
+    expect(report.callPackages.every((item) => item.packageHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+  });
+
+  it("blocks Phase 12 title location handoff packages without governance target or safe reviews", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const unsafe = JSON.parse(JSON.stringify(fixture));
+    unsafe.canonicalAuthority = true;
+    unsafe.titleLocationHandoffs[0].requiredReviews = ["validator_review"];
+    unsafe.titleLocationHandoffs[0].clientCanSettleLocation = true;
+    unsafe.titleLocationHandoffs[1].targetLocationId = "0x" + "9".repeat(64);
+
+    const report = buildPhase12TitleLocationHandoffPackage({ fixture: unsafe });
+
+    expect(report.status).toBe("blocked");
+    expect(report.callPackageCount).toBe(0);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "coordinate_fixture_blocked:fixture_claims_canonical_authority",
+        "coordinate_fixture_blocked:title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:indexer_mirror_confirmation",
+        "coordinate_fixture_blocked:title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:on_chain_title_registry_setTitleLocation",
+        "coordinate_fixture_blocked:title_location_handoff:safe_town_land_deed_location_preview:client_can_settle_location",
+        "title_registry_address_missing_or_invalid",
+        "handoff:safe_town_land_deed_location_preview:required_review_missing:indexer_mirror_confirmation",
+        "handoff:safe_town_land_deed_location_preview:required_review_missing:on_chain_title_registry_setTitleLocation",
+        "handoff:safe_town_land_deed_location_preview:client_location_settlement_boundary_missing",
+        "handoff:frontier_vehicle_title_location_preview:target_location_not_in_coordinate_fixture",
+      ]),
+    );
+  });
+
+  it("runs the Phase 12 title location handoff package CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase12TitleLocationHandoffPackageCli(
+      ["--title-registry", "0x1234567890123456789012345678901234567890", "--pretty"],
+      {
+        stdout: (text) => output.push(text),
+        stderr: (text) => errorOutput.push(text),
+      },
+    );
+
+    expect(report.status).toBe("ready");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase12.title_location_handoff_package.v1");
+    expect(output.join("")).toContain("non_canonical_title_location_handoff_packager");
+    expect(output.join("")).toContain("setTitleLocation(bytes32,bytes32)");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {

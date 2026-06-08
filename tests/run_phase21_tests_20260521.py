@@ -59,6 +59,7 @@ required = [
     'tools/world/phase12_content_addressed_asset_fetcher_20260608.ts',
     'content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json',
     'tools/world/phase12_coordinate_registry_hook_validator_20260608.ts',
+    'tools/world/phase12_title_location_handoff_package_20260608.ts',
     'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json',
     'indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts',
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
@@ -1244,6 +1245,20 @@ for term in [
     'coordinate_registry_hook_is_local_not_deployed',
 ]:
     assert term in coordinate_registry_tool, f'Phase 12 coordinate registry validator missing term: {term}'
+
+title_location_package_tool = (ROOT / 'tools/world/phase12_title_location_handoff_package_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase12.title_location_handoff_package.v1',
+    'non_canonical_title_location_handoff_packager',
+    'setTitleLocation(bytes32,bytes32)',
+    'title_location_handoff_package_is_not_location_finality',
+    'governance_signature_broadcast_and_chain_confirmation_remain_external',
+    'validator_indexer_review_required_before_title_location_execution',
+    'title_registry_address_missing_or_invalid',
+    'target_location_not_in_coordinate_fixture',
+    'locationSettlementAuthority: false',
+]:
+    assert term in title_location_package_tool, f'Phase 12 title location handoff package missing term: {term}'
 
 region_proposal_fixture = (ROOT / 'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 12 Title Location Handoff Package
+- Added `tools/world/phase12_title_location_handoff_package_20260608.ts`, `npm run world:title-location-package`, and `npm run test:world-title-location-package`.
+- The packager converts validated coordinate-registry title-location handoffs into deterministic `TitleRegistry.setTitleLocation(bytes32,bytes32)` governance call packages with cast command templates, required review checks, and hashes.
+- Extended Vitest plus Phase 12/21 validation while preserving governance signing, broadcast, on-chain confirmation, deployed indexer verification, canonical location finality, and platform/device approval as external evidence.
+
 ## 2026-06-08 - Phase 11 Species Readiness Manifest
 - Added `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json`, `tools/rpg/phase11_species_readiness_manifest_20260608.ts`, `npm run rpg:species-readiness`, and `npm run test:rpg-species-readiness`.
 - The validator checks every playable canon species against the Phase 06 canon package for sidegrade traits/drawbacks, avatar-rig metadata, equipment compatibility, environment rules, balance-budget caps, Starseed overlay handling, deterministic hashes, and no client official-trait/reward/environment authority.

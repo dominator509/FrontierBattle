@@ -28,6 +28,7 @@ required = [
     "tools/world/phase12_procedural_preview_generator_20260608.ts",
     "content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json",
     "tools/world/phase12_coordinate_registry_hook_validator_20260608.ts",
+    "tools/world/phase12_title_location_handoff_package_20260608.ts",
     "content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json",
     "tools/world/phase12_content_addressed_asset_fetcher_20260608.ts",
     "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json",
@@ -325,6 +326,20 @@ for marker in [
     "coordinate_registry_hook_is_local_not_deployed",
 ]:
     assert marker in coordinate_tool, f"Phase 12 coordinate registry hook validator missing marker: {marker}"
+
+title_location_package_tool = (ROOT / "tools/world/phase12_title_location_handoff_package_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase12.title_location_handoff_package.v1",
+    "non_canonical_title_location_handoff_packager",
+    "setTitleLocation(bytes32,bytes32)",
+    "title_location_handoff_package_is_not_location_finality",
+    "governance_signature_broadcast_and_chain_confirmation_remain_external",
+    "validator_indexer_review_required_before_title_location_execution",
+    "title_registry_address_missing_or_invalid",
+    "target_location_not_in_coordinate_fixture",
+    "locationSettlementAuthority: false",
+]:
+    assert marker in title_location_package_tool, f"Phase 12 title location handoff package missing marker: {marker}"
 
 region_proposal_fixture = json.loads((ROOT / "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json").read_text(encoding="utf-8"))
 assert region_proposal_fixture["schemaVersion"] == "phase12.world_region_proposal_indexer_fixture.v1"

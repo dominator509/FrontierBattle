@@ -6,6 +6,7 @@
 - Next phase: Phase 13 — Governance + User-Created Expansion System
 
 ## Added
+- 2026-06-08 follow-up: Phase 12 title location handoff package CLI for deterministic governance-only `TitleRegistry.setTitleLocation(bytes32,bytes32)` call packages from validated coordinate-registry handoffs.
 - Phase 12 roadmap and source-review log.
 - Large World + Map System specification.
 - World Region Format specification.
