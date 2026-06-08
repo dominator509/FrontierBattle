@@ -42,6 +42,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Extended public verification bundle reports/instructions with release evidence artifact counts, hashes, paths, authority boundaries, and a `Required Release Evidence` section for Phase 19 security evidence.
 - Extended platform-promotion validation, Vitest, and Phase 21 static validation so release evidence cannot disappear before public verification handoff. Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Indexer Monitor Title Probes
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 21 title get/by-owner latency probes alongside health, canon sync, settlement sync, and optional hosted settlement-validator health probes.
+- Added optional `--expect-title-id` / `--expect-title-owner` monitoring inputs so operators can prove a known rebuildable title mirror record and owner listing are visible on a local or hosted indexer URL while preserving URL redaction and non-canonical authority.
+- Extended Vitest and Phase 21 static validation. Remaining evidence gap after this pass: deployed monitoring evidence, production title records, hosted indexer deployment, production database/restore approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 11 PvP Anti-Farm XP Matrix
 - Added `content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json`, a local non-canonical fixture matrix for ranked PvP clean review, lootable-arena repeated-pair XP quarantine, and hostile-zone restricted-trust XP hold.
 - Added `tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts` plus `npm run rpg:pvp-anti-farm-xp` / `npm run test:rpg-pvp-anti-farm` to bind Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, enforce pair-event anti-farm checks, cap preview XP, quarantine repeated-pair XP, and block client official-XP/reward-settlement authority.
@@ -769,7 +774,7 @@ Contract deployment readiness was reduced locally:
 - Expanded Vitest coverage to prove ready indexer handoff generation, missing artifact/endpoint blockers, env fallback handling, and persisted report redaction.
 - Added `tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts` and `npm run indexer:database-dry-run` so operators can execute the Phase 08 canon-record and Phase 21 settlement/economy PostgreSQL migration/probe dry runs through one real Postgres transaction runner when database URL and backup evidence are configured.
 - Expanded Vitest coverage to prove combined database dry-run success, pre-transaction blocking, CLI persistence, runner cleanup, and database URL redaction.
-- Added `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor` so operators can probe deployed/local health, Phase 08 canon sync, and Phase 21 settlement sync endpoints with latency telemetry, alert routing, and target URL redaction.
+- Added `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` and `npm run indexer:monitor` so operators can probe deployed/local health, Phase 08 canon sync, Phase 21 settlement sync, and Phase 21 title get/by-owner endpoints with latency telemetry, optional expected title mirror checks, alert routing, and target URL redaction.
 - Expanded Vitest coverage to prove successful endpoint monitoring, missing-target blocking, CLI persistence, alert routing, and secret-safe output.
 - Added `tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts` and `npm run indexer:restore-drill` so operators can execute a backup SQL artifact against an isolated restore database target and verify required Phase 08 tables plus row counts.
 - Expanded Vitest coverage to prove restore execution reporting, missing-input blocking, CLI persistence, and restore database URL redaction.

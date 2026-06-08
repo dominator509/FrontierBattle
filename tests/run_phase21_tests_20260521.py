@@ -568,6 +568,21 @@ for term in [
 ]:
     assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing title expected-data term: {term}'
 
+indexer_monitor_tool = (ROOT / 'tools/indexer/phase21_indexer_monitor_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    '--expect-title-id',
+    '--expect-title-owner',
+    'phase21TitleGetLatency',
+    'phase21TitlesByOwnerLatency',
+    'expectedTitleData',
+    'collectLatencyStatus("phase21_title_get"',
+    'collectLatencyStatus("phase21_titles_by_owner"',
+    'phase21_expected_title_mirror_visible',
+    'phase21_expected_title_owner_mirror_visible',
+    'phase21_expected_title_mirror_is_monitor_probe_not_canonical',
+]:
+    assert term in indexer_monitor_tool, f'indexer monitor missing title expected-data term: {term}'
+
 contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.contract_deployment_evidence_audit.v1',

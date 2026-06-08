@@ -7,6 +7,12 @@ import {
 } from "../../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
 import { PHASE21_SETTLEMENT_SYNC_PATH } from "../../indexer/api/phase21_settlement_sync_endpoint_20260531";
 import {
+  PHASE21_TITLES_BY_OWNER_PATH,
+  PHASE21_TITLE_GET_PATH,
+  type Phase21TitleGetResponseBody,
+  type Phase21TitlesByOwnerResponseBody,
+} from "../../indexer/api/phase21_title_sync_endpoint_20260604";
+import {
   PHASE08_INDEXER_HEALTH_PATH,
   type Phase08IndexerHealthResponseBody,
 } from "../../indexer/observability/phase08_indexer_health_endpoint_20260524";
@@ -38,6 +44,9 @@ export interface Phase21IndexerMonitorReport {
   settlementValidatorHealth?: Phase21SettlementValidatorHealthProbeReport;
   phase08CanonSyncLatency?: Phase08IndexerQueryLatencyReport;
   phase21SettlementSyncLatency?: Phase08IndexerQueryLatencyReport;
+  phase21TitleGetLatency?: Phase08IndexerQueryLatencyReport;
+  phase21TitlesByOwnerLatency?: Phase08IndexerQueryLatencyReport;
+  expectedTitleData?: Phase21ExpectedTitleDataProbeReport;
   alertRouting: Phase08IndexerAlertRoutingResult;
   routedAlertCount: number;
 }
@@ -59,6 +68,16 @@ export interface Phase21SettlementValidatorHealthProbeReport {
   statusCode: number;
   readyForTraffic: boolean;
   policyLoaded: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase21ExpectedTitleDataProbeReport {
+  titleId: string;
+  owner: string;
+  getFound: boolean;
+  ownerFound: boolean;
   checks: string[];
   blockers: string[];
   warnings: string[];
@@ -93,6 +112,8 @@ interface ParsedArgs {
   failAfterMs: number;
   alertRouteId: string;
   alertMinimumSeverity: Phase18TelemetrySeverity;
+  expectedTitleId?: string;
+  expectedTitleOwner?: string;
   outputPath?: string;
   pretty: boolean;
 }
@@ -102,7 +123,7 @@ const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -126,6 +147,8 @@ export async function runPhase21IndexerMonitorCli(
       failAfterMs: parsed.failAfterMs,
       alertRouteId: parsed.alertRouteId,
       alertMinimumSeverity: parsed.alertMinimumSeverity,
+      expectedTitleId: parsed.expectedTitleId,
+      expectedTitleOwner: parsed.expectedTitleOwner,
     },
     io,
   );
@@ -147,6 +170,8 @@ export async function buildPhase21IndexerMonitorReport(
     failAfterMs: number;
     alertRouteId: string;
     alertMinimumSeverity: Phase18TelemetrySeverity;
+    expectedTitleId?: string;
+    expectedTitleOwner?: string;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -233,6 +258,57 @@ export async function buildPhase21IndexerMonitorReport(
   });
   telemetryReports.push(phase21SettlementSyncLatency.telemetry);
 
+  const titleIdForProbe = input.expectedTitleId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
+  const ownerForProbe = input.expectedTitleOwner ?? "0x0000000000000000000000000000000000000000";
+  const phase21TitleGetProbe = await probeQueryLatencyWithBody({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE21_TITLE_GET_PATH,
+      body: {
+        chainId: input.chainId,
+        titleId: titleIdForProbe,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase21TitleGetProbe.report.telemetry);
+
+  const phase21TitlesByOwnerProbe = await probeQueryLatencyWithBody({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE21_TITLES_BY_OWNER_PATH,
+      body: {
+        chainId: input.chainId,
+        owner: ownerForProbe,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase21TitlesByOwnerProbe.report.telemetry);
+
+  const expectedTitleData =
+    input.expectedTitleId && input.expectedTitleOwner
+      ? evaluateExpectedTitleData({
+          titleId: input.expectedTitleId,
+          owner: input.expectedTitleOwner,
+          titleGetBody: phase21TitleGetProbe.body,
+          titlesByOwnerBody: phase21TitlesByOwnerProbe.body,
+        })
+      : undefined;
+  if (expectedTitleData) {
+    checks.push(...expectedTitleData.checks);
+    blockers.push(...expectedTitleData.blockers);
+    warnings.push(...expectedTitleData.warnings);
+  } else {
+    checks.push("phase21_title_expected_data_optional_not_configured");
+  }
+
   const alertRouting = routePhase08IndexerAlerts({
     alertingConfigured: true,
     routes: [
@@ -249,12 +325,19 @@ export async function buildPhase21IndexerMonitorReport(
   warnings.push(...alertRouting.warnings.map((warning) => `alert:${warning}`));
   collectLatencyStatus("phase08_canon_sync", phase08CanonSyncLatency, checks, blockers, warnings);
   collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncLatency, checks, blockers, warnings);
+  collectLatencyStatus("phase21_title_get", phase21TitleGetProbe.report, checks, blockers, warnings);
+  collectLatencyStatus("phase21_titles_by_owner", phase21TitlesByOwnerProbe.report, checks, blockers, warnings);
 
   return {
     schemaVersion: "phase21.indexer_monitor.v1",
     authority: "non_canonical_indexer_monitor",
     canonicalAuthority: false,
-    status: chooseStatus(blockers, warnings, [phase08CanonSyncLatency.status, phase21SettlementSyncLatency.status]),
+    status: chooseStatus(blockers, warnings, [
+      phase08CanonSyncLatency.status,
+      phase21SettlementSyncLatency.status,
+      phase21TitleGetProbe.report.status,
+      phase21TitlesByOwnerProbe.report.status,
+    ]),
     targetBaseUrlRedacted: redactUrl(baseUrl),
     settlementValidatorBaseUrlRedacted: settlementValidatorBaseUrl ? redactUrl(settlementValidatorBaseUrl) : undefined,
     checks,
@@ -264,6 +347,9 @@ export async function buildPhase21IndexerMonitorReport(
     settlementValidatorHealth,
     phase08CanonSyncLatency,
     phase21SettlementSyncLatency,
+    phase21TitleGetLatency: phase21TitleGetProbe.report,
+    phase21TitlesByOwnerLatency: phase21TitlesByOwnerProbe.report,
+    expectedTitleData,
     alertRouting,
     routedAlertCount: alertRouting.routedAlerts.length,
   };
@@ -364,6 +450,69 @@ async function probeQueryLatency(input: {
   }).run();
 }
 
+async function probeQueryLatencyWithBody(input: {
+  baseUrl: string;
+  io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">;
+  request: Phase08VerifiedCanonSyncHttpRequest;
+  warnAfterMs: number;
+  failAfterMs: number;
+}): Promise<{ report: Phase08IndexerQueryLatencyReport; body: unknown }> {
+  let body: unknown;
+  const endpoint = {
+    handle: async (request: Phase08VerifiedCanonSyncHttpRequest): Promise<Phase08VerifiedCanonSyncHttpResponse> => {
+      const response = await input.io.requestJson({
+        method: request.method,
+        url: joinUrl(input.baseUrl, request.path),
+        body: request.body,
+      });
+      body = response.body;
+      return {
+        statusCode: response.statusCode,
+        headers: response.headers,
+        body: response.body as Phase08VerifiedCanonSyncHttpResponse["body"],
+      };
+    },
+  };
+  const report = await new Phase08IndexerQueryLatencyProbe({
+    endpoint,
+    request: input.request,
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+    now: input.io.now,
+  }).run();
+  return { report, body };
+}
+
+function evaluateExpectedTitleData(input: {
+  titleId: string;
+  owner: string;
+  titleGetBody: unknown;
+  titlesByOwnerBody: unknown;
+}): Phase21ExpectedTitleDataProbeReport {
+  const titleId = input.titleId.toLowerCase();
+  const owner = input.owner.toLowerCase();
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["phase21_expected_title_mirror_is_monitor_probe_not_canonical"];
+  const titleGet = isTitleGetResponseBody(input.titleGetBody) ? input.titleGetBody : undefined;
+  const titlesByOwner = isTitlesByOwnerResponseBody(input.titlesByOwnerBody) ? input.titlesByOwnerBody : undefined;
+  const getFound = titleGet?.found === true && titleGet.title?.titleId.toLowerCase() === titleId;
+  const ownerMatches = getFound && titleGet?.title?.owner.toLowerCase() === owner;
+  const ownerFound =
+    titlesByOwner?.titles.some((title) => title.titleId.toLowerCase() === titleId && title.owner.toLowerCase() === owner) ??
+    false;
+
+  if (!titleGet) blockers.push("phase21_expected_title_get_response_invalid");
+  else if (getFound && ownerMatches) checks.push("phase21_expected_title_mirror_visible");
+  else blockers.push("phase21_expected_title_mirror_missing");
+
+  if (!titlesByOwner) blockers.push("phase21_expected_titles_by_owner_response_invalid");
+  else if (ownerFound) checks.push("phase21_expected_title_owner_mirror_visible");
+  else blockers.push("phase21_expected_title_owner_mirror_missing");
+
+  return { titleId, owner, getFound: getFound && ownerMatches, ownerFound, checks, blockers, warnings };
+}
+
 function collectLatencyStatus(
   prefix: string,
   report: Phase08IndexerQueryLatencyReport,
@@ -403,6 +552,7 @@ function chooseStatus(
 function isAuthorityBoundaryWarning(warning: string): boolean {
   return (
     warning === "indexer_monitor_is_not_canonical_chain_or_database_authority" ||
+    warning === "phase21_expected_title_mirror_is_monitor_probe_not_canonical" ||
     warning === "settlement_validator_is_prebroadcast_not_chain_authority" ||
     warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority"
   );
@@ -435,6 +585,8 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     else if (arg === "--fail-after-ms") parsed.failAfterMs = parseNonNegativeInteger(value, "fail-after-ms");
     else if (arg === "--alert-route-id") parsed.alertRouteId = value;
     else if (arg === "--alert-min-severity") parsed.alertMinimumSeverity = parseSeverity(value);
+    else if (arg === "--expect-title-id") parsed.expectedTitleId = parseBytes32(value, "expect-title-id");
+    else if (arg === "--expect-title-owner") parsed.expectedTitleOwner = parseAddress(value, "expect-title-owner");
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
@@ -442,6 +594,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 
   if (parsed.failAfterMs < parsed.warnAfterMs) {
     throw new CliUsageError("fail-after-ms must be greater than or equal to warn-after-ms");
+  }
+  if ((parsed.expectedTitleId && !parsed.expectedTitleOwner) || (!parsed.expectedTitleId && parsed.expectedTitleOwner)) {
+    throw new CliUsageError("--expect-title-id and --expect-title-owner must be provided together");
   }
   return parsed;
 }
@@ -463,6 +618,18 @@ function parseNonNegativeInteger(value: string, name: string): number {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 0) throw new CliUsageError(`${name} must be a non-negative integer`);
   return parsed;
+}
+
+function parseBytes32(value: string, name: string): string {
+  const normalized = value.toLowerCase();
+  if (!/^0x[0-9a-f]{64}$/.test(normalized)) throw new CliUsageError(`${name} must be a bytes32 hex value`);
+  return normalized;
+}
+
+function parseAddress(value: string, name: string): string {
+  const normalized = value.toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(normalized)) throw new CliUsageError(`${name} must be a 0x address`);
+  return normalized;
 }
 
 function isHealthResponseBody(value: unknown): value is Phase08IndexerHealthResponseBody {
@@ -489,6 +656,30 @@ function isSettlementValidatorHealthResponseBody(value: unknown): value is Phase
     body.canonicalAuthority === false &&
     Array.isArray(body.checks) &&
     Array.isArray(body.blockers) &&
+    Array.isArray(body.warnings)
+  );
+}
+
+function isTitleGetResponseBody(value: unknown): value is Phase21TitleGetResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase21TitleGetResponseBody>;
+  return (
+    body.authority === "non_canonical_title_indexer_api" &&
+    body.endpoint === PHASE21_TITLE_GET_PATH &&
+    body.canonicalAuthority === false &&
+    typeof body.found === "boolean" &&
+    Array.isArray(body.warnings)
+  );
+}
+
+function isTitlesByOwnerResponseBody(value: unknown): value is Phase21TitlesByOwnerResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase21TitlesByOwnerResponseBody>;
+  return (
+    body.authority === "non_canonical_title_indexer_api" &&
+    body.endpoint === PHASE21_TITLES_BY_OWNER_PATH &&
+    body.canonicalAuthority === false &&
+    Array.isArray(body.titles) &&
     Array.isArray(body.warnings)
   );
 }

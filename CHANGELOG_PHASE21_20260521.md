@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Indexer Monitor Title Probes
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 21 title get/by-owner latency probes.
+- Added optional `--expect-title-id` / `--expect-title-owner` checks so operator monitoring can verify a known rebuildable title mirror record and owner listing on local or hosted indexer URLs.
+- Extended Vitest and Phase 21 validation while preserving production title records, deployed monitor evidence, hosted services, and release approval as external evidence.
+
 ## 2026-06-08 - Phase 20 Promotion Security Evidence Binding
 - Added `--security-evidence-package` / `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON` to the one-shot Godot promotion pipeline so Phase 19 security evidence is present before signed-artifact, verification-bundle, and platform-promotion stages.
 - The Godot platform-promotion evidence validator now blocks manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest`.

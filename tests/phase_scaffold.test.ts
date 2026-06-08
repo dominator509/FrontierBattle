@@ -4493,6 +4493,8 @@ describe("Phase scaffold authority boundaries", () => {
       records: [buildPersistedPhase08Record({ recordId: "monitor-region", status: "ACTIVE", blockNumber: 200 })],
     });
     const calls: Phase21IndexerMonitorHttpRequest[] = [];
+    const expectedTitleId = "0x" + "9".repeat(64);
+    const expectedTitleOwner = "0x0000000000000000000000000000000000000009";
     const report = await buildPhase21IndexerMonitorReport(
       {
         baseUrl: "https://indexer:secret-token@indexer.example/frontier/",
@@ -4502,9 +4504,11 @@ describe("Phase scaffold authority boundaries", () => {
         failAfterMs: 100,
         alertRouteId: "indexer-ops",
         alertMinimumSeverity: "info",
+        expectedTitleId,
+        expectedTitleOwner,
       },
       {
-        now: steppedClock([1_000, 1_040, 2_000, 2_045]),
+        now: steppedClock([1_000, 1_040, 2_000, 2_045, 3_000, 3_042, 4_000, 4_043]),
         requestJson: async (request) => {
           calls.push(request);
           return monitorResponseForRequest(request, healthReport.telemetry);
@@ -4519,7 +4523,7 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       targetBaseUrlRedacted: "https://<redacted>@indexer.example/frontier",
       settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
-      routedAlertCount: 3,
+      routedAlertCount: 5,
     });
     expect(report.health).toMatchObject({
       endpoint: PHASE08_INDEXER_HEALTH_PATH,
@@ -4530,6 +4534,17 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.phase08CanonSyncLatency?.status).toBe("passed");
     expect(report.phase21SettlementSyncLatency?.status).toBe("passed");
+    expect(report.phase21TitleGetLatency?.status).toBe("passed");
+    expect(report.phase21TitlesByOwnerLatency?.status).toBe("passed");
+    expect(report.expectedTitleData).toMatchObject({
+      titleId: expectedTitleId,
+      owner: expectedTitleOwner,
+      getFound: true,
+      ownerFound: true,
+    });
+    expect(report.checks).toContain("phase21_expected_title_mirror_visible");
+    expect(report.checks).toContain("phase21_expected_title_owner_mirror_visible");
+    expect(report.warnings).toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
     expect(report.settlementValidatorHealth).toMatchObject({
       endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
       statusCode: 200,
@@ -4540,13 +4555,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.alertRouting.routedAlerts.map((alert) => alert.contextSummary.queryPath).filter(Boolean)).toEqual([
       PHASE08_VERIFIED_CANON_SYNC_PATH,
       PHASE21_SETTLEMENT_SYNC_PATH,
+      PHASE21_TITLE_GET_PATH,
+      PHASE21_TITLES_BY_OWNER_PATH,
     ]);
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       "/frontier/phase08/indexer/health",
       "/ops/phase21/settlement-validator/health",
       "/frontier/phase08/verified-canon/sync",
       "/frontier/phase21/settlement/sync",
+      "/frontier/phase21/title/get",
+      "/frontier/phase21/title/by-owner",
     ]);
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLE_GET_PATH))?.body).toMatchObject({
+      titleId: expectedTitleId,
+    });
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLES_BY_OWNER_PATH))?.body).toMatchObject({
+      owner: expectedTitleOwner,
+    });
     expect(JSON.stringify(report)).not.toContain("secret-token");
     expect(JSON.stringify(report)).not.toContain("validator-secret");
   });
@@ -4609,7 +4634,7 @@ describe("Phase scaffold authority boundaries", () => {
             INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
             SETTLEMENT_VALIDATOR_BASE_URL: "https://validator-user:validator-secret@validator.example",
           },
-          now: steppedClock([3_000, 3_010, 4_000, 4_011]),
+          now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013]),
         },
       );
       const persisted = await readFile(outputPath, "utf8");
@@ -16680,6 +16705,49 @@ function monitorResponseForRequest(
       body: {
         authority: "non_canonical_indexer_api",
         ok: true,
+      },
+    };
+  }
+  if (path.endsWith(PHASE21_TITLE_GET_PATH)) {
+    const body = request.body as { titleId?: string } | undefined;
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_title_indexer_api",
+        endpoint: PHASE21_TITLE_GET_PATH,
+        found: body?.titleId === "0x" + "9".repeat(64),
+        canonicalAuthority: false,
+        title:
+          body?.titleId === "0x" + "9".repeat(64)
+            ? {
+                titleId: "0x" + "9".repeat(64),
+                owner: "0x0000000000000000000000000000000000000009",
+              }
+            : undefined,
+        warnings: ["title_api_is_rebuildable_not_canonical"],
+      },
+    };
+  }
+  if (path.endsWith(PHASE21_TITLES_BY_OWNER_PATH)) {
+    const body = request.body as { owner?: string } | undefined;
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_title_indexer_api",
+        endpoint: PHASE21_TITLES_BY_OWNER_PATH,
+        canonicalAuthority: false,
+        titles:
+          body?.owner === "0x0000000000000000000000000000000000000009"
+            ? [
+                {
+                  titleId: "0x" + "9".repeat(64),
+                  owner: "0x0000000000000000000000000000000000000009",
+                },
+              ]
+            : [],
+        warnings: ["title_api_is_rebuildable_not_canonical"],
       },
     };
   }

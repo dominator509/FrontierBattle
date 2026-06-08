@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Indexer Monitor Title Probes
+- Extended `indexer:monitor` with Phase 21 title get/by-owner latency probes.
+- Added optional `--expect-title-id` / `--expect-title-owner` expected-data checks so local or hosted indexer monitoring can prove a known title mirror record and owner listing are visible.
+- Kept the report non-canonical with URL redaction; deployed monitoring evidence and production title records remain external.
+
 ## 2026-06-08 - Phase 20 Public Verification Release Evidence Binding
 - Carried release evidence artifacts from release manifests into signed-artifact evidence as evidence-only refs.
 - Public verification bundles now include release evidence counts, hashes, paths, authority boundaries, and a Required Release Evidence section for Phase 19 security evidence.
