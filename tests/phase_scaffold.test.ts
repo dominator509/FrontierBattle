@@ -63,6 +63,14 @@ import {
   runPhase12RegionContentBreadthMatrixCli,
 } from "../tools/world/phase12_region_content_breadth_matrix_20260606";
 import {
+  buildPhase12ProceduralPreviewOutput,
+  evaluatePhase12ProceduralPreviewPlan,
+  parsePhase12ProceduralPreviewPlan,
+  PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH,
+  PHASE12_REQUIRED_PROCEDURAL_ANCHOR_KINDS,
+  runPhase12ProceduralPreviewCli,
+} from "../tools/world/phase12_procedural_preview_generator_20260608";
+import {
   evaluatePhase11RpgBalanceMatrix,
   parsePhase11RpgBalanceMatrix,
   PHASE11_REQUIRED_RPG_BALANCE_CASES,
@@ -2491,6 +2499,85 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase12.region_content_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase12_region_content_breadth_matrix_20260606");
+  });
+
+  it("validates Phase 12 procedural preview generation", () => {
+    const plan = parsePhase12ProceduralPreviewPlan(readFileSync(PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH, "utf8"));
+    const output = buildPhase12ProceduralPreviewOutput(plan);
+    const replay = buildPhase12ProceduralPreviewOutput(plan);
+    const report = evaluatePhase12ProceduralPreviewPlan(plan);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase12.procedural_preview_check.v1",
+      authority: "non_canonical_phase12_procedural_preview_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      planId: "phase12_procedural_preview_plan_20260608",
+      chunkCount: 9,
+      tileCount: 144,
+      blockers: [],
+    });
+    expect(output.previewHash).toBe(replay.previewHash);
+    expect(output.previewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(output.authority).toBe("PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL");
+    expect(output.canonicalAuthority).toBe(false);
+    expect(output.settlementAuthority).toBe(false);
+    expect(output.walkableTileCount).toBeGreaterThanOrEqual(plan.constraints.minWalkableTiles);
+    expect(output.memoryEstimateBytes).toBeLessThanOrEqual(plan.constraints.memoryBudgetBytes);
+    for (const anchorKind of PHASE12_REQUIRED_PROCEDURAL_ANCHOR_KINDS) {
+      expect(output.anchorKinds).toContain(anchorKind);
+    }
+    expect(report.checks).toContain("procedural_preview_hash_deterministic");
+    expect(report.checks).toContain("procedural_preview_result_hash_present");
+    expect(report.warnings).toContain("procedural_preview_requires_protocol_approval");
+  });
+
+  it("blocks Phase 12 procedural preview plans with unsafe authority or output policy", () => {
+    const plan = parsePhase12ProceduralPreviewPlan(readFileSync(PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH, "utf8"));
+    const unsafePlan = JSON.parse(JSON.stringify(plan));
+    unsafePlan.canonicalAuthority = true;
+    unsafePlan.settlementAuthority = true;
+    unsafePlan.generator.authority = "canonical_generator";
+    unsafePlan.generator.requiresProtocolApproval = false;
+    unsafePlan.activationPolicy.requiresOutputValidation = false;
+    unsafePlan.activationPolicy.requiresResultHash = false;
+    unsafePlan.activationPolicy.clientCanRegisterCanonRegion = true;
+    unsafePlan.activationPolicy.clientCanSettleLocation = true;
+    unsafePlan.activationPolicy.clientCanMintRewards = true;
+    unsafePlan.constraints.requiredAnchorKinds = ["safe_return"];
+    unsafePlan.constraints.memoryBudgetBytes = 1;
+
+    const report = evaluatePhase12ProceduralPreviewPlan(unsafePlan);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "plan_claims_canonical_authority",
+        "plan_claims_settlement_authority",
+        "generator_not_local_preview_only",
+        "generator_protocol_approval_boundary_missing",
+        "output_validation_missing",
+        "result_hash_missing",
+        "client_region_registration_allowed",
+        "client_location_settlement_allowed",
+        "client_reward_minting_allowed",
+        "required_anchor_kind_missing:encounter",
+        "generated_memory_budget_exceeded",
+      ]),
+    );
+  });
+
+  it("runs the Phase 12 procedural preview CLI", async () => {
+    const output: string[] = [];
+    const report = await runPhase12ProceduralPreviewCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output.join("")).toContain("phase12.procedural_preview_check.v1");
+    expect(output.join("")).toContain("phase12_procedural_preview_plan_20260608");
   });
 
   it("validates Phase 21 world streaming stress matrix coverage", () => {

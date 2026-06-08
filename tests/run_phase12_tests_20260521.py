@@ -24,6 +24,8 @@ required = [
     "tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
     "content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json",
     "tools/world/phase12_region_content_breadth_matrix_20260606.ts",
+    "content/world-fixtures/phase12_procedural_preview_plan_20260608.json",
+    "tools/world/phase12_procedural_preview_generator_20260608.ts",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 12 files: {missing}"
@@ -186,4 +188,48 @@ for marker in [
 ]:
     assert marker in content_tool, f"Phase 12 content breadth validator missing marker: {marker}"
 
-print("Phase 12 validation passed: 8 check groups passed.")
+procedural_plan = json.loads((ROOT / "content/world-fixtures/phase12_procedural_preview_plan_20260608.json").read_text(encoding="utf-8"))
+assert procedural_plan["schemaVersion"] == "phase12.procedural_preview_plan.v1"
+assert procedural_plan["authority"] == "LOCAL_PROCEDURAL_PREVIEW_NOT_CANONICAL"
+assert procedural_plan["canonicalAuthority"] is False
+assert procedural_plan["settlementAuthority"] is False
+assert procedural_plan["generator"]["authority"] == "local_preview_only"
+assert procedural_plan["generator"]["requiresProtocolApproval"] is True
+assert procedural_plan["activationPolicy"]["requiresOutputValidation"] is True
+assert procedural_plan["activationPolicy"]["requiresResultHash"] is True
+assert procedural_plan["activationPolicy"]["requiresProtocolApprovedGeneratorVersion"] is True
+assert procedural_plan["activationPolicy"]["clientCanRegisterCanonRegion"] is False
+assert procedural_plan["activationPolicy"]["clientCanSettleLocation"] is False
+assert procedural_plan["activationPolicy"]["clientCanMintRewards"] is False
+assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", procedural_plan["generator"]["inputHash"]), "procedural generator input hash invalid"
+for anchor_kind in ["safe_return", "encounter", "poi", "map_event"]:
+    assert anchor_kind in procedural_plan["constraints"]["requiredAnchorKinds"], f"procedural preview missing anchor kind: {anchor_kind}"
+
+procedural_tool = (ROOT / "tools/world/phase12_procedural_preview_generator_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase12.procedural_preview_check.v1",
+    "non_canonical_phase12_procedural_preview_validator",
+    "buildPhase12ProceduralPreviewOutput",
+    "procedural_preview_hash_deterministic",
+    "generator_protocol_approval_boundary_missing",
+    "client_region_registration_allowed",
+    "client_location_settlement_allowed",
+    "generated_anchor_coverage_missing",
+    "PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL",
+]:
+    assert marker in procedural_tool, f"Phase 12 procedural preview tool missing marker: {marker}"
+
+procedural_hook = (ROOT / f"engine/world-runtime/phase12_procedural_generation_hook_{VER}.gd").read_text(encoding="utf-8")
+for marker in [
+    "build_local_procedural_preview",
+    "procedural_preview_validation_snapshot",
+    "phase12.procedural_preview_output.v1",
+    "phase12.procedural_preview_check.v1",
+    "CLIENT_PROCEDURAL_PREVIEW_VALIDATOR_NOT_CANONICAL",
+    "PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL",
+    "procedural_preview_requires_protocol_approval",
+    "client_region_registration_allowed",
+]:
+    assert marker in procedural_hook, f"Phase 12 procedural generation hook missing marker: {marker}"
+
+print("Phase 12 validation passed: 9 check groups passed.")

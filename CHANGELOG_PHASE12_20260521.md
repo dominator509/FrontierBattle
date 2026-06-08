@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-08 - Local Procedural Preview Generator
+- Added `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` and `tools/world/phase12_procedural_preview_generator_20260608.ts`.
+- Extended `engine/world-runtime/phase12_procedural_generation_hook_20260521.gd` with local preview generation and validation snapshots for deterministic chunk/tile/anchor output.
+- Kept canonical procedural region activation, protocol-approved generator versions, deployed content hosting, device performance proof, and location settlement external.
+
 ## 2026-06-07 - Local Combat Session Lifecycle
 - Extended `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd` with local combat-session launch, return, and lifecycle snapshots for encounter anchors.
 - Added deterministic handoff, launch, return, and lifecycle hashes while preserving validator/indexer/on-chain review requirements before rewards, progression, or location settlement can become official.
@@ -35,6 +40,6 @@
 - Production map rendering.
 - Live region governance approval.
 - Live blockchain coordinate registry deployment.
-- Production procedural generation.
+- Protocol-approved production procedural generation.
 - Production minimap UI.
 - Real land-claim, shop, vehicle, ship, base, and storage settlement.

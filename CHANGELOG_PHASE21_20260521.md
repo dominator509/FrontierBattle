@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 12 Procedural Preview Generator
+- Added `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` and `tools/world/phase12_procedural_preview_generator_20260608.ts`.
+- The generator produces deterministic local preview chunks, anchor coverage, memory estimates, and replay-stable preview hashes while blocking canon, settlement, reward, unsafe generator authority, missing validation, and over-budget output.
+- Extended Phase 12/21 validation plus the Godot procedural generation hook while preserving protocol-approved canonical generator activation, deployed content hosting, device performance proof, location settlement, and platform approval as external evidence.
+
 ## 2026-06-08 - Phase 14 Native Icon Atlas
 - Added `content/visual-fixtures/phase14_native_icon_atlas_20260608.json` and `tools/visual/phase14_native_icon_atlas_cli_20260608.ts`.
 - The validator covers every Phase 14 warning/status icon concept and blocks missing concepts, authority drift, color-only indicators, registry key mismatch, missing display rules, and non-local review statuses.

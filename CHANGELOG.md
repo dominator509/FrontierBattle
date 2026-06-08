@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 12 Procedural Preview Generator
+- Added `phase12_procedural_preview_plan_20260608.json` plus `npm run world:procedural-preview` for deterministic local procedural region preview generation.
+- The validator derives preview chunks, anchors, memory estimates, and replay-stable hashes while blocking canon, settlement, reward, unsafe generator authority, missing output validation, missing result hashes, and over-budget output.
+- Extended the Godot procedural generation hook with local preview/snapshot APIs while keeping protocol-approved canonical generator activation, deployed hosting, device performance proof, location settlement, and platform approval external.
+
 ## 2026-06-08 - Phase 14 Native Icon Atlas
 - Added `phase14_native_icon_atlas_20260608.json` plus `npm run visual:native-icon-atlas` for local non-final-art icon coverage across Phase 14 warning/status concepts.
 - The validator blocks missing required concepts, final-art/canon/settlement authority claims, color-only display drift, registry key mismatch, missing display rules, and non-local review statuses.

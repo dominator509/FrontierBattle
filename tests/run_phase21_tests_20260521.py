@@ -46,6 +46,9 @@ required = [
     'engine/world-runtime/phase12_chunk_streamer_20260521.gd',
     'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json',
     'tools/world/phase12_region_content_breadth_matrix_20260606.ts',
+    'content/world-fixtures/phase12_procedural_preview_plan_20260608.json',
+    'tools/world/phase12_procedural_preview_generator_20260608.ts',
+    'engine/world-runtime/phase12_procedural_generation_hook_20260521.gd',
     'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts',
     'apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd',
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
@@ -938,6 +941,43 @@ for term in [
     'matrix_policy_allows_client_location_settlement',
 ]:
     assert term in region_content_tool, f'Phase 12 region content breadth validator missing term: {term}'
+
+procedural_preview_plan = (ROOT / 'content/world-fixtures/phase12_procedural_preview_plan_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase12.procedural_preview_plan.v1',
+    'LOCAL_PROCEDURAL_PREVIEW_NOT_CANONICAL',
+    'local_preview_only',
+    'requiresProtocolApproval',
+    'clientCanRegisterCanonRegion',
+    'clientCanSettleLocation',
+    'procedural_preview_requires_protocol_approval',
+]:
+    assert term in procedural_preview_plan, f'Phase 12 procedural preview plan missing term: {term}'
+
+procedural_preview_tool = (ROOT / 'tools/world/phase12_procedural_preview_generator_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase12.procedural_preview_check.v1',
+    'non_canonical_phase12_procedural_preview_validator',
+    'buildPhase12ProceduralPreviewOutput',
+    'procedural_preview_hash_deterministic',
+    'generator_protocol_approval_boundary_missing',
+    'client_region_registration_allowed',
+    'client_location_settlement_allowed',
+    'generated_anchor_coverage_missing',
+    'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
+]:
+    assert term in procedural_preview_tool, f'Phase 12 procedural preview validator missing term: {term}'
+
+procedural_preview_hook = (ROOT / 'engine/world-runtime/phase12_procedural_generation_hook_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'build_local_procedural_preview',
+    'procedural_preview_validation_snapshot',
+    'phase12.procedural_preview_output.v1',
+    'phase12.procedural_preview_check.v1',
+    'CLIENT_PROCEDURAL_PREVIEW_VALIDATOR_NOT_CANONICAL',
+    'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
+]:
+    assert term in procedural_preview_hook, f'Phase 12 procedural preview hook missing term: {term}'
 
 creator_content_cli = (ROOT / 'tools/content-validator/phase17_creator_content_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [

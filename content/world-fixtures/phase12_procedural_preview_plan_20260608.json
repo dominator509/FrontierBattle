@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "phase12.procedural_preview_plan.v1",
+  "planId": "phase12_procedural_preview_plan_20260608",
+  "authority": "LOCAL_PROCEDURAL_PREVIEW_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "sourceManifestRef": "content/world-fixtures/dev_region_manifest_phase12_20260521.json",
+  "baseChunkRef": "content/world-fixtures/dev_chunk_phase12_20260521.json",
+  "generator": {
+    "generatorId": "phase12_local_region_seed_preview",
+    "generatorVersion": "20260608",
+    "seed": "dev_region_borderlands_seed_20260608",
+    "inputHash": "sha256:1200000000000000000000000000000000000000000000000000000020260608",
+    "authority": "local_preview_only",
+    "requiresProtocolApproval": true
+  },
+  "activationPolicy": {
+    "requiresOutputValidation": true,
+    "requiresResultHash": true,
+    "requiresProtocolApprovedGeneratorVersion": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanSettleLocation": false,
+    "clientCanMintRewards": false
+  },
+  "constraints": {
+    "chunkRadius": 1,
+    "chunkSize": 4,
+    "maxChunks": 9,
+    "minWalkableTiles": 72,
+    "memoryBudgetBytes": 262144,
+    "requiredAnchorKinds": ["safe_return", "encounter", "poi", "map_event"],
+    "allowedTerrain": ["stone_road", "grass", "ruin_floor", "shallow_water", "wall"],
+    "allowedSafety": ["safe", "hostile", "hardcore"]
+  },
+  "expectedOutput": {
+    "chunkCount": 9,
+    "tileCount": 144,
+    "anchorKindCount": 4,
+    "warnings": ["procedural_preview_requires_protocol_approval", "client_cache_not_canonical"]
+  }
+}
