@@ -434,6 +434,38 @@ for term in [
 ]:
     assert term in phase14_visual_asset_fetcher, f'Phase 14 visual asset fetcher missing term: {term}'
 
+phase14_native_icon_atlas = (ROOT / 'content/visual-fixtures/phase14_native_icon_atlas_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase14.native_icon_atlas.v1',
+    'LOCAL_NATIVE_ICON_ATLAS_NOT_FINAL_ART',
+    'icon_plus_label_plus_tooltip_not_color_only',
+    'local_native_review_asset',
+    'finalArtAuthority',
+]:
+    assert term in phase14_native_icon_atlas, f'Phase 14 native icon atlas missing term: {term}'
+
+phase14_native_icon_tool = (ROOT / 'tools/visual/phase14_native_icon_atlas_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE14_REQUIRED_ICON_CONCEPTS',
+    'phase14.native_icon_atlas_check.v1',
+    'non_canonical_native_icon_atlas_validator',
+    'atlas_missing_required_icon_concepts',
+    'atlas_claims_final_art_authority',
+    'icon_registry_key_mismatch',
+    'native_icon_atlas_display_rules_verified',
+]:
+    assert term in phase14_native_icon_tool, f'Phase 14 native icon atlas validator missing term: {term}'
+
+phase14_icon_registry = (ROOT / 'engine/visual-runtime/phase14_icon_registry_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'ATLAS_ENTRIES',
+    'icon_atlas_snapshot',
+    'phase14.native_icon_registry_snapshot.v1',
+    'LOCAL_NATIVE_ICON_REGISTRY_NOT_FINAL_ART',
+    'final_art_authority',
+]:
+    assert term in phase14_icon_registry, f'Phase 14 icon registry missing native atlas term: {term}'
+
 device_accessibility_matrix = (ROOT / 'content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.device_accessibility_matrix.v1',

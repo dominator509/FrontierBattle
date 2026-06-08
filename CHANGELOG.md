@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 14 Native Icon Atlas
+- Added `phase14_native_icon_atlas_20260608.json` plus `npm run visual:native-icon-atlas` for local non-final-art icon coverage across Phase 14 warning/status concepts.
+- The validator blocks missing required concepts, final-art/canon/settlement authority claims, color-only display drift, registry key mismatch, missing display rules, and non-local review statuses.
+- Extended the Godot icon registry with a deterministic atlas snapshot while keeping final icon art approval, production asset hosting, real-device accessibility review, platform UX review, and signed exports external.
+
 ## 2026-06-08 - Phase 11 RPG Balance Matrix
 - Added `phase11_rpg_balance_matrix_20260608.json` plus `npm run rpg:balance-matrix` for local XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation cap validation.
 - The validator recomputes progression-balance previews and blocks formula drift, missing required tuning cases, cap drift, missing validator/indexer/settlement review requirements, or client official-reward/progression/economy authority.

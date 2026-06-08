@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 14 Native Icon Atlas
+- Added `content/visual-fixtures/phase14_native_icon_atlas_20260608.json` and `tools/visual/phase14_native_icon_atlas_cli_20260608.ts`.
+- The validator covers every Phase 14 warning/status icon concept and blocks missing concepts, authority drift, color-only indicators, registry key mismatch, missing display rules, and non-local review statuses.
+- Extended Phase 14/21 validation and the Godot icon registry snapshot while preserving externally approved final icons, production asset distribution, real-device accessibility review, platform UX review, and signed/platform-approved exports as external evidence.
+
 ## 2026-06-08 - Phase 10 Death Workflow Matrix
 - Added `content/combat-fixtures/phase10_death_workflow_matrix_20260608.json` and `tools/combat/phase10_death_workflow_matrix_20260608.ts`.
 - The validator recomputes local downed/dead previews and verifies corpse escrow, ghost guardian, hardcore review-hold, nonlethal incapacitation, risk-confirmation, timer, anti-cheat replay, validator-review, and settlement-boundary coverage.

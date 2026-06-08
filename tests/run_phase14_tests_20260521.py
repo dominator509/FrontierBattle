@@ -19,9 +19,11 @@ required = [
     f"BUILD_ROADMAP_PHASE14_{DATE}.md",
     f"content/schemas/visual_style_manifest_phase14_{DATE}.schema.json",
     f"content/visual-fixtures/dev_visual_style_manifest_phase14_{DATE}.json",
+    "content/visual-fixtures/phase14_native_icon_atlas_20260608.json",
     f"apps/godot-client/project/src/visual/phase14_visual_debug_overlay_{DATE}.gd",
     "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd",
     "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts",
+    "tools/visual/phase14_native_icon_atlas_cli_20260608.ts",
 ]
 runtime = [
     "phase14_accessibility_settings_model_20260521.gd",
@@ -76,6 +78,59 @@ for phrase in [
     "local-cas://sha256/",
 ]:
     assert phrase in asset_fetcher, f"Phase 14 visual asset pack fetcher missing: {phrase}"
+
+native_icon_atlas = json.loads((ROOT / "content/visual-fixtures/phase14_native_icon_atlas_20260608.json").read_text(encoding="utf-8"))
+serialized_icon_atlas = json.dumps(native_icon_atlas)
+for phrase in [
+    "phase14.native_icon_atlas.v1",
+    "LOCAL_NATIVE_ICON_ATLAS_NOT_FINAL_ART",
+    "icon_plus_label_plus_tooltip_not_color_only",
+    "local_native_review_asset",
+    "final_art_approval_required",
+]:
+    assert phrase in serialized_icon_atlas, f"Phase 14 native icon atlas missing: {phrase}"
+assert native_icon_atlas.get("canonicalAuthority") is False, "native icon atlas cannot claim canon authority"
+assert native_icon_atlas.get("settlementAuthority") is False, "native icon atlas cannot claim settlement authority"
+assert native_icon_atlas.get("finalArtAuthority") is False, "native icon atlas cannot claim final-art authority"
+required_icon_concepts = [
+    "safe_zone",
+    "hostile_zone",
+    "hardcore_zone",
+    "bounty",
+    "contraband",
+    "at_risk",
+    "secure_storage",
+    "corpse_escrow",
+    "ghost_guardian",
+    "canonical",
+    "proposal",
+]
+atlas_concepts = {icon.get("concept") for icon in native_icon_atlas.get("icons", [])}
+for concept in required_icon_concepts:
+    assert concept in atlas_concepts, f"Phase 14 native icon atlas missing concept: {concept}"
+
+native_icon_tool = (ROOT / "tools/visual/phase14_native_icon_atlas_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "PHASE14_REQUIRED_ICON_CONCEPTS",
+    "phase14.native_icon_atlas_check.v1",
+    "non_canonical_native_icon_atlas_validator",
+    "atlas_missing_required_icon_concepts",
+    "atlas_claims_final_art_authority",
+    "icon_registry_key_mismatch",
+    "native_icon_atlas_display_rules_verified",
+]:
+    assert phrase in native_icon_tool, f"Phase 14 native icon atlas validator missing: {phrase}"
+
+icon_registry = (ROOT / "engine/visual-runtime" / f"phase14_icon_registry_{DATE}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "ATLAS_ENTRIES",
+    "icon_atlas_snapshot",
+    "phase14.native_icon_registry_snapshot.v1",
+    "LOCAL_NATIVE_ICON_REGISTRY_NOT_FINAL_ART",
+    "final_art_authority",
+    "icon_plus_label_plus_tooltip_not_color_only",
+]:
+    assert phrase in icon_registry, f"Phase 14 icon registry missing native atlas phrase: {phrase}"
 
 warning_model = (ROOT / "engine/visual-runtime" / f"phase14_warning_visual_model_{DATE}.gd").read_text(encoding="utf-8")
 for state in manifest["warning_states"]:

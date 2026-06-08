@@ -18,6 +18,7 @@
 - Added `phase14.minimap_legend_payload.v1` to bind Phase 12 minimap render/legend hashes into non-final-art visual surface evidence without hidden-content reveal, canon authority, or settlement authority.
 - Added Phase 21 follow-up localization wiring for the minimap legend production surface through repo en_US/es_ES/fr_FR catalogs and `Phase21RepoLocalization`.
 - Added Phase 21 follow-up `phase14.production_surface_accessibility.v1` metadata for production-style UI surfaces, covering screen-reader labels, semantic roles, controller focus order, scaled text, high contrast, and non-certification authority boundaries.
+- Added Phase 21 follow-up local native icon atlas coverage with `phase14_native_icon_atlas_20260608.json`, `phase14_native_icon_atlas_cli_20260608.ts`, `npm run visual:native-icon-atlas`, and `icon_atlas_snapshot()` in the Godot icon registry.
 
 ## Updated Through Versioned Docs Only
 - Added `ROADMAP_STATUS_PHASE14_20260521.md`.
@@ -31,6 +32,7 @@
 
 ## Not Completed
 - Final production art.
+- Externally approved final icon pack.
 - Final platform-approved UI scenes.
 - Final animation/audio/brand package.
 - Godot editor/runtime validation.

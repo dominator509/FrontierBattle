@@ -365,6 +365,13 @@ import {
   runPhase14VisualAssetPackFetchCli,
 } from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
 import {
+  evaluatePhase14NativeIconAtlas,
+  parsePhase14NativeIconAtlas,
+  PHASE14_NATIVE_ICON_ATLAS_PATH,
+  PHASE14_REQUIRED_ICON_CONCEPTS,
+  runPhase14NativeIconAtlasCli,
+} from "../tools/visual/phase14_native_icon_atlas_cli_20260608";
+import {
   evaluatePhase17CreatorContentReadiness,
   isPhase17CreatorContentReadinessCanonicalAuthority,
   type Phase17EditorContentPack,
@@ -2974,6 +2981,65 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates Phase 14 native icon atlas coverage", async () => {
+    const atlas = parsePhase14NativeIconAtlas(await readFile(PHASE14_NATIVE_ICON_ATLAS_PATH, "utf8"));
+    const report = evaluatePhase14NativeIconAtlas(atlas);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase14.native_icon_atlas_check.v1",
+      authority: "non_canonical_native_icon_atlas_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_visual_review",
+      iconCount: PHASE14_REQUIRED_ICON_CONCEPTS.length,
+      missingConcepts: [],
+      duplicateConcepts: [],
+      blockers: [],
+    });
+    expect(report.coveredConcepts).toEqual([...PHASE14_REQUIRED_ICON_CONCEPTS].sort());
+    expect(report.checks).toContain("native_icon_atlas_all_required_concepts_present");
+    expect(report.checks).toContain("native_icon_atlas_display_rules_verified");
+    expect(report.checks).toContain("native_icon_atlas_not_final_art");
+    expect(report.atlasHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(atlas.icons.every((icon) => icon.displayRule === "icon_plus_label_plus_tooltip_not_color_only")).toBe(true);
+    expect(atlas.icons.every((icon) => icon.reviewStatus === "local_native_review_asset")).toBe(true);
+  });
+
+  it("blocks Phase 14 native icon atlas authority or display drift", async () => {
+    const atlas = parsePhase14NativeIconAtlas(await readFile(PHASE14_NATIVE_ICON_ATLAS_PATH, "utf8"));
+    const unsafe = structuredClone(atlas) as any;
+    unsafe.finalArtAuthority = true;
+    unsafe.displayPolicy.colorOnlyIndicatorsAllowed = true;
+    unsafe.icons = unsafe.icons.slice(1);
+    unsafe.icons[0].iconKey = "icon_wrong";
+    unsafe.icons[0].displayRule = "color_only";
+    unsafe.icons[0].reviewStatus = "final_art";
+
+    const report = evaluatePhase14NativeIconAtlas(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("atlas_claims_final_art_authority");
+    expect(report.blockers).toContain("atlas_policy_allows_color_only");
+    expect(report.blockers).toContain("atlas_missing_required_icon_concepts");
+    expect(report.blockers).toContain("icon_registry_key_mismatch");
+    expect(report.blockers).toContain("entry_display_rule_missing");
+    expect(report.blockers).toContain("entry_review_status_not_local_native");
+  });
+
+  it("runs the Phase 14 native icon atlas CLI", async () => {
+    let stdout = "";
+    const report = await runPhase14NativeIconAtlasCli(["--pretty"], {
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("ready_for_visual_review");
+    expect(stdout).toContain("phase14.native_icon_atlas_check.v1");
+    expect(stdout).toContain("phase14_native_icon_atlas_20260608");
   });
 
   it("evaluates Phase 17 creator content as proposal-review evidence only", () => {
