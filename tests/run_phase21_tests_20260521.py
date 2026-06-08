@@ -95,6 +95,8 @@ required = [
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
     'networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts',
+    'content/network-fixtures/phase15_wallet_auth_challenge_20260608.json',
+    'networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts',
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
@@ -1625,6 +1627,36 @@ for term in [
     'source_report_claims_canonical_authority',
 ]:
     assert term in transport_replay_handoff, f'Phase 15 transport replay handoff missing term: {term}'
+
+wallet_auth_matrix = (ROOT / 'content/network-fixtures/phase15_wallet_auth_challenge_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase15.wallet_auth_challenge_matrix.v1',
+    'LOCAL_WALLET_AUTH_CHALLENGE_NOT_PRODUCTION_IDENTITY',
+    'requiresEthereumSignedMessageVerification',
+    'clientCanAuthorizeSession',
+    'dev_wallet_valid_session_challenge',
+    'tampered_signature_rejected',
+    'expired_challenge_rejected',
+    'client_authority_claim_rejected',
+    'productionAuthAuthority',
+]:
+    assert term in wallet_auth_matrix, f'Phase 15 wallet auth matrix missing term: {term}'
+
+wallet_auth_tool = (ROOT / 'networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.wallet_auth_challenge_report.v1',
+    'non_canonical_wallet_auth_challenge_rehearsal',
+    'cast',
+    'wallet',
+    'verify',
+    'wallet_signature_invalid',
+    'wallet_challenge_expired',
+    'client_authority_claimed',
+    'policy_allows_client_session_authorization',
+    'productionAuthAuthority: false',
+    'session_authorization_remains_server_side',
+]:
+    assert term in wallet_auth_tool, f'Phase 15 wallet auth challenge tool missing term: {term}'
 
 godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
 for term in [

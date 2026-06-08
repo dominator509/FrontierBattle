@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 15 Wallet Auth Challenge Rehearsal
+- Added `content/network-fixtures/phase15_wallet_auth_challenge_20260608.json`, `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`, `npm run network:wallet-auth`, and `npm run test:wallet-auth`.
+- The command verifies local Ethereum signed-message wallet challenges through Foundry `cast wallet verify`, enforces session/nonce/expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.
+- Extended Vitest plus Phase 15/21 validation while preserving production nonce storage, account custody, relay auth middleware, deployed transport binding, identity-provider deployment, live risk feeds, and real PvP/co-op/high-risk session tests as external evidence.
+
 ## 2026-06-08 - Phase 16 Host Discovery Handoff
 - Added `networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts`, `npm run hosting:discovery-handoff`, and `npm run test:hosting-discovery-handoff`.
 - The command packages passed host abuse/reputation reports into deterministic non-canonical discovery entries, relay-advertisement requirements, blocked-host removals, source/report hashes, and handoff hashes.

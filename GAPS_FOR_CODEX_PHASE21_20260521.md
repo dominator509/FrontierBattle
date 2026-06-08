@@ -17,6 +17,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The validator checks all 16 Act I origin starts in `content/canon-packages/dev/dev_seed_universe_package.json` for required tutorial steps/actions, first-conflict encounter actions, safe-return confirmation, local-law warning/hostile bindings, Phase 15 high-risk confirmation, area-map/Act I/local-law/presentation bindings, deterministic hashes, and no local reward/reputation/world-state authority.
 - Extended Vitest plus Phase 21 static validation so missing or unsafe origin tutorial scripts block local validation without granting canon, settlement, official reward, final-art, or platform approval authority.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 15 Wallet Auth Challenge Rehearsal
+- Added `content/network-fixtures/phase15_wallet_auth_challenge_20260608.json`, `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`, `npm run network:wallet-auth`, and `npm run test:wallet-auth`.
+- The command verifies local Ethereum signed-message wallet challenges through Foundry `cast wallet verify`, enforces session/nonce/expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.
+- Extended Phase 15/21 static validation and Vitest coverage while preserving production nonce storage, account custody, relay auth middleware, deployed transport binding, identity-provider deployment, live risk feeds, and real PvP/co-op/high-risk session tests as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 16 Host Discovery Handoff
 - Added `networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts`, `npm run hosting:discovery-handoff`, and `npm run test:hosting-discovery-handoff`.
 - The command consumes a passed local host abuse/reputation report and emits deterministic non-canonical discovery entries, relay-advertisement requirements, blocked-host removals, source/report hashes, and handoff hashes.

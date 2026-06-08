@@ -6,6 +6,7 @@
 - Next phase: Phase 16 — Decentralized / autonomous hosting model
 
 ## Added
+- 2026-06-08 follow-up: local wallet auth challenge rehearsal now verifies Ethereum signed-message challenges through Foundry `cast wallet verify`, rejects tampered/expired/client-authority cases, and emits non-canonical auth handoff evidence.
 - 2026-06-08 follow-up: Phase 21 repo schema fixture matrix now validates Phase 15 network session, command, and match-result schema-fixture pairs with Ajv 2020 in local release and CI gates.
 - Phase 15 roadmap and source-review log.
 - Networking model for PvE, co-op, PvP, lootable arena, hostile zone, bounty, and hardcore sessions.
@@ -30,6 +31,11 @@
 - Added `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json`, `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts`, and `npm run network:phase10-validator-replay`.
 - The local harness converts Phase 10 combat commands into Phase 15 replay evidence, recomputes command/replay hashes, runs existing anti-cheat replay enforcement, and emits validator-review/quarantine gates with deterministic report hashes.
 - Kept deployed validator replay, real transport session transcripts, production anti-cheat enforcement, live risk feeds, settlement execution, and legal/security/privacy approval external.
+
+## 2026-06-08 - Wallet Auth Challenge Rehearsal
+- Added `content/network-fixtures/phase15_wallet_auth_challenge_20260608.json`, `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`, `npm run network:wallet-auth`, and `npm run test:wallet-auth`.
+- The command verifies Ethereum signed-message wallet challenges through Foundry `cast wallet verify`, enforces session/nonce/expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical handoff evidence.
+- Kept production nonce storage, account custody, relay auth middleware, deployed transport binding, identity-provider deployment, live risk feeds, and real session tests external.
 
 ## Not Added
 - No production dedicated server.

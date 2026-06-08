@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 15 Wallet Auth Challenge Rehearsal
+- Added `network:wallet-auth` for local Ethereum signed-message wallet challenge verification through Foundry `cast wallet verify`.
+- The report enforces session, nonce, and expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.
+- Kept production nonce storage, account custody, relay auth middleware, deployed transport binding, identity-provider deployment, live risk feeds, and real session tests external.
+
 ## 2026-06-08 - Phase 16 Host Discovery Handoff
 - Added `hosting:discovery-handoff` for deterministic local discovery handoff packaging from passed host abuse/reputation reports.
 - The report emits non-canonical discoverable host entries, blocked-host removals, relay-advertisement requirements, source/report hashes, and handoff hashes.

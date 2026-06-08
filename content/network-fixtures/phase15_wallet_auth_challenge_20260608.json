@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "phase15.wallet_auth_challenge_matrix.v1",
+  "matrixId": "phase15_wallet_auth_challenge_20260608",
+  "authority": "LOCAL_WALLET_AUTH_CHALLENGE_NOT_PRODUCTION_IDENTITY",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "productionAuthAuthority": false,
+  "evaluationTime": "2026-06-08T00:00:00.000Z",
+  "validationPolicy": {
+    "requiresEthereumSignedMessageVerification": true,
+    "requiresSessionBinding": true,
+    "requiresNonce": true,
+    "requiresExpiration": true,
+    "clientCanAuthorizeSession": false,
+    "clientCanSettleCanon": false
+  },
+  "challenges": [
+    {
+      "challengeId": "dev_wallet_valid_session_challenge",
+      "accountId": "account-dev-alpha",
+      "walletAddress": "0xFB8Fe89Da51a62af67048a3aC757E3359E496aa4",
+      "sessionId": "phase15-auth-fixture",
+      "nonce": "auth-nonce-001",
+      "issuedAt": "2026-06-08T00:00:00.000Z",
+      "expiresAt": "2026-06-09T00:00:00.000Z",
+      "message": "FrontierBattle Phase15 account auth challenge: session=phase15-auth-fixture; nonce=auth-nonce-001; expires=2026-06-09T00:00:00Z",
+      "signature": "0x138458730d217c2fc2fa049d819b7510a616f303a7232e7790112f8574adec0e6112ca6f4ad843b6aff0ebfe25279257bb4844a803d98f998745a43e5d665c291b",
+      "clientAuthorityClaimed": false,
+      "expected": {
+        "verified": true,
+        "acceptedForSessionHandoff": true,
+        "reasonCodes": []
+      }
+    },
+    {
+      "challengeId": "tampered_signature_rejected",
+      "accountId": "account-dev-alpha",
+      "walletAddress": "0xFB8Fe89Da51a62af67048a3aC757E3359E496aa4",
+      "sessionId": "phase15-auth-fixture",
+      "nonce": "auth-nonce-001",
+      "issuedAt": "2026-06-08T00:00:00.000Z",
+      "expiresAt": "2026-06-09T00:00:00.000Z",
+      "message": "FrontierBattle Phase15 account auth challenge: session=phase15-auth-fixture; nonce=auth-nonce-001; expires=2026-06-09T00:00:00Z",
+      "signature": "0x138458730d217c2fc2fa049d819b7510a616f303a7232e7790112f8574adec0e6112ca6f4ad843b6aff0ebfe25279257bb4844a803d98f998745a43e5d665c291a",
+      "clientAuthorityClaimed": false,
+      "expected": {
+        "verified": false,
+        "acceptedForSessionHandoff": false,
+        "reasonCodes": ["wallet_signature_invalid"]
+      }
+    },
+    {
+      "challengeId": "expired_challenge_rejected",
+      "accountId": "account-dev-alpha",
+      "walletAddress": "0xFB8Fe89Da51a62af67048a3aC757E3359E496aa4",
+      "sessionId": "phase15-auth-expired",
+      "nonce": "auth-nonce-expired",
+      "issuedAt": "2026-06-06T00:00:00.000Z",
+      "expiresAt": "2026-06-07T00:00:00.000Z",
+      "message": "FrontierBattle Phase15 account auth challenge: session=phase15-auth-expired; nonce=auth-nonce-expired; expires=2026-06-07T00:00:00Z",
+      "signature": "0x799976e2a6dd151763231f0629bc342c77ccee9e4c78d936354aafb302b8ccb47fab36a5840bae89a80e1c5322a4a33432a70fa1cdc0aa855271a89f1083ec381b",
+      "clientAuthorityClaimed": false,
+      "expected": {
+        "verified": true,
+        "acceptedForSessionHandoff": false,
+        "reasonCodes": ["wallet_challenge_expired"]
+      }
+    },
+    {
+      "challengeId": "client_authority_claim_rejected",
+      "accountId": "account-dev-alpha",
+      "walletAddress": "0xFB8Fe89Da51a62af67048a3aC757E3359E496aa4",
+      "sessionId": "phase15-auth-authority-claim",
+      "nonce": "auth-nonce-authority",
+      "issuedAt": "2026-06-08T00:00:00.000Z",
+      "expiresAt": "2026-06-09T00:00:00.000Z",
+      "message": "FrontierBattle Phase15 account auth challenge: session=phase15-auth-authority-claim; nonce=auth-nonce-authority; expires=2026-06-09T00:00:00Z",
+      "signature": "0x5525d78bf23dd1cc935ac1731e9c8dabaa3deacac2384f94b87ae132fd1b34b01dc302d1aceb59958b988d6b9f660cfa87d1627fd868866b71401f2284f658481c",
+      "clientAuthorityClaimed": true,
+      "expected": {
+        "verified": true,
+        "acceptedForSessionHandoff": false,
+        "reasonCodes": ["client_authority_claimed"]
+      }
+    }
+  ]
+}

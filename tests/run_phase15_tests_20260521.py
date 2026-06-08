@@ -24,6 +24,7 @@ required = [
     "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json",
     "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json",
     "content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json",
+    "content/network-fixtures/phase15_wallet_auth_challenge_20260608.json",
 ]
 runtime = [
     "phase15_authoritative_validation_client_20260521.gd",
@@ -46,6 +47,7 @@ ts_files = [
     "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
+    "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
@@ -127,6 +129,46 @@ assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in t
 assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
 assert all(case.get("participantPublicKeys") for case in transport_matrix["cases"]), "transport matrix missing participant public keys"
 assert all(command.get("commandSignature", {}).get("algorithm") == "ed25519_test_fixture" for case in transport_matrix["cases"] for command in case["commands"]), "transport commands missing local ed25519 signatures"
+
+wallet_auth_matrix = json.loads((ROOT / "content/network-fixtures/phase15_wallet_auth_challenge_20260608.json").read_text(encoding="utf-8"))
+assert wallet_auth_matrix["schemaVersion"] == "phase15.wallet_auth_challenge_matrix.v1"
+assert wallet_auth_matrix["authority"] == "LOCAL_WALLET_AUTH_CHALLENGE_NOT_PRODUCTION_IDENTITY"
+assert wallet_auth_matrix["canonicalAuthority"] is False
+assert wallet_auth_matrix["settlementAuthority"] is False
+assert wallet_auth_matrix["productionAuthAuthority"] is False
+for policy_key in [
+    "requiresEthereumSignedMessageVerification",
+    "requiresSessionBinding",
+    "requiresNonce",
+    "requiresExpiration",
+]:
+    assert wallet_auth_matrix["validationPolicy"][policy_key] is True, f"wallet auth matrix missing policy {policy_key}"
+assert wallet_auth_matrix["validationPolicy"]["clientCanAuthorizeSession"] is False
+assert wallet_auth_matrix["validationPolicy"]["clientCanSettleCanon"] is False
+wallet_case_ids = {case["challengeId"] for case in wallet_auth_matrix["challenges"]}
+for case_id in [
+    "dev_wallet_valid_session_challenge",
+    "tampered_signature_rejected",
+    "expired_challenge_rejected",
+    "client_authority_claim_rejected",
+]:
+    assert case_id in wallet_case_ids, f"wallet auth matrix missing case {case_id}"
+
+wallet_auth_tool = (ROOT / "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.wallet_auth_challenge_report.v1",
+    "non_canonical_wallet_auth_challenge_rehearsal",
+    "cast",
+    "wallet",
+    "verify",
+    "wallet_signature_invalid",
+    "wallet_challenge_expired",
+    "client_authority_claimed",
+    "policy_allows_client_session_authorization",
+    "productionAuthAuthority: false",
+    "session_authorization_remains_server_side",
+]:
+    assert term in wallet_auth_tool, f"wallet auth challenge tool missing {term}"
 
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
@@ -258,4 +300,4 @@ for name in runtime:
     text = (ROOT / "engine/network-runtime" / name).read_text(encoding="utf-8")
     assert "class_name" in text, f"{name} missing class_name"
 
-print("Phase 15 validation passed: 11 check groups passed.")
+print("Phase 15 validation passed: 12 check groups passed.")

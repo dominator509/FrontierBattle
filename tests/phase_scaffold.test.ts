@@ -174,6 +174,13 @@ import {
   runPhase15TransportReplayStorageHandoffCli,
 } from "../networking/transport/phase15_transport_replay_storage_handoff_cli_20260608";
 import {
+  evaluatePhase15WalletAuthChallengeMatrix,
+  parsePhase15WalletAuthChallengeMatrix,
+  PHASE15_REQUIRED_WALLET_AUTH_CASES,
+  PHASE15_WALLET_AUTH_CHALLENGE_PATH,
+  runPhase15WalletAuthChallengeCli,
+} from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
+import {
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
   PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH,
@@ -8262,6 +8269,140 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validates Phase 15 wallet auth challenges without production identity authority", async () => {
+    const matrix = parsePhase15WalletAuthChallengeMatrix(readFileSync(PHASE15_WALLET_AUTH_CHALLENGE_PATH, "utf8"));
+    const report = await evaluatePhase15WalletAuthChallengeMatrix(matrix, PHASE15_WALLET_AUTH_CHALLENGE_PATH, async (challenge) =>
+      challenge.signature !== matrix.challenges.find((entry) => entry.challengeId === "tampered_signature_rejected")?.signature,
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.wallet_auth_challenge_report.v1",
+      authority: "non_canonical_wallet_auth_challenge_rehearsal",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionAuthAuthority: false,
+      status: "passed",
+      matrixId: "phase15_wallet_auth_challenge_20260608",
+      challengeCount: PHASE15_REQUIRED_WALLET_AUTH_CASES.length,
+      acceptedChallengeIds: ["dev_wallet_valid_session_challenge"],
+      rejectedChallengeIds: ["client_authority_claim_rejected", "expired_challenge_rejected", "tampered_signature_rejected"],
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE15_REQUIRED_WALLET_AUTH_CASES].sort());
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.cases.find((entry) => entry.challengeId === "dev_wallet_valid_session_challenge")).toMatchObject({
+      verified: true,
+      acceptedForSessionHandoff: true,
+      reasonCodes: [],
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionAuthAuthority: false,
+    });
+    expect(report.cases.find((entry) => entry.challengeId === "tampered_signature_rejected")?.reasonCodes).toEqual([
+      "wallet_signature_invalid",
+    ]);
+    expect(report.cases.find((entry) => entry.challengeId === "expired_challenge_rejected")?.reasonCodes).toEqual([
+      "wallet_challenge_expired",
+    ]);
+    expect(report.cases.find((entry) => entry.challengeId === "client_authority_claim_rejected")?.reasonCodes).toEqual([
+      "client_authority_claimed",
+    ]);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_wallet_auth_cases_present",
+        "wallet_auth_acceptance_path_covered",
+        "wallet_signature_rejection_path_covered",
+        "wallet_challenge_expiration_path_covered",
+        "client_authority_rejection_path_covered",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "wallet_auth_challenge_is_local_rehearsal_not_production_identity_provider",
+        "production_wallet_authentication_requires_managed_nonce_store",
+        "deployed_relay_auth_middleware_required_for_production",
+        "session_authorization_remains_server_side",
+      ]),
+    );
+  });
+
+  it("blocks Phase 15 wallet auth challenges with unsafe policy or expectation drift", async () => {
+    const matrix = parsePhase15WalletAuthChallengeMatrix(readFileSync(PHASE15_WALLET_AUTH_CHALLENGE_PATH, "utf8"));
+    const unsafe = {
+      ...matrix,
+      canonicalAuthority: true as false,
+      productionAuthAuthority: true as false,
+      validationPolicy: {
+        ...matrix.validationPolicy,
+        clientCanAuthorizeSession: true,
+        requiresExpiration: false,
+      },
+      challenges: [
+        {
+          ...matrix.challenges[0],
+          expected: {
+            ...matrix.challenges[0].expected,
+            acceptedForSessionHandoff: false,
+          },
+        },
+      ],
+    };
+    const report = await evaluatePhase15WalletAuthChallengeMatrix(unsafe, undefined, async () => true);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_canonical_authority",
+        "matrix_claims_production_auth_authority",
+        "policy_allows_client_session_authorization",
+        "policy_missing_expiration",
+        "matrix_missing_required_wallet_auth_cases",
+        "wallet_auth_case:dev_wallet_valid_session_challenge:acceptance_expectation_mismatch",
+      ]),
+    );
+    expect(report.missingCaseIds).toEqual([
+      "tampered_signature_rejected",
+      "expired_challenge_rejected",
+      "client_authority_claim_rejected",
+    ]);
+  });
+
+  it("runs Phase 15 wallet auth challenge CLI with persisted output", async () => {
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+    const fixtureText = readFileSync(PHASE15_WALLET_AUTH_CHALLENGE_PATH, "utf8");
+    const matrix = parsePhase15WalletAuthChallengeMatrix(fixtureText);
+
+    const report = await runPhase15WalletAuthChallengeCli(["--out", "wallet-auth-report.json", "--pretty"], {
+      readText: async (path) => {
+        expect(path).toBe(PHASE15_WALLET_AUTH_CHALLENGE_PATH);
+        return fixtureText;
+      },
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => {
+        stdout += text;
+      },
+      stderr: (text) => {
+        stderr += text;
+      },
+      verifier: async (challenge) =>
+        challenge.signature !== matrix.challenges.find((entry) => entry.challengeId === "tampered_signature_rejected")?.signature,
+    });
+
+    expect(report.status).toBe("passed");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("wallet-auth-report.json")).toContain("phase15.wallet_auth_challenge_report.v1");
+    expect(writes.get("wallet-auth-report.json")).toContain("non_canonical_wallet_auth_challenge_rehearsal");
+    expect(writes.get("wallet-auth-report.json")).toContain("productionAuthAuthority");
   });
 
   it("validates Phase 16 host abuse and reputation decisions without live discovery authority", () => {

@@ -13,6 +13,12 @@
 - External evidence required: deployed relay/matchmaking/storage services, live validator replay, production anti-cheat enforcement, live account/device/session risk feeds, and real PvP/co-op/high-risk session tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
+## Status Update 2026-06-08 - Wallet Auth Challenge Rehearsal
+
+- Added `content/network-fixtures/phase15_wallet_auth_challenge_20260608.json`, `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`, `npm run network:wallet-auth`, and `npm run test:wallet-auth`.
+- The command verifies local Ethereum signed-message wallet challenges through Foundry `cast wallet verify`, enforces session/nonce/expiration bindings, rejects tampered signatures and client authority claims, and emits deterministic non-canonical auth handoff evidence.
+- Remaining evidence gap after this pass: production nonce storage, account custody, relay auth middleware, deployed transport binding, identity-provider deployment, live risk feeds, and real PvP/co-op/high-risk session tests remain external evidence.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE15_20260521.md`
 - Current phase status: Phase 15 complete
@@ -35,7 +41,7 @@
 - No live matchmaking service exists.
 - Local Godot WebSocket transport adapter plumbing now exists for signed command-frame preparation and relay ack evidence; deployed relay/matchmaking, live wallet/account authentication, and real session execution remain external.
 - No live relay, TURN/WebRTC/WebSocket, or server infrastructure is deployed.
-- No production authentication/wallet-signature flow exists. Status update 2026-06-06: the local transport simulation matrix now verifies non-production Ed25519 command signatures before delivered commands reach `Phase15SessionRuntime`, and the runtime now rejects legacy `signature_placeholder` markers, but this is fixture evidence only and not production wallet authentication.
+- No production authentication/wallet-signature flow exists. Status update 2026-06-06: the local transport simulation matrix now verifies non-production Ed25519 command signatures before delivered commands reach `Phase15SessionRuntime`, and the runtime now rejects legacy `signature_placeholder` markers. Status update 2026-06-08: local Ethereum signed-message wallet-auth challenge verification now exists through `network:wallet-auth`, but production nonce stores, relay auth middleware, account custody, and identity-provider deployment remain external evidence.
 - No deployed production anti-cheat service exists. Status update 2026-05-28: `networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts` now builds a local non-canonical anti-cheat review package for command timing anomalies, invalid previous hashes, illegal actions, impossible movement, cooldown violations, desyncs, suspicious disconnects, repeated kill/loot patterns, duplicate device/session risk, and reward quarantine recommendations. Status update 2026-05-31: `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` now performs local replay enforcement by recomputing command-log/replay hashes, checking participant/sequence/previous-hash/risk-confirmation/action/movement/cooldown boundaries, and producing validator-review, quarantine, or replay-rejection settlement gates without granting settlement authority.
 - Status update 2026-06-08: `content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json` and `tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts` now exercise repeated pair events, high-value XP attempts, duplicate device/session risk, restricted trust tiers, required PvP risk confirmations, and no official XP authority through the Phase 15 account/device/session risk policy.
 - No deterministic replay validator has been executed against real deployed sessions.
@@ -49,7 +55,7 @@
 - Implement actual Godot networking adapter after transport selection.
 - Extend the local anti-cheat replay enforcer into deployed server-side relay persistence and replay package storage.
 - Filled locally 2026-06-08: schema validation now uses Ajv 2020 through `npm run schema:validate` and covers the Phase 15 network schema-fixture pairs.
-- Add production wallet/account signature verification after the real authentication, key-custody, and deployed transport model exists.
+- Local wallet/account challenge verification is now filled by `networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts`; production nonce storage, wallet/account custody, relay auth middleware, deployed transport binding, and real identity-provider evidence remain external.
 - Local replay storage handoff packaging is now filled by `networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts`; deployed relay storage, durable archive retention, live validator replay service, and production session transcript evidence remain external.
 - Godot-side transport adapter plumbing is now filled locally by `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd`; deployed relay URLs, live matchmaking, production authentication, live anti-cheat policy, validator replay, and real session tests remain external.
 - Basic bot/anomaly telemetry summaries and local operator review queue generation around replay enforcement decisions are now filled locally by `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts`; live operator staffing/workflow, deployed anti-cheat service execution, and production legal/security/privacy approval remain external evidence.
