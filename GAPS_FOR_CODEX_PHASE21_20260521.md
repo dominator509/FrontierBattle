@@ -492,7 +492,14 @@ Continue turning scaffold gates into executable production gates: for the client
 - Expanded `content/canon-packages/dev/dev_seed_universe_package.json` from Human/Terran-only to 18 playable sidegrade species families: Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android.
 - Updated the Phase 06 manifest/package hash binding and Phase 10 combat fixture canon-package hash so local validation remains content-addressed to the expanded species package.
 - Tightened Phase 06 validation to require every active canon species entry as playable and updated architecture/RPG/decision/roadmap docs to make the species canon explicit while preserving manifest-driven sidegrade balance.
-- This reduces the local species-canon data gap. Production trait tuning, avatar rigs, equipment compatibility, environment rules, balance budgets, final art, accessibility certification, platform review, and release approval remain incomplete.
+- This reduced the local species-canon data gap. Production trait tuning, avatar rigs, equipment compatibility, environment rules, balance budgets, final art, accessibility certification, platform review, and release approval remained incomplete at that point.
+
+## Patch 2026-06-08 Phase 11 Species Readiness Manifest
+
+- Added `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json`, `tools/rpg/phase11_species_readiness_manifest_20260608.ts`, `npm run rpg:species-readiness`, and `npm run test:rpg-species-readiness`.
+- The validator compares the readiness manifest against the real Phase 06 canon package and blocks missing/extra/duplicate species profiles, unsafe canonical/settlement/client authority, missing sidegrade trait/drawback data, missing avatar-rig metadata, equipment bypass claims, missing environment reward review, and balance-budget drift.
+- Every playable canon species now has local sidegrade profile coverage for traits, drawbacks, avatar rig metadata, equipment compatibility, environment rules, and balance budgets; Starseed remains a soul-overlay species whose physical species resolves the start.
+- Remaining evidence gaps after this pass: final production balance approval, final avatar/art rigs, real accessibility certification, platform review, release approval, official reward/progression settlement, validator/indexer deployment, and legal/security/privacy approvals remain external evidence.
 
 ## Patch 2026-06-05 Canon Origin Matrix and Parallax Collider
 

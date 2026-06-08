@@ -122,6 +122,12 @@ import {
   PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES,
   runPhase11PvpAntiFarmXpMatrixCli,
 } from "../tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608";
+import {
+  evaluatePhase11SpeciesReadinessManifest,
+  parsePhase11SpeciesReadinessManifest,
+  PHASE11_SPECIES_READINESS_MANIFEST_PATH,
+  runPhase11SpeciesReadinessManifestCli,
+} from "../tools/rpg/phase11_species_readiness_manifest_20260608";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -627,6 +633,7 @@ const PHASE08_INDEXER_OPERATIONS_RUNBOOK_PATH =
 const PHASE21_VALIDATOR_INDEXER_RUNBOOK_PATH =
   "indexer/operations/PHASE21_VALIDATOR_INDEXER_DEPLOYMENT_RUNBOOK_20260601.md";
 const PHASE06_CANON_MANIFEST_PATH = "content/manifests/dev_seed_manifest_phase06.json";
+const PHASE06_CANON_PACKAGE_PATH = "content/canon-packages/dev/dev_seed_universe_package.json";
 const PHASE17_EDITOR_CONTENT_PACK_PATH = "content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json";
 const PHASE17_CONTENT_VALIDATION_REPORT_PATH =
   "content/mod-fixtures/dev_content_validation_report_phase17_20260521.json";
@@ -2425,6 +2432,107 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
+  });
+
+  it("validates Phase 11 species readiness manifest coverage against canon species", () => {
+    const manifest = parsePhase11SpeciesReadinessManifest(readFileSync(PHASE11_SPECIES_READINESS_MANIFEST_PATH, "utf8"));
+    const canonPackage = JSON.parse(readFileSync(PHASE06_CANON_PACKAGE_PATH, "utf8"));
+    const report = evaluatePhase11SpeciesReadinessManifest(manifest, canonPackage);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase11.species_readiness_manifest_check.v1",
+      authority: "non_canonical_species_readiness_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      manifestId: "phase11_species_readiness_manifest_20260608",
+      canonSpeciesCount: 18,
+      profileCount: 18,
+      missingSpeciesIds: [],
+      extraSpeciesIds: [],
+      duplicateSpeciesIds: [],
+      blockers: [],
+      maxTotalBudget: 18,
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "manifest_covers_all_canon_playable_species",
+        "species_sidegrade_budget_caps_enforced",
+        "species_profile_hashes_emitted",
+        "avatar_rig_metadata_does_not_claim_final_art_approval",
+        "equipment_restrictions_not_client_bypassable",
+        "environment_rewards_require_validator_review",
+      ]),
+    );
+    expect(report.coveredSpeciesIds).toEqual(
+      [
+        "android",
+        "angel",
+        "anunnaki",
+        "arcturian",
+        "djinn",
+        "dwarf",
+        "elf",
+        "elohim",
+        "grey_alien",
+        "human_terran",
+        "mantid",
+        "naga",
+        "nephilim",
+        "pleiadian",
+        "reptilian",
+        "sirian",
+        "starseed",
+        "white_alien",
+      ].sort(),
+    );
+    expect(report.profileResults.every((item) => item.profileHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.profileResults.find((item) => item.speciesId === "starseed")).toMatchObject({
+      profileKind: "soul_overlay_species",
+      passed: true,
+    });
+    expect(report.manifestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 11 species readiness manifests with missing profiles or unsafe authority", () => {
+    const manifest = parsePhase11SpeciesReadinessManifest(readFileSync(PHASE11_SPECIES_READINESS_MANIFEST_PATH, "utf8"));
+    const canonPackage = JSON.parse(readFileSync(PHASE06_CANON_PACKAGE_PATH, "utf8"));
+    const unsafe = JSON.parse(JSON.stringify(manifest));
+    unsafe.canonicalAuthority = true;
+    unsafe.balancePolicy.clientCanApplyOfficialTraits = true;
+    unsafe.balancePolicy.clientCanBypassEquipmentRestrictions = true;
+    unsafe.profiles[0].avatarRig.requiresFinalArtApproval = true;
+    unsafe.profiles[0].equipmentCompatibility.clientCanBypassRestrictions = true;
+    unsafe.profiles[0].balanceBudget.totalBudget += 1;
+    unsafe.profiles = unsafe.profiles.filter((profile: { speciesId: string }) => profile.speciesId !== "android");
+
+    const report = evaluatePhase11SpeciesReadinessManifest(unsafe, canonPackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.missingSpeciesIds).toContain("android");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "manifest_claims_canonical_authority",
+        "policy_allows_client_official_traits",
+        "policy_allows_equipment_bypass",
+        "manifest_missing_canon_species_profiles",
+        "profile_failed:human_terran:avatar_claims_final_art_approval|equipment_bypass_boundary_missing|budget_total_mismatch",
+      ]),
+    );
+  });
+
+  it("runs the Phase 11 species readiness manifest CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase11SpeciesReadinessManifestCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase11.species_readiness_manifest_check.v1");
+    expect(output.join("")).toContain("phase11_species_readiness_manifest_20260608");
   });
 
   it("validates Phase 11 PvP anti-farm XP review coverage", () => {

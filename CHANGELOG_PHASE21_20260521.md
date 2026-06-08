@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 11 Species Readiness Manifest
+- Added `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json`, `tools/rpg/phase11_species_readiness_manifest_20260608.ts`, `npm run rpg:species-readiness`, and `npm run test:rpg-species-readiness`.
+- The validator checks every playable canon species against the Phase 06 canon package for sidegrade traits/drawbacks, avatar-rig metadata, equipment compatibility, environment rules, balance-budget caps, Starseed overlay handling, deterministic hashes, and no client official-trait/reward/environment authority.
+- Extended Vitest plus Phase 11/21 validation while preserving final production balance approval, final avatar/art rigs, accessibility certification, platform review, official settlement, and release approval as external evidence.
+
 ## 2026-06-08 - Indexer Monitor Title Probes
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 21 title get/by-owner latency probes.
 - Added optional `--expect-title-id` / `--expect-title-owner` checks so operator monitoring can verify a known rebuildable title mirror record and owner listing on local or hosted indexer URLs.

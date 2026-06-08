@@ -22,11 +22,13 @@ required = [
     "content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json",
     "content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json",
     "content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json",
+    "content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json",
     "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
     "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
     "tools/rpg/phase11_rpg_balance_matrix_20260608.ts",
     "tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts",
     "tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts",
+    "tools/rpg/phase11_species_readiness_manifest_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
@@ -153,6 +155,38 @@ for marker in [
 ]:
     if marker not in rpg_balance_tool:
         errors.append(f"RPG balance validator missing marker: {marker}")
+species_readiness_manifest_text = (ROOT/"content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase11.species_readiness_manifest.v1",
+    "LOCAL_SPECIES_READINESS_MANIFEST_NOT_CANONICAL",
+    "human_terran",
+    "grey_alien",
+    "pleiadian",
+    "starseed",
+    "android",
+    "requiresSidegradeBudgets",
+    "requiresAvatarRigMetadata",
+    "requiresEquipmentCompatibility",
+    "requiresEnvironmentRules",
+    "clientCanApplyOfficialTraits",
+    "physical_species_resolves_start",
+    "final_art_review_external",
+]:
+    if marker not in species_readiness_manifest_text:
+        errors.append(f"species readiness manifest missing marker: {marker}")
+species_readiness_tool = (ROOT/"tools/rpg/phase11_species_readiness_manifest_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase11.species_readiness_manifest_check.v1",
+    "non_canonical_species_readiness_validator",
+    "manifest_missing_canon_species_profiles",
+    "policy_allows_client_official_traits",
+    "policy_allows_equipment_bypass",
+    "species_sidegrade_budget_caps_enforced",
+    "avatar_rig_metadata_does_not_claim_final_art_approval",
+    "environment_rewards_require_validator_review",
+]:
+    if marker not in species_readiness_tool:
+        errors.append(f"species readiness validator missing marker: {marker}")
 pvp_anti_farm_matrix_text = (ROOT/"content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json").read_text(encoding="utf-8")
 for marker in [
     "phase11.pvp_anti_farm_xp_matrix.v1",
@@ -258,4 +292,4 @@ if errors:
     for e in errors:
         print("-", e)
     sys.exit(1)
-print("Phase 11 validation passed: 10 check groups passed.")
+print("Phase 11 validation passed: 11 check groups passed.")

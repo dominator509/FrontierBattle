@@ -118,7 +118,7 @@ The scaffold supports class definitions with:
 ## Species Traits
 Species are manifest-driven and consensus-expandable. Humans/Terrans are the baseline reference family. Nonhuman species definitions must remain sidegrades with strengths, drawbacks, equipment compatibility, environment rules, and balance budgets.
 
-The active dev canon species families are Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android. These names are canon package entries; final trait values and balance budgets remain manifest-defined.
+The active dev canon species families are Human/Terran, Grey Alien, Pleiadian, White Alien, Mantid, Starseed, Arcturian, Sirian, Anunnaki, Elohim, Nephilim, Angel, Djinn, Naga, Elf, Dwarf, Reptilian, and Android. These names are canon package entries; local sidegrade trait, drawback, equipment, environment, avatar-rig category, and balance-budget readiness is validated by `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json`. Official production balance approval, final avatar rigs/art, rewards, progression, and settlement remain validator/indexer/on-chain/external-review concerns.
 
 The Phase 11 scaffold does not finalize species balance. It provides deterministic compatibility hooks only.
 

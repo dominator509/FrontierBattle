@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 11 Species Readiness Manifest
+- Added `phase11_species_readiness_manifest_20260608.json` plus `npm run rpg:species-readiness` for local canon-species sidegrade readiness validation.
+- The validator compares all playable species profiles against the Phase 06 canon package and covers traits, drawbacks, avatar-rig metadata, equipment compatibility, environment rules, balance budgets, Starseed overlay handling, deterministic hashes, and no client official-trait/reward/environment authority.
+- Kept final balance approval, final avatar/art rigs, accessibility certification, platform review, official progression/reward settlement, and release approval external.
+
 ## 2026-06-08 - Phase 15 Replay Operator Review Queue
 - Added `network:replay-review` for replay-enforcement operator review queue generation.
 - The queue classifies replay decisions into validator review, reward quarantine, replay rejection/escalation, or advisory archive actions and emits privacy-safe local telemetry summaries.

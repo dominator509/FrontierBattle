@@ -29,7 +29,7 @@ The uploaded theoretical being-type list is used as fictional design inspiration
 17. Androids
 ```
 
-The dev seed canon package defines these as playable sidegrade species families. The names are game canon, while exact lore, rigs, traits, drawbacks, equipment compatibility, and environment rules remain manifest-defined and balance-reviewed.
+The dev seed canon package defines these as playable sidegrade species families. The names are game canon. Local sidegrade readiness metadata for traits, drawbacks, avatar rig categories, equipment compatibility, environment rules, and balance budgets is covered by `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json`; final art rigs, production balance approval, official rewards/progression, platform review, and release approval remain external.
 
 ## Canon Origin Resolver
 
