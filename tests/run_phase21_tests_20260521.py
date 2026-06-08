@@ -81,11 +81,13 @@ required = [
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
+    'telemetry/backend/phase18_retention_job_cli_20260608.ts',
     'telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
     'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json',
     'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json',
     'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
+    'content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json',
     'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
@@ -1435,6 +1437,28 @@ for term in [
     'production_telemetry_store_required_for_live_deletion_or_export',
 ]:
     assert term in privacy_request_operation, f'Phase 18 privacy request operation missing term: {term}'
+
+retention_job_cli = (ROOT / 'telemetry/backend/phase18_retention_job_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.retention_job_report.v1',
+    'non_canonical_local_telemetry_retention_job',
+    'LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION',
+    'retention_job_raw_purge_candidates_built',
+    'retention_job_grouped_expiration_candidates_built',
+    'retention_job_tombstones_built',
+    'production_telemetry_store_required_for_live_retention_execution',
+]:
+    assert term in retention_job_cli, f'Phase 18 retention job CLI missing term: {term}'
+
+retention_job_fixture = (ROOT / 'content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase18.retention_job_fixture.v1',
+    'LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION',
+    'phase18-retention-raw-old',
+    'expectedRawPurgeReportIds',
+    'expectedExpiredGroupKeys',
+]:
+    assert term in retention_job_fixture, f'Phase 18 retention job fixture missing term: {term}'
 
 restore_fixture = (ROOT / 'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json').read_text(encoding='utf-8')
 for term in [

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 18 Retention Job Rehearsal
+- Added `telemetry/backend/phase18_retention_job_cli_20260608.ts`, `content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json`, `npm run telemetry:retention-job`, and `npm run test:telemetry-retention-job`.
+- The local report builds raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention hashes without production telemetry authority or live-store mutation.
+- Extended Vitest and Phase 18/21 validation while keeping deployed telemetry storage, production scheduler/worker identity, live retention execution logs, backup approval, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Phase 18 Admin Dashboard Report
 - Added `telemetry/backend/phase18_admin_dashboard_cli_20260608.ts`, `content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json`, `npm run telemetry:admin-dashboard`, and `npm run test:telemetry-admin-dashboard`.
 - The report wraps the Phase 18 admin dashboard model into executable local operator evidence with deterministic hashes, raw-message suppression, symbol/privacy queue summaries, and unsafe access blocking.

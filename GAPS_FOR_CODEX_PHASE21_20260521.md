@@ -12,6 +12,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 18 Retention Job Rehearsal
+- Added `content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json`, a local non-canonical retention fixture with raw report, grouped summary, expected purge, and expected expiration coverage.
+- Added `telemetry/backend/phase18_retention_job_cli_20260608.ts` plus `npm run telemetry:retention-job` / `npm run test:telemetry-retention-job` to build raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention evidence without production telemetry authority or live-store mutation.
+- Extended Phase 18/21 static validation and Vitest coverage. Remaining evidence gap after this pass: deployed telemetry storage, production scheduler/worker identity, live retention execution logs, production backup approval, and legal/privacy/security approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 12 Content-Addressed World Asset Fetch
 - Added `content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json`, a local non-canonical manifest for region manifest, chunk catalog, collision layer, and minimap tile content-addressed world asset packages.
 - Added `tools/world/phase12_content_addressed_asset_fetcher_20260608.ts` plus `npm run world:asset-fetch` / `npm run test:world-asset-fetch` to rehearse local CAS and mirror-based asset fetches, verify SHA-256 content hashes, enforce byte budgets and required world-manifest review, redact local paths, and block client canon/location-settlement authority.

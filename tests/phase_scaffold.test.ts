@@ -216,6 +216,12 @@ import {
   runPhase18PrivacyRequestOperationCli,
 } from "../telemetry/backend/phase18_privacy_request_operation_cli_20260608";
 import {
+  buildPhase18RetentionJobReport,
+  parsePhase18RetentionJobFixture,
+  runPhase18RetentionJobCli,
+  type Phase18RetentionJobFixture,
+} from "../telemetry/backend/phase18_retention_job_cli_20260608";
+import {
   evaluatePhase18TelemetryRestoreDrill,
   parsePhase18TelemetryRestoreFixture,
   runPhase18TelemetryRestoreDrillCli,
@@ -11307,6 +11313,116 @@ describe("Phase scaffold authority boundaries", () => {
       expect(blocked.blockers).toContain("privacy_request:policy_allows_live_deletion_from_fixture");
       expect(blocked.blockers).toContain("privacy_request_operation_policy_allows_live_deletion");
       expect(blocked.operationHash).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds a Phase 18 retention job report from local telemetry fixtures", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18RetentionJobFixture(fixtureText);
+    const report = buildPhase18RetentionJobReport(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.retention_job_report.v1",
+      authority: "non_canonical_local_telemetry_retention_job",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionTelemetryAuthority: false,
+      status: "ready_for_local_retention_review",
+      rawReportCount: 2,
+      acceptedRawReportCount: 2,
+      rejectedRawReportCount: 0,
+      rawPurgeCandidateCount: 1,
+      retainedRawReportCount: 1,
+      rawTombstoneCount: 1,
+      groupedSummaryCount: 2,
+      groupedExpiredCount: 1,
+      groupedRetainedCount: 1,
+      blockers: [],
+    });
+    expect(report.rawReportActions.map((action) => action.actionType)).toContain("purge_raw_keep_sanitized_summary");
+    expect(report.groupedSummaryActions.map((action) => action.actionType)).toContain("expire_grouped_summary");
+    expect(report.retentionTombstones[0]).toMatchObject({
+      targetKind: "raw_report",
+      reportId: "phase18-retention-raw-old",
+      reason: "retention_policy_raw_report_expired",
+    });
+    expect(report.retentionTombstones[0].tombstoneHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("retention_job_raw_purge_candidates_built");
+    expect(report.checks).toContain("retention_job_grouped_expiration_candidates_built");
+    expect(report.checks).toContain("retention_job_tombstones_built");
+    expect(report.checks).toContain("retention_job_no_live_storage_mutation");
+    expect(report.retentionJobHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.externalEvidenceRequired).toContain("live_retention_job_execution_log");
+    expect(report.externalEvidenceRequired).toContain("production_scheduler_worker_identity");
+  });
+
+  it("blocks Phase 18 retention job reports with unsafe policy or expected-action drift", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18RetentionJobFixture(fixtureText);
+    const blocked: Phase18RetentionJobFixture = {
+      ...fixture,
+      policy: {
+        ...fixture.policy,
+        requiresRetentionJobConfigured: false,
+        performsProductionDeletion: true as false,
+        performsLiveStorageMutation: true as false,
+      },
+      operations: {
+        ...fixture.operations,
+        retentionJobConfigured: false,
+      },
+      retentionPolicy: {
+        ...fixture.retentionPolicy!,
+        rawReportDays: 90,
+      },
+      expectedRawPurgeReportIds: ["phase18-retention-raw-missing"],
+      expectedExpiredGroupKeys: ["group-retention-missing"],
+    };
+    const report = buildPhase18RetentionJobReport(blocked);
+
+    expect(report.status).toBe("blocked");
+    expect(report.retentionJobHash).toBeUndefined();
+    expect(report.blockers).toContain("retention_job_policy_missing_retention_job");
+    expect(report.blockers).toContain("retention_job_policy_allows_production_deletion");
+    expect(report.blockers).toContain("retention_job_policy_allows_live_storage_mutation");
+    expect(report.blockers).toContain("retention_job_operation_not_configured");
+    expect(report.blockers).toContain("retention_job_raw_retention_not_limited");
+    expect(report.blockers).toContain("retention_job_expected_raw_purge_ids_drift");
+    expect(report.blockers).toContain("retention_job_expected_group_expiration_keys_drift");
+  });
+
+  it("runs the Phase 18 retention job CLI and writes redacted local evidence", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json",
+      "utf8",
+    );
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-retention-job-"));
+    try {
+      const fixturePath = join(tempDir, "retention-job.json");
+      const reportPath = join(tempDir, "retention-job-report.json");
+      await writeFile(fixturePath, fixtureText, "utf8");
+      const report = await runPhase18RetentionJobCli(["--fixture", fixturePath, "--out", reportPath, "--pretty"], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_local_retention_review");
+      expect(persisted).toContain("phase18.retention_job_report.v1");
+      expect(persisted).toContain("non_canonical_local_telemetry_retention_job");
+      expect(persisted).toContain("retention_job_tombstones_built");
+      expect(persisted).not.toContain("Old raw report");
+      expect(persisted).not.toContain("\"message\"");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

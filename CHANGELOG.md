@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 18 Retention Job Rehearsal
+- Added `telemetry:retention-job` for local non-canonical retention evidence.
+- The command builds raw-report purge candidates, raw deletion tombstones, grouped-summary expiration candidates, expected-action drift blockers, and deterministic retention hashes without mutating a live telemetry store.
+- Kept deployed telemetry storage, production scheduler/worker identity, live retention execution logs, backup approval, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Phase 18 Admin Dashboard Report
 - Added `telemetry:admin-dashboard` for executable local admin dashboard review evidence.
 - The report emits deterministic dashboard/report hashes, keeps raw messages suppressed, summarizes symbol/privacy queues, and blocks unsafe admin access states.

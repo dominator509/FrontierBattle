@@ -41,11 +41,13 @@ backend = [
     "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts",
+    "telemetry/backend/phase18_retention_job_cli_20260608.ts",
     "telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
     "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
     "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
     "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+    "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json",
     "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json",
 ]
 missing = [p for p in required + backend if not (ROOT / p).exists()]
@@ -113,6 +115,28 @@ for marker in [
     "privacy-export-20260606-001",
 ]:
     assert marker in admin_dashboard_fixture, f"telemetry admin dashboard fixture missing marker {marker}"
+
+retention_job_cli = (ROOT / "telemetry/backend/phase18_retention_job_cli_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.retention_job_report.v1",
+    "non_canonical_local_telemetry_retention_job",
+    "LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION",
+    "retention_job_raw_purge_candidates_built",
+    "retention_job_grouped_expiration_candidates_built",
+    "retention_job_tombstones_built",
+    "production_telemetry_store_required_for_live_retention_execution",
+]:
+    assert marker in retention_job_cli, f"telemetry retention job CLI missing marker {marker}"
+
+retention_job_fixture = (ROOT / "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase18.retention_job_fixture.v1",
+    "LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION",
+    "phase18-retention-raw-old",
+    "expectedRawPurgeReportIds",
+    "expectedExpiredGroupKeys",
+]:
+    assert marker in retention_job_fixture, f"telemetry retention job fixture missing marker {marker}"
 
 triage = (ROOT / "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts").read_text(encoding="utf-8").lower()
 for marker in ["crash_symbol_handling_configured", "retention_job_configured", "privacy_request_process_ready"]:
