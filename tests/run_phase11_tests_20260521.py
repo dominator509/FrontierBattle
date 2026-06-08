@@ -21,10 +21,12 @@ required = [
     "content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json",
     "content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json",
     "content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json",
+    "content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json",
     "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
     "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
     "tools/rpg/phase11_rpg_balance_matrix_20260608.ts",
     "tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts",
+    "tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
@@ -151,6 +153,36 @@ for marker in [
 ]:
     if marker not in rpg_balance_tool:
         errors.append(f"RPG balance validator missing marker: {marker}")
+pvp_anti_farm_matrix_text = (ROOT/"content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase11.pvp_anti_farm_xp_matrix.v1",
+    "LOCAL_PVP_ANTI_FARM_XP_MATRIX_NOT_CANONICAL",
+    "ranked_pvp_clean_xp_review",
+    "lootable_arena_repeated_pair_xp_quarantine",
+    "hostile_zone_restricted_trust_xp_hold",
+    "requiresPairEventAntiFarm",
+    "requiresDeviceSessionRiskReview",
+    "clientCanApplyOfficialXp",
+    "clientCanBypassAntiFarm",
+    "pair_event_anti_farm_check",
+    "settlement_required_before_official_reward",
+]:
+    if marker not in pvp_anti_farm_matrix_text:
+        errors.append(f"PvP anti-farm XP matrix missing marker: {marker}")
+pvp_anti_farm_tool = (ROOT/"tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES",
+    "phase11.pvp_anti_farm_xp_matrix_check.v1",
+    "non_canonical_pvp_anti_farm_xp_validator",
+    "matrix_missing_required_pvp_anti_farm_xp_cases",
+    "policy_allows_client_official_xp",
+    "policy_allows_client_anti_farm_bypass",
+    "pvp_xp_repeated_pair_quarantine_covered",
+    "pvp_xp_high_value_hold_covered",
+    "pvp_xp_official_reward_boundary_preserved",
+]:
+    if marker not in pvp_anti_farm_tool:
+        errors.append(f"PvP anti-farm XP validator missing marker: {marker}")
 economy_title_matrix_text = (ROOT/"content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json").read_text(encoding="utf-8")
 for marker in [
     "phase11.economy_title_settlement_matrix.v1",
@@ -226,4 +258,4 @@ if errors:
     for e in errors:
         print("-", e)
     sys.exit(1)
-print("Phase 11 validation passed: 9 check groups passed.")
+print("Phase 11 validation passed: 10 check groups passed.")

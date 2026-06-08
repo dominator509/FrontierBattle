@@ -43,6 +43,8 @@ required = [
     'tools/rpg/phase11_rpg_balance_matrix_20260608.ts',
     'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json',
     'tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts',
+    'content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json',
+    'tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'engine/world-runtime/phase12_chunk_streamer_20260521.gd',
@@ -857,6 +859,36 @@ for term in [
     'policy_allows_client_economy_settlement',
 ]:
     assert term in rpg_balance_tool, f'RPG balance validator missing term: {term}'
+
+pvp_anti_farm_matrix = (ROOT / 'content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase11.pvp_anti_farm_xp_matrix.v1',
+    'LOCAL_PVP_ANTI_FARM_XP_MATRIX_NOT_CANONICAL',
+    'ranked_pvp_clean_xp_review',
+    'lootable_arena_repeated_pair_xp_quarantine',
+    'hostile_zone_restricted_trust_xp_hold',
+    'requiresPairEventAntiFarm',
+    'requiresDeviceSessionRiskReview',
+    'clientCanApplyOfficialXp',
+    'clientCanBypassAntiFarm',
+    'pair_event_anti_farm_check',
+    'settlement_required_before_official_reward',
+]:
+    assert term in pvp_anti_farm_matrix, f'PvP anti-farm XP matrix missing term: {term}'
+
+pvp_anti_farm_tool = (ROOT / 'tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES',
+    'phase11.pvp_anti_farm_xp_matrix_check.v1',
+    'non_canonical_pvp_anti_farm_xp_validator',
+    'matrix_missing_required_pvp_anti_farm_xp_cases',
+    'policy_allows_client_official_xp',
+    'policy_allows_client_anti_farm_bypass',
+    'pvp_xp_repeated_pair_quarantine_covered',
+    'pvp_xp_high_value_hold_covered',
+    'pvp_xp_official_reward_boundary_preserved',
+]:
+    assert term in pvp_anti_farm_tool, f'PvP anti-farm XP validator missing term: {term}'
 
 economy_title_matrix = (ROOT / 'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json').read_text(encoding='utf-8')
 for term in [

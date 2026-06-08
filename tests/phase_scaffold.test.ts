@@ -99,6 +99,13 @@ import {
   PHASE11_REQUIRED_ECONOMY_TITLE_CATEGORIES,
   runPhase11EconomyTitleSettlementMatrixCli,
 } from "../tools/rpg/phase11_economy_title_settlement_matrix_20260608";
+import {
+  evaluatePhase11PvpAntiFarmXpMatrix,
+  parsePhase11PvpAntiFarmXpMatrix,
+  PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH,
+  PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES,
+  runPhase11PvpAntiFarmXpMatrixCli,
+} from "../tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -2292,6 +2299,108 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
+  });
+
+  it("validates Phase 11 PvP anti-farm XP review coverage", () => {
+    const matrix = parsePhase11PvpAntiFarmXpMatrix(readFileSync(PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase11PvpAntiFarmXpMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase11.pvp_anti_farm_xp_matrix_check.v1",
+      authority: "non_canonical_pvp_anti_farm_xp_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase11_pvp_anti_farm_xp_matrix_20260608",
+      caseCount: PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+      maxRequestedXp: 900,
+      maxPreviewXp: 320,
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE11_REQUIRED_PVP_ANTI_FARM_XP_CASES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_pvp_anti_farm_xp_cases_present",
+        "pvp_xp_clean_review_path_covered",
+        "pvp_xp_high_value_hold_covered",
+        "pvp_xp_repeated_pair_quarantine_covered",
+        "pvp_xp_official_reward_boundary_preserved",
+        "pvp_xp_preview_caps_enforced",
+      ]),
+    );
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+
+    const quarantine = report.caseReports.find((item) => item.caseId === "lootable_arena_repeated_pair_xp_quarantine");
+    expect(quarantine).toMatchObject({
+      antiFarmDecision: "quarantine_xp",
+      previewXp: 0,
+      repeatedPairEvents: 5,
+      riskPolicyMode: "quarantine",
+    });
+    expect(quarantine?.riskFlags).toEqual(
+      expect.arrayContaining([
+        "duplicate_device_session_risk",
+        "high_value_reward_attempt",
+        "pvp_xp_anti_farm_quarantine",
+        "repeated_pair_events_threshold_exceeded",
+        "risk_confirmation_missing",
+      ]),
+    );
+
+    const hold = report.caseReports.find((item) => item.caseId === "hostile_zone_restricted_trust_xp_hold");
+    expect(hold).toMatchObject({
+      antiFarmDecision: "hold_for_review",
+      previewXp: 150,
+      officialXpAllowed: false,
+    });
+    expect(hold?.riskFlags).toContain("pvp_xp_anti_farm_hold");
+  });
+
+  it("blocks Phase 11 PvP anti-farm XP matrices with unsafe reward authority", () => {
+    const matrix = parsePhase11PvpAntiFarmXpMatrix(readFileSync(PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH, "utf8"));
+    const unsafe = JSON.parse(JSON.stringify(matrix));
+    unsafe.policy.clientCanApplyOfficialXp = true;
+    unsafe.policy.clientCanBypassAntiFarm = true;
+    unsafe.policy.clientCanSettleRewards = true;
+    unsafe.thresholds.repeatedPairEventThreshold = 0;
+    unsafe.cases[0].officialXpAllowed = true;
+    unsafe.cases[0].reviewRequirements = [];
+    unsafe.cases[1].expectedPreviewXp = 900;
+    unsafe.cases = unsafe.cases.filter((item: { caseId: string }) => item.caseId !== "hostile_zone_restricted_trust_xp_hold");
+
+    const report = evaluatePhase11PvpAntiFarmXpMatrix(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.missingCaseIds).toContain("hostile_zone_restricted_trust_xp_hold");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "policy_allows_client_official_xp",
+        "policy_allows_client_anti_farm_bypass",
+        "policy_allows_client_reward_settlement",
+        "repeated_pair_event_threshold_invalid",
+        "matrix_missing_required_pvp_anti_farm_xp_cases",
+        "pvp_anti_farm_case:ranked_pvp_clean_xp_review:official_xp_boundary_missing",
+        "pvp_anti_farm_case:ranked_pvp_clean_xp_review:review_requirement_missing:anti_cheat_replay_required",
+        "pvp_anti_farm_case:ranked_pvp_clean_xp_review:review_requirement_missing:validator_review_for_rewards",
+        "pvp_anti_farm_case:lootable_arena_repeated_pair_xp_quarantine:preview_xp_mismatch",
+      ]),
+    );
+  });
+
+  it("runs the Phase 11 PvP anti-farm XP matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase11PvpAntiFarmXpMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase11.pvp_anti_farm_xp_matrix_check.v1");
+    expect(output.join("")).toContain("phase11_pvp_anti_farm_xp_matrix_20260608");
   });
 
   it("validates Phase 11 economy title settlement matrix coverage", () => {

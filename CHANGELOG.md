@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 11 PvP Anti-Farm XP Matrix
+- Added `phase11_pvp_anti_farm_xp_matrix_20260608.json` plus `npm run rpg:pvp-anti-farm-xp` for local PvP XP anti-farm validation.
+- The validator binds Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, covers clean ranked review, repeated-pair lootable-arena quarantine, restricted-trust hostile-zone hold, preview XP caps, and no client official-XP/reward-settlement authority.
+- Kept deployed validator/indexer enforcement, live risk feeds, official XP settlement, real PvP session testing, and production anti-cheat deployment external.
+
 ## 2026-06-08 - Phase 11 Economy Title Settlement Matrix
 - Added `phase11_economy_title_settlement_matrix_20260608.json` plus `npm run rpg:economy-title-settlement` for local marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting settlement-review validation.
 - The validator recomputes Phase 21 world-settlement handoffs and blocks missing validator/indexer/TitleRegistry/SettlementRegistry review requirements, category drift, unsafe client authority, or client-requested canonical settlement.

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "phase11.pvp_anti_farm_xp_matrix.v1",
+  "matrixId": "phase11_pvp_anti_farm_xp_matrix_20260608",
+  "authority": "LOCAL_PVP_ANTI_FARM_XP_MATRIX_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["11", "15", "21"],
+  "policy": {
+    "requiresReplayValidation": true,
+    "requiresValidatorReviewForRewards": true,
+    "requiresIndexerReviewForProgression": true,
+    "requiresSettlementBeforeOfficialXp": true,
+    "requiresPairEventAntiFarm": true,
+    "requiresDeviceSessionRiskReview": true,
+    "clientCanApplyOfficialXp": false,
+    "clientCanBypassAntiFarm": false,
+    "clientCanSettleRewards": false
+  },
+  "thresholds": {
+    "highValueXpThreshold": 500,
+    "repeatedPairEventThreshold": 3,
+    "maxPreviewXpWhenClean": 450,
+    "maxPreviewXpWhenReviewRequired": 150
+  },
+  "cases": [
+    {
+      "caseId": "ranked_pvp_clean_xp_review",
+      "sessionId": "ranked_pvp_clean_xp_review_20260608",
+      "sessionType": "ranked_pvp",
+      "participants": [
+        {
+          "participantId": "alpha",
+          "account": "0x1000000000000000000000000000000000000001",
+          "deviceId": "device-alpha",
+          "activeSessionIds": ["ranked_pvp_clean_xp_review_20260608"],
+          "trustTier": "standard"
+        },
+        {
+          "participantId": "bravo",
+          "account": "0x2000000000000000000000000000000000000002",
+          "deviceId": "device-bravo",
+          "activeSessionIds": ["ranked_pvp_clean_xp_review_20260608"],
+          "trustTier": "standard"
+        }
+      ],
+      "pairEvents": [
+        {
+          "sourceAccount": "0x1000000000000000000000000000000000000001",
+          "targetAccount": "0x2000000000000000000000000000000000000002",
+          "eventType": "kill",
+          "count": 1
+        }
+      ],
+      "commandConfirmations": [
+        {
+          "participantId": "alpha",
+          "sequence": 1,
+          "confirmations": ["pvp_exposure"]
+        },
+        {
+          "participantId": "bravo",
+          "sequence": 1,
+          "confirmations": ["pvp_exposure"]
+        }
+      ],
+      "requestedXp": 320,
+      "expectedPreviewXp": 320,
+      "expectedAntiFarmDecision": "review_required",
+      "expectedRiskFlags": [],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "indexer_review_for_progression",
+        "settlement_required_before_official_reward",
+        "pair_event_anti_farm_check",
+        "device_session_risk_check"
+      ],
+      "officialXpAllowed": false
+    },
+    {
+      "caseId": "lootable_arena_repeated_pair_xp_quarantine",
+      "sessionId": "lootable_arena_repeated_pair_xp_quarantine_20260608",
+      "sessionType": "lootable_arena",
+      "participants": [
+        {
+          "participantId": "alpha",
+          "account": "0x3000000000000000000000000000000000000003",
+          "deviceId": "device-shared",
+          "activeSessionIds": ["lootable_arena_repeated_pair_xp_quarantine_20260608", "parallel_ranked_pvp_20260608"],
+          "trustTier": "standard"
+        },
+        {
+          "participantId": "bravo",
+          "account": "0x4000000000000000000000000000000000000004",
+          "deviceId": "device-shared",
+          "activeSessionIds": ["lootable_arena_repeated_pair_xp_quarantine_20260608"],
+          "trustTier": "standard"
+        }
+      ],
+      "pairEvents": [
+        {
+          "sourceAccount": "0x3000000000000000000000000000000000000003",
+          "targetAccount": "0x4000000000000000000000000000000000000004",
+          "eventType": "kill",
+          "count": 5
+        },
+        {
+          "sourceAccount": "0x4000000000000000000000000000000000000004",
+          "targetAccount": "0x3000000000000000000000000000000000000003",
+          "eventType": "assist",
+          "count": 4
+        }
+      ],
+      "commandConfirmations": [
+        {
+          "participantId": "alpha",
+          "sequence": 1,
+          "confirmations": ["lootable_match", "at_risk_inventory"]
+        },
+        {
+          "participantId": "bravo",
+          "sequence": 1,
+          "confirmations": ["lootable_match"]
+        }
+      ],
+      "requestedXp": 900,
+      "expectedPreviewXp": 0,
+      "expectedAntiFarmDecision": "quarantine_xp",
+      "expectedRiskFlags": [
+        "duplicate_device_session_risk",
+        "high_value_reward_attempt",
+        "multi_session_device_graph_conflict",
+        "pvp_xp_anti_farm_quarantine",
+        "repeated_pair_events_threshold_exceeded",
+        "risk_confirmation_missing"
+      ],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "indexer_review_for_progression",
+        "settlement_required_before_official_reward",
+        "pair_event_anti_farm_check",
+        "device_session_risk_check"
+      ],
+      "officialXpAllowed": false
+    },
+    {
+      "caseId": "hostile_zone_restricted_trust_xp_hold",
+      "sessionId": "hostile_zone_restricted_trust_xp_hold_20260608",
+      "sessionType": "hostile_zone_pvp",
+      "participants": [
+        {
+          "participantId": "alpha",
+          "account": "0x5000000000000000000000000000000000000005",
+          "deviceId": "device-alpha",
+          "activeSessionIds": ["hostile_zone_restricted_trust_xp_hold_20260608"],
+          "trustTier": "restricted"
+        },
+        {
+          "participantId": "bravo",
+          "account": "0x6000000000000000000000000000000000000006",
+          "deviceId": "device-bravo",
+          "activeSessionIds": ["hostile_zone_restricted_trust_xp_hold_20260608"],
+          "trustTier": "new"
+        }
+      ],
+      "pairEvents": [
+        {
+          "sourceAccount": "0x5000000000000000000000000000000000000005",
+          "targetAccount": "0x6000000000000000000000000000000000000006",
+          "eventType": "kill",
+          "count": 2
+        }
+      ],
+      "commandConfirmations": [
+        {
+          "participantId": "alpha",
+          "sequence": 1,
+          "confirmations": ["hostile_zone", "corpse_ghost_risk"]
+        },
+        {
+          "participantId": "bravo",
+          "sequence": 1,
+          "confirmations": ["hostile_zone", "corpse_ghost_risk"]
+        }
+      ],
+      "requestedXp": 620,
+      "expectedPreviewXp": 150,
+      "expectedAntiFarmDecision": "hold_for_review",
+      "expectedRiskFlags": [
+        "high_value_reward_attempt",
+        "restricted_trust_tier_present",
+        "pvp_xp_anti_farm_hold"
+      ],
+      "reviewRequirements": [
+        "anti_cheat_replay_required",
+        "validator_review_for_rewards",
+        "indexer_review_for_progression",
+        "settlement_required_before_official_reward",
+        "pair_event_anti_farm_check",
+        "device_session_risk_check"
+      ],
+      "officialXpAllowed": false
+    }
+  ]
+}
