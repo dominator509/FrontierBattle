@@ -538,6 +538,14 @@ import {
   PHASE21_REQUIRED_PLAYTEST_SCENARIO_KINDS,
   runPhase21PlaytestBalanceMatrixCli,
 } from "../tools/gameplay/phase21_playtest_balance_matrix_20260606";
+import {
+  evaluatePhase21OriginStartTutorials,
+  parsePhase21OriginCanonPackage,
+  PHASE21_ORIGIN_CANON_PACKAGE_PATH,
+  PHASE21_REQUIRED_ORIGIN_ENCOUNTER_ACTIONS,
+  PHASE21_REQUIRED_ORIGIN_TUTORIAL_STEPS,
+  runPhase21OriginStartTutorialValidatorCli,
+} from "../tools/gameplay/phase21_origin_start_tutorial_validator_20260608";
 import type { Phase17AssetReference } from "../tools/content-validator/phase17_asset_reference_validator_20260521";
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
@@ -2897,6 +2905,95 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.playtest_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase21_playtest_balance_matrix_20260606");
+  });
+
+  it("validates Phase 21 origin start tutorials for every Act I origin start", () => {
+    const canonPackage = parsePhase21OriginCanonPackage(readFileSync(PHASE21_ORIGIN_CANON_PACKAGE_PATH, "utf8"));
+    const report = evaluatePhase21OriginStartTutorials(canonPackage);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.origin_start_tutorial_validation.v1",
+      authority: "non_canonical_origin_start_tutorial_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      requiredOriginAreaCount: 16,
+      tutorialScriptCount: 16,
+      validatedTutorialCount: 16,
+      missingTutorialAreaIds: [],
+      duplicateTutorialAreaIds: [],
+      blockedTutorialIds: [],
+      blockers: [],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "origin_tutorial_required_areas_present",
+        "origin_tutorial_area_ids_unique",
+        "origin_tutorial_scripts_playable_preview_ready",
+        "origin_tutorials_preserve_client_authority_boundaries",
+      ]),
+    );
+    expect(report.tutorialMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const tutorialReport of report.tutorialReports) {
+      expect(tutorialReport.stepCount).toBe(PHASE21_REQUIRED_ORIGIN_TUTORIAL_STEPS.length);
+      expect(tutorialReport.encounterActionCount).toBe(PHASE21_REQUIRED_ORIGIN_ENCOUNTER_ACTIONS.length);
+      expect(tutorialReport.hasAreaMap).toBe(true);
+      expect(tutorialReport.hasActIQuest).toBe(true);
+      expect(tutorialReport.hasLocalLaw).toBe(true);
+      expect(tutorialReport.hasPresentationProfile).toBe(true);
+      expect(tutorialReport.canApplyRewardsLocally).toBe(false);
+      expect(tutorialReport.canApplyReputationLocally).toBe(false);
+      expect(tutorialReport.canApplyWorldStateLocally).toBe(false);
+      expect(tutorialReport.tutorialHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 21 origin start tutorials with missing actions or unsafe authority", () => {
+    const canonPackage = parsePhase21OriginCanonPackage(readFileSync(PHASE21_ORIGIN_CANON_PACKAGE_PATH, "utf8"));
+    const unsafe = JSON.parse(JSON.stringify(canonPackage));
+    unsafe.origin_start_tutorial_scripts[0].tutorial_steps = unsafe.origin_start_tutorial_scripts[0].tutorial_steps.filter(
+      (step: { step_id: string }) => step.step_id !== "safe_return_confirmed",
+    );
+    unsafe.origin_start_tutorial_scripts[0].encounter_script.tutorial_actions = ["guard"];
+    unsafe.origin_start_tutorial_scripts[0].preview_outcomes.can_apply_rewards_locally = true;
+    unsafe.origin_start_tutorial_scripts[0].canonical_authority = true;
+
+    const report = evaluatePhase21OriginStartTutorials(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("origin_tutorial_script_validation_failed");
+    expect(report.blockers).toContain("origin_tutorial_authority_boundary_failed");
+    expect(report.blockedTutorialIds).toContain("origin_start_tutorial_alpha_primus_aurelion_gate");
+    const blockedTutorial = report.tutorialReports.find(
+      (entry) => entry.scriptId === "origin_start_tutorial_alpha_primus_aurelion_gate",
+    );
+    expect(blockedTutorial?.blockers).toEqual(
+      expect.arrayContaining([
+        "claims_canonical_authority",
+        "required_tutorial_steps_missing",
+        "required_tutorial_actions_missing",
+        "encounter_required_actions_missing",
+        "preview_allows_local_rewards",
+      ]),
+    );
+  });
+
+  it("runs the Phase 21 origin start tutorial validator CLI", async () => {
+    const writes = new Map<string, string>();
+    const output: string[] = [];
+    const report = await runPhase21OriginStartTutorialValidatorCli(["--out", "origin-tutorial-report.json", "--pretty"], {
+      readText: (path) => readFile(path, "utf8"),
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => output.push(text),
+      stderr: (text) => output.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output).toEqual([]);
+    expect(writes.get("origin-tutorial-report.json")).toContain("phase21.origin_start_tutorial_validation.v1");
+    expect(writes.get("origin-tutorial-report.json")).toContain("origin_tutorial_scripts_playable_preview_ready");
   });
 
   it("validates Phase 12 region content breadth matrix coverage", () => {

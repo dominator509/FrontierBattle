@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Origin Start Tutorial Validation
+- Added `tools/gameplay/phase21_origin_start_tutorial_validator_20260608.ts`, `npm run origin:tutorials`, and `npm run test:origin-tutorials`.
+- The validator checks all 16 Act I origin starts for required tutorial steps/actions, first-conflict encounter actions, local-law warning/hostile bindings, Phase 15 confirmation, related area/quest/law/presentation records, deterministic hashes, and no local reward/reputation/world-state authority.
+- Extended Vitest plus Phase 21 static validation while preserving final art/audio/content approval, official rewards, canon state, settlement, and platform approval as external evidence.
+
 ## 2026-06-08 - Phase 19 Schema Matrix Security Evidence
 - Added `repo_schema_fixture_matrix` as a required Phase 19 local security evidence category.
 - Bound the Phase 21 Ajv 2020 schema fixture matrix into `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` with all-schema coverage, required phase coverage, and non-canonical/non-settlement authority markers.

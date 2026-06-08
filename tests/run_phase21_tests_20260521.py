@@ -37,6 +37,7 @@ required = [
     'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts',
     'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json',
     'tools/gameplay/phase21_playtest_balance_matrix_20260606.ts',
+    'tools/gameplay/phase21_origin_start_tutorial_validator_20260608.ts',
     'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json',
     'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
     'content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json',
@@ -1123,6 +1124,21 @@ for term in [
     'settlement_reward_boundary_missing',
 ]:
     assert term in playtest_balance_tool, f'playtest balance validator missing term: {term}'
+
+origin_tutorial_tool = (ROOT / 'tools/gameplay/phase21_origin_start_tutorial_validator_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.origin_start_tutorial_validation.v1',
+    'non_canonical_origin_start_tutorial_validator',
+    'PHASE21_REQUIRED_ORIGIN_TUTORIAL_STEPS',
+    'PHASE21_REQUIRED_ORIGIN_ENCOUNTER_ACTIONS',
+    'origin_tutorial_scripts_playable_preview_ready',
+    'origin_tutorials_preserve_client_authority_boundaries',
+    'preview_allows_local_rewards',
+    'phase15_confirmation_requirement_missing',
+    'encounter_required_actions_missing',
+    'halls_of_the_creator_first_hall_excluded_from_origin_tutorials',
+]:
+    assert term in origin_tutorial_tool, f'origin tutorial validator missing term: {term}'
 
 world_stress_matrix = (ROOT / 'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

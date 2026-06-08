@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Origin Start Tutorial Validation
+- Added `origin:tutorials` and `test:origin-tutorials` for standalone validation of all 16 origin-start tutorial scripts in the canon package.
+- The validator checks tutorial steps/actions, first-conflict encounter actions, law warnings, high-risk confirmation, area/quest/law/presentation bindings, deterministic hashes, and no local reward/reputation/world-state authority.
+- Kept final art/audio/content approval, platform approval, official rewards, canon state, and settlement external.
+
 ## 2026-06-08 - Phase 19 Schema Matrix Security Evidence
 - Added `repo_schema_fixture_matrix` as a required Phase 19 local security evidence category.
 - Bound the Phase 21 Ajv 2020 schema fixture matrix into the local security evidence package with all-schema coverage, required phase coverage, and non-canonical/non-settlement authority markers.
