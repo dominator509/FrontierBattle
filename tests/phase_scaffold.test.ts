@@ -140,6 +140,10 @@ import {
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
 import {
+  buildPhase15ReplayOperatorReviewQueue,
+  runPhase15ReplayOperatorReviewCli,
+} from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
+import {
   evaluatePhase15AccountDeviceSessionRiskPolicy,
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
@@ -7145,6 +7149,99 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.blockers).toContain("missing_risk_confirmation:alpha:1:at_risk_inventory");
     expect(decision.flags).toContain("illegal_action:alpha:1");
     expect(decision.clientSettlementAllowed).toBe(false);
+  });
+
+  it("builds a Phase 15 replay operator review queue from enforcement decisions", () => {
+    const decisions = [
+      buildPhase15ReplayDecisionForOperatorReview("clean"),
+      buildPhase15ReplayDecisionForOperatorReview("quarantine"),
+      buildPhase15ReplayDecisionForOperatorReview("reject"),
+    ];
+    const report = buildPhase15ReplayOperatorReviewQueue({
+      decisions,
+      sourceLabel: "local-replay-review-fixture",
+    });
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.replay_operator_review_queue.v1",
+      authority: "non_canonical_replay_operator_review",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready",
+      decisionCount: 3,
+      acceptedTelemetryCount: 3,
+    });
+    expect(report.actionCounts).toEqual({
+      archive_advisory: 0,
+      send_to_validator_review: 1,
+      quarantine_rewards_for_operator_review: 1,
+      reject_replay_and_escalate: 1,
+    });
+    expect(report.checks).toContain("validator_review_operator_items_present");
+    expect(report.checks).toContain("quarantine_operator_items_present");
+    expect(report.checks).toContain("rejected_replay_operator_items_present");
+    expect(report.checks).toContain("operator_review_telemetry_privacy_safe");
+    expect(report.warnings).toContain("replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority");
+    expect(report.reviewQueueHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.queueItems.map((item) => item.operatorAction)).toEqual([
+      "send_to_validator_review",
+      "quarantine_rewards_for_operator_review",
+      "reject_replay_and_escalate",
+    ]);
+    expect(report.queueItems[1]?.requiredReviewSteps).toContain("hold_rewards");
+    expect(report.queueItems[2]?.requiredReviewSteps).toContain("block_settlement_package");
+    expect(report.queueItems.every((item) => item.canonicalAuthority === false && item.settlementAuthority === false)).toBe(true);
+    expect(report.telemetry.every((item) => acceptTelemetryReport(item).accepted)).toBe(true);
+  });
+
+  it("blocks Phase 15 replay operator review queues with unsafe authority claims", () => {
+    const unsafeDecision = {
+      ...buildPhase15ReplayDecisionForOperatorReview("clean"),
+      canonicalAuthority: true as false,
+      settlementAuthority: true as false,
+      clientSettlementAllowed: true as false,
+    };
+    const report = buildPhase15ReplayOperatorReviewQueue({ decisions: [unsafeDecision] });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("decision:0:canonical_authority_claimed");
+    expect(report.blockers).toContain("decision:0:settlement_authority_claimed");
+    expect(report.queueItems[0]?.operatorAction).toBe("send_to_validator_review");
+    expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("runs the Phase 15 replay operator review CLI with persisted output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-replay-review-"));
+    const decisionsPath = join(tempDir, "decisions.json");
+    const outputPath = join(tempDir, "review-report.json");
+    try {
+      await writeFile(
+        decisionsPath,
+        JSON.stringify({ decisions: [buildPhase15ReplayDecisionForOperatorReview("quarantine")] }),
+        "utf8",
+      );
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      const report = await runPhase15ReplayOperatorReviewCli(
+        ["--decisions", decisionsPath, "--source-label", "operator-review-test", "--out", outputPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: (text) => stdout.push(text),
+          stderr: (text) => stderr.push(text),
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("ready");
+      expect(report.queueItems[0]?.operatorAction).toBe("quarantine_rewards_for_operator_review");
+      expect(persisted).toContain("phase15.replay_operator_review_queue.v1");
+      expect(persisted).toContain("operator-review-test");
+      expect(stdout).toEqual([]);
+      expect(stderr).toEqual([]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("exercises Phase 15 high-risk PvP/co-op fixtures through risk policy and replay enforcement", () => {
@@ -16756,6 +16853,56 @@ function monitorResponseForRequest(
     headers: { "content-type": "application/json" },
     body: { ok: false, errors: ["unexpected_monitor_path"] },
   };
+}
+
+function buildPhase15ReplayDecisionForOperatorReview(kind: "clean" | "quarantine" | "reject") {
+  const session = {
+    sessionId: `phase15-operator-review-${kind}`,
+    sessionType: kind === "clean" ? ("lootable_arena" as const) : kind === "quarantine" ? ("hostile_zone_pvp" as const) : ("ranked_pvp" as const),
+    participants: ["alpha", "beta"],
+    canonManifestHash: "sha256:" + "a".repeat(64),
+    rulesetHash: "sha256:" + "b".repeat(64),
+    preStateHash: "sha256:" + "c".repeat(64),
+    reconnectGraceMs: 30_000,
+    requiredRiskConfirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+    createdAtMs: 1_000,
+  };
+  const runtime = new Phase15SessionRuntime(session);
+  const command = {
+    session_id: session.sessionId,
+    participant_id: "alpha",
+    character_id: "alpha-char",
+    sequence: 1,
+    command_type: "MOVE_UNIT",
+    payload: { from: { x: 0, y: 0 }, to: kind === "quarantine" ? { x: 9, y: 0 } : { x: 1, y: 0 } },
+    client_timestamp_ms: 1_100,
+    previous_hash: session.preStateHash,
+    risk_confirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+  };
+  expect(runtime.submitCommand(command, 1_130).accepted).toBe(true);
+  const evidence = runtime.assembleReplayEvidence({
+    alpha: "sha256:" + "d".repeat(64),
+    beta: "sha256:" + "d".repeat(64),
+  });
+  const replayEvidence =
+    kind === "reject"
+      ? {
+          ...evidence,
+          command_log_hash: "sha256:" + "0".repeat(64),
+        }
+      : evidence;
+  return enforcePhase15AntiCheatReplay({
+    session,
+    replayEvidence,
+    commandLog: runtime.commandLog(),
+    highValueRewardAttempt: true,
+    repeatedPairEvents: kind === "quarantine" ? 3 : 0,
+    rules: {
+      allowedCommandTypes: ["MOVE_UNIT"],
+      maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+      validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+    },
+  });
 }
 
 class FakeJsonRpcTransport implements JsonRpcTransport {

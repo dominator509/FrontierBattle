@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 15 Replay Operator Review Queue
+- Added `network:replay-review` for replay-enforcement operator review queue generation.
+- The queue classifies replay decisions into validator review, reward quarantine, replay rejection/escalation, or advisory archive actions and emits privacy-safe local telemetry summaries.
+- Kept live anti-cheat deployment, real operator staffing/workflow, settlement execution, and legal/security approval external.
+
 ## 2026-06-08 - Phase 21 Indexer Monitor Title Probes
 - Extended `indexer:monitor` with Phase 21 title get/by-owner latency probes.
 - Added optional `--expect-title-id` / `--expect-title-owner` expected-data checks so local or hosted indexer monitoring can prove a known title mirror record and owner listing are visible.

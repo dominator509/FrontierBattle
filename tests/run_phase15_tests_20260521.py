@@ -40,6 +40,7 @@ ts_files = [
     "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
     "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
+    "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
@@ -141,6 +142,19 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in replay_enforcer, f"anti-cheat replay enforcer missing enforcement term: {term}"
+replay_operator_review = (ROOT / "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.replay_operator_review_queue.v1",
+    "non_canonical_replay_operator_review",
+    "send_to_validator_review",
+    "quarantine_rewards_for_operator_review",
+    "reject_replay_and_escalate",
+    "PHASE15_REPLAY_OPERATOR_REVIEW",
+    "operator_review_telemetry_privacy_safe",
+    "replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority",
+    "settlementAuthority: false",
+]:
+    assert term in replay_operator_review, f"replay operator review missing term: {term}"
 risk_policy = (ROOT / "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts").read_text(encoding="utf-8")
 for term in [
     "non_canonical_local_risk_policy_fixture",

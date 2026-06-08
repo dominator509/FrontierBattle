@@ -20,6 +20,11 @@
 - The enforcer verifies command-log/replay hashes, session/ruleset/pre-state binding, participant sequence, previous-hash chain, risk confirmations, command authorization, movement limits, and cooldowns before assigning validator-review, quarantine, replay-rejection, or no-settlement gates.
 - Kept live validator service execution, deployed transport enforcement, account graph analysis, legal policy, and settlement transactions open.
 
+## 2026-06-08 - Replay Operator Review Queue
+- Added `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review`.
+- The command consumes Phase 15 replay-enforcement decisions and emits a non-canonical operator queue for validator review, reward quarantine, replay rejection/escalation, or advisory archival, with privacy-safe telemetry summaries and deterministic queue hashes.
+- Kept deployed anti-cheat service enforcement, real operator staffing/workflow, live validator replay, settlement execution, and legal/security/privacy approval external.
+
 ## Not Added
 - No production dedicated server.
 - No live matchmaking deployment.

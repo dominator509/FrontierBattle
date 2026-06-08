@@ -1402,6 +1402,19 @@ for term in [
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'
 
+replay_operator_review = (ROOT / 'networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.replay_operator_review_queue.v1',
+    'non_canonical_replay_operator_review',
+    'send_to_validator_review',
+    'quarantine_rewards_for_operator_review',
+    'reject_replay_and_escalate',
+    'PHASE15_REPLAY_OPERATOR_REVIEW',
+    'operator_review_telemetry_privacy_safe',
+    'replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority',
+]:
+    assert term in replay_operator_review, f'Phase 15 replay operator review missing term: {term}'
+
 hosting_adapter = (ROOT / 'engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd').read_text(encoding='utf-8')
 for term in [
     'phase16.hosting_session_adapter.v1',

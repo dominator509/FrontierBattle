@@ -5,6 +5,11 @@
 - Added optional `--expect-title-id` / `--expect-title-owner` checks so operator monitoring can verify a known rebuildable title mirror record and owner listing on local or hosted indexer URLs.
 - Extended Vitest and Phase 21 validation while preserving production title records, deployed monitor evidence, hosted services, and release approval as external evidence.
 
+## 2026-06-08 - Phase 15 Replay Operator Review Queue
+- Added `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review`.
+- The operator queue consumes replay-enforcement decisions, classifies validator-review/quarantine/reject/advisory actions, emits deterministic hashes, and creates privacy-safe telemetry summaries without canon or settlement authority.
+- Extended Vitest plus Phase 15/21 validation while preserving deployed anti-cheat, live validator replay, real operator workflow, settlement execution, and legal/security/privacy approval as external evidence.
+
 ## 2026-06-08 - Phase 20 Promotion Security Evidence Binding
 - Added `--security-evidence-package` / `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON` to the one-shot Godot promotion pipeline so Phase 19 security evidence is present before signed-artifact, verification-bundle, and platform-promotion stages.
 - The Godot platform-promotion evidence validator now blocks manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest`.

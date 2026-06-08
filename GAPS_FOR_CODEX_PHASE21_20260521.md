@@ -47,6 +47,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added optional `--expect-title-id` / `--expect-title-owner` monitoring inputs so operators can prove a known rebuildable title mirror record and owner listing are visible on a local or hosted indexer URL while preserving URL redaction and non-canonical authority.
 - Extended Vitest and Phase 21 static validation. Remaining evidence gap after this pass: deployed monitoring evidence, production title records, hosted indexer deployment, production database/restore approval, and release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 15 Replay Operator Review Queue
+- Added `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` plus `npm run network:replay-review` / `npm run test:replay-review`.
+- The command consumes Phase 15 anti-cheat replay-enforcement decisions and emits a non-canonical operator review queue with validator-review, reward-quarantine, replay-rejection/escalation, and advisory archive actions, deterministic item/queue hashes, and privacy-safe anomaly telemetry summaries.
+- Extended Phase 15/21 static validation and Vitest coverage while preserving deployed anti-cheat, live validator replay, real operator workflow, settlement execution, and legal/security/privacy approval as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 11 PvP Anti-Farm XP Matrix
 - Added `content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json`, a local non-canonical fixture matrix for ranked PvP clean review, lootable-arena repeated-pair XP quarantine, and hostile-zone restricted-trust XP hold.
 - Added `tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts` plus `npm run rpg:pvp-anti-farm-xp` / `npm run test:rpg-pvp-anti-farm` to bind Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, enforce pair-event anti-farm checks, cap preview XP, quarantine repeated-pair XP, and block client official-XP/reward-settlement authority.

@@ -4,6 +4,7 @@
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
 - Filled locally since this file was written: reconnect/session evidence, risk-confirmation enforcement, replay evidence assembly, desync quarantine, anti-cheat replay enforcement, settlement validator handoff, non-canonical high-risk workflow coverage, local transport simulation for latency/packet-loss/reconnect/desync repair/replay enforcement, local non-production Ed25519 command-signature verification in the transport simulation harness, removal/rejection of legacy runtime `signature_placeholder` command evidence, and local Phase 11 PvP anti-farm XP validation bound to the Phase 15 account/device/session risk policy.
+- Status update 2026-06-08 replay operator review queue: `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review` now generate non-canonical replay-enforcement operator review queues with validator-review, reward-quarantine, replay-rejection/escalation, advisory archive actions, deterministic hashes, and privacy-safe telemetry summaries.
 - Still internally fillable: additional transport/signature fixture coverage only when new roadmap-backed command families, session types, or transport adapters are added.
 - External evidence required: deployed relay/matchmaking services, live validator replay, production anti-cheat enforcement, live account/device/session risk feeds, and real PvP/co-op/high-risk session tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -45,7 +46,7 @@
 - Extend the local anti-cheat replay enforcer into deployed server-side relay persistence and replay package storage.
 - Add schema validation using a real JSON schema library.
 - Add production wallet/account signature verification after the real authentication, key-custody, and deployed transport model exists.
-- Add basic bot/anomaly telemetry and live operator review workflow around replay enforcement decisions.
+- Basic bot/anomaly telemetry summaries and local operator review queue generation around replay enforcement decisions are now filled locally by `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts`; live operator staffing/workflow, deployed anti-cheat service execution, and production legal/security/privacy approval remain external evidence.
 - Continue expanding reconnect/resync tests against live transport and real session fixtures.
 - Add latency simulation tests.
 - Add validator replay harness with Phase 10 combat commands.
