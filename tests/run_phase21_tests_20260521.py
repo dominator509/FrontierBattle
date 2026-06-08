@@ -39,6 +39,8 @@ required = [
     'tools/gameplay/phase21_playtest_balance_matrix_20260606.ts',
     'content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json',
     'tools/rpg/phase11_progression_edge_matrix_20260606.ts',
+    'content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json',
+    'tools/rpg/phase11_rpg_balance_matrix_20260608.ts',
     'content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json',
     'tools/world/phase21_world_streaming_stress_matrix_20260606.ts',
     'engine/world-runtime/phase12_chunk_streamer_20260521.gd',
@@ -787,6 +789,33 @@ for term in [
     'build_legality_blocked_case_present',
 ]:
     assert term in progression_edge_tool, f'progression edge validator missing term: {term}'
+
+rpg_balance_matrix = (ROOT / 'content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase11.rpg_balance_matrix.v1',
+    'LOCAL_RPG_BALANCE_MATRIX_NOT_CANONICAL',
+    'origin_tutorial_level_two_award',
+    'act_i_completion_midband_skill_point',
+    'high_risk_pvp_reward_cap',
+    'late_game_story_reward_cap',
+    'noncombat_crafting_support_cadence',
+    'clientCanApplyOfficialRewards',
+    'settlement_required_before_official_reward',
+]:
+    assert term in rpg_balance_matrix, f'RPG balance matrix missing term: {term}'
+
+rpg_balance_tool = (ROOT / 'tools/rpg/phase11_rpg_balance_matrix_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE11_REQUIRED_RPG_BALANCE_CASES',
+    'phase11.rpg_balance_matrix_check.v1',
+    'non_canonical_rpg_balance_validator',
+    'matrix_missing_required_rpg_balance_cases',
+    'xp_reward_caps_enforced',
+    'reputation_caps_enforced',
+    'skill_point_cadence_exercised',
+    'policy_allows_client_economy_settlement',
+]:
+    assert term in rpg_balance_tool, f'RPG balance validator missing term: {term}'
 
 playtest_balance_matrix = (ROOT / 'content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

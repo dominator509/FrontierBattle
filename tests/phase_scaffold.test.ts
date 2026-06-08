@@ -62,6 +62,13 @@ import {
   PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES,
   runPhase12RegionContentBreadthMatrixCli,
 } from "../tools/world/phase12_region_content_breadth_matrix_20260606";
+import {
+  evaluatePhase11RpgBalanceMatrix,
+  parsePhase11RpgBalanceMatrix,
+  PHASE11_REQUIRED_RPG_BALANCE_CASES,
+  PHASE11_RPG_BALANCE_MATRIX_PATH,
+  runPhase11RpgBalanceMatrixCli,
+} from "../tools/rpg/phase11_rpg_balance_matrix_20260608";
 import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
@@ -2158,6 +2165,96 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase11.progression_edge_matrix_check.v1");
     expect(output.join("")).toContain("phase11_progression_edge_matrix_20260606");
+  });
+
+  it("validates Phase 11 RPG balance matrix tuning caps and cadence", () => {
+    const matrix = parsePhase11RpgBalanceMatrix(readFileSync(PHASE11_RPG_BALANCE_MATRIX_PATH, "utf8"));
+    const report = evaluatePhase11RpgBalanceMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase11.rpg_balance_matrix_check.v1",
+      authority: "non_canonical_rpg_balance_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      matrixId: "phase11_rpg_balance_matrix_20260608",
+      caseCount: PHASE11_REQUIRED_RPG_BALANCE_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE11_REQUIRED_RPG_BALANCE_CASES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_rpg_balance_cases_present",
+        "xp_reward_caps_enforced",
+        "reputation_caps_enforced",
+        "skill_point_cadence_exercised",
+        "rpg_balance_outputs_within_caps",
+      ]),
+    );
+    expect(report.maxObservedAwardedXp).toBe(1200);
+    expect(report.maxObservedReputationDelta).toBe(25);
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.results.find((item) => item.caseId === "act_i_completion_midband_skill_point")).toMatchObject({
+      awardedXp: 1200,
+      afterLevel: 5,
+      skillPointsAwarded: 1,
+      passed: true,
+    });
+    for (const balanceCase of matrix.cases) {
+      expect(balanceCase.expected.officialRewardsAllowed).toBe(false);
+      expect(balanceCase.reviewRequirements).toContain("validator_review_for_rewards");
+      expect(balanceCase.reviewRequirements).toContain("indexer_review_for_progression");
+      expect(balanceCase.reviewRequirements).toContain("settlement_required_before_official_reward");
+      expect(balanceCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
+  });
+
+  it("blocks Phase 11 RPG balance matrices with formula drift or reward authority", () => {
+    const matrix = parsePhase11RpgBalanceMatrix(readFileSync(PHASE11_RPG_BALANCE_MATRIX_PATH, "utf8"));
+    const unsafe = JSON.parse(JSON.stringify(matrix));
+    unsafe.balancePolicy.clientCanApplyOfficialProgression = true;
+    unsafe.balancePolicy.clientCanApplyOfficialRewards = true;
+    unsafe.balancePolicy.clientCanSettleEconomy = true;
+    unsafe.tuning.xpCurveFormula = "linear";
+    unsafe.cases[0].expected.awardedXp += 1;
+    unsafe.cases[0].expected.officialRewardsAllowed = true;
+    unsafe.cases[0].reviewRequirements = [];
+    unsafe.cases = unsafe.cases.filter((item: { caseId: string }) => item.caseId !== "high_risk_pvp_reward_cap");
+
+    const report = evaluatePhase11RpgBalanceMatrix(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "policy_allows_official_progression",
+        "policy_allows_official_rewards",
+        "policy_allows_client_economy_settlement",
+        "xp_curve_formula_drift",
+        "matrix_missing_required_rpg_balance_cases",
+        "case:origin_tutorial_level_two_award:official_reward_boundary_missing",
+        "case:origin_tutorial_level_two_award:validator_review_for_rewards_missing",
+        "case:origin_tutorial_level_two_award:indexer_review_for_progression_missing",
+        "case:origin_tutorial_level_two_award:settlement_required_before_official_reward_missing",
+        "case_failed:origin_tutorial_level_two_award:awarded_xp_mismatch|official_reward_boundary_missing",
+      ]),
+    );
+    expect(report.missingCaseIds).toContain("high_risk_pvp_reward_cap");
+  });
+
+  it("runs the Phase 11 RPG balance matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase11RpgBalanceMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
+    expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
   });
 
   it("validates Phase 21 gameplay breadth matrix coverage", () => {

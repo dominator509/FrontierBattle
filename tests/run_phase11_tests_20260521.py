@@ -19,8 +19,10 @@ required = [
     f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json",
     f"content/rpg-fixtures/dev_progression_result_phase11_{VERSION}.json",
     "content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json",
+    "content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json",
     "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
     "tools/rpg/phase11_progression_edge_matrix_20260606.ts",
+    "tools/rpg/phase11_rpg_balance_matrix_20260608.ts",
     "tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts",
 ]
 required_runtime = [
@@ -120,6 +122,33 @@ for marker in [
 ]:
     if marker not in progression_edge_tool:
         errors.append(f"progression edge validator missing marker: {marker}")
+rpg_balance_matrix_text = (ROOT/"content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase11.rpg_balance_matrix.v1",
+    "LOCAL_RPG_BALANCE_MATRIX_NOT_CANONICAL",
+    "origin_tutorial_level_two_award",
+    "act_i_completion_midband_skill_point",
+    "high_risk_pvp_reward_cap",
+    "late_game_story_reward_cap",
+    "noncombat_crafting_support_cadence",
+    "clientCanApplyOfficialRewards",
+    "settlement_required_before_official_reward",
+]:
+    if marker not in rpg_balance_matrix_text:
+        errors.append(f"RPG balance matrix missing marker: {marker}")
+rpg_balance_tool = (ROOT/"tools/rpg/phase11_rpg_balance_matrix_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "PHASE11_REQUIRED_RPG_BALANCE_CASES",
+    "phase11.rpg_balance_matrix_check.v1",
+    "non_canonical_rpg_balance_validator",
+    "matrix_missing_required_rpg_balance_cases",
+    "xp_reward_caps_enforced",
+    "reputation_caps_enforced",
+    "skill_point_cadence_exercised",
+    "policy_allows_client_economy_settlement",
+]:
+    if marker not in rpg_balance_tool:
+        errors.append(f"RPG balance validator missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",

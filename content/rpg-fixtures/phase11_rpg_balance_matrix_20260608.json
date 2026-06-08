@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "phase11.rpg_balance_matrix.v1",
+  "matrixId": "phase11_rpg_balance_matrix_20260608",
+  "authority": "LOCAL_RPG_BALANCE_MATRIX_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["11", "21"],
+  "balancePolicy": {
+    "requiresXpRewardCaps": true,
+    "requiresLevelBandMultipliers": true,
+    "requiresSkillPointCadence": true,
+    "requiresSpeciesClassModifiers": true,
+    "requiresReputationCaps": true,
+    "requiresValidatorReviewForRewards": true,
+    "clientCanApplyOfficialProgression": false,
+    "clientCanApplyOfficialRewards": false,
+    "clientCanSettleEconomy": false
+  },
+  "tuning": {
+    "xpCurveFormula": "level * level * 100",
+    "maxLevel": 20,
+    "maxXpAward": 1200,
+    "maxReputationDelta": 25,
+    "skillPointEveryLevels": 2,
+    "levelBandMultipliers": {
+      "early": 1,
+      "mid": 1.35,
+      "late": 1.65
+    }
+  },
+  "cases": [
+    {
+      "caseId": "origin_tutorial_level_two_award",
+      "speciesId": "human",
+      "classId": "engineer",
+      "startingLevel": 1,
+      "startingXp": 90,
+      "baseXp": 180,
+      "levelBand": "early",
+      "speciesModifier": 1,
+      "classModifier": 1,
+      "reputationDelta": 8,
+      "expected": {
+        "awardedXp": 180,
+        "afterXp": 270,
+        "afterLevel": 1,
+        "levelsGained": 0,
+        "skillPointsAwarded": 0,
+        "reputationDelta": 8,
+        "withinCaps": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
+      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "act_i_completion_midband_skill_point",
+      "speciesId": "pleiadian",
+      "classId": "harmonic_mender",
+      "startingLevel": 4,
+      "startingXp": 1550,
+      "baseXp": 900,
+      "levelBand": "mid",
+      "speciesModifier": 1.05,
+      "classModifier": 1,
+      "reputationDelta": 18,
+      "expected": {
+        "awardedXp": 1200,
+        "afterXp": 2750,
+        "afterLevel": 5,
+        "levelsGained": 1,
+        "skillPointsAwarded": 1,
+        "reputationDelta": 18,
+        "withinCaps": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
+      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "high_risk_pvp_reward_cap",
+      "speciesId": "reptilian",
+      "classId": "raider",
+      "startingLevel": 6,
+      "startingXp": 3600,
+      "baseXp": 1100,
+      "levelBand": "mid",
+      "speciesModifier": 1.1,
+      "classModifier": 1.15,
+      "reputationDelta": 30,
+      "expected": {
+        "awardedXp": 1200,
+        "afterXp": 4800,
+        "afterLevel": 6,
+        "levelsGained": 0,
+        "skillPointsAwarded": 0,
+        "reputationDelta": 25,
+        "withinCaps": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
+      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "late_game_story_reward_cap",
+      "speciesId": "android",
+      "classId": "tactician",
+      "startingLevel": 10,
+      "startingXp": 9800,
+      "baseXp": 750,
+      "levelBand": "late",
+      "speciesModifier": 1,
+      "classModifier": 1,
+      "reputationDelta": 22,
+      "expected": {
+        "awardedXp": 1200,
+        "afterXp": 11000,
+        "afterLevel": 10,
+        "levelsGained": 0,
+        "skillPointsAwarded": 0,
+        "reputationDelta": 22,
+        "withinCaps": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
+      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "noncombat_crafting_support_cadence",
+      "speciesId": "dwarf",
+      "classId": "artisan",
+      "startingLevel": 2,
+      "startingXp": 380,
+      "baseXp": 260,
+      "levelBand": "early",
+      "speciesModifier": 1,
+      "classModifier": 1.1,
+      "reputationDelta": 12,
+      "expected": {
+        "awardedXp": 286,
+        "afterXp": 666,
+        "afterLevel": 2,
+        "levelsGained": 0,
+        "skillPointsAwarded": 0,
+        "reputationDelta": 12,
+        "withinCaps": true,
+        "officialRewardsAllowed": false
+      },
+      "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
+      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ]
+}

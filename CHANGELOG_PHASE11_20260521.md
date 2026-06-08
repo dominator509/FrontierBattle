@@ -6,6 +6,7 @@
 - Next phase: Phase 12 — Large World + Map System
 
 ## Added
+- 2026-06-08 follow-up: Phase 11 RPG balance matrix fixture and validator for XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation caps.
 - Versioned Phase 11 roadmap.
 - Versioned source review log for all uploaded top-level Markdown source files.
 - Versioned RPG progression engine design document.
@@ -32,4 +33,4 @@
 - No production GDScript platform/device validation.
 - No real validator/session server.
 - No live smart-contract settlement.
-- No final balance pass.
+- No externally approved final balance pass.

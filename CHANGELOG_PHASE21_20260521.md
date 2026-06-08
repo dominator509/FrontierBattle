@@ -5,6 +5,11 @@
 - The validator recomputes local downed/dead previews and verifies corpse escrow, ghost guardian, hardcore review-hold, nonlethal incapacitation, risk-confirmation, timer, anti-cheat replay, validator-review, and settlement-boundary coverage.
 - Extended Phase 10/21 validation and Vitest coverage while preserving official loot, hardcore finality, ownership transfer, validator approval, on-chain settlement, and platform/device approval as external evidence.
 
+## 2026-06-08 - Phase 11 RPG Balance Matrix
+- Added `content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json` and `tools/rpg/phase11_rpg_balance_matrix_20260608.ts`.
+- The validator recomputes local XP/reputation/level/skill-point previews across tutorial, Act I completion, high-risk PvP, late-game story, and crafting-support cases while enforcing cap and review boundaries.
+- Extended Phase 11/21 validation and Vitest coverage while preserving production balance approval, official rewards, deployed validator/indexer review, on-chain settlement, anti-farm policy, and platform/device approval as external evidence.
+
 ## Added
 - `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md`
 - `CODEX_IMPLEMENTATION_BACKLOG_PHASE21_20260521.md`

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 11 RPG Balance Matrix
+- Added `phase11_rpg_balance_matrix_20260608.json` plus `npm run rpg:balance-matrix` for local XP reward caps, level-band multipliers, species/class modifiers, skill-point cadence, and reputation cap validation.
+- The validator recomputes progression-balance previews and blocks formula drift, missing required tuning cases, cap drift, missing validator/indexer/settlement review requirements, or client official-reward/progression/economy authority.
+- Kept final production balance approval, official rewards, deployed validator/indexer review, anti-farm policy, on-chain settlement, and platform/device QA external.
+
 ## 2026-06-08 - Phase 10 Death Workflow Matrix
 - Added `phase10_death_workflow_matrix_20260608.json` plus `npm run combat:death-workflow` for local downed, corpse escrow, ghost guardian, hardcore review-hold, and nonlethal incapacitation handoff validation.
 - The validator recomputes Phase 10 death-state previews and blocks missing confirmations, timers, replay/validator review, or client loot/hardcore-finality/death-settlement authority.
