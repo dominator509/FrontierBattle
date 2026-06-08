@@ -98,6 +98,7 @@ required = [
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
+    'networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
     'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts',
     'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
@@ -1717,6 +1718,23 @@ for term in [
     'host_suspension_state_covered',
 ]:
     assert term in phase16_host_abuse_tool, f'Phase 16 host abuse reputation validator missing term: {term}'
+
+phase16_host_discovery_handoff = (ROOT / 'networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase16.host_discovery_handoff.v1',
+    'non_canonical_host_discovery_handoff',
+    'ready_for_local_discovery_rehearsal',
+    'host_discovery_handoff_is_local_rehearsal_not_deployed_discovery',
+    'deployed_relay_matchmaking_required_for_production',
+    'live_host_reputation_network_required_for_production',
+    'production_moderation_required_for_public_discovery',
+    'validator_network_required_for_high_risk_sessions',
+    'source_report_not_passed',
+    'source_report_claims_canonical_authority',
+    'productionDiscoveryAuthority: false',
+    'settlementAuthority: false',
+]:
+    assert term in phase16_host_discovery_handoff, f'Phase 16 host discovery handoff missing term: {term}'
 
 gameplay_flow = (ROOT / 'apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd').read_text(encoding='utf-8')
 for term in [

@@ -18,6 +18,7 @@ required = [
     f"networking/hosting/phase16_host_discovery_service_{DATE}.ts",
     f"networking/hosting/phase16_host_reputation_model_{DATE}.ts",
     "networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts",
+    "networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts",
     f"networking/hosting/phase16_host_security_checks_{DATE}.ts",
     f"networking/hosting/phase16_host_node_manifest_{DATE}.ts",
     f"content/schemas/host_node_manifest_phase16_{DATE}.schema.json",
@@ -108,4 +109,21 @@ for term in [
 ]:
     assert term in host_abuse_tool, f"Phase 16 host abuse reputation validator missing: {term}"
 
-print("Phase 16 validation passed: 12 check groups passed.")
+host_discovery_handoff = (ROOT / "networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase16.host_discovery_handoff.v1",
+    "non_canonical_host_discovery_handoff",
+    "ready_for_local_discovery_rehearsal",
+    "host_discovery_handoff_is_local_rehearsal_not_deployed_discovery",
+    "deployed_relay_matchmaking_required_for_production",
+    "live_host_reputation_network_required_for_production",
+    "production_moderation_required_for_public_discovery",
+    "validator_network_required_for_high_risk_sessions",
+    "source_report_not_passed",
+    "source_report_claims_canonical_authority",
+    "productionDiscoveryAuthority: false",
+    "settlementAuthority: false",
+]:
+    assert term in host_discovery_handoff, f"Phase 16 host discovery handoff missing: {term}"
+
+print("Phase 16 validation passed: 13 check groups passed.")

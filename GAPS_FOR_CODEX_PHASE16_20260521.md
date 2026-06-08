@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, local host abuse/reputation rehearsal for discoverability, high-risk lockout, suspension, and ban decisions, indexer compose smoke, mock Base Sepolia RPC rehearsal, startup/runtime environment plumbing, and a composed Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages fallback/migration/replay-review evidence.
+- Filled locally since this file was written: hosting fallback/migration evidence, local session runtime coverage, replay/desync evidence, local transport simulation for reconnect/latency/packet loss/replay enforcement/desync repair, local non-production command-signature verification before runtime command acceptance, local host abuse/reputation rehearsal for discoverability, high-risk lockout, suspension, and ban decisions, local non-canonical host-discovery handoff packaging from passed abuse/reputation reports, indexer compose smoke, mock Base Sepolia RPC rehearsal, startup/runtime environment plumbing, and a composed Godot hosting session adapter that selects eligible non-canonical hosts, rejects authority-claiming hosts, and packages fallback/migration/replay-review evidence.
 - Still internally fillable: additional transport/hosting simulation coverage only when new roadmap-backed command families, session types, host/relay adapters, or abuse/reputation decision families are added.
 - External evidence required: deployed relay/matchmaking/host discovery, live host reputation, audited validator network, production moderation, and live high-risk multiplayer tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -13,6 +13,12 @@
 - Added `content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json`, covering clean official high-risk host eligibility, probation community-host standard-only discovery, abuse-report suspension, and governance-moderation ban from discovery.
 - Added `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts`, `npm run hosting:abuse-reputation`, and `npm run test:hosting-abuse-reputation`; the validator recomputes reputation scores through the existing Phase 16 helper, enforces abuse-report review, ban/suspension state, high-risk lockout, and non-authority boundaries.
 - Remaining evidence gap after this pass: deployed relay/matchmaking/host discovery, live host reputation network, production moderation, audited validator network, privacy/legal review, and live high-risk multiplayer tests remain external evidence.
+
+## Status Update 2026-06-08 - Host Discovery Handoff
+
+- Added `networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts`, `npm run hosting:discovery-handoff`, and `npm run test:hosting-discovery-handoff`.
+- The command consumes a passed local host abuse/reputation report and emits deterministic non-canonical discovery entries, relay-advertisement requirements, blocked-host removals, source/report hashes, handoff hashes, and external production blockers.
+- Remaining evidence gap after this pass: deployed relay/matchmaking/host discovery service, live host reputation network, production moderation, audited validator network, privacy/legal review, and live high-risk multiplayer tests remain external evidence.
 
 - Version: `20260521`
 - Phase: `16`
@@ -25,7 +31,7 @@
 
 - No production decentralized hosting deployment exists.
 - No real P2P transport or relay infrastructure has been deployed.
-- No production host discovery service exists.
+- No production host discovery service exists; local non-canonical discovery handoff packaging now exists for operator rehearsal.
 - No live host reputation network exists; local abuse/reputation decision rehearsal now exists for host discoverability, suspension, ban, and high-risk lockout.
 - No audited validator network exists.
 - No final anti-cheat implementation exists.

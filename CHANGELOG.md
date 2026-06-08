@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 16 Host Discovery Handoff
+- Added `hosting:discovery-handoff` for deterministic local discovery handoff packaging from passed host abuse/reputation reports.
+- The report emits non-canonical discoverable host entries, blocked-host removals, relay-advertisement requirements, source/report hashes, and handoff hashes.
+- Kept deployed relay/matchmaking/host discovery, live host reputation, production moderation, audited validators, privacy/legal review, and live high-risk multiplayer evidence external.
+
 ## 2026-06-08 - Godot WebSocket Transport Adapter
 - Added local Phase 15 Godot `WebSocketPeer` transport adapter plumbing for websocket endpoint setup, connect capability packets, signed command-frame preparation, and relay acknowledgement evidence.
 - Added Godot scaffold coverage for endpoint redaction, signature/session rejection, prepared-frame serialization, and production blocker snapshots.

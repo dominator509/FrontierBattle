@@ -17,6 +17,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The validator checks all 16 Act I origin starts in `content/canon-packages/dev/dev_seed_universe_package.json` for required tutorial steps/actions, first-conflict encounter actions, safe-return confirmation, local-law warning/hostile bindings, Phase 15 high-risk confirmation, area-map/Act I/local-law/presentation bindings, deterministic hashes, and no local reward/reputation/world-state authority.
 - Extended Vitest plus Phase 21 static validation so missing or unsafe origin tutorial scripts block local validation without granting canon, settlement, official reward, final-art, or platform approval authority.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 16 Host Discovery Handoff
+- Added `networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts`, `npm run hosting:discovery-handoff`, and `npm run test:hosting-discovery-handoff`.
+- The command consumes a passed local host abuse/reputation report and emits deterministic non-canonical discovery entries, relay-advertisement requirements, blocked-host removals, source/report hashes, and handoff hashes.
+- Extended Phase 16/21 static validation and Vitest coverage while preserving deployed relay/matchmaking/host discovery, live host reputation network, production moderation, audited validator network, privacy/legal review, and live high-risk multiplayer tests as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Godot WebSocket Transport Adapter
 - Added `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` and mounted it into the Godot phase scaffold smoke.
 - The adapter provides Godot `WebSocketPeer` transport plumbing for websocket endpoint configuration, connect capability packets, signed command-frame JSON preparation, relay acknowledgement handling, endpoint redaction, prepared-frame snapshots, and explicit deployed-relay/validator/anti-cheat production blockers.

@@ -181,6 +181,10 @@ import {
   runPhase16HostAbuseReputationMatrixCli,
 } from "../networking/hosting/phase16_host_abuse_reputation_matrix_20260608";
 import {
+  buildPhase16HostDiscoveryHandoff,
+  runPhase16HostDiscoveryHandoffCli,
+} from "../networking/hosting/phase16_host_discovery_handoff_cli_20260608";
+import {
   evaluatePhase21ManifestTrustBundle,
   parsePhase21ManifestTrustBundle,
   runPhase21ManifestTrustBundleCli,
@@ -8362,6 +8366,135 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("host-abuse.json")).toContain("phase16.host_abuse_reputation_matrix_report.v1");
     expect(writes.get("host-abuse.json")).toContain("banned_from_discovery");
     expect(writes.get("host-abuse.json")).toContain("\"productionModerationAuthority\": false");
+  });
+
+  it("builds a Phase 16 host discovery handoff from passed abuse and reputation evidence", () => {
+    const matrix = parsePhase16HostAbuseReputationMatrix(
+      readFileSync(PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase16HostAbuseReputationMatrix(matrix);
+    const handoff = buildPhase16HostDiscoveryHandoff(sourceReport, "host-abuse-report.json");
+
+    expect(handoff).toMatchObject({
+      schemaVersion: "phase16.host_discovery_handoff.v1",
+      authority: "non_canonical_host_discovery_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionDiscoveryAuthority: false,
+      productionModerationAuthority: false,
+      status: "ready_for_local_discovery_rehearsal",
+      sourceReportPath: "host-abuse-report.json",
+      matrixId: "phase16_host_abuse_reputation_matrix_20260608",
+      hostCount: 4,
+      discoverableHostCount: 2,
+      highRiskEligibleHostCount: 1,
+      blockedHostCount: 2,
+      blockedHostIds: ["community-host-banned-a", "community-host-suspended-a"],
+      blockers: [],
+    });
+    expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.discoveryEntries.map((entry) => entry.hostId)).toEqual([
+      "community-host-probation-a",
+      "official-lightweight-host-a",
+    ]);
+    expect(handoff.discoveryEntries.find((entry) => entry.highRiskEligible)).toMatchObject({
+      hostId: "official-lightweight-host-a",
+      supportedSessionTiers: ["standard", "high_review_required"],
+      relayAdvertisement: {
+        discoveryScope: "local_rehearsal_only",
+        requiredExternalEndpoint: "deployed_relay_or_p2p_endpoint_required",
+        requiresLiveReputationNetwork: true,
+        requiresModerationReview: true,
+        requiresValidatorNetwork: true,
+        canonicalAuthority: false,
+        settlementAuthority: false,
+      },
+    });
+    expect(handoff.discoveryEntries.every((entry) => entry.entryHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(handoff.checks).toEqual(
+      expect.arrayContaining([
+        "source_host_abuse_report_passed",
+        "discoverable_hosts_packaged",
+        "high_risk_hosts_require_review",
+        "unsafe_hosts_removed_from_discovery",
+        "host_discovery_handoff_non_canonical",
+      ]),
+    );
+    expect(handoff.warnings).toEqual(
+      expect.arrayContaining([
+        "host_discovery_handoff_is_local_rehearsal_not_deployed_discovery",
+        "deployed_relay_matchmaking_required_for_production",
+        "live_host_reputation_network_required_for_production",
+        "production_moderation_required_for_public_discovery",
+        "validator_network_required_for_high_risk_sessions",
+      ]),
+    );
+  });
+
+  it("blocks Phase 16 host discovery handoff for unsafe source reports", () => {
+    const matrix = parsePhase16HostAbuseReputationMatrix(
+      readFileSync(PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase16HostAbuseReputationMatrix(matrix);
+    const unsafeReport = {
+      ...sourceReport,
+      status: "blocked" as const,
+      canonicalAuthority: true as false,
+      productionModerationAuthority: true as false,
+      discoverableHostIds: [],
+      cases: sourceReport.cases.map((entry) => ({ ...entry, discoverable: false, highRiskEligible: false })),
+    };
+
+    const handoff = buildPhase16HostDiscoveryHandoff(unsafeReport);
+
+    expect(handoff.status).toBe("blocked");
+    expect(handoff.blockers).toEqual(
+      expect.arrayContaining([
+        "source_report_not_passed",
+        "source_report_claims_canonical_authority",
+        "source_report_claims_production_moderation_authority",
+        "discoverable_hosts_missing",
+      ]),
+    );
+    expect(handoff.discoveryEntries).toEqual([]);
+    expect(handoff.productionDiscoveryAuthority).toBe(false);
+  });
+
+  it("runs the Phase 16 host discovery handoff CLI with persisted output", async () => {
+    const matrix = parsePhase16HostAbuseReputationMatrix(
+      readFileSync(PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH, "utf8"),
+    );
+    const sourceReport = evaluatePhase16HostAbuseReputationMatrix(matrix);
+    const writes = new Map<string, string>();
+    let stdout = "";
+    let stderr = "";
+
+    const handoff = await runPhase16HostDiscoveryHandoffCli(
+      ["--report", "host-abuse-report.json", "--out", "host-discovery-handoff.json", "--pretty"],
+      {
+        readText: async (path) => {
+          expect(path).toBe("host-abuse-report.json");
+          return JSON.stringify(sourceReport);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: (text) => {
+          stderr += text;
+        },
+      },
+    );
+
+    expect(handoff.status).toBe("ready_for_local_discovery_rehearsal");
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
+    expect(writes.get("host-discovery-handoff.json")).toContain("phase16.host_discovery_handoff.v1");
+    expect(writes.get("host-discovery-handoff.json")).toContain("non_canonical_host_discovery_handoff");
+    expect(writes.get("host-discovery-handoff.json")).toContain("deployed_relay_or_p2p_endpoint_required");
   });
 
   it("builds Phase 21 world/title settlement handoffs without granting client authority", () => {

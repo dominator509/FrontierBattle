@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 16 Host Discovery Handoff
+- Added `networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts`, `npm run hosting:discovery-handoff`, and `npm run test:hosting-discovery-handoff`.
+- The command packages passed host abuse/reputation reports into deterministic non-canonical discovery entries, relay-advertisement requirements, blocked-host removals, source/report hashes, and handoff hashes.
+- Extended Vitest plus Phase 16/21 validation while preserving deployed relay/matchmaking/host discovery, live host reputation, production moderation, audited validators, privacy/legal review, and live high-risk multiplayer tests as external evidence.
+
 ## 2026-06-08 - Godot WebSocket Transport Adapter
 - Added `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` and a Godot scaffold smoke for the adapter.
 - The adapter prepares signed command-frame JSON through Godot `WebSocketPeer` plumbing, redacts websocket endpoints, handles relay acknowledgement evidence, exposes prepared-frame snapshots, and preserves production relay/validator/anti-cheat blockers.
