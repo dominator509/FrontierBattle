@@ -783,6 +783,11 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     "utf8",
   );
   await writeFile(
+    join(projectPath, "src", "runtime", "Phase21CanonPackageMirrorLoader.gd"),
+    readFileSync("apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd", "utf8"),
+    "utf8",
+  );
+  await writeFile(
     join(projectPath, "src", "adapters", "Phase21IndexerApiAdapter.gd"),
     readFileSync("apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd", "utf8"),
     "utf8",
@@ -929,6 +934,13 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
           resourcePath: "res://src/adapters/Phase21IndexerHttpClient.gd",
           present: true,
           sha256: "sha256:" + "f".repeat(64),
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
+          present: true,
+          sha256: "sha256:" + "1".repeat(64),
           canonicalAuthority: false,
           settlementAuthority: false,
         },
@@ -14842,7 +14854,7 @@ keystore/release_password="not-empty"
         originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
         originCanonPackagePresent: true,
       });
-      expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(3);
+      expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(4);
       expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -14863,7 +14875,7 @@ keystore/release_password="not-empty"
           settlementAuthority: false,
         });
         expect(dependency.resourcePath).toMatch(
-          /^res:\/\/src\/(adapters\/Phase21Indexer(ApiAdapter|HttpClient)|runtime\/phase21_origin_production_view_20260606)\.gd$/,
+          /^res:\/\/src\/(adapters\/Phase21Indexer(ApiAdapter|HttpClient)|runtime\/(Phase21CanonPackageMirrorLoader|phase21_origin_production_view_20260606))\.gd$/,
         );
         expect(dependency.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       }
@@ -14898,6 +14910,7 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_origin_convergence_variants_bound");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerApiAdapter.gd");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerHttpClient.gd");
+      expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/runtime/Phase21CanonPackageMirrorLoader.gd");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/runtime/phase21_origin_production_view_20260606.gd");
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",

@@ -204,6 +204,7 @@ const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "wi
 const PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS = [
   "res://src/adapters/Phase21IndexerApiAdapter.gd",
   "res://src/adapters/Phase21IndexerHttpClient.gd",
+  "res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
   "res://src/runtime/phase21_origin_production_view_20260606.gd",
 ] as const;
 export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [

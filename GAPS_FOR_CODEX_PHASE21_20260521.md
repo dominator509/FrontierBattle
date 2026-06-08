@@ -16,6 +16,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd` so the Godot runtime can validate Phase 06 canon package mirror metadata, load the repo-local package through a manifest-declared raw SHA-256 hash, and emit deterministic mirror-loading evidence.
 - The loader records verified local file mirrors, planned external HTTP/IPFS/Arweave/S3-compatible mirrors, mirror-loading hashes, and authority blockers for mirrors that claim canon or settlement authority.
 - Extended Godot headless scaffold coverage to 38 checks and Phase 21 static validation markers for the canon mirror loader.
+- Extended Godot production-scene export evidence so `release:godot-export` now hashes `Phase21CanonPackageMirrorLoader.gd` alongside the indexer adapter, HTTP client, origin runtime, origin canon package, and exported helper scripts before release/package handoff.
 - Remaining evidence gap after this pass: deployed canon mirrors, CDN/mirror integrity, chain/indexer trust-root records, production client endpoint loading, signing-key custody, release approval, and platform approval remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-08 Phase 13 Governance Rebuild From Chain
