@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_phase12_chunk_streamer_local_fetch_runtime()
 	_test_network_session_replay_desync_boundaries()
+	_test_phase15_godot_websocket_transport_adapter()
 	_test_phase15_high_risk_session_matrix_fixture()
 	_test_phase16_hosting_reconnect_fallback_migration_boundaries()
 	_test_phase08_world_sync_cache_repair_boundaries()
@@ -40,7 +41,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 36 checks")
+		print("Godot phase scaffold tests passed: 37 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -1940,6 +1941,39 @@ func _test_network_session_replay_desync_boundaries() -> void:
 	var quarantine: Dictionary = settlement.recommend_settlement({"valid": true, "suspicious": true})
 	_expect(quarantine.get("recommendation") == "quarantine_review", "network settlement suspicious result is quarantined")
 	_expect(quarantine.get("canonical_change") == false, "network settlement client cannot make canonical change")
+
+func _test_phase15_godot_websocket_transport_adapter() -> void:
+	var TransportAdapter = _load_repo_script("engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd")
+	var adapter = TransportAdapter.new()
+	var command: Dictionary = _read_repo_json("content/network-fixtures/dev_network_command_phase15_20260521.json")
+	var configured: Dictionary = adapter.configure("wss://user:secret@relay.frontierbattle.invalid/session?token=secret", command.get("session_id", ""))
+	_expect(configured.get("schema_version") == "phase15.godot_websocket_transport_adapter.v1", "phase15 Godot websocket adapter emits schema")
+	_expect(configured.get("authority") == "GODOT_WEBSOCKET_TRANSPORT_ADAPTER_NOT_DEPLOYED_RELAY", "phase15 Godot websocket adapter has no deployed relay authority")
+	_expect(configured.get("configured") == true, "phase15 Godot websocket adapter accepts websocket endpoint and session")
+	_expect(configured.get("canonical_authority") == false, "phase15 Godot websocket adapter cannot become canonical authority")
+	_expect(configured.get("settlement_authority") == false, "phase15 Godot websocket adapter cannot settle")
+	_expect(str(configured.get("endpoint_redacted", "")).find("secret") == -1, "phase15 Godot websocket adapter redacts endpoint secrets")
+	var connect_packet: Dictionary = adapter.build_connect_packet()
+	_expect(connect_packet.get("client_can_settle") == false, "phase15 Godot websocket connect packet cannot settle")
+	_expect(connect_packet.get("requested_capabilities", []).has("reconnect_resume_cursor"), "phase15 Godot websocket connect packet requests reconnect cursor")
+	var prepared: Dictionary = adapter.build_command_frame(command)
+	_expect(prepared.get("accepted") == true, "phase15 Godot websocket adapter prepares signed command frame")
+	_expect(prepared.get("settlement_authority") == false, "phase15 Godot websocket prepared frame has no settlement authority")
+	_expect(int(prepared.get("frame_byte_length", 0)) > 0, "phase15 Godot websocket prepared frame serializes bytes")
+	_expect(str(prepared.get("frame_json", "")).find("phase15.godot_websocket_command_frame.v1") >= 0, "phase15 Godot websocket prepared frame carries command-frame schema")
+	var blocked_session: Dictionary = command.duplicate(true)
+	blocked_session["session_id"] = "other_session"
+	_expect(adapter.build_command_frame(blocked_session).get("blockers", []).has("command_session_mismatch"), "phase15 Godot websocket adapter blocks mismatched session")
+	var blocked_signature: Dictionary = command.duplicate(true)
+	blocked_signature.erase("command_signature")
+	_expect(adapter.build_command_frame(blocked_signature).get("blockers", []).has("command_signature_required"), "phase15 Godot websocket adapter requires command signature")
+	var ack: Dictionary = adapter.apply_relay_ack({"session_id": command.get("session_id", ""), "sequence": command.get("sequence", 0), "accepted": true})
+	_expect(ack.get("relay_evidence_only") == true, "phase15 Godot websocket relay ack is evidence-only")
+	_expect(ack.get("requires_validator_replay") == true, "phase15 Godot websocket relay ack still requires validator replay")
+	var snapshot: Dictionary = adapter.transport_snapshot()
+	_expect(snapshot.get("transport_kind") == "godot_websocket_peer", "phase15 Godot websocket adapter snapshot names WebSocketPeer transport")
+	_expect(snapshot.get("production_blockers", []).has("deployed_relay_endpoint_required_for_production"), "phase15 Godot websocket adapter preserves deployed relay blocker")
+	_expect(snapshot.get("prepared_frame_count") == 1, "phase15 Godot websocket adapter counts prepared frames")
 
 func _test_phase15_high_risk_session_matrix_fixture() -> void:
 	var risk_gate = _load_repo_script("engine/network-runtime/phase15_network_risk_gate_20260521.gd").new()

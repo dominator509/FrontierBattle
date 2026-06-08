@@ -36,6 +36,7 @@ runtime = [
     "phase15_replay_submission_model_20260521.gd",
     "phase15_session_state_20260521.gd",
     "phase15_settlement_pipeline_client_20260521.gd",
+    "phase15_websocket_transport_adapter_20260608.gd",
 ]
 ts_files = [
     "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
@@ -211,6 +212,20 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in transport_replay_handoff, f"transport replay storage handoff missing term: {term}"
+godot_websocket_transport = (ROOT / "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd").read_text(encoding="utf-8")
+for term in [
+    "phase15.godot_websocket_transport_adapter.v1",
+    "GODOT_WEBSOCKET_TRANSPORT_ADAPTER_NOT_DEPLOYED_RELAY",
+    "godot_websocket_peer",
+    "phase15.godot_websocket_command_frame.v1",
+    "deployed_relay_endpoint_required_for_production",
+    "production_wallet_or_account_signature_required",
+    "validator_replay_service_required_for_production",
+    "settlement_execution_remains_external",
+    "client_can_settle",
+    "false",
+]:
+    assert term in godot_websocket_transport, f"Godot websocket transport adapter missing term: {term}"
 phase10_validator_replay_fixture = json.loads((ROOT / "content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json").read_text(encoding="utf-8"))
 assert phase10_validator_replay_fixture["schemaVersion"] == "phase15.phase10_validator_replay_fixture.v1"
 assert phase10_validator_replay_fixture["authority"] == "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR"

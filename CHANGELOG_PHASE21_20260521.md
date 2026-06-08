@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Godot WebSocket Transport Adapter
+- Added `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` and a Godot scaffold smoke for the adapter.
+- The adapter prepares signed command-frame JSON through Godot `WebSocketPeer` plumbing, redacts websocket endpoints, handles relay acknowledgement evidence, exposes prepared-frame snapshots, and preserves production relay/validator/anti-cheat blockers.
+- Extended Phase 15/21 validation while preserving deployed relay/matchmaking, production wallet/account authentication, live validator replay, anti-cheat service enforcement, settlement execution, and real high-risk session evidence as external.
+
 ## 2026-06-08 - Contract Access-Control Review Package
 - Added `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts`, `npm run contracts:access-control-review`, and `npm run test:contracts-access-control`.
 - The report reads current Solidity registry sources and covers expected privileged modifiers, delegated guarded helper calls, source hashes, unexpected unguarded mutation detection, and deterministic review hashes across 26 mutation surfaces.

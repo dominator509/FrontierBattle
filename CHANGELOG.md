@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Godot WebSocket Transport Adapter
+- Added local Phase 15 Godot `WebSocketPeer` transport adapter plumbing for websocket endpoint setup, connect capability packets, signed command-frame preparation, and relay acknowledgement evidence.
+- Added Godot scaffold coverage for endpoint redaction, signature/session rejection, prepared-frame serialization, and production blocker snapshots.
+- Kept deployed relay/matchmaking, production wallet/account authentication, live validator replay, anti-cheat service enforcement, settlement execution, and real session evidence external.
+
 ## 2026-06-08 - Contract Access-Control Review Package
 - Added `contracts:access-control-review` for local Solidity registry access-control source analysis.
 - The report covers expected privileged modifiers, delegated guarded helper calls, source hashes, unguarded mutation detection, and deterministic review hashes.

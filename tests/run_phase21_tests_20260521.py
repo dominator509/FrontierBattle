@@ -95,6 +95,7 @@ required = [
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
     'networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts',
+    'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
@@ -1623,6 +1624,20 @@ for term in [
     'source_report_claims_canonical_authority',
 ]:
     assert term in transport_replay_handoff, f'Phase 15 transport replay handoff missing term: {term}'
+
+godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
+for term in [
+    'phase15.godot_websocket_transport_adapter.v1',
+    'GODOT_WEBSOCKET_TRANSPORT_ADAPTER_NOT_DEPLOYED_RELAY',
+    'godot_websocket_peer',
+    'phase15.godot_websocket_command_frame.v1',
+    'deployed_relay_endpoint_required_for_production',
+    'production_wallet_or_account_signature_required',
+    'validator_replay_service_required_for_production',
+    'settlement_execution_remains_external',
+    'client_can_settle',
+]:
+    assert term in godot_websocket_transport, f'Phase 15 Godot websocket transport missing term: {term}'
 
 replay_operator_review = (ROOT / 'networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
