@@ -73,6 +73,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The package blocks unsafe coordinate fixtures, missing/invalid TitleRegistry addresses, missing required reviews, unknown target locations, client location-settlement claims, and settlement/canonical authority claims.
 - Remaining evidence gaps after this pass: governance key custody/signing, actual transaction broadcast, on-chain confirmation, deployed indexer mirror verification, networked/canonical location settlement, production database persistence, and platform/device approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Godot Web Export Evidence Bundle
+- Added `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-web-evidence`, and `npm run test:godot-web-evidence`.
+- The bundler consumes an executed local Godot Web export report plus a local Web export HTTP smoke report, binds index/sidecar artifact hashes to served smoke-probe hashes and sizes, redacts local server ports, emits a deterministic `evidenceBundleHash`, and preserves `releaseApprovalAuthority: false`, `canonicalAuthority: false`, and `settlementAuthority: false`.
+- The current local environment successfully executed `npm run release:godot-export -- --target web` and `npm run release:godot-web-smoke` against the generated unsigned dev Web bundle; generated files remain ignored build outputs and are not production artifacts.
+- Remaining evidence gaps after this pass: production signing key custody, signed/notarized Web release artifacts, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, and legal/privacy/security approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 12 Region Proposal Event Indexer
 - Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` with local non-canonical Region/Zone canon registration events and a `REGION_EXPANSION` governance proposal event for rebuildable mirror ingestion.
 - Added `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`, `npm run world:region-proposal-index`, and `npm run test:world-region-proposal-index`; the indexer decodes fixture/RPC-style logs, builds deterministic `phase12.world_region_proposal_indexer_diff.v1` output, and blocks fixture authority claims.

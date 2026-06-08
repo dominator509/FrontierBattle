@@ -32,6 +32,10 @@
 - Public verification bundles now include release evidence counts, hashes, paths, authority boundaries, and a Required Release Evidence section.
 - Platform-promotion evidence checks release-evidence count consistency before platform-review handoff.
 
+## 2026-06-08 - Web Export Evidence Bundle
+- Added `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-web-evidence`, and local Web export evidence tests.
+- Bundles executed unsigned Godot Web export reports with local COOP/COEP HTTP smoke reports, binding artifact hashes to served probe hashes while preserving release approval as external evidence.
+
 ## Not Changed
 - No production deployment was performed.
 - No unversioned control docs were overwritten.

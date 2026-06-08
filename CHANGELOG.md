@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Godot Web Export Evidence Bundle
+- Added `release:godot-web-evidence` for deterministic review bundles from an executed local Godot Web export report and local Web HTTP smoke report.
+- The bundler binds Web index/sidecar artifact hashes to served smoke-probe hashes and sizes, redacts local server ports, and emits an evidence bundle hash while preserving no release/canon/settlement authority.
+- Verified the current environment can execute the committed unsigned Web dev export and local Web smoke; signed/notarized artifacts, real browser/device matrix smoke, platform policy review, store approval, audits, and legal/privacy/security approvals remain external.
+
 ## 2026-06-08 - Phase 12 Title Location Handoff Package
 - Added `world:title-location-package` for deterministic local `TitleRegistry.setTitleLocation(bytes32,bytes32)` governance call packages from validated coordinate-registry title-location handoffs.
 - The packager emits title/location args, cast calldata/send command templates, required validator/indexer/on-chain review checks, and hashes while blocking unsafe coordinate fixtures, missing TitleRegistry addresses, unknown target locations, or client location-settlement authority.

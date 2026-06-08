@@ -22,6 +22,12 @@
 - Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts`, Vitest, and Phase 21 validation so platform-promotion evidence checks the verification bundle release-evidence count against signed-artifact evidence.
 - Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
 
+## Status Update 2026-06-08 - Web Export Evidence Bundle
+
+- Added `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` and `npm run release:godot-web-evidence` so an executed local Godot Web export report plus local COOP/COEP HTTP smoke report can be bundled into deterministic review evidence with artifact hashes, smoke-probe bindings, local-server redaction, and explicit no release/canon/settlement authority.
+- Verified the current environment can execute the committed `web_dev_unsigned` Godot export target and serve/probe the resulting Web bundle locally; the generated export artifacts and reports remain ignored build outputs, not committed production artifacts.
+- Remaining evidence gap after this pass: signed/notarized Web release artifact, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, legal/privacy/security approvals, and production signing key custody remain external evidence.
+
 ## Current Status
 Phase 20 is complete. Phase 21 is next.
 

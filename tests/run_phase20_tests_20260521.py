@@ -32,6 +32,7 @@ required = [
     f'ops/deployment/phase20_backup_restore_runbook_{DATE}.md',
     f'tools/release/phase20_release_manifest_builder_{DATE}.ts',
     f'tools/release/phase20_release_gate_checker_{DATE}.ts',
+    'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     f'.github/workflows/phase20_ci_plan_{DATE}.yml',
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
@@ -73,6 +74,7 @@ for term in [
     'npm run build:godot:headless',
     'npm run test:exports',
     'npm run test:export-execution',
+    'npm run test:godot-web-evidence',
     'npm run test:signed-artifacts',
 ]:
     assert term in workflow, f'Missing CI workflow command: {term}'
@@ -104,6 +106,18 @@ for blocker in ['secret_scan_failed', 'phase19_regression_failed', 'phase20_pack
 manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()
 for field in ['releaseId', 'packageHashes', 'schemaVersions', 'contractAddresses', 'signature']:
     assert field in manifest_builder, f'Missing release manifest field: {field}'
+
+web_export_evidence = (ROOT / 'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts').read_text()
+for term in [
+    'phase21.godot_web_export_evidence_bundle.v1',
+    'non_canonical_godot_web_export_evidence_bundle',
+    'ready_for_web_export_review',
+    'godot_web_smoke_probe_hash_bound',
+    'godot_web_smoke_coop_header_missing',
+    'signed_or_notarized_web_release_artifact',
+    'releaseApprovalAuthority: false',
+]:
+    assert term in web_export_evidence, f'Missing Web export evidence term: {term}'
 
 source_review = (ROOT / f'PHASE_20_SOURCE_REVIEW_LOG_PHASE20_{DATE}.md').read_text()
 assert 'Extracted Phase 19 Bundle Sources' in source_review
