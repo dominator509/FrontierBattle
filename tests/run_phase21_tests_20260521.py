@@ -53,6 +53,8 @@ required = [
     'content/world-fixtures/phase12_procedural_preview_plan_20260608.json',
     'tools/world/phase12_procedural_preview_generator_20260608.ts',
     'engine/world-runtime/phase12_procedural_generation_hook_20260521.gd',
+    'content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json',
+    'tools/world/phase12_content_addressed_asset_fetcher_20260608.ts',
     'content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json',
     'tools/world/phase12_coordinate_registry_hook_validator_20260608.ts',
     'content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json',
@@ -1052,6 +1054,35 @@ for term in [
     'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
 ]:
     assert term in procedural_preview_hook, f'Phase 12 procedural preview hook missing term: {term}'
+
+world_asset_manifest = (ROOT / 'content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase12.content_addressed_asset_package_manifest.v1',
+    'LOCAL_WORLD_ASSET_FETCH_MANIFEST_NOT_CANONICAL',
+    'requiresContentAddressedStorage',
+    'requiresSha256Verification',
+    'requiresMirrorFallback',
+    'clientCanCanonizeFetchedContent',
+    'clientCanSettleLocationFromFetch',
+    'region_manifest',
+    'chunk_catalog',
+    'collision_layer',
+    'minimap_tile',
+]:
+    assert term in world_asset_manifest, f'Phase 12 world asset manifest missing term: {term}'
+
+world_asset_fetcher = (ROOT / 'tools/world/phase12_content_addressed_asset_fetcher_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE12_REQUIRED_WORLD_ASSET_KINDS',
+    'phase12.content_addressed_asset_fetch.v1',
+    'non_canonical_world_asset_fetch_rehearsal',
+    'phase12_world_asset_hashes_verified',
+    'manifest_missing_required_world_asset_kinds',
+    'policy_allows_client_canon_from_fetch',
+    'policy_allows_client_location_settlement_from_fetch',
+    'world_asset_fetch_is_local_or_operator_rehearsal_not_deployed_cdn_evidence',
+]:
+    assert term in world_asset_fetcher, f'Phase 12 world asset fetcher missing term: {term}'
 
 coordinate_registry_fixture = (ROOT / 'content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

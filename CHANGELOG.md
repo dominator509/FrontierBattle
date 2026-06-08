@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 12 Content-Addressed World Asset Fetch
+- Added `phase12_content_addressed_asset_package_manifest_20260608.json` plus `npm run world:asset-fetch` for local CAS/mirror rehearsal of world asset packages.
+- The fetcher verifies SHA-256 content hashes for region manifest, chunk catalog, collision layer, and minimap tile packages, enforces byte budgets and world-manifest review, redacts local CAS paths, and blocks client canon/location-settlement authority.
+- Kept deployed durable CDN/storage fetch, exported-build/device streaming performance, networked/canonical location settlement, and platform memory/performance approval external.
+
 ## 2026-06-08 - Phase 11 PvP Anti-Farm XP Matrix
 - Added `phase11_pvp_anti_farm_xp_matrix_20260608.json` plus `npm run rpg:pvp-anti-farm-xp` for local PvP XP anti-farm validation.
 - The validator binds Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, covers clean ranked review, repeated-pair lootable-arena quarantine, restricted-trust hostile-zone hold, preview XP caps, and no client official-XP/reward-settlement authority.

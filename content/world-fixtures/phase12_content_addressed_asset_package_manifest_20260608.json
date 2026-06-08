@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "phase12.content_addressed_asset_package_manifest.v1",
+  "manifestId": "phase12_content_addressed_asset_package_manifest_20260608",
+  "authority": "LOCAL_WORLD_ASSET_FETCH_MANIFEST_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["12", "16", "21"],
+  "storagePolicy": {
+    "requiresContentAddressedStorage": true,
+    "requiresSha256Verification": true,
+    "requiresMirrorFallback": true,
+    "requiresWorldManifestBinding": true,
+    "clientCanCanonizeFetchedContent": false,
+    "clientCanSettleLocationFromFetch": false
+  },
+  "assetPackages": [
+    {
+      "packageId": "frontier_region_manifest_preview",
+      "kind": "region_manifest",
+      "worldId": "world_frontier_test",
+      "regionId": "region_frontier_test",
+      "expectedSha256": "sha256:89b8808737bef1b3b6d2678dff2913f6cfa3e859512f6d834a86b5524c2aa733",
+      "contentUri": "local-cas://sha256/89b8808737bef1b3b6d2678dff2913f6cfa3e859512f6d834a86b5524c2aa733",
+      "mirrors": ["https://cas.example.invalid/frontier/region-manifest"],
+      "byteBudget": 128,
+      "requiredReview": ["world_manifest_hash_check", "durable_storage_fetch_rehearsal"],
+      "canonicalAuthority": false,
+      "settlementAuthority": false
+    },
+    {
+      "packageId": "frontier_chunk_catalog_preview",
+      "kind": "chunk_catalog",
+      "worldId": "world_frontier_test",
+      "regionId": "region_frontier_test",
+      "expectedSha256": "sha256:6cdf825f4b8d6419f29f189b486d80198c232a91f3f343628771dd1f7caa75ca",
+      "contentUri": "local-cas://sha256/6cdf825f4b8d6419f29f189b486d80198c232a91f3f343628771dd1f7caa75ca",
+      "mirrors": ["https://cas.example.invalid/frontier/chunk-catalog"],
+      "byteBudget": 128,
+      "requiredReview": ["world_manifest_hash_check", "chunk_catalog_hash_check"],
+      "canonicalAuthority": false,
+      "settlementAuthority": false
+    },
+    {
+      "packageId": "frontier_collision_layer_preview",
+      "kind": "collision_layer",
+      "worldId": "world_frontier_test",
+      "regionId": "region_frontier_test",
+      "expectedSha256": "sha256:49ed0ebeb4b89479cfa301ecf5482efa29df6a8e8917616916343d97754a931b",
+      "contentUri": "local-cas://sha256/49ed0ebeb4b89479cfa301ecf5482efa29df6a8e8917616916343d97754a931b",
+      "mirrors": ["https://cas.example.invalid/frontier/collision-layer"],
+      "byteBudget": 128,
+      "requiredReview": ["world_manifest_hash_check", "collision_layer_hash_check"],
+      "canonicalAuthority": false,
+      "settlementAuthority": false
+    },
+    {
+      "packageId": "frontier_minimap_tile_preview",
+      "kind": "minimap_tile",
+      "worldId": "world_frontier_test",
+      "regionId": "region_frontier_test",
+      "expectedSha256": "sha256:b794aeb2ab2e76376c89cee64d8001e8b7e0e2260472ec62c303d1a08c217ba5",
+      "contentUri": "local-cas://sha256/b794aeb2ab2e76376c89cee64d8001e8b7e0e2260472ec62c303d1a08c217ba5",
+      "mirrors": ["https://cas.example.invalid/frontier/minimap-tile"],
+      "byteBudget": 128,
+      "requiredReview": ["world_manifest_hash_check", "minimap_tile_hash_check"],
+      "canonicalAuthority": false,
+      "settlementAuthority": false
+    }
+  ]
+}

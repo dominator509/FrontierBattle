@@ -21,6 +21,11 @@
 - Indexer/client/cache as non-canonical mirrors.
 - Versioned-file-only artifact rule.
 
+## 2026-06-08 - Local Content-Addressed World Asset Fetch
+- Added `content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json` and `tools/world/phase12_content_addressed_asset_fetcher_20260608.ts`.
+- The fetcher rehearses local CAS and mirror fallback for region manifest, chunk catalog, collision layer, and minimap tile packages with SHA-256 verification, byte budgets, required world-manifest review, redacted local paths, and no canon/location-settlement authority.
+- Kept deployed durable CDN/storage fetch, exported-build/device streaming performance, networked/canonical location settlement, and platform memory/performance approval external.
+
 ## 2026-06-08 - Local Coordinate Registry Hook
 - Added `content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json` and `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts`.
 - The validator checks nested Region/Zone/Chunk coordinate bounds, chunk placement, content-addressed manifest hashes, governance approval references, and TitleRegistry location handoff review boundaries without granting canon, activation, settlement, or location-settlement authority.

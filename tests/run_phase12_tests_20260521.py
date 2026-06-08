@@ -28,6 +28,8 @@ required = [
     "tools/world/phase12_procedural_preview_generator_20260608.ts",
     "content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json",
     "tools/world/phase12_coordinate_registry_hook_validator_20260608.ts",
+    "content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json",
+    "tools/world/phase12_content_addressed_asset_fetcher_20260608.ts",
     "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json",
     "indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts",
 ]
@@ -236,6 +238,42 @@ for marker in [
 ]:
     assert marker in procedural_hook, f"Phase 12 procedural generation hook missing marker: {marker}"
 
+world_asset_manifest = json.loads((ROOT / "content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json").read_text(encoding="utf-8"))
+assert world_asset_manifest["schemaVersion"] == "phase12.content_addressed_asset_package_manifest.v1"
+assert world_asset_manifest["authority"] == "LOCAL_WORLD_ASSET_FETCH_MANIFEST_NOT_CANONICAL"
+assert world_asset_manifest["canonicalAuthority"] is False
+assert world_asset_manifest["settlementAuthority"] is False
+asset_policy = world_asset_manifest["storagePolicy"]
+assert asset_policy["requiresContentAddressedStorage"] is True
+assert asset_policy["requiresSha256Verification"] is True
+assert asset_policy["requiresMirrorFallback"] is True
+assert asset_policy["requiresWorldManifestBinding"] is True
+assert asset_policy["clientCanCanonizeFetchedContent"] is False
+assert asset_policy["clientCanSettleLocationFromFetch"] is False
+asset_kinds = {record["kind"] for record in world_asset_manifest["assetPackages"]}
+for kind in ["region_manifest", "chunk_catalog", "collision_layer", "minimap_tile"]:
+    assert kind in asset_kinds, f"Phase 12 world asset manifest missing kind: {kind}"
+for record in world_asset_manifest["assetPackages"]:
+    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", record["expectedSha256"]), f"world asset hash invalid: {record['packageId']}"
+    assert record["contentUri"].startswith("local-cas://sha256/"), f"world asset package missing local CAS URI: {record['packageId']}"
+    assert record["mirrors"], f"world asset package missing mirror fallback: {record['packageId']}"
+    assert "world_manifest_hash_check" in record["requiredReview"], f"world asset package missing manifest review: {record['packageId']}"
+    assert record["canonicalAuthority"] is False
+    assert record["settlementAuthority"] is False
+
+world_asset_fetcher = (ROOT / "tools/world/phase12_content_addressed_asset_fetcher_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "PHASE12_REQUIRED_WORLD_ASSET_KINDS",
+    "phase12.content_addressed_asset_fetch.v1",
+    "non_canonical_world_asset_fetch_rehearsal",
+    "phase12_world_asset_hashes_verified",
+    "manifest_missing_required_world_asset_kinds",
+    "policy_allows_client_canon_from_fetch",
+    "policy_allows_client_location_settlement_from_fetch",
+    "world_asset_fetch_is_local_or_operator_rehearsal_not_deployed_cdn_evidence",
+]:
+    assert marker in world_asset_fetcher, f"Phase 12 world asset fetcher missing marker: {marker}"
+
 coordinate_fixture = json.loads((ROOT / "content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json").read_text(encoding="utf-8"))
 assert coordinate_fixture["schemaVersion"] == "phase12.coordinate_registry_hook_fixture.v1"
 assert coordinate_fixture["authority"] == "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL"
@@ -316,4 +354,4 @@ for marker in [
 ]:
     assert marker in region_proposal_indexer, f"Phase 12 region proposal indexer missing marker: {marker}"
 
-print("Phase 12 validation passed: 11 check groups passed.")
+print("Phase 12 validation passed: 12 check groups passed.")

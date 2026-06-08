@@ -77,6 +77,14 @@ import {
   runPhase12CoordinateRegistryHookCli,
 } from "../tools/world/phase12_coordinate_registry_hook_validator_20260608";
 import {
+  evaluatePhase12ContentAddressedAssetManifest,
+  fetchPhase12WorldAssetPackage,
+  parsePhase12ContentAddressedAssetManifest,
+  PHASE12_CONTENT_ADDRESSED_ASSET_MANIFEST_PATH,
+  PHASE12_REQUIRED_WORLD_ASSET_KINDS,
+  runPhase12ContentAddressedAssetFetchCli,
+} from "../tools/world/phase12_content_addressed_asset_fetcher_20260608";
+import {
   buildPhase12WorldRegionProposalIndexerDiffFromFixture,
   decodePhase12WorldRegionOrProposalLog,
   isPhase12WorldRegionProposalIndexerCanonicalAuthority,
@@ -2883,6 +2891,140 @@ describe("Phase scaffold authority boundaries", () => {
     expect(diff.changedRegionProposals).toHaveLength(1);
     expect(output.join("")).toContain("phase12.world_region_proposal_indexer_diff.v1");
     expect(output.join("")).toContain("non_canonical_world_region_proposal_indexer_mirror");
+  });
+
+  it("fetches Phase 12 content-addressed world asset packages from local CAS", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase12-world-asset-fetch-"));
+    try {
+      const manifest = parsePhase12ContentAddressedAssetManifest(
+        readFileSync(PHASE12_CONTENT_ADDRESSED_ASSET_MANIFEST_PATH, "utf8"),
+      );
+      const firstPackage = manifest.assetPackages[0]!;
+      const bytes = new TextEncoder().encode("frontierbattle-phase12-region-manifest-v1");
+      const hash = firstPackage.expectedSha256.replace("sha256:", "");
+      await mkdir(join(tempDir, "sha256", hash), { recursive: true });
+      await writeFile(join(tempDir, "sha256", hash, "asset.bin"), bytes);
+
+      const fetched = await fetchPhase12WorldAssetPackage(firstPackage, {
+        localCasDirectory: tempDir,
+      });
+
+      expect(fetched).toMatchObject({
+        packageId: "frontier_region_manifest_preview",
+        kind: "region_manifest",
+        expectedSha256: firstPackage.expectedSha256,
+        sha256: firstPackage.expectedSha256,
+        resolvedUri: firstPackage.contentUri,
+        canonicalAuthority: false,
+        settlementAuthority: false,
+      });
+      expect(fetched.byteLength).toBe(bytes.byteLength);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs Phase 12 content-addressed world asset fetch CLI with redacted local CAS evidence", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase12-world-asset-fetch-cli-"));
+    try {
+      const manifest = parsePhase12ContentAddressedAssetManifest(
+        readFileSync(PHASE12_CONTENT_ADDRESSED_ASSET_MANIFEST_PATH, "utf8"),
+      );
+      const packageBytes: Record<string, string> = {
+        frontier_region_manifest_preview: "frontierbattle-phase12-region-manifest-v1",
+        frontier_chunk_catalog_preview: "frontierbattle-phase12-chunk-catalog-v1",
+        frontier_collision_layer_preview: "frontierbattle-phase12-collision-layer-v1",
+        frontier_minimap_tile_preview: "frontierbattle-phase12-minimap-tile-v1",
+      };
+      for (const record of manifest.assetPackages) {
+        const bytes = new TextEncoder().encode(packageBytes[record.packageId]);
+        await writeFile(join(tempDir, record.expectedSha256.replace("sha256:", "")), bytes);
+      }
+      const output: string[] = [];
+      const outPath = join(tempDir, "world-asset-fetch-report.json");
+      const report = await runPhase12ContentAddressedAssetFetchCli(
+        [
+          "--manifest",
+          PHASE12_CONTENT_ADDRESSED_ASSET_MANIFEST_PATH,
+          "--local-cas",
+          tempDir,
+          "--out",
+          outPath,
+          "--pretty",
+        ],
+        {
+          stdout: (text) => output.push(text),
+          stderr: (text) => output.push(text),
+        },
+      );
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase12.content_addressed_asset_fetch.v1",
+        authority: "non_canonical_world_asset_fetch_rehearsal",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        status: "ready_for_world_streaming_review",
+        manifestId: "phase12_content_addressed_asset_package_manifest_20260608",
+        assetPackageCount: PHASE12_REQUIRED_WORLD_ASSET_KINDS.length,
+        fetchedPackageCount: PHASE12_REQUIRED_WORLD_ASSET_KINDS.length,
+        missingKinds: [],
+        blockers: [],
+      });
+      expect(report.coveredKinds).toEqual([...PHASE12_REQUIRED_WORLD_ASSET_KINDS].sort());
+      expect(report.localCasDirectory).toBe("<redacted-local-cas>");
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "phase12_world_asset_all_packages_fetched",
+          "phase12_world_asset_hashes_verified",
+          "phase12_world_asset_required_kinds_present",
+          "phase12_world_asset_authority_boundary_preserved",
+        ]),
+      );
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(persisted).toContain("phase12.content_addressed_asset_fetch.v1");
+      expect(persisted).not.toContain(tempDir.replaceAll("\\", "\\\\"));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 12 content-addressed world asset fetch on hash drift or authority claims", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase12-world-asset-fetch-blocked-"));
+    try {
+      const manifest = parsePhase12ContentAddressedAssetManifest(
+        readFileSync(PHASE12_CONTENT_ADDRESSED_ASSET_MANIFEST_PATH, "utf8"),
+      );
+      const unsafe = JSON.parse(JSON.stringify(manifest));
+      unsafe.canonicalAuthority = true;
+      unsafe.storagePolicy.clientCanCanonizeFetchedContent = true;
+      unsafe.assetPackages[0].canonicalAuthority = true;
+      unsafe.assetPackages[0].requiredReview = [];
+      unsafe.assetPackages = unsafe.assetPackages.filter((record: { kind: string }) => record.kind !== "minimap_tile");
+      await writeFile(join(tempDir, unsafe.assetPackages[1].expectedSha256.replace("sha256:", "")), "tampered");
+
+      const evaluation = await evaluatePhase12ContentAddressedAssetManifest(unsafe, {
+        localCasDirectory: tempDir,
+      });
+
+      expect(evaluation.blockers).toEqual(
+        expect.arrayContaining([
+          "manifest_claims_canonical_authority",
+          "policy_allows_client_canon_from_fetch",
+          "manifest_missing_required_world_asset_kinds",
+          "frontier_region_manifest_preview:asset_package_claims_canonical_authority",
+          "frontier_region_manifest_preview:required_review_missing:world_manifest_hash_check",
+        ]),
+      );
+      expect(
+        evaluation.blockers.some((blocker) =>
+          blocker.startsWith("frontier_chunk_catalog_preview:world_asset_fetch_failed:"),
+        ),
+      ).toBe(true);
+      expect(evaluation.fetchedPackages.some((record) => record.kind === "minimap_tile")).toBe(false);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates Phase 12 coordinate registry hook fixtures without canon authority", () => {
