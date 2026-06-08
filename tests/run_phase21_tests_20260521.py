@@ -91,6 +91,7 @@ required = [
     'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
     'tools/security/phase19_local_security_evidence_package_20260606.ts',
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
+    'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
 ]
@@ -1575,6 +1576,20 @@ for term in [
 ]:
     assert term in web_export_evidence, f'Phase 21 Web export evidence bundle missing term: {term}'
 
+platform_export_evidence = (ROOT / 'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_platform_export_evidence_bundle.v1',
+    'non_canonical_godot_platform_export_evidence_bundle',
+    'ready_for_unsigned_platform_export_review',
+    'godot_platform_export_artifact_bound',
+    'godot_web_evidence_report_ready',
+    'godot_web_evidence_export_report_path_mismatch',
+    'externalPlatformReviewBlockers',
+    'real_device_browser_matrix_smoke',
+    'releaseApprovalAuthority: false',
+]:
+    assert term in platform_export_evidence, f'Phase 21 platform export evidence bundle missing term: {term}'
+
 phase12_chunk_streamer = (ROOT / 'engine/world-runtime/phase12_chunk_streamer_20260521.gd').read_text(encoding='utf-8')
 for term in [
     'streaming_stress_snapshot',
@@ -1596,6 +1611,9 @@ for term in [
     'release:godot-web-evidence',
     'phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'test:godot-web-evidence',
+    'release:godot-platform-evidence',
+    'phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
+    'test:godot-platform-evidence',
 ]:
     assert term in package_json, f'Phase 21 runtime snapshot package wiring missing term: {term}'
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Platform Export Evidence Bundle
+- Added `release:godot-platform-evidence` for deterministic review bundles from executed local Godot export reports.
+- The bundle validates selected-target artifact coverage, artifact hashes/sizes, pre-export smoke, production-scene evidence, no secret bundling, and optional Web evidence binding while preserving platform-review blockers as external.
+- Kept iOS credentials, production signing, notarization, real device/browser matrix smoke, platform review, audits, and release approval external.
+
 ## 2026-06-08 - Phase 21 Web Browser Smoke Evidence Binding
 - Extended `release:godot-web-evidence` to consume optional local Godot Web browser-smoke reports.
 - The bundle now validates browser-smoke status, export binding, COOP/COEP headers, page readiness, visible/canvas content, and console/page error absence, then emits browser-smoke hashes with redacted local execution details.

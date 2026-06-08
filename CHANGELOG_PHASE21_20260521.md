@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Platform Export Evidence Bundle
+- Added `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-platform-evidence`, and `npm run test:godot-platform-evidence`.
+- The bundle validates executed unsigned Godot export artifacts, target coverage, artifact hashes/sizes, pre-export smoke, production-scene evidence, optional Web evidence binding, and preserved external platform-review blockers without release/canon/settlement authority.
+- Extended CI, Vitest, and Phase 20/21 validation while keeping iOS signing credentials, production signing, notarization, real device/browser matrix smoke, platform review, audits, and release approval external.
+
 ## 2026-06-08 - Web Browser Smoke Evidence Binding
 - Extended `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so optional `phase21.godot_web_browser_smoke.v1` reports are bound into Web export evidence.
 - The bundle now validates browser-smoke export binding, page readiness, content presence, console/page error absence, and emits redacted browser/local-server evidence hashes without release/canon/settlement authority.

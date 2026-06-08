@@ -84,6 +84,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The bundle now verifies browser-smoke schema, non-canonical authority, passed status, export-report path binding, COOP/COEP headers, page status/ready state, script/content presence, and absence of console/page errors, then emits `webBrowserSmokeReportHash`, `browserSmokePageHash`, and redacted browser executable/local server fields.
 - Extended Vitest plus Phase 20/21 static validation while preserving real device-matrix smoke, signed/notarized artifacts, platform review, production release approval, audits, and legal/privacy/security approvals as external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Platform Export Evidence Bundle
+- Added `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-platform-evidence`, and `npm run test:godot-platform-evidence`.
+- The bundle consumes an executed `phase21.godot_export_execution_cli.v1` report, validates selected-target artifact coverage, artifact hashes/sizes, executed/smoke status, no secret bundling, pre-export Godot smoke, production-scene evidence, and optional Web evidence bundle binding.
+- The report emits covered/missing selected targets, missing production targets, artifact hashes, unsigned dev-profile targets, preserved `externalPlatformReviewBlockers`, and explicit `releaseApprovalAuthority: false`, `canonicalAuthority: false`, and `settlementAuthority: false`.
+- Extended CI, Vitest, and Phase 20/21 static validation while preserving iOS credentials, signing, notarization, real device/browser matrix smoke, platform policy review, store approval, audits, and legal/privacy/security approvals as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 12 Region Proposal Event Indexer
 - Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` with local non-canonical Region/Zone canon registration events and a `REGION_EXPANSION` governance proposal event for rebuildable mirror ingestion.
 - Added `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`, `npm run world:region-proposal-index`, and `npm run test:world-region-proposal-index`; the indexer decodes fixture/RPC-style logs, builds deterministic `phase12.world_region_proposal_indexer_diff.v1` output, and blocks fixture authority claims.

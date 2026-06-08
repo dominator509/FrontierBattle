@@ -74,6 +74,7 @@ jobs:
           npm run test:exports
           npm run test:export-execution
           npm run test:godot-web-evidence
+          npm run test:godot-platform-evidence
       - name: Production signing remains blocked
         run: |
           npm run test:signed-artifacts

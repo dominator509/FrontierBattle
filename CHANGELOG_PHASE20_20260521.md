@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 20 — 20260521
 
+## 2026-06-08 - Platform Export Evidence Bundle
+- Added `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` and `npm run release:godot-platform-evidence`.
+- The bundle converts executed local Godot export reports into deterministic unsigned platform-export review evidence with artifact hashes, target coverage, preserved external platform blockers, and no release/canon/settlement authority.
+- Remaining production signing, notarization, platform review, real device/browser smoke, store approval, audits, and legal/privacy/security approval remain external.
+
 ## Added
 - Versioned Phase 20 roadmap.
 - Source review log including extracted Phase 19 bundle review.

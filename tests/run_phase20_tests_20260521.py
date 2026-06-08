@@ -33,6 +33,7 @@ required = [
     f'tools/release/phase20_release_manifest_builder_{DATE}.ts',
     f'tools/release/phase20_release_gate_checker_{DATE}.ts',
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
+    'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     f'.github/workflows/phase20_ci_plan_{DATE}.yml',
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
@@ -75,6 +76,7 @@ for term in [
     'npm run test:exports',
     'npm run test:export-execution',
     'npm run test:godot-web-evidence',
+    'npm run test:godot-platform-evidence',
     'npm run test:signed-artifacts',
 ]:
     assert term in workflow, f'Missing CI workflow command: {term}'
@@ -121,6 +123,19 @@ for term in [
     'releaseApprovalAuthority: false',
 ]:
     assert term in web_export_evidence, f'Missing Web export evidence term: {term}'
+
+platform_export_evidence = (ROOT / 'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts').read_text()
+for term in [
+    'phase21.godot_platform_export_evidence_bundle.v1',
+    'non_canonical_godot_platform_export_evidence_bundle',
+    'ready_for_unsigned_platform_export_review',
+    'godot_platform_export_artifact_bound',
+    'godot_web_evidence_report_ready',
+    'externalPlatformReviewBlockers',
+    'real_device_browser_matrix_smoke',
+    'releaseApprovalAuthority: false',
+]:
+    assert term in platform_export_evidence, f'Missing platform export evidence term: {term}'
 
 source_review = (ROOT / f'PHASE_20_SOURCE_REVIEW_LOG_PHASE20_{DATE}.md').read_text()
 assert 'Extracted Phase 19 Bundle Sources' in source_review

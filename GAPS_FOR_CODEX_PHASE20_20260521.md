@@ -34,6 +34,12 @@
 - The bundle now emits `webBrowserSmokeReportHash`, `browserSmokePageHash`, and redacted browser/local-server fields when local browser evidence is supplied, while keeping local browser smoke explicitly separate from real device-matrix/platform approval.
 - Remaining evidence gap after this pass: signed/notarized Web release artifact, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, legal/privacy/security approvals, and production signing key custody remain external evidence.
 
+## Status Update 2026-06-08 - Platform Export Evidence Bundle
+
+- Added `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-platform-evidence`, and `npm run test:godot-platform-evidence` so executed local Godot export reports can be bundled into deterministic unsigned platform-export review evidence.
+- The bundle validates export-report schema/status/authority, selected-target artifact coverage, artifact hashes/sizes, no secret bundling, pre-export Godot smoke, production-scene evidence, optional Web evidence binding, and preserves external signing/platform-review blockers as evidence rather than release approval.
+- Remaining evidence gap after this pass: iOS Apple signing credentials, production signing key custody, signed Android/Windows/macOS/Web artifacts, macOS notarization, all-target platform policy review, real device/browser matrix smoke, store/distribution approval, production release approval, audits, and legal/privacy/security approvals remain external evidence.
+
 ## Current Status
 Phase 20 is complete. Phase 21 is next.
 

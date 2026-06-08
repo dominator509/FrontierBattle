@@ -320,6 +320,10 @@ import {
   runPhase21GodotWebExportEvidenceBundleCli,
 } from "../tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608";
 import {
+  buildPhase21GodotPlatformExportEvidenceBundleReport,
+  runPhase21GodotPlatformExportEvidenceBundleCli,
+} from "../tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608";
+import {
   buildPhase21GodotWebBrowserSmokeReport,
   runPhase21GodotWebBrowserSmokeCli,
 } from "../tools/release/phase21_godot_web_browser_smoke_cli_20260605";
@@ -13565,6 +13569,153 @@ export_path="../../../../build/exports/production/index.html"
       expect(persisted).toContain("phase21.godot_web_export_evidence_bundle.v1");
       expect(persisted).toContain("browserSmokePageHash");
       expect(persisted).toContain("signed_platform_artifacts_and_platform_approval_remain_external");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("bundles Phase 21 Godot platform export evidence from executed unsigned exports", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "windows", "macos", "linux", "web"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.platformReview.blockers = [
+      "export_signing_evidence_missing:android",
+      "export_signing_evidence_missing:windows",
+      "export_signing_evidence_missing:macos",
+      "export_notarization_evidence_missing:macos",
+      "export_platform_policy_review_missing:android",
+      "export_platform_policy_review_missing:web",
+      "export_artifact_missing:ios",
+    ];
+    const webEvidenceReport = {
+      schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
+      authority: "non_canonical_godot_web_export_evidence_bundle",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "ready_for_web_export_review",
+      exportReportPath: "godot-export.json",
+      webSmokeReportPath: "web-smoke.json",
+      supportingArtifacts: [],
+      smokeProbeCount: 9,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+      evidenceBundleHash: "sha256:" + "a".repeat(64),
+    };
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify(exportReport);
+          if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
+          throw new Error(`unexpected read ${path}`);
+        },
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1",
+      authority: "non_canonical_godot_platform_export_evidence_bundle",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "ready_for_unsigned_platform_export_review",
+      artifactCount: 5,
+      missingSelectedTargets: [],
+      missingProductionTargets: ["ios"],
+      blockers: [],
+    });
+    expect(report.checks).toContain("godot_platform_selected_exports_covered");
+    expect(report.checks).toContain("godot_platform_export_artifact_bound:android");
+    expect(report.checks).toContain("godot_export_production_scene_evidence_bound");
+    expect(report.checks).toContain("godot_web_evidence_report_ready");
+    expect(report.externalPlatformReviewBlockers).toContain("export_signing_evidence_missing:android");
+    expect(report.externalPlatformReviewBlockers).toContain("export_artifact_missing:ios");
+    expect(report.externalEvidenceRequired).toContain("ios_apple_developer_team_and_provisioning_assets");
+    expect(report.externalEvidenceRequired).toContain("real_device_browser_matrix_smoke");
+    expect(report.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when selected exports are missing web evidence or artifact checks fail", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "web"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.artifacts = [
+      {
+        ...exportReport.artifacts[0]!,
+        artifactPath: "tmp/android.apk",
+        sha256: "bad-hash",
+        sizeBytes: 0,
+        executedExport: false,
+        smokeTestPassed: false,
+        secretsBundled: true,
+      },
+    ];
+    exportReport.productionSceneEvidence!.blockers = ["content_manifest_missing"];
+    exportReport.preExportSmoke!.blockers = ["headless_bootstrap_failed"];
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("godot_export_artifact_missing_for_selected_target:web");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:path_invalid");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:hash_invalid");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:size_invalid");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:not_executed");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:smoke_missing");
+    expect(report.blockers).toContain("godot_platform_export_artifact:android:secrets_bundled");
+    expect(report.blockers).toContain("godot_export_production_scene_has_blockers");
+    expect(report.blockers).toContain("godot_export_pre_export_smoke_has_blockers");
+    expect(report.blockers).toContain("godot_web_evidence_report_required_for_web_target");
+  });
+
+  it("runs the Phase 21 Godot platform export evidence CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-platform-export-evidence-"));
+    try {
+      const exportReportPath = join(tempDir, "godot-export.json");
+      const webEvidenceReportPath = join(tempDir, "web-evidence.json");
+      const outPath = join(tempDir, "platform-evidence.json");
+      const exportReport = buildPhase21GodotExportReportFixture(["linux", "web"]) as Phase21GodotExportExecutionCliReport;
+      const webEvidenceReport = {
+        schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
+        authority: "non_canonical_godot_web_export_evidence_bundle",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        releaseApprovalAuthority: false,
+        status: "ready_for_web_export_review",
+        exportReportPath,
+        webSmokeReportPath: join(tempDir, "web-smoke.json"),
+        supportingArtifacts: [],
+        smokeProbeCount: 9,
+        checks: [],
+        blockers: [],
+        warnings: [],
+        externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+        evidenceBundleHash: "sha256:" + "b".repeat(64),
+      };
+      await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
+      await writeFile(webEvidenceReportPath, JSON.stringify(webEvidenceReport), "utf8");
+
+      const report = await runPhase21GodotPlatformExportEvidenceBundleCli([
+        "--export-report",
+        exportReportPath,
+        "--web-evidence-report",
+        webEvidenceReportPath,
+        "--out",
+        outPath,
+        "--pretty",
+      ]);
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report.status).toBe("ready_for_unsigned_platform_export_review");
+      expect(report.checks).toContain("godot_web_evidence_bundle_hash_bound");
+      expect(report.coveredTargets).toEqual(["linux", "web"]);
+      expect(persisted).toContain("phase21.godot_platform_export_evidence_bundle.v1");
+      expect(persisted).toContain("non_canonical_godot_platform_export_evidence_bundle");
+      expect(persisted).toContain("real_device_browser_matrix_smoke");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
