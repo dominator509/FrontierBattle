@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 18 Admin Dashboard Report
+- Added `telemetry/backend/phase18_admin_dashboard_cli_20260608.ts`, `content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json`, `npm run telemetry:admin-dashboard`, and `npm run test:telemetry-admin-dashboard`.
+- The report wraps the Phase 18 admin dashboard model into executable local operator evidence with deterministic hashes, raw-message suppression, symbol/privacy queue summaries, and unsafe access blocking.
+- Extended Vitest and Phase 18/21 validation while keeping hosted production admin UI, deployed telemetry storage, production identity/role provider, real symbolication, live privacy transaction logs, retention jobs, and approvals external.
+
 ## 2026-06-08 - Phase 18 Privacy Request Operation
 - Added `telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts`, `npm run telemetry:privacy-operation`, and `npm run test:telemetry-privacy-operation`.
 - The operation binds Phase 18 privacy request readiness, emits sanitized export entries or deletion tombstones, and blocks fixture live-deletion/live-export claims without production telemetry authority.

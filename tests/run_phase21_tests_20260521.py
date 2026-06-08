@@ -76,6 +76,7 @@ required = [
     'content/governance-fixtures/phase13_governance_policy_matrix_20260607.json',
     'tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
+    'telemetry/backend/phase18_admin_dashboard_cli_20260608.ts',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
@@ -83,6 +84,7 @@ required = [
     'telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts',
     'content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json',
     'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json',
+    'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json',
     'content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json',
     'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
@@ -1400,6 +1402,26 @@ for term in [
     'legal_privacy_approval_required_for_production_processing',
 ]:
     assert term in privacy_request_cli, f'Phase 18 privacy request CLI missing term: {term}'
+
+admin_dashboard_cli = (ROOT / 'telemetry/backend/phase18_admin_dashboard_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.admin_dashboard_report.v1',
+    'non_canonical_local_telemetry_admin_dashboard_report',
+    'LOCAL_TELEMETRY_ADMIN_DASHBOARD_FIXTURE_NOT_PRODUCTION_UI',
+    'admin_dashboard_report_raw_messages_suppressed',
+    'hosted_production_admin_ui',
+    'real_symbol_upload_and_symbolication',
+]:
+    assert term in admin_dashboard_cli, f'Phase 18 admin dashboard CLI missing term: {term}'
+
+admin_dashboard_fixture = (ROOT / 'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase18.admin_dashboard_fixture.v1',
+    'LOCAL_TELEMETRY_ADMIN_DASHBOARD_FIXTURE_NOT_PRODUCTION_UI',
+    'NETWORK_DESYNC',
+    'privacy-export-20260606-001',
+]:
+    assert term in admin_dashboard_fixture, f'Phase 18 admin dashboard fixture missing term: {term}'
 
 privacy_request_operation = (ROOT / 'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [

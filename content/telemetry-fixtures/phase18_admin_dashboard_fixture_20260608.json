@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "phase18.admin_dashboard_fixture.v1",
+  "authority": "LOCAL_TELEMETRY_ADMIN_DASHBOARD_FIXTURE_NOT_PRODUCTION_UI",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "productionTelemetryAuthority": false,
+  "generatedAtUnix": 1770100000,
+  "filter": {
+    "classification": "NETWORK_DESYNC",
+    "appVersion": "0.0.0-phase21",
+    "chainNetwork": "base-sepolia",
+    "sinceUnix": 1770000000
+  },
+  "accessPolicy": {
+    "viewerRole": "privacy_admin",
+    "allowedClassifications": [
+      "NETWORK_DESYNC",
+      "ENGINE_CRASH"
+    ],
+    "allowRawMessages": false,
+    "allowAttachmentMetadata": true,
+    "allowPrivacyRequestActions": true
+  },
+  "groupedCrashes": [
+    {
+      "groupKey": "group-network-desync",
+      "count": 7,
+      "severity": "fatal",
+      "classification": "NETWORK_DESYNC",
+      "firstSeenUnix": 1770001210,
+      "lastSeenUnix": 1770001800,
+      "affectedVersions": [
+        "0.0.0-phase21"
+      ]
+    },
+    {
+      "groupKey": "group-engine-boot",
+      "count": 1,
+      "severity": "error",
+      "classification": "ENGINE_CRASH",
+      "firstSeenUnix": 1770000100,
+      "lastSeenUnix": 1770000200,
+      "affectedVersions": [
+        "0.0.0-phase20"
+      ]
+    }
+  ],
+  "symbolArtifacts": [
+    {
+      "appVersion": "0.0.0-phase21",
+      "platform": "windows-dev",
+      "artifactHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "sourceMapHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "uploaded": true
+    }
+  ],
+  "privacyRequests": [
+    {
+      "requestId": "privacy-export-20260606-001",
+      "requestType": "export",
+      "subjectHash": "userhash:phase18-local-subject",
+      "status": "ready_for_processing"
+    },
+    {
+      "requestId": "privacy-delete-20260608-001",
+      "requestType": "deletion",
+      "subjectHash": "userhash:phase18-local-subject",
+      "status": "completed"
+    }
+  ],
+  "accessLog": [
+    {
+      "viewerIdHash": "adminhash:phase18-local-privacy-admin",
+      "viewerRole": "privacy_admin",
+      "action": "view_dashboard",
+      "generatedAtUnix": 1770100000
+    }
+  ]
+}

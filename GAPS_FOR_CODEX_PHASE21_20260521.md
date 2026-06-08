@@ -95,6 +95,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The operation consumes the existing Phase 18 privacy request fixture, binds the local privacy-request readiness report, generates sanitized export entries for export requests or deletion tombstones for deletion requests, redacts unsafe diagnostic markers, and blocks any fixture policy that attempts live deletion/export.
 - Extended Vitest plus Phase 18/21 static validation while preserving deployed telemetry storage, production request identity verification, live deletion/export transaction logs, retention jobs, and legal/privacy/security approval as external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 18 Admin Dashboard Report
+- Added `content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json`, `telemetry/backend/phase18_admin_dashboard_cli_20260608.ts`, `npm run telemetry:admin-dashboard`, and `npm run test:telemetry-admin-dashboard`.
+- The command consumes a local non-production admin dashboard fixture, builds the existing Phase 18 admin dashboard view, emits deterministic dashboard/report hashes, suppresses raw messages, summarizes symbol/privacy queues, and blocks unsafe public/raw-message/blocked-privacy access states.
+- Extended Vitest plus Phase 18/21 static validation while preserving deployed telemetry ingest/storage, hosted production admin UI, production identity/role provider, real symbol upload/symbolication, live privacy transaction logs, retention jobs, and legal/privacy/security approval as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 12 Region Proposal Event Indexer
 - Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` with local non-canonical Region/Zone canon registration events and a `REGION_EXPANSION` governance proposal event for rebuildable mirror ingestion.
 - Added `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`, `npm run world:region-proposal-index`, and `npm run test:world-region-proposal-index`; the indexer decodes fixture/RPC-style logs, builds deterministic `phase12.world_region_proposal_indexer_diff.v1` output, and blocks fixture authority claims.

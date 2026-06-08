@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE18_20260521
 
+## 2026-06-08 - Admin Dashboard Report
+- Added `telemetry/backend/phase18_admin_dashboard_cli_20260608.ts`, `content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json`, and `npm run telemetry:admin-dashboard`.
+- The command emits local non-canonical admin review evidence with dashboard/report hashes, raw-message suppression, symbol coverage, and privacy request queue summaries.
+- Hosted production admin UI, deployed telemetry storage, production identity/role provider, real symbolication, live privacy transaction logs, retention jobs, and legal/privacy/security approval remain external.
+
 ## 2026-06-08 - Privacy Request Operation
 - Added `telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts` and `npm run telemetry:privacy-operation`.
 - The operation generates local sanitized export entries or deletion tombstones from approved fixture privacy requests without live production deletion/export authority.

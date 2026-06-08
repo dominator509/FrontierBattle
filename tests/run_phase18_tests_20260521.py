@@ -36,6 +36,7 @@ backend = [
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
+    "telemetry/backend/phase18_admin_dashboard_cli_20260608.ts",
     "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
     "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
@@ -43,6 +44,7 @@ backend = [
     "telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
     "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
+    "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
     "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
     "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json",
 ]
@@ -91,6 +93,26 @@ for marker in [
     "settlementauthority: false",
 ]:
     assert marker in dashboard, f"telemetry admin dashboard missing marker {marker}"
+
+admin_dashboard_cli = (ROOT / "telemetry/backend/phase18_admin_dashboard_cli_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.admin_dashboard_report.v1",
+    "non_canonical_local_telemetry_admin_dashboard_report",
+    "LOCAL_TELEMETRY_ADMIN_DASHBOARD_FIXTURE_NOT_PRODUCTION_UI",
+    "admin_dashboard_report_raw_messages_suppressed",
+    "hosted_production_admin_ui",
+    "real_symbol_upload_and_symbolication",
+]:
+    assert marker in admin_dashboard_cli, f"telemetry admin dashboard CLI missing marker {marker}"
+
+admin_dashboard_fixture = (ROOT / "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json").read_text(encoding="utf-8")
+for marker in [
+    "phase18.admin_dashboard_fixture.v1",
+    "LOCAL_TELEMETRY_ADMIN_DASHBOARD_FIXTURE_NOT_PRODUCTION_UI",
+    "NETWORK_DESYNC",
+    "privacy-export-20260606-001",
+]:
+    assert marker in admin_dashboard_fixture, f"telemetry admin dashboard fixture missing marker {marker}"
 
 triage = (ROOT / "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts").read_text(encoding="utf-8").lower()
 for marker in ["crash_symbol_handling_configured", "retention_job_configured", "privacy_request_process_ready"]:

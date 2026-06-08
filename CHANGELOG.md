@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 18 Admin Dashboard Report
+- Added `telemetry:admin-dashboard` for executable local admin dashboard review evidence.
+- The report emits deterministic dashboard/report hashes, keeps raw messages suppressed, summarizes symbol/privacy queues, and blocks unsafe admin access states.
+- Kept hosted production admin UI, deployed telemetry storage, production identity/role provider, real symbolication, live privacy transaction logs, retention jobs, and approvals external.
+
 ## 2026-06-08 - Phase 18 Privacy Request Operation
 - Added `telemetry:privacy-operation` for local fixture-only privacy request operation evidence.
 - The tool generates sanitized export entries for export requests and deletion tombstones for deletion requests, while blocking live deletion/export claims from fixture policy.

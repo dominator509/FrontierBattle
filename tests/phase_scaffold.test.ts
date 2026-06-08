@@ -189,6 +189,12 @@ import {
   isPhase18TelemetryAdminDashboardCanonicalAuthority,
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import {
+  buildPhase18AdminDashboardCliReport,
+  parsePhase18AdminDashboardFixture,
+  runPhase18AdminDashboardCli,
+  type Phase18AdminDashboardFixture,
+} from "../telemetry/backend/phase18_admin_dashboard_cli_20260608";
+import {
   evaluatePhase18CrashSymbolEvidence,
   parsePhase18CrashSymbolEvidenceInput,
   runPhase18CrashSymbolEvidenceCli,
@@ -10990,6 +10996,109 @@ describe("Phase scaffold authority boundaries", () => {
     expect(view.blockers).toContain("admin_dashboard_access_log_missing");
     expect(view.blockers).toContain("admin_dashboard_symbol_artifact_missing:0.0.0-phase21");
     expect(view.blockers).toContain("admin_dashboard_privacy_request_blocked");
+  });
+
+  it("builds a Phase 18 admin dashboard report from the local fixture without production authority", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    const report = buildPhase18AdminDashboardCliReport(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.admin_dashboard_report.v1",
+      authority: "non_canonical_local_telemetry_admin_dashboard_report",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionTelemetryAuthority: false,
+      status: "ready_for_local_admin_review",
+      visibleGroupCount: 1,
+      hiddenGroupCount: 1,
+      uploadedSymbolArtifactCount: 1,
+      privacyReadyCount: 1,
+      privacyCompletedCount: 1,
+      privacyBlockedCount: 0,
+      rawMessagesVisible: false,
+      attachmentMetadataVisible: true,
+    });
+    expect(report.dashboardView.schemaVersion).toBe("phase18.telemetry.admin_dashboard_view.v1");
+    expect(report.dashboardView.visibleGroups[0]?.classification).toBe("NETWORK_DESYNC");
+    expect(report.checks).toContain("admin_dashboard_fixture_not_production_telemetry");
+    expect(report.checks).toContain("admin_dashboard_report_raw_messages_suppressed");
+    expect(report.checks).toContain("admin_dashboard_symbol_artifacts_ready");
+    expect(report.dashboardHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
+    expect(report.externalEvidenceRequired).toContain("real_symbol_upload_and_symbolication");
+  });
+
+  it("blocks Phase 18 admin dashboard reports with unsafe access policy or blocked privacy queue", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    const unsafe: Phase18AdminDashboardFixture = {
+      ...fixture,
+      accessPolicy: {
+        ...fixture.accessPolicy,
+        viewerRole: "public",
+        allowRawMessages: true,
+      },
+      privacyRequests: [
+        ...fixture.privacyRequests,
+        {
+          requestId: "privacy-blocked-20260608-001",
+          requestType: "deletion",
+          subjectHash: "userhash:legal-hold",
+          status: "blocked",
+          blockers: ["legal_hold"],
+        },
+      ],
+      symbolArtifacts: [],
+    };
+    const report = buildPhase18AdminDashboardCliReport(unsafe);
+
+    expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBeUndefined();
+    expect(report.rawMessagesVisible).toBe(false);
+    expect(report.blockers).toContain("admin_dashboard_public_role_forbidden");
+    expect(report.blockers).toContain("admin_dashboard_raw_messages_forbidden");
+    expect(report.blockers).toContain("admin_dashboard_privacy_request_blocked");
+    expect(report.blockers).toContain("admin_dashboard_symbol_artifact_missing:0.0.0-phase21");
+  });
+
+  it("runs the Phase 18 admin dashboard report CLI and writes redacted local evidence", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
+      "utf8",
+    );
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-admin-dashboard-"));
+    try {
+      const fixturePath = join(tempDir, "admin-dashboard.json");
+      const reportPath = join(tempDir, "admin-dashboard-report.json");
+      await writeFile(fixturePath, fixtureText, "utf8");
+      const report = await runPhase18AdminDashboardCli(
+        ["--fixture", fixturePath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("ready_for_local_admin_review");
+      expect(persisted).toContain("phase18.admin_dashboard_report.v1");
+      expect(persisted).toContain("non_canonical_local_telemetry_admin_dashboard_report");
+      expect(persisted).toContain("rawMessagesVisible");
+      expect(persisted).not.toContain("Network desync during reconnect");
+      expect(persisted).not.toContain("\"message\"");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("builds Phase 18 privacy request operator evidence without live deletion or export", async () => {
