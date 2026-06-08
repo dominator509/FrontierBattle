@@ -114,6 +114,9 @@ for term in [
     'ready_for_web_export_review',
     'godot_web_smoke_probe_hash_bound',
     'godot_web_smoke_coop_header_missing',
+    'godot_web_browser_smoke_report_passed',
+    'browserSmokePageHash',
+    'local_browser_smoke_is_not_real_device_matrix_or_platform_approval',
     'signed_or_notarized_web_release_artifact',
     'releaseApprovalAuthority: false',
 ]:

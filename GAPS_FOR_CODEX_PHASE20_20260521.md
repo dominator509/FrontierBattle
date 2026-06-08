@@ -28,6 +28,12 @@
 - Verified the current environment can execute the committed `web_dev_unsigned` Godot export target and serve/probe the resulting Web bundle locally; the generated export artifacts and reports remain ignored build outputs, not committed production artifacts.
 - Remaining evidence gap after this pass: signed/notarized Web release artifact, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, legal/privacy/security approvals, and production signing key custody remain external evidence.
 
+## Status Update 2026-06-08 - Web Browser Smoke Binding
+
+- Extended `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so the Web evidence bundle can optionally consume `phase21.godot_web_browser_smoke.v1` reports, verify browser-smoke authority/status/export-report binding, COOP/COEP headers, ready state, script/content presence, and absence of console/page errors.
+- The bundle now emits `webBrowserSmokeReportHash`, `browserSmokePageHash`, and redacted browser/local-server fields when local browser evidence is supplied, while keeping local browser smoke explicitly separate from real device-matrix/platform approval.
+- Remaining evidence gap after this pass: signed/notarized Web release artifact, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, legal/privacy/security approvals, and production signing key custody remain external evidence.
+
 ## Current Status
 Phase 20 is complete. Phase 21 is next.
 

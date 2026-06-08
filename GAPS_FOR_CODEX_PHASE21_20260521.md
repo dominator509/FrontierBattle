@@ -79,6 +79,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The current local environment successfully executed `npm run release:godot-export -- --target web` and `npm run release:godot-web-smoke` against the generated unsigned dev Web bundle; generated files remain ignored build outputs and are not production artifacts.
 - Remaining evidence gaps after this pass: production signing key custody, signed/notarized Web release artifacts, real browser/device matrix smoke, platform policy review, store/distribution approval, production release approval, audits, and legal/privacy/security approvals remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Web Browser Smoke Evidence Binding
+- Extended `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so `npm run release:godot-web-evidence` can also bind an optional `phase21.godot_web_browser_smoke.v1` report to the executed Web export evidence.
+- The bundle now verifies browser-smoke schema, non-canonical authority, passed status, export-report path binding, COOP/COEP headers, page status/ready state, script/content presence, and absence of console/page errors, then emits `webBrowserSmokeReportHash`, `browserSmokePageHash`, and redacted browser executable/local server fields.
+- Extended Vitest plus Phase 20/21 static validation while preserving real device-matrix smoke, signed/notarized artifacts, platform review, production release approval, audits, and legal/privacy/security approvals as external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 12 Region Proposal Event Indexer
 - Added `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` with local non-canonical Region/Zone canon registration events and a `REGION_EXPANSION` governance proposal event for rebuildable mirror ingestion.
 - Added `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts`, `npm run world:region-proposal-index`, and `npm run test:world-region-proposal-index`; the indexer decodes fixture/RPC-style logs, builds deterministic `phase12.world_region_proposal_indexer_diff.v1` output, and blocks fixture authority claims.

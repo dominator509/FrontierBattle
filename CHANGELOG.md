@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Web Browser Smoke Evidence Binding
+- Extended `release:godot-web-evidence` to consume optional local Godot Web browser-smoke reports.
+- The bundle now validates browser-smoke status, export binding, COOP/COEP headers, page readiness, visible/canvas content, and console/page error absence, then emits browser-smoke hashes with redacted local execution details.
+- Kept real device-matrix smoke, signed/notarized artifacts, platform review, audits, and release approval external.
+
 ## 2026-06-08 - Phase 21 Godot Web Export Evidence Bundle
 - Added `release:godot-web-evidence` for deterministic review bundles from an executed local Godot Web export report and local Web HTTP smoke report.
 - The bundler binds Web index/sidecar artifact hashes to served smoke-probe hashes and sizes, redacts local server ports, and emits an evidence bundle hash while preserving no release/canon/settlement authority.

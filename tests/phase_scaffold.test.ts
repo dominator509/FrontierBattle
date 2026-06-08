@@ -13289,13 +13289,45 @@ export_path="../../../../build/exports/production/index.html"
         ...probe,
       })),
     };
+    const browserSmokeReport = {
+      schemaVersion: "phase21.godot_web_browser_smoke.v1",
+      authority: "non_canonical_godot_web_browser_smoke",
+      canonicalAuthority: false,
+      status: "passed",
+      exportReportPath: "godot-export.json",
+      browserExecutablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      localServer: {
+        url: "http://127.0.0.1:54321",
+        crossOriginOpenerPolicy: "same-origin",
+        crossOriginEmbedderPolicy: "require-corp",
+      },
+      page: {
+        url: "http://127.0.0.1:54321/index.html",
+        statusCode: 200,
+        title: "FrontierBattle",
+        readyState: "complete",
+        scriptCount: 1,
+        canvasCount: 1,
+        bodyTextLength: 14,
+        consoleErrors: [],
+        pageErrors: [],
+      },
+      checks: ["godot_web_browser_page_smoke_passed"],
+      blockers: [],
+      warnings: ["godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval"],
+    };
 
     const report = await buildPhase21GodotWebExportEvidenceBundleReport(
-      { exportReportPath: "godot-export.json", webSmokeReportPath: "web-smoke.json" },
+      {
+        exportReportPath: "godot-export.json",
+        webSmokeReportPath: "web-smoke.json",
+        webBrowserSmokeReportPath: "browser-smoke.json",
+      },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-smoke.json") return JSON.stringify(smokeReport);
+          if (path === "browser-smoke.json") return JSON.stringify(browserSmokeReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -13320,7 +13352,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.localServer?.urlRedacted).toBe("http://127.0.0.1:<local-port>");
     expect(report.checks).toContain("godot_web_smoke_probe_hash_bound:web_index_html");
     expect(report.checks).toContain("godot_web_smoke_coep_header_present");
+    expect(report.checks).toContain("godot_web_browser_smoke_report_passed");
+    expect(report.checks).toContain("godot_web_browser_smoke_console_errors_absent");
+    expect(report.browserSmoke?.pageUrlRedacted).toBe("http://127.0.0.1:<local-port>/index.html");
+    expect(report.browserSmoke?.browserExecutablePathRedacted).toBe("<browser-executable>/chrome.exe");
+    expect(report.webBrowserSmokeReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.browserSmokePageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("signed_or_notarized_web_release_artifact");
+    expect(report.externalEvidenceRequired).toContain("real_browser_device_matrix_smoke");
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
@@ -13357,9 +13396,43 @@ export_path="../../../../build/exports/production/index.html"
     };
 
     const report = await buildPhase21GodotWebExportEvidenceBundleReport(
-      { exportReportPath: "godot-export.json", webSmokeReportPath: "web-smoke.json" },
       {
-        readText: async (path) => (path === "godot-export.json" ? JSON.stringify(exportReport) : JSON.stringify(smokeReport)),
+        exportReportPath: "godot-export.json",
+        webSmokeReportPath: "web-smoke.json",
+        webBrowserSmokeReportPath: "browser-smoke.json",
+      },
+      {
+        readText: async (path) =>
+          path === "godot-export.json"
+            ? JSON.stringify(exportReport)
+            : path === "web-smoke.json"
+              ? JSON.stringify(smokeReport)
+              : JSON.stringify({
+                  schemaVersion: "phase21.godot_web_browser_smoke.v1",
+                  authority: "non_canonical_godot_web_browser_smoke",
+                  canonicalAuthority: false,
+                  status: "passed",
+                  exportReportPath: "other-export.json",
+                  localServer: {
+                    url: "http://127.0.0.1:54321",
+                    crossOriginOpenerPolicy: "unsafe-none",
+                    crossOriginEmbedderPolicy: "unsafe-none",
+                  },
+                  page: {
+                    url: "http://127.0.0.1:54321/index.html",
+                    statusCode: 200,
+                    title: "",
+                    readyState: "loading",
+                    scriptCount: 0,
+                    canvasCount: 0,
+                    bodyTextLength: 0,
+                    consoleErrors: ["boom"],
+                    pageErrors: ["bad"],
+                  },
+                  checks: [],
+                  blockers: [],
+                  warnings: [],
+                }),
       },
     );
 
@@ -13370,6 +13443,11 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_web_smoke_required_probe_count_missing");
     expect(report.blockers).toContain("godot_web_smoke_probe_hash_mismatch:web_index_html");
     expect(report.blockers).toContain("godot_web_smoke_probe_size_mismatch:web_index_html");
+    expect(report.blockers).toContain("godot_web_browser_smoke_export_report_path_mismatch");
+    expect(report.blockers).toContain("godot_web_browser_smoke_coop_header_missing");
+    expect(report.blockers).toContain("godot_web_browser_smoke_ready_state_invalid:loading");
+    expect(report.blockers).toContain("godot_web_browser_smoke_scripts_missing");
+    expect(report.blockers).toContain("godot_web_browser_smoke_console_errors_present");
   });
 
   it("runs the Phase 21 Godot Web export evidence CLI", async () => {
@@ -13377,6 +13455,7 @@ export_path="../../../../build/exports/production/index.html"
     try {
       const exportReportPath = join(tempDir, "godot-export.json");
       const smokeReportPath = join(tempDir, "web-smoke.json");
+      const browserSmokeReportPath = join(tempDir, "browser-smoke.json");
       const outPath = join(tempDir, "web-evidence.json");
       const exportReport = buildPhase21GodotExportReportFixture(["web"]) as Phase21GodotExportExecutionCliReport;
       exportReport.artifacts[0] = {
@@ -13436,14 +13515,44 @@ export_path="../../../../build/exports/production/index.html"
           })),
         ],
       };
+      const browserSmokeReport = {
+        schemaVersion: "phase21.godot_web_browser_smoke.v1",
+        authority: "non_canonical_godot_web_browser_smoke",
+        canonicalAuthority: false,
+        status: "passed",
+        exportReportPath,
+        browserExecutablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        localServer: {
+          url: "http://127.0.0.1:54321",
+          crossOriginOpenerPolicy: "same-origin",
+          crossOriginEmbedderPolicy: "require-corp",
+        },
+        page: {
+          url: "http://127.0.0.1:54321/index.html",
+          statusCode: 200,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        },
+        checks: ["godot_web_browser_page_smoke_passed"],
+        blockers: [],
+        warnings: [],
+      };
       await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
       await writeFile(smokeReportPath, JSON.stringify(smokeReport), "utf8");
+      await writeFile(browserSmokeReportPath, JSON.stringify(browserSmokeReport), "utf8");
 
       const report = await runPhase21GodotWebExportEvidenceBundleCli([
         "--export-report",
         exportReportPath,
         "--web-smoke-report",
         smokeReportPath,
+        "--web-browser-smoke-report",
+        browserSmokeReportPath,
         "--out",
         outPath,
         "--pretty",
@@ -13452,7 +13561,9 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_web_export_review");
       expect(report.checks).toContain("godot_web_smoke_probe_hash_bound:web_index_html");
+      expect(report.checks).toContain("godot_web_browser_smoke_report_passed");
       expect(persisted).toContain("phase21.godot_web_export_evidence_bundle.v1");
+      expect(persisted).toContain("browserSmokePageHash");
       expect(persisted).toContain("signed_platform_artifacts_and_platform_approval_remain_external");
     } finally {
       await rm(tempDir, { recursive: true, force: true });

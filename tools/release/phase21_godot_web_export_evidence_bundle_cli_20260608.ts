@@ -9,6 +9,7 @@ import type {
   Phase21GodotWebExportProbe,
   Phase21GodotWebExportSmokeReport,
 } from "./phase21_godot_web_export_smoke_cli_20260605";
+import type { Phase21GodotWebBrowserSmokeReport } from "./phase21_godot_web_browser_smoke_cli_20260605";
 
 export interface Phase21GodotWebExportEvidenceBundleReport {
   schemaVersion: "phase21.godot_web_export_evidence_bundle.v1";
@@ -19,12 +20,16 @@ export interface Phase21GodotWebExportEvidenceBundleReport {
   status: "ready_for_web_export_review" | "blocked";
   exportReportPath: string;
   webSmokeReportPath: string;
+  webBrowserSmokeReportPath?: string;
   exportReportHash?: string;
   webSmokeReportHash?: string;
+  webBrowserSmokeReportHash?: string;
   webArtifact?: Phase21GodotWebExportEvidenceArtifact;
   supportingArtifacts: Phase21GodotWebExportEvidenceArtifact[];
   smokeProbeCount: number;
   smokeProbeHash?: string;
+  browserSmokePageHash?: string;
+  browserSmoke?: Phase21GodotWebBrowserEvidence;
   localServer?: {
     urlRedacted: string;
     crossOriginOpenerPolicy?: string;
@@ -45,6 +50,19 @@ export interface Phase21GodotWebExportEvidenceArtifact {
   smokeProbePath?: string;
 }
 
+export interface Phase21GodotWebBrowserEvidence {
+  statusCode: number;
+  readyState: string;
+  scriptCount: number;
+  canvasCount: number;
+  bodyTextLength: number;
+  consoleErrorCount: number;
+  pageErrorCount: number;
+  pageUrlRedacted: string;
+  localServerUrlRedacted?: string;
+  browserExecutablePathRedacted?: string;
+}
+
 export interface Phase21GodotWebExportEvidenceBundleIo {
   readText(path: string): Promise<string>;
   writeText(path: string, text: string): Promise<void>;
@@ -55,14 +73,15 @@ export interface Phase21GodotWebExportEvidenceBundleIo {
 interface ParsedArgs {
   exportReportPath?: string;
   webSmokeReportPath?: string;
+  webBrowserSmokeReportPath?: string;
   outputPath?: string;
   pretty: boolean;
 }
 
 const USAGE = [
-  "Usage: npm run release:godot-web-evidence -- --export-report <godot-export.json> --web-smoke-report <web-smoke.json> [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-web-evidence -- --export-report <godot-export.json> --web-smoke-report <web-smoke.json> [--web-browser-smoke-report <browser-smoke.json>] [--out <report.json>] [--pretty]",
   "",
-  "Bundles executed local Godot Web export evidence and local HTTP smoke evidence without granting release, store, canon, or settlement authority.",
+  "Bundles executed local Godot Web export evidence, local HTTP smoke evidence, and optional local browser smoke evidence without granting release, store, canon, or settlement authority.",
 ].join("\n");
 
 const REQUIRED_WEB_SUPPORTING_ROLES: Phase21GodotSupportingExportArtifact["role"][] = [
@@ -95,6 +114,7 @@ export async function runPhase21GodotWebExportEvidenceBundleCli(
     {
       exportReportPath: parsed.exportReportPath,
       webSmokeReportPath: parsed.webSmokeReportPath,
+      webBrowserSmokeReportPath: parsed.webBrowserSmokeReportPath,
     },
     io,
   );
@@ -108,16 +128,18 @@ export async function runPhase21GodotWebExportEvidenceBundleCli(
 }
 
 export async function buildPhase21GodotWebExportEvidenceBundleReport(
-  input: { exportReportPath?: string; webSmokeReportPath?: string },
+  input: { exportReportPath?: string; webSmokeReportPath?: string; webBrowserSmokeReportPath?: string },
   io: Pick<Phase21GodotWebExportEvidenceBundleIo, "readText">,
 ): Promise<Phase21GodotWebExportEvidenceBundleReport> {
   const exportReportPath = normalizePath(input.exportReportPath ?? "");
   const webSmokeReportPath = normalizePath(input.webSmokeReportPath ?? "");
+  const webBrowserSmokeReportPath = normalizePath(input.webBrowserSmokeReportPath ?? "");
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = [
     "godot_web_export_evidence_is_local_unsigned_artifact_review_not_release_approval",
     "signed_platform_artifacts_and_platform_approval_remain_external",
+    "local_browser_smoke_is_not_real_device_matrix_or_platform_approval",
   ];
 
   if (!exportReportPath) blockers.push("godot_export_report_path_missing");
@@ -126,6 +148,7 @@ export async function buildPhase21GodotWebExportEvidenceBundleReport(
     return finalizeReport({
       exportReportPath,
       webSmokeReportPath,
+      webBrowserSmokeReportPath: webBrowserSmokeReportPath || undefined,
       checks,
       blockers,
       warnings,
@@ -136,8 +159,10 @@ export async function buildPhase21GodotWebExportEvidenceBundleReport(
 
   let exportReportText = "";
   let webSmokeReportText = "";
+  let webBrowserSmokeReportText = "";
   let exportReport: Phase21GodotExportExecutionCliReport | undefined;
   let webSmokeReport: Phase21GodotWebExportSmokeReport | undefined;
+  let webBrowserSmokeReport: Phase21GodotWebBrowserSmokeReport | undefined;
   try {
     exportReportText = await io.readText(exportReportPath);
     exportReport = JSON.parse(exportReportText) as Phase21GodotExportExecutionCliReport;
@@ -152,12 +177,24 @@ export async function buildPhase21GodotWebExportEvidenceBundleReport(
   } catch (error) {
     blockers.push(`godot_web_smoke_report_unreadable:${messageFromError(error)}`);
   }
+  if (webBrowserSmokeReportPath) {
+    try {
+      webBrowserSmokeReportText = await io.readText(webBrowserSmokeReportPath);
+      webBrowserSmokeReport = JSON.parse(webBrowserSmokeReportText) as Phase21GodotWebBrowserSmokeReport;
+      checks.push("godot_web_browser_smoke_report_loaded");
+    } catch (error) {
+      blockers.push(`godot_web_browser_smoke_report_unreadable:${messageFromError(error)}`);
+    }
+  }
 
   const exportReportHash = exportReportText ? sha256Text(exportReportText) : undefined;
   const webSmokeReportHash = webSmokeReportText ? sha256Text(webSmokeReportText) : undefined;
+  const webBrowserSmokeReportHash = webBrowserSmokeReportText ? sha256Text(webBrowserSmokeReportText) : undefined;
   const supportingArtifacts: Phase21GodotWebExportEvidenceArtifact[] = [];
   let webArtifact: Phase21GodotWebExportEvidenceArtifact | undefined;
   let smokeProbeHash: string | undefined;
+  let browserSmokePageHash: string | undefined;
+  let browserSmoke: Phase21GodotWebBrowserEvidence | undefined;
   let localServer: Phase21GodotWebExportEvidenceBundleReport["localServer"];
 
   if (exportReport) {
@@ -210,15 +247,29 @@ export async function buildPhase21GodotWebExportEvidenceBundleReport(
     for (const artifact of supportingArtifacts) bindSmokeProbe(artifact, webSmokeReport.probes, checks, blockers);
   }
 
+  if (webBrowserSmokeReport) {
+    validateWebBrowserSmokeReport(webBrowserSmokeReport, exportReportPath, checks, blockers);
+    browserSmokePageHash = webBrowserSmokeReport.page ? hashBrowserSmokePage(webBrowserSmokeReport) : undefined;
+    browserSmoke = buildBrowserEvidence(webBrowserSmokeReport);
+  } else if (webBrowserSmokeReportPath) {
+    blockers.push("godot_web_browser_smoke_report_missing");
+  } else {
+    checks.push("godot_web_browser_smoke_optional_not_supplied");
+  }
+
   return finalizeReport({
     exportReportPath,
     webSmokeReportPath,
+    webBrowserSmokeReportPath: webBrowserSmokeReportPath || undefined,
     exportReportHash,
     webSmokeReportHash,
+    webBrowserSmokeReportHash,
     webArtifact,
     supportingArtifacts,
     smokeProbeCount: webSmokeReport?.probes.length ?? 0,
     smokeProbeHash,
+    browserSmokePageHash,
+    browserSmoke,
     localServer,
     checks,
     blockers,
@@ -264,6 +315,46 @@ function validateWebSmokeReport(
   for (const probe of report.probes) {
     if (!probe.passed) blockers.push(`godot_web_smoke_probe_failed:${probe.path}`);
   }
+}
+
+function validateWebBrowserSmokeReport(
+  report: Phase21GodotWebBrowserSmokeReport,
+  exportReportPath: string,
+  checks: string[],
+  blockers: string[],
+): void {
+  if (report.schemaVersion !== "phase21.godot_web_browser_smoke.v1") blockers.push("godot_web_browser_smoke_report_schema_invalid");
+  else checks.push("godot_web_browser_smoke_report_schema_valid");
+  if (report.authority !== "non_canonical_godot_web_browser_smoke") blockers.push("godot_web_browser_smoke_report_authority_invalid");
+  else checks.push("godot_web_browser_smoke_report_authority_bound");
+  if (report.canonicalAuthority !== false) blockers.push("godot_web_browser_smoke_report_claims_canonical_authority");
+  if (report.status !== "passed") blockers.push(`godot_web_browser_smoke_report_not_passed:${report.status}`);
+  else checks.push("godot_web_browser_smoke_report_passed");
+  if (normalizePath(report.exportReportPath ?? "") !== exportReportPath) blockers.push("godot_web_browser_smoke_export_report_path_mismatch");
+  else checks.push("godot_web_browser_smoke_export_report_path_bound");
+  if (report.localServer?.crossOriginOpenerPolicy === "same-origin") checks.push("godot_web_browser_smoke_coop_header_present");
+  else blockers.push("godot_web_browser_smoke_coop_header_missing");
+  if (report.localServer?.crossOriginEmbedderPolicy === "require-corp") checks.push("godot_web_browser_smoke_coep_header_present");
+  else blockers.push("godot_web_browser_smoke_coep_header_missing");
+  if (!report.page) {
+    blockers.push("godot_web_browser_smoke_page_missing");
+    return;
+  }
+  if (report.page.statusCode !== 200) blockers.push(`godot_web_browser_smoke_page_status_not_200:${report.page.statusCode}`);
+  else checks.push("godot_web_browser_smoke_page_status_bound");
+  if (report.page.readyState !== "complete" && report.page.readyState !== "interactive") {
+    blockers.push(`godot_web_browser_smoke_ready_state_invalid:${report.page.readyState}`);
+  } else {
+    checks.push("godot_web_browser_smoke_ready_state_bound");
+  }
+  if (report.page.scriptCount <= 0) blockers.push("godot_web_browser_smoke_scripts_missing");
+  else checks.push("godot_web_browser_smoke_scripts_present");
+  if (report.page.bodyTextLength <= 0 && report.page.canvasCount <= 0) blockers.push("godot_web_browser_smoke_no_visible_or_canvas_content");
+  else checks.push("godot_web_browser_smoke_visible_or_canvas_content_present");
+  if (report.page.consoleErrors.length > 0) blockers.push("godot_web_browser_smoke_console_errors_present");
+  else checks.push("godot_web_browser_smoke_console_errors_absent");
+  if (report.page.pageErrors.length > 0) blockers.push("godot_web_browser_smoke_page_errors_present");
+  else checks.push("godot_web_browser_smoke_page_errors_absent");
 }
 
 function bindSmokeProbe(
@@ -321,8 +412,34 @@ function hashSmokeProbes(probes: readonly Phase21GodotWebExportProbe[]): string 
   );
 }
 
+function hashBrowserSmokePage(report: Phase21GodotWebBrowserSmokeReport): string {
+  return sha256Text(stableJson(buildBrowserEvidence(report)));
+}
+
+function buildBrowserEvidence(report: Phase21GodotWebBrowserSmokeReport): Phase21GodotWebBrowserEvidence | undefined {
+  if (!report.page) return undefined;
+  return {
+    statusCode: report.page.statusCode,
+    readyState: report.page.readyState,
+    scriptCount: report.page.scriptCount,
+    canvasCount: report.page.canvasCount,
+    bodyTextLength: report.page.bodyTextLength,
+    consoleErrorCount: report.page.consoleErrors.length,
+    pageErrorCount: report.page.pageErrors.length,
+    pageUrlRedacted: redactLocalServerUrl(report.page.url),
+    localServerUrlRedacted: report.localServer?.url ? redactLocalServerUrl(report.localServer.url) : undefined,
+    browserExecutablePathRedacted: report.browserExecutablePath ? redactBrowserExecutablePath(report.browserExecutablePath) : undefined,
+  };
+}
+
 function redactLocalServerUrl(url: string): string {
-  return url.replace(/^(https?:\/\/)([^/:]+):\d+$/i, "$1$2:<local-port>");
+  return url.replace(/^(https?:\/\/)([^/:]+):\d+(\/.*)?$/i, "$1$2:<local-port>$3");
+}
+
+function redactBrowserExecutablePath(path: string): string {
+  const normalized = normalizePath(path);
+  const executable = normalized.split("/").filter(Boolean).at(-1) ?? "<browser>";
+  return `<browser-executable>/${executable}`;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {
@@ -338,6 +455,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--export-report") parsed.exportReportPath = value;
     else if (arg === "--web-smoke-report") parsed.webSmokeReportPath = value;
+    else if (arg === "--web-browser-smoke-report") parsed.webBrowserSmokeReportPath = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
