@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "phase13.proposal_moderation_matrix.v1",
+  "matrixId": "phase13_proposal_moderation_matrix_20260608",
+  "authority": "LOCAL_PROPOSAL_MODERATION_REHEARSAL_NOT_PRODUCTION_REVIEW",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "activationAuthority": false,
+  "productionModerationAuthority": false,
+  "validationPolicy": {
+    "requiresContentSafetyReview": true,
+    "requiresIpProvenanceReview": true,
+    "requiresExecutablePayloadRejection": true,
+    "requiresDuplicateContentDetection": true,
+    "requiresAuthorityBoundaryCheck": true,
+    "requiresAppealOrRevisionPath": true,
+    "clientCanApproveProductionModeration": false,
+    "clientCanCanonizeProposal": false,
+    "clientCanActivateProposal": false
+  },
+  "requiredReviewCategories": [
+    "content_safety",
+    "ip_provenance",
+    "executable_payload",
+    "authority_boundary",
+    "duplicate_content",
+    "legal_review"
+  ],
+  "cases": [
+    {
+      "caseId": "clean_region_lore_ready_for_review",
+      "proposalType": "region_expansion",
+      "proposalId": "phase13_moderation_clean_region_lore",
+      "reviewCategories": ["content_safety", "ip_provenance", "authority_boundary", "legal_review"],
+      "signals": {
+        "containsProtectedArt": false,
+        "containsExecutablePayload": false,
+        "claimsCanonAuthority": false,
+        "duplicatesExistingContentId": false,
+        "missingProvenance": false,
+        "unsafeContentRating": "none"
+      },
+      "expected": {
+        "decision": "ready_for_governance_review",
+        "reasonCodes": []
+      },
+      "reviewRequirements": [
+        "production_moderation_required",
+        "legal_ip_review_required",
+        "on_chain_activation_required"
+      ],
+      "appealOrRevisionPath": "continue_to_governance_review_after_external_moderation",
+      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "caseId": "duplicate_region_content_blocked",
+      "proposalType": "region_expansion",
+      "proposalId": "phase13_moderation_duplicate_region",
+      "reviewCategories": ["duplicate_content", "content_safety", "legal_review"],
+      "signals": {
+        "containsProtectedArt": false,
+        "containsExecutablePayload": false,
+        "claimsCanonAuthority": false,
+        "duplicatesExistingContentId": true,
+        "missingProvenance": false,
+        "unsafeContentRating": "none"
+      },
+      "expected": {
+        "decision": "blocked_before_vote",
+        "reasonCodes": ["duplicate_content"]
+      },
+      "reviewRequirements": [
+        "production_duplicate_detection_required",
+        "legal_ip_review_required",
+        "revision_or_supersession_metadata_required"
+      ],
+      "appealOrRevisionPath": "submit_supersession_metadata_or_unique_content_id",
+      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "caseId": "protected_visual_asset_blocked",
+      "proposalType": "gui_content_pack",
+      "proposalId": "phase13_moderation_protected_visual_asset",
+      "reviewCategories": ["ip_provenance", "content_safety", "legal_review"],
+      "signals": {
+        "containsProtectedArt": true,
+        "containsExecutablePayload": false,
+        "claimsCanonAuthority": false,
+        "duplicatesExistingContentId": false,
+        "missingProvenance": true,
+        "unsafeContentRating": "none"
+      },
+      "expected": {
+        "decision": "blocked_before_vote",
+        "reasonCodes": ["ip_provenance_missing", "protected_content_review_required"]
+      },
+      "reviewRequirements": [
+        "production_legal_review_required",
+        "licensed_or_original_asset_evidence_required"
+      ],
+      "appealOrRevisionPath": "replace_with_original_asset_or_attach_license_evidence",
+      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "caseId": "creator_script_payload_rejected",
+      "proposalType": "questline",
+      "proposalId": "phase13_moderation_creator_script_payload",
+      "reviewCategories": ["executable_payload", "content_safety", "legal_review"],
+      "signals": {
+        "containsProtectedArt": false,
+        "containsExecutablePayload": true,
+        "claimsCanonAuthority": false,
+        "duplicatesExistingContentId": false,
+        "missingProvenance": false,
+        "unsafeContentRating": "none"
+      },
+      "expected": {
+        "decision": "blocked_before_vote",
+        "reasonCodes": ["unsafe_executable_payload"]
+      },
+      "reviewRequirements": [
+        "data_only_content_pack_required",
+        "legal_ip_review_required",
+        "future_sandbox_design_required_before_scripts"
+      ],
+      "appealOrRevisionPath": "remove_executable_script_and_resubmit_data_only_pack",
+      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "caseId": "authority_claim_rejected",
+      "proposalType": "balance_patch",
+      "proposalId": "phase13_moderation_authority_claim",
+      "reviewCategories": ["authority_boundary", "content_safety", "legal_review"],
+      "signals": {
+        "containsProtectedArt": false,
+        "containsExecutablePayload": false,
+        "claimsCanonAuthority": true,
+        "duplicatesExistingContentId": false,
+        "missingProvenance": false,
+        "unsafeContentRating": "none"
+      },
+      "expected": {
+        "decision": "blocked_before_vote",
+        "reasonCodes": ["claims_canonical_or_activation_authority"]
+      },
+      "reviewRequirements": [
+        "proposal_must_remain_preview_only",
+        "legal_ip_review_required",
+        "governance_timelock_activation_required"
+      ],
+      "appealOrRevisionPath": "remove_authority_claims_and_resubmit_preview_only",
+      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "caseId": "unsafe_content_rating_blocked",
+      "proposalType": "faction_lore",
+      "proposalId": "phase13_moderation_unsafe_content_rating",
+      "reviewCategories": ["content_safety", "legal_review"],
+      "signals": {
+        "containsProtectedArt": false,
+        "containsExecutablePayload": false,
+        "claimsCanonAuthority": false,
+        "duplicatesExistingContentId": false,
+        "missingProvenance": false,
+        "unsafeContentRating": "block"
+      },
+      "expected": {
+        "decision": "blocked_before_vote",
+        "reasonCodes": ["moderation_failure"]
+      },
+      "reviewRequirements": [
+        "production_moderation_required",
+        "legal_ip_review_required",
+        "revision_or_appeal_required"
+      ],
+      "appealOrRevisionPath": "revise_content_or_submit_external_moderation_appeal",
+      "caseHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ]
+}

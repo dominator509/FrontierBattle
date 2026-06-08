@@ -26,6 +26,14 @@ import {
   runPhase13GovernancePolicyMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_policy_matrix_20260607";
 import {
+  evaluatePhase13ProposalModerationMatrix,
+  parsePhase13ProposalModerationMatrix,
+  PHASE13_PROPOSAL_MODERATION_MATRIX_PATH,
+  PHASE13_REQUIRED_MODERATION_CASES,
+  PHASE13_REQUIRED_MODERATION_CATEGORIES,
+  runPhase13ProposalModerationMatrixCli,
+} from "../tools/proposal-builder/phase13_proposal_moderation_matrix_20260608";
+import {
   decodePhase13GovernanceRegistryLog,
   GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
   GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
@@ -1346,6 +1354,105 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase13.governance_policy_matrix_check.v1");
     expect(output.join("")).toContain("phase13_governance_policy_matrix_20260607");
+  });
+
+  it("validates Phase 13 proposal moderation rejection and review coverage", () => {
+    const matrix = parsePhase13ProposalModerationMatrix(
+      readFileSync(PHASE13_PROPOSAL_MODERATION_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase13ProposalModerationMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase13.proposal_moderation_matrix_report.v1",
+      authority: "non_canonical_proposal_moderation_rehearsal_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      productionModerationAuthority: false,
+      status: "passed",
+      matrixId: "phase13_proposal_moderation_matrix_20260608",
+      caseCount: PHASE13_REQUIRED_MODERATION_CASES.length,
+      missingCaseIds: [],
+      missingReviewCategories: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE13_REQUIRED_MODERATION_CASES].sort());
+    expect(report.coveredReviewCategories).toEqual([...PHASE13_REQUIRED_MODERATION_CATEGORIES].sort());
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.cases.find((entry) => entry.caseId === "clean_region_lore_ready_for_review")?.decision).toBe(
+      "ready_for_governance_review",
+    );
+    expect(report.cases.find((entry) => entry.caseId === "duplicate_region_content_blocked")?.reasonCodes).toEqual([
+      "duplicate_content",
+    ]);
+    expect(report.cases.find((entry) => entry.caseId === "creator_script_payload_rejected")?.reasonCodes).toEqual([
+      "unsafe_executable_payload",
+    ]);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_moderation_cases_present",
+        "matrix_required_moderation_categories_present",
+        "proposal_moderation_clean_case_reaches_governance_review",
+        "proposal_moderation_blocking_reasons_verified",
+      ]),
+    );
+  });
+
+  it("blocks Phase 13 proposal moderation matrices with authority claims or missing coverage", () => {
+    const matrix = parsePhase13ProposalModerationMatrix(
+      readFileSync(PHASE13_PROPOSAL_MODERATION_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.productionModerationAuthority = true;
+    unsafeMatrix.activationAuthority = true;
+    unsafeMatrix.validationPolicy.clientCanApproveProductionModeration = true;
+    unsafeMatrix.validationPolicy.clientCanActivateProposal = true;
+    unsafeMatrix.requiredReviewCategories = unsafeMatrix.requiredReviewCategories.filter(
+      (category: string) => category !== "legal_review",
+    );
+    unsafeMatrix.cases = unsafeMatrix.cases.filter(
+      (entry: { caseId: string }) => entry.caseId !== "unsafe_content_rating_blocked",
+    );
+    unsafeMatrix.cases[0].expected.decision = "blocked_before_vote";
+    unsafeMatrix.cases[0].reviewRequirements = [];
+
+    const report = evaluatePhase13ProposalModerationMatrix(unsafeMatrix);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_activation_authority",
+        "matrix_claims_production_moderation_authority",
+        "policy_allows_client_production_moderation",
+        "policy_allows_client_activation",
+        "policy_missing_required_review_category_declarations",
+        "matrix_missing_required_moderation_cases",
+        "proposal_moderation_case:clean_region_lore_ready_for_review:decision_mismatch",
+        "proposal_moderation_case:clean_region_lore_ready_for_review:legal_or_ip_boundary_missing",
+      ]),
+    );
+    expect(report.missingCaseIds).toEqual(["unsafe_content_rating_blocked"]);
+  });
+
+  it("runs the Phase 13 proposal moderation matrix CLI", async () => {
+    const writes = new Map<string, string>();
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase13ProposalModerationMatrixCli(["--out", "moderation-report.json", "--pretty"], {
+      readText: async (path) => readFileSync(path, "utf8"),
+      writeText: async (path, text) => {
+        writes.set(path, text);
+      },
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(output).toEqual([]);
+    expect(errorOutput).toEqual([]);
+    expect(writes.get("moderation-report.json")).toContain("phase13.proposal_moderation_matrix_report.v1");
+    expect(writes.get("moderation-report.json")).toContain("unsafe_executable_payload");
+    expect(writes.get("moderation-report.json")).toContain("\"productionModerationAuthority\": false");
   });
 
   it("indexes Phase 13 governance proposal events into a non-canonical mirror", async () => {

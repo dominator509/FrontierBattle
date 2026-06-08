@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 13 Proposal Moderation Rehearsal
+- Added `content/governance-fixtures/phase13_proposal_moderation_matrix_20260608.json` and `tools/proposal-builder/phase13_proposal_moderation_matrix_20260608.ts`.
+- The validator recomputes moderation decisions from local fixture signals for duplicate content, protected visual/IP provenance, executable creator scripts, authority claims, and unsafe-content failure while enforcing required review categories, appeal/revision paths, and no client production-moderation/canon/activation authority.
+- Extended Phase 13/21 validation and Vitest coverage while preserving production moderation engines, duplicate detection, legal/IP approval, live governance submission, on-chain activation, and governance audit as external evidence.
+
 ## 2026-06-08 - Phase 12 Content-Addressed World Asset Fetch
 - Added `content/world-fixtures/phase12_content_addressed_asset_package_manifest_20260608.json` and `tools/world/phase12_content_addressed_asset_fetcher_20260608.ts`.
 - The fetcher rehearses local CAS and mirror fallback for Phase 12 world asset packages, verifies region manifest, chunk catalog, collision layer, and minimap tile hashes, enforces byte budgets/review markers, redacts local CAS paths, and blocks client canon/location-settlement authority.

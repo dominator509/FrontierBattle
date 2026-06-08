@@ -172,6 +172,32 @@ for phrase in [
 ]:
     assert phrase in governance_policy_tool, f"Phase 13 governance policy validator missing: {phrase}"
 
+proposal_moderation_matrix = (ROOT / "content/governance-fixtures/phase13_proposal_moderation_matrix_20260608.json").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.proposal_moderation_matrix.v1",
+    "LOCAL_PROPOSAL_MODERATION_REHEARSAL_NOT_PRODUCTION_REVIEW",
+    "duplicate_region_content_blocked",
+    "protected_visual_asset_blocked",
+    "creator_script_payload_rejected",
+    "authority_claim_rejected",
+    "unsafe_content_rating_blocked",
+    '"productionModerationAuthority": false',
+]:
+    assert phrase in proposal_moderation_matrix, f"Phase 13 proposal moderation matrix missing: {phrase}"
+
+proposal_moderation_tool = (ROOT / "tools/proposal-builder/phase13_proposal_moderation_matrix_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "PHASE13_REQUIRED_MODERATION_CASES",
+    "PHASE13_REQUIRED_MODERATION_CATEGORIES",
+    "phase13.proposal_moderation_matrix_report.v1",
+    "non_canonical_proposal_moderation_rehearsal_validator",
+    "matrix_missing_required_moderation_cases",
+    "policy_allows_client_production_moderation",
+    "unsafe_executable_payload",
+    "proposal_moderation_blocking_reasons_verified",
+]:
+    assert phrase in proposal_moderation_tool, f"Phase 13 proposal moderation validator missing: {phrase}"
+
 governance_indexer = (ROOT / f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts").read_text(encoding="utf-8")
 for phrase in [
     "phase13.governance_indexer_diff.v1",

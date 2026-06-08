@@ -3,9 +3,9 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, a local governance policy matrix for quorum/threshold/voting/timelock preview coverage, a non-canonical governance event mirror indexer/log decoder, and a Godot governance status runtime interpreter.
-- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, local duplicate-detection, governance-indexer-placeholder, and engine-governance-runtime-placeholder gaps are now filled locally by the Phase 13 tools below.
-- External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, a local governance policy matrix for quorum/threshold/voting/timelock preview coverage, a local proposal moderation rehearsal matrix for duplicate/content-safety/IP/executable-payload/authority rejection reasons, a non-canonical governance event mirror indexer/log decoder, and a Godot governance status runtime interpreter.
+- Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, local duplicate-detection, local moderation-rehearsal, governance-indexer-placeholder, and engine-governance-runtime-placeholder gaps are now filled locally by the Phase 13 tools below.
+- External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation/legal review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 
 ## Status Update 2026-06-06 - Governance Proposal Custody And Breadth
@@ -28,6 +28,12 @@
 
 - Added `content/governance-fixtures/phase13_governance_policy_matrix_20260607.json`, covering standard pass, quorum-fail, threshold-fail, and emergency-pause fast-timelock cases.
 - Added `tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts`, `npm run governance:policy-matrix`, and `npm run test:governance-policy`; the validator recomputes consensus previews through `previewConsensus`, enforces local bounds for quorum/threshold/voting/timelock values, and blocks client activation/governance-policy mutation/settlement authority claims.
+
+## Status Update 2026-06-08 - Proposal Moderation Rehearsal Matrix
+
+- Added `content/governance-fixtures/phase13_proposal_moderation_matrix_20260608.json`, covering clean governance-review handoff, duplicate content rejection, protected visual/IP provenance rejection, executable creator script rejection, canonical/activation authority-claim rejection, and unsafe-content moderation failure.
+- Added `tools/proposal-builder/phase13_proposal_moderation_matrix_20260608.ts`, `npm run governance:proposal-moderation`, and `npm run test:governance-proposal-moderation`; the validator recomputes moderation decisions from fixture signals, enforces required review categories, appeal/revision paths, and non-authority boundaries, and blocks client production-moderation/canon/activation claims.
+- Remaining evidence gap after this pass: production moderation engine, production duplicate detection, legal/IP review staffing and approval, live governance submission, on-chain activation, and governance audit remain external evidence.
 - Remaining evidence gap after this pass: audited Governor/Timelock design, production key custody, legal review, on-chain governance activation, and governance audit remain external evidence.
 
 ## Version Identity
@@ -49,8 +55,8 @@
 - TypeScript proposal-builder files compile locally and now validate proposals through the Phase 13 JSON Schema using Ajv, apply non-canonical/canon-boundary checks, emit deterministic review packages, and expose `npm run governance:proposal`.
 - Local non-production Ed25519 signature verification is implemented by `npm run governance:proposal-custody`; production key custody and production signatures remain external evidence.
 - Local content-addressed storage upload/fetch rehearsal is implemented by `npm run governance:proposal-custody`; production content-addressed storage remains external evidence.
-- Local duplicate proposal ID/package hash detection is implemented through a non-production CAS index; the production duplicate-detection/moderation engine remains external evidence.
-- No production moderation pipeline exists.
+- Local duplicate proposal ID/package hash detection is implemented through a non-production CAS index, and local proposal moderation rejection rehearsal is implemented by `npm run governance:proposal-moderation`; the production duplicate-detection/moderation engine remains external evidence.
+- No production moderation pipeline exists; local moderation rehearsal does not approve proposals or replace legal/IP review.
 
 ### Indexer / Runtime
 - Governance indexer placeholder gap is filled locally by `Phase13GovernanceEventStore` and `decodePhase13GovernanceRegistryLog`, which provide a rebuildable non-canonical mirror for proposal/vote/status/timelock/activation/supersession events.
@@ -59,10 +65,10 @@
 
 ### Security / Abuse Prevention
 - Full sybil-resistance model remains unresolved.
-- Legal/moderation processes remain unresolved.
+- Legal/moderation processes remain unresolved externally; local proposal moderation rehearsal now validates duplicate, content-safety, IP/provenance, executable-payload, and authority-boundary rejection reasons.
 - Emergency pause authority requires careful design and audit.
 - Proposal deposit/slashing economics are not finalized.
 
 ### Validation
-- Phase 13 Python validation checks file presence, required content, schema/fixture shape, stale-status language, executable proposal CLI/schema-validation markers, proposal breadth, local custody, governance indexer mirror markers, and governance runtime display-policy markers.
+- Phase 13 Python validation checks file presence, required content, schema/fixture shape, stale-status language, executable proposal CLI/schema-validation markers, proposal breadth, local custody, governance policy, proposal moderation rehearsal, governance indexer mirror markers, and governance runtime display-policy markers.
 - Foundry now validates scaffold proposal lifecycle/access/clock boundaries and targeted invariants, but it does not validate production governance correctness.

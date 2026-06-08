@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 13 Proposal Moderation Rehearsal
+- Added `phase13_proposal_moderation_matrix_20260608.json` plus `npm run governance:proposal-moderation` for local proposal moderation rejection rehearsal.
+- The validator recomputes clean/blocked moderation decisions for duplicate content, protected visual/IP provenance, executable creator payloads, authority claims, and unsafe-content failure while enforcing appeal/revision paths and no client production-moderation/canon/activation authority.
+- Kept production moderation engines, duplicate detection, legal/IP approval, live governance submission, on-chain activation, and governance audit external.
+
 ## 2026-06-08 - Phase 12 Content-Addressed World Asset Fetch
 - Added `phase12_content_addressed_asset_package_manifest_20260608.json` plus `npm run world:asset-fetch` for local CAS/mirror rehearsal of world asset packages.
 - The fetcher verifies SHA-256 content hashes for region manifest, chunk catalog, collision layer, and minimap tile packages, enforces byte budgets and world-manifest review, redacts local CAS paths, and blocks client canon/location-settlement authority.

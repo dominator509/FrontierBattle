@@ -22,6 +22,11 @@
 - Canon activation now has a defined review/vote/timelock/activation lifecycle.
 - Proposal-builder previews are explicitly non-canonical.
 
+## 2026-06-08 - Local Proposal Moderation Rehearsal
+- Added a local proposal moderation matrix and validator for clean review handoff, duplicate content rejection, protected visual/IP provenance rejection, executable creator payload rejection, authority-claim rejection, and unsafe-content moderation failure.
+- The validator preserves non-canonical preview authority and blocks client production-moderation approval, client canonization, and client activation claims.
+- Production moderation engines, duplicate detection, legal/IP approval, live governance submission, on-chain activation, and governance audits remain external.
+
 ## 2026-06-07 - Local Governance Policy Matrix
 - Added a local governance policy matrix and validator for quorum, approval threshold, voting period, timelock, and consensus-preview pass/fail coverage.
 - The validator preserves non-canonical preview authority and blocks client activation, client governance-policy mutation, and client settlement claims.
