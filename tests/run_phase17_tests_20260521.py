@@ -23,11 +23,13 @@ required = [
     "tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
+    "tools/editor/phase17_asset_import_transcode_cli_20260608.ts",
     "tools/editor/phase17_editor_fixture_library_20260606.ts",
     f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json",
     f"content/schemas/content_validation_report_phase17_{DATE}.schema.json",
     f"content/mod-fixtures/dev_editor_content_pack_phase17_{DATE}.json",
     f"content/mod-fixtures/dev_content_validation_report_phase17_{DATE}.json",
+    "content/mod-fixtures/phase17_asset_import_fixture_20260608.json",
     "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
 ]
 runtime = [
@@ -107,6 +109,35 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in creator_manifest_sign_cli, f"creator manifest signing CLI missing {phrase}"
+asset_import_fixture = (ROOT / "content/mod-fixtures/phase17_asset_import_fixture_20260608.json").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.asset_import_transcode_fixture.v1",
+    "LOCAL_CREATOR_ASSET_IMPORT_NOT_CANONICAL",
+    "cleanRoomRequired",
+    "licenseRequired",
+    "executableContentAllowed",
+    "svg_safe_normalized",
+    "json_stable_canonical",
+    "text_utf8_normalized",
+]:
+    assert phrase in asset_import_fixture, f"creator asset import fixture missing {phrase}"
+asset_import_cli = (ROOT / "tools/editor/phase17_asset_import_transcode_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.asset_import_transcode_report.v1",
+    "non_canonical_creator_asset_import_transcode",
+    "phase17_creator_asset_import_transcodes_verified",
+    "phase17_creator_asset_import_hashes_bound",
+    "phase17_creator_asset_import_clean_room_metadata_checked",
+    "phase17_creator_asset_import_preserves_non_canonical_boundary",
+    "asset_svg_executable_payload_rejected",
+    "asset_import_production_upload_authority_claimed",
+    "durable_content_addressed_storage_upload_required",
+    "governance_activation_transaction_required",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+]:
+    assert phrase in asset_import_cli, f"creator asset import CLI missing {phrase}"
 editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library.v1",

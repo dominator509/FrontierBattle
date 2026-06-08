@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 17 Creator Asset Import
+- Added `creator:asset-import` for deterministic local creator asset import/transcoding rehearsal across safe SVG, JSON, and UTF-8 text assets.
+- The report validates clean-room/license metadata, blocks executable SVG payloads and production-upload authority claims, writes optional staged normalized outputs, and binds content-addressed hashes.
+- Kept production moderation/legal/IP review, durable content-addressed storage upload, governance activation, on-chain manifest approval, marketplace publishing, and canon authority external.
+
 ## 2026-06-08 - Title Settlement Operator Invariants
 - Deepened Foundry `TitleRegistry` invariants with settlement-operator rotation, settlement-backed title transfers, and adversarial operator mutation/transfer attempts.
 - Added a handler-model invariant proving the on-chain settlement operator stays synchronized with allowed governance rotations.

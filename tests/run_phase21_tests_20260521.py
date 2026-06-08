@@ -69,6 +69,8 @@ required = [
     'tools/content-validator/phase17_creator_content_cli_20260606.ts',
     'tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts',
     'tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts',
+    'content/mod-fixtures/phase17_asset_import_fixture_20260608.json',
+    'tools/editor/phase17_asset_import_transcode_cli_20260608.ts',
     'content/mod-fixtures/phase17_editor_fixture_library_20260606.json',
     'tools/editor/phase17_editor_fixture_library_20260606.ts',
     'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts',
@@ -1440,6 +1442,33 @@ for term in [
     'creator_governance_handoff_not_ready',
 ]:
     assert term in creator_manifest_sign, f'creator manifest signing missing term: {term}'
+
+asset_import_fixture = (ROOT / 'content/mod-fixtures/phase17_asset_import_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase17.asset_import_transcode_fixture.v1',
+    'LOCAL_CREATOR_ASSET_IMPORT_NOT_CANONICAL',
+    'cleanRoomRequired',
+    'licenseRequired',
+    'svg_safe_normalized',
+    'json_stable_canonical',
+    'text_utf8_normalized',
+]:
+    assert term in asset_import_fixture, f'creator asset import fixture missing term: {term}'
+
+asset_import_tool = (ROOT / 'tools/editor/phase17_asset_import_transcode_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase17.asset_import_transcode_report.v1',
+    'non_canonical_creator_asset_import_transcode',
+    'phase17_creator_asset_import_transcodes_verified',
+    'phase17_creator_asset_import_hashes_bound',
+    'phase17_creator_asset_import_clean_room_metadata_checked',
+    'phase17_creator_asset_import_preserves_non_canonical_boundary',
+    'asset_svg_executable_payload_rejected',
+    'asset_import_production_upload_authority_claimed',
+    'durable_content_addressed_storage_upload_required',
+    'governance_activation_transaction_required',
+]:
+    assert term in asset_import_tool, f'creator asset import tool missing term: {term}'
 
 editor_fixture_library = (ROOT / 'content/mod-fixtures/phase17_editor_fixture_library_20260606.json').read_text(encoding='utf-8')
 for term in [

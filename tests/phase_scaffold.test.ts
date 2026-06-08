@@ -533,6 +533,12 @@ import {
 } from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
 import { runPhase17CreatorManifestSignCli } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
 import {
+  evaluatePhase17AssetImportFixture,
+  parsePhase17AssetImportFixture,
+  PHASE17_ASSET_IMPORT_FIXTURE_PATH,
+  runPhase17AssetImportTranscodeCli,
+} from "../tools/editor/phase17_asset_import_transcode_cli_20260608";
+import {
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
   PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
@@ -4963,6 +4969,109 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
     expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
+  });
+
+  it("validates Phase 17 creator asset import and transcode rehearsal", async () => {
+    const fixture = parsePhase17AssetImportFixture(readFileSync(PHASE17_ASSET_IMPORT_FIXTURE_PATH, "utf8"));
+    const report = await evaluatePhase17AssetImportFixture(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase17.asset_import_transcode_report.v1",
+      authority: "non_canonical_creator_asset_import_transcode",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "passed",
+      blockers: [],
+      importedAssetCount: 3,
+      blockedAssetCount: 0,
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "phase17_frontier_panel_svg:asset_svg_safe_normalized",
+        "phase17_editor_content_pack_json:asset_json_stable_canonical",
+        "phase17_asset_pipeline_text:asset_text_utf8_normalized",
+        "phase17_creator_asset_import_transcodes_verified",
+        "phase17_creator_asset_import_hashes_bound",
+        "phase17_creator_asset_import_clean_room_metadata_checked",
+        "phase17_creator_asset_import_preserves_non_canonical_boundary",
+      ]),
+    );
+    expect(report.importedAssets.every((asset) => asset.contentAddress === asset.normalizedHash)).toBe(true);
+    expect(report.importReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.externalEvidenceRequired).toContain("legal_ip_review_required");
+    expect(report.externalEvidenceRequired).toContain("durable_content_addressed_storage_upload_required");
+  });
+
+  it("blocks Phase 17 creator asset import on unsafe SVG or authority claims", async () => {
+    const tempDir = await mkdtemp(join(process.cwd(), ".tmp-phase17-asset-"));
+    try {
+      const unsafeSvgPath = join(tempDir, "unsafe.svg");
+      await writeFile(unsafeSvgPath, "<svg onload=\"alert(1)\"><rect width=\"1\" height=\"1\" /></svg>", "utf8");
+      const fixture = parsePhase17AssetImportFixture(readFileSync(PHASE17_ASSET_IMPORT_FIXTURE_PATH, "utf8"));
+      const unsafe = {
+        ...fixture,
+        canonicalAuthority: true,
+        importPolicy: {
+          ...fixture.importPolicy,
+          executableContentAllowed: true,
+          clientCanUploadToProductionStorage: true,
+        },
+        assets: [
+          {
+            ...fixture.assets[0],
+            sourcePath: unsafeSvgPath.replace(`${process.cwd()}\\`, "").replaceAll("\\", "/"),
+            licenseStatus: "blocked",
+            cleanRoomProvenance: "blocked_source",
+          },
+        ],
+      };
+      const report = await evaluatePhase17AssetImportFixture(
+        unsafe as unknown as Parameters<typeof evaluatePhase17AssetImportFixture>[0],
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toEqual(
+        expect.arrayContaining([
+          "asset_import_fixture_claims_canonical_authority",
+          "asset_import_executable_content_allowed",
+          "asset_import_production_upload_authority_claimed",
+          "phase17_frontier_panel_svg:asset_license_not_proposal_safe",
+          "phase17_frontier_panel_svg:asset_clean_room_provenance_missing",
+          "phase17_frontier_panel_svg:asset_svg_executable_payload_rejected",
+        ]),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the Phase 17 creator asset import CLI and writes staged outputs", async () => {
+    const tempDir = await mkdtemp(join(process.cwd(), ".tmp-phase17-asset-cli-"));
+    try {
+      const outPath = join(tempDir, "asset-import-report.json");
+      const outDir = join(tempDir, "staged");
+      const code = await runPhase17AssetImportTranscodeCli([
+        "--fixture",
+        PHASE17_ASSET_IMPORT_FIXTURE_PATH,
+        "--out",
+        outPath,
+        "--out-dir",
+        outDir,
+        "--pretty",
+      ]);
+
+      expect(code).toBe(0);
+      const reportText = await readFile(outPath, "utf8");
+      expect(reportText).toContain("phase17.asset_import_transcode_report.v1");
+      expect(reportText).toContain("non_canonical_creator_asset_import_transcode");
+      await expect(readFile(join(outDir, "phase17_frontier_panel.normalized.svg"), "utf8")).resolves.toContain("<svg");
+      await expect(readFile(join(outDir, "dev_editor_content_pack_phase17_20260521.canonical.json"), "utf8")).resolves.toContain(
+        "\"schema_version\":\"phase17_20260521\"",
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates Phase 21 schema fixture matrix with Ajv 2020", async () => {

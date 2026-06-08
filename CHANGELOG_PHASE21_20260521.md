@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 17 Creator Asset Import
+- Added `content/mod-fixtures/phase17_asset_import_fixture_20260608.json`, `tools/editor/phase17_asset_import_transcode_cli_20260608.ts`, `npm run creator:asset-import`, and `npm run test:creator-asset-import`.
+- The command imports real repo fixture assets, normalizes safe SVG/JSON/text formats, hashes source and normalized bytes, writes optional staged outputs, blocks unsafe SVG executable payloads and production-upload/canon authority claims, and emits a deterministic non-canonical import report.
+- Extended Phase 17/21 validation and Vitest coverage while preserving production moderation/legal/IP review, durable content-addressed storage upload, governance activation transactions, on-chain manifest approval, marketplace publishing, and canon authority as external evidence.
+
 ## 2026-06-08 - Title Settlement Operator Invariants
 - Extended `chain/contracts/test/RegistryInvariant.t.sol` so the TitleRegistry invariant handler exercises `setSettlementOperator` and `settleTitleTransfer` through the real contract interface.
 - Added adversarial settlement-operator rotation and settlement-transfer attempts plus `invariant_titleSettlementOperatorMatchesHandlerModel`.
