@@ -3,7 +3,7 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, a non-canonical governance event mirror indexer/log decoder, and a Godot governance status runtime interpreter.
+- Filled locally since this file was written: governance lifecycle tests, invalid-window and zero-weight vote guards, targeted invariants, schema-backed proposal validation, deterministic proposal packaging, executable proposal-review CLI output, local Ed25519 proposal custody rehearsal, local content-addressed proposal package upload/fetch, local duplicate proposal/package detection, proposal-preview packaging, non-canonical creator proposal boundaries, a full schema-declared governance proposal breadth matrix, a local governance policy matrix for quorum/threshold/voting/timelock preview coverage, a non-canonical governance event mirror indexer/log decoder, and a Godot governance status runtime interpreter.
 - Still internally fillable: future creator content-pack schema cases only when new proposal module types are added by the roadmap; the previously listed broader local governance proposal fixture breadth, signature-rehearsal, local CAS, local duplicate-detection, governance-indexer-placeholder, and engine-governance-runtime-placeholder gaps are now filled locally by the Phase 13 tools below.
 - External evidence required: audited Governor/Timelock design, quorum/threshold/legal review, production signatures/key custody, production content-addressed storage, production duplicate/moderation engine, multisig/key custody, on-chain governance activation, and production proposal moderation.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -24,6 +24,12 @@
 - Added `tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts`, `npm run governance:proposal-breadth`, and `npm run test:governance-proposal-breadth` so every proposal type must package through JSON Schema validation, governance thresholds, rollout/rollback plans, no-active-canon disclosure, deterministic hashes, and no canon/settlement/activation authority.
 - Remaining evidence gap after this pass: audited Governor/Timelock design, production signatures/key custody, production content-addressed storage, production duplicate detection, moderation/legal review, live governance submission, on-chain activation, and governance audit remain external or later production evidence.
 
+## Status Update 2026-06-07 - Governance Policy Matrix
+
+- Added `content/governance-fixtures/phase13_governance_policy_matrix_20260607.json`, covering standard pass, quorum-fail, threshold-fail, and emergency-pause fast-timelock cases.
+- Added `tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts`, `npm run governance:policy-matrix`, and `npm run test:governance-policy`; the validator recomputes consensus previews through `previewConsensus`, enforces local bounds for quorum/threshold/voting/timelock values, and blocks client activation/governance-policy mutation/settlement authority claims.
+- Remaining evidence gap after this pass: audited Governor/Timelock design, production key custody, legal review, on-chain governance activation, and governance audit remain external evidence.
+
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE13_20260521.md`
 - Current phase status: Phase 13 complete
@@ -36,7 +42,7 @@
 - Foundry/Solidity compilation, lifecycle tests, fuzz/property tests, and targeted registry invariants are validated locally for the current scaffold contracts.
 - The bootstrap governance proposal registry rejects empty manifests, inverted voting windows, zero-weight signal votes, duplicate proposals, duplicate voters, and out-of-window votes locally.
 - No audited Governor/Timelock deployment exists.
-- Proposal thresholds, quorum, voting period, timelock, and eligible voting weight are placeholders.
+- Proposal thresholds, quorum, voting period, timelock, and eligible voting weight now have local preview matrix coverage, but final production governance parameters and Governor/Timelock correctness remain unaudited external evidence.
 - Final treasury/reward mechanics are not designed.
 
 ### Proposal Tooling

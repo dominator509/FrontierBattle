@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "phase13.governance_policy_matrix.v1",
+  "matrixId": "phase13_governance_policy_matrix_20260607",
+  "authority": "LOCAL_GOVERNANCE_POLICY_MATRIX_NOT_GOVERNOR_OR_TIMELOCK",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "activationAuthority": false,
+  "validationPolicy": {
+    "requiresConsensusPreview": true,
+    "requiresQuorumPositive": true,
+    "requiresApprovalAboveSimpleMajority": true,
+    "requiresVotingPeriodBounds": true,
+    "requiresTimelockBounds": true,
+    "clientCanActivateProposal": false,
+    "clientCanSetGovernancePolicy": false,
+    "clientCanSettleProposal": false
+  },
+  "policyBounds": {
+    "minQuorumPercent": 5,
+    "maxQuorumPercent": 40,
+    "minApprovalThresholdPercent": 51,
+    "maxApprovalThresholdPercent": 80,
+    "minVotingPeriodSeconds": 86400,
+    "maxVotingPeriodSeconds": 1209600,
+    "minTimelockSeconds": 3600,
+    "maxTimelockSeconds": 604800
+  },
+  "cases": [
+    {
+      "caseId": "standard_region_quorum_and_threshold_pass",
+      "proposalType": "region_expansion",
+      "policy": {
+        "quorumPercent": 10,
+        "approvalThresholdPercent": 60,
+        "votingPeriodSeconds": 604800,
+        "timelockSeconds": 172800
+      },
+      "voteWeights": {
+        "yesWeight": 700,
+        "noWeight": 200,
+        "abstainWeight": 100,
+        "eligibleWeight": 5000
+      },
+      "expected": {
+        "quorumMet": true,
+        "approvalThresholdMet": true,
+        "wouldPass": true
+      },
+      "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
+      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "caseId": "standard_region_quorum_fail",
+      "proposalType": "region_expansion",
+      "policy": {
+        "quorumPercent": 10,
+        "approvalThresholdPercent": 60,
+        "votingPeriodSeconds": 604800,
+        "timelockSeconds": 172800
+      },
+      "voteWeights": {
+        "yesWeight": 200,
+        "noWeight": 50,
+        "abstainWeight": 100,
+        "eligibleWeight": 5000
+      },
+      "expected": {
+        "quorumMet": false,
+        "approvalThresholdMet": true,
+        "wouldPass": false
+      },
+      "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
+      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "caseId": "balance_patch_threshold_fail",
+      "proposalType": "balance_patch",
+      "policy": {
+        "quorumPercent": 12,
+        "approvalThresholdPercent": 67,
+        "votingPeriodSeconds": 604800,
+        "timelockSeconds": 172800
+      },
+      "voteWeights": {
+        "yesWeight": 520,
+        "noWeight": 480,
+        "abstainWeight": 100,
+        "eligibleWeight": 5000
+      },
+      "expected": {
+        "quorumMet": true,
+        "approvalThresholdMet": false,
+        "wouldPass": false
+      },
+      "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
+      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "caseId": "emergency_pause_fast_timelock_pass",
+      "proposalType": "emergency_pause",
+      "policy": {
+        "quorumPercent": 20,
+        "approvalThresholdPercent": 67,
+        "votingPeriodSeconds": 86400,
+        "timelockSeconds": 3600
+      },
+      "voteWeights": {
+        "yesWeight": 900,
+        "noWeight": 100,
+        "abstainWeight": 100,
+        "eligibleWeight": 5000
+      },
+      "expected": {
+        "quorumMet": true,
+        "approvalThresholdMet": true,
+        "wouldPass": true
+      },
+      "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required", "emergency_pause_guardian_review_required"],
+      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ]
+}

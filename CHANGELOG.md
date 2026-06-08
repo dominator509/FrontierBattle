@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-07 - Phase 13 Governance Policy Matrix
+- Added `phase13_governance_policy_matrix_20260607.json` plus `npm run governance:policy-matrix` for local quorum, approval-threshold, voting-period, timelock, and consensus-preview validation.
+- The validator recomputes pass/fail previews through the existing `previewConsensus` helper and blocks unsafe client activation/governance-policy mutation/settlement authority.
+- Kept audited Governor/Timelock design, legal review, production key custody, on-chain activation, and governance audits external.
+
 ## 2026-06-07 - Phase 12 Combat Session Lifecycle
 - Added local `phase12.combat_session_launch.v1`, `phase12.combat_session_return.v1`, and `phase12.combat_session_lifecycle.v1` evidence to the Godot world map view.
 - The world map can now launch an encounter handoff into a preview combat session, bind a return anchor, accept unvalidated Phase 10 result evidence, and emit deterministic launch/return/lifecycle hashes while blocking client reward, progression, location-settlement, canon, and settlement authority.

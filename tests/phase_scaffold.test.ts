@@ -19,6 +19,13 @@ import {
   runPhase13GovernanceProposalBreadthMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
 import {
+  evaluatePhase13GovernancePolicyMatrix,
+  parsePhase13GovernancePolicyMatrix,
+  PHASE13_GOVERNANCE_POLICY_MATRIX_PATH,
+  PHASE13_REQUIRED_GOVERNANCE_POLICY_CASES,
+  runPhase13GovernancePolicyMatrixCli,
+} from "../tools/proposal-builder/phase13_governance_policy_matrix_20260607";
+import {
   decodePhase13GovernanceRegistryLog,
   GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
   GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
@@ -1201,6 +1208,78 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("proposal-breadth.json")).toContain("phase13.governance_proposal_breadth_matrix_report.v1");
     expect(writes.get("proposal-breadth.json")).toContain("emergency_pause");
     expect(writes.get("proposal-breadth.json")).toContain("\"activationAuthority\": false");
+  });
+
+  it("validates Phase 13 governance policy matrix consensus previews", () => {
+    const matrix = parsePhase13GovernancePolicyMatrix(
+      readFileSync(PHASE13_GOVERNANCE_POLICY_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase13GovernancePolicyMatrix(matrix);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase13.governance_policy_matrix_check.v1",
+      authority: "non_canonical_governance_policy_matrix_validator",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      activationAuthority: false,
+      status: "passed",
+      matrixId: "phase13_governance_policy_matrix_20260607",
+      caseCount: PHASE13_REQUIRED_GOVERNANCE_POLICY_CASES.length,
+      missingCaseIds: [],
+      duplicateCaseIds: [],
+      blockers: [],
+    });
+    expect(report.coveredCaseIds).toEqual([...PHASE13_REQUIRED_GOVERNANCE_POLICY_CASES].sort());
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matrix_required_policy_cases_present",
+        "governance_consensus_preview_cases_verified",
+      ]),
+    );
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 13 governance policy matrices with unsafe authority or policy drift", () => {
+    const matrix = parsePhase13GovernancePolicyMatrix(
+      readFileSync(PHASE13_GOVERNANCE_POLICY_MATRIX_PATH, "utf8"),
+    );
+    const unsafeMatrix = JSON.parse(JSON.stringify(matrix));
+    unsafeMatrix.activationAuthority = true;
+    unsafeMatrix.validationPolicy.clientCanActivateProposal = true;
+    unsafeMatrix.validationPolicy.clientCanSetGovernancePolicy = true;
+    unsafeMatrix.cases[0].expected.wouldPass = false;
+    unsafeMatrix.cases[1].policy.quorumPercent = 0;
+    unsafeMatrix.cases[2].reviewRequirements = [];
+
+    const blocked = evaluatePhase13GovernancePolicyMatrix(unsafeMatrix);
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual(
+      expect.arrayContaining([
+        "matrix_claims_activation_authority",
+        "policy_allows_client_activation",
+        "policy_allows_client_governance_policy_mutation",
+        "governance_policy_case:standard_region_quorum_and_threshold_pass:would_pass_preview_mismatch",
+        "governance_policy_case:standard_region_quorum_fail:quorum_percent_out_of_bounds",
+        "governance_policy_case:balance_patch_threshold_fail:governor_timelock_audit_boundary_missing",
+        "governance_policy_case:balance_patch_threshold_fail:production_key_custody_boundary_missing",
+        "governance_policy_case:balance_patch_threshold_fail:on_chain_activation_boundary_missing",
+      ]),
+    );
+  });
+
+  it("runs the Phase 13 governance policy matrix CLI", async () => {
+    const output: string[] = [];
+    const errorOutput: string[] = [];
+    const report = await runPhase13GovernancePolicyMatrixCli(["--pretty"], {
+      stdout: (text) => output.push(text),
+      stderr: (text) => errorOutput.push(text),
+    });
+
+    expect(report.status).toBe("passed");
+    expect(errorOutput).toEqual([]);
+    expect(output.join("")).toContain("phase13.governance_policy_matrix_check.v1");
+    expect(output.join("")).toContain("phase13_governance_policy_matrix_20260607");
   });
 
   it("indexes Phase 13 governance proposal events into a non-canonical mirror", async () => {

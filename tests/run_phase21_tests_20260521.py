@@ -53,6 +53,8 @@ required = [
     'engine/governance-runtime/phase13_governance_status_model_20260521.gd',
     'content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json',
     'tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts',
+    'content/governance-fixtures/phase13_governance_policy_matrix_20260607.json',
+    'tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts',
     'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
@@ -251,6 +253,31 @@ for term in [
     'governance_proposal_cases_packaged',
 ]:
     assert term in phase13_proposal_breadth_tool, f'Phase 13 governance proposal breadth validator missing term: {term}'
+
+phase13_governance_policy_matrix = (ROOT / 'content/governance-fixtures/phase13_governance_policy_matrix_20260607.json').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_policy_matrix.v1',
+    'LOCAL_GOVERNANCE_POLICY_MATRIX_NOT_GOVERNOR_OR_TIMELOCK',
+    'standard_region_quorum_and_threshold_pass',
+    'standard_region_quorum_fail',
+    'balance_patch_threshold_fail',
+    'emergency_pause_fast_timelock_pass',
+    'clientCanSetGovernancePolicy',
+    'governor_timelock_design_audit_required',
+]:
+    assert term in phase13_governance_policy_matrix, f'Phase 13 governance policy matrix missing term: {term}'
+
+phase13_governance_policy_tool = (ROOT / 'tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts').read_text(encoding='utf-8')
+for term in [
+    'PHASE13_REQUIRED_GOVERNANCE_POLICY_CASES',
+    'phase13.governance_policy_matrix_check.v1',
+    'non_canonical_governance_policy_matrix_validator',
+    'matrix_missing_required_policy_cases',
+    'policy_allows_client_governance_policy_mutation',
+    'governance_consensus_preview_cases_verified',
+    'governor_timelock_audit_boundary_missing',
+]:
+    assert term in phase13_governance_policy_tool, f'Phase 13 governance policy validator missing term: {term}'
 
 phase13_governance_indexer = (ROOT / 'indexer/governance-indexer/phase13_governance_event_indexer_20260521.ts').read_text(encoding='utf-8')
 for term in [

@@ -22,6 +22,11 @@
 - Canon activation now has a defined review/vote/timelock/activation lifecycle.
 - Proposal-builder previews are explicitly non-canonical.
 
+## 2026-06-07 - Local Governance Policy Matrix
+- Added a local governance policy matrix and validator for quorum, approval threshold, voting period, timelock, and consensus-preview pass/fail coverage.
+- The validator preserves non-canonical preview authority and blocks client activation, client governance-policy mutation, and client settlement claims.
+- Audited Governor/Timelock design, production key custody, on-chain activation, legal review, and governance audit remain external.
+
 ## Deferred
 - Production DAO deployment.
 - Final governance token/reputation model.

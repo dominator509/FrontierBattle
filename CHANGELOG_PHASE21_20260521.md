@@ -20,6 +20,11 @@
 - TypeScript indexer/API direction.
 - Canon-driven architecture and non-authority boundaries.
 
+## 2026-06-07 - Phase 13 Governance Policy Matrix
+- Added `content/governance-fixtures/phase13_governance_policy_matrix_20260607.json` and `tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts`.
+- The validator covers standard pass, quorum-fail, threshold-fail, and emergency-pause fast-timelock scenarios, recomputing consensus previews through `previewConsensus` and enforcing local quorum/threshold/voting/timelock bounds.
+- Extended Phase 13/21 validation and Vitest coverage while preserving audited Governor/Timelock design, production key custody, legal review, on-chain activation, and governance audit as external evidence.
+
 ## 2026-06-07 - Phase 12 Combat Session Lifecycle
 - Extended the Phase 12 Godot world map view with `launch_combat_session`, `return_from_combat_session`, and `combat_session_lifecycle_snapshot`.
 - The local lifecycle binds encounter handoffs to return anchors and unvalidated Phase 10 combat result evidence through deterministic hashes, while requiring validator/indexer/on-chain review before rewards, progression, or location settlement can become official.

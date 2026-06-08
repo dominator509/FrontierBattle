@@ -20,12 +20,14 @@ required = [
     "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts",
     "tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606.ts",
     "tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606.ts",
+    "tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts",
     f"tools/proposal-builder/phase13_consensus_preview_{VER}.ts",
     f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts",
     f"engine/governance-runtime/phase13_governance_status_model_{VER}.gd",
     f"content/schemas/governance_proposal_phase13_{VER}.schema.json",
     f"content/governance-fixtures/dev_governance_proposal_phase13_{VER}.json",
     "content/governance-fixtures/phase13_governance_proposal_breadth_matrix_20260606.json",
+    "content/governance-fixtures/phase13_governance_policy_matrix_20260607.json",
 ]
 missing = [p for p in required if not (ROOT / p).exists()]
 assert not missing, f"Missing required Phase 13 files: {missing}"
@@ -144,6 +146,31 @@ for phrase in [
     "governance_proposal_cases_packaged",
 ]:
     assert phrase in proposal_breadth_tool, f"Phase 13 proposal breadth validator missing: {phrase}"
+
+governance_policy_matrix = (ROOT / "content/governance-fixtures/phase13_governance_policy_matrix_20260607.json").read_text(encoding="utf-8")
+for phrase in [
+    "phase13.governance_policy_matrix.v1",
+    "LOCAL_GOVERNANCE_POLICY_MATRIX_NOT_GOVERNOR_OR_TIMELOCK",
+    "standard_region_quorum_and_threshold_pass",
+    "standard_region_quorum_fail",
+    "balance_patch_threshold_fail",
+    "emergency_pause_fast_timelock_pass",
+    "clientCanSetGovernancePolicy",
+    "governor_timelock_design_audit_required",
+]:
+    assert phrase in governance_policy_matrix, f"Phase 13 governance policy matrix missing: {phrase}"
+
+governance_policy_tool = (ROOT / "tools/proposal-builder/phase13_governance_policy_matrix_20260607.ts").read_text(encoding="utf-8")
+for phrase in [
+    "PHASE13_REQUIRED_GOVERNANCE_POLICY_CASES",
+    "phase13.governance_policy_matrix_check.v1",
+    "non_canonical_governance_policy_matrix_validator",
+    "matrix_missing_required_policy_cases",
+    "policy_allows_client_governance_policy_mutation",
+    "governance_consensus_preview_cases_verified",
+    "governor_timelock_audit_boundary_missing",
+]:
+    assert phrase in governance_policy_tool, f"Phase 13 governance policy validator missing: {phrase}"
 
 governance_indexer = (ROOT / f"indexer/governance-indexer/phase13_governance_event_indexer_{VER}.ts").read_text(encoding="utf-8")
 for phrase in [
