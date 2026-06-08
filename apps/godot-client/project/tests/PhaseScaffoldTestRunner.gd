@@ -2246,6 +2246,34 @@ func _test_phase18_telemetry_runtime_privacy_boundaries() -> void:
 	_expect(telemetry_report.get("message") == "[REDACTED_SECRET]", "phase18 crash hook redacts crash messages")
 	_expect(telemetry_context.get(sensitive_token_key) == "[REDACTED_SECRET]", "phase18 crash hook redacts sensitive context keys")
 	_expect(telemetry_context.get("recent_log_buffer", [])[1] == "[REDACTED_SECRET]", "phase18 crash hook redacts log buffers")
+	var origin_view = load("res://src/runtime/phase21_origin_production_view_20260606.gd").new()
+	var origin_renderer: Dictionary = origin_view.origin_start_renderer_snapshot(
+		"earth_ancient_greece_asterion_polis",
+		["acknowledge_arrival", "speak_to_mentor"]
+	)
+	var origin_payload: Dictionary = crash_hook.build_origin_renderer_payload(origin_renderer, {
+		"recent_log_buffer": ["origin renderer open", sensitive_api_key + " abc"],
+		sensitive_token_key: "local-test-only",
+	})
+	var origin_report: Dictionary = origin_payload.get("telemetry_report", {})
+	var origin_context: Dictionary = origin_report.get("context", {})
+	var origin_summary: Dictionary = origin_payload.get("origin_renderer", {})
+	_expect(origin_payload.get("schema_version") == "phase18.origin_renderer_telemetry.v1", "phase18 origin renderer telemetry emits schema")
+	_expect(origin_payload.get("authority") == "local_origin_renderer_telemetry_not_deployed", "phase18 origin renderer telemetry is local only")
+	_expect(origin_payload.get("canonical_authority") == false, "phase18 origin renderer telemetry is not canonical authority")
+	_expect(origin_payload.get("settlement_authority") == false, "phase18 origin renderer telemetry is not settlement authority")
+	_expect(origin_report.get("classification") == "phase21_origin_renderer", "phase18 origin renderer telemetry classifies origin diagnostics")
+	_expect(origin_report.get("severity") == "warning", "phase18 origin renderer telemetry warns for pending tutorial steps")
+	_expect(origin_context.get("world_checkpoint") == "phase21_origin_start_renderer", "phase18 origin renderer telemetry binds checkpoint")
+	_expect(origin_context.get(sensitive_token_key) == "[REDACTED_SECRET]", "phase18 origin renderer telemetry redacts sensitive context keys")
+	_expect(origin_context.get("recent_log_buffer", [])[1] == "[REDACTED_SECRET]", "phase18 origin renderer telemetry redacts log buffers")
+	_expect(origin_summary.get("source_schema_version") == "phase21.origin_start_renderer.v1", "phase18 origin renderer telemetry binds source renderer schema")
+	_expect(origin_summary.get("rendered_by_reusable_scene") == true, "phase18 origin renderer telemetry records reusable scene binding")
+	_expect(origin_summary.get("pending_step_ids", []).has("resolve_first_conflict"), "phase18 origin renderer telemetry records pending tutorial steps")
+	_expect(origin_payload.get("can_apply_origin_completion") == false, "phase18 origin renderer telemetry cannot apply origin completion")
+	_expect(origin_payload.get("can_apply_rewards") == false, "phase18 origin renderer telemetry cannot apply rewards")
+	_expect(str(origin_payload.get("origin_renderer_telemetry_hash", "")).begins_with("sha256:"), "phase18 origin renderer telemetry emits deterministic hash")
+	origin_view.free()
 
 func _test_phase19_determinism_replay_order_boundaries() -> void:
 	var harness = _load_repo_script("engine/testing-runtime/phase19_determinism_test_harness_20260521.gd")

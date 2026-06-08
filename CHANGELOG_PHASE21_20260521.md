@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 18 Origin Renderer Telemetry Hook
+- Extended `engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd` with `phase18.origin_renderer_telemetry.v1` diagnostics for Phase 21 origin start renderer/tutorial snapshots.
+- The hook binds source renderer hashes, pending tutorial steps, local-law warning actions, reusable-scene evidence, high-risk confirmation, and validator-review requirements while redacting sensitive context/log buffers.
+- Extended Godot scaffold plus Phase 18/21 static validation while preserving origin completion, rewards, reputation, production telemetry upload, canon state, settlement, and approvals as external authority boundaries.
+
 ## 2026-06-08 - Origin Start Tutorial Validation
 - Added `tools/gameplay/phase21_origin_start_tutorial_validator_20260608.ts`, `npm run origin:tutorials`, and `npm run test:origin-tutorials`.
 - The validator checks all 16 Act I origin starts for required tutorial steps/actions, first-conflict encounter actions, local-law warning/hostile bindings, Phase 15 confirmation, related area/quest/law/presentation records, deterministic hashes, and no local reward/reputation/world-state authority.

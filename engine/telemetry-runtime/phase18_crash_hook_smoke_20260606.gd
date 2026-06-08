@@ -5,10 +5,12 @@ const SCHEMA_VERSION := "phase18.godot_crash_hook_smoke.v1"
 const CHUNK_STRESS_SCHEMA_VERSION := "phase18.chunk_streaming_stress_telemetry.v1"
 const MINIMAP_RENDER_SCHEMA_VERSION := "phase18.minimap_render_telemetry.v1"
 const VISUAL_SURFACE_SCHEMA_VERSION := "phase18.visual_surface_telemetry.v1"
+const ORIGIN_RENDERER_SCHEMA_VERSION := "phase18.origin_renderer_telemetry.v1"
 const AUTHORITY := "local_godot_crash_hook_smoke_not_deployed_telemetry"
 const CHUNK_STRESS_AUTHORITY := "local_chunk_streaming_stress_telemetry_not_deployed"
 const MINIMAP_RENDER_AUTHORITY := "local_minimap_render_telemetry_not_deployed"
 const VISUAL_SURFACE_AUTHORITY := "local_visual_surface_telemetry_not_deployed"
+const ORIGIN_RENDERER_AUTHORITY := "local_origin_renderer_telemetry_not_deployed"
 const TELEMETRY_SCHEMA_VERSION := "phase18_20260521"
 const REDACTED := "[REDACTED_SECRET]"
 
@@ -240,6 +242,65 @@ func build_visual_surface_payload(surface_payload: Dictionary, context_overrides
 		],
 	}
 	payload["visual_surface_telemetry_hash"] = _stable_hash(payload)
+	return payload
+
+func build_origin_renderer_payload(renderer_snapshot: Dictionary, context_overrides: Dictionary = {}) -> Dictionary:
+	var context := _default_context()
+	context["world_checkpoint"] = "phase21_origin_start_renderer"
+	context["last_zone_id"] = _redact_string(str(renderer_snapshot.get("area_id", "unknown")))
+	context["last_chunk_id"] = _redact_string(str(renderer_snapshot.get("starting_area_id", renderer_snapshot.get("area_id", "unknown"))))
+	for key in context_overrides.keys():
+		if _is_sensitive_key(str(key)):
+			context[key] = REDACTED
+		else:
+			context[key] = _redact_value(context_overrides[key])
+	var pending_steps := _string_array(renderer_snapshot.get("pending_step_ids", []))
+	var warning_actions := _string_array(renderer_snapshot.get("warning_actions_previewed", []))
+	var severity := "info"
+	if not bool(renderer_snapshot.get("ok", false)) or not pending_steps.is_empty():
+		severity = "warning"
+	var origin_summary := {
+		"source_schema_version": str(renderer_snapshot.get("schema_version", "")),
+		"source_origin_start_renderer_hash": str(renderer_snapshot.get("origin_start_renderer_hash", "")),
+		"area_id": _redact_string(str(renderer_snapshot.get("area_id", ""))),
+		"world_id": _redact_string(str(renderer_snapshot.get("world_id", ""))),
+		"rendered_by_reusable_scene": bool(renderer_snapshot.get("rendered_by_reusable_scene", false)),
+		"all_renderer_controls_present": bool(renderer_snapshot.get("all_renderer_controls_present", false)),
+		"completed_step_count": int(renderer_snapshot.get("completed_step_ids", []).size()) if renderer_snapshot.get("completed_step_ids", []) is Array else 0,
+		"pending_step_ids": pending_steps,
+		"encounter_ready": bool(renderer_snapshot.get("encounter_ready", false)),
+		"encounter_resolved_preview": bool(renderer_snapshot.get("encounter_resolved_preview", false)),
+		"warning_actions_previewed": warning_actions,
+		"high_risk_confirmation_required": bool(renderer_snapshot.get("high_risk_confirmation_required", false)),
+		"requires_validator_review_for_official_completion": bool(renderer_snapshot.get("requires_validator_review_for_official_completion", true)),
+	}
+	var telemetry_report := {
+		"schema_version": TELEMETRY_SCHEMA_VERSION,
+		"classification": "phase21_origin_renderer",
+		"severity": severity,
+		"message": "Phase 21 origin renderer snapshot captured for local diagnostics",
+		"repro_steps": "",
+		"context": context,
+		"attachments": [],
+	}
+	var payload := {
+		"schema_version": ORIGIN_RENDERER_SCHEMA_VERSION,
+		"authority": ORIGIN_RENDERER_AUTHORITY,
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"telemetry_report": telemetry_report,
+		"origin_renderer": origin_summary,
+		"can_apply_origin_completion": false,
+		"can_apply_rewards": false,
+		"can_apply_reputation": false,
+		"can_upload_to_production": false,
+		"warnings": [
+			"origin_renderer_telemetry_is_local_diagnostic_only",
+			"origin_tutorial_progress_is_preview_not_canonical_state",
+			"production_telemetry_upload_requires_deployed_privacy_approval"
+		],
+	}
+	payload["origin_renderer_telemetry_hash"] = _stable_hash(payload)
 	return payload
 
 func _default_context() -> Dictionary:
