@@ -58,6 +58,8 @@ interface ParsedArgs {
   expectedEconomyBalance?: string;
   expectedTitleId?: string;
   expectedTitleOwner?: string;
+  expectedGovernanceProposalId?: string;
+  expectedGovernanceVoter?: string;
   pollAttempts: number;
   pollDelayMs: number;
   keepRunning: boolean;
@@ -108,9 +110,30 @@ const API_ROUTE_PROBES = [
     authority: "non_canonical_title_indexer_api",
     endpoint: "/phase21/title/by-owner",
   },
+  {
+    label: "phase13_governance_sync_api_reachable",
+    path: "/phase13/governance/sync",
+    body: { chainId: 84532, fromVersion: "phase13-governance-empty" },
+    authority: "non_canonical_governance_indexer_api",
+    endpoint: "/phase13/governance/sync",
+  },
+  {
+    label: "phase13_governance_proposal_api_reachable",
+    path: "/phase13/governance/proposal",
+    body: { chainId: 84532, proposalId: `0x${"0".repeat(64)}` },
+    authority: "non_canonical_governance_indexer_api",
+    endpoint: "/phase13/governance/proposal",
+  },
+  {
+    label: "phase13_governance_votes_api_reachable",
+    path: "/phase13/governance/votes",
+    body: { chainId: 84532, proposalId: `0x${"0".repeat(64)}` },
+    authority: "non_canonical_governance_indexer_api",
+    endpoint: "/phase13/governance/votes",
+  },
 ] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 ].join("\n");
@@ -284,6 +307,13 @@ function apiProbeBody(probe: (typeof API_ROUTE_PROBES)[number], parsed: ParsedAr
   if (probe.label === "phase21_titles_by_owner_api_reachable" && parsed.expectedTitleOwner) {
     return { chainId: 84532, owner: parsed.expectedTitleOwner };
   }
+  if (
+    (probe.label === "phase13_governance_proposal_api_reachable" ||
+      probe.label === "phase13_governance_votes_api_reachable") &&
+    parsed.expectedGovernanceProposalId
+  ) {
+    return { chainId: 84532, proposalId: parsed.expectedGovernanceProposalId };
+  }
   return probe.body;
 }
 
@@ -308,6 +338,12 @@ function validateProbeExpectation(
   }
   if (label === "phase21_titles_by_owner_api_reachable" && parsed.expectedTitleId && parsed.expectedTitleOwner) {
     return validateExpectedTitleByOwner(body, parsed);
+  }
+  if (label === "phase13_governance_proposal_api_reachable" && parsed.expectedGovernanceProposalId) {
+    return validateExpectedGovernanceProposal(body, parsed.expectedGovernanceProposalId);
+  }
+  if (label === "phase13_governance_votes_api_reachable" && parsed.expectedGovernanceProposalId) {
+    return validateExpectedGovernanceVotes(body, parsed);
   }
   return { checks: [], blockers: [], warnings: [] };
 }
@@ -387,6 +423,49 @@ function validateExpectedTitleByOwner(
         warnings: ["phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical"],
       }
     : { checks: [], blockers: ["phase21_expected_title_owner_mirror_missing"], warnings: [] };
+}
+
+function validateExpectedGovernanceProposal(
+  body: Record<string, unknown>,
+  expectedProposalId: string,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const proposal = isRecord(body.proposal) ? body.proposal : undefined;
+  const found =
+    body.found === true &&
+    body.canonicalAuthority === false &&
+    body.activationAuthority === false &&
+    proposal !== undefined &&
+    lowerString(proposal.proposalId) === expectedProposalId.toLowerCase();
+  return found
+    ? {
+        checks: ["phase13_expected_governance_proposal_mirror_visible"],
+        blockers: [],
+        warnings: ["phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon"],
+      }
+    : { checks: [], blockers: ["phase13_expected_governance_proposal_mirror_missing"], warnings: [] };
+}
+
+function validateExpectedGovernanceVotes(
+  body: Record<string, unknown>,
+  parsed: ParsedArgs,
+): { checks: string[]; blockers: string[]; warnings: string[] } {
+  const votes = Array.isArray(body.votes) ? body.votes : [];
+  const proposalMatches = lowerString(body.proposalId) === parsed.expectedGovernanceProposalId?.toLowerCase();
+  const voteFound =
+    !parsed.expectedGovernanceVoter ||
+    votes.some((entry) => isRecord(entry) && lowerString(entry.voter) === parsed.expectedGovernanceVoter?.toLowerCase());
+  const found = body.canonicalAuthority === false && body.activationAuthority === false && proposalMatches && voteFound;
+  return found
+    ? {
+        checks: [
+          parsed.expectedGovernanceVoter
+            ? "phase13_expected_governance_vote_mirror_visible"
+            : "phase13_governance_votes_probe_valid",
+        ],
+        blockers: [],
+        warnings: ["phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon"],
+      }
+    : { checks: [], blockers: ["phase13_expected_governance_vote_mirror_missing"], warnings: [] };
 }
 
 async function pollIndexerHealthEndpoint(
@@ -523,6 +602,8 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--expect-economy-balance") parsed.expectedEconomyBalance = parseUnsignedIntegerString(value, arg);
     else if (arg === "--expect-title-id") parsed.expectedTitleId = parseBytes32(value, arg);
     else if (arg === "--expect-title-owner") parsed.expectedTitleOwner = parseAddress(value, arg);
+    else if (arg === "--expect-governance-proposal-id") parsed.expectedGovernanceProposalId = parseBytes32(value, arg);
+    else if (arg === "--expect-governance-voter") parsed.expectedGovernanceVoter = parseAddress(value, arg);
     else if (arg === "--poll-attempts") parsed.pollAttempts = parsePositiveInteger(value, arg);
     else if (arg === "--poll-delay-ms") parsed.pollDelayMs = parseNonNegativeInteger(value, arg);
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
@@ -540,8 +621,14 @@ function validateExpectedProbeArgs(parsed: Partial<ParsedArgs>): void {
     parsed.expectedEconomyBalance,
   ].filter((value) => value !== undefined);
   const titleValues = [parsed.expectedTitleId, parsed.expectedTitleOwner].filter((value) => value !== undefined);
-  if ((parsed.expectedSettlementId || economyValues.length > 0 || titleValues.length > 0) && !parsed.apiBaseUrl) {
-    throw new CliUsageError("Expected settlement/economy/title probes require --api-base-url");
+  const governanceValues = [parsed.expectedGovernanceProposalId, parsed.expectedGovernanceVoter].filter(
+    (value) => value !== undefined,
+  );
+  if (
+    (parsed.expectedSettlementId || economyValues.length > 0 || titleValues.length > 0 || governanceValues.length > 0) &&
+    !parsed.apiBaseUrl
+  ) {
+    throw new CliUsageError("Expected settlement/economy/title/governance probes require --api-base-url");
   }
   if (economyValues.length > 0 && economyValues.length !== 3) {
     throw new CliUsageError(
@@ -550,6 +637,9 @@ function validateExpectedProbeArgs(parsed: Partial<ParsedArgs>): void {
   }
   if (titleValues.length > 0 && titleValues.length !== 2) {
     throw new CliUsageError("Expected title probe requires --expect-title-id and --expect-title-owner");
+  }
+  if (parsed.expectedGovernanceVoter && !parsed.expectedGovernanceProposalId) {
+    throw new CliUsageError("Expected governance voter probe requires --expect-governance-proposal-id");
   }
 }
 

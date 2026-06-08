@@ -18838,6 +18838,9 @@ export_path="../../../../build/exports/production/index.html"
       const expectedEconomyAssetId = "0x" + "8".repeat(64);
       const expectedTitleId = "0x" + "9".repeat(64);
       const expectedTitleOwner = "0x0000000000000000000000000000000000000009";
+      const expectedGovernance = buildReadyPhase13GovernanceIndexerDiff();
+      const expectedGovernanceProposalId = expectedGovernance.changedProposals[0].proposalId;
+      const expectedGovernanceVoter = expectedGovernance.changedVotes[0].vote.voter;
       await writeFile(
         composePath,
         [
@@ -18871,6 +18874,10 @@ export_path="../../../../build/exports/production/index.html"
           expectedTitleId,
           "--expect-title-owner",
           expectedTitleOwner,
+          "--expect-governance-proposal-id",
+          expectedGovernanceProposalId,
+          "--expect-governance-voter",
+          expectedGovernanceVoter,
           "--poll-attempts",
           "2",
           "--poll-delay-ms",
@@ -18968,6 +18975,48 @@ export_path="../../../../build/exports/production/index.html"
                 },
               };
             }
+            if (request.url.includes("/phase13/governance/sync")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_governance_indexer_api",
+                  endpoint: "/phase13/governance/sync",
+                  diff: expectedGovernance,
+                },
+              };
+            }
+            if (request.url.includes("/phase13/governance/proposal")) {
+              expect(request.body).toMatchObject({
+                proposalId: expectedGovernanceProposalId,
+              });
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_governance_indexer_api",
+                  endpoint: "/phase13/governance/proposal",
+                  proposal: expectedGovernance.changedProposals[0],
+                  found: true,
+                  canonicalAuthority: false,
+                  activationAuthority: false,
+                },
+              };
+            }
+            if (request.url.includes("/phase13/governance/votes")) {
+              expect(request.body).toMatchObject({
+                proposalId: expectedGovernanceProposalId,
+              });
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_governance_indexer_api",
+                  endpoint: "/phase13/governance/votes",
+                  proposalId: expectedGovernanceProposalId,
+                  votes: [expectedGovernance.changedVotes[0].vote],
+                  canonicalAuthority: false,
+                  activationAuthority: false,
+                },
+              };
+            }
             return { statusCode: 404, body: {} };
           },
           run: async (_command, args) => {
@@ -19007,12 +19056,18 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("phase21_titles_by_owner_api_reachable");
       expect(report.checks).toContain("phase21_expected_title_mirror_visible");
       expect(report.checks).toContain("phase21_expected_title_owner_mirror_visible");
+      expect(report.checks).toContain("phase13_governance_sync_api_reachable");
+      expect(report.checks).toContain("phase13_governance_proposal_api_reachable");
+      expect(report.checks).toContain("phase13_governance_votes_api_reachable");
+      expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+      expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
       expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical");
       expect(report.warnings).toContain("phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical");
       expect(report.warnings).toContain("phase21_expected_title_mirror_is_local_rehearsal_not_canonical");
       expect(report.warnings).toContain("phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical");
+      expect(report.warnings).toContain("phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon");
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");

@@ -638,12 +638,20 @@ indexer_compose_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_compose_smok
 for term in [
     '--expect-title-id',
     '--expect-title-owner',
+    '--expect-governance-proposal-id',
+    '--expect-governance-voter',
     'phase21_expected_title_mirror_visible',
     'phase21_expected_title_owner_mirror_visible',
     'phase21_expected_title_mirror_is_local_rehearsal_not_canonical',
     'phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical',
+    'phase13_governance_sync_api_reachable',
+    'phase13_governance_proposal_api_reachable',
+    'phase13_governance_votes_api_reachable',
+    'phase13_expected_governance_proposal_mirror_visible',
+    'phase13_expected_governance_vote_mirror_visible',
+    'phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon',
 ]:
-    assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing title expected-data term: {term}'
+    assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing expected-data term: {term}'
 
 indexer_monitor_tool = (ROOT / 'tools/indexer/phase21_indexer_monitor_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [

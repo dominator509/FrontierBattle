@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Compose Smoke Governance Probes
+- Extended `indexer:compose-smoke` with Phase 13 governance sync/proposal/votes route probes and optional expected proposal/voter mirror checks.
+- Added `test:indexer-compose-smoke` and Phase 21 validation markers for governance compose-smoke coverage.
+- Kept hosted indexer deployment, production Docker/hosting evidence, live governance records, production database proof, on-chain activation, moderation/legal approval, and release approval external.
+
 ## 2026-06-08 - Phase 21 Indexer Monitor Governance Probes
 - Extended `indexer:monitor` with Phase 13 governance sync/proposal/votes latency probes and optional expected proposal/voter mirror checks.
 - Added `test:indexer-monitor` and Phase 21 validation markers for governance monitor coverage.

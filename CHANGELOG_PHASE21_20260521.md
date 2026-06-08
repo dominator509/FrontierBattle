@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 21 Compose Smoke Governance Probes
+- Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with Phase 13 governance sync/proposal/votes route probes and optional `--expect-governance-proposal-id` / `--expect-governance-voter` checks.
+- Added `npm run test:indexer-compose-smoke` and updated Phase 21 static validation so the governance compose-smoke surface stays covered.
+- Preserved local-rehearsal boundaries: no canonical proposal approval, no governance activation authority, no hosted deployment claim, and no production database evidence claim.
+
 ## 2026-06-08 - Phase 21 Indexer Monitor Governance Probes
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 13 governance sync/proposal/votes latency probes and optional `--expect-governance-proposal-id` / `--expect-governance-voter` checks.
 - Added `npm run test:indexer-monitor` and updated Phase 21 static validation so the governance monitor surface stays covered.

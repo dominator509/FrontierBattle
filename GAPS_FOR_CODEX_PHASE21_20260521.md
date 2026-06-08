@@ -12,6 +12,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Compose Smoke Governance Probes
+- Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with Phase 13 governance sync/proposal/votes API route probes during local Docker Compose startup rehearsals.
+- Added optional `--expect-governance-proposal-id` / `--expect-governance-voter` expected-data checks so Compose rehearsals can prove known rebuildable governance proposal/vote mirrors are visible through the mounted indexer API.
+- Added `npm run test:indexer-compose-smoke` and Phase 21 validation markers for the governance compose-smoke surface.
+- Remaining evidence gap after this pass: hosted indexer deployment, production Docker/hosting evidence, live governance records, production database proof, on-chain activation, moderation/legal approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 21 Indexer Monitor Governance Probes
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 13 governance sync/proposal/votes latency probes alongside health, canon sync, settlement sync, title probes, and optional hosted settlement-validator health checks.
 - Added optional `--expect-governance-proposal-id` / `--expect-governance-voter` monitoring inputs so operators can prove a known rebuildable governance proposal/vote mirror is visible on a local or hosted indexer URL while preserving URL redaction and no canon/activation authority.

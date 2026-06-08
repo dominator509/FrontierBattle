@@ -93,6 +93,7 @@
     "test:indexer-deployment": "vitest run --testNamePattern \"Phase 08 indexer deployment evidence\"",
     "test:indexer-live-wiring": "vitest run --testNamePattern \"Phase 08 .*live wiring\"",
     "test:indexer-monitor": "vitest run --testNamePattern \"indexer monitor\"",
+    "test:indexer-compose-smoke": "vitest run --testNamePattern \"indexer compose smoke\"",
     "test:locale-bundle": "vitest run --testNamePattern \"Phase 21 repo locale bundle\"",
     "test:localization": "vitest run --testNamePattern \"Phase 21 repo localization\"",
     "test:manifest-trust": "vitest run --testNamePattern \"Phase 21 manifest trust\"",
