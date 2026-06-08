@@ -32,6 +32,11 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Extended the Phase 19 package validator and Godot-export release-manifest security bridge so missing host abuse/reputation coverage blocks release handoff without claiming moderation, audit, release, canon, or settlement authority.
 - Extended Vitest plus Phase 19/21 static validation markers. Remaining evidence gap after this pass: deployed hosting/anti-cheat services, production moderation, live multiplayer load/desync tests, completed audits, mobile profiling, final art/platform certification, and legal/security/privacy signoff remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 20 Promotion Security Evidence Binding
+- Extended the one-shot Godot promotion pipeline with `--security-evidence-package` / `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON` so Phase 19 local security evidence is bound during manifest generation before signed-artifact and verification-bundle stages.
+- Extended the Godot platform-promotion evidence validator so manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest` block platform-review handoff.
+- Extended Vitest plus Phase 21 static validation. Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 11 PvP Anti-Farm XP Matrix
 - Added `content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json`, a local non-canonical fixture matrix for ranked PvP clean review, lootable-arena repeated-pair XP quarantine, and hostile-zone restricted-trust XP hold.
 - Added `tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608.ts` plus `npm run rpg:pvp-anti-farm-xp` / `npm run test:rpg-pvp-anti-farm` to bind Phase 11 XP reward attempts to the Phase 15 account/device/session risk policy, enforce pair-event anti-farm checks, cap preview XP, quarantine repeated-pair XP, and block client official-XP/reward-settlement authority.

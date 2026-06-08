@@ -242,6 +242,12 @@ function validateManifest(
   if (manifest.blockers.length > 0) {
     blockers.push(...manifest.blockers.map((blocker) => `release_manifest_has_blocker:${blocker}`));
   }
+  if (!manifest.releaseEvidenceArtifacts?.some((artifact) => artifact.artifactKind === "phase19_local_security_evidence")) {
+    blockers.push("release_manifest_phase19_security_evidence_missing");
+  }
+  if (!manifest.checks?.includes("phase19_security_evidence_bound_to_release_manifest")) {
+    blockers.push("release_manifest_phase19_security_evidence_check_missing");
+  }
   for (const target of PLATFORM_TARGETS) {
     const artifact = manifest.artifacts.find((entry) => entry.target === target);
     if (!artifact) blockers.push(`release_manifest_artifact_missing:${target}`);

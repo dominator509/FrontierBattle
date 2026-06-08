@@ -22,6 +22,11 @@
 - Roadmap status now states Phase 20 complete and Phase 21 next.
 - Gaps now focus on Codex handoff, real compilation, real exports, audits, deployment, app-store/legal review, and production readiness.
 
+## 2026-06-08 - Promotion Security Evidence Binding
+- Added Phase 19 security evidence input to the one-shot Godot promotion pipeline.
+- Platform-promotion evidence now blocks release manifests that omit the Phase 19 security evidence artifact/check before platform-review handoff.
+- Real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, and legal/privacy/security approvals remain external.
+
 ## Not Changed
 - No production deployment was performed.
 - No unversioned control docs were overwritten.

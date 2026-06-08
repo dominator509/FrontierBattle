@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 20 Promotion Security Evidence Binding
+- Added `--security-evidence-package` / `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON` to the one-shot Godot promotion pipeline so Phase 19 security evidence is present before signed-artifact, verification-bundle, and platform-promotion stages.
+- The Godot platform-promotion evidence validator now blocks manifests missing `phase19_local_security_evidence` or `phase19_security_evidence_bound_to_release_manifest`.
+- Extended Vitest and Phase 21 validation while preserving real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, and legal/privacy/security approvals as external evidence.
+
 ## 2026-06-08 - Phase 19 Host Abuse Security Evidence
 - Added `host_abuse_reputation_rehearsal` to the Phase 19 local security evidence package requirements and fixture.
 - The Phase 19 validator now requires Phase 16 host abuse/reputation report markers for required-case coverage, high-risk eligibility, ban, suspension, and non-canonical rehearsal authority.

@@ -3,10 +3,17 @@
 ## Phase 21 Reconciliation - 2026-06-06
 
 - Reconciliation status: partially filled locally by later Phase 21 work.
-- Filled locally since this file was written: Godot headless/runtime validation, TypeScript compilation, Foundry compile/test/gas/dry-run, CI workflow hardening, export presets, Godot export execution evidence contract, signed-artifact evidence contract, release manifest/signature helpers, Web export smoke plumbing, local trusted-record Ed25519 fixture signature verification for GUI/visual/canon/content manifests, broader Godot promotion/export evidence plumbing, Phase 19 local security evidence binding into Phase 21 release manifests, and external-evidence operator checklist validation.
+- Filled locally since this file was written: Godot headless/runtime validation, TypeScript compilation, Foundry compile/test/gas/dry-run, CI workflow hardening, export presets, Godot export execution evidence contract, signed-artifact evidence contract, release manifest/signature helpers, Web export smoke plumbing, local trusted-record Ed25519 fixture signature verification for GUI/visual/canon/content manifests, broader Godot promotion/export evidence plumbing, Phase 19 local security evidence binding into Phase 21 release manifests, Phase 19 security evidence enforcement in Godot platform promotion and the one-shot promotion pipeline, and external-evidence operator checklist validation.
 - Still internally fillable: additional export/trust evidence plumbing only when new roadmap-backed artifact families, manifest families, or platform evidence contracts are added.
 - External evidence required: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Status Update 2026-06-08 - Promotion Pipeline Security Evidence Binding
+
+- Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` with `--security-evidence-package` / `PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON` so the one-shot promotion pipeline passes Phase 19 local security evidence into release-manifest generation.
+- Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` so platform-promotion evidence blocks manifests missing the `phase19_local_security_evidence` artifact or `phase19_security_evidence_bound_to_release_manifest` check.
+- Extended Vitest and Phase 21 static validation so signed-artifact, verification-bundle, and platform-promotion handoff cannot bypass Phase 19 security evidence without remaining blocked.
+- Remaining evidence gap after this pass: real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, legal/privacy/security approvals, and store review remain external evidence.
 
 ## Current Status
 Phase 20 is complete. Phase 21 is next.

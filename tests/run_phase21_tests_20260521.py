@@ -729,6 +729,26 @@ for term in [
 ]:
     assert term in release_manifest_from_godot, f'Phase 21 release manifest bridge missing security evidence term: {term}'
 
+platform_promotion_evidence = (ROOT / 'tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_platform_promotion_evidence.v1',
+    'release_manifest_phase19_security_evidence_missing',
+    'release_manifest_phase19_security_evidence_check_missing',
+    'phase19_security_evidence_bound_to_release_manifest',
+    'release_manifest_ready_for_platform_promotion',
+]:
+    assert term in platform_promotion_evidence, f'Phase 21 platform promotion evidence missing security term: {term}'
+
+promotion_pipeline = (ROOT / 'tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_promotion_pipeline.v1',
+    '--security-evidence-package',
+    'PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON',
+    'security_evidence_package_path_missing',
+    'securityEvidencePackagePath: input.securityEvidencePackagePath',
+]:
+    assert term in promotion_pipeline, f'Phase 21 promotion pipeline missing security evidence term: {term}'
+
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.gameplay_breadth_matrix.v1',

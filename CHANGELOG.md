@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 20 Promotion Security Evidence Binding
+- Added Phase 19 security evidence input to the one-shot Godot promotion pipeline.
+- Platform-promotion evidence now blocks release manifests that omit the Phase 19 security evidence artifact/check before platform-review handoff.
+- Kept real signing keys, notarization, platform approvals, executed signed exports, production release approval, audits, and legal/privacy/security approvals external.
+
 ## 2026-06-08 - Phase 19 Host Abuse Security Evidence
 - Added `host_abuse_reputation_rehearsal` as a required Phase 19 local security evidence category.
 - Bound the Phase 16 host abuse/reputation rehearsal into the Phase 19 package and Phase 21 Godot-export release-manifest security bridge so missing or drifted hosting abuse evidence blocks local release handoff.

@@ -85,6 +85,7 @@ interface ParsedArgs {
   godotWebBrowserSmokePort?: number;
   godotWebBrowserSmokeTimeoutMs?: number;
   settlementPackagePath?: string;
+  securityEvidencePackagePath?: string;
   signatureMetadataPath?: string;
   releaseId?: string;
   version?: string;
@@ -104,11 +105,11 @@ interface ParsedArgs {
 }
 
 const USAGE = [
-  "Usage: npm run release:godot-promotion-pipeline -- --godot-export-report <godot-export.json> --signature-metadata <signature-metadata.json> --settlement-package <package.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> --signed-artifact-evidence-out <signed-artifact-evidence.json> --verification-instructions-out <VERIFY.md> --verification-bundle-report-out <verification-report.json> --platform-promotion-report-out <promotion-report.json> [--godot-web-smoke-report <web-smoke.json>] [--godot-web-browser-smoke-report <browser-smoke.json>] [--godot-web-browser-executable <path> --godot-web-browser-smoke-out <browser-smoke.json>] [--title-registry <address>] [--signed-target <target>] [--out <pipeline-report.json>] [--pretty]",
+  "Usage: npm run release:godot-promotion-pipeline -- --godot-export-report <godot-export.json> --signature-metadata <signature-metadata.json> --settlement-package <package.json> --security-evidence-package <phase19-local-security-evidence.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> --signed-artifact-evidence-out <signed-artifact-evidence.json> --verification-instructions-out <VERIFY.md> --verification-bundle-report-out <verification-report.json> --platform-promotion-report-out <promotion-report.json> [--godot-web-smoke-report <web-smoke.json>] [--godot-web-browser-smoke-report <browser-smoke.json>] [--godot-web-browser-executable <path> --godot-web-browser-smoke-out <browser-smoke.json>] [--title-registry <address>] [--signed-target <target>] [--out <pipeline-report.json>] [--pretty]",
   "",
   "Targets: android, ios, windows, macos, linux, web.",
   "Channels: dev, internal, alpha, beta, release-candidate, production.",
-  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_EXECUTABLE, SETTLEMENT_PACKAGE_JSON, SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_EXECUTABLE, SETTLEMENT_PACKAGE_JSON, PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON, SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
 ].join("\n");
 
 const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
@@ -149,6 +150,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         godotExportReportPath: input.godotExportReportPath,
         godotWebSmokeReportPath: input.godotWebSmokeReportPath,
         settlementPackagePath: input.settlementPackagePath,
+        securityEvidencePackagePath: input.securityEvidencePackagePath,
         manifestOut: input.manifestOut,
         releaseId: input.releaseId,
         version: input.version,
@@ -290,6 +292,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
 function validatePreflight(input: Omit<ParsedArgs, "pretty">, blockers: string[]): void {
   if (!input.godotExportReportPath) blockers.push("godot_export_report_path_missing");
   if (!input.settlementPackagePath) blockers.push("settlement_package_path_missing");
+  if (!input.securityEvidencePackagePath) blockers.push("security_evidence_package_path_missing");
   if (!input.signatureMetadataPath) blockers.push("signature_metadata_path_missing");
   if (!input.releaseId) blockers.push("release_id_missing");
   if (!input.version) blockers.push("release_version_missing");
@@ -401,6 +404,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     godotWebBrowserSmokeReportPath: env.GODOT_WEB_BROWSER_SMOKE_REPORT_JSON,
     godotWebBrowserExecutablePath: env.GODOT_WEB_BROWSER_EXECUTABLE,
     settlementPackagePath: env.SETTLEMENT_PACKAGE_JSON,
+    securityEvidencePackagePath: env.PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON,
     signatureMetadataPath: env.SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON,
     releaseId: env.RELEASE_ID,
     version: env.RELEASE_VERSION,
@@ -430,6 +434,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     else if (arg === "--godot-web-browser-smoke-port") parsed.godotWebBrowserSmokePort = Number(value);
     else if (arg === "--godot-web-browser-smoke-timeout-ms") parsed.godotWebBrowserSmokeTimeoutMs = Number(value);
     else if (arg === "--settlement-package") parsed.settlementPackagePath = value;
+    else if (arg === "--security-evidence-package") parsed.securityEvidencePackagePath = value;
     else if (arg === "--signature-metadata") parsed.signatureMetadataPath = value;
     else if (arg === "--release-id") parsed.releaseId = value;
     else if (arg === "--version") parsed.version = value;
