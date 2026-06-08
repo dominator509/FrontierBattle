@@ -32,9 +32,34 @@ jobs:
         with:
           python-version: "3.13"
       - name: Setup Foundry
+        id: setup-foundry
+        continue-on-error: true
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: ${{ env.FOUNDRY_VERSION }}
+      - name: Retry Foundry setup after transient installer failure
+        if: steps.setup-foundry.outcome != 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Foundry toolchain action failed; retrying foundryup install."
+          if [ ! -x "$HOME/.foundry/bin/foundryup" ]; then
+            curl -L https://foundry.paradigm.xyz | bash
+          fi
+          echo "$HOME/.foundry/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.foundry/bin:$PATH"
+          foundry_version="${FOUNDRY_VERSION#v}"
+          for attempt in 1 2 3 4 5; do
+            if foundryup --install "$foundry_version"; then
+              forge --version
+              exit 0
+            fi
+            sleep_seconds=$((attempt * 10))
+            echo "foundryup retry ${attempt} failed; sleeping ${sleep_seconds}s before retry."
+            sleep "$sleep_seconds"
+          done
+          echo "foundryup failed after retries."
+          exit 1
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
         with:
