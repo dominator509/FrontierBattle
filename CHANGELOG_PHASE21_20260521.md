@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 13 Governance Rebuild From Chain
+- Added `tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts`, `npm run indexer:governance-rebuild`, and `npm run test:indexer-governance-rebuild`.
+- The command replays governance registry logs from JSON-RPC through `Phase13GovernanceEventStore`, persists proposals/votes with `Phase13PostgresGovernanceWriter`, redacts RPC/database URLs, blocks unsafe empty/config cases, and preserves no canonical or activation authority.
+- Extended `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts` so generated recovery scripts include governance rebuild alongside settlement/title rebuild, while deployed governance indexing, production database execution, live records, activation approval, monitoring proof, and release approval remain external evidence.
+
 ## 2026-06-08 - Phase 21 Godot Governance Indexer Reads
 - Extended `apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd` with Phase 13 governance sync/proposal/votes request planning and simulated non-canonical mirror response validation.
 - The Phase 21 Godot HTTP client path now carries eight read endpoints through execution planning/response validation, and governance responses that claim canonical or activation authority are rejected.
@@ -693,7 +698,7 @@
 
 ## 2026-06-04 - Indexer Compose Smoke CLI
 - Added `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` and `npm run indexer:compose-smoke`.
-- The command executes a generated Docker Compose indexer rehearsal end to end, validates compose config, starts the stack, polls the indexer container, verifies startup-smoke markers in container logs, optionally proves the HTTP health endpoint returns the expected non-canonical body, optionally proves Phase 08 canon sync plus Phase 21 settlement/economy/title read routes, and tears the stack down by default.
+- The command executes a generated Docker Compose indexer rehearsal end to end, validates compose config, starts the stack, polls the indexer container, verifies startup-smoke markers in container logs, optionally proves the HTTP health endpoint returns the expected non-canonical body, optionally proves Phase 08 canon sync plus Phase 21 settlement/economy/title and Phase 13 governance read routes, and tears the stack down by default.
 - Reports keep `canonicalAuthority: false`, redact health URLs, and explicitly preserve that local compose smoke is not hosted deployment, live-chain log, production database, monitoring, or release approval evidence.
 - Expanded Vitest coverage from 181 to 184 tests for successful compose smoke, teardown after failed startup markers, and preflight blocking before Docker calls.
 
@@ -705,7 +710,7 @@
 
 ## 2026-06-04 - Indexer Rebuild Script CLI
 - Added `tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts` and `npm run indexer:rebuild-script`.
-- The command consumes the Base Sepolia indexer handoff, derives SettlementRegistry and TitleRegistry rebuild command arguments, accepts an explicit target block or derives a finalized target from RPC head minus confirmation depth, and writes a runnable PowerShell script for both mirror recovery commands.
+- The command consumes the Base Sepolia indexer handoff, derives governance, SettlementRegistry, and TitleRegistry rebuild command arguments, accepts an explicit target block or derives a finalized target from RPC head minus confirmation depth, and writes a runnable PowerShell script for all three mirror recovery commands.
 - Reports redact RPC/database endpoints, block redacted handoff placeholders before script writing, and keep `canonicalAuthority: false`.
 - Expanded Vitest coverage from 177 to 178 tests for RPC-derived delayed-log-safe target blocks while preserving explicit-target and blocked-input coverage.
 

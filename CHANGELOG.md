@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 13 Governance Rebuild From Chain
+- Added `indexer:governance-rebuild` for replaying governance registry logs into the rebuildable Phase 13 Postgres governance mirror.
+- Extended the Phase 21 indexer rebuild script generator so operator recovery scripts include governance, settlement, and title rebuild commands.
+- Added targeted Vitest and Phase 21 validation markers while keeping deployed governance indexing, production database execution, live proposal/vote records, activation approval, monitoring proof, and release approval external.
+
 ## 2026-06-08 - Phase 21 Godot Governance Indexer Reads
 - Extended the Godot Phase 21 indexer adapter and HTTP client planning path with Phase 13 governance sync/proposal/votes mirror reads.
 - Added Godot scaffold and Phase 21 validation markers for governance read preparation, non-canonical governance authority, and activation-authority rejection.
@@ -672,7 +677,7 @@
 
 ## 2026-06-04 - Phase 21 Indexer Compose Smoke CLI
 - Added `npm run indexer:compose-smoke` to execute a generated Docker Compose indexer rehearsal end to end: `config --quiet`, `up --build -d`, container state polling, startup-smoke log verification, optional `--health-url` HTTP health endpoint proof, optional `--api-base-url` route proof, and automatic `down -v` teardown.
-- The command writes a redacted non-canonical report, supports `--keep-running` for operator diagnostics, accepts structured health endpoint 503/not-ready responses as local API reachability evidence, and can prove Phase 08 canon sync plus Phase 21 settlement/economy/title read routes return expected non-canonical bodies.
+- The command writes a redacted non-canonical report, supports `--keep-running` for operator diagnostics, accepts structured health endpoint 503/not-ready responses as local API reachability evidence, and can prove Phase 08 canon sync plus Phase 21 settlement/economy/title and Phase 13 governance read routes return expected non-canonical bodies.
 - Expanded Vitest coverage to 184 tests and verified the command against the local mock-RPC/Postgres compose stack with health endpoint and API route proof; this is local rehearsal evidence, not hosted deployment, live Base Sepolia log, production database, or deployed monitoring evidence.
 
 ## 2026-06-04 - Phase 21 Indexer Container Package

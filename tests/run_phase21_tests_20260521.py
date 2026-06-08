@@ -119,6 +119,7 @@ required = [
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
     'tools/indexer/phase21_title_persist_cli_20260608.ts',
+    'tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts',
     'apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd',
     'apps/godot-client/project/src/adapters/Phase21IndexerHttpClient.gd',
     'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts',
@@ -659,6 +660,28 @@ for term in [
     'CLIENT_INDEXER_HTTP_EXECUTION_RESULT_NOT_CANONICAL',
 ]:
     assert term in phase21_indexer_http_client, f'Phase 21 indexer HTTP client missing execution term: {term}'
+
+governance_rebuild_tool = (ROOT / 'tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase13.governance_rebuild_from_chain_report.v1',
+    'non_canonical_governance_rebuild_operator',
+    '--governance-registry',
+    'governance_rebuild_diff_empty',
+    'governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority',
+    'GOVERNANCE_PROPOSAL_CREATED_TOPIC0',
+    'PHASE13_PROPOSAL_ACTIVATED_TOPIC0',
+    'activationAuthority: false',
+]:
+    assert term in governance_rebuild_tool, f'Phase 13 governance rebuild CLI missing term: {term}'
+
+indexer_rebuild_script_tool = (ROOT / 'tools/indexer/phase21_indexer_rebuild_script_cli_20260604.ts').read_text(encoding='utf-8')
+for term in [
+    'governanceRegistryAddress',
+    'governance_rebuild_command_ready',
+    'indexer:governance-rebuild',
+    '--governance-registry',
+]:
+    assert term in indexer_rebuild_script_tool, f'Phase 21 indexer rebuild script missing governance rebuild term: {term}'
 
 indexer_compose_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts').read_text(encoding='utf-8')
 for term in [

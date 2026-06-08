@@ -701,6 +701,7 @@ import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase2
 import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
 import { runPhase21TitlePersistCli } from "../tools/indexer/phase21_title_persist_cli_20260608";
 import { runPhase13GovernancePersistCli } from "../tools/indexer/phase13_governance_persist_cli_20260608";
+import { runPhase13GovernanceRebuildFromChainCli } from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -1742,6 +1743,173 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stderr).toEqual([]);
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
+  });
+
+  it("rebuilds Phase 13 governance chain mirrors from chain into Postgres without activation authority", async () => {
+    const proposalId = "0x" + "4".repeat(64);
+    const targetRecordId = "0x" + "5".repeat(64);
+    const manifestHash = "0x" + "6".repeat(64);
+    const proposer = "0x7777777777777777777777777777777777777777";
+    const voter = "0x8888888888888888888888888888888888888888";
+    const registryAddress = "0x9999999999999999999999999999999999999999";
+    const pool = new FakePhase08PgPool();
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const sourceCalls: { fromBlock: number; toBlock: number }[] = [];
+    let poolCreates = 0;
+
+    const report = await runPhase13GovernanceRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--governance-registry",
+        registryAddress,
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "100",
+        "--to-block",
+        "101",
+        "--out",
+        "governance-rebuild-report.json",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          return pool;
+        },
+        createSource: () => ({
+          readEvents: async (fromBlock, toBlock) => {
+            sourceCalls.push({ fromBlock, toBlock });
+            return [
+              decodePhase13GovernanceRegistryLog(
+                {
+                  address: registryAddress,
+                  blockNumber: "0x64",
+                  transactionHash: "0x" + "a".repeat(64),
+                  logIndex: "0x1",
+                  topics: [GOVERNANCE_PROPOSAL_CREATED_TOPIC0, proposalId, targetRecordId, abiAddress(proposer)],
+                  data: abiWords([manifestHash, abiUint(100), abiUint(200)]),
+                },
+                { chainId: 84532 },
+              )!,
+              decodePhase13GovernanceRegistryLog(
+                {
+                  address: registryAddress,
+                  blockNumber: "0x65",
+                  transactionHash: "0x" + "b".repeat(64),
+                  logIndex: "0x2",
+                  topics: [GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0, proposalId, abiAddress(voter)],
+                  data: abiWords([abiUint(1), abiUint(9)]),
+                },
+                { chainId: 84532 },
+              )!,
+            ];
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase13.governance_rebuild_from_chain_report.v1",
+      authority: "non_canonical_governance_rebuild_operator",
+      canonicalAuthority: false,
+      activationAuthority: false,
+      status: "rebuilt",
+      chainId: 84532,
+      fromBlock: 100,
+      toBlock: 101,
+      batchesProcessed: 1,
+      eventsIngested: 2,
+      proposalCount: 1,
+      voteCount: 1,
+      proposalIds: [proposalId],
+      voteKeys: [`${proposalId}:${voter}`],
+      statementLabels: [
+        "upsert_phase13_governance_metadata",
+        "upsert_phase13_governance_proposal",
+        "upsert_phase13_governance_vote",
+      ],
+      blockers: [],
+    });
+    expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
+    expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.warnings).toContain(
+      "governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority",
+    );
+    expect(report.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
+    expect(sourceCalls).toEqual([{ fromBlock: 100, toBlock: 101 }]);
+    expect(poolCreates).toBe(1);
+    expect(pool.client.queries.map((query) => query.text)).toEqual([
+      "BEGIN",
+      expect.stringContaining("INSERT INTO phase21_settlement_indexer_metadata"),
+      expect.stringContaining("INSERT INTO phase13_governance_proposals"),
+      expect.stringContaining("INSERT INTO phase13_governance_votes"),
+      "COMMIT",
+    ]);
+    expect(pool.client.queries[2]?.values).toContain(proposalId);
+    expect(pool.client.queries[3]?.values).toContain(voter);
+    expect(stderr).toEqual([]);
+    expect(stdout.join("")).toContain("<redacted-database-url>");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+  });
+
+  it("blocks Phase 13 governance chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
+    let poolCreates = 0;
+    let sourceCreates = 0;
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+
+    const report = await runPhase13GovernanceRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--governance-registry",
+        "0x" + "9".repeat(40),
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "101",
+        "--to-block",
+        "100",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool");
+        },
+        createSource: () => {
+          sourceCreates++;
+          throw new Error("should not read chain");
+        },
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
+    expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(report.activationAuthority).toBe(false);
+    expect(poolCreates).toBe(0);
+    expect(sourceCreates).toBe(0);
+    expect(stderr.join("")).toContain("Phase 13 governance rebuild blocked");
+    expect(stdout.join("")).not.toContain("rpc-secret");
   });
 
   it("blocks Phase 13 governance persist before database transactions when diff authority or config is invalid", async () => {
@@ -19241,16 +19409,20 @@ export_path="../../../../build/exports/production/index.html"
         toBlock: 12_345_999,
         toBlockSource: "argument",
         confirmationDepth: 12,
+        governanceRegistryAddress: deployment.governanceProposalRegistry,
         settlementRegistryAddress: deployment.settlementRegistry,
         titleRegistryAddress: deployment.titleRegistry,
         blockers: [],
       });
+      expect(report.checks).toContain("governance_rebuild_command_ready");
       expect(report.checks).toContain("settlement_rebuild_command_ready");
       expect(report.checks).toContain("title_rebuild_command_ready");
       expect(report.rpcUrlRedacted).toBe("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>");
+      expect(script).toContain("rtk npm run indexer:governance-rebuild");
       expect(script).toContain("rtk npm run indexer:settlement-rebuild");
       expect(script).toContain("rtk npm run indexer:title-rebuild");
+      expect(script).toContain(`--governance-registry ${deployment.governanceProposalRegistry}`);
       expect(script).toContain(`--settlement-registry ${deployment.settlementRegistry}`);
       expect(script).toContain(`--title-registry ${deployment.titleRegistry}`);
       expect(script).toContain("--from-block 12345654 --to-block 12345999 --batch-size 250");

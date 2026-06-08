@@ -17,6 +17,7 @@ export interface Phase21IndexerRebuildScriptReport {
   toBlockSource: "argument" | "rpc_finalized_head" | "missing";
   confirmationDepth: number;
   rpcHeadBlock?: number;
+  governanceRegistryAddress: string;
   settlementRegistryAddress: string;
   titleRegistryAddress: string;
   rpcUrlRedacted: string;
@@ -125,6 +126,7 @@ export async function buildPhase21IndexerRebuildScriptReport(
   if (!runtime.databaseUrl) blockers.push("database_url_missing");
   if (containsRedaction(runtime.rpcUrl)) blockers.push("rpc_url_requires_unredacted_operator_input");
   if (containsRedaction(runtime.databaseUrl)) blockers.push("database_url_requires_unredacted_operator_input");
+  if (!runtime.governanceRegistryAddress) blockers.push("governance_registry_missing");
   if (!runtime.settlementRegistryAddress) blockers.push("settlement_registry_missing");
   if (!runtime.titleRegistryAddress) blockers.push("title_registry_missing");
 
@@ -142,6 +144,7 @@ export async function buildPhase21IndexerRebuildScriptReport(
     toBlockSource,
     confirmationDepth,
     rpcHeadBlock,
+    governanceRegistryAddress: runtime.governanceRegistryAddress,
     settlementRegistryAddress: runtime.settlementRegistryAddress,
     titleRegistryAddress: runtime.titleRegistryAddress,
     rpcUrlRedacted: redactUrl(runtime.rpcUrl),
@@ -151,6 +154,7 @@ export async function buildPhase21IndexerRebuildScriptReport(
         ? [
             "base_sepolia_handoff_ready",
             toBlockSource === "rpc_finalized_head" ? "rpc_finalized_to_block_derived" : "argument_to_block_accepted",
+            "governance_rebuild_command_ready",
             "settlement_rebuild_command_ready",
             "title_rebuild_command_ready",
             "rebuild_script_redacted_report_ready",
@@ -171,6 +175,7 @@ function resolvedRuntime(
 ): {
   rpcUrl: string;
   databaseUrl: string;
+  governanceRegistryAddress: string;
   settlementRegistryAddress: string;
   titleRegistryAddress: string;
   batchSize: number;
@@ -193,6 +198,7 @@ function resolvedRuntime(
       env.DATABASE_URL ??
       handoff.runtimeEnv?.[PHASE08_INDEXER_RUNTIME_ENV_KEYS.databaseUrl] ??
       "",
+    governanceRegistryAddress: contractAddresses[2] ?? "",
     settlementRegistryAddress: handoff.settlementRegistryAddress ?? contractAddresses[3] ?? "",
     titleRegistryAddress: contractAddresses[4] ?? "",
     batchSize: options.batchSize ?? DEFAULT_BATCH_SIZE,
@@ -235,6 +241,9 @@ function renderPowerShellRebuildScript(
     "",
     `$phase21RpcUrl = '${rpc}'`,
     `$phase21DatabaseUrl = '${database}'`,
+    "",
+    "rtk npm run indexer:governance-rebuild -- " +
+      `--rpc-url $phase21RpcUrl --database-url $phase21DatabaseUrl --governance-registry ${report.governanceRegistryAddress} --chain-id ${report.chainId} --from-block ${report.fromBlock} --to-block ${report.toBlock} --batch-size ${runtime.batchSize} --out governance-rebuild-report.json --pretty`,
     "",
     "rtk npm run indexer:settlement-rebuild -- " +
       `--rpc-url $phase21RpcUrl --database-url $phase21DatabaseUrl --settlement-registry ${report.settlementRegistryAddress} --chain-id ${report.chainId} --from-block ${report.fromBlock} --to-block ${report.toBlock} --batch-size ${runtime.batchSize} --out settlement-rebuild-report.json --pretty`,
