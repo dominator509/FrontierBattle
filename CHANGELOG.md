@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 18 Privacy Request Operation
+- Added `telemetry:privacy-operation` for local fixture-only privacy request operation evidence.
+- The tool generates sanitized export entries for export requests and deletion tombstones for deletion requests, while blocking live deletion/export claims from fixture policy.
+- Kept deployed telemetry storage, production identity verification, live deletion/export transaction logs, retention jobs, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Phase 21 Platform Export Evidence Bundle
 - Added `release:godot-platform-evidence` for deterministic review bundles from executed local Godot export reports.
 - The bundle validates selected-target artifact coverage, artifact hashes/sizes, pre-export smoke, production-scene evidence, no secret bundling, and optional Web evidence binding while preserving platform-review blockers as external.

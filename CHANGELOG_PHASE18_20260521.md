@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE18_20260521
 
+## 2026-06-08 - Privacy Request Operation
+- Added `telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts` and `npm run telemetry:privacy-operation`.
+- The operation generates local sanitized export entries or deletion tombstones from approved fixture privacy requests without live production deletion/export authority.
+- Deployed telemetry storage, production identity verification, live transaction logs, retention jobs, and legal/privacy/security approval remain external.
+
 ## Added
 
 - Phase 18 roadmap.

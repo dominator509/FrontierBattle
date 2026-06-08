@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 18 Privacy Request Operation
+- Added `telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts`, `npm run telemetry:privacy-operation`, and `npm run test:telemetry-privacy-operation`.
+- The operation binds Phase 18 privacy request readiness, emits sanitized export entries or deletion tombstones, and blocks fixture live-deletion/live-export claims without production telemetry authority.
+- Extended Vitest and Phase 18/21 validation while keeping deployed telemetry storage, production identity verification, live deletion/export logs, retention jobs, and legal/privacy/security approval external.
+
 ## 2026-06-08 - Platform Export Evidence Bundle
 - Added `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts`, `npm run release:godot-platform-evidence`, and `npm run test:godot-platform-evidence`.
 - The bundle validates executed unsigned Godot export artifacts, target coverage, artifact hashes/sizes, pre-export smoke, production-scene evidence, optional Web evidence binding, and preserved external platform-review blockers without release/canon/settlement authority.

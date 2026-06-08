@@ -206,6 +206,10 @@ import {
   type Phase18PrivacyRequestInput,
 } from "../telemetry/backend/phase18_privacy_request_cli_20260606";
 import {
+  buildPhase18PrivacyRequestOperationReport,
+  runPhase18PrivacyRequestOperationCli,
+} from "../telemetry/backend/phase18_privacy_request_operation_cli_20260608";
+import {
   evaluatePhase18TelemetryRestoreDrill,
   parsePhase18TelemetryRestoreFixture,
   runPhase18TelemetryRestoreDrillCli,
@@ -11080,6 +11084,120 @@ describe("Phase scaffold authority boundaries", () => {
       const rendered = await readFile(reportPath, "utf8");
       expect(rendered).toContain("privacy_request_subject_reports_missing");
       expect(rendered).not.toContain(unsafeMarker);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds Phase 18 privacy request operation export evidence from sanitized fixture records", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+      "utf8",
+    );
+    const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    const report = buildPhase18PrivacyRequestOperationReport(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.privacy_request_operation_report.v1",
+      authority: "non_canonical_local_privacy_request_operation",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionTelemetryAuthority: false,
+      status: "local_operation_ready",
+      requestId: "privacy-export-20260606-001",
+      requestType: "export",
+      matchedReportCount: 2,
+      exportedEntryCount: 2,
+      deletionTombstoneCount: 0,
+      retainedReportCount: 0,
+      blockers: [],
+    });
+    expect(report.exportedEntries).toHaveLength(2);
+    expect(report.exportedEntries[0].messageRedacted).toBe("[REDACTED_MESSAGE_BODY]");
+    expect(report.exportedEntries[0].messageHash).toMatch(/^sha256:/);
+    expect(report.exportedEntries[0].entryHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("privacy_request_readiness_bound");
+    expect(report.checks).toContain("privacy_request_export_entries_built");
+    expect(report.checks).toContain("privacy_request_operation_live_deletion_disabled");
+    expect(report.operationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.externalEvidenceRequired).toContain("deployed_telemetry_store");
+    expect(report.externalEvidenceRequired).toContain("live_deletion_or_export_transaction_log");
+  });
+
+  it("builds Phase 18 privacy request operation deletion tombstones without live production deletion", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+      "utf8",
+    );
+    const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    const deletionFixture: Phase18PrivacyRequestInput = {
+      ...fixture,
+      privacyRequest: {
+        ...fixture.privacyRequest,
+        requestId: "privacy-delete-20260608-001",
+        requestType: "deletion",
+      },
+    };
+    const report = buildPhase18PrivacyRequestOperationReport(deletionFixture);
+
+    expect(report.status).toBe("local_operation_ready");
+    expect(report.requestType).toBe("deletion");
+    expect(report.exportedEntryCount).toBe(0);
+    expect(report.deletionTombstoneCount).toBe(2);
+    expect(report.deletionTombstones.map((entry) => entry.reportId)).toEqual([
+      "phase18-privacy-report-a",
+      "phase18-privacy-report-b",
+    ]);
+    expect(report.deletionTombstones[0].reason).toBe("user_privacy_request");
+    expect(report.deletionTombstones[0].tombstoneHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("privacy_request_deletion_tombstones_built");
+    expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
+  });
+
+  it("runs the Phase 18 privacy request operation CLI and blocks unsafe local operations", async () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json",
+      "utf8",
+    );
+    const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-privacy-operation-"));
+    try {
+      const fixturePath = join(tempDir, "privacy-request.json");
+      const reportPath = join(tempDir, "privacy-operation-report.json");
+      await writeFile(fixturePath, JSON.stringify(fixture), "utf8");
+      const report = await runPhase18PrivacyRequestOperationCli(
+        ["--fixture", fixturePath, "--out", reportPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      const persisted = await readFile(reportPath, "utf8");
+
+      expect(report.status).toBe("local_operation_ready");
+      expect(persisted).toContain("phase18.privacy_request_operation_report.v1");
+      expect(persisted).toContain("non_canonical_local_privacy_request_operation");
+      expect(persisted).not.toContain("Network desync during reconnect");
+
+      const unsafe = {
+        ...fixture,
+        policy: {
+          ...fixture.policy,
+          performsLiveDeletion: true as false,
+        },
+      };
+      await writeFile(fixturePath, JSON.stringify(unsafe), "utf8");
+      const blocked = await runPhase18PrivacyRequestOperationCli(["--fixture", fixturePath], {
+        readText: (path) => readFile(path, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.blockers).toContain("privacy_request:policy_allows_live_deletion_from_fixture");
+      expect(blocked.blockers).toContain("privacy_request_operation_policy_allows_live_deletion");
+      expect(blocked.operationHash).toBeUndefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

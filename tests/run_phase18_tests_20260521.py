@@ -39,6 +39,7 @@ backend = [
     "telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts",
     "telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts",
     "telemetry/backend/phase18_privacy_request_cli_20260606.ts",
+    "telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts",
     "telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts",
     "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json",
     "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
@@ -165,6 +166,19 @@ for marker in [
     "legal_privacy_approval_required_for_production_processing",
 ]:
     assert marker in privacy_request, f"telemetry privacy request CLI missing marker {marker}"
+
+privacy_operation = (ROOT / "telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.privacy_request_operation_report.v1",
+    "non_canonical_local_privacy_request_operation",
+    "productionTelemetryAuthority: false",
+    "privacy_request_export_entries_built",
+    "privacy_request_deletion_tombstones_built",
+    "privacy_request_operation_policy_allows_live_deletion",
+    "live_deletion_or_export_transaction_log",
+    "production_telemetry_store_required_for_live_deletion_or_export",
+]:
+    assert marker in privacy_operation, f"telemetry privacy request operation missing marker {marker}"
 
 restore_fixture = (ROOT / "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json").read_text(encoding="utf-8")
 for marker in [
