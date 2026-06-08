@@ -93,6 +93,8 @@ required = [
     'content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json',
     'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json',
     'networking/transport/phase15_transport_simulation_harness_20260606.ts',
+    'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
+    'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
     'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json',
     'tools/manifest-trust/phase21_manifest_trust_bundle_20260606.ts',
     'content/security-fixtures/phase19_local_security_evidence_package_20260606.json',
@@ -1546,6 +1548,34 @@ for term in [
     'replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority',
 ]:
     assert term in replay_operator_review, f'Phase 15 replay operator review missing term: {term}'
+
+phase10_validator_replay_fixture = (ROOT / 'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json').read_text(encoding='utf-8')
+for term in [
+    'phase15.phase10_validator_replay_fixture.v1',
+    'LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR',
+    'requiresPhase10CombatCommands',
+    'requiresReplayEnforcement',
+    'clientCanSettleCombat',
+    'phase10_clean_multi_objective_replay',
+    'phase10_status_and_nonlethal_replay',
+    'phase10_retreat_impossible_movement_quarantine',
+    'deployed_validator_replay_service_required_for_production',
+]:
+    assert term in phase10_validator_replay_fixture, f'Phase 15 Phase 10 validator replay fixture missing term: {term}'
+
+phase10_validator_replay = (ROOT / 'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.phase10_validator_replay_report.v1',
+    'non_canonical_phase10_validator_replay_harness',
+    'phase10_combat_commands_replayed_into_phase15',
+    'phase15_replay_enforcement_executed',
+    'validator_reward_review_boundary_preserved',
+    'required_phase10_command_families_replayed',
+    'policy_allows_client_combat_settlement',
+    'deployed_validator_replay_service_required_for_production',
+    'settlementAuthority: false',
+]:
+    assert term in phase10_validator_replay, f'Phase 15 Phase 10 validator replay harness missing term: {term}'
 
 hosting_adapter = (ROOT / 'engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd').read_text(encoding='utf-8')
 for term in [

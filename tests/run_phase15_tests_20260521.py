@@ -23,6 +23,7 @@ required = [
     f"content/network-fixtures/dev_network_match_result_phase15_{DATE}.json",
     "content/network-fixtures/dev_high_risk_session_matrix_phase15_20260601.json",
     "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json",
+    "content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json",
 ]
 runtime = [
     "phase15_authoritative_validation_client_20260521.gd",
@@ -41,6 +42,7 @@ ts_files = [
     "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
     "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
+    "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
@@ -182,6 +184,31 @@ for term in [
     "settlementAuthority: false",
 ]:
     assert term in transport_sim, f"transport simulation harness missing term: {term}"
+phase10_validator_replay_fixture = json.loads((ROOT / "content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json").read_text(encoding="utf-8"))
+assert phase10_validator_replay_fixture["schemaVersion"] == "phase15.phase10_validator_replay_fixture.v1"
+assert phase10_validator_replay_fixture["authority"] == "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR"
+assert phase10_validator_replay_fixture["canonicalAuthority"] is False
+assert phase10_validator_replay_fixture["settlementAuthority"] is False
+assert phase10_validator_replay_fixture["validationPolicy"]["requiresPhase10CombatCommands"] is True
+assert phase10_validator_replay_fixture["validationPolicy"]["requiresReplayEnforcement"] is True
+assert phase10_validator_replay_fixture["validationPolicy"]["clientCanSettleCombat"] is False
+assert "deployed_validator_replay_service_required_for_production" in phase10_validator_replay_fixture["externalEvidenceRequired"]
+assert {"selection", "movement", "targeting", "status", "objective", "retreat", "nonlethal"}.issubset(set(phase10_validator_replay_fixture["requiredCommandFamilies"]))
+assert all(command["commandType"].startswith("phase10_") for case in phase10_validator_replay_fixture["cases"] for command in case["commands"])
+phase10_validator_replay = (ROOT / "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.phase10_validator_replay_report.v1",
+    "non_canonical_phase10_validator_replay_harness",
+    "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
+    "phase10_combat_commands_replayed_into_phase15",
+    "phase15_replay_enforcement_executed",
+    "validator_reward_review_boundary_preserved",
+    "required_phase10_command_families_replayed",
+    "deployed_validator_replay_service_required_for_production",
+    "policy_allows_client_combat_settlement",
+    "settlementAuthority: false",
+]:
+    assert term in phase10_validator_replay, f"Phase 10 validator replay harness missing term: {term}"
 settlement = (ROOT / "engine/network-runtime" / f"phase15_settlement_pipeline_client_{DATE}.gd").read_text(encoding="utf-8")
 assert "canonical_change" in settlement and "false" in settlement.lower()
 

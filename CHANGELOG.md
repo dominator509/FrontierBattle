@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 15 Phase 10 Validator Replay Harness
+- Added `network:phase10-validator-replay` for local Phase 10 combat-command replay into Phase 15 anti-cheat enforcement.
+- The report validates deterministic command/replay hashes, Phase 10 command-family coverage, validator-review/quarantine gates, and no client combat-settlement or reward authority.
+- Kept deployed validator replay, real transport transcripts, production anti-cheat service, live risk feeds, settlement execution, and approvals external.
+
 ## 2026-06-08 - Phase 18 Screenshot Permission Rehearsal
 - Added `telemetry:screenshot-permission` for local screenshot attachment consent and permission evidence.
 - The command validates explicit consent, platform permission, redaction-before-export, metadata-only reporting, type/size bounds, omission paths, and raw-image-byte rejection without live screenshot capture.

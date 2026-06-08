@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "phase15.phase10_validator_replay_fixture.v1",
+  "fixtureId": "phase15_phase10_validator_replay_fixture_20260608",
+  "authority": "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhases": ["10", "15"],
+  "validationPolicy": {
+    "requiresPhase10CombatCommands": true,
+    "requiresReplayEnforcement": true,
+    "requiresValidatorReviewForRewards": true,
+    "requiresDeterministicHashes": true,
+    "clientCanSettleCombat": false,
+    "clientCanApplyRewards": false
+  },
+  "session": {
+    "sessionId": "phase15-phase10-validator-replay",
+    "sessionType": "co_op_pve",
+    "participants": ["player-alpha", "player-beta"],
+    "canonManifestHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "rulesetHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "preStateHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "reconnectGraceMs": 30000
+  },
+  "rules": {
+    "allowedCommandTypes": [
+      "phase10_select_unit",
+      "phase10_move_unit",
+      "phase10_forecast_attack",
+      "phase10_apply_status",
+      "phase10_capture_objective",
+      "phase10_attempt_retreat",
+      "phase10_apply_nonlethal_attack"
+    ],
+    "maxMovementDistanceByCommandType": {
+      "phase10_move_unit": 5,
+      "phase10_attempt_retreat": 4
+    },
+    "validCharactersByParticipant": {
+      "player-alpha": ["alpha_scout", "alpha_guard"],
+      "player-beta": ["beta_medic"]
+    }
+  },
+  "requiredCommandFamilies": [
+    "selection",
+    "movement",
+    "targeting",
+    "status",
+    "objective",
+    "retreat",
+    "nonlethal"
+  ],
+  "cases": [
+    {
+      "caseId": "phase10_clean_multi_objective_replay",
+      "phase10EncounterRef": "multi_objective_extract_pressure",
+      "expectedSettlementGate": "validator_review",
+      "expectedEnforcementAction": "allow_validator_review",
+      "expectedCommandFamilies": ["selection", "movement", "targeting", "objective"],
+      "postStateSalt": "clean-objective-preview",
+      "commands": [
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_scout",
+          "commandType": "phase10_select_unit",
+          "family": "selection",
+          "payload": {
+            "unitId": "alpha_scout",
+            "phase10Command": "select_unit"
+          },
+          "clientTimestampMs": 1000
+        },
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_scout",
+          "commandType": "phase10_move_unit",
+          "family": "movement",
+          "payload": {
+            "phase10Command": "move_unit",
+            "from": { "x": 0, "y": 0 },
+            "to": { "x": 2, "y": 1 },
+            "distanceMoved": 3
+          },
+          "clientTimestampMs": 2000
+        },
+        {
+          "participantId": "player-beta",
+          "characterId": "beta_medic",
+          "commandType": "phase10_forecast_attack",
+          "family": "targeting",
+          "payload": {
+            "phase10Command": "forecast_attack",
+            "attackerId": "beta_medic",
+            "targetId": "raider_rifle",
+            "range": 3
+          },
+          "clientTimestampMs": 2500
+        },
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_scout",
+          "commandType": "phase10_capture_objective",
+          "family": "objective",
+          "payload": {
+            "phase10Command": "capture_objective",
+            "objectiveId": "extract_beacon",
+            "progressPreview": 1
+          },
+          "clientTimestampMs": 3200
+        }
+      ]
+    },
+    {
+      "caseId": "phase10_status_and_nonlethal_replay",
+      "phase10EncounterRef": "nonlethal_capture_resolution",
+      "expectedSettlementGate": "validator_review",
+      "expectedEnforcementAction": "allow_validator_review",
+      "expectedCommandFamilies": ["selection", "status", "nonlethal"],
+      "postStateSalt": "status-nonlethal-preview",
+      "commands": [
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_guard",
+          "commandType": "phase10_select_unit",
+          "family": "selection",
+          "payload": {
+            "unitId": "alpha_guard",
+            "phase10Command": "select_unit"
+          },
+          "clientTimestampMs": 4000
+        },
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_guard",
+          "commandType": "phase10_apply_status",
+          "family": "status",
+          "payload": {
+            "phase10Command": "apply_status",
+            "targetId": "raider_rifle",
+            "statusEffect": "suppressed"
+          },
+          "clientTimestampMs": 5200
+        },
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_guard",
+          "commandType": "phase10_apply_nonlethal_attack",
+          "family": "nonlethal",
+          "payload": {
+            "phase10Command": "apply_nonlethal_attack",
+            "targetId": "raider_rifle",
+            "resolutionMode": "nonlethal_capture"
+          },
+          "clientTimestampMs": 6500
+        }
+      ]
+    },
+    {
+      "caseId": "phase10_retreat_impossible_movement_quarantine",
+      "phase10EncounterRef": "retreat_failure_route_cutoff",
+      "expectedSettlementGate": "quarantine",
+      "expectedEnforcementAction": "quarantine_rewards",
+      "expectedCommandFamilies": ["retreat"],
+      "postStateSalt": "retreat-quarantine-preview",
+      "highValueRewardAttempt": true,
+      "commands": [
+        {
+          "participantId": "player-alpha",
+          "characterId": "alpha_scout",
+          "commandType": "phase10_attempt_retreat",
+          "family": "retreat",
+          "payload": {
+            "phase10Command": "attempt_retreat",
+            "from": { "x": 0, "y": 4 },
+            "to": { "x": 6, "y": 4 },
+            "distanceMoved": 6
+          },
+          "clientTimestampMs": 8000
+        }
+      ]
+    }
+  ],
+  "externalEvidenceRequired": [
+    "deployed_validator_replay_service_required_for_production",
+    "real_transport_session_transcripts_required",
+    "production_anti_cheat_service_required",
+    "settlement_execution_required_for_canonical_rewards"
+  ]
+}

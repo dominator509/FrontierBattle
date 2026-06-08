@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 15 Phase 10 Validator Replay Harness
+- Added `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts`, `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json`, `npm run network:phase10-validator-replay`, and `npm run test:phase10-validator-replay`.
+- The harness replays Phase 10 combat command families through Phase 15 anti-cheat replay enforcement, producing deterministic command/replay/report hashes plus validator-review/quarantine gates without client reward or combat-settlement authority.
+- Extended Vitest and Phase 15/21 validation while preserving deployed validator replay, real transport transcripts, production anti-cheat, live risk feeds, settlement execution, and approvals as external evidence.
+
 ## 2026-06-08 - Phase 18 Screenshot Permission Rehearsal
 - Added `telemetry/backend/phase18_screenshot_permission_cli_20260608.ts`, `content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json`, `npm run telemetry:screenshot-permission`, and `npm run test:telemetry-screenshot-permission`.
 - The local report validates consented metadata-only screenshot attachment paths, user/platform omission paths, oversized/raw-byte rejection, existing privacy-triage binding, and no-live-capture/no-raw-storage authority boundaries.

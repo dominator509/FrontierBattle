@@ -25,6 +25,11 @@
 - The command consumes Phase 15 replay-enforcement decisions and emits a non-canonical operator queue for validator review, reward quarantine, replay rejection/escalation, or advisory archival, with privacy-safe telemetry summaries and deterministic queue hashes.
 - Kept deployed anti-cheat service enforcement, real operator staffing/workflow, live validator replay, settlement execution, and legal/security/privacy approval external.
 
+## 2026-06-08 - Phase 10 Validator Replay Harness
+- Added `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json`, `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts`, and `npm run network:phase10-validator-replay`.
+- The local harness converts Phase 10 combat commands into Phase 15 replay evidence, recomputes command/replay hashes, runs existing anti-cheat replay enforcement, and emits validator-review/quarantine gates with deterministic report hashes.
+- Kept deployed validator replay, real transport session transcripts, production anti-cheat enforcement, live risk feeds, settlement execution, and legal/security/privacy approval external.
+
 ## Not Added
 - No production dedicated server.
 - No live matchmaking deployment.

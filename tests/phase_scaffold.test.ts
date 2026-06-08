@@ -154,6 +154,13 @@ import {
   runPhase15ReplayOperatorReviewCli,
 } from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import {
+  evaluatePhase15Phase10ValidatorReplayFixture,
+  parsePhase15Phase10ValidatorReplayFixture,
+  PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH,
+  runPhase15Phase10ValidatorReplayHarnessCli,
+  type Phase15Phase10ValidatorReplayFixture,
+} from "../networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608";
+import {
   evaluatePhase15AccountDeviceSessionRiskPolicy,
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
@@ -7474,6 +7481,89 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.queueItems[0]?.operatorAction).toBe("quarantine_rewards_for_operator_review");
       expect(persisted).toContain("phase15.replay_operator_review_queue.v1");
       expect(persisted).toContain("operator-review-test");
+      expect(stdout).toEqual([]);
+      expect(stderr).toEqual([]);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds a Phase 15 Phase 10 validator replay report from combat commands", () => {
+    const fixture = parsePhase15Phase10ValidatorReplayFixture(
+      readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),
+    );
+    const report = evaluatePhase15Phase10ValidatorReplayFixture(fixture);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.phase10_validator_replay_report.v1",
+      authority: "non_canonical_phase10_validator_replay_harness",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "passed",
+      fixtureId: "phase15_phase10_validator_replay_fixture_20260608",
+      caseCount: 3,
+    });
+    expect(report.coveredCommandFamilies).toEqual([
+      "movement",
+      "nonlethal",
+      "objective",
+      "retreat",
+      "selection",
+      "status",
+      "targeting",
+    ]);
+    expect(report.missingCommandFamilies).toEqual([]);
+    expect(report.checks).toContain("required_phase10_command_families_replayed");
+    expect(report.cases.map((entry) => entry.settlementGate)).toEqual(["validator_review", "validator_review", "quarantine"]);
+    expect(report.cases.every((entry) => entry.commandLogHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.cases.every((entry) => entry.enforcementDecision.clientSettlementAllowed === false)).toBe(true);
+    expect(report.externalEvidenceRequired).toContain("deployed_validator_replay_service_required_for_production");
+  });
+
+  it("blocks Phase 15 Phase 10 validator replay fixtures with missing families or unsafe authority", () => {
+    const fixture = parsePhase15Phase10ValidatorReplayFixture(
+      readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),
+    );
+    const unsafeFixture: Phase15Phase10ValidatorReplayFixture = {
+      ...fixture,
+      canonicalAuthority: true as false,
+      validationPolicy: {
+        ...fixture.validationPolicy,
+        clientCanSettleCombat: true,
+      },
+      requiredCommandFamilies: [...fixture.requiredCommandFamilies, "missing_fixture_family"],
+      externalEvidenceRequired: [],
+    };
+    const report = evaluatePhase15Phase10ValidatorReplayFixture(unsafeFixture);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("fixture_claims_canonical_authority");
+    expect(report.blockers).toContain("policy_allows_client_combat_settlement");
+    expect(report.blockers).toContain("required_phase10_command_families_missing");
+    expect(report.blockers).toContain("external_validator_replay_evidence_boundary_missing");
+    expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("runs the Phase 15 Phase 10 validator replay CLI with persisted output", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase15-phase10-validator-replay-"));
+    const outputPath = join(tempDir, "phase10-validator-replay-report.json");
+    try {
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      const report = await runPhase15Phase10ValidatorReplayHarnessCli(
+        ["--fixture", PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "--out", outputPath, "--pretty"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: (text) => stdout.push(text),
+          stderr: (text) => stderr.push(text),
+        },
+      );
+      const persisted = await readFile(outputPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(persisted).toContain("phase15.phase10_validator_replay_report.v1");
+      expect(persisted).toContain("phase15_phase10_validator_replay_fixture_20260608");
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
     } finally {
