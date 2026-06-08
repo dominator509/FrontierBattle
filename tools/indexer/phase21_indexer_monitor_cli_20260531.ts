@@ -13,6 +13,13 @@ import {
   type Phase21TitlesByOwnerResponseBody,
 } from "../../indexer/api/phase21_title_sync_endpoint_20260604";
 import {
+  PHASE13_GOVERNANCE_PROPOSAL_PATH,
+  PHASE13_GOVERNANCE_SYNC_PATH,
+  PHASE13_GOVERNANCE_VOTES_PATH,
+  type Phase13GovernanceProposalResponseBody,
+  type Phase13GovernanceVotesResponseBody,
+} from "../../indexer/api/phase13_governance_sync_endpoint_20260608";
+import {
   PHASE08_INDEXER_HEALTH_PATH,
   type Phase08IndexerHealthResponseBody,
 } from "../../indexer/observability/phase08_indexer_health_endpoint_20260524";
@@ -46,7 +53,11 @@ export interface Phase21IndexerMonitorReport {
   phase21SettlementSyncLatency?: Phase08IndexerQueryLatencyReport;
   phase21TitleGetLatency?: Phase08IndexerQueryLatencyReport;
   phase21TitlesByOwnerLatency?: Phase08IndexerQueryLatencyReport;
+  phase13GovernanceSyncLatency?: Phase08IndexerQueryLatencyReport;
+  phase13GovernanceProposalLatency?: Phase08IndexerQueryLatencyReport;
+  phase13GovernanceVotesLatency?: Phase08IndexerQueryLatencyReport;
   expectedTitleData?: Phase21ExpectedTitleDataProbeReport;
+  expectedGovernanceData?: Phase21ExpectedGovernanceDataProbeReport;
   alertRouting: Phase08IndexerAlertRoutingResult;
   routedAlertCount: number;
 }
@@ -83,6 +94,16 @@ export interface Phase21ExpectedTitleDataProbeReport {
   warnings: string[];
 }
 
+export interface Phase21ExpectedGovernanceDataProbeReport {
+  proposalId: string;
+  voter?: string;
+  proposalFound: boolean;
+  voteFound: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
 export interface Phase21IndexerMonitorIo {
   requestJson(request: Phase21IndexerMonitorHttpRequest): Promise<Phase21IndexerMonitorHttpResponse>;
   writeText(path: string, text: string): Promise<void>;
@@ -114,6 +135,8 @@ interface ParsedArgs {
   alertMinimumSeverity: Phase18TelemetrySeverity;
   expectedTitleId?: string;
   expectedTitleOwner?: string;
+  expectedGovernanceProposalId?: string;
+  expectedGovernanceVoter?: string;
   outputPath?: string;
   pretty: boolean;
 }
@@ -123,7 +146,7 @@ const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -149,6 +172,8 @@ export async function runPhase21IndexerMonitorCli(
       alertMinimumSeverity: parsed.alertMinimumSeverity,
       expectedTitleId: parsed.expectedTitleId,
       expectedTitleOwner: parsed.expectedTitleOwner,
+      expectedGovernanceProposalId: parsed.expectedGovernanceProposalId,
+      expectedGovernanceVoter: parsed.expectedGovernanceVoter,
     },
     io,
   );
@@ -172,6 +197,8 @@ export async function buildPhase21IndexerMonitorReport(
     alertMinimumSeverity: Phase18TelemetrySeverity;
     expectedTitleId?: string;
     expectedTitleOwner?: string;
+    expectedGovernanceProposalId?: string;
+    expectedGovernanceVoter?: string;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -292,6 +319,56 @@ export async function buildPhase21IndexerMonitorReport(
   });
   telemetryReports.push(phase21TitlesByOwnerProbe.report.telemetry);
 
+  const proposalIdForProbe =
+    input.expectedGovernanceProposalId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
+  const phase13GovernanceSyncProbe = await probeQueryLatency({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE13_GOVERNANCE_SYNC_PATH,
+      body: {
+        chainId: input.chainId,
+        fromVersion: "phase13-governance-empty",
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase13GovernanceSyncProbe.telemetry);
+
+  const phase13GovernanceProposalProbe = await probeQueryLatencyWithBody({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      body: {
+        chainId: input.chainId,
+        proposalId: proposalIdForProbe,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase13GovernanceProposalProbe.report.telemetry);
+
+  const phase13GovernanceVotesProbe = await probeQueryLatencyWithBody({
+    baseUrl,
+    io,
+    request: {
+      method: "POST",
+      path: PHASE13_GOVERNANCE_VOTES_PATH,
+      body: {
+        chainId: input.chainId,
+        proposalId: proposalIdForProbe,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase13GovernanceVotesProbe.report.telemetry);
+
   const expectedTitleData =
     input.expectedTitleId && input.expectedTitleOwner
       ? evaluateExpectedTitleData({
@@ -307,6 +384,22 @@ export async function buildPhase21IndexerMonitorReport(
     warnings.push(...expectedTitleData.warnings);
   } else {
     checks.push("phase21_title_expected_data_optional_not_configured");
+  }
+
+  const expectedGovernanceData = input.expectedGovernanceProposalId
+    ? evaluateExpectedGovernanceData({
+        proposalId: input.expectedGovernanceProposalId,
+        voter: input.expectedGovernanceVoter,
+        proposalBody: phase13GovernanceProposalProbe.body,
+        votesBody: phase13GovernanceVotesProbe.body,
+      })
+    : undefined;
+  if (expectedGovernanceData) {
+    checks.push(...expectedGovernanceData.checks);
+    blockers.push(...expectedGovernanceData.blockers);
+    warnings.push(...expectedGovernanceData.warnings);
+  } else {
+    checks.push("phase13_governance_expected_data_optional_not_configured");
   }
 
   const alertRouting = routePhase08IndexerAlerts({
@@ -327,6 +420,9 @@ export async function buildPhase21IndexerMonitorReport(
   collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncLatency, checks, blockers, warnings);
   collectLatencyStatus("phase21_title_get", phase21TitleGetProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase21_titles_by_owner", phase21TitlesByOwnerProbe.report, checks, blockers, warnings);
+  collectLatencyStatus("phase13_governance_sync", phase13GovernanceSyncProbe, checks, blockers, warnings);
+  collectLatencyStatus("phase13_governance_proposal", phase13GovernanceProposalProbe.report, checks, blockers, warnings);
+  collectLatencyStatus("phase13_governance_votes", phase13GovernanceVotesProbe.report, checks, blockers, warnings);
 
   return {
     schemaVersion: "phase21.indexer_monitor.v1",
@@ -337,6 +433,9 @@ export async function buildPhase21IndexerMonitorReport(
       phase21SettlementSyncLatency.status,
       phase21TitleGetProbe.report.status,
       phase21TitlesByOwnerProbe.report.status,
+      phase13GovernanceSyncProbe.status,
+      phase13GovernanceProposalProbe.report.status,
+      phase13GovernanceVotesProbe.report.status,
     ]),
     targetBaseUrlRedacted: redactUrl(baseUrl),
     settlementValidatorBaseUrlRedacted: settlementValidatorBaseUrl ? redactUrl(settlementValidatorBaseUrl) : undefined,
@@ -349,7 +448,11 @@ export async function buildPhase21IndexerMonitorReport(
     phase21SettlementSyncLatency,
     phase21TitleGetLatency: phase21TitleGetProbe.report,
     phase21TitlesByOwnerLatency: phase21TitlesByOwnerProbe.report,
+    phase13GovernanceSyncLatency: phase13GovernanceSyncProbe,
+    phase13GovernanceProposalLatency: phase13GovernanceProposalProbe.report,
+    phase13GovernanceVotesLatency: phase13GovernanceVotesProbe.report,
     expectedTitleData,
+    expectedGovernanceData,
     alertRouting,
     routedAlertCount: alertRouting.routedAlerts.length,
   };
@@ -513,6 +616,36 @@ function evaluateExpectedTitleData(input: {
   return { titleId, owner, getFound: getFound && ownerMatches, ownerFound, checks, blockers, warnings };
 }
 
+function evaluateExpectedGovernanceData(input: {
+  proposalId: string;
+  voter?: string;
+  proposalBody: unknown;
+  votesBody: unknown;
+}): Phase21ExpectedGovernanceDataProbeReport {
+  const proposalId = input.proposalId.toLowerCase();
+  const voter = input.voter?.toLowerCase();
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon"];
+  const proposalResponse = isGovernanceProposalResponseBody(input.proposalBody) ? input.proposalBody : undefined;
+  const votesResponse = isGovernanceVotesResponseBody(input.votesBody) ? input.votesBody : undefined;
+  const proposalFound =
+    proposalResponse?.found === true && proposalResponse.proposal?.proposalId.toLowerCase() === proposalId;
+  const voteFound =
+    !voter ||
+    (votesResponse?.votes.some((vote) => vote.voter.toLowerCase() === voter && vote.canonicalAuthority === false) ?? false);
+
+  if (!proposalResponse) blockers.push("phase13_expected_governance_proposal_response_invalid");
+  else if (proposalFound) checks.push("phase13_expected_governance_proposal_mirror_visible");
+  else blockers.push("phase13_expected_governance_proposal_mirror_missing");
+
+  if (!votesResponse) blockers.push("phase13_expected_governance_votes_response_invalid");
+  else if (voteFound) checks.push(voter ? "phase13_expected_governance_vote_mirror_visible" : "phase13_governance_votes_probe_valid");
+  else blockers.push("phase13_expected_governance_vote_mirror_missing");
+
+  return { proposalId, voter, proposalFound, voteFound, checks, blockers, warnings };
+}
+
 function collectLatencyStatus(
   prefix: string,
   report: Phase08IndexerQueryLatencyReport,
@@ -553,6 +686,7 @@ function isAuthorityBoundaryWarning(warning: string): boolean {
   return (
     warning === "indexer_monitor_is_not_canonical_chain_or_database_authority" ||
     warning === "phase21_expected_title_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon" ||
     warning === "settlement_validator_is_prebroadcast_not_chain_authority" ||
     warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority"
   );
@@ -587,6 +721,11 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     else if (arg === "--alert-min-severity") parsed.alertMinimumSeverity = parseSeverity(value);
     else if (arg === "--expect-title-id") parsed.expectedTitleId = parseBytes32(value, "expect-title-id");
     else if (arg === "--expect-title-owner") parsed.expectedTitleOwner = parseAddress(value, "expect-title-owner");
+    else if (arg === "--expect-governance-proposal-id") {
+      parsed.expectedGovernanceProposalId = parseBytes32(value, "expect-governance-proposal-id");
+    } else if (arg === "--expect-governance-voter") {
+      parsed.expectedGovernanceVoter = parseAddress(value, "expect-governance-voter");
+    }
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
@@ -597,6 +736,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   }
   if ((parsed.expectedTitleId && !parsed.expectedTitleOwner) || (!parsed.expectedTitleId && parsed.expectedTitleOwner)) {
     throw new CliUsageError("--expect-title-id and --expect-title-owner must be provided together");
+  }
+  if (parsed.expectedGovernanceVoter && !parsed.expectedGovernanceProposalId) {
+    throw new CliUsageError("--expect-governance-voter requires --expect-governance-proposal-id");
   }
   return parsed;
 }
@@ -680,6 +822,33 @@ function isTitlesByOwnerResponseBody(value: unknown): value is Phase21TitlesByOw
     body.endpoint === PHASE21_TITLES_BY_OWNER_PATH &&
     body.canonicalAuthority === false &&
     Array.isArray(body.titles) &&
+    Array.isArray(body.warnings)
+  );
+}
+
+function isGovernanceProposalResponseBody(value: unknown): value is Phase13GovernanceProposalResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase13GovernanceProposalResponseBody>;
+  return (
+    body.authority === "non_canonical_governance_indexer_api" &&
+    body.endpoint === PHASE13_GOVERNANCE_PROPOSAL_PATH &&
+    body.canonicalAuthority === false &&
+    body.activationAuthority === false &&
+    typeof body.found === "boolean" &&
+    Array.isArray(body.warnings)
+  );
+}
+
+function isGovernanceVotesResponseBody(value: unknown): value is Phase13GovernanceVotesResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase13GovernanceVotesResponseBody>;
+  return (
+    body.authority === "non_canonical_governance_indexer_api" &&
+    body.endpoint === PHASE13_GOVERNANCE_VOTES_PATH &&
+    body.canonicalAuthority === false &&
+    body.activationAuthority === false &&
+    typeof body.proposalId === "string" &&
+    Array.isArray(body.votes) &&
     Array.isArray(body.warnings)
   );
 }

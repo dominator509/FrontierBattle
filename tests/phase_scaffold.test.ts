@@ -5917,6 +5917,9 @@ describe("Phase scaffold authority boundaries", () => {
     const calls: Phase21IndexerMonitorHttpRequest[] = [];
     const expectedTitleId = "0x" + "9".repeat(64);
     const expectedTitleOwner = "0x0000000000000000000000000000000000000009";
+    const expectedGovernance = buildReadyPhase13GovernanceIndexerDiff();
+    const expectedGovernanceProposalId = expectedGovernance.changedProposals[0].proposalId;
+    const expectedGovernanceVoter = expectedGovernance.changedVotes[0].vote.voter;
     const report = await buildPhase21IndexerMonitorReport(
       {
         baseUrl: "https://indexer:secret-token@indexer.example/frontier/",
@@ -5928,9 +5931,13 @@ describe("Phase scaffold authority boundaries", () => {
         alertMinimumSeverity: "info",
         expectedTitleId,
         expectedTitleOwner,
+        expectedGovernanceProposalId,
+        expectedGovernanceVoter,
       },
       {
-        now: steppedClock([1_000, 1_040, 2_000, 2_045, 3_000, 3_042, 4_000, 4_043]),
+        now: steppedClock([
+          1_000, 1_040, 2_000, 2_045, 3_000, 3_042, 4_000, 4_043, 5_000, 5_044, 6_000, 6_045, 7_000, 7_046,
+        ]),
         requestJson: async (request) => {
           calls.push(request);
           return monitorResponseForRequest(request, healthReport.telemetry);
@@ -5945,7 +5952,7 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       targetBaseUrlRedacted: "https://<redacted>@indexer.example/frontier",
       settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
-      routedAlertCount: 5,
+      routedAlertCount: 8,
     });
     expect(report.health).toMatchObject({
       endpoint: PHASE08_INDEXER_HEALTH_PATH,
@@ -5958,6 +5965,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.phase21SettlementSyncLatency?.status).toBe("passed");
     expect(report.phase21TitleGetLatency?.status).toBe("passed");
     expect(report.phase21TitlesByOwnerLatency?.status).toBe("passed");
+    expect(report.phase13GovernanceSyncLatency?.status).toBe("passed");
+    expect(report.phase13GovernanceProposalLatency?.status).toBe("passed");
+    expect(report.phase13GovernanceVotesLatency?.status).toBe("passed");
     expect(report.expectedTitleData).toMatchObject({
       titleId: expectedTitleId,
       owner: expectedTitleOwner,
@@ -5967,6 +5977,15 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("phase21_expected_title_mirror_visible");
     expect(report.checks).toContain("phase21_expected_title_owner_mirror_visible");
     expect(report.warnings).toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
+    expect(report.expectedGovernanceData).toMatchObject({
+      proposalId: expectedGovernanceProposalId,
+      voter: expectedGovernanceVoter,
+      proposalFound: true,
+      voteFound: true,
+    });
+    expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+    expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
+    expect(report.warnings).toContain("phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon");
     expect(report.settlementValidatorHealth).toMatchObject({
       endpoint: PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
       statusCode: 200,
@@ -5979,6 +5998,9 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE21_SETTLEMENT_SYNC_PATH,
       PHASE21_TITLE_GET_PATH,
       PHASE21_TITLES_BY_OWNER_PATH,
+      PHASE13_GOVERNANCE_SYNC_PATH,
+      PHASE13_GOVERNANCE_PROPOSAL_PATH,
+      PHASE13_GOVERNANCE_VOTES_PATH,
     ]);
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       "/frontier/phase08/indexer/health",
@@ -5987,12 +6009,21 @@ describe("Phase scaffold authority boundaries", () => {
       "/frontier/phase21/settlement/sync",
       "/frontier/phase21/title/get",
       "/frontier/phase21/title/by-owner",
+      "/frontier/phase13/governance/sync",
+      "/frontier/phase13/governance/proposal",
+      "/frontier/phase13/governance/votes",
     ]);
     expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLE_GET_PATH))?.body).toMatchObject({
       titleId: expectedTitleId,
     });
     expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLES_BY_OWNER_PATH))?.body).toMatchObject({
       owner: expectedTitleOwner,
+    });
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE13_GOVERNANCE_PROPOSAL_PATH))?.body).toMatchObject({
+      proposalId: expectedGovernanceProposalId,
+    });
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE13_GOVERNANCE_VOTES_PATH))?.body).toMatchObject({
+      proposalId: expectedGovernanceProposalId,
     });
     expect(JSON.stringify(report)).not.toContain("secret-token");
     expect(JSON.stringify(report)).not.toContain("validator-secret");
@@ -6056,7 +6087,9 @@ describe("Phase scaffold authority boundaries", () => {
             INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
             SETTLEMENT_VALIDATOR_BASE_URL: "https://validator-user:validator-secret@validator.example",
           },
-          now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013]),
+          now: steppedClock([
+            3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015, 9_000, 9_016,
+          ]),
         },
       );
       const persisted = await readFile(outputPath, "utf8");
@@ -6102,7 +6135,9 @@ describe("Phase scaffold authority boundaries", () => {
         alertMinimumSeverity: "warning",
       },
       {
-        now: steppedClock([1_000, 1_010, 2_000, 2_011]),
+        now: steppedClock([
+          1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015, 7_000, 7_016,
+        ]),
         requestJson: async (request) => {
           if (new URL(request.url).pathname.endsWith(PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH)) {
             return {
@@ -19980,6 +20015,52 @@ function monitorResponseForRequest(
       body: {
         authority: "non_canonical_indexer_api",
         ok: true,
+      },
+    };
+  }
+  if (path.endsWith(PHASE13_GOVERNANCE_SYNC_PATH)) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_SYNC_PATH,
+        diff: buildReadyPhase13GovernanceIndexerDiff(),
+      },
+    };
+  }
+  if (path.endsWith(PHASE13_GOVERNANCE_PROPOSAL_PATH)) {
+    const body = request.body as { proposalId?: string } | undefined;
+    const diff = buildReadyPhase13GovernanceIndexerDiff();
+    const proposal = diff.changedProposals.find((entry) => entry.proposalId === body?.proposalId);
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_PROPOSAL_PATH,
+        proposal,
+        found: proposal !== undefined,
+        canonicalAuthority: false,
+        activationAuthority: false,
+        warnings: ["governance_api_is_rebuildable_not_activation_or_canon"],
+      },
+    };
+  }
+  if (path.endsWith(PHASE13_GOVERNANCE_VOTES_PATH)) {
+    const body = request.body as { proposalId?: string } | undefined;
+    const diff = buildReadyPhase13GovernanceIndexerDiff();
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_governance_indexer_api",
+        endpoint: PHASE13_GOVERNANCE_VOTES_PATH,
+        proposalId: body?.proposalId ?? "",
+        votes: diff.changedVotes.filter((entry) => entry.proposalId === body?.proposalId).map((entry) => entry.vote),
+        canonicalAuthority: false,
+        activationAuthority: false,
+        warnings: ["governance_vote_api_is_rebuildable_not_activation_or_canon"],
       },
     };
   }

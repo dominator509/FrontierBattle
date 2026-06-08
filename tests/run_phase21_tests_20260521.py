@@ -649,16 +649,28 @@ indexer_monitor_tool = (ROOT / 'tools/indexer/phase21_indexer_monitor_cli_202605
 for term in [
     '--expect-title-id',
     '--expect-title-owner',
+    '--expect-governance-proposal-id',
+    '--expect-governance-voter',
     'phase21TitleGetLatency',
     'phase21TitlesByOwnerLatency',
+    'phase13GovernanceSyncLatency',
+    'phase13GovernanceProposalLatency',
+    'phase13GovernanceVotesLatency',
     'expectedTitleData',
+    'expectedGovernanceData',
     'collectLatencyStatus("phase21_title_get"',
     'collectLatencyStatus("phase21_titles_by_owner"',
+    'collectLatencyStatus("phase13_governance_sync"',
+    'collectLatencyStatus("phase13_governance_proposal"',
+    'collectLatencyStatus("phase13_governance_votes"',
     'phase21_expected_title_mirror_visible',
     'phase21_expected_title_owner_mirror_visible',
     'phase21_expected_title_mirror_is_monitor_probe_not_canonical',
+    'phase13_expected_governance_proposal_mirror_visible',
+    'phase13_expected_governance_vote_mirror_visible',
+    'phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon',
 ]:
-    assert term in indexer_monitor_tool, f'indexer monitor missing title expected-data term: {term}'
+    assert term in indexer_monitor_tool, f'indexer monitor missing expected-data term: {term}'
 
 contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts').read_text(encoding='utf-8')
 for term in [

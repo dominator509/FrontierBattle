@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 21 Indexer Monitor Governance Probes
+- Extended `indexer:monitor` with Phase 13 governance sync/proposal/votes latency probes and optional expected proposal/voter mirror checks.
+- Added `test:indexer-monitor` and Phase 21 validation markers for governance monitor coverage.
+- Kept hosted indexer deployment, live governance proposal evidence, production database proof, on-chain activation, moderation/legal approval, and release approval external.
+
 ## 2026-06-08 - Phase 13 Governance Read API And Runtime
 - Added non-canonical Phase 13 governance sync/proposal/votes indexer API endpoints.
 - Mounted the endpoints into the Phase 08 service runtime and real HTTP server, backed by Postgres governance proposal/vote mirrors and live registry-topic polling.

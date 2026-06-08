@@ -12,6 +12,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - Rule: do not treat stale historical gap language as current truth when contradicted by current code, tests, commits, or production-evidence artifacts; do not claim production complete without external evidence.
 
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Indexer Monitor Governance Probes
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 13 governance sync/proposal/votes latency probes alongside health, canon sync, settlement sync, title probes, and optional hosted settlement-validator health checks.
+- Added optional `--expect-governance-proposal-id` / `--expect-governance-voter` monitoring inputs so operators can prove a known rebuildable governance proposal/vote mirror is visible on a local or hosted indexer URL while preserving URL redaction and no canon/activation authority.
+- Added `npm run test:indexer-monitor` and Phase 21 validation markers for the governance monitor surface.
+- Remaining evidence gap after this pass: hosted indexer deployment, deployed monitoring evidence, live governance proposal records, production database evidence, on-chain activation, moderation/legal approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 13 Governance Read API And Runtime
 - Added `indexer/api/phase13_governance_sync_endpoint_20260608.ts`, mounted it into `Phase08IndexerServiceRuntime`, and wired the real Phase 08 HTTP server with `/phase13/governance/sync`, `/phase13/governance/proposal`, and `/phase13/governance/votes`.
 - Added a Postgres-backed governance read model over `phase13_governance_proposals` and `phase13_governance_votes`, plus live HTTP-runtime polling for governance registry topics through the existing Phase 13 event store and governance writer.
