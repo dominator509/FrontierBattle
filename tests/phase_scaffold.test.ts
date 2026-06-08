@@ -539,6 +539,7 @@ import {
   PHASE17_ASSET_IMPORT_FIXTURE_PATH,
   runPhase17AssetImportTranscodeCli,
 } from "../tools/editor/phase17_asset_import_transcode_cli_20260608";
+import { runPhase17CreatorAssetCasCli } from "../tools/editor/phase17_creator_asset_cas_cli_20260608";
 import {
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
@@ -5073,6 +5074,62 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs Phase 17 creator asset CAS upload and fetch rehearsal", async () => {
+    const tempDir = await mkdtemp(join(process.cwd(), ".tmp-phase17-asset-cas-"));
+    try {
+      const outPath = join(tempDir, "asset-cas-report.json");
+      const report = await runPhase17CreatorAssetCasCli(
+        [
+          "--fixture",
+          PHASE17_ASSET_IMPORT_FIXTURE_PATH,
+          "--local-cas",
+          tempDir,
+          "--out",
+          outPath,
+          "--pretty",
+        ],
+        { stdout: () => undefined, stderr: () => undefined },
+      );
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase17.creator_asset_cas_upload.v1",
+        authority: "non_canonical_creator_asset_local_cas_rehearsal",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        activationAuthority: false,
+        productionStorageAuthority: false,
+        status: "passed",
+        uploadedAssetCount: 3,
+        blockedAssetCount: 0,
+        blockers: [],
+      });
+      expect(report.checks).toContain("creator_asset_cas_upload_fetch_verified");
+      expect(report.checks).toContain("creator_asset_cas_production_upload_remains_external");
+      expect(report.externalEvidenceRequired).toContain("production_content_addressed_storage_gateway_required");
+      expect(report.externalEvidenceRequired).toContain("durable_storage_upload_required");
+      expect(report.entries.every((entry) => entry.fetchedHash === entry.normalizedHash)).toBe(true);
+      expect(report.entries.every((entry) => entry.casUri.startsWith("local-cas://phase17/creator-assets/"))).toBe(true);
+      expect(report.entries.every((entry) => entry.casPath.startsWith("<local-cas>"))).toBe(true);
+      expect(report.casManifestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(await readFile(outPath, "utf8")).toContain("phase17.creator_asset_cas_upload.v1");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 17 creator asset CAS before upload when local CAS is missing", async () => {
+    const report = await runPhase17CreatorAssetCasCli(["--fixture", PHASE17_ASSET_IMPORT_FIXTURE_PATH], {
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("local_cas_directory_missing");
+    expect(report.authority).toBe("non_canonical_creator_asset_local_cas_rehearsal");
+    expect(report.productionStorageAuthority).toBe(false);
+    expect(report.checks).toContain("creator_asset_cas_preserves_non_canonical_boundary");
   });
 
   it("runs Phase 17 creator submission bundle through local portal packaging only", async () => {

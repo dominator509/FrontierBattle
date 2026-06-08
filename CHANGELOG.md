@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-08 - Phase 17 Creator Asset CAS
+- Added `creator:asset-cas` for local content-addressed storage upload/fetch rehearsal of imported Phase 17 creator assets.
+- The report writes normalized assets into a local CAS, fetches them back by hash, emits local CAS URIs, redacts local paths, and binds a deterministic CAS manifest hash.
+- Kept production storage gateway/upload, durable storage, CDN/mirror integrity, moderation/legal/IP review, governance activation, on-chain manifest approval, marketplace publishing, and canon authority external.
+
 ## 2026-06-08 - Phase 17 Creator Submission Bundle
 - Added `creator:submission-bundle` for one-shot local operator packaging of Phase 17 creator content validation, asset import rehearsal, and governance handoff.
 - The report binds content, asset-import, governance-handoff, and bundle hashes while preserving no-canon, no-settlement, no-activation, and no-marketplace authority.

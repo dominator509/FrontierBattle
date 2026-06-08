@@ -25,6 +25,7 @@ required = [
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
     "tools/editor/phase17_asset_import_transcode_cli_20260608.ts",
+    "tools/editor/phase17_creator_asset_cas_cli_20260608.ts",
     "tools/editor/phase17_editor_fixture_library_20260606.ts",
     f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json",
     f"content/schemas/content_validation_report_phase17_{DATE}.schema.json",
@@ -139,6 +140,29 @@ for phrase in [
     "activationAuthority: false",
 ]:
     assert phrase in asset_import_cli, f"creator asset import CLI missing {phrase}"
+asset_cas_cli = (ROOT / "tools/editor/phase17_creator_asset_cas_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_asset_cas_upload.v1",
+    "non_canonical_creator_asset_local_cas_rehearsal",
+    "creator_asset_cas_uploaded",
+    "creator_asset_cas_fetch_hash_verified",
+    "creator_asset_cas_upload_fetch_verified",
+    "creator_asset_cas_preserves_non_canonical_boundary",
+    "creator_asset_cas_manifest_hash_bound",
+    "creator_asset_cas_production_upload_remains_external",
+    "source_asset_import_report_not_passed",
+    "local_cas_directory_missing",
+    "production_content_addressed_storage_gateway_required",
+    "durable_storage_upload_required",
+    "cdn_or_mirror_integrity_required",
+    "governance_activation_transaction_required",
+    "on_chain_manifest_approval_required",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+    "productionStorageAuthority: false",
+]:
+    assert phrase in asset_cas_cli, f"creator asset CAS CLI missing {phrase}"
 creator_submission_bundle_cli = (ROOT / "tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts").read_text(encoding="utf-8")
 for phrase in [
     "phase17.creator_submission_bundle.v1",

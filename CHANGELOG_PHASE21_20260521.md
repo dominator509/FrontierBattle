@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-08 - Phase 17 Creator Asset CAS
+- Added `tools/editor/phase17_creator_asset_cas_cli_20260608.ts`, `npm run creator:asset-cas`, and `npm run test:creator-asset-cas`.
+- The command writes normalized imported creator assets into a local content-addressed store, fetches each asset back by hash, emits local CAS URIs plus a deterministic manifest hash, and redacts local CAS paths.
+- Extended Phase 17/21 validation and Vitest coverage while preserving production content-addressed storage gateway/upload, durable storage, CDN/mirror integrity, moderation/legal/IP review, governance activation, on-chain manifest approval, marketplace publishing, and canon authority as external evidence.
+
 ## 2026-06-08 - Phase 17 Creator Submission Bundle
 - Added `tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts`, `npm run creator:submission-bundle`, and `npm run test:creator-submission-bundle`.
 - The command composes creator content validation, local asset import/transcoding rehearsal, and governance handoff into a deterministic non-canonical local submission bundle with content, asset-import, handoff, and bundle hashes.

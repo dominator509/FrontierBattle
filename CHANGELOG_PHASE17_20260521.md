@@ -15,6 +15,7 @@
 - 2026-06-08 follow-up: `creator:governance-handoff` packages ready creator content reports into deterministic non-canonical governance-submission handoff actions for Phase 13 packaging/custody review, identity-wallet review, moderation/legal/IP review, and external governance submission.
 - 2026-06-08 follow-up: `creator:sign-manifest` signs and verifies Phase 17 creator governance handoff hashes with local Ed25519 key files, redacted key reporting, detached signature output, and no canon/settlement/activation authority.
 - 2026-06-08 follow-up: `creator:asset-import` imports and normalizes local safe SVG, JSON, and UTF-8 text creator assets, blocks executable SVG payloads and production-upload authority claims, writes optional staged outputs, and binds content-addressed hashes without canon activation.
+- 2026-06-08 follow-up: `creator:asset-cas` uploads imported normalized creator assets into a local content-addressed store, fetches them back by hash, redacts local CAS paths, and binds a deterministic CAS manifest hash without production storage authority.
 - 2026-06-08 follow-up: `creator:submission-bundle` composes content validation, local asset import rehearsal, and governance handoff into one deterministic local operator bundle with report hashes, external review boundaries, and no canon/settlement/activation/marketplace authority.
 - Phase 17 tests and validation report.
 
@@ -29,7 +30,7 @@
 
 - Production editor GUI.
 - Production mod portal/workshop.
-- Real content-addressed storage gateway.
+- Production content-addressed storage gateway beyond local CAS upload/fetch rehearsal.
 - Real governance transaction submission.
 - Production asset moderation/legal/IP approval and durable storage upload.
 - Live creator identity custody, moderation/legal/IP approval, on-chain activation, and indexer confirmation for creator content.
