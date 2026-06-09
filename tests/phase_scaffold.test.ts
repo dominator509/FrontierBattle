@@ -10327,6 +10327,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.artifactCount).toBe(5);
       expect(report.checks).toContain("godot_export_artifacts_mapped_to_release_manifest");
       expect(report.checks).toContain("godot_web_smoke_bound_to_release_manifest");
+      expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("release_manifest_from_godot_export_written");
       expect(report.blockers).toContain("manifest:release_export_missing:ios");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:android");
@@ -10380,6 +10381,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.status).toBe("ready_for_signature");
       expect(report.checks).toContain("phase19_security_evidence_package_loaded");
       expect(report.checks).toContain("phase19_security_evidence_package_validated_for_release_manifest");
+      expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
       expect(report.blockers).toEqual([]);
       expect(manifest.releaseEvidenceArtifacts).toHaveLength(1);
@@ -10391,6 +10393,49 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(manifest.releaseEvidenceArtifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(manifest.checks).toContain("phase19_security_evidence_bound_to_release_manifest");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks release manifest generation when Godot runtime dependency evidence omits the canon mirror loader", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-runtime-dependency-blocked-"));
+    const godotExportReportPath = join(tempDir, "godot-export.json");
+    const settlementPackagePath = join(tempDir, "settlement-package.json");
+    const manifestOut = join(tempDir, "release-manifest.json");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const exportReport = buildPhase21GodotExportReportFixture(["android"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.productionSceneEvidence!.runtimeDependencies = exportReport.productionSceneEvidence!.runtimeDependencies.filter(
+      (dependency) => dependency.resourcePath !== "res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
+    );
+    try {
+      await writeFile(godotExportReportPath, JSON.stringify(exportReport), "utf8");
+      await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
+
+      const report = await buildPhase21ReleaseManifestFromGodotExportReport(
+        {
+          godotExportReportPath,
+          settlementPackagePath,
+          releaseId: "frontierbattle-runtime-dependency-blocked",
+          version: "0.0.0-phase21",
+          channel: "internal",
+          buildRef: "2dfd7e0",
+          chainId: settlementPackage.chainId,
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          manifestOut,
+          signedTargets: ["android"],
+        },
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+        },
+      );
+
+      expect(report.status).toBe("blocked");
+      expect(report.blockers).toContain(
+        "godot_production_runtime_dependency_required_missing:res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
+      );
+      expect(report.checks).not.toContain("godot_production_runtime_dependencies_required_set_bound");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -14912,6 +14957,7 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/adapters/Phase21IndexerHttpClient.gd");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/runtime/Phase21CanonPackageMirrorLoader.gd");
       expect(report.checks).toContain("godot_production_runtime_dependency_hashed:res://src/runtime/phase21_origin_production_view_20260606.gd");
+      expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
       );
@@ -16137,6 +16183,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_platform_selected_exports_covered");
     expect(report.checks).toContain("godot_platform_export_artifact_bound:android");
     expect(report.checks).toContain("godot_export_production_scene_evidence_bound");
+    expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
     expect(report.checks).toContain("godot_web_evidence_report_ready");
     expect(report.externalPlatformReviewBlockers).toContain("export_signing_evidence_missing:android");
     expect(report.externalPlatformReviewBlockers).toContain("export_artifact_missing:ios");
@@ -17018,6 +17065,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.blockers).toEqual([]);
       expect(report.checks).toContain("release_manifest_bound_to_godot_export_artifacts");
       expect(report.checks).toContain("release_manifest_ready_for_platform_promotion");
+      expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.checks).toContain("signed_artifact_evidence_ready_for_review");
       expect(report.checks).toContain("verification_bundle_bound_to_signed_evidence");
@@ -17429,6 +17477,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.webBrowserSmoke?.status).toBe("passed");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
       expect(report.platformPromotion?.checks).toContain("release_manifest_ready_for_platform_promotion");
+      expect(report.platformPromotion?.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(browserSmoke.status).toBe("passed");
       const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };

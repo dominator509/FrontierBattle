@@ -7,8 +7,9 @@ import {
   type Phase21ReleaseExportManifest,
   type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
-import type {
-  Phase21GodotExportExecutionCliReport,
+import {
+  evaluatePhase21GodotRuntimeDependencyEvidence,
+  type Phase21GodotExportExecutionCliReport,
 } from "./phase21_godot_export_execution_cli_20260531";
 import type { Phase21GodotWebExportSmokeReport } from "./phase21_godot_web_export_smoke_cli_20260605";
 import type { Phase21OnChainSettlementPackage } from "../settlement/phase21_on_chain_settlement_package_20260531";
@@ -205,6 +206,9 @@ function validateGodotExportReport(
   if (report.productionSceneEvidence?.blockers.length) blockers.push("godot_export_production_scene_evidence_has_blockers");
   if (!report.productionSceneEvidence?.contentManifestSha256) blockers.push("godot_export_production_scene_manifest_hash_missing");
   else checks.push("godot_export_production_scene_manifest_hash_bound");
+  const runtimeDependencyEvaluation = evaluatePhase21GodotRuntimeDependencyEvidence(report.productionSceneEvidence?.runtimeDependencies);
+  blockers.push(...runtimeDependencyEvaluation.blockers);
+  checks.push(...runtimeDependencyEvaluation.checks);
   if (!report.preExportSmoke || report.preExportSmoke.blockers.length > 0) blockers.push("godot_export_pre_export_smoke_missing_or_blocked");
   else checks.push("godot_export_pre_export_smoke_bound");
 }

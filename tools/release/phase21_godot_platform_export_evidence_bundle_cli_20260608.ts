@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import type {
-  Phase21GodotExportExecutionCliReport,
+import {
+  evaluatePhase21GodotRuntimeDependencyEvidence,
+  type Phase21GodotExportExecutionCliReport,
 } from "./phase21_godot_export_execution_cli_20260531";
 import type { Phase21PlatformExportArtifact, Phase21PlatformExportTarget } from "./phase21_platform_export_execution_gate_20260526";
 import type { Phase21GodotWebExportEvidenceBundleReport } from "./phase21_godot_web_export_evidence_bundle_cli_20260608";
@@ -250,7 +251,12 @@ function validateProductionSceneEvidence(
   if (report.productionSceneEvidence.canonicalAuthority !== false) blockers.push("godot_export_production_scene_claims_canonical_authority");
   if (report.productionSceneEvidence.settlementAuthority !== false) blockers.push("godot_export_production_scene_claims_settlement_authority");
   if (report.productionSceneEvidence.blockers.length > 0) blockers.push("godot_export_production_scene_has_blockers");
-  else checks.push("godot_export_production_scene_evidence_bound");
+  const runtimeDependencyEvaluation = evaluatePhase21GodotRuntimeDependencyEvidence(report.productionSceneEvidence.runtimeDependencies);
+  blockers.push(...runtimeDependencyEvaluation.blockers);
+  checks.push(...runtimeDependencyEvaluation.checks);
+  if (!blockers.some((blocker) => blocker.startsWith("godot_export_production_scene") || blocker.startsWith("godot_production_runtime_dependency"))) {
+    checks.push("godot_export_production_scene_evidence_bound");
+  }
 }
 
 function validatePreExportSmoke(report: Phase21GodotExportExecutionCliReport, checks: string[], blockers: string[]): void {

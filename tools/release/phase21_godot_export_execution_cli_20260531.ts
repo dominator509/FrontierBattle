@@ -201,7 +201,9 @@ interface ParsedArgs {
 const DEFAULT_PROJECT_PATH = "apps/godot-client/project";
 const DEFAULT_GODOT_BIN = "godot";
 const ALL_EXPORT_TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
-const PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS = [
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
+export const PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS = [
   "res://src/adapters/Phase21IndexerApiAdapter.gd",
   "res://src/adapters/Phase21IndexerHttpClient.gd",
   "res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
@@ -221,6 +223,50 @@ export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
     sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
   },
 ] as const;
+
+export function evaluatePhase21GodotRuntimeDependencyEvidence(
+  dependencies: readonly Phase21GodotRuntimeDependencyEvidence[] | undefined,
+): { checks: string[]; blockers: string[] } {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  if (!Array.isArray(dependencies)) {
+    return { checks, blockers: ["godot_production_runtime_dependencies_missing"] };
+  }
+  const byResourcePath = new Map(dependencies.map((dependency) => [dependency.resourcePath, dependency]));
+  for (const resourcePath of PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS) {
+    const dependency = byResourcePath.get(resourcePath);
+    if (!dependency) {
+      blockers.push(`godot_production_runtime_dependency_required_missing:${resourcePath}`);
+      continue;
+    }
+    if (dependency.present !== true) blockers.push(`godot_production_runtime_dependency_not_present:${resourcePath}`);
+    if (!dependency.sha256 || !SHA256_PATTERN.test(dependency.sha256)) {
+      blockers.push(`godot_production_runtime_dependency_hash_invalid:${resourcePath}`);
+    }
+    if (dependency.canonicalAuthority !== false) {
+      blockers.push(`godot_production_runtime_dependency_claims_canonical_authority:${resourcePath}`);
+    }
+    if (dependency.settlementAuthority !== false) {
+      blockers.push(`godot_production_runtime_dependency_claims_settlement_authority:${resourcePath}`);
+    }
+    if (
+      dependency.present === true &&
+      typeof dependency.sha256 === "string" &&
+      SHA256_PATTERN.test(dependency.sha256) &&
+      dependency.canonicalAuthority === false &&
+      dependency.settlementAuthority === false
+    ) {
+      checks.push(`godot_production_runtime_dependency_required_bound:${resourcePath}`);
+    }
+  }
+  for (const dependency of dependencies) {
+    if (!PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS.includes(dependency.resourcePath as typeof PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS[number])) {
+      blockers.push(`godot_production_runtime_dependency_unexpected:${dependency.resourcePath}`);
+    }
+  }
+  if (blockers.length === 0) checks.push("godot_production_runtime_dependencies_required_set_bound");
+  return { checks, blockers };
+}
 const USAGE = [
   "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--ios-team-id <team>] [--ios-provisioning-profile-uuid <uuid>] [--ios-codesign-identity <identity>] [--out <report.json>] [--pretty]",
   "",
@@ -747,6 +793,9 @@ async function collectProductionSceneExportEvidence(input: {
       }
     }),
   );
+  const runtimeDependencyEvaluation = evaluatePhase21GodotRuntimeDependencyEvidence(runtimeDependencies);
+  checks.push(...runtimeDependencyEvaluation.checks);
+  blockers.push(...runtimeDependencyEvaluation.blockers);
 
   const driftReport = await buildPhase21GodotExportedRuntimeDriftReport({ projectPath: input.projectPath }, input.io);
   const exportedRuntimeDependencies = driftReport.dependencies;

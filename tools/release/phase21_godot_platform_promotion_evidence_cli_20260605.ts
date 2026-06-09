@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import type { Phase21GodotExportExecutionCliReport } from "./phase21_godot_export_execution_cli_20260531";
+import {
+  evaluatePhase21GodotRuntimeDependencyEvidence,
+  type Phase21GodotExportExecutionCliReport,
+} from "./phase21_godot_export_execution_cli_20260531";
 import type { Phase21GodotWebBrowserSmokeReport } from "./phase21_godot_web_browser_smoke_cli_20260605";
 import type { Phase21GodotWebExportSmokeReport } from "./phase21_godot_web_export_smoke_cli_20260605";
 import type {
@@ -176,6 +179,9 @@ function validateGodotExport(
   if (report.blockers.length > 0) blockers.push("godot_export_report_has_blockers");
   if (!report.preExportSmoke || report.preExportSmoke.blockers.length > 0) blockers.push("godot_export_pre_export_smoke_missing_or_blocked");
   if (!report.productionSceneEvidence?.contentManifestSha256) blockers.push("godot_export_scene_manifest_hash_missing");
+  const runtimeDependencyEvaluation = evaluatePhase21GodotRuntimeDependencyEvidence(report.productionSceneEvidence?.runtimeDependencies);
+  blockers.push(...runtimeDependencyEvaluation.blockers);
+  checks.push(...runtimeDependencyEvaluation.checks);
   if (report.artifacts.length > 0) checks.push("godot_export_artifacts_present");
 }
 
