@@ -1,11 +1,11 @@
 ﻿# GAPS_FOR_CODEX.md
 
-## Canonical Reconciliation - 2026-06-08
+## Canonical Reconciliation - 2026-06-09
 
-- Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
+- Reconciliation status: this file is historical context only and is no longer the active executable backlog.
 - Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
 - Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
-- Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
+- Remaining internal work: see phase-specific sections in this file and prioritize executable local gates in `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
 
 

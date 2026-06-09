@@ -1,12 +1,25 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
-## Canonical Reconciliation - 2026-06-08
+## Canonical Reconciliation - 2026-06-09
 
 - Reconciliation status: active backlog and canonical executable source of truth.
 - Active authoritative backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md` (this file).
-- Filled locally: this document already contains the merged Phase 21 fill status, and the 2026-06-08 additions (including dynamic localization discovery and manifest/evidence updates) are represented in the latest delta sections below.
+- Filled locally: this document already contains the merged Phase 21 fill status, and all non-trivial historical gaps that can be executed in this environment were reconciled in the 2026-06-06 and 2026-06-08 delta sections below.
 - Remaining internal work: continue from the `Top Remaining Implementation Gaps` and `Expected Next Fix` sections below.
-- External evidence still required when cited: hosted services, production credentials, audits, legal/privacy/security approvals, and store/platform-signature approvals.
+- External evidence still required when cited: hosted validator/indexer deployments, production credentials, audits, legal/privacy/security approvals, and store/platform-signature approvals.
+
+## 2026-06-09 Consolidated Reconciliation Snapshot
+
+- Canonical status verification: all listed `GAPS_FOR_CODEX*.md` files have been read and kept for historical context with explicit active-backlog pointers to this file.
+- Internal execution gaps we can still code here without external credentials:
+  - No new high-confidence Phase 21 blockers were identified while reconciling existing gaps; existing executable lanes are already represented in local validation, fixture, CLI, and Godot integration surfaces.
+- External evidence dependencies that block production claims:
+  - Hosted validator/indexer services and production transport/relay services.
+  - Production Postgres targets with restore/DR approvals.
+  - Live risk/account/device graph feeds and funded broadcast credentials.
+  - Signed/platform-approved exports and app-store/device certification.
+  - Formal audits, legal/privacy/security approvals, and production release approvals.
+- Documentation action: this section now serves as the active handoff point for gap reconciliation review; historical file sections remain read-only provenance.
 
 
 ## Current Status

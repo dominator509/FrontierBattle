@@ -1,7 +1,7 @@
 # BUILD ROADMAP — PHASE 21 — 20260521
 
 ## Current Position
-Phase 21 is complete. The scaffold/planning roadmap is complete through Codex handoff.
+Phase 21 execution scaffolding is complete through this handoff; gap-document reconciliation is now the current production-readiness control activity.
 
 ## What Phase 21 Delivered
 - Copy-paste-ready Codex handoff prompt.
@@ -17,7 +17,7 @@ Implementation patches, not another planning phase.
 
 ## First Implementation Patch
 ```text
-Patch 01 — Repository hygiene and dependency baseline
+Patch 02 — Evidence operator handoff + external-production evidence readiness
 ```
 
 ## Required Patch Loop

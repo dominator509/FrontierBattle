@@ -1,6 +1,6 @@
 # ROADMAP STATUS — PHASE 21 — 20260521
 
-Phase 21 is complete. The Phase 00–21 planning/scaffold roadmap is complete.
+Phase 21 is complete. Implementation scaffolding is complete through local executable reconciliation.
 
 ## Completed Through
 - Phase 00: Clean-room inventory and project foundation.
@@ -29,11 +29,11 @@ Phase 21 is complete. The Phase 00–21 planning/scaffold roadmap is complete.
 ## Current Work Mode
 No Phase 22 is defined in the current roadmap.
 
-Next work should be treated as:
+Current execution mode remains gap-document reconciliation and external evidence handoff.
 
 ```text
-Implementation Patch 01 — Repository hygiene and dependency baseline
+Implementation Patch 01 -> 02 — Gap-document reconciliation, evidence hardening, and operator runbooks
 ```
 
 ## Current Production Readiness
-Not production-ready. Ready for implementation and validation by Codex or another coding agent using `CODEX_HANDOFF_PROMPT_PHASE21_20260521.md`.
+Not production-ready. Local executable evidence exists for the major production-readiness paths; remaining work is external evidence (deployed services, credentials, audits, approvals, and platform releases).
