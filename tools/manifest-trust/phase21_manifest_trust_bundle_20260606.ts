@@ -241,7 +241,7 @@ function validateTrustedRecord(
   else checks.push("trusted_record_schema_valid");
   if (record.trustRootId !== "local_non_production_test_root") blockers.push("trusted_record_root_not_local_test");
   else checks.push("trusted_record_local_root");
-  if (record.algorithm !== "ed25519_test_fixture") blockers.push("trusted_record_algorithm_not_test_fixture");
+  if (normalizeAlgorithm(record.algorithm) !== "ed25519_test_fixture") blockers.push("trusted_record_algorithm_not_test_fixture");
   else checks.push("trusted_record_test_algorithm");
   if (record.signatureScope !== "manifest_without_trusted_record" && record.signatureScope !== "manifest_payload") {
     blockers.push("trusted_record_scope_invalid");
@@ -280,7 +280,7 @@ function normalizeTrustedRecord(raw: unknown): {
   return {
     schemaVersion: String(record.schemaVersion ?? record.schema_version ?? ""),
     trustRootId: String(record.trustRootId ?? record.trust_root_id ?? ""),
-    algorithm: String(record.algorithm ?? ""),
+    algorithm: normalizeAlgorithm(String(record.algorithm ?? "")),
     signatureScope: String(record.signatureScope ?? record.signature_scope ?? ""),
     signedPayloadHash: String(record.signedPayloadHash ?? record.signed_payload_hash ?? ""),
     publicKey: String(record.publicKey ?? record.public_key ?? ""),
@@ -289,6 +289,11 @@ function normalizeTrustedRecord(raw: unknown): {
     canonicalAuthority: record.canonicalAuthority ?? record.canonical_authority,
     settlementAuthority: record.settlementAuthority ?? record.settlement_authority,
   };
+}
+
+function normalizeAlgorithm(raw: string): string {
+  if (raw === "ed25519-test-fixture") return "ed25519_test_fixture";
+  return raw;
 }
 
 function manifestWithoutTrustedRecord(manifest: Record<string, unknown>): Record<string, unknown> {

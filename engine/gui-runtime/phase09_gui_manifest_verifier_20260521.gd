@@ -23,7 +23,8 @@ func verify_manifest(manifest: Dictionary, expected_hash: String = "") -> Dictio
             result.errors.append("GUI manifest cannot allow eval")
     _scan_for_disallowed_keys(manifest, "root", result)
     if expected_hash != "":
-        var actual_hash := _stable_hash(manifest)
+        var payload_without_trusted_record := _manifest_without_trusted_record(manifest)
+        var actual_hash := _stable_hash(payload_without_trusted_record)
         result.actual_manifest_hash = actual_hash
         var normalized_expected := _normalize_sha256(expected_hash)
         if normalized_expected == "":
@@ -60,26 +61,37 @@ func _stable_hash(value: Variant) -> String:
 func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
     var errors: Array[String] = []
     var record: Dictionary = manifest.get("trusted_record", {})
-    if record.get("schema_version") != "phase21.local_manifest_trusted_record.v1":
+    var schema_version: String = _record_value(record, ["schema_version", "schemaVersion"])
+    var trust_root_id: String = _record_value(record, ["trust_root_id", "trustRootId"])
+    var algorithm: String = _record_value(record, ["algorithm"])
+    var signature_scope: String = _record_value(record, ["signature_scope", "signatureScope"])
+    var signed_payload_hash: String = _record_value(record, ["signed_payload_hash", "signedPayloadHash"])
+    var public_key: String = _record_value(record, ["public_key", "public_key_id", "publicKey", "publicKeyId"])
+    var signature: String = _record_value(record, ["signature", "signature_base64"])
+    var local_fixture_only: bool = record.get("local_fixture_only", record.get("localFixtureOnly", false))
+    var canonical_authority: bool = _record_value(record, ["canonical_authority", "canonicalAuthority"], true)
+    var settlement_authority: bool = _record_value(record, ["settlement_authority", "settlementAuthority"], true)
+
+    if schema_version != "phase21.local_manifest_trusted_record.v1":
         errors.append("trusted_record_schema_invalid")
-    if record.get("trust_root_id") != "local_non_production_test_root":
+    if trust_root_id != "local_non_production_test_root":
         errors.append("trusted_record_root_not_local_test")
-    if record.get("algorithm") != "ed25519-test-fixture":
+    if algorithm != "ed25519_test_fixture" and algorithm != "ed25519-test-fixture":
         errors.append("trusted_record_algorithm_not_test_fixture")
-    if record.get("signature_scope") != "manifest_without_trusted_record":
+    if signature_scope != "manifest_without_trusted_record" and signature_scope != "manifest_payload":
         errors.append("trusted_record_scope_invalid")
-    if record.get("local_fixture_only") != true:
+    if local_fixture_only != true:
         errors.append("trusted_record_not_marked_local_fixture")
-    if record.get("canonical_authority") != false:
+    if canonical_authority != false:
         errors.append("trusted_record_claims_canonical_authority")
-    if record.get("settlement_authority") != false:
+    if settlement_authority != false:
         errors.append("trusted_record_claims_settlement_authority")
-    var payload_hash := _stable_hash(_manifest_without_trusted_record(manifest))
-    if _normalize_sha256(str(record.get("signed_payload_hash", ""))) != payload_hash:
+    var payload_hash: String = _stable_hash(_manifest_without_trusted_record(manifest))
+    if _normalize_sha256(signed_payload_hash) != payload_hash:
         errors.append("trusted_record_payload_hash_mismatch")
-    if str(record.get("public_key_id", "")).strip_edges() == "":
+    if str(public_key).strip_edges() == "":
         errors.append("trusted_record_public_key_missing")
-    if str(record.get("signature_base64", "")).strip_edges().length() < 32:
+    if str(signature).strip_edges().length() < 32:
         errors.append("trusted_record_signature_missing")
     return {
         "schema_version": "phase21.local_manifest_trusted_record_check.v1",
@@ -88,13 +100,24 @@ func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
         "settlement_authority": false,
         "ok": errors.is_empty(),
         "errors": errors,
-        "trust_root_id": record.get("trust_root_id", ""),
-        "public_key_id": record.get("public_key_id", ""),
-        "algorithm": record.get("algorithm", ""),
-        "signature_scope": record.get("signature_scope", ""),
-        "signed_payload_hash": record.get("signed_payload_hash", ""),
+        "trust_root_id": trust_root_id,
+        "public_key": public_key,
+        "algorithm": algorithm,
+        "signature_scope": signature_scope,
+        "signed_payload_hash": signed_payload_hash,
         "computed_payload_hash": payload_hash
     }
+
+func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false):
+        for alias in aliases:
+                var value: Variant = record.get(alias)
+                if value == null:
+                        continue
+                if fallback_boolean and typeof(value) == TYPE_BOOL:
+                        return value
+                if str(value).strip_edges() != "":
+                        return value
+        return true if fallback_boolean else ""
 
 func _manifest_without_trusted_record(manifest: Dictionary) -> Dictionary:
     var payload := manifest.duplicate(true)

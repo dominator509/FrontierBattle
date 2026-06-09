@@ -124,5 +124,17 @@
     "allows_eval": false,
     "authority_boundary": "presentation_only_no_xp_loot_ownership_or_combat_authority"
   },
+  "trusted_record": {
+    "schema_version": "phase21.local_manifest_trusted_record.v1",
+    "trust_root_id": "local_non_production_test_root",
+    "algorithm": "ed25519_test_fixture",
+    "signature_scope": "manifest_without_trusted_record",
+    "signed_payload_hash": "sha256:3e6ae3d49fe71a2dcae13e59aeb5d765b617b055e7c14c6afd8ac55a86352213",
+    "public_key": "spki-base64:MCowBQYDK2VwAyEAMjIVz5m+zyWtO3x+n3Rrbf75WBPxKmT0aG3Jcv1YSD0=",
+    "signature": "C5wA0RszvepNI16d+Oj2sFpR1pr3on45obpTk8O1dbK2NuhecnhDT47NWcY81spEafZoCIT6ALKFLAlzmY6XBg==",
+    "local_fixture_only": true,
+    "canonical_authority": false,
+    "settlement_authority": false
+  },
   "dev_manifest_sha256": "293775a2eb28890ff26605b573f44231ccf5bb3eb578c6d2ec0ca8217bf1f7d0"
 }

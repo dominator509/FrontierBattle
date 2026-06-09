@@ -260,11 +260,15 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 	for pack in manifest.get("asset_packs", []):
 		if not _is_sha256(str(pack.get("content_hash", ""))):
 			errors.append("phase14_visual_asset_pack_hash_invalid:" + str(pack.get("pack_id", "unknown")))
+	var trusted_record_report := _verify_local_trusted_record(manifest)
+	if trusted_record_report.get("ok", false) != true:
+		errors.append("phase14_visual_manifest_trusted_record_invalid")
 	return {
 		"schema_version": "phase14.visual_runtime_summary.v1",
 		"manifest_id": manifest.get("manifest_id", ""),
 		"theme_family": manifest.get("style_tokens", {}).get("theme_family", ""),
 		"presentation_only": boundary.get("presentation_only", false),
+		"trusted_record": trusted_record_report,
 		"canonical_authority": false,
 		"warning_state_count": manifest.get("warning_states", []).size(),
 		"missing_warning_states": missing_warning_states,
@@ -275,6 +279,61 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 		"errors": errors,
 		"ok": errors.is_empty() and missing_warning_states.is_empty()
 	}
+
+func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	var record: Dictionary = manifest.get("trusted_record", {})
+	var schema_version: String = _record_value(record, ["schema_version", "schemaVersion"])
+	var trust_root_id: String = _record_value(record, ["trust_root_id", "trustRootId"])
+	var algorithm: String = _record_value(record, ["algorithm"])
+	var signature_scope: String = _record_value(record, ["signature_scope", "signatureScope"])
+	var signed_payload_hash: String = _record_value(record, ["signed_payload_hash", "signedPayloadHash"])
+	var public_key: String = _record_value(record, ["public_key", "public_key_id", "publicKey", "publicKeyId"])
+	var signature: String = _record_value(record, ["signature", "signature_base64"])
+	var local_fixture_only: bool = record.get("local_fixture_only", record.get("localFixtureOnly", false))
+	var canonical_authority: bool = _record_value(record, ["canonical_authority", "canonicalAuthority"], true)
+	var settlement_authority: bool = _record_value(record, ["settlement_authority", "settlementAuthority"], true)
+	if schema_version != "phase21.local_manifest_trusted_record.v1":
+		errors.append("trusted_record_schema_invalid")
+	if trust_root_id != "local_non_production_test_root":
+		errors.append("trusted_record_root_not_local_test")
+	if algorithm != "ed25519_test_fixture" and algorithm != "ed25519-test-fixture":
+		errors.append("trusted_record_algorithm_not_test_fixture")
+	if signature_scope != "manifest_without_trusted_record" and signature_scope != "manifest_payload":
+		errors.append("trusted_record_scope_invalid")
+	if local_fixture_only != true:
+		errors.append("trusted_record_not_marked_local_fixture")
+	if canonical_authority != false:
+		errors.append("trusted_record_claims_canonical_authority")
+	if settlement_authority != false:
+		errors.append("trusted_record_claims_settlement_authority")
+	var payload_hash := _visual_manifest_payload_hash(manifest)
+	var normalized_signed_payload_hash := _normalize_sha256(signed_payload_hash)
+	if normalized_signed_payload_hash != "" and normalized_signed_payload_hash != payload_hash:
+		errors.append("trusted_record_payload_hash_mismatch")
+	if str(public_key).strip_edges() == "":
+		errors.append("trusted_record_public_key_missing")
+	if str(signature).strip_edges().length() < 32:
+		errors.append("trusted_record_signature_missing")
+	return {
+		"schema_version": "phase14.local_visual_manifest_trusted_record_check.v1",
+		"authority": "LOCAL_VISUAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"ok": errors.is_empty(),
+		"errors": errors,
+		"trust_root_id": trust_root_id,
+		"algorithm": algorithm,
+		"signature_scope": signature_scope,
+		"signed_payload_hash": signed_payload_hash,
+		"computed_payload_hash": payload_hash,
+		"public_key": public_key,
+	}
+
+func _visual_manifest_payload_hash(manifest: Dictionary) -> String:
+	var payload := manifest.duplicate(true)
+	payload.erase("trusted_record")
+	return _stable_hash(payload)
 
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
@@ -330,6 +389,27 @@ func _reviewable_asset_pack_count(asset_packs: Array) -> int:
 		if status == "local_native_review_asset" or status == "externally_approved_production_asset":
 			count += 1
 	return count
+
+func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false):
+	for alias in aliases:
+		var value = record.get(alias)
+		if fallback_boolean and typeof(value) == TYPE_BOOL:
+			return value
+		if str(value).strip_edges() != "":
+			return value
+	return true if fallback_boolean else ""
+
+func _normalize_sha256(value: String) -> String:
+	var normalized := value.strip_edges().to_lower()
+	if normalized.begins_with("sha256:"):
+		normalized = normalized.substr(7)
+	if normalized.length() != 64:
+		return ""
+	for i in range(normalized.length()):
+		var character := normalized.substr(i, 1)
+		if not character in "0123456789abcdef":
+			return ""
+	return "sha256:" + normalized
 
 func _stable_hash(value: Variant) -> String:
 	return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()

@@ -188,7 +188,11 @@
         "authority_boundary": {
           "type": "string"
         }
-      }
+        }
+    },
+    "trusted_record": {
+      "type": "object",
+      "additionalProperties": true
     },
     "dev_manifest_sha256": {
       "type": "string",
