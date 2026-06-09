@@ -1,4 +1,13 @@
-# GAPS FOR CODEX — PHASE 15 VERSION 20260521
+﻿# GAPS FOR CODEX â€” PHASE 15 VERSION 20260521
+
+## Canonical Reconciliation - 2026-06-08
+
+- Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
+- Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
+- Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
+- Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
+- External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
+
 
 ## Phase 21 Reconciliation - 2026-06-06
 
@@ -8,7 +17,7 @@
 - Status update 2026-06-08 Godot WebSocket transport adapter: `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` now provides client-side Godot `WebSocketPeer` transport plumbing for websocket endpoint configuration, connect packets, signed command-frame JSON preparation, relay acknowledgement handling, endpoint redaction, reconnect/replay capability declaration, and production blocker snapshots without canon or settlement authority.
 - Status update 2026-06-08 replay operator review queue: `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review` now generate non-canonical replay-enforcement operator review queues with validator-review, reward-quarantine, replay-rejection/escalation, advisory archive actions, deterministic hashes, and privacy-safe telemetry summaries.
 - Status update 2026-06-08 Phase 10 validator replay harness: `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json`, `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts`, and `npm run network:phase10-validator-replay` now replay Phase 10 combat command families through Phase 15 replay enforcement with deterministic command/replay/report hashes, validator-review/quarantine gates, and no client reward/combat-settlement authority.
-- Status update 2026-06-08 schema validation: `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation` now validate the Phase 15 network session, command, and match-result schema-fixture pairs with Ajv 2020 as part of `release:local` and GitHub CI. This fills the local “real JSON schema library” gap; deployed transport/authentication/validator enforcement remains external evidence.
+- Status update 2026-06-08 schema validation: `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation` now validate the Phase 15 network session, command, and match-result schema-fixture pairs with Ajv 2020 as part of `release:local` and GitHub CI. This fills the local â€œreal JSON schema libraryâ€ gap; deployed transport/authentication/validator enforcement remains external evidence.
 - Still internally fillable: additional transport/signature fixture coverage only when new roadmap-backed command families, session types, or transport adapters are added; the prior missing Godot-side transport adapter is now locally reduced by the WebSocket adapter above.
 - External evidence required: deployed relay/matchmaking/storage services, live validator replay, production anti-cheat enforcement, live account/device/session risk feeds, and real PvP/co-op/high-risk session tests.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
@@ -22,7 +31,7 @@
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE15_20260521.md`
 - Current phase status: Phase 15 complete
-- Next phase: Phase 16 — Decentralized / autonomous hosting model
+- Next phase: Phase 16 â€” Decentralized / autonomous hosting model
 
 ## Current Verified State
 - Phase 06 scaffold validation passed.

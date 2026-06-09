@@ -1,4 +1,13 @@
-# Abandonware Resurrection Project — Phase 16
+﻿# Abandonware Resurrection Project â€” Phase 16
+
+## Canonical Reconciliation - 2026-06-08
+
+- Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
+- Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
+- Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
+- Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
+- External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
+
 
 ## Phase 21 Reconciliation - 2026-06-06
 
@@ -23,7 +32,7 @@
 - Version: `20260521`
 - Phase: `16`
 - Status: Phase 16 complete after this bundle is generated
-- Next phase: Phase 17 — Editor, Modding, Proposal Builder, and Content Pipeline
+- Next phase: Phase 17 â€” Editor, Modding, Proposal Builder, and Content Pipeline
 - Versioning rule: all Phase 16 artifacts use versioned filenames; no unversioned control docs are overwritten.
 
 

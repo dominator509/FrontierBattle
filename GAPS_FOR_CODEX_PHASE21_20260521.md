@@ -1,4 +1,13 @@
-# GAPS FOR CODEX — PHASE 21 — 20260521
+﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
+
+## Canonical Reconciliation - 2026-06-08
+
+- Reconciliation status: active backlog and canonical executable source of truth.
+- Active authoritative backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md` (this file).
+- Filled locally: this document already contains the merged Phase 21 fill status, and the 2026-06-08 additions (including dynamic localization discovery and manifest/evidence updates) are represented in the latest delta sections below.
+- Remaining internal work: continue from the `Top Remaining Implementation Gaps` and `Expected Next Fix` sections below.
+- External evidence still required when cited: hosted services, production credentials, audits, legal/privacy/security approvals, and store/platform-signature approvals.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
@@ -258,6 +267,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `content/visual-fixtures/phase14_native_icon_atlas_20260608.json` with local non-final-art icon coverage for safe, hostile, hardcore, bounty, contraband, at-risk inventory, secure storage, corpse escrow, ghost guardian, canonical, and proposal status concepts.
 - Added `tools/visual/phase14_native_icon_atlas_cli_20260608.ts`, `npm run visual:native-icon-atlas`, and `npm run test:visual-icon-atlas`; the validator blocks missing concepts, final-art/canon/settlement authority claims, color-only display drift, registry key mismatch, missing display rules, or non-local review statuses.
 - Extended the Phase 14 Godot icon registry with `icon_atlas_snapshot()` and Phase 14/21 validation markers. Remaining evidence gap after this pass: externally approved final icon art, production asset hosting/distribution, real-device accessibility review, platform UX review, signed/platform-approved exports, and external approvals remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-08 Phase 21 Repo Localization Catalog Discovery
+- Extended `tools/localization/phase21_repo_localization_catalog_20260606.ts` to discover required localization keys dynamically from active Godot UI source files and canonical content fixtures (phase14 icon atlas and phase17 editor content), preventing catalog drift as content surfaces evolve.
+- Added missing locale entries for newly discovered keys to `content/localization/phase21_repo_en_US_catalog_20260606.json`, `content/localization/phase21_repo_es_ES_catalog_20260606.json`, and `content/localization/phase21_repo_fr_FR_catalog_20260606.json`.
+- Extended evaluator/CLI behavior to report discovered-key inventory and produce stable fallback reports without failing noisily on parse failures.
+- Extended `npm run test:localization` and `npm run test:locale-bundle` pass conditions to include discovered-key coverage validation. Remaining evidence gap after this pass: external localization QA and external approvals remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-08 Phase 11 RPG Balance Matrix
 - Added `content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json` with local non-canonical tutorial, Act I completion, high-risk PvP, late-game story, and noncombat crafting-support tuning cases.

@@ -1,4 +1,13 @@
-# GAPS_FOR_CODEX.md
+﻿# GAPS_FOR_CODEX.md
+
+## Canonical Reconciliation - 2026-06-08
+
+- Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
+- Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
+- Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
+- Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
+- External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
+
 
 ## Phase 21 Reconciliation - 2026-06-06
 
@@ -7,6 +16,11 @@
 - Still internally fillable: only work grounded in the later phase roadmap and architecture should be advanced; do not revive binary/decompilation tasks as production-readiness blockers.
 - External evidence required: any source/legal permission, audit, platform approval, or production release claim that depends on third-party review or credentials.
 - Authoritative active backlog: `GAPS_FOR_CODEX_PHASE21_20260521.md`.
+
+## Phase 21 Reconciliation - 2026-06-08
+
+- Reconciled localization coverage in active gaps: phase14 icon atlas and phase17 creator quest localizations are now discovered dynamically and represented across en_US/es_ES/fr_FR catalogs via `tools/localization/phase21_repo_localization_catalog_20260606.ts` and `npm run test:localization`.
+- Remaining gap nature from this pass remains unchanged: external localization QA, platform text review, and non-local approvals are still external-only evidence.
 
 ## Phase 00 Gaps
 

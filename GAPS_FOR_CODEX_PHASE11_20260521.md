@@ -1,4 +1,13 @@
-# GAPS FOR CODEX — PHASE 11 VERSION 20260521
+﻿# GAPS FOR CODEX â€” PHASE 11 VERSION 20260521
+
+## Canonical Reconciliation - 2026-06-08
+
+- Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
+- Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
+- Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
+- Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
+- External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
+
 
 ## Phase 21 Reconciliation - 2026-06-06
 
@@ -11,7 +20,7 @@
 ## Version Identity
 - Versioned filename: `GAPS_FOR_CODEX_PHASE11_20260521.md`
 - Current phase status: Phase 11 complete
-- Next phase: Phase 12 — Large World + Map System
+- Next phase: Phase 12 â€” Large World + Map System
 
 ## Current Verified State
 - Phase 06 engine scaffold static validation passed.
@@ -34,7 +43,7 @@
 - Status update 2026-06-08: `content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json` and `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` now provide executable local checks for marketplace/shop, land/base, vehicle/mount/ship, locker, and crafting economy/title review paths, including required validator, indexer, TitleRegistry, SettlementRegistry, and no-client-authority boundaries.
 - Status update 2026-06-08: `tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts` and `npm run rpg:economy-operation-handoff` now turn passed economy/title matrix reports into deterministic non-canonical operator handoff packages with marketplace/shop, crafting, title/storage, and mixed economy-title operation classifications, required validator/indexer/TitleRegistry/SettlementRegistry action lists, and source-report authority checks.
 - Status update 2026-06-08: `content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json` and `tools/rpg/phase11_species_readiness_manifest_20260608.ts` now provide executable local checks for every playable canon species against the Phase 06 canon package, covering sidegrade trait/drawback profiles, avatar-rig metadata, equipment compatibility, environment rules, balance-budget caps, Starseed overlay physical-species resolution, deterministic hashes, and no client official-trait/reward/environment authority.
-- Status update 2026-06-08 schema validation: `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation` now validate the Phase 11 RPG character/progression schema-fixture pairs with Ajv 2020 as part of `release:local` and GitHub CI. This fills the local “Build JSON schema validation in CI” gap; production content approval and deployed validator enforcement remain external evidence.
+- Status update 2026-06-08 schema validation: `tools/schema/phase21_schema_fixture_matrix_20260608.ts`, `npm run schema:validate`, and `npm run test:schema-validation` now validate the Phase 11 RPG character/progression schema-fixture pairs with Ajv 2020 as part of `release:local` and GitHub CI. This fills the local â€œBuild JSON schema validation in CIâ€ gap; production content approval and deployed validator enforcement remain external evidence.
 - Remaining work: editor visual polish, externally approved final production balance, deployed validator/indexer review services, anti-cheat replay enforcement, on-chain settlement, and economy integrations.
 - XP/level formulas now have local cap/cadence fixtures but remain provisional scaffold values until production balance approval.
 - Skill tree, class, and species balance now have local legality and modifier fixtures but are not final.
