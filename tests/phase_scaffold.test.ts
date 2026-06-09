@@ -5375,8 +5375,33 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.schemaValidation?.ok).toBe(true);
+    expect(report.schemaValidation?.errors).toEqual([]);
+    expect(report.checks).toContain("library_json_schema_valid");
     expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
     expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
+  });
+
+  it("blocks the Phase 17 editor fixture library CLI when schema validation fails", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase17-editor-fixture-schema-"));
+    try {
+      const invalidPath = join(tempDir, "invalid-editor-fixture-library.json");
+      const baseline = JSON.parse(readFileSync(PHASE17_EDITOR_FIXTURE_LIBRARY_PATH, "utf8")) as Record<string, unknown>;
+      const invalidFixture = { ...baseline, authority: "CANONICAL_EDITOR_FIXTURE_LIBRARY" };
+      await writeFile(invalidPath, `${JSON.stringify(invalidFixture, null, 2)}\n`, "utf8");
+
+      const report = await runPhase17EditorFixtureLibraryCli(["--library", invalidPath], {
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+
+    expect(report.status).toBe("blocked");
+    expect(report.schemaValidation?.ok).toBe(false);
+    expect(report.schemaValidation?.errors).toEqual(expect.arrayContaining(["/authority:const:must be equal to constant"]));
+      expect(report.blockers).toEqual(expect.arrayContaining(["library_schema_validation:/authority:const:must be equal to constant"]));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates Phase 17 creator asset import and transcode rehearsal", async () => {
@@ -6097,6 +6122,9 @@ describe("Phase scaffold authority boundaries", () => {
     const calls: Phase21IndexerMonitorHttpRequest[] = [];
     const expectedTitleId = "0x" + "9".repeat(64);
     const expectedTitleOwner = "0x0000000000000000000000000000000000000009";
+    const expectedSettlementId = "0x" + "7".repeat(64);
+    const expectedEconomyAccount = "0x0000000000000000000000000000000000000007";
+    const expectedEconomyAssetId = "0x" + "8".repeat(64);
     const expectedGovernance = buildReadyPhase13GovernanceIndexerDiff();
     const expectedGovernanceProposalId = expectedGovernance.changedProposals[0].proposalId;
     const expectedGovernanceVoter = expectedGovernance.changedVotes[0].vote.voter;
@@ -6111,6 +6139,10 @@ describe("Phase scaffold authority boundaries", () => {
         alertMinimumSeverity: "info",
         expectedTitleId,
         expectedTitleOwner,
+        expectedSettlementId,
+        expectedEconomyAccount,
+        expectedEconomyAssetId,
+        expectedEconomyBalance: "105",
         expectedGovernanceProposalId,
         expectedGovernanceVoter,
       },
@@ -6132,7 +6164,7 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       targetBaseUrlRedacted: "https://<redacted>@indexer.example/frontier",
       settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
-      routedAlertCount: 8,
+      routedAlertCount: 9,
     });
     expect(report.health).toMatchObject({
       endpoint: PHASE08_INDEXER_HEALTH_PATH,
@@ -6143,6 +6175,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.phase08CanonSyncLatency?.status).toBe("passed");
     expect(report.phase21SettlementSyncLatency?.status).toBe("passed");
+    expect(report.phase21EconomyBalanceLatency?.status).toBe("passed");
     expect(report.phase21TitleGetLatency?.status).toBe("passed");
     expect(report.phase21TitlesByOwnerLatency?.status).toBe("passed");
     expect(report.phase13GovernanceSyncLatency?.status).toBe("passed");
@@ -6154,9 +6187,23 @@ describe("Phase scaffold authority boundaries", () => {
       getFound: true,
       ownerFound: true,
     });
+    expect(report.expectedSettlementData).toMatchObject({
+      settlementId: expectedSettlementId,
+      found: true,
+    });
+    expect(report.expectedEconomyData).toMatchObject({
+      account: expectedEconomyAccount,
+      assetId: expectedEconomyAssetId,
+      expectedBalance: "105",
+      found: true,
+    });
     expect(report.checks).toContain("phase21_expected_title_mirror_visible");
     expect(report.checks).toContain("phase21_expected_title_owner_mirror_visible");
     expect(report.warnings).toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
+    expect(report.checks).toContain("phase21_expected_settlement_mirror_visible");
+    expect(report.checks).toContain("phase21_expected_economy_balance_mirror_visible");
+    expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_monitor_probe_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical");
     expect(report.expectedGovernanceData).toMatchObject({
       proposalId: expectedGovernanceProposalId,
       voter: expectedGovernanceVoter,
@@ -6173,31 +6220,44 @@ describe("Phase scaffold authority boundaries", () => {
       policyLoaded: true,
     });
     expect(report.alertRouting.status).toBe("ready");
-    expect(report.alertRouting.routedAlerts.map((alert) => alert.contextSummary.queryPath).filter(Boolean)).toEqual([
-      PHASE08_VERIFIED_CANON_SYNC_PATH,
-      PHASE21_SETTLEMENT_SYNC_PATH,
-      PHASE21_TITLE_GET_PATH,
-      PHASE21_TITLES_BY_OWNER_PATH,
-      PHASE13_GOVERNANCE_SYNC_PATH,
-      PHASE13_GOVERNANCE_PROPOSAL_PATH,
-      PHASE13_GOVERNANCE_VOTES_PATH,
-    ]);
-    expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
-      "/frontier/phase08/indexer/health",
-      "/ops/phase21/settlement-validator/health",
-      "/frontier/phase08/verified-canon/sync",
-      "/frontier/phase21/settlement/sync",
-      "/frontier/phase21/title/get",
-      "/frontier/phase21/title/by-owner",
-      "/frontier/phase13/governance/sync",
-      "/frontier/phase13/governance/proposal",
-      "/frontier/phase13/governance/votes",
-    ]);
+    expect(report.alertRouting.routedAlerts.map((alert) => alert.contextSummary.queryPath).filter(Boolean)).toEqual(
+      expect.arrayContaining([
+        PHASE08_VERIFIED_CANON_SYNC_PATH,
+        PHASE21_SETTLEMENT_SYNC_PATH,
+        PHASE21_ECONOMY_BALANCE_PATH,
+        PHASE21_TITLE_GET_PATH,
+        PHASE21_TITLES_BY_OWNER_PATH,
+        PHASE13_GOVERNANCE_SYNC_PATH,
+        PHASE13_GOVERNANCE_PROPOSAL_PATH,
+        PHASE13_GOVERNANCE_VOTES_PATH,
+      ]),
+    );
+    expect(calls.map((call) => new URL(call.url).pathname)).toEqual(
+      expect.arrayContaining([
+        "/frontier/phase08/indexer/health",
+        "/ops/phase21/settlement-validator/health",
+        "/frontier/phase08/verified-canon/sync",
+        "/frontier/phase21/settlement/sync",
+        "/frontier/phase21/economy/balance",
+        "/frontier/phase21/title/get",
+        "/frontier/phase21/title/by-owner",
+        "/frontier/phase13/governance/sync",
+        "/frontier/phase13/governance/proposal",
+        "/frontier/phase13/governance/votes",
+      ]),
+    );
     expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLE_GET_PATH))?.body).toMatchObject({
       titleId: expectedTitleId,
     });
     expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_TITLES_BY_OWNER_PATH))?.body).toMatchObject({
       owner: expectedTitleOwner,
+    });
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_ECONOMY_BALANCE_PATH))?.body).toMatchObject({
+      account: expectedEconomyAccount,
+      assetId: expectedEconomyAssetId,
+    });
+    expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE21_SETTLEMENT_SYNC_PATH))?.body).toMatchObject({
+      chainId: 84532,
     });
     expect(calls.find((call) => new URL(call.url).pathname.endsWith(PHASE13_GOVERNANCE_PROPOSAL_PATH))?.body).toMatchObject({
       proposalId: expectedGovernanceProposalId,
@@ -6233,6 +6293,33 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.health.blockers).toEqual(["health_endpoint_not_checked"]);
     expect(report.routedAlertCount).toBe(0);
     expect(calls).toBe(0);
+  });
+
+  it("requires all economy expected probe args", async () => {
+    await expect(
+      runPhase21IndexerMonitorCli(
+        [
+          "--base-url",
+          "https://indexer.example",
+          "--expect-economy-account",
+          "0x0000000000000000000000000000000000000007",
+          "--expect-economy-asset-id",
+          "0x" + "8".repeat(64),
+        ],
+        {
+          env: {},
+          requestJson: async () => {
+            throw new Error("request should not be called");
+          },
+          writeText: async () => undefined,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          now: () => 0,
+        },
+      ),
+    ).rejects.toThrow(
+      "Expected economy balance probe requires --expect-economy-account, --expect-economy-asset-id, and --expect-economy-balance",
+    );
   });
 
   it("runs the indexer monitor CLI with output persistence and target URL redaction", async () => {
@@ -20297,13 +20384,85 @@ function monitorResponseForRequest(
       },
     };
   }
-  if (path.endsWith(PHASE08_VERIFIED_CANON_SYNC_PATH) || path.endsWith(PHASE21_SETTLEMENT_SYNC_PATH)) {
+  if (path.endsWith(PHASE08_VERIFIED_CANON_SYNC_PATH)) {
     return {
       statusCode: 200,
       headers: { "content-type": "application/json" },
       body: {
         authority: "non_canonical_indexer_api",
         ok: true,
+      },
+    };
+  }
+  if (path.endsWith(PHASE21_SETTLEMENT_SYNC_PATH)) {
+    const body = request.body as { chainId?: number } | undefined;
+    const chainId = body?.chainId ?? 0;
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_settlement_indexer_api",
+        endpoint: PHASE21_SETTLEMENT_SYNC_PATH,
+        diff: {
+          schemaVersion: "phase21.settlement_indexer_diff.v1",
+          authority: "non_canonical_settlement_indexer_mirror",
+          chainId,
+          fromVersion: "phase21-settlement-empty",
+          toVersion: `phase21-settlement-${chainId}`,
+          changedSettlements: [
+            {
+              settlementId: "0x" + "7".repeat(64),
+              sessionId: "0x" + "1".repeat(64),
+              settlementKind: "PvPResult",
+              validator: "0x" + "2".repeat(40),
+              finalBalanceRoot: "0x" + "3".repeat(64),
+              participantCount: 2,
+              balanceDeltaCount: 1,
+              sourceBlockNumber: 101,
+              sourceLogIndex: 2,
+              sourceTransactionHash: "0x" + "4".repeat(64),
+              status: "RECORDED",
+              canonicalAuthority: false,
+            },
+          ],
+          changedBalances: [
+            {
+              account: "0x" + "7".repeat(40),
+              assetId: "0x" + "8".repeat(64),
+              balance: "105",
+              lastSettlementId: "0x" + "7".repeat(64),
+              lastReasonHash: "0x" + "9".repeat(64),
+              sourceBlockNumber: 101,
+              sourceLogIndex: 3,
+              canonicalAuthority: false,
+            },
+          ],
+          warnings: ["settlement_indexer_is_rebuildable_not_canonical"],
+        },
+      },
+    };
+  }
+  if (path.endsWith(PHASE21_ECONOMY_BALANCE_PATH)) {
+    const body = request.body as { account?: string; assetId?: string } | undefined;
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: {
+        authority: "non_canonical_settlement_indexer_api",
+        endpoint: PHASE21_ECONOMY_BALANCE_PATH,
+        found: true,
+        balance: {
+          account: body?.account ?? "0x" + "7".repeat(40),
+          assetId: body?.assetId ?? "0x" + "8".repeat(64),
+          balance: "105",
+          lastSettlementId: "0x" + "7".repeat(64),
+          lastReasonHash: "0x" + "9".repeat(64),
+          sourceBlockNumber: 111,
+          sourceLogIndex: 2,
+          canonicalAuthority: false,
+        },
+        canonicalAuthority: false,
+        warnings: ["economy_balance_api_is_rebuildable_not_canonical"],
       },
     };
   }

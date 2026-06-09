@@ -5,7 +5,12 @@ import {
   type Phase08VerifiedCanonSyncHttpRequest,
   type Phase08VerifiedCanonSyncHttpResponse,
 } from "../../indexer/api/phase08_verified_canon_sync_endpoint_20260524";
-import { PHASE21_SETTLEMENT_SYNC_PATH } from "../../indexer/api/phase21_settlement_sync_endpoint_20260531";
+import {
+  PHASE21_ECONOMY_BALANCE_PATH,
+  PHASE21_SETTLEMENT_SYNC_PATH,
+  type Phase21SettlementSyncResponseBody,
+  type Phase21EconomyBalanceResponseBody,
+} from "../../indexer/api/phase21_settlement_sync_endpoint_20260531";
 import {
   PHASE21_TITLES_BY_OWNER_PATH,
   PHASE21_TITLE_GET_PATH,
@@ -51,11 +56,14 @@ export interface Phase21IndexerMonitorReport {
   settlementValidatorHealth?: Phase21SettlementValidatorHealthProbeReport;
   phase08CanonSyncLatency?: Phase08IndexerQueryLatencyReport;
   phase21SettlementSyncLatency?: Phase08IndexerQueryLatencyReport;
+  phase21EconomyBalanceLatency?: Phase08IndexerQueryLatencyReport;
   phase21TitleGetLatency?: Phase08IndexerQueryLatencyReport;
   phase21TitlesByOwnerLatency?: Phase08IndexerQueryLatencyReport;
   phase13GovernanceSyncLatency?: Phase08IndexerQueryLatencyReport;
   phase13GovernanceProposalLatency?: Phase08IndexerQueryLatencyReport;
   phase13GovernanceVotesLatency?: Phase08IndexerQueryLatencyReport;
+  expectedSettlementData?: Phase21ExpectedSettlementDataProbeReport;
+  expectedEconomyData?: Phase21ExpectedEconomyDataProbeReport;
   expectedTitleData?: Phase21ExpectedTitleDataProbeReport;
   expectedGovernanceData?: Phase21ExpectedGovernanceDataProbeReport;
   alertRouting: Phase08IndexerAlertRoutingResult;
@@ -104,6 +112,24 @@ export interface Phase21ExpectedGovernanceDataProbeReport {
   warnings: string[];
 }
 
+export interface Phase21ExpectedSettlementDataProbeReport {
+  settlementId: string;
+  found: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
+export interface Phase21ExpectedEconomyDataProbeReport {
+  account: string;
+  assetId: string;
+  expectedBalance: string;
+  found: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+}
+
 export interface Phase21IndexerMonitorIo {
   requestJson(request: Phase21IndexerMonitorHttpRequest): Promise<Phase21IndexerMonitorHttpResponse>;
   writeText(path: string, text: string): Promise<void>;
@@ -135,6 +161,10 @@ interface ParsedArgs {
   alertMinimumSeverity: Phase18TelemetrySeverity;
   expectedTitleId?: string;
   expectedTitleOwner?: string;
+  expectedSettlementId?: string;
+  expectedEconomyAccount?: string;
+  expectedEconomyAssetId?: string;
+  expectedEconomyBalance?: string;
   expectedGovernanceProposalId?: string;
   expectedGovernanceVoter?: string;
   outputPath?: string;
@@ -146,7 +176,7 @@ const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -172,6 +202,10 @@ export async function runPhase21IndexerMonitorCli(
       alertMinimumSeverity: parsed.alertMinimumSeverity,
       expectedTitleId: parsed.expectedTitleId,
       expectedTitleOwner: parsed.expectedTitleOwner,
+      expectedSettlementId: parsed.expectedSettlementId,
+      expectedEconomyAccount: parsed.expectedEconomyAccount,
+      expectedEconomyAssetId: parsed.expectedEconomyAssetId,
+      expectedEconomyBalance: parsed.expectedEconomyBalance,
       expectedGovernanceProposalId: parsed.expectedGovernanceProposalId,
       expectedGovernanceVoter: parsed.expectedGovernanceVoter,
     },
@@ -197,6 +231,10 @@ export async function buildPhase21IndexerMonitorReport(
     alertMinimumSeverity: Phase18TelemetrySeverity;
     expectedTitleId?: string;
     expectedTitleOwner?: string;
+    expectedSettlementId?: string;
+    expectedEconomyAccount?: string;
+    expectedEconomyAssetId?: string;
+    expectedEconomyBalance?: string;
     expectedGovernanceProposalId?: string;
     expectedGovernanceVoter?: string;
   },
@@ -269,7 +307,7 @@ export async function buildPhase21IndexerMonitorReport(
   });
   telemetryReports.push(phase08CanonSyncLatency.telemetry);
 
-  const phase21SettlementSyncLatency = await probeQueryLatency({
+  const phase21SettlementSyncProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
     request: {
@@ -283,7 +321,7 @@ export async function buildPhase21IndexerMonitorReport(
     warnAfterMs: input.warnAfterMs,
     failAfterMs: input.failAfterMs,
   });
-  telemetryReports.push(phase21SettlementSyncLatency.telemetry);
+  telemetryReports.push(phase21SettlementSyncProbe.report.telemetry);
 
   const titleIdForProbe = input.expectedTitleId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
   const ownerForProbe = input.expectedTitleOwner ?? "0x0000000000000000000000000000000000000000";
@@ -318,6 +356,43 @@ export async function buildPhase21IndexerMonitorReport(
     failAfterMs: input.failAfterMs,
   });
   telemetryReports.push(phase21TitlesByOwnerProbe.report.telemetry);
+
+  const settlementIdForProbe =
+    input.expectedSettlementId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+  const expectedSettlementData = input.expectedSettlementId
+    ? evaluateExpectedSettlementData({
+        settlementId: settlementIdForProbe,
+        settlementSyncBody: phase21SettlementSyncProbe.body,
+      })
+    : undefined;
+  if (expectedSettlementData) {
+    checks.push(...expectedSettlementData.checks);
+    blockers.push(...expectedSettlementData.blockers);
+    warnings.push(...expectedSettlementData.warnings);
+  } else {
+    checks.push("phase21_settlement_expected_data_optional_not_configured");
+  }
+
+  const phase21EconomyBalanceProbe =
+    input.expectedEconomyAccount && input.expectedEconomyAssetId && input.expectedEconomyBalance !== undefined
+      ? await probeQueryLatencyWithBody({
+          baseUrl,
+          io,
+          request: {
+            method: "POST",
+            path: PHASE21_ECONOMY_BALANCE_PATH,
+            body: {
+              chainId: input.chainId,
+              account: input.expectedEconomyAccount,
+              assetId: input.expectedEconomyAssetId,
+            },
+          },
+          warnAfterMs: input.warnAfterMs,
+          failAfterMs: input.failAfterMs,
+        })
+      : undefined;
+  if (phase21EconomyBalanceProbe) telemetryReports.push(phase21EconomyBalanceProbe.report.telemetry);
 
   const proposalIdForProbe =
     input.expectedGovernanceProposalId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
@@ -402,6 +477,22 @@ export async function buildPhase21IndexerMonitorReport(
     checks.push("phase13_governance_expected_data_optional_not_configured");
   }
 
+  const expectedEconomyData = phase21EconomyBalanceProbe
+    ? evaluateExpectedEconomyData({
+        account: input.expectedEconomyAccount!,
+        assetId: input.expectedEconomyAssetId!,
+        expectedBalance: input.expectedEconomyBalance!,
+        economyBalanceBody: phase21EconomyBalanceProbe.body,
+      })
+    : undefined;
+  if (expectedEconomyData) {
+    checks.push(...expectedEconomyData.checks);
+    blockers.push(...expectedEconomyData.blockers);
+    warnings.push(...expectedEconomyData.warnings);
+  } else {
+    checks.push("phase21_economy_expected_data_optional_not_configured");
+  }
+
   const alertRouting = routePhase08IndexerAlerts({
     alertingConfigured: true,
     routes: [
@@ -417,9 +508,14 @@ export async function buildPhase21IndexerMonitorReport(
   blockers.push(...alertRouting.blockers.map((blocker) => `alert:${blocker}`));
   warnings.push(...alertRouting.warnings.map((warning) => `alert:${warning}`));
   collectLatencyStatus("phase08_canon_sync", phase08CanonSyncLatency, checks, blockers, warnings);
-  collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncLatency, checks, blockers, warnings);
+  collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase21_title_get", phase21TitleGetProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase21_titles_by_owner", phase21TitlesByOwnerProbe.report, checks, blockers, warnings);
+  if (phase21EconomyBalanceProbe) {
+    collectLatencyStatus("phase21_economy_balance", phase21EconomyBalanceProbe.report, checks, blockers, warnings);
+  } else {
+    checks.push("phase21_economy_balance_probe_not_configured");
+  }
   collectLatencyStatus("phase13_governance_sync", phase13GovernanceSyncProbe, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_proposal", phase13GovernanceProposalProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_votes", phase13GovernanceVotesProbe.report, checks, blockers, warnings);
@@ -430,9 +526,10 @@ export async function buildPhase21IndexerMonitorReport(
     canonicalAuthority: false,
     status: chooseStatus(blockers, warnings, [
       phase08CanonSyncLatency.status,
-      phase21SettlementSyncLatency.status,
+      phase21SettlementSyncProbe.report.status,
       phase21TitleGetProbe.report.status,
       phase21TitlesByOwnerProbe.report.status,
+      ...(phase21EconomyBalanceProbe ? [phase21EconomyBalanceProbe.report.status] : []),
       phase13GovernanceSyncProbe.status,
       phase13GovernanceProposalProbe.report.status,
       phase13GovernanceVotesProbe.report.status,
@@ -445,12 +542,15 @@ export async function buildPhase21IndexerMonitorReport(
     health,
     settlementValidatorHealth,
     phase08CanonSyncLatency,
-    phase21SettlementSyncLatency,
+    phase21SettlementSyncLatency: phase21SettlementSyncProbe.report,
+    phase21EconomyBalanceLatency: phase21EconomyBalanceProbe?.report,
     phase21TitleGetLatency: phase21TitleGetProbe.report,
     phase21TitlesByOwnerLatency: phase21TitlesByOwnerProbe.report,
     phase13GovernanceSyncLatency: phase13GovernanceSyncProbe,
     phase13GovernanceProposalLatency: phase13GovernanceProposalProbe.report,
     phase13GovernanceVotesLatency: phase13GovernanceVotesProbe.report,
+    expectedSettlementData,
+    expectedEconomyData,
     expectedTitleData,
     expectedGovernanceData,
     alertRouting,
@@ -616,6 +716,58 @@ function evaluateExpectedTitleData(input: {
   return { titleId, owner, getFound: getFound && ownerMatches, ownerFound, checks, blockers, warnings };
 }
 
+function evaluateExpectedSettlementData(input: {
+  settlementId: string;
+  settlementSyncBody: unknown;
+}): Phase21ExpectedSettlementDataProbeReport {
+  const settlementId = input.settlementId.toLowerCase();
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["phase21_expected_settlement_mirror_is_monitor_probe_not_canonical"];
+  const settlementResponse = isPhase21SettlementSyncResponseBody(input.settlementSyncBody) ? input.settlementSyncBody : undefined;
+  const diff = settlementResponse?.diff;
+  const changedSettlements = diff?.changedSettlements ?? [];
+  const found = changedSettlements.some(
+    (entry) =>
+      typeof entry === "object" &&
+      entry !== null &&
+      "settlementId" in entry &&
+      String(entry.settlementId).toLowerCase() === settlementId,
+  );
+  if (!settlementResponse) blockers.push("phase21_expected_settlement_response_invalid");
+  else if (found) checks.push("phase21_expected_settlement_mirror_visible");
+  else blockers.push("phase21_expected_settlement_mirror_missing");
+  return { settlementId, found, checks, blockers, warnings };
+}
+
+function evaluateExpectedEconomyData(input: {
+  account: string;
+  assetId: string;
+  expectedBalance: string;
+  economyBalanceBody: unknown;
+}): Phase21ExpectedEconomyDataProbeReport {
+  const account = input.account.toLowerCase();
+  const assetId = input.assetId.toLowerCase();
+  const expectedBalance = input.expectedBalance;
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings = ["phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical"];
+  const economyBalanceResponse = isPhase21EconomyBalanceResponseBody(input.economyBalanceBody)
+    ? input.economyBalanceBody
+    : undefined;
+  const balance = economyBalanceResponse?.balance;
+  const found =
+    economyBalanceResponse?.found === true &&
+    balance !== undefined &&
+    balance.account.toLowerCase() === account &&
+    balance.assetId.toLowerCase() === assetId &&
+    balance.balance === expectedBalance;
+  if (!economyBalanceResponse) blockers.push("phase21_expected_economy_balance_response_invalid");
+  else if (found) checks.push("phase21_expected_economy_balance_mirror_visible");
+  else blockers.push("phase21_expected_economy_balance_mirror_missing");
+  return { account, assetId, expectedBalance, found, checks, blockers, warnings };
+}
+
 function evaluateExpectedGovernanceData(input: {
   proposalId: string;
   voter?: string;
@@ -686,6 +838,8 @@ function isAuthorityBoundaryWarning(warning: string): boolean {
   return (
     warning === "indexer_monitor_is_not_canonical_chain_or_database_authority" ||
     warning === "phase21_expected_title_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_settlement_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical" ||
     warning === "phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon" ||
     warning === "settlement_validator_is_prebroadcast_not_chain_authority" ||
     warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority"
@@ -721,6 +875,10 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     else if (arg === "--alert-min-severity") parsed.alertMinimumSeverity = parseSeverity(value);
     else if (arg === "--expect-title-id") parsed.expectedTitleId = parseBytes32(value, "expect-title-id");
     else if (arg === "--expect-title-owner") parsed.expectedTitleOwner = parseAddress(value, "expect-title-owner");
+    else if (arg === "--expect-settlement-id") parsed.expectedSettlementId = parseBytes32(value, "expect-settlement-id");
+    else if (arg === "--expect-economy-account") parsed.expectedEconomyAccount = parseAddress(value, "expect-economy-account");
+    else if (arg === "--expect-economy-asset-id") parsed.expectedEconomyAssetId = parseBytes32(value, "expect-economy-asset-id");
+    else if (arg === "--expect-economy-balance") parsed.expectedEconomyBalance = parseUnsignedIntegerString(value, "expect-economy-balance");
     else if (arg === "--expect-governance-proposal-id") {
       parsed.expectedGovernanceProposalId = parseBytes32(value, "expect-governance-proposal-id");
     } else if (arg === "--expect-governance-voter") {
@@ -734,6 +892,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   if (parsed.failAfterMs < parsed.warnAfterMs) {
     throw new CliUsageError("fail-after-ms must be greater than or equal to warn-after-ms");
   }
+  validateExpectedProbeArgs(parsed);
   if ((parsed.expectedTitleId && !parsed.expectedTitleOwner) || (!parsed.expectedTitleId && parsed.expectedTitleOwner)) {
     throw new CliUsageError("--expect-title-id and --expect-title-owner must be provided together");
   }
@@ -772,6 +931,24 @@ function parseAddress(value: string, name: string): string {
   const normalized = value.toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(normalized)) throw new CliUsageError(`${name} must be a 0x address`);
   return normalized;
+}
+
+function parseUnsignedIntegerString(value: string, name: string): string {
+  if (!/^(0|[1-9][0-9]*)$/.test(value)) throw new CliUsageError(`${name} must be an unsigned integer`);
+  return value;
+}
+
+function validateExpectedProbeArgs(parsed: ParsedArgs): void {
+  const economyValues = [
+    parsed.expectedEconomyAccount,
+    parsed.expectedEconomyAssetId,
+    parsed.expectedEconomyBalance,
+  ].filter((value) => value !== undefined);
+  if (economyValues.length > 0 && economyValues.length !== 3) {
+    throw new CliUsageError(
+      "Expected economy balance probe requires --expect-economy-account, --expect-economy-asset-id, and --expect-economy-balance",
+    );
+  }
 }
 
 function isHealthResponseBody(value: unknown): value is Phase08IndexerHealthResponseBody {
@@ -850,6 +1027,46 @@ function isGovernanceVotesResponseBody(value: unknown): value is Phase13Governan
     typeof body.proposalId === "string" &&
     Array.isArray(body.votes) &&
     Array.isArray(body.warnings)
+  );
+}
+
+function isPhase21SettlementSyncResponseBody(value: unknown): value is Phase21SettlementSyncResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase21SettlementSyncResponseBody>;
+  return (
+    body.authority === "non_canonical_settlement_indexer_api" &&
+    body.endpoint === PHASE21_SETTLEMENT_SYNC_PATH &&
+    typeof body.diff === "object" &&
+    body.diff !== null &&
+    Array.isArray(body.diff.changedSettlements) &&
+    Array.isArray(body.diff.changedBalances)
+  );
+}
+
+function isPhase21EconomyBalanceResponseBody(value: unknown): value is Phase21EconomyBalanceResponseBody {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Partial<Phase21EconomyBalanceResponseBody>;
+  return (
+    body.authority === "non_canonical_settlement_indexer_api" &&
+    body.endpoint === PHASE21_ECONOMY_BALANCE_PATH &&
+    typeof body.found === "boolean" &&
+    body.canonicalAuthority === false &&
+    Array.isArray(body.warnings) &&
+    (body.found === false || (body.balance !== undefined && isPhase21EconomyBalance(body.balance)))
+  );
+}
+
+function isPhase21EconomyBalance(value: unknown): value is {
+  account: string;
+  assetId: string;
+  balance: string;
+} {
+  if (!value || typeof value !== "object") return false;
+  const balance = value as Partial<{ account: string; assetId: string; balance: string }>;
+  return (
+    /^0x[0-9a-f]{40}$/.test(typeof balance.account === "string" ? balance.account : "") &&
+    /^0x[0-9a-f]{64}$/.test(typeof balance.assetId === "string" ? balance.assetId : "") &&
+    typeof balance.balance === "string"
   );
 }
 

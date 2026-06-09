@@ -8,6 +8,11 @@
 - Remaining internal work: see phase-specific sections in this file and prioritize executable local gates in `GAPS_FOR_CODEX_PHASE21_20260521.md`.
 - External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
 
+## 2026-06-09 Evidence Sweep
+
+- Reconciled all `GAPS_FOR_CODEX_PHASE*.md` files against current Phase 21 implementation evidence.
+- No additional executable local gaps were introduced by this sweep; remaining blockers are external evidence dependencies.
+- `GAPS_FOR_CODEX_PHASE21_20260521.md` remains the source of truth for prioritized remaining implementation.
 
 ## Phase 21 Reconciliation - 2026-06-06
 

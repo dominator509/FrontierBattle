@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "editor_fixture_library_phase17_20260606.schema.json",
+  "title": "Phase 17 Editor Fixture Library",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "authority",
+    "canonicalAuthority",
+    "settlementAuthority",
+    "activationAuthority",
+    "validationPolicy",
+    "projectFixtures",
+    "mapDrafts",
+    "questDrafts",
+    "itemDrafts",
+    "editorSurfaceFixtures",
+    "blockedModuleFixtures"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "phase17.editor_fixture_library.v1"
+    },
+    "libraryId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authority": {
+      "const": "LOCAL_EDITOR_FIXTURE_LIBRARY_NOT_CANONICAL"
+    },
+    "canonicalAuthority": {
+      "const": false
+    },
+    "settlementAuthority": {
+      "const": false
+    },
+    "activationAuthority": {
+      "const": false
+    },
+    "validationPolicy": {
+      "type": "object",
+      "required": [
+        "requiresProjectFixture",
+        "requiresMapRiskWarningCoverage",
+        "requiresQuestRewardBoundaryCoverage",
+        "requiresItemBalanceCoverage",
+        "requiresEditorSurfaceCoverage",
+        "rejectsExecutableScripts",
+        "rejectsAuthorityClaims",
+        "clientCanActivateCanon",
+        "clientCanGrantRewards",
+        "clientCanSettleOwnership"
+      ],
+      "properties": {
+        "requiresProjectFixture": { "type": "boolean" },
+        "requiresMapRiskWarningCoverage": { "type": "boolean" },
+        "requiresQuestRewardBoundaryCoverage": { "type": "boolean" },
+        "requiresItemBalanceCoverage": { "type": "boolean" },
+        "requiresEditorSurfaceCoverage": { "type": "boolean" },
+        "rejectsExecutableScripts": { "type": "boolean" },
+        "rejectsAuthorityClaims": { "type": "boolean" },
+        "clientCanActivateCanon": { "type": "boolean" },
+        "clientCanGrantRewards": { "type": "boolean" },
+        "clientCanSettleOwnership": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "projectFixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "displayName",
+          "creatorId",
+          "expectedCanonStatus",
+          "expectedWarning",
+          "fixtureHash"
+        ],
+        "properties": {
+          "projectId": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1 },
+          "creatorId": { "type": "string", "minLength": 1 },
+          "expectedCanonStatus": {
+            "type": "string",
+            "const": "draft"
+          },
+          "expectedWarning": { "type": "string", "minLength": 1 },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "mapDrafts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "regionId",
+          "chunkIds",
+          "safetyTags",
+          "travelWarnings",
+          "encounterAnchors",
+          "expectedRequiresRiskWarning",
+          "fixtureHash"
+        ],
+        "properties": {
+          "caseId": { "type": "string", "minLength": 1 },
+          "regionId": { "type": "string", "minLength": 1 },
+          "chunkIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "safetyTags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "travelWarnings": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "encounterAnchors": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "expectedRequiresRiskWarning": { "type": "boolean" },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "questDrafts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "questId",
+          "titleKey",
+          "dialogueNodes",
+          "rewardPolicy",
+          "expectedUnsafeRewardAuthority",
+          "fixtureHash"
+        ],
+        "properties": {
+          "caseId": { "type": "string", "minLength": 1 },
+          "questId": { "type": "string", "minLength": 1 },
+          "titleKey": { "type": "string", "minLength": 1 },
+          "dialogueNodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["nodeId", "speakerId", "localizationKey", "nextNodeIds"],
+              "properties": {
+                "nodeId": { "type": "string", "minLength": 1 },
+                "speakerId": { "type": "string", "minLength": 1 },
+                "localizationKey": { "type": "string", "minLength": 1 },
+                "nextNodeIds": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "rewardPolicy": { "type": "string" },
+          "expectedUnsafeRewardAuthority": { "type": "boolean" },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "itemDrafts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "itemId",
+          "rarity",
+          "techTags",
+          "powerBudget",
+          "drawbacks",
+          "transferable",
+          "expectedHasBalanceShape",
+          "fixtureHash"
+        ],
+        "properties": {
+          "caseId": { "type": "string", "minLength": 1 },
+          "itemId": { "type": "string", "minLength": 1 },
+          "rarity": { "type": "string", "minLength": 1 },
+          "techTags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "powerBudget": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "drawbacks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "transferable": { "type": "boolean" },
+          "expectedHasBalanceShape": { "type": "boolean" },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "editorSurfaceFixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["surfaceId", "requiredControls", "requiredChecks", "fixtureHash"],
+        "properties": {
+          "surfaceId": { "type": "string", "minLength": 1 },
+          "requiredControls": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "requiredChecks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "blockedModuleFixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "moduleType",
+          "moduleId",
+          "contentHash",
+          "executableScript",
+          "canonicalAuthority",
+          "settlementAuthority",
+          "expectedBlockers",
+          "fixtureHash"
+        ],
+        "properties": {
+          "caseId": { "type": "string", "minLength": 1 },
+          "moduleType": { "type": "string", "minLength": 1 },
+          "moduleId": { "type": "string", "minLength": 1 },
+          "contentHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+          "executableScript": { "type": "boolean" },
+          "canonicalAuthority": { "type": "boolean" },
+          "settlementAuthority": { "type": "boolean" },
+          "expectedBlockers": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "fixtureHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

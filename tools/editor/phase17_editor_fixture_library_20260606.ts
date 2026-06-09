@@ -1,3 +1,5 @@
+import Ajv2020, { type ErrorObject } from "ajv/dist/2020";
+import type { AnySchema } from "ajv";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -11,6 +13,8 @@ import {
 
 export const PHASE17_EDITOR_FIXTURE_LIBRARY_PATH =
   "content/mod-fixtures/phase17_editor_fixture_library_20260606.json";
+export const PHASE17_EDITOR_FIXTURE_LIBRARY_SCHEMA_PATH =
+  "content/schemas/editor_fixture_library_phase17_20260606.schema.json";
 
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const REQUIRED_SURFACES = ["map_editor", "quest_dialogue_editor", "item_editor", "proposal_review"] as const;
@@ -118,6 +122,14 @@ export interface Phase17EditorFixtureLibraryReport {
   warnings: string[];
   checks: string[];
   libraryHash?: string;
+  schemaValidation?: Phase17EditorFixtureLibrarySchemaValidationReport;
+}
+
+export interface Phase17EditorFixtureLibrarySchemaValidationReport {
+  schemaPath: string;
+  ok: boolean;
+  errorCount: number;
+  errors: string[];
 }
 
 export function parsePhase17EditorFixtureLibrary(text: string): Phase17EditorFixtureLibrary {
@@ -131,9 +143,16 @@ export function parsePhase17EditorFixtureLibrary(text: string): Phase17EditorFix
 export function evaluatePhase17EditorFixtureLibrary(
   library: Phase17EditorFixtureLibrary,
   libraryPath = PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
+  schemaValidation?: Phase17EditorFixtureLibrarySchemaValidationReport,
 ): Phase17EditorFixtureLibraryReport {
   const blockers: string[] = [];
   const checks: string[] = [];
+  const resolvedSchemaValidation = schemaValidation ?? {
+    schemaPath: PHASE17_EDITOR_FIXTURE_LIBRARY_SCHEMA_PATH,
+    ok: true,
+    errorCount: 0,
+    errors: [],
+  };
   const warnings = ["editor_fixture_library_is_local_non_canonical_coverage"];
   const projectFixtures = Array.isArray(library.projectFixtures) ? library.projectFixtures : [];
   const mapDrafts = Array.isArray(library.mapDrafts) ? library.mapDrafts : [];
@@ -152,6 +171,11 @@ export function evaluatePhase17EditorFixtureLibrary(
   else checks.push("library_non_settlement");
   if (library.activationAuthority !== false) blockers.push("library_claims_activation_authority");
   else checks.push("library_non_activation");
+  if (!resolvedSchemaValidation.ok) {
+    blockers.push(...resolvedSchemaValidation.errors.map((error) => `library_schema_validation:${error}`));
+  } else {
+    checks.push("library_json_schema_valid");
+  }
 
   if (library.validationPolicy?.requiresProjectFixture !== true) blockers.push("policy_missing_project_fixture");
   if (library.validationPolicy?.requiresMapRiskWarningCoverage !== true) blockers.push("policy_missing_map_risk_warning");
@@ -222,6 +246,7 @@ export function evaluatePhase17EditorFixtureLibrary(
     blockers: uniqueBlockers,
     warnings,
     checks: [...new Set(checks)],
+    schemaValidation: resolvedSchemaValidation,
     libraryHash: stableHash(library),
   };
 }
@@ -243,7 +268,9 @@ export async function runPhase17EditorFixtureLibraryCli(
   const stderr = io.stderr ?? ((text) => process.stderr.write(text));
   try {
     const library = parsePhase17EditorFixtureLibrary(await readText(libraryPath));
-    const report = evaluatePhase17EditorFixtureLibrary(library, libraryPath);
+    const schemaText = await readText(PHASE17_EDITOR_FIXTURE_LIBRARY_SCHEMA_PATH);
+    const schemaValidation = validatePhase17EditorFixtureLibrarySchema(library, schemaText);
+    const report = evaluatePhase17EditorFixtureLibrary(library, libraryPath, schemaValidation);
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -270,6 +297,12 @@ export async function runPhase17EditorFixtureLibraryCli(
       blockers: [`editor_fixture_library_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
+      schemaValidation: {
+        schemaPath: PHASE17_EDITOR_FIXTURE_LIBRARY_SCHEMA_PATH,
+        ok: false,
+        errorCount: 1,
+        errors: [messageFromError(error)],
+      },
     };
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
@@ -379,6 +412,29 @@ function parseArgs(argv: string[]): { libraryPath?: string; outPath?: string; pr
     else throw new Error(`unknown_argument:${arg}`);
   }
   return options;
+}
+
+function validatePhase17EditorFixtureLibrarySchema(
+  library: Phase17EditorFixtureLibrary,
+  schemaText: string,
+): Phase17EditorFixtureLibrarySchemaValidationReport {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const schema = JSON.parse(schemaText) as AnySchema;
+  const validate = ajv.compile(schema);
+  const ok = validate(library) === true;
+  return {
+    schemaPath: PHASE17_EDITOR_FIXTURE_LIBRARY_SCHEMA_PATH,
+    ok,
+    errorCount: validate.errors?.length ?? 0,
+    errors: formatAjvErrors(validate.errors),
+  };
+}
+
+function formatAjvErrors(errors: ErrorObject[] | null | undefined): string[] {
+  return (errors ?? []).map((error) => {
+    const path = error.instancePath || "/";
+    return `${path}:${error.keyword}:${error.message ?? "schema validation failed"}`;
+  });
 }
 
 function requireValue(argv: string[], index: number, flag: string): string {

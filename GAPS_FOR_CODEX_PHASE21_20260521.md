@@ -19,6 +19,7 @@
   - Live risk/account/device graph feeds and funded broadcast credentials.
   - Signed/platform-approved exports and app-store/device certification.
   - Formal audits, legal/privacy/security approvals, and production release approvals.
+- Internal executable update: editor fixture library validation now runs through AJV JSON-schema checks and is included in schema fixture matrix coverage.
 - Documentation action: this section now serves as the active handoff point for gap reconciliation review; historical file sections remain read-only provenance.
 
 

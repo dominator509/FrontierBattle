@@ -101,6 +101,11 @@ export const PHASE21_SCHEMA_FIXTURE_PAIRS = [
     phase: "17",
   },
   {
+    schemaPath: "content/schemas/editor_fixture_library_phase17_20260606.schema.json",
+    fixturePath: "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
+    phase: "17",
+  },
+  {
     schemaPath: "content/schemas/telemetry_report_phase18_20260521.schema.json",
     fixturePath: "content/telemetry-fixtures/dev_telemetry_report_phase18_20260521.json",
     phase: "18",

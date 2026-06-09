@@ -1,12 +1,18 @@
 ﻿# GAPS FOR CODEX â€” PHASE 13 VERSION 20260521
 
-## Canonical Reconciliation - 2026-06-08
+## Canonical Reconciliation - 2026-06-09
 
 - Reconciliation status: this phase file is retained for historical context and is no longer the active executable backlog.
 - Active authoritative backlog: GAPS_FOR_CODEX_PHASE21_20260521.md.
 - Filled locally: many older phase items are now implemented (or their direct dependencies were removed) by later Phase 21 work where executable commands/tests/fixtures and evidence paths exist.
 - Remaining internal work: see phase-specific sections in this file and prioritize items with executable local gates in the active Phase 21 backlog.
 - External evidence still required when cited: hosted services, production credentials, legal/privacy/security approvals, and store/platform-signature approvals.
+
+## 2026-06-09 Evidence Sweep
+
+- Revalidated governance proposal/custody/policy/moderation and mirror persistence status versus current repository artifacts.
+- Remaining local governance work in this phase is now represented only through active Phase 21 lanes; no new internal blockers found.
+- External blockers remain legal/moderation review, key custody, activation deployment, and live governance/on-chain authority evidence.
 
 
 ## Phase 21 Reconciliation - 2026-06-06
