@@ -134,10 +134,10 @@ const API_ROUTE_PROBES = [
   },
 ] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--skip-compose] [--out <report.json>] [--pretty]",
+	"Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--skip-compose|--hosted] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
-  "For hosted/deployed indexer rehearsals use --skip-compose with --health-url and/or --api-base-url.",
+	"For hosted/deployed indexer rehearsals use --skip-compose/--hosted with --health-url and/or --api-base-url.",
 ].join("\n");
 
 export async function runPhase21IndexerComposeSmokeCli(
@@ -630,10 +630,14 @@ function parseArgs(args: readonly string[]): ParsedArgs {
       parsed.keepRunning = true;
       continue;
     }
-    if (arg === "--skip-compose") {
-      parsed.skipCompose = true;
-      continue;
-    }
+	    if (arg === "--skip-compose") {
+	      parsed.skipCompose = true;
+	      continue;
+	    }
+	    if (arg === "--hosted") {
+	      parsed.skipCompose = true;
+	      continue;
+	    }
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--compose") parsed.composePath = value;
