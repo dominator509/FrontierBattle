@@ -115,6 +115,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - The command consumes ready Phase 17 creator content reports, rebuilds the creator governance handoff, signs the deterministic handoff hash with local Ed25519 key files, verifies the signature, emits optional detached signature output, redacts key paths, and blocks unsafe creator reports before producing signature artifacts.
 - Extended Phase 17/21 static validation and Vitest coverage while preserving production creator signing-key custody, moderation/legal approval, governance transaction submission, on-chain activation, indexer confirmation, marketplace/revenue, and live publishing as external evidence.
 
+## Latest Local Implementation Delta - 2026-06-09 Phase 17 Creator Operator Pipeline
+- Added `tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608.ts`, `npm run creator:operator-pipeline`, and `npm run test:creator-operator-pipeline`.
+- The command composes Phase 17 content report packaging, optional local manifest signing with safe Ed25519 key material redaction, and report output persistence into one operator preview path with explicit non-canonical boundaries.
+- It now executes local submission-bundle building, optional manifest signing, deterministic `submissionBundleHash`, temp content-report handling with cleanup, and explicit local warning/blocker messaging while preserving external production authority requirements for creator identity, governance submission, moderation/legal review, marketplace/revenue, and on-chain confirmation.
+- Extended Phase 17/21 validation and Vitest coverage to include operator pipeline happy-path, missing-input blocking, and signed-manifest preview/rehearsal assertions; this closes local operator-to-governance-package builder gaps and leaves external creator portal/governance activation boundaries explicit.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 17 Creator Asset Import
 - Added `content/mod-fixtures/phase17_asset_import_fixture_20260608.json`, `tools/editor/phase17_asset_import_transcode_cli_20260608.ts`, `npm run creator:asset-import`, and `npm run test:creator-asset-import`.
 - The command imports real repo fixture assets, normalizes safe SVG/JSON/text formats, hashes source and normalized bytes, writes optional staged outputs, blocks executable SVG payloads plus production-upload/canon authority claims, and emits deterministic non-canonical import reports.
