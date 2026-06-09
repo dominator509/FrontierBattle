@@ -66,7 +66,7 @@ const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
 const BYTES32_PATTERN = /^0x[a-fA-F0-9]{64}$/;
 const DEPLOYER_KEY_ENV = ["DEPLOYER", "PRIVATE", "KEY"].join("_");
 const USAGE = [
-  "Usage: npm run contracts:deploy-base-sepolia -- [--rpc-url <url>] [--deployer-key <hex>] [--governance <address>] [--guardian <address>] [--deployment-block <n>] [--deployment-transaction-hash <hash>] [--artifact-out <artifact.json>] [--out <report.json>] [--build-ref <ref>] [--generated-at <iso>] [--plan-only] [--pretty]",
+  "Usage: npm run contracts:deploy-base-sepolia -- [--rpc-url <url>] [--deployer-key|--private-key <hex>] [--governance <address>] [--guardian <address>] [--deployment-block <n>] [--deployment-transaction-hash <hash>] [--artifact-out <artifact.json>] [--out <report.json>] [--build-ref <ref>] [--generated-at <iso>] [--plan-only] [--pretty]",
   "",
   "Environment fallback:",
   "  BASE_SEPOLIA_RPC_URL or RPC_URL",
@@ -127,6 +127,27 @@ export async function buildPhase21BaseSepoliaDeployReport(
       authority: "guarded_base_sepolia_deployment_operator",
       canonicalAuthority: false,
       status: input.planOnly ? "planned" : "blocked",
+      chainId: BASE_SEPOLIA_CHAIN_ID,
+      commandPlan,
+      checks,
+      blockers: [...new Set(blockers)].sort(),
+      warnings,
+      stdoutRedacted: "",
+      stderrRedacted: "",
+    };
+  }
+
+  const chainIdCheck = await verifyRpcChainId(input.rpcUrl!, io);
+  if (chainIdCheck.blocker) {
+    blockers.push(chainIdCheck.blocker);
+  }
+  checks.push(...chainIdCheck.checks);
+  if (chainIdCheck.blocker) {
+    return {
+      schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
+      authority: "guarded_base_sepolia_deployment_operator",
+      canonicalAuthority: false,
+      status: "failed",
       chainId: BASE_SEPOLIA_CHAIN_ID,
       commandPlan,
       checks,
@@ -253,6 +274,29 @@ function buildDeployEnv(input: {
   };
 }
 
+async function verifyRpcChainId(
+  rpcUrl: string,
+  io: Pick<Phase21BaseSepoliaDeployIo, "exec">,
+): Promise<{ checks: string[]; blocker?: string }> {
+  const checks = ["rpc_chain_id_check_attempted"];
+  const chainIdOutput = await io.exec("cast", ["chain-id", "--rpc-url", rpcUrl], { cwd: "chain/contracts", env: {} });
+  if (chainIdOutput.exitCode !== 0) {
+    return { checks, blocker: `rpc_chain_id_check_failed:${chainIdOutput.exitCode}` };
+  }
+
+  const parsedChainId = Number.parseInt(chainIdOutput.stdout.trim(), 10);
+  if (!Number.isSafeInteger(parsedChainId)) {
+    return { checks, blocker: "rpc_chain_id_not_reported" };
+  }
+
+  checks.push(`rpc_chain_id_verified:${parsedChainId}`);
+  if (parsedChainId !== BASE_SEPOLIA_CHAIN_ID) {
+    return { checks, blocker: `rpc_chain_id_not_base_sepolia:${parsedChainId}` };
+  }
+
+  return { checks };
+}
+
 function parseDeploymentFromOutput(output: string): Phase21RegistryDeploymentAddresses | undefined {
   const deployment: Partial<Phase21RegistryDeploymentAddresses> = {};
   const addressKeys = [
@@ -358,6 +402,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--rpc-url") parsed.rpcUrl = value;
+    else if (arg === "--private-key") parsed.deployerKey = value;
     else if (arg === "--deployer-key") parsed.deployerKey = value;
     else if (arg === "--governance") parsed.governanceAddress = value;
     else if (arg === "--guardian") parsed.guardianAddress = value;

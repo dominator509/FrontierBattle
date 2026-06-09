@@ -18021,6 +18021,9 @@ export_path="../../../../build/exports/production/index.html"
         {
           exec: async (command, args, options) => {
             execCalls.push({ command, args, env: options.env });
+            if (command === "cast" && args[0] === "chain-id") {
+              return { exitCode: 0, stdout: "84532\n", stderr: "" };
+            }
             return { exitCode: 0, stdout: forgeOutput, stderr: "" };
           },
           readText: (path) => readFile(path, "utf8"),
@@ -18035,22 +18038,69 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("broadcast_executed");
       expect(report.deploymentArtifact?.status).toBe("ready_for_source_verification");
+      expect(report.checks).toContain("rpc_chain_id_verified:84532");
       expect(report.checks).toContain("forge_base_sepolia_deployment_broadcast_executed");
       expect(report.checks).toContain("deployment_artifact_written");
-      expect(execCalls).toHaveLength(1);
-      expect(execCalls[0]?.command).toBe("forge");
-      expect(execCalls[0]?.args).toEqual([
+      expect(execCalls).toHaveLength(2);
+      expect(execCalls[0]?.command).toBe("cast");
+      expect(execCalls[0]?.args).toEqual(["chain-id", "--rpc-url", "https://user:secret@base-sepolia.example/rpc?apikey=secret"]);
+      expect(execCalls[1]?.command).toBe("forge");
+      expect(execCalls[1]?.args).toEqual([
         "script",
         "script/DeployPhase07BaseSepolia.s.sol:DeployPhase07BaseSepolia",
         "--rpc-url",
         "https://user:secret@base-sepolia.example/rpc?apikey=secret",
         "--broadcast",
       ]);
-      expect(execCalls[0]?.env[["DEPLOYER", "PRIVATE", "KEY"].join("_")]).toBe("0x" + "1".repeat(64));
+      expect(execCalls[1]?.env[["DEPLOYER", "PRIVATE", "KEY"].join("_")]).toBe("0x" + "1".repeat(64));
       expect(persistedArtifact).toContain("ready_for_source_verification");
       expect(persistedReport).toContain("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(persistedReport).not.toContain("user:secret");
       expect(persistedReport).not.toContain("1111111111111111111111111111111111111111111111111111111111111111");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts --private-key as deployer credential alias", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-base-sepolia-deploy-keyalias-"));
+    const artifactPath = join(tempDir, "deployment-artifact.json");
+    const forgeOutput = [
+      "Script ran successfully.",
+      "deployment: Deployment({ universeRegistry: 0x1bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789ab, definitionRegistry: 0x2bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789ac, governanceProposalRegistry: 0x3bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789ad, settlementRegistry: 0x4bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789ae, governance: 0x5bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789af, guardian: 0x6bA9Ff8f5d1FaF3D4D2D5a4a8d6f9B123456789b0, chainId: 84532 })",
+      "deploymentBlock: 987654",
+      `deploymentTransactionHash: 0x${"a".repeat(64)}`,
+    ].join("\n");
+
+    try {
+      const execCalls: Array<{ env: Record<string, string> }> = [];
+      const report = await runPhase21BaseSepoliaDeployCli(
+        [
+          "--rpc-url",
+          "https://base-sepolia.example/rpc",
+          "--private-key",
+          "0x" + "9".repeat(64),
+          "--artifact-out",
+          artifactPath,
+          "--plan-only",
+        ],
+        {
+          exec: async (_command, _args, options) => {
+            execCalls.push({ env: options.env });
+            return { exitCode: 0, stdout: forgeOutput, stderr: "" };
+          },
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(report.checks).toContain("base_sepolia_rpc_url_configured");
+      expect(report.checks).toContain("deployer_credential_configured");
+      expect(report.status).toBe("planned");
+      expect(execCalls).toHaveLength(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -18063,11 +18113,10 @@ export_path="../../../../build/exports/production/index.html"
         deployerKey: "0x" + "1".repeat(64),
       },
       {
-        exec: async () => ({
-          exitCode: 1,
-          stdout: "",
-          stderr: "Error: Unsupported chain id: 8453. Expected chainid 84532.",
-        }),
+        exec: async (command, args) => {
+          if (command === "cast" && args[0] === "chain-id") return { exitCode: 0, stdout: "8453\n", stderr: "" };
+          throw new Error(`unexpected command ${command} ${args.join(" ")}`);
+        },
         readText: (path) => readFile(path, "utf8"),
         writeText: (path, text) => writeFile(path, text, "utf8"),
       },
@@ -18081,7 +18130,7 @@ export_path="../../../../build/exports/production/index.html"
       chainId: 84532,
     });
     expect(report.blockers).toContain("rpc_chain_id_not_base_sepolia:8453");
-    expect(report.blockers).toContain("forge_deployment_failed:1");
+    expect(report.blockers).not.toContain("forge_deployment_failed:1");
   });
 
   it("captures Base Sepolia deployment block and transaction hash from Foundry broadcast output", async () => {
@@ -18123,7 +18172,11 @@ export_path="../../../../build/exports/production/index.html"
           "--pretty",
         ],
         {
-          exec: async () => ({ exitCode: 0, stdout: forgeOutput, stderr: "" }),
+          exec: async (command, args) => {
+            if (command === "cast" && args[0] === "chain-id") return { exitCode: 0, stdout: "84532\n", stderr: "" };
+            if (command === "forge") return { exitCode: 0, stdout: forgeOutput, stderr: "" };
+            throw new Error(`unexpected command ${command} ${args.join(" ")}`);
+          },
           readText: (path) => readFile(path, "utf8"),
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,

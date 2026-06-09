@@ -288,6 +288,9 @@ function isPlaceholderOrEnvReference(excerpt: string): boolean {
   return (
     excerpt.includes("process.env") ||
     excerpt.includes("vm.env") ||
+    excerpt.includes("--deployer-key") ||
+    excerpt.includes("--private-key") ||
+    excerpt.includes("deployer-key") ||
     excerpt.includes("deployer_private_key") ||
     excerpt.includes("deployerprivatekey") ||
     excerpt.includes("placeholder") ||
