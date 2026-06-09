@@ -33,7 +33,7 @@ func verify_manifest(manifest: Dictionary, expected_hash: String = "") -> Dictio
         elif actual_hash != normalized_expected:
             result.ok = false
             result.errors.append("GUI manifest hash mismatch")
-    if manifest.has("trusted_record"):
+    if manifest.has("trusted_record") or manifest.has("trustedRecord"):
         var trusted_result := _verify_local_trusted_record(manifest)
         result.trusted_record = trusted_result
         if trusted_result.get("ok") != true:
@@ -59,8 +59,25 @@ func _stable_hash(value: Variant) -> String:
     return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()
 
 func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
+    var record_variant: Variant = manifest.get("trusted_record", manifest.get("trustedRecord", null))
+    if typeof(record_variant) != TYPE_DICTIONARY:
+        return {
+            "schema_version": "phase21.local_manifest_trusted_record_check.v1",
+            "authority": "LOCAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
+            "canonical_authority": false,
+            "settlement_authority": false,
+            "ok": true,
+            "errors": [],
+            "warnings": ["trusted_record_missing_or_non_dict"],
+            "trust_root_id": "",
+            "public_key": "",
+            "algorithm": "",
+            "signature_scope": "",
+            "signed_payload_hash": "",
+            "computed_payload_hash": _stable_hash(_manifest_without_trusted_record(manifest)),
+        }
     var errors: Array[String] = []
-    var record: Dictionary = manifest.get("trusted_record", {})
+    var record: Dictionary = record_variant
     var schema_version: String = _record_value(record, ["schema_version", "schemaVersion"])
     var trust_root_id: String = _record_value(record, ["trust_root_id", "trustRootId"])
     var algorithm: String = _record_value(record, ["algorithm"])
@@ -100,6 +117,7 @@ func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
         "settlement_authority": false,
         "ok": errors.is_empty(),
         "errors": errors,
+        "warnings": [],
         "trust_root_id": trust_root_id,
         "public_key": public_key,
         "algorithm": algorithm,
@@ -122,6 +140,7 @@ func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false
 func _manifest_without_trusted_record(manifest: Dictionary) -> Dictionary:
     var payload := manifest.duplicate(true)
     payload.erase("trusted_record")
+    payload.erase("trustedRecord")
     return payload
 
 func _canonicalize(value: Variant) -> Variant:
@@ -152,3 +171,4 @@ func _normalize_sha256(value: String) -> String:
         if not character in "0123456789abcdef":
             return ""
     return "sha256:" + normalized
+

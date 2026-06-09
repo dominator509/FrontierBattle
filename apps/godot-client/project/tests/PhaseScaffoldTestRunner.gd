@@ -42,7 +42,7 @@ func _init() -> void:
 	_test_runtime_context_authority_boundary()
 
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 38 checks")
+		print("Godot phase scaffold tests passed: 44 checks")
 		quit(0)
 	else:
 		for failure in failures:
@@ -1390,6 +1390,53 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	var warning: Dictionary = view.build_warning_payload("hardcore_zone", ["field_tool"], "phase14-test-ruleset")
 	_expect(warning.get("requires_confirmation") == true, "phase14 visual overlay marks hardcore warning as confirmation-required")
 	_expect(warning.get("display_rule") == "icon_plus_label_plus_text_not_color_only", "phase14 visual overlay uses accessible warning display rule")
+	var missing_trusted_record_manifest := manifest.duplicate(true)
+	missing_trusted_record_manifest.erase("trusted_record")
+	var missing_trusted_record_summary: Dictionary = view.load_visual_manifest(missing_trusted_record_manifest)
+	var missing_trusted_record_report: Dictionary = missing_trusted_record_summary.get("trusted_record", {})
+	_expect(missing_trusted_record_summary.get("ok") == true, "phase14 visual overlay tolerates missing trusted_record as non-blocking local evidence")
+	_expect(
+		missing_trusted_record_report.get("warnings", []).has("trusted_record_missing_or_non_dict"),
+		"phase14 visual overlay reports missing trusted_record warning",
+	)
+	var manifest_with_non_dict_trusted_record: Dictionary = manifest.duplicate(true)
+	manifest_with_non_dict_trusted_record["trusted_record"] = "bad"
+	var non_dict_trusted_record_summary: Dictionary = view.load_visual_manifest(manifest_with_non_dict_trusted_record)
+	var non_dict_trusted_record_report: Dictionary = non_dict_trusted_record_summary.get("trusted_record", {})
+	_expect(non_dict_trusted_record_summary.get("ok") == true, "phase14 visual overlay tolerates non-dict trusted_record as non-blocking local evidence")
+	_expect(
+		non_dict_trusted_record_report.get("warnings", []).has("trusted_record_missing_or_non_dict"),
+		"phase14 visual overlay reports non-dict trusted_record warning",
+	)
+	var manifest_with_camel_case_trusted_record: Dictionary = manifest.duplicate(true)
+	manifest_with_camel_case_trusted_record.erase("trusted_record")
+	manifest_with_camel_case_trusted_record["trustedRecord"] = manifest.get("trusted_record")
+	var camel_case_trusted_record_summary: Dictionary = view.load_visual_manifest(manifest_with_camel_case_trusted_record)
+	_expect(
+		camel_case_trusted_record_summary.get("ok") == true,
+		"phase14 visual overlay accepts trustedRecord alias for trusted-record data",
+	)
+	_expect(camel_case_trusted_record_summary.get("trusted_record", {}).get("ok") == true, "phase14 visual overlay validates trustedRecord alias payload")
+	var visual_manifest_verifier = _load_repo_script("engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd").new()
+	var verified_visual_manifest: Dictionary = visual_manifest_verifier.verify_manifest(manifest)
+	_expect(verified_visual_manifest.get("ok") == true, "phase14 visual manifest verifier accepts valid visual manifest fixture")
+	var non_dict_visual_manifest := manifest.duplicate(true)
+	non_dict_visual_manifest["trusted_record"] = 17
+	var malformed_visual_manifest_report: Dictionary = visual_manifest_verifier.verify_manifest(non_dict_visual_manifest)
+	_expect(
+		malformed_visual_manifest_report.get("ok") == true,
+		"phase14 visual manifest verifier tolerates malformed trusted_record without crashing",
+	)
+	_expect(
+		malformed_visual_manifest_report.get("trusted_record", {}).get("warnings", []).has("trusted_record_missing_or_non_dict"),
+		"phase14 visual manifest verifier reports malformed trusted_record warning",
+	)
+	var camel_case_visual_manifest := manifest.duplicate(true)
+	camel_case_visual_manifest.erase("trusted_record")
+	camel_case_visual_manifest["trustedRecord"] = manifest.get("trusted_record")
+	var alias_visual_manifest_report: Dictionary = visual_manifest_verifier.verify_manifest(camel_case_visual_manifest)
+	_expect(alias_visual_manifest_report.get("ok") == true, "phase14 visual manifest verifier accepts trustedRecord alias")
+	_expect(alias_visual_manifest_report.get("trusted_record", {}).get("ok") == true, "phase14 visual manifest verifier validates trustedRecord alias payload")
 	var snapshot: Dictionary = view.visual_snapshot()
 	_expect(snapshot.get("authority") == "PRESENTATION_ONLY_NOT_CANONICAL", "phase14 visual overlay declares non-canonical authority")
 	_expect(snapshot.get("theme_resource_report", {}).get("ok") == true, "phase14 visual overlay snapshot carries ready theme resource report")
@@ -2248,6 +2295,23 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	tampered_trusted_manifest["trusted_record"]["signed_payload_hash"] = "sha256:" + "0".repeat(64)
 	var trusted_rejected: Dictionary = verifier.verify_manifest(tampered_trusted_manifest)
 	_expect(trusted_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects tampered trusted-record payload hash")
+	var alias_trusted_manifest := trusted_manifest.duplicate(true)
+	alias_trusted_manifest.erase("trusted_record")
+	alias_trusted_manifest["trustedRecord"] = trusted_manifest.get("trusted_record")
+	var trusted_alias_verified: Dictionary = verifier.verify_manifest(alias_trusted_manifest)
+	_expect(trusted_alias_verified.get("ok") == true, "phase09 GUI manifest verifier accepts trustedRecord alias")
+	_expect(trusted_alias_verified.get("trusted_record", {}).get("ok") == true, "phase09 GUI manifest verifier validates trustedRecord alias payload")
+	var malformed_gui_manifest := trusted_manifest.duplicate(true)
+	malformed_gui_manifest["trusted_record"] = []
+	var malformed_gui_verified: Dictionary = verifier.verify_manifest(malformed_gui_manifest)
+	_expect(
+		malformed_gui_verified.get("ok") == true,
+		"phase09 GUI manifest verifier tolerates malformed trusted_record without crashing",
+	)
+	_expect(
+		malformed_gui_verified.get("trusted_record", {}).get("warnings", []).has("trusted_record_missing_or_non_dict"),
+		"phase09 GUI manifest verifier reports malformed trusted_record warning",
+	)
 	_expect(capability_detector.has_required_capabilities(manifest.get("required_capabilities", []), capability_detector.detect_capabilities()).get("ok") == true, "phase09 platform capability detector covers required fixture capabilities")
 	var desktop_snapshot: Dictionary = capability_detector.platform_capability_snapshot("desktop")
 	_expect(desktop_snapshot.get("schema_version") == "phase09.platform_capability_snapshot.v1", "phase09 platform detector emits snapshot schema")

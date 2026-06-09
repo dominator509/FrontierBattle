@@ -282,7 +282,27 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 
 func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
-	var record: Dictionary = manifest.get("trusted_record", {})
+	var record: Variant = manifest.get("trusted_record", manifest.get("trustedRecord", null))
+	if typeof(record) != TYPE_DICTIONARY:
+		record = {}
+		return {
+			"schema_version": "phase14.local_visual_manifest_trusted_record_check.v1",
+			"authority": "LOCAL_VISUAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"ok": true,
+			"errors": [],
+			"warnings": ["trusted_record_missing_or_non_dict"],
+			"trust_root_id": "",
+			"algorithm": "",
+			"signature_scope": "",
+			"signed_payload_hash": "",
+			"computed_payload_hash": _visual_manifest_payload_hash(manifest),
+			"public_key": "",
+			"signature": "",
+			"local_fixture_only": true,
+		}
+	record = Dictionary(record)
 	var schema_version: String = _record_value(record, ["schema_version", "schemaVersion"])
 	var trust_root_id: String = _record_value(record, ["trust_root_id", "trustRootId"])
 	var algorithm: String = _record_value(record, ["algorithm"])
@@ -333,6 +353,7 @@ func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
 func _visual_manifest_payload_hash(manifest: Dictionary) -> String:
 	var payload := manifest.duplicate(true)
 	payload.erase("trusted_record")
+	payload.erase("trustedRecord")
 	return _stable_hash(payload)
 
 func _redraw() -> void:
@@ -392,11 +413,18 @@ func _reviewable_asset_pack_count(asset_packs: Array) -> int:
 
 func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false):
 	for alias in aliases:
+		if not record.has(alias):
+			continue
 		var value = record.get(alias)
-		if fallback_boolean and typeof(value) == TYPE_BOOL:
-			return value
-		if str(value).strip_edges() != "":
-			return value
+		if value == null:
+			continue
+		if typeof(value) == TYPE_BOOL:
+			if fallback_boolean:
+				return value
+			continue
+		var text := str(value).strip_edges()
+		if text != "":
+			return text
 	return true if fallback_boolean else ""
 
 func _normalize_sha256(value: String) -> String:
