@@ -155,6 +155,7 @@ interface ParsedArgs {
   baseUrl?: string;
   settlementValidatorBaseUrl?: string;
   chainId: number;
+  hosted: boolean;
   warnAfterMs: number;
   failAfterMs: number;
   alertRouteId: string;
@@ -176,7 +177,7 @@ const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -196,6 +197,7 @@ export async function runPhase21IndexerMonitorCli(
       baseUrl,
       settlementValidatorBaseUrl,
       chainId: parsed.chainId,
+      hosted: parsed.hosted,
       warnAfterMs: parsed.warnAfterMs,
       failAfterMs: parsed.failAfterMs,
       alertRouteId: parsed.alertRouteId,
@@ -225,6 +227,7 @@ export async function buildPhase21IndexerMonitorReport(
     baseUrl?: string;
     settlementValidatorBaseUrl?: string;
     chainId: number;
+    hosted?: boolean;
     warnAfterMs: number;
     failAfterMs: number;
     alertRouteId: string;
@@ -360,10 +363,13 @@ export async function buildPhase21IndexerMonitorReport(
   const settlementIdForProbe =
     input.expectedSettlementId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
 
+  const hostedMode = input.hosted ?? false;
+
   const expectedSettlementData = input.expectedSettlementId
     ? evaluateExpectedSettlementData({
         settlementId: settlementIdForProbe,
         settlementSyncBody: phase21SettlementSyncProbe.body,
+        hostedMode,
       })
     : undefined;
   if (expectedSettlementData) {
@@ -451,6 +457,7 @@ export async function buildPhase21IndexerMonitorReport(
           owner: input.expectedTitleOwner,
           titleGetBody: phase21TitleGetProbe.body,
           titlesByOwnerBody: phase21TitlesByOwnerProbe.body,
+          hostedMode,
         })
       : undefined;
   if (expectedTitleData) {
@@ -467,6 +474,7 @@ export async function buildPhase21IndexerMonitorReport(
         voter: input.expectedGovernanceVoter,
         proposalBody: phase13GovernanceProposalProbe.body,
         votesBody: phase13GovernanceVotesProbe.body,
+        hostedMode,
       })
     : undefined;
   if (expectedGovernanceData) {
@@ -483,6 +491,7 @@ export async function buildPhase21IndexerMonitorReport(
         assetId: input.expectedEconomyAssetId!,
         expectedBalance: input.expectedEconomyBalance!,
         economyBalanceBody: phase21EconomyBalanceProbe.body,
+        hostedMode,
       })
     : undefined;
   if (expectedEconomyData) {
@@ -691,12 +700,20 @@ function evaluateExpectedTitleData(input: {
   owner: string;
   titleGetBody: unknown;
   titlesByOwnerBody: unknown;
+  hostedMode: boolean;
 }): Phase21ExpectedTitleDataProbeReport {
   const titleId = input.titleId.toLowerCase();
   const owner = input.owner.toLowerCase();
   const checks: string[] = [];
   const blockers: string[] = [];
-  const warnings = ["phase21_expected_title_mirror_is_monitor_probe_not_canonical"];
+  const warnings = [
+    input.hostedMode
+      ? "phase21_expected_title_mirror_is_hosted_deployment_not_canonical"
+      : "phase21_expected_title_mirror_is_monitor_probe_not_canonical",
+    input.hostedMode
+      ? "phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical"
+      : "phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical",
+  ];
   const titleGet = isTitleGetResponseBody(input.titleGetBody) ? input.titleGetBody : undefined;
   const titlesByOwner = isTitlesByOwnerResponseBody(input.titlesByOwnerBody) ? input.titlesByOwnerBody : undefined;
   const getFound = titleGet?.found === true && titleGet.title?.titleId.toLowerCase() === titleId;
@@ -719,11 +736,16 @@ function evaluateExpectedTitleData(input: {
 function evaluateExpectedSettlementData(input: {
   settlementId: string;
   settlementSyncBody: unknown;
+  hostedMode: boolean;
 }): Phase21ExpectedSettlementDataProbeReport {
   const settlementId = input.settlementId.toLowerCase();
   const checks: string[] = [];
   const blockers: string[] = [];
-  const warnings = ["phase21_expected_settlement_mirror_is_monitor_probe_not_canonical"];
+  const warnings = [
+    input.hostedMode
+      ? "phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical"
+      : "phase21_expected_settlement_mirror_is_monitor_probe_not_canonical",
+  ];
   const settlementResponse = isPhase21SettlementSyncResponseBody(input.settlementSyncBody) ? input.settlementSyncBody : undefined;
   const diff = settlementResponse?.diff;
   const changedSettlements = diff?.changedSettlements ?? [];
@@ -745,13 +767,18 @@ function evaluateExpectedEconomyData(input: {
   assetId: string;
   expectedBalance: string;
   economyBalanceBody: unknown;
+  hostedMode: boolean;
 }): Phase21ExpectedEconomyDataProbeReport {
   const account = input.account.toLowerCase();
   const assetId = input.assetId.toLowerCase();
   const expectedBalance = input.expectedBalance;
   const checks: string[] = [];
   const blockers: string[] = [];
-  const warnings = ["phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical"];
+  const warnings = [
+    input.hostedMode
+      ? "phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical"
+      : "phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical",
+  ];
   const economyBalanceResponse = isPhase21EconomyBalanceResponseBody(input.economyBalanceBody)
     ? input.economyBalanceBody
     : undefined;
@@ -773,12 +800,17 @@ function evaluateExpectedGovernanceData(input: {
   voter?: string;
   proposalBody: unknown;
   votesBody: unknown;
+  hostedMode: boolean;
 }): Phase21ExpectedGovernanceDataProbeReport {
   const proposalId = input.proposalId.toLowerCase();
   const voter = input.voter?.toLowerCase();
   const checks: string[] = [];
   const blockers: string[] = [];
-  const warnings = ["phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon"];
+  const warnings = [
+    input.hostedMode
+      ? "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon"
+      : "phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon",
+  ];
   const proposalResponse = isGovernanceProposalResponseBody(input.proposalBody) ? input.proposalBody : undefined;
   const votesResponse = isGovernanceVotesResponseBody(input.votesBody) ? input.votesBody : undefined;
   const proposalFound =
@@ -838,9 +870,15 @@ function isAuthorityBoundaryWarning(warning: string): boolean {
   return (
     warning === "indexer_monitor_is_not_canonical_chain_or_database_authority" ||
     warning === "phase21_expected_title_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_title_mirror_is_hosted_deployment_not_canonical" ||
+    warning === "phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical" ||
     warning === "phase21_expected_settlement_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical" ||
     warning === "phase21_expected_economy_balance_mirror_is_monitor_probe_not_canonical" ||
+    warning === "phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical" ||
     warning === "phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon" ||
+    warning === "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon" ||
     warning === "settlement_validator_is_prebroadcast_not_chain_authority" ||
     warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority"
   );
@@ -850,6 +888,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   const parsed: ParsedArgs = {
     baseUrl: env.INDEXER_BASE_URL,
     chainId: DEFAULT_CHAIN_ID,
+    hosted: false,
     warnAfterMs: DEFAULT_WARN_AFTER_MS,
     failAfterMs: DEFAULT_FAIL_AFTER_MS,
     alertRouteId: DEFAULT_ALERT_ROUTE_ID,
@@ -860,6 +899,10 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
+    if (arg === "--hosted") {
+      parsed.hosted = true;
+      continue;
+    }
     if (arg === "--pretty") {
       parsed.pretty = true;
       continue;

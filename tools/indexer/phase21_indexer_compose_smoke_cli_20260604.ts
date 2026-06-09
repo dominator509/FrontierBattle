@@ -334,7 +334,7 @@ function validateProbeExpectation(
   parsed: ParsedArgs,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   if (label === "phase21_settlement_sync_api_reachable" && parsed.expectedSettlementId) {
-    return validateExpectedSettlement(body, parsed.expectedSettlementId);
+    return validateExpectedSettlement(body, parsed.expectedSettlementId, parsed.skipCompose);
   }
   if (
     label === "phase21_economy_balance_api_reachable" &&
@@ -342,19 +342,19 @@ function validateProbeExpectation(
     parsed.expectedEconomyAssetId &&
     parsed.expectedEconomyBalance
   ) {
-    return validateExpectedEconomyBalance(body, parsed);
+    return validateExpectedEconomyBalance(body, parsed, parsed.skipCompose);
   }
   if (label === "phase21_title_get_api_reachable" && parsed.expectedTitleId && parsed.expectedTitleOwner) {
-    return validateExpectedTitleGet(body, parsed);
+    return validateExpectedTitleGet(body, parsed, parsed.skipCompose);
   }
   if (label === "phase21_titles_by_owner_api_reachable" && parsed.expectedTitleId && parsed.expectedTitleOwner) {
-    return validateExpectedTitleByOwner(body, parsed);
+    return validateExpectedTitleByOwner(body, parsed, parsed.skipCompose);
   }
   if (label === "phase13_governance_proposal_api_reachable" && parsed.expectedGovernanceProposalId) {
-    return validateExpectedGovernanceProposal(body, parsed.expectedGovernanceProposalId);
+    return validateExpectedGovernanceProposal(body, parsed.expectedGovernanceProposalId, parsed.skipCompose);
   }
   if (label === "phase13_governance_votes_api_reachable" && parsed.expectedGovernanceProposalId) {
-    return validateExpectedGovernanceVotes(body, parsed);
+    return validateExpectedGovernanceVotes(body, parsed, parsed.skipCompose);
   }
   return { checks: [], blockers: [], warnings: [] };
 }
@@ -362,6 +362,7 @@ function validateProbeExpectation(
 function validateExpectedSettlement(
   body: Record<string, unknown>,
   expectedSettlementId: string,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const diff = isRecord(body.diff) ? body.diff : undefined;
   const changedSettlements = Array.isArray(diff?.changedSettlements) ? diff.changedSettlements : [];
@@ -372,7 +373,11 @@ function validateExpectedSettlement(
     ? {
         checks: ["phase21_expected_settlement_mirror_visible"],
         blockers: [],
-        warnings: ["phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical"],
+        warnings: [
+          hostedMode
+            ? "phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical"
+            : "phase21_expected_settlement_mirror_is_local_rehearsal_not_canonical",
+        ],
       }
     : { checks: [], blockers: ["phase21_expected_settlement_mirror_missing"], warnings: [] };
 }
@@ -380,6 +385,7 @@ function validateExpectedSettlement(
 function validateExpectedEconomyBalance(
   body: Record<string, unknown>,
   parsed: ParsedArgs,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const balance = isRecord(body.balance) ? body.balance : undefined;
   const found =
@@ -392,7 +398,11 @@ function validateExpectedEconomyBalance(
     ? {
         checks: ["phase21_expected_economy_balance_mirror_visible"],
         blockers: [],
-        warnings: ["phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical"],
+        warnings: [
+          hostedMode
+            ? "phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical"
+            : "phase21_expected_economy_balance_mirror_is_local_rehearsal_not_canonical",
+        ],
       }
     : { checks: [], blockers: ["phase21_expected_economy_balance_mirror_missing"], warnings: [] };
 }
@@ -400,6 +410,7 @@ function validateExpectedEconomyBalance(
 function validateExpectedTitleGet(
   body: Record<string, unknown>,
   parsed: ParsedArgs,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const title = isRecord(body.title) ? body.title : undefined;
   const found =
@@ -411,7 +422,11 @@ function validateExpectedTitleGet(
     ? {
         checks: ["phase21_expected_title_mirror_visible"],
         blockers: [],
-        warnings: ["phase21_expected_title_mirror_is_local_rehearsal_not_canonical"],
+        warnings: [
+          hostedMode
+            ? "phase21_expected_title_mirror_is_hosted_deployment_not_canonical"
+            : "phase21_expected_title_mirror_is_local_rehearsal_not_canonical",
+        ],
       }
     : { checks: [], blockers: ["phase21_expected_title_mirror_missing"], warnings: [] };
 }
@@ -419,6 +434,7 @@ function validateExpectedTitleGet(
 function validateExpectedTitleByOwner(
   body: Record<string, unknown>,
   parsed: ParsedArgs,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const titles = Array.isArray(body.titles) ? body.titles : [];
   const found = titles.some(
@@ -431,7 +447,11 @@ function validateExpectedTitleByOwner(
     ? {
         checks: ["phase21_expected_title_owner_mirror_visible"],
         blockers: [],
-        warnings: ["phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical"],
+        warnings: [
+          hostedMode
+            ? "phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical"
+            : "phase21_expected_title_owner_mirror_is_local_rehearsal_not_canonical",
+        ],
       }
     : { checks: [], blockers: ["phase21_expected_title_owner_mirror_missing"], warnings: [] };
 }
@@ -439,6 +459,7 @@ function validateExpectedTitleByOwner(
 function validateExpectedGovernanceProposal(
   body: Record<string, unknown>,
   expectedProposalId: string,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const proposal = isRecord(body.proposal) ? body.proposal : undefined;
   const found =
@@ -451,7 +472,11 @@ function validateExpectedGovernanceProposal(
     ? {
         checks: ["phase13_expected_governance_proposal_mirror_visible"],
         blockers: [],
-        warnings: ["phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon"],
+        warnings: [
+          hostedMode
+            ? "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon"
+            : "phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon",
+        ],
       }
     : { checks: [], blockers: ["phase13_expected_governance_proposal_mirror_missing"], warnings: [] };
 }
@@ -459,6 +484,7 @@ function validateExpectedGovernanceProposal(
 function validateExpectedGovernanceVotes(
   body: Record<string, unknown>,
   parsed: ParsedArgs,
+  hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const votes = Array.isArray(body.votes) ? body.votes : [];
   const proposalMatches = lowerString(body.proposalId) === parsed.expectedGovernanceProposalId?.toLowerCase();
@@ -474,7 +500,11 @@ function validateExpectedGovernanceVotes(
             : "phase13_governance_votes_probe_valid",
         ],
         blockers: [],
-        warnings: ["phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon"],
+        warnings: [
+          hostedMode
+            ? "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon"
+            : "phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon",
+        ],
       }
     : { checks: [], blockers: ["phase13_expected_governance_vote_mirror_missing"], warnings: [] };
 }

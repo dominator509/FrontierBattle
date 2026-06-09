@@ -709,7 +709,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: for the client/Godot lane, use the numbered `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` export-route evidence and current non-iOS dev/unsigned export evidence as the handoff into signed/platform-approved all-target export evidence when signing/platform credentials exist, and replace placeholder production-section content with final art/content assets when production assets/UX direction are available. For the indexer lane, broaden expected-data smoke to title fixtures or hosted/deployed indexer URLs when real endpoints exist, while still marking local fixture evidence separately from production evidence.
+Continue turning scaffold gates into executable production gates: for the client/Godot lane, use the numbered `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` export-route evidence and current non-iOS dev/unsigned export evidence as the handoff into signed/platform-approved all-target export evidence when signing/platform credentials exist, and replace placeholder production-section content with final art/content assets when production assets/UX direction are available. For the indexer lane, add explicit hosted-deployment assertions for fixture-backed expected-data probes (and explicit warning classes that distinguish hosted probes from local rehearsal probes) while still marking local fixture evidence separately from production evidence.
 
 ## Patch 2026-06-05 Canon Species Expansion
 

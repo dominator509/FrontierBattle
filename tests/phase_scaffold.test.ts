@@ -6519,6 +6519,64 @@ describe("Phase scaffold authority boundaries", () => {
     expect(JSON.stringify(report)).not.toContain("validator-secret");
   });
 
+  it("uses hosted warning labels when running indexer monitor in hosted mode", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-region", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--alert-min-severity",
+        "info",
+        "--warn-after-ms",
+        "30000",
+        "--fail-after-ms",
+        "60000",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+        "--expect-title-id",
+        "0x" + "9".repeat(64),
+        "--expect-title-owner",
+        "0x0000000000000000000000000000000000000009",
+      ],
+      {
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_title_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_settlement_mirror_is_monitor_probe_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical");
+  });
+
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
     let calls = 0;
     const report = await buildPhase21IndexerMonitorReport(
@@ -19730,6 +19788,14 @@ export_path="../../../../build/exports/production/index.html"
 
   it("probes hosted/indexer APIs without compose", async () => {
     const calls: string[] = [];
+    const expectedSettlementId = "0x" + "1".repeat(64);
+    const expectedEconomyAccount = "0x00000000000000000000000000000000000000aa";
+    const expectedEconomyAssetId = "0x" + "2".repeat(64);
+    const expectedEconomyBalance = "42";
+    const expectedTitleId = "0x" + "3".repeat(64);
+    const expectedTitleOwner = "0x00000000000000000000000000000000000000bb";
+    const expectedGovernanceProposalId = "0x" + "4".repeat(64);
+    const expectedGovernanceVoter = "0x00000000000000000000000000000000000000cc";
     const report = await runPhase21IndexerComposeSmokeCli(
       [
         "--skip-compose",
@@ -19737,6 +19803,22 @@ export_path="../../../../build/exports/production/index.html"
         "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
         "--api-base-url",
         "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
+        "--expect-settlement-id",
+        expectedSettlementId,
+        "--expect-economy-account",
+        expectedEconomyAccount,
+        "--expect-economy-asset-id",
+        expectedEconomyAssetId,
+        "--expect-economy-balance",
+        expectedEconomyBalance,
+        "--expect-title-id",
+        expectedTitleId,
+        "--expect-title-owner",
+        expectedTitleOwner,
+        "--expect-governance-proposal-id",
+        expectedGovernanceProposalId,
+        "--expect-governance-voter",
+        expectedGovernanceVoter,
         "--poll-attempts",
         "1",
         "--poll-delay-ms",
@@ -19763,49 +19845,58 @@ export_path="../../../../build/exports/production/index.html"
           if (request.url.includes("/phase08/verified-canon/sync")) {
             return { statusCode: 200, body: { authority: "non_canonical_indexer_api", endpoint: "/phase08/verified-canon/sync" } };
           }
-          if (request.url.includes("/phase21/settlement/sync")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_settlement_indexer_api",
-                endpoint: "/phase21/settlement/sync",
-                diff: {
-                  changedSettlements: [{ settlementId: "0x" + "0".repeat(64) }],
-                  changedBalances: [],
+            if (request.url.includes("/phase21/settlement/sync")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_settlement_indexer_api",
+                  endpoint: "/phase21/settlement/sync",
+                  diff: {
+                    changedSettlements: [{ settlementId: expectedSettlementId }],
+                    changedBalances: [],
+                  },
                 },
-              },
-            };
-          }
-          if (request.url.includes("/phase21/economy/balance")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_settlement_indexer_api",
-                endpoint: "/phase21/economy/balance",
-                found: false,
-              },
-            };
-          }
-          if (request.url.includes("/phase21/title/get")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_title_indexer_api",
-                endpoint: "/phase21/title/get",
-                found: false,
-              },
-            };
-          }
-          if (request.url.includes("/phase21/title/by-owner")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_title_indexer_api",
-                endpoint: "/phase21/title/by-owner",
-                titles: [],
-              },
-            };
-          }
+              };
+            }
+            if (request.url.includes("/phase21/economy/balance")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_settlement_indexer_api",
+                  endpoint: "/phase21/economy/balance",
+                  found: true,
+                  balance: {
+                    account: expectedEconomyAccount,
+                    assetId: expectedEconomyAssetId,
+                    balance: expectedEconomyBalance,
+                  },
+                },
+              };
+            }
+            if (request.url.includes("/phase21/title/get")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_title_indexer_api",
+                  endpoint: "/phase21/title/get",
+                  found: true,
+                  title: {
+                    titleId: expectedTitleId,
+                    owner: expectedTitleOwner,
+                  },
+                },
+              };
+            }
+            if (request.url.includes("/phase21/title/by-owner")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_title_indexer_api",
+                  endpoint: "/phase21/title/by-owner",
+                  titles: [{ titleId: expectedTitleId, owner: expectedTitleOwner }],
+                },
+              };
+            }
           if (request.url.includes("/phase13/governance/sync")) {
             return {
               statusCode: 200,
@@ -19816,34 +19907,34 @@ export_path="../../../../build/exports/production/index.html"
               },
             };
           }
-          if (request.url.includes("/phase13/governance/proposal")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_governance_indexer_api",
-                endpoint: "/phase13/governance/proposal",
-                proposal: {
-                  proposalId: "0x" + "0".repeat(64),
+            if (request.url.includes("/phase13/governance/proposal")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_governance_indexer_api",
+                  endpoint: "/phase13/governance/proposal",
+                  proposal: {
+                    proposalId: expectedGovernanceProposalId,
+                  },
+                  found: true,
+                  canonicalAuthority: false,
+                  activationAuthority: false,
                 },
-                found: false,
-                canonicalAuthority: false,
-                activationAuthority: false,
-              },
-            };
-          }
-          if (request.url.includes("/phase13/governance/votes")) {
-            return {
-              statusCode: 200,
-              body: {
-                authority: "non_canonical_governance_indexer_api",
-                endpoint: "/phase13/governance/votes",
-                proposalId: "0x" + "0".repeat(64),
-                votes: [],
-                canonicalAuthority: false,
-                activationAuthority: false,
-              },
-            };
-          }
+              };
+            }
+            if (request.url.includes("/phase13/governance/votes")) {
+              return {
+                statusCode: 200,
+                body: {
+                  authority: "non_canonical_governance_indexer_api",
+                  endpoint: "/phase13/governance/votes",
+                  proposalId: expectedGovernanceProposalId,
+                  votes: [{ voter: expectedGovernanceVoter }],
+                  canonicalAuthority: false,
+                  activationAuthority: false,
+                },
+              };
+            }
           return { statusCode: 404, body: {} };
         },
         run: async (..._args) => {
@@ -19869,6 +19960,11 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("phase13_governance_votes_api_reachable");
     expect(report.warnings).toContain("compose_smoke_is_hosted_endpoint_probe_not_local_rehearsal_evidence");
     expect(report.warnings).toContain("indexer_api_is_rebuildable_not_hosted_deployment_evidence");
+    expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_title_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).toContain("phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon");
     expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
     expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
     expect(report.commandLabels).toEqual([]);
