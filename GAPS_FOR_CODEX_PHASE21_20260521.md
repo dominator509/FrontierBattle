@@ -62,6 +62,12 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added `npm run test:indexer-compose-smoke` and Phase 21 validation markers for the governance compose-smoke surface.
 - Remaining evidence gap after this pass: hosted indexer deployment, production Docker/hosting evidence, live governance records, production database proof, on-chain activation, moderation/legal approval, and release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-09 Hosted Indexer Probe Mode for Compose Smoke
+- Extended `tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts` with `--skip-compose` for hosted/deployed indexer rehearsals that probe `--health-url` and/or `--api-base-url` without requiring local Docker Compose.
+- Added hosted-mode behavior that skips container operations entirely, adds dedicated hosted evidence warnings, and keeps URL redaction and non-canonical authority signaling explicit for hosted rehearsals.
+- Added `vitest` coverage in `tests/phase_scaffold.test.ts` to prove hosted-mode smoke runs no-compose and still validates health/API evidence paths safely.
+- Remaining evidence gap after this pass: deployed hosted indexer service, production database proof, live chain/indexer log mirrors, monitoring evidence, production deployment, legal/privacy/security approvals, and release sign-off remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-08 Phase 21 Indexer Monitor Governance Probes
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 13 governance sync/proposal/votes latency probes alongside health, canon sync, settlement sync, title probes, and optional hosted settlement-validator health checks.
 - Added optional `--expect-governance-proposal-id` / `--expect-governance-voter` monitoring inputs so operators can prove a known rebuildable governance proposal/vote mirror is visible on a local or hosted indexer URL while preserving URL redaction and no canon/activation authority.

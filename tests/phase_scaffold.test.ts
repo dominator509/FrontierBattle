@@ -19425,6 +19425,153 @@ export_path="../../../../build/exports/production/index.html"
     }
   });
 
+  it("probes hosted/indexer APIs without compose", async () => {
+    const calls: string[] = [];
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--skip-compose",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--api-base-url",
+        "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        requestJson: async (request) => {
+          if (request.url.includes("/phase08/indexer/health")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_indexer_health_endpoint",
+                endpoint: "/phase08/indexer/health",
+                readyForTraffic: true,
+              },
+            };
+          }
+          if (request.url.includes("/phase08/verified-canon/sync")) {
+            return { statusCode: 200, body: { authority: "non_canonical_indexer_api", endpoint: "/phase08/verified-canon/sync" } };
+          }
+          if (request.url.includes("/phase21/settlement/sync")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_settlement_indexer_api",
+                endpoint: "/phase21/settlement/sync",
+                diff: {
+                  changedSettlements: [{ settlementId: "0x" + "0".repeat(64) }],
+                  changedBalances: [],
+                },
+              },
+            };
+          }
+          if (request.url.includes("/phase21/economy/balance")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_settlement_indexer_api",
+                endpoint: "/phase21/economy/balance",
+                found: false,
+              },
+            };
+          }
+          if (request.url.includes("/phase21/title/get")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_title_indexer_api",
+                endpoint: "/phase21/title/get",
+                found: false,
+              },
+            };
+          }
+          if (request.url.includes("/phase21/title/by-owner")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_title_indexer_api",
+                endpoint: "/phase21/title/by-owner",
+                titles: [],
+              },
+            };
+          }
+          if (request.url.includes("/phase13/governance/sync")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_governance_indexer_api",
+                endpoint: "/phase13/governance/sync",
+                diff: { changedProposals: [], changedVotes: [] },
+              },
+            };
+          }
+          if (request.url.includes("/phase13/governance/proposal")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_governance_indexer_api",
+                endpoint: "/phase13/governance/proposal",
+                proposal: {
+                  proposalId: "0x" + "0".repeat(64),
+                },
+                found: false,
+                canonicalAuthority: false,
+                activationAuthority: false,
+              },
+            };
+          }
+          if (request.url.includes("/phase13/governance/votes")) {
+            return {
+              statusCode: 200,
+              body: {
+                authority: "non_canonical_governance_indexer_api",
+                endpoint: "/phase13/governance/votes",
+                proposalId: "0x" + "0".repeat(64),
+                votes: [],
+                canonicalAuthority: false,
+                activationAuthority: false,
+              },
+            };
+          }
+          return { statusCode: 404, body: {} };
+        },
+        run: async (..._args) => {
+          calls.push(_args.join(" "));
+          return { exitCode: 0, stdout: "", stderr: "" };
+        },
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.checks).toContain("compose_smoke_not_requested_hosted_indexer_probe");
+    expect(report.checks).not.toContain("compose_stack_started");
+    expect(report.checks).toContain("indexer_health_endpoint_reachable");
+    expect(report.checks).toContain("indexer_health_endpoint_non_canonical_body_valid");
+    expect(report.checks).toContain("indexer_health_endpoint_ready_for_traffic");
+    expect(report.checks).toContain("phase08_verified_canon_sync_api_reachable");
+    expect(report.checks).toContain("phase21_settlement_sync_api_reachable");
+    expect(report.checks).toContain("phase21_economy_balance_api_reachable");
+    expect(report.checks).toContain("phase21_title_get_api_reachable");
+    expect(report.checks).toContain("phase21_titles_by_owner_api_reachable");
+    expect(report.checks).toContain("phase13_governance_sync_api_reachable");
+    expect(report.checks).toContain("phase13_governance_proposal_api_reachable");
+    expect(report.checks).toContain("phase13_governance_votes_api_reachable");
+    expect(report.warnings).toContain("compose_smoke_is_hosted_endpoint_probe_not_local_rehearsal_evidence");
+    expect(report.warnings).toContain("indexer_api_is_rebuildable_not_hosted_deployment_evidence");
+    expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
+    expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
+    expect(report.commandLabels).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+
   it("tears down the Phase 21 indexer compose stack when startup smoke markers are missing", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-indexer-compose-smoke-failed-"));
     try {

@@ -50,6 +50,7 @@ interface ParsedArgs {
   composePath: string;
   outPath?: string;
   indexerService: string;
+  skipCompose: boolean;
   healthUrl?: string;
   apiBaseUrl?: string;
   expectedSettlementId?: string;
@@ -133,9 +134,10 @@ const API_ROUTE_PROBES = [
   },
 ] as const;
 const USAGE = [
-  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--skip-compose] [--out <report.json>] [--pretty]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
+  "For hosted/deployed indexer rehearsals use --skip-compose with --health-url and/or --api-base-url.",
 ].join("\n");
 
 export async function runPhase21IndexerComposeSmokeCli(
@@ -143,8 +145,7 @@ export async function runPhase21IndexerComposeSmokeCli(
   io: Phase21IndexerComposeSmokeIo = nodeIo,
 ): Promise<Phase21IndexerComposeSmokeReport> {
   const parsed = parseArgs(args);
-  const composeText = await io.readText(parsed.composePath);
-  const preflightBlockers = validateComposeText(composeText, parsed.indexerService);
+  const preflightBlockers = parsed.skipCompose ? [] : validateComposeText(await io.readText(parsed.composePath), parsed.indexerService);
   const commandLabels: string[] = [];
   const checks: string[] = [];
   const blockers: string[] = [...preflightBlockers];
@@ -154,38 +155,48 @@ export async function runPhase21IndexerComposeSmokeCli(
 
   try {
     if (blockers.length === 0) {
-      await runRequired(io, commandLabels, "compose_config_validated", "docker", [
-        "compose",
-        "-f",
-        parsed.composePath,
-        "config",
-        "--quiet",
-      ]);
-      checks.push("compose_config_validated");
-
-      await runRequired(io, commandLabels, "compose_stack_started", "docker", [
-        "compose",
-        "-f",
-        parsed.composePath,
-        "up",
-        "--build",
-        "-d",
-      ]);
-      stackStarted = true;
-      checks.push("compose_stack_started");
-
-      const state = await pollIndexerHealthy(io, commandLabels, parsed);
-      attempts = state.attempts;
-      if (state.ready) checks.push("indexer_container_running_or_healthy");
-      else blockers.push("indexer_container_not_running_or_healthy");
-
-      const logs = await pollIndexerStartupLogs(io, commandLabels, parsed);
-      attempts = Math.max(attempts, logs.attempts);
-      if (logs.found) {
-        checks.push("compose_indexer_logs_read");
-        checks.push("indexer_startup_smoke_passed_in_container_logs");
+      if (parsed.skipCompose) {
+        checks.push("compose_smoke_not_requested_hosted_indexer_probe");
+        warnings.push("indexer_api_is_rebuildable_not_hosted_deployment_evidence");
       } else {
-        blockers.push("indexer_startup_smoke_log_marker_missing");
+        await runRequired(io, commandLabels, "compose_config_validated", "docker", [
+          "compose",
+          "-f",
+          parsed.composePath,
+          "config",
+          "--quiet",
+        ]);
+        checks.push("compose_config_validated");
+
+        await runRequired(io, commandLabels, "compose_stack_started", "docker", [
+          "compose",
+          "-f",
+          parsed.composePath,
+          "up",
+          "--build",
+          "-d",
+        ]);
+        stackStarted = true;
+        checks.push("compose_stack_started");
+      }
+
+      if (!parsed.skipCompose) {
+        const state = await pollIndexerHealthy(io, commandLabels, parsed);
+        attempts = state.attempts;
+        if (state.ready) checks.push("indexer_container_running_or_healthy");
+        else blockers.push("indexer_container_not_running_or_healthy");
+
+        const logs = await pollIndexerStartupLogs(io, commandLabels, parsed);
+        attempts = Math.max(attempts, logs.attempts);
+        if (logs.found) {
+          checks.push("compose_indexer_logs_read");
+          checks.push("indexer_startup_smoke_passed_in_container_logs");
+        } else {
+          blockers.push("indexer_startup_smoke_log_marker_missing");
+        }
+      } else {
+        checks.push("indexer_container_running_or_healthy_not_requested_in_hosted_mode");
+        checks.push("indexer_startup_smoke_passed_in_container_logs_not_requested_in_hosted_mode");
       }
 
       if (parsed.healthUrl) {
@@ -216,7 +227,7 @@ export async function runPhase21IndexerComposeSmokeCli(
   } catch (error) {
     blockers.push(error instanceof Error ? error.message : String(error));
   } finally {
-    if (stackStarted && !parsed.keepRunning) {
+    if (stackStarted && !parsed.keepRunning && !parsed.skipCompose) {
       const down = await io.run("docker", ["compose", "-f", parsed.composePath, "down", "-v"]);
       commandLabels.push("compose_stack_torn_down");
       if (down.exitCode === 0) checks.push("compose_stack_torn_down");
@@ -239,7 +250,7 @@ export async function runPhase21IndexerComposeSmokeCli(
     checks,
     blockers: uniqueBlockers,
     warnings: [
-      "compose_smoke_is_local_rehearsal_not_hosted_deployment_evidence",
+      parsed.skipCompose ? "compose_smoke_is_hosted_endpoint_probe_not_local_rehearsal_evidence" : "compose_smoke_is_local_rehearsal_not_hosted_deployment_evidence",
       "indexer_api_is_rebuildable_not_canonical",
       ...warnings,
     ],
@@ -589,6 +600,10 @@ function parseArgs(args: readonly string[]): ParsedArgs {
       parsed.keepRunning = true;
       continue;
     }
+    if (arg === "--skip-compose") {
+      parsed.skipCompose = true;
+      continue;
+    }
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--compose") parsed.composePath = value;
@@ -609,8 +624,14 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
   }
-  if (!parsed.composePath) throw new CliUsageError(USAGE);
+  if (!parsed.skipCompose && !parsed.composePath) throw new CliUsageError(USAGE);
+  if (parsed.skipCompose && !parsed.apiBaseUrl && !parsed.healthUrl) {
+    throw new CliUsageError("Hosted compose smoke requires --health-url and/or --api-base-url");
+  }
   validateExpectedProbeArgs(parsed);
+  if (parsed.skipCompose) {
+    parsed.composePath = "<skip-compose-hosted-indexer>";
+  }
   return parsed as ParsedArgs;
 }
 
