@@ -18056,6 +18056,34 @@ export_path="../../../../build/exports/production/index.html"
     }
   });
 
+  it("blocks Base Sepolia deployment broadcast on wrong chain IDs with actionable blockers", async () => {
+    const report = await buildPhase21BaseSepoliaDeployReport(
+      {
+        rpcUrl: "https://base-mainnet.g.alchemy.com/v2/test",
+        deployerKey: "0x" + "1".repeat(64),
+      },
+      {
+        exec: async () => ({
+          exitCode: 1,
+          stdout: "",
+          stderr: "Error: Unsupported chain id: 8453. Expected chainid 84532.",
+        }),
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
+      authority: "guarded_base_sepolia_deployment_operator",
+      canonicalAuthority: false,
+      status: "failed",
+      chainId: 84532,
+    });
+    expect(report.blockers).toContain("rpc_chain_id_not_base_sepolia:8453");
+    expect(report.blockers).toContain("forge_deployment_failed:1");
+  });
+
   it("captures Base Sepolia deployment block and transaction hash from Foundry broadcast output", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-base-sepolia-broadcast-evidence-"));
     const reportPath = join(tempDir, "deploy-report.json");

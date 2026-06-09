@@ -143,6 +143,12 @@ export async function buildPhase21BaseSepoliaDeployReport(
   const stdoutRedacted = redactOutput(execution.stdout);
   const stderrRedacted = redactOutput(execution.stderr);
   if (execution.exitCode !== 0) {
+    const output = `${execution.stdout}\n${execution.stderr}`;
+    const unsupportedChain = parseUnsupportedChain(output);
+    if (unsupportedChain) {
+      blockers.push(`rpc_chain_id_not_base_sepolia:${unsupportedChain}`);
+    }
+    blockers.push(`forge_deployment_failed:${execution.exitCode}`);
     return {
       schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
       authority: "guarded_base_sepolia_deployment_operator",
@@ -151,7 +157,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
       chainId: BASE_SEPOLIA_CHAIN_ID,
       commandPlan,
       checks,
-      blockers: [`forge_deployment_failed:${execution.exitCode}`],
+      blockers: [...new Set(blockers)].sort(),
       warnings,
       stdoutRedacted,
       stderrRedacted,
@@ -314,6 +320,12 @@ async function readBroadcastEvidence(
 function parseBroadcastArtifactPath(output: string): string | undefined {
   const match = output.match(/Transactions saved to:\s*(.+?run-latest\.json)/i);
   return match?.[1]?.trim();
+}
+
+function parseUnsupportedChain(output: string): string | undefined {
+  const match = output.match(/UnsupportedChain\(?(\d+)\)?|unsupported chain(?:Id|_id| id)?\s*[:=]\s*(\d+)/i);
+  const chainId = match?.[1] ?? match?.[2];
+  return chainId?.trim() || undefined;
 }
 
 function parseHexBlockNumber(value: string | undefined): number | undefined {
