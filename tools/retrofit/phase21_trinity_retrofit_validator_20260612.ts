@@ -62,6 +62,8 @@ const REQUIRED_LEGACY_GAP_FIELDS = [
   "status",
 ] as const;
 
+const BLOCKED_QUEUE_STATUSES = ["DEFERRED", "STALE"] as const;
+
 const UNSAFE_AUTHORITY_PATTERNS = [
   /\bcanonicalAuthority\s*:\s*true\b/i,
   /\bsettlementAuthority\s*:\s*true\b/i,
@@ -154,6 +156,9 @@ function validateQueueEntries(entries: readonly QueueEntry[], checks: string[], 
     if (entry.phase !== "RETROFIT") blockers.push(`handoff_queue_phase_invalid:${label}`);
     if (!/^(OPEN|RESOLVED|DEFERRED|ESCALATED|STALE)$/.test(entry.status ?? "")) {
       blockers.push(`handoff_queue_status_invalid:${label}`);
+    }
+    if (BLOCKED_QUEUE_STATUSES.includes(entry.status as (typeof BLOCKED_QUEUE_STATUSES)[number])) {
+      blockers.push(`handoff_queue_status_blocked:${label}:${entry.status}`);
     }
     if (!/^[1-8]$/.test(entry.drift_category ?? "")) blockers.push(`handoff_queue_drift_category_invalid:${label}`);
     if (!/^T[1-4]$/.test(entry.risk_tier ?? "")) blockers.push(`handoff_queue_risk_tier_invalid:${label}`);

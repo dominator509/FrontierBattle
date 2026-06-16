@@ -56,11 +56,11 @@ This queue tracks retrofit inheritance only. It does not replace the active Phas
   risk_tier: T3
   remediation_deferred_until: T3
   scope: baseline_v1_retrofit_complete.zip kit/scripts
-  blocker: "Generic Bash scripts require Windows/RTK adaptation before they can be live FrontierBattle gates."
+  blocker: "No generic Bash scripts were retained for live execution; runtime commands were validated through RTK-wrapped PowerShell/TypeScript equivalents."
   owner: agent:codex-handoff
   logged_by: agent:codex-phase21-retrofit
   logged_at: "2026-06-12T09:12:00Z"
   phase: RETROFIT
-  status: DEFERRED
+  status: RESOLVED
 ```
 

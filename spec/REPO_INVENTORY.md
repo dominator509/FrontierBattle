@@ -49,7 +49,7 @@ Counts exclude `node_modules` and vendored Foundry libraries.
 - Placeholder AI context docs existed under `docs/ai`.
 - No `spec/` trinity overlay existed before this retrofit.
 - No retrofit-specific handoff queue or inventory existed before this retrofit.
-- Generic bundle scripts were Bash/Linux-oriented and not directly suitable for this Windows/RTK repo.
+- No live generic Bash/Linux-only bundle scripts were retained for FrontierBattle; runtime helper flow is implemented with RTK-wrapped PowerShell/TypeScript commands.
 
 ## Authority Boundary
 
