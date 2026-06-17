@@ -364,8 +364,27 @@ export async function buildPhase21IndexerMonitorReport(
     input.expectedSettlementId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
 
   const hostedMode = input.hosted ?? false;
+  const hasExpectedSettlementProbe = Boolean(input.expectedSettlementId);
+  const hasExpectedTitleProbe = Boolean(input.expectedTitleId && input.expectedTitleOwner);
+  const hasExpectedEconomyProbe = Boolean(
+    input.expectedEconomyAccount && input.expectedEconomyAssetId && input.expectedEconomyBalance !== undefined,
+  );
+  const hasExpectedGovernanceProbe = Boolean(input.expectedGovernanceProposalId);
 
-  const expectedSettlementData = input.expectedSettlementId
+  if (
+    hostedMode &&
+    !hasExpectedSettlementProbe &&
+    !hasExpectedTitleProbe &&
+    !hasExpectedEconomyProbe &&
+    !hasExpectedGovernanceProbe
+  ) {
+    blockers.push("phase21_hosted_indexer_monitor_expected_probe_required");
+    checks.push("phase21_hosted_indexer_monitor_expected_probe_not_configured");
+  } else if (hostedMode) {
+    checks.push("phase21_hosted_indexer_monitor_expected_probe_configured");
+  }
+
+  const expectedSettlementData = hasExpectedSettlementProbe
     ? evaluateExpectedSettlementData({
         settlementId: settlementIdForProbe,
         settlementSyncBody: phase21SettlementSyncProbe.body,
@@ -381,7 +400,7 @@ export async function buildPhase21IndexerMonitorReport(
   }
 
   const phase21EconomyBalanceProbe =
-    input.expectedEconomyAccount && input.expectedEconomyAssetId && input.expectedEconomyBalance !== undefined
+    hasExpectedEconomyProbe
       ? await probeQueryLatencyWithBody({
           baseUrl,
           io,
@@ -451,10 +470,10 @@ export async function buildPhase21IndexerMonitorReport(
   telemetryReports.push(phase13GovernanceVotesProbe.report.telemetry);
 
   const expectedTitleData =
-    input.expectedTitleId && input.expectedTitleOwner
+    hasExpectedTitleProbe
       ? evaluateExpectedTitleData({
-          titleId: input.expectedTitleId,
-          owner: input.expectedTitleOwner,
+          titleId: input.expectedTitleId!,
+          owner: input.expectedTitleOwner!,
           titleGetBody: phase21TitleGetProbe.body,
           titlesByOwnerBody: phase21TitlesByOwnerProbe.body,
           hostedMode,
@@ -468,9 +487,9 @@ export async function buildPhase21IndexerMonitorReport(
     checks.push("phase21_title_expected_data_optional_not_configured");
   }
 
-  const expectedGovernanceData = input.expectedGovernanceProposalId
+  const expectedGovernanceData = hasExpectedGovernanceProbe
     ? evaluateExpectedGovernanceData({
-        proposalId: input.expectedGovernanceProposalId,
+        proposalId: proposalIdForProbe,
         voter: input.expectedGovernanceVoter,
         proposalBody: phase13GovernanceProposalProbe.body,
         votesBody: phase13GovernanceVotesProbe.body,

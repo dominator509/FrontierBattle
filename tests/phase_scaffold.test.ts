@@ -551,6 +551,7 @@ import {
 import {
   evaluatePhase21RepoLocalizationCatalog,
   parsePhase21RepoLocalizationCatalog,
+  collectPhase21RepoLocalizationRequiredKeys,
   PHASE21_REPO_LOCALIZATION_CATALOG_PATH,
   PHASE21_REQUIRED_LOCALIZATION_SURFACES,
   runPhase21RepoLocalizationCatalogCli,
@@ -2456,9 +2457,23 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
     );
     expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.discoveredExtraKeys.length).toBeGreaterThanOrEqual(report.requiredKeyCount);
     for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
       expect(readFileSync(surface.sourcePath, "utf8").length).toBeGreaterThan(0);
     }
+  });
+
+  it("reports discovered repo localization keys from repo-wide surfaces", () => {
+    const discovered = collectPhase21RepoLocalizationRequiredKeys();
+    const catalog = parsePhase21RepoLocalizationCatalog(readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8"));
+    const report = evaluatePhase21RepoLocalizationCatalog(catalog);
+    expect(discovered.length).toBeGreaterThanOrEqual(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length);
+    expect(report.discoveredExtraKeys.length).toBe(discovered.length);
+    if (report.missingDiscoveredKeys.length > 0) {
+      expect(report.warnings).toContainEqual(expect.stringMatching(/^catalog_discovered_keys_not_present:/));
+      expect(report.blockers).not.toContain("catalog_discovered_keys_not_present");
+    }
+    expect(report.blockers).not.toContain("catalog_missing_required_keys");
   });
 
   it("blocks Phase 21 repo localization catalogs with missing or empty required copy", () => {
@@ -6575,6 +6590,58 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).not.toContain("phase21_expected_settlement_mirror_is_monitor_probe_not_canonical");
     expect(report.warnings).not.toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
     expect(report.warnings).not.toContain("phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical");
+  });
+
+  it("requires at least one expected-data probe when hosted mode is enabled", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-no-probes", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example/frontier/",
+        chainId: 84532,
+        hosted: true,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_expected_probe_required");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_expected_probe_not_configured");
+    expect(report.expectedSettlementData).toBeUndefined();
+    expect(report.expectedEconomyData).toBeUndefined();
+    expect(report.expectedTitleData).toBeUndefined();
+    expect(report.expectedGovernanceData).toBeUndefined();
+    expect(report.checks).toContain("phase21_settlement_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase21_economy_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase21_title_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase13_governance_expected_data_optional_not_configured");
+    expect(report.warnings).not.toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_title_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon");
   });
 
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {

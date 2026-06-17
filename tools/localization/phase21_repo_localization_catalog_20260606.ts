@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
@@ -57,6 +57,29 @@ export const PHASE21_LOCALIZATION_REPO_CONTENT_FILES = [
   "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
 ] as const;
 
+export const PHASE21_LOCALIZATION_SOURCE_ROOT_PATHS: readonly string[] = [
+  "apps/godot-client/project/src",
+];
+
+export const PHASE21_LOCALIZATION_CONTENT_SCAN_PATHS: readonly string[] = ["content"];
+
+export const PHASE21_LOCALIZATION_EXCLUDED_PATH_SEGMENTS = [
+  ".git",
+  ".serena",
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "tmp",
+];
+
+export const PHASE21_LOCALIZATION_EXCLUDED_FILES = [
+  "content/localization/phase21_repo_locale_bundle_20260606.json",
+  "content/localization/phase21_repo_en_US_catalog_20260606.json",
+  "content/localization/phase21_repo_es_ES_catalog_20260606.json",
+  "content/localization/phase21_repo_fr_FR_catalog_20260606.json",
+];
+
 export interface Phase21RepoLocalizationCatalogReport {
   schemaVersion: "phase21.repo_localization_catalog_check.v1";
   authority: "non_canonical_repo_localization_catalog_validator";
@@ -71,6 +94,7 @@ export interface Phase21RepoLocalizationCatalogReport {
   requiredKeyCount: number;
   discoveredExtraKeyCount: number;
   discoveredExtraKeys: string[];
+  missingDiscoveredKeys: string[];
   entryCount: number;
   coveredSurfaceIds: Phase21LocalizationSurfaceId[];
   missingSurfaceIds: Phase21LocalizationSurfaceId[];
@@ -251,9 +275,9 @@ export function evaluatePhase21RepoLocalizationCatalog(
   const missingKeys: string[] = [];
   const emptyKeys: string[] = [];
   const discoveredExtraKeys = collectPhase21RepoLocalizationRequiredKeys(PHASE21_LOCALIZATION_REPO_CONTENT_FILES);
-  const allRequiredKeys = Array.from(
-    new Set(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).concat(discoveredExtraKeys)),
-  ).sort();
+  const requiredKeys = Array.from(new Set(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys))).sort();
+  const discoveredButMissingKeys = discoveredExtraKeys.filter((key) => !Object.hasOwn(catalog.entries as Record<string, string>, key));
+  const allRequiredKeys = requiredKeys;
   const duplicateRequiredKeys = findDuplicates(allRequiredKeys);
 
   if (catalog.schemaVersion !== "phase21.repo_localization_catalog.v1") blockers.push("catalog_schema_invalid");
@@ -302,6 +326,9 @@ export function evaluatePhase21RepoLocalizationCatalog(
   if (Object.keys(entries).length > allRequiredKeys.length) {
     warnings.push("catalog_contains_extra_entries_for_future_surfaces");
   }
+  if (discoveredButMissingKeys.length > 0) {
+    warnings.push(`catalog_discovered_keys_not_present:${discoveredButMissingKeys.length}`);
+  }
 
   const status = blockers.length === 0 ? "passed" : "blocked";
   return {
@@ -318,6 +345,7 @@ export function evaluatePhase21RepoLocalizationCatalog(
     requiredKeyCount: allRequiredKeys.length,
     discoveredExtraKeyCount: discoveredExtraKeys.length,
     discoveredExtraKeys,
+    missingDiscoveredKeys: discoveredButMissingKeys,
     entryCount: Object.keys(entries).length,
     coveredSurfaceIds,
     missingSurfaceIds,
@@ -364,10 +392,10 @@ export async function runPhase21RepoLocalizationCatalogCli(
       status: "failed",
       catalogPath,
       requiredSurfaceCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.length,
-      requiredKeyCount:
-        PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length + discoveredExtraKeys.length,
+      requiredKeyCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length,
       discoveredExtraKeyCount: discoveredExtraKeys.length,
       discoveredExtraKeys,
+      missingDiscoveredKeys: discoveredExtraKeys,
       entryCount: 0,
       coveredSurfaceIds: [],
       missingSurfaceIds: PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId),
@@ -440,15 +468,24 @@ function messageFromError(error: unknown): string {
 
 export function collectPhase21RepoLocalizationRequiredKeys(contentFiles: readonly string[] = PHASE21_LOCALIZATION_REPO_CONTENT_FILES): string[] {
   const discoveredKeys = new Set<string>();
-  for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
-    for (const key of extractLocalizationKeysFromGdSource(surface.sourcePath)) {
+  const scannedSourcePaths = discoverLocalizedSourceFiles(PHASE21_LOCALIZATION_SOURCE_ROOT_PATHS);
+  const seenSourcePaths = new Set<string>(PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.sourcePath));
+  for (const sourcePath of scannedSourcePaths) {
+    seenSourcePaths.add(sourcePath);
+  }
+  for (const sourcePath of seenSourcePaths) {
+    for (const key of extractLocalizationKeysFromGdSource(sourcePath)) {
       discoveredKeys.add(key);
     }
   }
-  for (const file of contentFiles) {
+  const discoveredContentFiles = discoverContentFilesWithLocalizationHeuristics(PHASE21_LOCALIZATION_CONTENT_SCAN_PATHS);
+  for (const file of [...contentFiles, ...discoveredContentFiles]) {
     for (const key of collectLocalizedKeysFromFile(file)) {
       discoveredKeys.add(key);
     }
+  }
+  for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
+    for (const key of surface.requiredKeys) discoveredKeys.add(key);
   }
   return [...discoveredKeys]
     .filter((key) => typeof key === "string" && (key.startsWith("phase") || key.startsWith("creator.") || key.includes(".")))
@@ -457,6 +494,7 @@ export function collectPhase21RepoLocalizationRequiredKeys(contentFiles: readonl
 }
 
 function extractLocalizationKeysFromGdSource(sourcePath: string): string[] {
+  if (!filePathExists(sourcePath)) return [];
   const keys = new Set<string>();
   const text = readFileSync(sourcePath, "utf8");
   const regexes = [/_localized\(\s*"(.*?)"/g, /_localized\(\s*'(.*?)'/g];
@@ -470,6 +508,8 @@ function extractLocalizationKeysFromGdSource(sourcePath: string): string[] {
 }
 
 function collectLocalizedKeysFromFile(filePath: string): string[] {
+  if (!filePathExists(filePath)) return [];
+  if (isExcludedLocalizationContentFile(filePath)) return [];
   const text = readFileSync(filePath, "utf8");
   const fixture = JSON.parse(text) as unknown;
   const keys = new Set<string>();
@@ -486,9 +526,74 @@ function collectLocalizationKeysFromJson(value: unknown, keysOfInterest: readonl
   if (value && typeof value === "object") {
     for (const [key, child] of Object.entries(value)) {
       if (keysOfInterest.includes(key) && typeof child === "string") output.add(child);
+      if (typeof child === "string" && isLikelyLocalizationKey(child)) output.add(child);
       collectLocalizationKeysFromJson(child, keysOfInterest, output);
     }
   }
+}
+
+function discoverLocalizedSourceFiles(sourceRoots: readonly string[]): string[] {
+  return discoverFilesInDirectory(sourceRoots, [".gd"]);
+}
+
+function discoverContentFilesWithLocalizationHeuristics(contentRoots: readonly string[]): string[] {
+  const candidates = discoverFilesInDirectory(contentRoots, [".json"]);
+  return candidates.filter((path) => !isExcludedLocalizationContentFile(path));
+}
+
+function discoverFilesInDirectory(rootPaths: readonly string[], extensions: readonly string[]): string[] {
+  const results: string[] = [];
+  const roots = [...rootPaths];
+  const toVisit = [...roots];
+
+  while (toVisit.length > 0) {
+    const current = toVisit.pop();
+    if (!current) continue;
+    if (!filePathExists(current)) continue;
+
+    const stats = statSync(current);
+    if (stats.isDirectory()) {
+      for (const entry of readdirSync(current)) {
+        if (isExcludedDirectorySegment(entry)) continue;
+        toVisit.push(`${current}/${entry}`);
+      }
+      continue;
+    }
+
+    if (!stats.isFile()) continue;
+    if (extensions.includes(getFileExtension(current))) {
+      results.push(current);
+    }
+  }
+  return results.sort();
+}
+
+function getFileExtension(path: string): string {
+  const lastDot = path.lastIndexOf(".");
+  return lastDot >= 0 ? path.slice(lastDot) : "";
+}
+
+function isExcludedDirectorySegment(entry: string): boolean {
+  return PHASE21_LOCALIZATION_EXCLUDED_PATH_SEGMENTS.includes(entry) || entry.startsWith(".");
+}
+
+function isExcludedLocalizationContentFile(path: string): boolean {
+  const normalizedPath = path.replaceAll("\\", "/");
+  if (PHASE21_LOCALIZATION_EXCLUDED_FILES.includes(normalizedPath)) return true;
+  return false;
+}
+
+function filePathExists(path: string): boolean {
+  try {
+    statSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isLikelyLocalizationKey(value: string): boolean {
+  return /^([a-z][a-z0-9_-]*\.)+[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/i.test(value);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

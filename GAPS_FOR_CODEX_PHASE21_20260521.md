@@ -667,6 +667,22 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Expanded Vitest coverage to block missing required localization keys and empty required copy entries, and extended Phase 21 validation so the localization catalog/tool stay present in the active control set.
 - Remaining local code gap after this pass was broader non-English locale packs and moving additional hard-coded legacy scene strings onto runtime lookup APIs where the UI work justifies the refactor. The non-English locale-pack portion is now filled locally by the repo locale bundle expansion above; external localization review, platform copy approval, and store certification remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-16 Repo Localization Repo-Wide Discovery
+  - Expanded `tools/localization/phase21_repo_localization_catalog_20260606.ts` to discover required-like localization keys from the full repo surfaces:
+  - recursively scans `apps/godot-client/project/src/**/*.gd` for `_localized(...)` calls,
+  - scans `content/**/*.json` for localization-key-like fields and values,
+  - de-duplicates discovered keys and reports repo-wide discovered-key coverage alongside required surface coverage.
+  - Updated the catalog report shape and checks to keep required surface/authority checks blocking while treating missing repo-discovered keys as non-blocking warnings/reported extras (not hard blockers), with deterministic `missingDiscoveredKeys` and warning output for follow-up catalog fill.
+  - Added local checks in `tests/phase_scaffold.test.ts` to validate repo-wide key discovery behavior, ensuring discovered-key reports are present and missing-discovery output remains non-authoritative.
+  - Remaining local gap after this pass: external localization review, platform copy approval, store certification, and any future authoritative localization policy changes remain outside this repository.
+
+## Latest Local Implementation Delta - 2026-06-16 Indexer Hosted Probe Guard
+ - Updated `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` to require at least one fixture-backed expected-data probe for hosted indexer monitor runs.
+ - Added `phase21_hosted_indexer_monitor_expected_probe_required`, `_configured`, and `_not_configured` checks to distinguish hosted evidence posture from routine local checks.
+ - Updated expected-data evaluation branching to use explicit hosted/probe-availability booleans for settlement/title/economy/governance checks so checks are deterministic.
+ - Added `tests/phase_scaffold.test.ts` coverage for hosted mode blocker behavior and for deterministic required-key discovery in repo-wide localization.
+ - Remaining gap in this lane after this pass: deployed hosted monitor evidence and real hosted-service auth/transport hardening are still external and not yet executed in production environments.
+
 ## Latest Local Implementation Delta - 2026-06-06 Accessibility Surface Matrix
 - Added `accessibility_surface_matrix_snapshot()` to the Phase 21 Godot gameplay runtime. The snapshot covers Phase 09 GUI warning overlay, Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.
 - The matrix records screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, integrated-child versus standalone-scaffold validation status, deterministic surface hashes, and non-canonical/non-settlement authority for each surface.
@@ -709,7 +725,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 14. App-store/legal/security/privacy reviews remain incomplete.
 
 ## Expected Next Fix
-Continue turning scaffold gates into executable production gates: for the client/Godot lane, use the numbered `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` export-route evidence and current non-iOS dev/unsigned export evidence as the handoff into signed/platform-approved all-target export evidence when signing/platform credentials exist, and replace placeholder production-section content with final art/content assets when production assets/UX direction are available. For the indexer lane, add explicit hosted-deployment assertions for fixture-backed expected-data probes (and explicit warning classes that distinguish hosted probes from local rehearsal probes) while still marking local fixture evidence separately from production evidence.
+Continue turning scaffold gates into executable production gates: for the client/Godot lane, use the numbered `CLIENT_GODOT_ENGINE_POLISH_SUBROADMAP_PHASE21_20260605.md` export-route evidence and current non-iOS dev/unsigned export evidence as the handoff into signed/platform-approved all-target export evidence when signing/platform credentials exist, and replace placeholder production-section content with final art/content assets when production assets/UX direction are available. For the indexer lane, the hosted expected-data probe requirement is now implemented; next is to attach production-hosting auth/credential profile assertions and deployed monitor endpoint proof when external hosted infrastructure is available, while still marking local fixture evidence separately from production evidence.
 
 ## Patch 2026-06-05 Canon Species Expansion
 
