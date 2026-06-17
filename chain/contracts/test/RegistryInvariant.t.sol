@@ -955,7 +955,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         bytes32 existingSettlementId = settlementIds[settlementSeed % settlementIds.length];
         bytes32 existingSessionId = expectedSession[existingSettlementId];
 
-        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(nextSeed);
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(nextSeed);
         SettlementRegistry.SettlementInput memory input =
             _input(nextSeed, address(this), _finalBalanceRoot(deltas));
         input.sessionId = existingSessionId;
@@ -994,7 +994,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     }
 
     function _recordSettlement(uint256 seed, address caller, address validatorField) internal {
-        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
         bytes32 finalBalanceRoot = _finalBalanceRoot(deltas);
         SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
 
@@ -1036,7 +1036,11 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
             expectedParticipants[settlementId][index] = input.participants[index];
         }
         for (uint256 index = 0; index < deltas.length; index++) {
-            expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+            if (deltas[index].amount > 0) {
+                expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+            } else {
+                expectedBalance[deltas[index].account][deltas[index].assetId] -= uint256(-deltas[index].amount);
+            }
         }
     }
 
@@ -1072,18 +1076,21 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         });
     }
 
-    function _singlePositiveDelta(uint256 seed)
+    function _buildDeltas(uint256 seed)
         internal
-        pure
+        view
         returns (CanonicalTypes.BalanceDelta[] memory deltas)
     {
-        deltas = new CanonicalTypes.BalanceDelta[](1);
-        deltas[0] = CanonicalTypes.BalanceDelta({
-            account: _account(seed),
-            assetId: _asset(seed),
-            amount: int256(uint256(1 + (seed % 1_000_000))),
-            reasonHash: _hash("reason", seed)
-        });
+        uint256 variant = seed % 3;
+        if (variant == 0) {
+            deltas = new CanonicalTypes.BalanceDelta[](1);
+            deltas[0] = _positiveDelta(seed, 0);
+            return deltas;
+        }
+
+        deltas = new CanonicalTypes.BalanceDelta[](2);
+        deltas[0] = _positiveDelta(seed, 0);
+        deltas[1] = variant == 1 ? _positiveDelta(seed + 1, 1) : _positiveOrDebitDelta(seed + 1, 1);
     }
 
     function _finalBalanceRoot(CanonicalTypes.BalanceDelta[] memory deltas)
@@ -1092,8 +1099,10 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         returns (bytes32 root)
     {
         for (uint256 index = 0; index < deltas.length; index++) {
-            uint256 finalBalance =
-                expectedBalance[deltas[index].account][deltas[index].assetId] + uint256(deltas[index].amount);
+            uint256 currentBalance = expectedBalance[deltas[index].account][deltas[index].assetId];
+            uint256 finalBalance = deltas[index].amount > 0
+                ? currentBalance + uint256(deltas[index].amount)
+                : currentBalance - uint256(-deltas[index].amount);
             root = settlements.computeNextBalanceRoot(
                 root,
                 deltas[index].account,
@@ -1134,6 +1143,46 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         if (seed % 3 == 0) return CREDIT_ASSET;
         if (seed % 3 == 1) return RELIC_ASSET;
         return TITLE_ASSET;
+    }
+
+    function _positiveDelta(uint256 seed, uint256 offset)
+        internal
+        pure
+        returns (CanonicalTypes.BalanceDelta memory)
+    {
+        return CanonicalTypes.BalanceDelta({
+            account: _account(seed + offset),
+            assetId: _asset(seed + offset),
+            amount: int256(uint256(1 + ((seed + offset) % 1_000_000))),
+            reasonHash: _hash("reason", seed + offset)
+        });
+    }
+
+    function _positiveOrDebitDelta(uint256 seed, uint256 offset)
+        internal
+        view
+        returns (CanonicalTypes.BalanceDelta memory delta)
+    {
+        address account = _account(seed + offset);
+        bytes32 assetId = _asset(seed + offset);
+        uint256 balance = expectedBalance[account][assetId];
+        if (balance == 0) {
+            return _positiveDelta(seed, offset);
+        }
+
+        uint256 debit = 1 + (seed % balance);
+        delta = CanonicalTypes.BalanceDelta({
+            account: account,
+            assetId: assetId,
+            amount: _negativeAmount(debit),
+            reasonHash: _hash("reason-debit", seed + offset)
+        });
+    }
+
+    function _negativeAmount(uint256 value) internal pure returns (int256) {
+        require(value <= uint256(type(int256).max), "debit exceeds int256");
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return -int256(value);
     }
 
     function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {

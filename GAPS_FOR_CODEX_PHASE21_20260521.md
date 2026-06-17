@@ -108,6 +108,12 @@
 - Tightened `invariant_settlementRecordsRemainSelfConsistent()` and `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` so each recorded settlement must now preserve an exact participant count in the exercised two-to-three range, expose every tracked participant through `SettlementRegistry.isSettlementParticipant(...)`, and keep those tracked participant slots distinct instead of only proving the first two addresses were present.
 - `rtk npm run test:contracts` remains green with 55 Foundry tests, closing another local slice of the remaining settlement/property invariant depth gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Standalone Settlement Multi-Delta Invariant Expansion
+
+- Tightened the standalone `SettlementRegistryInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` so isolated settlement coverage no longer collapses to a single positive balance delta; it now emits deterministic one-or-two delta settlements with both credit-only and safe-debit variants across the tracked account and asset set.
+- Reworked the standalone handler-side expected balance mirror and `finalBalanceRoot` computation so those isolated settlement runs now preserve exact post-delta balances for positive and negative balance changes instead of assuming every delta is an additive credit.
+- This broadens the standalone `SettlementRegistryInvariantTest` balance-root and balance-mirror surface toward the richer composed settlement/title harness, closing another local slice of the remaining settlement/property invariant depth gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
