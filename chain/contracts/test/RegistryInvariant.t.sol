@@ -1668,7 +1668,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         }
 
         input = SettlementRegistry.SettlementInput({
-            kind: CanonicalTypes.SettlementKind.PvPResult,
+            kind: _settlementKind(seed),
             sessionId: _hash("cross-session", nonce),
             rulesetHash: _hash("cross-ruleset", seed),
             preStateHash: _hash("cross-pre-state", seed),
@@ -1758,6 +1758,19 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
             CanonicalTypes.TitleKind.LandDeed,
             CanonicalTypes.TitleKind.VehicleTitle,
             CanonicalTypes.TitleKind.ShopLicense
+        ];
+        return kinds[seed % kinds.length];
+    }
+
+    function _settlementKind(uint256 seed) internal pure returns (CanonicalTypes.SettlementKind) {
+        CanonicalTypes.SettlementKind[7] memory kinds = [
+            CanonicalTypes.SettlementKind.PvEResult,
+            CanonicalTypes.SettlementKind.PvPResult,
+            CanonicalTypes.SettlementKind.LootTransfer,
+            CanonicalTypes.SettlementKind.BountyClaim,
+            CanonicalTypes.SettlementKind.HardcoreDeath,
+            CanonicalTypes.SettlementKind.TitleTransfer,
+            CanonicalTypes.SettlementKind.EconomyReward
         ];
         return kinds[seed % kinds.length];
     }

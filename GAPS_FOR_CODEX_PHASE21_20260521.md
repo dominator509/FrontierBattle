@@ -121,6 +121,12 @@
 - Added `invariant_proposalCreatorsMatchHandlerModel()`, proving every tracked proposal preserves its exact proposer and that the live proposer always remains inside the deterministic tracked proposer set exercised by the invariant handler.
 - `rtk npm run test:contracts` remains green with 56 Foundry tests, closing another local slice of the scaffold governance property/invariant gap while formal Governor/Timelock design, completed gas review evidence, Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Kind Expansion
+
+- Tightened the composed `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` so the shared settlement-title state machine no longer hard-codes every recorded settlement to `CanonicalTypes.SettlementKind.PvPResult`.
+- The cross-contract harness now exercises the same broader settlement-kind family already covered by the standalone settlement handler: `PvEResult`, `PvPResult`, `LootTransfer`, `BountyClaim`, `HardcoreDeath`, `TitleTransfer`, and `EconomyReward`.
+- This broadens `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` and the surrounding shared settlement/title state machine over the real settlement-kind surface without changing authority boundaries, closing another local slice of the remaining settlement/property invariant depth gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
