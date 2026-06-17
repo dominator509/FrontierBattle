@@ -56,7 +56,7 @@
 - Remaining evidence gap after this pass: iOS Apple signing credentials, production signing key custody, signed Android/Windows/macOS/Web artifacts, macOS notarization, all-target platform policy review, real device/browser matrix smoke, store/distribution approval, production release approval, audits, and legal/privacy/security approvals remain external evidence.
 
 ## Current Status
-Phase 20 is complete. Phase 21 is next.
+Phase 20 is reconciled into active-phase tracking; Phase 21 is the current executable backlog in `GAPS_FOR_CODEX_PHASE21_20260521.md` and external production signatures/approvals remain unresolved.
 
 ## Major Remaining Gaps
 - Godot runtime/editor compilation has not been validated.
