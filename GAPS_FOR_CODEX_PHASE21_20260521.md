@@ -134,6 +134,13 @@
 - Tightened the standalone handler’s actual-validator tracking to respect the explicit `validator` field when governance authors a settlement for an approved validator, keeping the handler model aligned with the contract’s actual attribution semantics instead of collapsing those records back to governance.
 - `rtk npm run test:contracts` and `rtk npm run release:local` remain green, closing another local slice of the settlement authority/property invariant gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Spoofed Validator Settlement Invariant Expansion
+
+- Tightened both settlement invariant harnesses in `chain/contracts/test/RegistryInvariant.t.sol` so adversarial coverage no longer stops at unapproved validator callers and duplicate-session attempts; both the standalone `SettlementRegistryInvariantHandler` and composed `SettlementTitleIntegrationInvariantHandler` now repeatedly attempt settlement writes from an attacker while spoofing the `validator` field to an already-approved validator.
+- Added deterministic `adversarySpoofApprovedValidatorSettlement(...)` selector coverage to both harnesses, exercising the exact attack shape where a non-authorized caller tries to smuggle a settlement through by naming a validator that governance previously approved.
+- The invariant suite continues to prove those spoof attempts never mutate canonical settlement state, never bypass caller authorization, and only add pressure to the unauthorized-mutation counter if the contract were to regress and unexpectedly accept the write.
+- `rtk npm run test:contracts` remains green with 56 Foundry tests, closing another local slice of the settlement authority/property invariant gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
