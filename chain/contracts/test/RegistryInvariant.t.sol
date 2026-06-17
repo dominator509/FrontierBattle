@@ -1245,6 +1245,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedDefinition;
     mapping(bytes32 => bytes32) public expectedLocation;
     mapping(bytes32 => bytes32) public expectedManifest;
+    mapping(bytes32 => uint64) public expectedCreatedAt;
     mapping(bytes32 => address) public expectedOwner;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
@@ -1294,10 +1295,12 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         bytes32 titleId =
             titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
         titleIds.push(titleId);
+        CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
         expectedKind[titleId] = kind;
         expectedDefinition[titleId] = definitionId;
         expectedLocation[titleId] = locationId;
         expectedManifest[titleId] = manifestHash;
+        expectedCreatedAt[titleId] = title.createdAt;
         expectedOwner[titleId] = owner;
         expectedTransferable[titleId] = transferable;
         expectedAtRisk[titleId] = false;
@@ -1637,10 +1640,14 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             bytes32 titleId = handler.titleAt(index);
             CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
 
+            assertEq(title.titleId, titleId);
+            assertTrue(title.active);
             assertEq(uint256(title.kind), uint256(handler.expectedKind(titleId)));
             assertEq(title.definitionId, handler.expectedDefinition(titleId));
             assertEq(title.locationId, handler.expectedLocation(titleId));
             assertEq(title.manifestHash, handler.expectedManifest(titleId));
+            assertEq(title.createdAt, handler.expectedCreatedAt(titleId));
+            assertGe(title.updatedAt, title.createdAt);
         }
     }
 
