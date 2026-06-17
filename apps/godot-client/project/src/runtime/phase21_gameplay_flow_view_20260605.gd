@@ -28,12 +28,14 @@ const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.nav.progression": "Progression",
 	"phase21.gameplay_flow.nav.settlement": "Settlement",
 	"phase21.gameplay_flow.nav.variants": "Variants",
+	"phase21.gameplay_flow.nav.creator": "Creator",
 	"phase21.gameplay_flow.nav.telemetry": "Telemetry",
 	"phase21.gameplay_flow.section.world": "World handoff",
 	"phase21.gameplay_flow.section.combat": "Combat result",
 	"phase21.gameplay_flow.section.progression": "Progression preview",
 	"phase21.gameplay_flow.section.settlement": "Settlement candidate",
 	"phase21.gameplay_flow.section.variants": "Settlement variants",
+	"phase21.gameplay_flow.section.creator": "Creator review",
 	"phase21.gameplay_flow.section.telemetry": "Telemetry admin review",
 	"phase21.gameplay_flow.transport.status": "Transport status",
 	"phase21.gameplay_flow.transport.review": "Review transport evidence",
@@ -42,6 +44,7 @@ const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.action.preview_progression": "Preview progression",
 	"phase21.gameplay_flow.action.package_settlement_candidate": "Package candidate",
 	"phase21.gameplay_flow.action.review_settlement_variants": "Review variants",
+	"phase21.gameplay_flow.action.review_creator_pipeline": "Review creator",
 	"phase21.gameplay_flow.action.review_telemetry_admin": "Review telemetry admin",
 	"phase21.high_risk.lootable_arena": "Lootable arena",
 	"phase21.high_risk.hostile_zone_pvp": "Hostile-zone PvP",
@@ -111,18 +114,21 @@ var _nav_combat_button: Button
 var _nav_progression_button: Button
 var _nav_settlement_button: Button
 var _nav_variants_button: Button
+var _nav_creator_button: Button
 var _nav_telemetry_button: Button
 var _world_section_label: Label
 var _combat_section_label: Label
 var _progression_section_label: Label
 var _settlement_section_label: Label
 var _variants_section_label: Label
+var _creator_section_label: Label
 var _telemetry_section_label: Label
 var _world_section_button: Button
 var _combat_section_button: Button
 var _progression_section_button: Button
 var _settlement_section_button: Button
 var _variants_section_button: Button
+var _creator_section_button: Button
 var _telemetry_section_button: Button
 var _transport_status_label: Label
 var _transport_review_button: Button
@@ -167,6 +173,7 @@ func run_default_flow() -> Dictionary:
 	var indexer_readiness_handoff: Dictionary = build_indexer_readiness_handoff(world_handoff, settlement_recommendation)
 	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
 	var origin_pipeline: Dictionary = origin_production_pipeline_snapshot()
+	var creator_operator_portal: Dictionary = creator_operator_portal_snapshot()
 	var telemetry_admin_dashboard: Dictionary = telemetry_admin_dashboard_snapshot()
 	var production_scene_handoffs: Dictionary = build_production_scene_handoff_matrix(
 		combat_snapshot,
@@ -181,6 +188,7 @@ func run_default_flow() -> Dictionary:
 		world_handoff,
 		settlement_recommendation,
 		settlement_variant_handoffs,
+		creator_operator_portal,
 		telemetry_admin_dashboard
 	)
 	var production_workflow: Dictionary = build_production_workflow_matrix()
@@ -208,6 +216,7 @@ func run_default_flow() -> Dictionary:
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
+		"creator_operator_portal": creator_operator_portal,
 		"telemetry_admin_dashboard": telemetry_admin_dashboard,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
@@ -232,6 +241,7 @@ func run_default_flow() -> Dictionary:
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
+		"creator_operator_portal": creator_operator_portal,
 		"telemetry_admin_dashboard": telemetry_admin_dashboard,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
@@ -333,6 +343,7 @@ func build_production_scene_state_snapshot(
 	world_handoff: Dictionary,
 	settlement_recommendation: Dictionary,
 	variant_matrix: Dictionary,
+	creator_operator_portal: Dictionary,
 	telemetry_admin_dashboard: Dictionary
 ) -> Dictionary:
 	_build_ui()
@@ -399,6 +410,21 @@ func build_production_scene_state_snapshot(
 			}
 		),
 		_scene_section(
+			"creator",
+			"CreatorSectionLabel",
+			"CreatorSectionActionButton",
+			"phase21.gameplay_flow.section.creator",
+			"phase21.gameplay_flow.action.review_creator_pipeline",
+			{
+				"workflow_stage": creator_operator_portal.get("workflow_stage", ""),
+				"module_count": creator_operator_portal.get("module_count", 0),
+				"creator_identity": creator_operator_portal.get("creator_identity", ""),
+				"proposal_preview_ready": creator_operator_portal.get("proposal_preview_ready", false),
+				"blocker_count": creator_operator_portal.get("blockers", []).size(),
+				"creator_portal_hash": creator_operator_portal.get("creator_portal_hash", "")
+			}
+		),
+		_scene_section(
 			"telemetry",
 			"TelemetrySectionLabel",
 			"TelemetrySectionActionButton",
@@ -446,6 +472,7 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 		_navigation_control("ProgressionNavButton", "phase21.gameplay_flow.nav.progression", "progression", active_section),
 		_navigation_control("SettlementNavButton", "phase21.gameplay_flow.nav.settlement", "settlement", active_section),
 		_navigation_control("VariantNavButton", "phase21.gameplay_flow.nav.variants", "variants", active_section),
+		_navigation_control("CreatorNavButton", "phase21.gameplay_flow.nav.creator", "creator", active_section),
 		_navigation_control("TelemetryNavButton", "phase21.gameplay_flow.nav.telemetry", "telemetry", active_section)
 	]
 	var focus_order: Array[String] = []
@@ -467,18 +494,21 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 			"phase21.gameplay_flow.nav.progression",
 			"phase21.gameplay_flow.nav.settlement",
 			"phase21.gameplay_flow.nav.variants",
+			"phase21.gameplay_flow.nav.creator",
 			"phase21.gameplay_flow.nav.telemetry",
 			"phase21.gameplay_flow.section.world",
 			"phase21.gameplay_flow.section.combat",
 			"phase21.gameplay_flow.section.progression",
 			"phase21.gameplay_flow.section.settlement",
 			"phase21.gameplay_flow.section.variants",
+			"phase21.gameplay_flow.section.creator",
 			"phase21.gameplay_flow.section.telemetry",
 			"phase21.gameplay_flow.action.enter_zone",
 			"phase21.gameplay_flow.action.resolve_attack",
 			"phase21.gameplay_flow.action.preview_progression",
 			"phase21.gameplay_flow.action.package_settlement_candidate",
 			"phase21.gameplay_flow.action.review_settlement_variants",
+			"phase21.gameplay_flow.action.review_creator_pipeline",
 			"phase21.gameplay_flow.action.review_telemetry_admin"
 		],
 		"focus_order": focus_order,
@@ -1093,6 +1123,8 @@ func accessibility_surface_matrix_snapshot() -> Dictionary:
 				_control_accessibility("GameplayFlowAuthorityLabel", "phase21.gameplay_flow.authority", "label", false, true),
 				_control_accessibility("WorldNavButton", "phase21.gameplay_flow.nav.world", "button", true, true),
 				_control_accessibility("SettlementSectionActionButton", "phase21.gameplay_flow.action.package_settlement_candidate", "button", true, true),
+				_control_accessibility("CreatorNavButton", "phase21.gameplay_flow.nav.creator", "button", true, true),
+				_control_accessibility("CreatorSectionActionButton", "phase21.gameplay_flow.action.review_creator_pipeline", "button", true, true),
 				_control_accessibility("TelemetryNavButton", "phase21.gameplay_flow.nav.telemetry", "button", true, true),
 				_control_accessibility("TelemetrySectionActionButton", "phase21.gameplay_flow.action.review_telemetry_admin", "button", true, true),
 				_control_accessibility("HighRiskConfirmButton", "phase21.gameplay_flow.confirm_high_risk", "button", true, true),
@@ -1402,7 +1434,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 	var all_text_fits := true
 	var all_touch_targets_ok := true
 	var all_within_viewport := true
-	var compact_scroll_mode: bool = int(viewport.get("height", 0)) < 568 or (viewport.get("platform_family", "") == "mobile" and viewport.get("orientation", "") == "landscape")
+	var compact_scroll_mode: bool = int(viewport.get("height", 0)) < 568 or (viewport.get("platform_family", "") == "mobile" and viewport.get("orientation", "") == "landscape") or bool(viewport.get("accessibility_text_scale", false))
 	for spec in controls:
 		var height: int = _estimated_control_height(spec, available_width, text_scale)
 		var bounds := {
@@ -1466,6 +1498,7 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "ProgressionNavButton", "text_key": _nav_progression_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "SettlementNavButton", "text_key": _nav_settlement_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "CreatorNavButton", "text_key": _nav_creator_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "TelemetryNavButton", "text_key": _nav_telemetry_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 48},
@@ -1480,6 +1513,8 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "VariantsSectionLabel", "text_key": _variants_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
 		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
+		{"control_name": "CreatorSectionLabel", "text_key": _creator_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "CreatorSectionActionButton", "text_key": _creator_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "TelemetrySectionLabel", "text_key": _telemetry_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
 		{"control_name": "TelemetrySectionActionButton", "text_key": _telemetry_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "TransportStatusLabel", "text_key": _transport_status_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
@@ -1932,7 +1967,7 @@ func _navigation_control(control_name: String, localization_key: String, target_
 	}
 
 func _production_route_order() -> Array[String]:
-	return ["world", "combat", "progression", "settlement", "variants", "telemetry"]
+	return ["world", "combat", "progression", "settlement", "variants", "creator", "telemetry"]
 
 func _production_section_action_key(section_id: String) -> String:
 	match section_id:
@@ -1941,6 +1976,7 @@ func _production_section_action_key(section_id: String) -> String:
 		"progression": return "phase21.gameplay_flow.action.preview_progression"
 		"settlement": return "phase21.gameplay_flow.action.package_settlement_candidate"
 		"variants": return "phase21.gameplay_flow.action.review_settlement_variants"
+		"creator": return "phase21.gameplay_flow.action.review_creator_pipeline"
 		"telemetry": return "phase21.gameplay_flow.action.review_telemetry_admin"
 		_: return ""
 
@@ -2017,6 +2053,42 @@ func _build_editor_review_handoff_snapshot() -> Dictionary:
 		"review_path": "editor_to_governance_review"
 	})
 	return creator_view.authoring_workflow_snapshot()
+
+func creator_operator_portal_snapshot() -> Dictionary:
+	var workflow: Dictionary = _build_editor_review_handoff_snapshot()
+	var project: Dictionary = workflow.get("project", {})
+	var proposal_preview: Dictionary = workflow.get("proposal_preview", {})
+	var blockers: Array = workflow.get("blockers", [])
+	var portal := {
+		"schema_version": "phase21.creator_operator_portal.v1",
+		"authority": "CLIENT_CREATOR_OPERATOR_PORTAL_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"activation_authority": false,
+		"workflow_stage": workflow.get("workflow_stage", ""),
+		"project_id": project.get("project_id", ""),
+		"display_name": project.get("display_name", ""),
+		"creator_identity": project.get("creator_identity", ""),
+		"module_count": workflow.get("module_count", 0),
+		"module_types": workflow.get("module_types", []),
+		"proposal_preview_ready": not proposal_preview.is_empty(),
+		"proposal_preview_hash": _hash(proposal_preview),
+		"can_package_for_proposal_review": workflow.get("can_package_for_proposal_review", false),
+		"creator_code_execution_allowed": workflow.get("creator_code_execution_allowed", true),
+		"governance_transaction_submission_allowed": workflow.get("governance_transaction_submission_allowed", true),
+		"official_rewards_allowed": workflow.get("official_rewards_allowed", true),
+		"external_requirements": workflow.get("external_requirements", []),
+		"events": workflow.get("events", []),
+		"blockers": blockers,
+		"checks": [
+			"creator_operator_portal_local_only",
+			"creator_governance_review_required",
+			"creator_activation_blocked_without_external_review"
+		]
+	}
+	portal["status"] = "ready_for_local_creator_review" if blockers.is_empty() else "blocked"
+	portal["creator_portal_hash"] = _hash(portal)
+	return portal
 
 func _build_settlement_variant_handoff(
 	variant_id: String,
@@ -2213,6 +2285,11 @@ func _build_ui() -> void:
 	_nav_variants_button.toggle_mode = true
 	_nav_variants_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_variants_button)
+	_nav_creator_button = Button.new()
+	_nav_creator_button.name = "CreatorNavButton"
+	_nav_creator_button.toggle_mode = true
+	_nav_creator_button.custom_minimum_size = Vector2(96, 48)
+	_layout.add_child(_nav_creator_button)
 	_nav_telemetry_button = Button.new()
 	_nav_telemetry_button.name = "TelemetryNavButton"
 	_nav_telemetry_button.toggle_mode = true
@@ -2253,6 +2330,13 @@ func _build_ui() -> void:
 	_variants_section_button.name = "VariantsSectionActionButton"
 	_variants_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_variants_section_button)
+	_creator_section_label = Label.new()
+	_creator_section_label.name = "CreatorSectionLabel"
+	_layout.add_child(_creator_section_label)
+	_creator_section_button = Button.new()
+	_creator_section_button.name = "CreatorSectionActionButton"
+	_creator_section_button.custom_minimum_size = Vector2(96, 48)
+	_layout.add_child(_creator_section_button)
 	_telemetry_section_label = Label.new()
 	_telemetry_section_label.name = "TelemetrySectionLabel"
 	_layout.add_child(_telemetry_section_label)
@@ -2296,6 +2380,7 @@ func _redraw() -> void:
 	_nav_progression_button.text = _localized("phase21.gameplay_flow.nav.progression")
 	_nav_settlement_button.text = _localized("phase21.gameplay_flow.nav.settlement")
 	_nav_variants_button.text = _localized("phase21.gameplay_flow.nav.variants")
+	_nav_creator_button.text = _localized("phase21.gameplay_flow.nav.creator")
 	_nav_telemetry_button.text = _localized("phase21.gameplay_flow.nav.telemetry")
 	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
@@ -2319,6 +2404,8 @@ func _redraw_section_panels() -> void:
 	_settlement_section_button.text = _localized("phase21.gameplay_flow.action.package_settlement_candidate")
 	_variants_section_label.text = _section_text(sections.get("variants", {}), "phase21.gameplay_flow.section.variants")
 	_variants_section_button.text = _localized("phase21.gameplay_flow.action.review_settlement_variants")
+	_creator_section_label.text = _section_text(sections.get("creator", {}), "phase21.gameplay_flow.section.creator")
+	_creator_section_button.text = _localized("phase21.gameplay_flow.action.review_creator_pipeline")
 	_telemetry_section_label.text = _section_text(sections.get("telemetry", {}), "phase21.gameplay_flow.section.telemetry")
 	_telemetry_section_button.text = _localized("phase21.gameplay_flow.action.review_telemetry_admin")
 
@@ -2367,12 +2454,14 @@ func _base_localization_keys() -> Array[String]:
 		"phase21.gameplay_flow.nav.progression",
 		"phase21.gameplay_flow.nav.settlement",
 		"phase21.gameplay_flow.nav.variants",
+		"phase21.gameplay_flow.nav.creator",
 		"phase21.gameplay_flow.nav.telemetry",
 		"phase21.gameplay_flow.section.world",
 		"phase21.gameplay_flow.section.combat",
 		"phase21.gameplay_flow.section.progression",
 		"phase21.gameplay_flow.section.settlement",
 		"phase21.gameplay_flow.section.variants",
+		"phase21.gameplay_flow.section.creator",
 		"phase21.gameplay_flow.section.telemetry",
 		"phase21.gameplay_flow.transport.status",
 		"phase21.gameplay_flow.transport.review",
@@ -2381,6 +2470,7 @@ func _base_localization_keys() -> Array[String]:
 		"phase21.gameplay_flow.action.preview_progression",
 		"phase21.gameplay_flow.action.package_settlement_candidate",
 		"phase21.gameplay_flow.action.review_settlement_variants",
+		"phase21.gameplay_flow.action.review_creator_pipeline",
 		"phase21.gameplay_flow.action.review_telemetry_admin"
 	]
 
@@ -2691,6 +2781,7 @@ func _all_phase21_scene_controls() -> Array[Control]:
 		_nav_progression_button,
 		_nav_settlement_button,
 		_nav_variants_button,
+		_nav_creator_button,
 		_nav_telemetry_button,
 		_world_section_label,
 		_world_section_button,
@@ -2702,6 +2793,8 @@ func _all_phase21_scene_controls() -> Array[Control]:
 		_settlement_section_button,
 		_variants_section_label,
 		_variants_section_button,
+		_creator_section_label,
+		_creator_section_button,
 		_telemetry_section_label,
 		_telemetry_section_button,
 		_transport_status_label,
@@ -2715,6 +2808,7 @@ func _focus_controls() -> Array[Control]:
 		_nav_progression_button,
 		_nav_settlement_button,
 		_nav_variants_button,
+		_nav_creator_button,
 		_nav_telemetry_button,
 		_risk_confirm_button,
 		_risk_cancel_button,
@@ -2723,6 +2817,7 @@ func _focus_controls() -> Array[Control]:
 		_progression_section_button,
 		_settlement_section_button,
 		_variants_section_button,
+		_creator_section_button,
 		_telemetry_section_button,
 		_transport_review_button
 	]
@@ -2846,6 +2941,7 @@ func _navigation_button_for_section(section_id: String) -> Button:
 		"progression": return _nav_progression_button
 		"settlement": return _nav_settlement_button
 		"variants": return _nav_variants_button
+		"creator": return _nav_creator_button
 		"telemetry": return _nav_telemetry_button
 		_: return null
 
@@ -2856,6 +2952,7 @@ func _section_action_button_for_section(section_id: String) -> Button:
 		"progression": return _progression_section_button
 		"settlement": return _settlement_section_button
 		"variants": return _variants_section_button
+		"creator": return _creator_section_button
 		"telemetry": return _telemetry_section_button
 		_: return null
 

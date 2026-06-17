@@ -29,6 +29,7 @@
     "progression",
     "settlement",
     "variants",
+    "creator",
     "telemetry"
   ],
   "required_controls": [
@@ -40,6 +41,7 @@
     "ProgressionNavButton",
     "SettlementNavButton",
     "VariantNavButton",
+    "CreatorNavButton",
     "TelemetryNavButton",
     "HighRiskWarningLabel",
     "HighRiskConfirmButton",
@@ -54,6 +56,8 @@
     "SettlementSectionActionButton",
     "VariantsSectionLabel",
     "VariantsSectionActionButton",
+    "CreatorSectionLabel",
+    "CreatorSectionActionButton",
     "TelemetrySectionLabel",
     "TelemetrySectionActionButton",
     "TransportStatusLabel",
@@ -75,11 +79,11 @@
   "trusted_record": {
     "schema_version": "phase21.local_manifest_trusted_record.v1",
     "trust_root_id": "local_non_production_test_root",
-    "public_key": "spki-base64:MCowBQYDK2VwAyEA+0sXFWN5h0dvV8Xjsqc8TZ1A+seGaRJLDgO+gdpdYlE=",
+    "public_key": "spki-base64:MCowBQYDK2VwAyEAXepElvHGRizookZjlIPLQNdolKxCFx0NREmBZ9v6pc4=",
     "algorithm": "ed25519-test-fixture",
     "signature_scope": "manifest_without_trusted_record",
-    "signed_payload_hash": "sha256:48efdd6de543a637035175628e6a930ac567ee9ea1d14b7245fee507af5c34ed",
-    "signature": "dksy+HB/SOO2iiN1O/GQc2vT+HKRjLt8CTOjqT04h2ViFqaslUj3UBMjkRdH/LX1rI0PIFC2VpOsCVK7Pt3qBw==",
+    "signed_payload_hash": "sha256:3d2cea6691a82bc334d79ad8de161420641bad65bf6f36b32d9c1b5884c913c3",
+    "signature": "HYigDApVTRDWlnR6KuIDtMcvArHAch8v1NGWkS4ZZIShaPzzuY7hYgyZ/C2bTq3P2ePUplfjghST5RCg1ClvCw==",
     "local_fixture_only": true,
     "canonical_authority": false,
     "settlement_authority": false
