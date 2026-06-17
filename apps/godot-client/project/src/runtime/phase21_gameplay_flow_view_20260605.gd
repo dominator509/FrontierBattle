@@ -365,6 +365,7 @@ func build_production_scene_state_snapshot(
 ) -> Dictionary:
 	_build_ui()
 	var world_section_summary: Dictionary = _build_world_section_origin_summary(origin_pipeline)
+	var combat_section_summary: Dictionary = _build_combat_section_review_summary(combat_snapshot)
 	var progression_section_summary: Dictionary = _build_progression_section_review_summary(progression_result, review_handoff)
 	var settlement_section_summary: Dictionary = _build_settlement_section_review_summary(settlement_recommendation, indexer_readiness_handoff, high_risk_confirmation)
 	var variants_section_summary: Dictionary = _build_variants_section_review_summary(variant_matrix)
@@ -401,6 +402,14 @@ func build_production_scene_state_snapshot(
 			{
 				"command_count": combat_snapshot.get("command_count", 0),
 				"last_result_status": combat_snapshot.get("last_result", {}).get("validation_status", ""),
+				"board_width": combat_section_summary.get("board_width", 0),
+				"board_height": combat_section_summary.get("board_height", 0),
+				"unit_count": combat_section_summary.get("unit_count", 0),
+				"blocker_count": combat_section_summary.get("blocker_count", 0),
+				"selected_unit_id": combat_section_summary.get("selected_unit_id", ""),
+				"forecast_legal": combat_section_summary.get("forecast_legal", false),
+				"defeated_unit_count": combat_section_summary.get("defeated_unit_count", 0),
+				"combat_review_hash": combat_section_summary.get("combat_review_hash", ""),
 				"combat_result_hash": _hash({"combat_result": combat_snapshot.get("last_result", {}), "commands": combat_snapshot.get("command_count", 0)})
 			}
 		),
@@ -2267,6 +2276,28 @@ func _build_progression_section_review_summary(progression_result: Dictionary = 
 		"review_handoff_hash": _hash(review_handoff)
 	}
 	summary["progression_review_hash"] = _hash(summary)
+	return summary
+
+func _build_combat_section_review_summary(combat_snapshot: Dictionary = {}) -> Dictionary:
+	var last_forecast: Dictionary = combat_snapshot.get("last_forecast", {})
+	var last_result: Dictionary = combat_snapshot.get("last_result", {})
+	var defeated_unit_count := 0
+	for outcome_variant in last_result.get("unit_outcomes", []):
+		var outcome: Dictionary = outcome_variant
+		if str(outcome.get("final_state", "")) == "DEAD":
+			defeated_unit_count += 1
+	var summary := {
+		"board_width": combat_snapshot.get("width", 0),
+		"board_height": combat_snapshot.get("height", 0),
+		"unit_count": combat_snapshot.get("units", {}).size(),
+		"blocker_count": combat_snapshot.get("blockers", []).size(),
+		"selected_unit_id": combat_snapshot.get("selected_unit_id", ""),
+		"forecast_legal": last_forecast.get("legal", false),
+		"defeated_unit_count": defeated_unit_count,
+		"forecast_hash": _hash(last_forecast),
+		"result_hash": _hash(last_result)
+	}
+	summary["combat_review_hash"] = _hash(summary)
 	return summary
 
 func _build_settlement_section_review_summary(

@@ -531,9 +531,12 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_scene_state.get("all_non_authoritative") == true, "phase21 production scene state keeps all sections non-authoritative")
 	_expect(str(production_scene_state.get("scene_hash", "")).begins_with("sha256:"), "phase21 production scene state emits deterministic scene hash")
 	var world_section := {}
+	var combat_section := {}
 	for section in production_scene_state.get("sections", []):
 		if section.get("section_id") == "world":
 			world_section = section
+		elif section.get("section_id") == "combat":
+			combat_section = section
 	for section in production_scene_state.get("sections", []):
 		_expect(section.get("requires_review_for_canonical_effect") == true, "phase21 production section requires review for canonical effect")
 		_expect(section.get("client_can_apply_canonical_result") == false, "phase21 production section blocks client canonical application")
@@ -544,6 +547,14 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(world_section.get("summary", {}).get("convergence_preview_state") == "eligible", "phase21 world section exposes eligible convergence preview")
 	_expect(world_section.get("summary", {}).get("destination_preview_accepted") == true, "phase21 world section exposes accepted destination preview")
 	_expect(str(world_section.get("summary", {}).get("world_section_origin_hash", "")).begins_with("sha256:"), "phase21 world section emits deterministic origin summary hash")
+	_expect(int(combat_section.get("summary", {}).get("board_width", 0)) == 4, "phase21 combat section exposes board width")
+	_expect(int(combat_section.get("summary", {}).get("board_height", 0)) == 3, "phase21 combat section exposes board height")
+	_expect(int(combat_section.get("summary", {}).get("unit_count", 0)) == 2, "phase21 combat section exposes unit count")
+	_expect(int(combat_section.get("summary", {}).get("blocker_count", 0)) == 1, "phase21 combat section exposes blocker count")
+	_expect(combat_section.get("summary", {}).get("selected_unit_id") == "alpha", "phase21 combat section exposes selected unit")
+	_expect(combat_section.get("summary", {}).get("forecast_legal") == true, "phase21 combat section exposes legal attack forecast")
+	_expect(int(combat_section.get("summary", {}).get("defeated_unit_count", 0)) == 0, "phase21 combat section exposes defeated unit count")
+	_expect(str(combat_section.get("summary", {}).get("combat_review_hash", "")).begins_with("sha256:"), "phase21 combat section emits deterministic combat review hash")
 	var progression_section := {}
 	var settlement_section := {}
 	var variants_section := {}

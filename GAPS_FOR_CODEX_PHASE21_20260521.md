@@ -140,6 +140,12 @@
 - Extended the Godot scaffold assertions so the mounted production flow now proves the `variants` section reflects the richer local settlement-variant review data already present in the repo.
 - Remaining evidence gap after this pass: real hosted validator deployment, live anti-fraud policy inputs, official settlement execution, deployed title records, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Combat Section Review Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated combat section now binds existing Phase 10 tactical runtime data for board dimensions, unit counts, blocker counts, selected-unit state, forecast legality, defeated-unit counts, and deterministic combat review hashing instead of only command count and result status.
+- Extended the Godot scaffold assertions so the mounted production flow now proves the combat section reflects the richer local tactical review data already present in the repo.
+- Remaining evidence gap after this pass: final authored combat art/content, production balance approval, deployed validator replay/anti-cheat enforcement, official settlement execution, and signed/platform-approved exports remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
