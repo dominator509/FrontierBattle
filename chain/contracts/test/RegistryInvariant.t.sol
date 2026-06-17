@@ -572,8 +572,10 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedSalt;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
+    mapping(bytes32 => uint64) public expectedCreatedAt;
     mapping(bytes32 => uint64) public expectedUpdatedAt;
     mapping(bytes32 => bool) public settlementTransferObserved;
+    mapping(bytes32 => bool) public directTransferObserved;
 
     uint256 public unauthorizedMutationSuccesses;
     address public expectedSettlementOperator;
@@ -614,18 +616,23 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         expectedSalt[titleId] = salt;
         expectedTransferable[titleId] = transferable;
         CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+        expectedCreatedAt[titleId] = title.createdAt;
         expectedUpdatedAt[titleId] = title.updatedAt;
     }
 
     function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
         if (titleIds.length == 0) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
-        if (!expectedTransferable[titleId] || expectedOwner[titleId] != address(this)) return;
+        if (!expectedTransferable[titleId]) return;
 
+        address currentOwner = expectedOwner[titleId];
         address nextOwner = _owner(ownerSeed);
+
+        VM.prank(currentOwner);
         titles.transferTitle(titleId, nextOwner);
         expectedOwner[titleId] = nextOwner;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
+        directTransferObserved[titleId] = true;
     }
 
     function setRisk(uint256 titleSeed, bool atRisk) external {
@@ -816,12 +823,17 @@ contract TitleRegistryInvariantTest is Test {
             assertEq(title.owner, handler.expectedOwner(titleId));
             assertEq(title.manifestHash, handler.expectedManifest(titleId));
             assertTrue(title.manifestHash != bytes32(0));
+            assertEq(title.createdAt, handler.expectedCreatedAt(titleId));
             assertEq(title.transferable, handler.expectedTransferable(titleId));
             assertEq(title.atRisk, handler.expectedAtRisk(titleId));
             assertTrue(title.active);
             assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
-            if (title.owner != handler.originalOwner(titleId) && !title.transferable) {
-                assertTrue(handler.settlementTransferObserved(titleId));
+            if (title.owner != handler.originalOwner(titleId)) {
+                if (title.transferable && !handler.settlementTransferObserved(titleId)) {
+                    assertTrue(handler.directTransferObserved(titleId));
+                } else if (!title.transferable) {
+                    assertTrue(handler.settlementTransferObserved(titleId));
+                }
             }
             assertEq(
                 keccak256(
