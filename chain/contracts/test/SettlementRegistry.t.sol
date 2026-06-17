@@ -225,6 +225,34 @@ contract SettlementRegistryTest is Test {
         assertEq(titles.getTitle(titleId).owner, BOB);
     }
 
+    function testFuzzRecordedSettlementIdDoesNotBypassTitleRiskGate(uint96 creditRaw) public {
+        uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 creditAmount = int256(credit);
+        bytes32 settlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, creditAmount, "title-risk-gate"),
+            new uint256[](1),
+            "title-risk-gate"
+        );
+
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.ShopLicense,
+            keccak256("risk-gate-definition"),
+            keccak256("risk-gate-market"),
+            ALICE,
+            keccak256("risk-gate-manifest"),
+            false,
+            keccak256("risk-gate-salt")
+        );
+
+        vm.prank(address(settlements));
+        vm.expectRevert(abi.encodeWithSelector(TitleRegistry.NotTransferable.selector, titleId));
+        titles.settleTitleTransfer(titleId, BOB, settlementId);
+
+        assertTrue(settlements.settlementExists(settlementId));
+        assertEq(titles.getTitle(titleId).owner, ALICE);
+    }
+
     function testTitleSettlementOperatorRotationAndGovernanceFallback() public {
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,
@@ -264,6 +292,49 @@ contract SettlementRegistryTest is Test {
         titles.setTitleRisk(governanceTitleId, true);
         titles.settleTitleTransfer(governanceTitleId, ALICE, keccak256("governance-settlement"));
         assertEq(titles.getTitle(governanceTitleId).owner, ALICE);
+    }
+
+    function testFuzzRecordedSettlementIdSurvivesSettlementOperatorRotation(uint96 creditRaw, uint8 ownerSeed)
+        public
+    {
+        uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
+        address nextOwner = ownerSeed % 2 == 0 ? BOB : address(this);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 creditAmount = int256(credit);
+        CanonicalTypes.BalanceDelta[] memory deltas =
+            _singleCreditDelta(ALICE, creditAmount, "rotated-title-transfer");
+        bytes32 settlementId =
+            _recordValidatorSettlement(deltas, new uint256[](1), "rotated-title-transfer");
+
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256("rotated-title-definition"),
+            keccak256("rotated-title-zone"),
+            ALICE,
+            keccak256("rotated-title-manifest"),
+            false,
+            keccak256("rotated-title-salt")
+        );
+        titles.setTitleRisk(titleId, true);
+
+        address nextOperator = address(0xD00D);
+        titles.setSettlementOperator(nextOperator);
+
+        vm.prank(address(settlements));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                TitleRegistry.NotSettlementOperatorOrGovernance.selector, address(settlements)
+            )
+        );
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+
+        vm.prank(nextOperator);
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+
+        CanonicalTypes.SettlementRecord memory record = settlements.getSettlement(settlementId);
+        assertEq(record.finalBalanceRoot, _finalBalanceRoot(deltas, new uint256[](1)));
+        assertEq(titles.getTitle(titleId).owner, nextOwner);
     }
 
     function testSettlementPauseBlocksRecordingAndTitleSettlementTransfer() public {
@@ -356,5 +427,21 @@ contract SettlementRegistryTest is Test {
                 finalBalance
             );
         }
+    }
+
+    function _recordValidatorSettlement(
+        CanonicalTypes.BalanceDelta[] memory deltas,
+        uint256[] memory startingBalances,
+        string memory saltLabel
+    )
+        internal
+        returns (bytes32 settlementId)
+    {
+        SettlementRegistry.SettlementInput memory input =
+            _input(_finalBalanceRoot(deltas, startingBalances), saltLabel);
+        input.sessionId = keccak256(abi.encodePacked(saltLabel, "-session"));
+
+        vm.prank(VALIDATOR);
+        settlementId = settlements.recordSettlement(input, deltas);
     }
 }

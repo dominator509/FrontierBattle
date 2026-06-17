@@ -49,6 +49,14 @@
 - Tightened `invariant_proposalRecordsRemainSelfConsistent` to prove proposal clock fields stay byte-for-byte aligned with the handler model under proposal creation, signal voting, governance status mutation, and adversarial invalid-window / duplicate-vote / before-window / after-window attempts.
 - `npm run test:contracts` remains green with 41 Foundry tests, including the tightened governance invariant suite. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Settlement-Title Cross-Contract Property Expansion
+
+- Extended `chain/contracts/test/SettlementRegistry.t.sol` with real recorded-settlement property coverage instead of placeholder settlement IDs.
+- Added `testFuzzRecordedSettlementIdDoesNotBypassTitleRiskGate(uint96)` so a valid on-chain `SettlementRegistry.recordSettlement` result still cannot force a non-transferable, non-at-risk title through `TitleRegistry.settleTitleTransfer`.
+- Added `testFuzzRecordedSettlementIdSurvivesSettlementOperatorRotation(uint96,uint8)` so a real recorded settlement ID remains usable after `TitleRegistry.setSettlementOperator` rotates away from `SettlementRegistry`, while the retired operator is explicitly rejected.
+- Added `_recordValidatorSettlement(...)` to bind those title-transfer properties to actual `SettlementRegistry` records, session settlement flags, and recorded final-balance roots rather than synthetic hashes.
+- `npm run test:contracts` now runs 43 Foundry tests, including the expanded settlement/title cross-contract property coverage. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
