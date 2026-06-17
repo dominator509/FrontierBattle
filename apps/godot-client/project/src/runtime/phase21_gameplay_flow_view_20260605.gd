@@ -192,6 +192,7 @@ func run_default_flow() -> Dictionary:
 		world_handoff,
 		settlement_recommendation,
 		settlement_variant_handoffs,
+		origin_pipeline,
 		creator_operator_portal,
 		telemetry_admin_dashboard,
 		telemetry_operations_portal
@@ -350,11 +351,13 @@ func build_production_scene_state_snapshot(
 	world_handoff: Dictionary,
 	settlement_recommendation: Dictionary,
 	variant_matrix: Dictionary,
+	origin_pipeline: Dictionary,
 	creator_operator_portal: Dictionary,
 	telemetry_admin_dashboard: Dictionary,
 	telemetry_operations_portal: Dictionary
 ) -> Dictionary:
 	_build_ui()
+	var world_section_summary: Dictionary = _build_world_section_origin_summary(origin_pipeline)
 	var sections: Array[Dictionary] = [
 		_scene_section(
 			"world",
@@ -366,7 +369,15 @@ func build_production_scene_state_snapshot(
 				"zone_id": world_handoff.get("zone_id", ""),
 				"chunk_key": world_handoff.get("chunk_key", ""),
 				"warning_count": world_handoff.get("warnings", []).size(),
-				"world_return_hash": _hash(world_view.world_snapshot())
+				"world_return_hash": _hash(world_view.world_snapshot()),
+				"origin_preview_species_id": world_section_summary.get("origin_preview_species_id", ""),
+				"origin_starting_area_id": world_section_summary.get("origin_starting_area_id", ""),
+				"origin_world_id": world_section_summary.get("origin_world_id", ""),
+				"act_i_seed_complete_preview": world_section_summary.get("act_i_seed_complete_preview", false),
+				"convergence_preview_state": world_section_summary.get("convergence_preview_state", ""),
+				"destination_preview_accepted": world_section_summary.get("destination_preview_accepted", false),
+				"origin_pipeline_hash": world_section_summary.get("origin_pipeline_hash", ""),
+				"world_section_origin_hash": world_section_summary.get("world_section_origin_hash", "")
 			}
 		),
 		_scene_section(
@@ -2156,6 +2167,45 @@ func creator_operator_portal_snapshot() -> Dictionary:
 	portal["status"] = "ready_for_local_creator_review" if blockers.is_empty() else "blocked"
 	portal["creator_portal_hash"] = _hash(portal)
 	return portal
+
+func _build_world_section_origin_summary(origin_pipeline: Dictionary = {}) -> Dictionary:
+	var resolution := resolve_origin_for_species("human_terran")
+	var starting_area_id := str(resolution.get("resolved_starting_area_id", ""))
+	var origin_world_id := str(resolution.get("resolved_world_id", ""))
+	var quest_preview := act_i_progression_preview(starting_area_id, ["arrival_briefing", "mentor_contact", "explore_origin_poi", "resolve_first_conflict"])
+	var convergence_preview := convergence_equation_snapshot(origin_world_id, {
+		"party_level": 20,
+		"completion_flags": ["first_origin_world_main_arc_complete"],
+		"danger_warning_acknowledged": true,
+		"return_anchor_confirmed": true
+	})
+	var destination_id := ""
+	var approved_destinations: Array = convergence_preview.get("first_approved_destination_ids", [])
+	if not approved_destinations.is_empty():
+		destination_id = str(approved_destinations[0])
+	var destination_preview := parallax_collider_destination_preview(origin_world_id, destination_id, {
+		"party_level": 20,
+		"completion_flags": ["first_origin_world_main_arc_complete"],
+		"danger_warning_acknowledged": true,
+		"return_anchor_confirmed": true
+	})
+	var summary := {
+		"origin_preview_species_id": "human_terran",
+		"origin_world_id": origin_world_id,
+		"origin_starting_area_id": starting_area_id,
+		"origin_starting_area_name": resolution.get("resolved_starting_area_name", ""),
+		"act_i_seed_complete_preview": quest_preview.get("first_origin_arc_seed_complete_preview", false),
+		"convergence_preview_state": convergence_preview.get("collider_unlock_preview_state", ""),
+		"destination_preview_accepted": destination_preview.get("destination_preview_accepted", false),
+		"destination_starting_area_id": destination_preview.get("destination_starting_area_id", ""),
+		"approved_destination_count": approved_destinations.size(),
+		"origin_pipeline_hash": origin_pipeline.get("origin_pipeline_hash", ""),
+		"quest_preview_hash": quest_preview.get("act_i_progression_hash", ""),
+		"convergence_hash": convergence_preview.get("convergence_equation_hash", ""),
+		"destination_preview_hash": destination_preview.get("parallax_destination_hash", "")
+	}
+	summary["world_section_origin_hash"] = _hash(summary)
+	return summary
 
 func _load_phase17_asset_import_fixture() -> Dictionary:
 	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE17_ASSET_IMPORT_FIXTURE_REPO_PATH).simplify_path()

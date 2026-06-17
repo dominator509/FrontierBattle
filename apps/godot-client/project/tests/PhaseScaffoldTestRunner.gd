@@ -530,10 +530,20 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_scene_state.get("section_actions", []).has("TelemetrySectionActionButton"), "phase21 production scene state exposes telemetry action")
 	_expect(production_scene_state.get("all_non_authoritative") == true, "phase21 production scene state keeps all sections non-authoritative")
 	_expect(str(production_scene_state.get("scene_hash", "")).begins_with("sha256:"), "phase21 production scene state emits deterministic scene hash")
+	var world_section := {}
+	for section in production_scene_state.get("sections", []):
+		if section.get("section_id") == "world":
+			world_section = section
 	for section in production_scene_state.get("sections", []):
 		_expect(section.get("requires_review_for_canonical_effect") == true, "phase21 production section requires review for canonical effect")
 		_expect(section.get("client_can_apply_canonical_result") == false, "phase21 production section blocks client canonical application")
 		_expect(str(section.get("section_hash", "")).begins_with("sha256:"), "phase21 production section emits deterministic hash")
+	_expect(world_section.get("summary", {}).get("origin_preview_species_id") == "human_terran", "phase21 world section exposes origin preview species")
+	_expect(world_section.get("summary", {}).get("origin_starting_area_id") == "earth_ancient_greece_asterion_polis", "phase21 world section exposes resolved starting area")
+	_expect(world_section.get("summary", {}).get("act_i_seed_complete_preview") == true, "phase21 world section exposes completed Act I seed preview")
+	_expect(world_section.get("summary", {}).get("convergence_preview_state") == "eligible", "phase21 world section exposes eligible convergence preview")
+	_expect(world_section.get("summary", {}).get("destination_preview_accepted") == true, "phase21 world section exposes accepted destination preview")
+	_expect(str(world_section.get("summary", {}).get("world_section_origin_hash", "")).begins_with("sha256:"), "phase21 world section emits deterministic origin summary hash")
 	var production_handoffs: Dictionary = first.get("production_scene_handoffs", {})
 	_expect(production_handoffs.get("schema_version") == "phase21.production_scene_handoff_matrix.v1", "phase21 production handoff matrix uses versioned schema")
 	_expect(production_handoffs.get("authority") == "CLIENT_PRODUCTION_SCENE_HANDOFFS_NOT_CANONICAL", "phase21 production handoff matrix remains non-canonical")

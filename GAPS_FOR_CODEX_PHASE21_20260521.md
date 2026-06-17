@@ -112,6 +112,13 @@
 - Extended the Godot scaffold assertions so the Phase 21 gameplay flow now proves the integrated creator lane reflects the existing local operator pipeline rather than a shallow review stub.
 - Remaining evidence gap after this pass: hosted creator portal workflows, managed signing-key custody, production storage upload, moderation/legal/IP review, governance transaction submission, marketplace/revenue flows, and live activation remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 World Origin And Convergence Section Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated production-scene world section now binds a concrete origin preview instead of only exposing zone/chunk transport metadata.
+- The world section now carries a resolved Human/Terran start preview, authored Act I seed-completion preview, Convergence Equation eligibility preview, first approved destination preview, and hashes back to the existing origin pipeline, progression preview, and Parallax destination evidence.
+- Extended the Godot scaffold assertions so the Phase 21 gameplay flow now proves the mounted world section reflects authored origin-to-Convergence content already present in the canon package.
+- Remaining evidence gap after this pass: richer final authored world art/audio, live Parallax travel execution, validator/indexer approval, official reward/reputation/world-state settlement, and signed/platform-approved exports remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
