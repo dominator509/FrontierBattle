@@ -52,6 +52,7 @@ export interface Phase21IndexerMonitorReport {
   hostedProfile?: string;
   hostedAuthHeaderName?: string;
   hostedAuthScheme?: string;
+  hostedAuthTokenEnvConfigured?: boolean;
   hostedAuthTokenConfigured?: boolean;
   checks: string[];
   blockers: string[];
@@ -185,6 +186,7 @@ const DEFAULT_CHAIN_ID = 84532;
 const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
+const DEFAULT_HOSTED_PROFILE = "indexer-hosted-cli";
 const USAGE = [
   "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--out <report.json>] [--pretty]",
   "",
@@ -205,7 +207,7 @@ export async function runPhase21IndexerMonitorCli(
   const parsed = parseArgs(args, io.env);
   const baseUrl = parsed.baseUrl ?? io.env.INDEXER_BASE_URL;
   const settlementValidatorBaseUrl = parsed.settlementValidatorBaseUrl ?? io.env.SETTLEMENT_VALIDATOR_BASE_URL;
-  const hostedProfile = parsed.hostedProfile ?? io.env.INDEXER_HOSTED_PROFILE;
+  const hostedProfile = parsed.hostedProfile ?? io.env.INDEXER_HOSTED_PROFILE ?? (parsed.hosted ? DEFAULT_HOSTED_PROFILE : undefined);
   const hostedAuthHeaderName =
     parsed.hostedAuthHeaderName ??
     io.env.INDEXER_HOSTED_AUTH_HEADER_NAME ??
@@ -237,6 +239,7 @@ export async function runPhase21IndexerMonitorCli(
       hostedAuthScheme,
       hostedAuthTokenEnv,
       hostedAuthToken,
+      hostedAuthTokenEnvConfigured: hostedAuthTokenEnv !== undefined,
     },
     io,
   );
@@ -272,6 +275,7 @@ export async function buildPhase21IndexerMonitorReport(
     hostedAuthScheme?: string;
     hostedAuthTokenEnv?: string;
     hostedAuthToken?: string;
+    hostedAuthTokenEnvConfigured?: boolean;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -308,6 +312,7 @@ export async function buildPhase21IndexerMonitorReport(
     ? normalizeBaseUrl(input.settlementValidatorBaseUrl)
     : undefined;
   const hostedMode = input.hosted ?? false;
+  const hostedAuthTokenEnvConfigured = input.hostedAuthTokenEnvConfigured ?? input.hostedAuthTokenEnv !== undefined;
   const hostedAuthHeaders = buildHostedAuthHeaders({
     hostedMode,
     headerName: hostedMode ? input.hostedAuthHeaderName : undefined,
@@ -322,10 +327,8 @@ export async function buildPhase21IndexerMonitorReport(
 
     if (!input.hostedAuthHeaderName) blockers.push("phase21_hosted_indexer_monitor_auth_header_name_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_header_name_configured");
-
-    if (!input.hostedAuthTokenEnv) blockers.push("phase21_hosted_indexer_monitor_auth_token_env_missing");
+    if (!hostedAuthTokenEnvConfigured) blockers.push("phase21_hosted_indexer_monitor_auth_token_env_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_token_env_configured");
-
     if (!input.hostedAuthToken) blockers.push("phase21_hosted_indexer_monitor_auth_token_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_token_configured");
   } else {
@@ -430,6 +433,8 @@ export async function buildPhase21IndexerMonitorReport(
     input.expectedEconomyAccount && input.expectedEconomyAssetId && input.expectedEconomyBalance !== undefined,
   );
   const hasExpectedGovernanceProbe = Boolean(input.expectedGovernanceProposalId);
+  const defaultEconomyAccount = "0x0000000000000000000000000000000000000001";
+  const defaultEconomyAssetId = `0x${"0".repeat(64)}`;
 
   if (
     hostedMode &&
@@ -459,26 +464,23 @@ export async function buildPhase21IndexerMonitorReport(
     checks.push("phase21_settlement_expected_data_optional_not_configured");
   }
 
-  const phase21EconomyBalanceProbe =
-    hasExpectedEconomyProbe
-      ? await probeQueryLatencyWithBody({
-          baseUrl,
-          io,
-          requestHeaders: hostedAuthHeaders,
-          request: {
-            method: "POST",
-            path: PHASE21_ECONOMY_BALANCE_PATH,
-            body: {
-              chainId: input.chainId,
-              account: input.expectedEconomyAccount,
-              assetId: input.expectedEconomyAssetId,
-            },
-          },
-          warnAfterMs: input.warnAfterMs,
-          failAfterMs: input.failAfterMs,
-        })
-      : undefined;
-  if (phase21EconomyBalanceProbe) telemetryReports.push(phase21EconomyBalanceProbe.report.telemetry);
+  const phase21EconomyBalanceProbe = await probeQueryLatencyWithBody({
+    baseUrl,
+    io,
+    requestHeaders: hostedAuthHeaders,
+    request: {
+      method: "POST",
+      path: PHASE21_ECONOMY_BALANCE_PATH,
+      body: {
+        chainId: input.chainId,
+        account: input.expectedEconomyAccount ?? defaultEconomyAccount,
+        assetId: input.expectedEconomyAssetId ?? defaultEconomyAssetId,
+      },
+    },
+    warnAfterMs: input.warnAfterMs,
+    failAfterMs: input.failAfterMs,
+  });
+  telemetryReports.push(phase21EconomyBalanceProbe.report.telemetry);
 
   const proposalIdForProbe =
     input.expectedGovernanceProposalId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
@@ -568,7 +570,7 @@ export async function buildPhase21IndexerMonitorReport(
     checks.push("phase13_governance_expected_data_optional_not_configured");
   }
 
-  const expectedEconomyData = phase21EconomyBalanceProbe
+  const expectedEconomyData = hasExpectedEconomyProbe
     ? evaluateExpectedEconomyData({
         account: input.expectedEconomyAccount!,
         assetId: input.expectedEconomyAssetId!,
@@ -603,11 +605,7 @@ export async function buildPhase21IndexerMonitorReport(
   collectLatencyStatus("phase21_settlement_sync", phase21SettlementSyncProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase21_title_get", phase21TitleGetProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase21_titles_by_owner", phase21TitlesByOwnerProbe.report, checks, blockers, warnings);
-  if (phase21EconomyBalanceProbe) {
-    collectLatencyStatus("phase21_economy_balance", phase21EconomyBalanceProbe.report, checks, blockers, warnings);
-  } else {
-    checks.push("phase21_economy_balance_probe_not_configured");
-  }
+  collectLatencyStatus("phase21_economy_balance", phase21EconomyBalanceProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_sync", phase13GovernanceSyncProbe, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_proposal", phase13GovernanceProposalProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_votes", phase13GovernanceVotesProbe.report, checks, blockers, warnings);
@@ -621,7 +619,7 @@ export async function buildPhase21IndexerMonitorReport(
       phase21SettlementSyncProbe.report.status,
       phase21TitleGetProbe.report.status,
       phase21TitlesByOwnerProbe.report.status,
-      ...(phase21EconomyBalanceProbe ? [phase21EconomyBalanceProbe.report.status] : []),
+      phase21EconomyBalanceProbe.report.status,
       phase13GovernanceSyncProbe.status,
       phase13GovernanceProposalProbe.report.status,
       phase13GovernanceVotesProbe.report.status,
@@ -631,6 +629,7 @@ export async function buildPhase21IndexerMonitorReport(
     hostedProfile: input.hosted ? input.hostedProfile : undefined,
     hostedAuthHeaderName: input.hosted ? input.hostedAuthHeaderName : undefined,
     hostedAuthScheme: input.hosted ? input.hostedAuthScheme : undefined,
+    hostedAuthTokenEnvConfigured: input.hosted ? Boolean(input.hostedAuthTokenEnv) : undefined,
     hostedAuthTokenConfigured: input.hosted ? Boolean(input.hostedAuthToken) : undefined,
     checks,
     blockers,
@@ -639,7 +638,7 @@ export async function buildPhase21IndexerMonitorReport(
     settlementValidatorHealth,
     phase08CanonSyncLatency,
     phase21SettlementSyncLatency: phase21SettlementSyncProbe.report,
-    phase21EconomyBalanceLatency: phase21EconomyBalanceProbe?.report,
+    phase21EconomyBalanceLatency: phase21EconomyBalanceProbe.report,
     phase21TitleGetLatency: phase21TitleGetProbe.report,
     phase21TitlesByOwnerLatency: phase21TitlesByOwnerProbe.report,
     phase13GovernanceSyncLatency: phase13GovernanceSyncProbe,
@@ -978,7 +977,8 @@ function isAuthorityBoundaryWarning(warning: string): boolean {
     warning === "phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon" ||
     warning === "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon" ||
     warning === "settlement_validator_is_prebroadcast_not_chain_authority" ||
-    warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority"
+    warning === "settlement_validator:settlement_validator_http_service_is_prebroadcast_not_chain_authority" ||
+    warning.startsWith("alert:telemetry_report_below_route_threshold:")
   );
 }
 

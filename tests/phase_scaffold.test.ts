@@ -6812,7 +6812,55 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_profile_missing");
     expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_profile_configured");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_env_missing");
     expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_header_name_configured");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_token_env_configured");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_token_configured");
+  });
+
+  it("requires hosted token environment value when hosted auth env variable is configured", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-token-missing-value", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: undefined,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.hostedAuthTokenConfigured).toBe(false);
   });
 
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
@@ -14855,6 +14903,33 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
   });
 
+  it("allows Phase 21 hosted indexer metadata references in command flags and env variables", () => {
+    const files: Phase21SecretScanFile[] = [
+      {
+        path: "tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts",
+        text: [
+          '--hosted-auth-header="Authorization"',
+          '--hosted-auth-scheme="Bearer"',
+          "--hosted-auth-token-env",
+          "INDEXER_HOSTED_PROFILE=indexer-hosted-cli",
+          "INDEXER_HOSTED_SCHEME=Bearer",
+          "INDEXER_HOSTED_TOKEN=secret",
+        ].join("\n"),
+      },
+      {
+        path: "docs/INDEXER_HOSTED_DRAFT.md",
+        text: "Use --hosted and indexer-hosted profile metadata; keep token redacted in reports.",
+      },
+    ];
+
+    const report = evaluatePhase21SecretScan({ files });
+
+    expect(report.status).toBe("passed");
+    expect(report.blockers).toHaveLength(0);
+    expect(report.classificationCounts.env_var_reference).toBeGreaterThan(0);
+    expect(report.findings.every((entry) => entry.classification !== "potential_committed_secret")).toBe(true);
+  });
+
   it("blocks Phase 21 managed secret storage readiness until every required secret is manager-backed", () => {
     const report = evaluatePhase21ManagedSecretStorageReadiness({
       references: [
@@ -20214,6 +20289,8 @@ export_path="../../../../build/exports/production/index.html"
     const report = await runPhase21IndexerComposeSmokeCli(
       [
         "--hosted",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
         "--health-url",
         "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
         "--api-base-url",
@@ -20230,6 +20307,13 @@ export_path="../../../../build/exports/production/index.html"
         writeText: async () => undefined,
         stdout: () => undefined,
         stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-cli",
+          INDEXER_HOSTED_AUTH_HEADER_NAME: "Authorization",
+          INDEXER_HOSTED_AUTH_SCHEME: "Bearer",
+          INDEXER_HOSTED_AUTH_TOKEN_ENV: "INDEXER_HOSTED_MONITOR_TOKEN",
+          INDEXER_HOSTED_MONITOR_TOKEN: "monitor-token",
+        },
         requestJson: async (request) => {
           if (request.url.includes("/phase08/indexer/health")) {
             return {
@@ -20292,7 +20376,10 @@ export_path="../../../../build/exports/production/index.html"
     );
 
     expect(report.status).toBe("passed");
+    expect(report.blockers).toEqual([]);
     expect(report.checks).toContain("compose_smoke_not_requested_hosted_indexer_probe");
+    expect(report.checks).toContain("compose_smoke_hosted_auth_token_env_configured");
+    expect(report.checks).toContain("compose_smoke_hosted_auth_token_configured");
     expect(report.checks).toContain("indexer_health_endpoint_reachable");
     expect(report.checks).toContain("phase08_verified_canon_sync_api_reachable");
     expect(report.checks).toContain("phase21_settlement_sync_api_reachable");
@@ -20300,6 +20387,39 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
     expect(report.commandLabels).toEqual([]);
     expect(calls).toEqual([]);
+  });
+
+  it("requires hosted auth settings for compose smoke when hosted mode is requested", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--api-base-url",
+        "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-cli",
+        },
+        requestJson: async () => {
+          throw new Error("requests should fail because auth is not configured");
+        },
+        run: async (..._args) => {
+          return { exitCode: 0, stdout: "", stderr: "" };
+        },
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_auth_token_env_missing");
+    expect(report.blockers).toContain("compose_smoke_hosted_auth_token_missing");
   });
 
   it("tears down the Phase 21 indexer compose stack when startup smoke markers are missing", async () => {

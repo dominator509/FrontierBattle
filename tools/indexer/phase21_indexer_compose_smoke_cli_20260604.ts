@@ -12,6 +12,11 @@ export interface Phase21IndexerComposeSmokeReport {
   indexerService: string;
   healthUrlRedacted?: string;
   apiBaseUrlRedacted?: string;
+  hostedProfile?: string;
+  hostedAuthHeaderName?: string;
+  hostedAuthScheme?: string;
+  hostedAuthTokenEnvConfigured?: boolean;
+  hostedAuthTokenConfigured?: boolean;
   keepRunning: boolean;
   attempts: number;
   checks: readonly string[];
@@ -27,12 +32,14 @@ export interface Phase21IndexerComposeSmokeIo {
   requestJson(request: HttpRequest): Promise<HttpResponse>;
   stdout(text: string): void;
   stderr(text: string): void;
+  env?: Record<string, string | undefined>;
 }
 
 interface HttpRequest {
   method: string;
   url: string;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 interface HttpResponse {
@@ -50,7 +57,6 @@ interface ParsedArgs {
   composePath: string;
   outPath?: string;
   indexerService: string;
-  skipCompose: boolean;
   healthUrl?: string;
   apiBaseUrl?: string;
   expectedSettlementId?: string;
@@ -65,10 +71,18 @@ interface ParsedArgs {
   pollDelayMs: number;
   keepRunning: boolean;
   pretty: boolean;
+  hosted: boolean;
+  skipCompose: boolean;
+  hostedProfile?: string;
+  hostedAuthHeaderName?: string;
+  hostedAuthScheme?: string;
+  hostedAuthTokenEnv?: string;
+  hostedAuthToken?: string;
 }
 
 const execFileAsync = promisify(execFile);
 const DEFAULT_INDEXER_SERVICE = "frontierbattle-indexer";
+const DEFAULT_HOSTED_PROFILE = "indexer-hosted-cli";
 const INDEXER_HEALTH_PATH = "/phase08/indexer/health";
 const API_ROUTE_PROBES = [
   {
@@ -135,9 +149,15 @@ const API_ROUTE_PROBES = [
 ] as const;
 const USAGE = [
 	"Usage: npm run indexer:compose-smoke -- --compose <compose.yml> [--health-url <url>] [--api-base-url <url>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--indexer-service <name>] [--poll-attempts <count>] [--poll-delay-ms <ms>] [--keep-running] [--skip-compose|--hosted] [--out <report.json>] [--pretty]",
+  "  --hosted-profile <string> [--hosted-auth-header <name> --hosted-auth-scheme <scheme> --hosted-auth-token-env <name>]",
   "",
   "Runs a local Docker Compose startup rehearsal and tears it down unless --keep-running is set.",
 	"For hosted/deployed indexer rehearsals use --skip-compose/--hosted with --health-url and/or --api-base-url.",
+  "Hosted profile/auth fallbacks:",
+  "  INDEXER_HOSTED_PROFILE",
+  "  INDEXER_HOSTED_AUTH_HEADER_NAME",
+  "  INDEXER_HOSTED_AUTH_SCHEME",
+  "  INDEXER_HOSTED_AUTH_TOKEN_ENV",
 ].join("\n");
 
 export async function runPhase21IndexerComposeSmokeCli(
@@ -145,6 +165,23 @@ export async function runPhase21IndexerComposeSmokeCli(
   io: Phase21IndexerComposeSmokeIo = nodeIo,
 ): Promise<Phase21IndexerComposeSmokeReport> {
   const parsed = parseArgs(args);
+  const env = { ...process.env, ...(io.env ?? {}) };
+  const hostedProfile = parsed.hostedProfile ?? env.INDEXER_HOSTED_PROFILE ?? (parsed.hosted ? DEFAULT_HOSTED_PROFILE : undefined);
+  const hostedAuthHeaderName =
+    parsed.hostedAuthHeaderName ??
+    env.INDEXER_HOSTED_AUTH_HEADER_NAME ??
+    (parsed.hosted ? "Authorization" : undefined);
+  const hostedAuthScheme =
+    parsed.hostedAuthScheme ?? env.INDEXER_HOSTED_AUTH_SCHEME ?? (parsed.hosted ? "Bearer" : undefined);
+  const hostedAuthTokenEnv = parsed.hostedAuthTokenEnv ?? env.INDEXER_HOSTED_AUTH_TOKEN_ENV;
+  const hostedAuthToken = hostedAuthTokenEnv ? env[hostedAuthTokenEnv] : undefined;
+  const hostedAuthTokenEnvConfigured = hostedAuthTokenEnv !== undefined;
+  const hostedAuthHeaders = buildHostedAuthHeaders({
+    hostedMode: parsed.hosted,
+    headerName: hostedAuthHeaderName,
+    authScheme: hostedAuthScheme,
+    token: hostedAuthToken,
+  });
   const preflightBlockers = parsed.skipCompose ? [] : validateComposeText(await io.readText(parsed.composePath), parsed.indexerService);
   const commandLabels: string[] = [];
   const checks: string[] = [];
@@ -154,9 +191,26 @@ export async function runPhase21IndexerComposeSmokeCli(
   let stackStarted = false;
 
   try {
+    if (parsed.hosted) {
+      checks.push("compose_smoke_hosted_indexer_probe_mode");
+      checks.push("compose_smoke_not_requested_hosted_indexer_probe");
+      if (hostedProfile) checks.push("compose_smoke_hosted_profile_configured");
+      else blockers.push("compose_smoke_hosted_profile_missing");
+      if (hostedAuthHeaderName) checks.push("compose_smoke_hosted_auth_header_name_configured");
+      else blockers.push("compose_smoke_hosted_auth_header_name_missing");
+      if (hostedAuthScheme) checks.push("compose_smoke_hosted_auth_scheme_configured");
+      else blockers.push("compose_smoke_hosted_auth_scheme_missing");
+      if (hostedAuthTokenEnvConfigured) checks.push("compose_smoke_hosted_auth_token_env_configured");
+      else blockers.push("compose_smoke_hosted_auth_token_env_missing");
+      if (hostedAuthToken) checks.push("compose_smoke_hosted_auth_token_configured");
+      else blockers.push("compose_smoke_hosted_auth_token_missing");
+    } else {
+      checks.push("compose_smoke_not_requested_hosted_indexer_probe");
+    }
+
     if (blockers.length === 0) {
       if (parsed.skipCompose) {
-        checks.push("compose_smoke_not_requested_hosted_indexer_probe");
+        checks.push("compose_smoke_not_requested_local_stack_health_log_readiness");
         warnings.push("indexer_api_is_rebuildable_not_hosted_deployment_evidence");
       } else {
         await runRequired(io, commandLabels, "compose_config_validated", "docker", [
@@ -200,7 +254,7 @@ export async function runPhase21IndexerComposeSmokeCli(
       }
 
       if (parsed.healthUrl) {
-        const health = await pollIndexerHealthEndpoint(io, parsed);
+        const health = await pollIndexerHealthEndpoint(io, parsed, hostedAuthHeaders);
         attempts = Math.max(attempts, health.attempts);
         if (health.reachable) {
           checks.push("indexer_health_endpoint_reachable");
@@ -215,7 +269,7 @@ export async function runPhase21IndexerComposeSmokeCli(
       }
 
       if (parsed.apiBaseUrl) {
-        const api = await pollIndexerApiRoutes(io, parsed);
+        const api = await pollIndexerApiRoutes(io, parsed, hostedAuthHeaders);
         attempts = Math.max(attempts, api.attempts);
         checks.push(...api.checks);
         blockers.push(...api.blockers);
@@ -245,6 +299,11 @@ export async function runPhase21IndexerComposeSmokeCli(
     indexerService: parsed.indexerService,
     healthUrlRedacted: parsed.healthUrl ? redactUrl(parsed.healthUrl) : undefined,
     apiBaseUrlRedacted: parsed.apiBaseUrl ? redactUrl(parsed.apiBaseUrl) : undefined,
+    hostedProfile,
+    hostedAuthHeaderName,
+    hostedAuthScheme,
+    hostedAuthTokenEnvConfigured: hostedAuthTokenEnv !== undefined,
+    hostedAuthTokenConfigured: Boolean(hostedAuthToken),
     keepRunning: parsed.keepRunning,
     attempts,
     checks,
@@ -266,6 +325,7 @@ export async function runPhase21IndexerComposeSmokeCli(
 async function pollIndexerApiRoutes(
   io: Phase21IndexerComposeSmokeIo,
   parsed: ParsedArgs,
+  headers?: Readonly<Record<string, string>>,
 ): Promise<{ attempts: number; checks: string[]; blockers: string[]; warnings: string[] }> {
   if (!parsed.apiBaseUrl) return { attempts: 0, checks: [], blockers: ["indexer_api_base_url_missing"], warnings: [] };
   for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
@@ -279,6 +339,7 @@ async function pollIndexerApiRoutes(
           method: "POST",
           url: joinUrl(parsed.apiBaseUrl, probe.path),
           body: apiProbeBody(probe, parsed),
+          headers: headers,
         });
         const body = response.body as Record<string, unknown>;
         if (response.statusCode === 200 && body.authority === probe.authority && body.endpoint === probe.endpoint) {
@@ -512,12 +573,13 @@ function validateExpectedGovernanceVotes(
 async function pollIndexerHealthEndpoint(
   io: Phase21IndexerComposeSmokeIo,
   parsed: ParsedArgs,
+  headers?: Readonly<Record<string, string>>,
 ): Promise<{ attempts: number; reachable: boolean; readyForTraffic: boolean }> {
   if (!parsed.healthUrl) return { attempts: 0, reachable: false, readyForTraffic: false };
   for (let attempt = 1; attempt <= parsed.pollAttempts; attempt++) {
     if (attempt > 1 && parsed.pollDelayMs > 0) await sleep(parsed.pollDelayMs);
-    try {
-      const response = await io.requestJson({ method: "GET", url: parsed.healthUrl });
+      try {
+      const response = await io.requestJson({ method: "GET", url: parsed.healthUrl, headers });
       const body = response.body as { authority?: unknown; endpoint?: unknown; readyForTraffic?: unknown };
       if (
         body.authority === "non_canonical_indexer_health_endpoint" &&
@@ -614,6 +676,8 @@ function validateComposeText(text: string, indexerService: string): string[] {
 function parseArgs(args: readonly string[]): ParsedArgs {
   const parsed: Partial<ParsedArgs> = {
     indexerService: DEFAULT_INDEXER_SERVICE,
+    hosted: false,
+    skipCompose: false,
     pollAttempts: 12,
     pollDelayMs: 2500,
     keepRunning: false,
@@ -630,14 +694,15 @@ function parseArgs(args: readonly string[]): ParsedArgs {
       parsed.keepRunning = true;
       continue;
     }
-	    if (arg === "--skip-compose") {
-	      parsed.skipCompose = true;
-	      continue;
-	    }
-	    if (arg === "--hosted") {
-	      parsed.skipCompose = true;
-	      continue;
-	    }
+    if (arg === "--skip-compose") {
+      parsed.skipCompose = true;
+      continue;
+    }
+    if (arg === "--hosted") {
+      parsed.skipCompose = true;
+      parsed.hosted = true;
+      continue;
+    }
     const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--compose") parsed.composePath = value;
@@ -645,6 +710,10 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--indexer-service") parsed.indexerService = value;
     else if (arg === "--health-url") parsed.healthUrl = value;
     else if (arg === "--api-base-url") parsed.apiBaseUrl = value;
+    else if (arg === "--hosted-profile") parsed.hostedProfile = value;
+    else if (arg === "--hosted-auth-header") parsed.hostedAuthHeaderName = value;
+    else if (arg === "--hosted-auth-scheme") parsed.hostedAuthScheme = value;
+    else if (arg === "--hosted-auth-token-env") parsed.hostedAuthTokenEnv = value;
     else if (arg === "--expect-settlement-id") parsed.expectedSettlementId = parseBytes32(value, arg);
     else if (arg === "--expect-economy-account") parsed.expectedEconomyAccount = parseAddress(value, arg);
     else if (arg === "--expect-economy-asset-id") parsed.expectedEconomyAssetId = parseBytes32(value, arg);
@@ -760,6 +829,21 @@ function redactUrl(value: string): string {
   }
 }
 
+function buildHostedAuthHeaders(input: {
+  hostedMode: boolean;
+  headerName: string | undefined;
+  authScheme: string | undefined;
+  token: string | undefined;
+}): Readonly<Record<string, string>> | undefined {
+  if (!input.hostedMode || !input.headerName || !input.token) {
+    return undefined;
+  }
+  const normalizedScheme = input.authScheme?.trim();
+  const normalizedToken = input.token.trim();
+  const headerValue = normalizedScheme ? `${normalizedScheme} ${normalizedToken}` : normalizedToken;
+  return { [input.headerName]: headerValue };
+}
+
 function joinUrl(baseUrl: string, path: string): string {
   const trimmed = baseUrl.replace(/\/+$/, "");
   return `${trimmed}${path.startsWith("/") ? path : `/${path}`}`;
@@ -774,6 +858,7 @@ class CliUsageError extends Error {}
 const nodeIo: Phase21IndexerComposeSmokeIo = {
   readText: (path) => readFile(path, "utf8"),
   writeText: (path, text) => writeFile(path, text, "utf8"),
+  env: process.env,
   run: async (command, args) => {
     try {
       const { stdout, stderr } = await execFileAsync(command, [...args], { encoding: "utf8" });
@@ -788,9 +873,13 @@ const nodeIo: Phase21IndexerComposeSmokeIo = {
     }
   },
   requestJson: async (request) => {
+    const headers = { ...(request.headers ?? {}) };
+    if (request.body !== undefined) {
+      headers["content-type"] = "application/json";
+    }
     const response = await fetch(request.url, {
       method: request.method,
-      headers: request.body === undefined ? undefined : { "content-type": "application/json" },
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: request.body === undefined ? undefined : JSON.stringify(request.body),
     });
     const text = await response.text();

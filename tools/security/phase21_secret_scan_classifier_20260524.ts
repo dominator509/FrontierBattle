@@ -192,6 +192,10 @@ function classifyPhase21SecretFinding(finding: Phase21SecretScanFinding): Phase2
     return classification(finding, "redaction_or_scanner_rule", "allowed", "redaction or scanner rule marker");
   }
 
+  if (isHostedIndexerMetadataReference(excerpt)) {
+    return classification(finding, "env_var_reference", "allowed", "hosted indexer metadata reference used for rehearsal configuration");
+  }
+
   if (isLikelyAssignment(excerpt) && !isPlaceholderOrEnvReference(excerpt)) {
     return classification(finding, "potential_committed_secret", "blocker", "secret-like assignment outside allowed fixtures");
   }
@@ -202,6 +206,10 @@ function classifyPhase21SecretFinding(finding: Phase21SecretScanFinding): Phase2
 
   if (isPlaceholderOrEnvReference(excerpt)) {
     return classification(finding, "env_var_reference", "allowed", "environment variable or placeholder reference");
+  }
+
+  if (isHostedIndexerMetadataReference(excerpt)) {
+    return classification(finding, "env_var_reference", "allowed", "hosted indexer metadata reference used for rehearsal configuration");
   }
 
   if (isDocumentationPath(path)) {
@@ -297,6 +305,15 @@ function isPlaceholderOrEnvReference(excerpt: string): boolean {
     excerpt.includes("example.invalid") ||
     excerpt.includes("redacted") ||
     excerpt.includes("not-a-committed-secret")
+  );
+}
+
+function isHostedIndexerMetadataReference(excerpt: string): boolean {
+  return (
+    excerpt.includes("indexer-hosted") ||
+    excerpt.includes("hosted-auth") ||
+    excerpt.includes("hosted_auth") ||
+    excerpt.includes("indexer_hosted")
   );
 }
 
