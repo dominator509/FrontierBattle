@@ -1957,6 +1957,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
 
 contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_PROPOSALS = 24;
+    uint256 public constant TRACKED_VOTER_COUNT = 4;
 
     GovernanceProposalRegistry internal proposals;
     bytes32[] internal proposalIds;
@@ -1970,7 +1971,7 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint64) public expectedCreatedAt;
     mapping(bytes32 => uint64) public expectedVotingStartsAt;
     mapping(bytes32 => uint64) public expectedVotingEndsAt;
-    mapping(bytes32 => bool) public handlerVoted;
+    mapping(bytes32 => mapping(address => bool)) public expectedVoted;
 
     uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
@@ -2003,20 +2004,24 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         expectedVotingEndsAt[proposalId] = votingEndsAt;
     }
 
-    function castVote(uint256 proposalSeed, bool supportVote, uint256 weight) external {
+    function castVote(uint256 proposalSeed, uint256 voterSeed, bool supportVote, uint256 weight)
+        external
+    {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
-        if (handlerVoted[proposalId]) return;
+        address voter = _trackedVoter(voterSeed);
+        if (expectedVoted[proposalId][voter]) return;
 
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
         VM.warp(proposal.votingStartsAt);
         uint256 nonzeroWeight = 1 + (weight % type(uint128).max);
+        VM.prank(voter);
         proposals.castSignalVote(proposalId, supportVote, nonzeroWeight);
-        handlerVoted[proposalId] = true;
+        expectedVoted[proposalId][voter] = true;
         if (supportVote) {
-            expectedYesVotes[proposalId] = nonzeroWeight;
+            expectedYesVotes[proposalId] += nonzeroWeight;
         } else {
-            expectedNoVotes[proposalId] = nonzeroWeight;
+            expectedNoVotes[proposalId] += nonzeroWeight;
         }
     }
 
@@ -2043,45 +2048,55 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        address voter = _trackedVoter(proposalSeed);
 
         VM.warp(proposal.votingStartsAt);
+        VM.prank(voter);
         try proposals.castSignalVote(proposalId, true, 0) {
             unauthorizedMutationSuccesses++;
         } catch {}
     }
 
-    function adversaryCastDuplicateVote(uint256 proposalSeed, bool supportVote) external {
+    function adversaryCastDuplicateVote(uint256 proposalSeed, uint256 voterSeed, bool supportVote)
+        external
+    {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
-        if (!handlerVoted[proposalId]) return;
+        address voter = _trackedVoter(voterSeed);
+        if (!expectedVoted[proposalId][voter]) return;
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
 
         VM.warp(proposal.votingStartsAt);
+        VM.prank(voter);
         try proposals.castSignalVote(proposalId, supportVote, 1) {
             unauthorizedMutationSuccesses++;
         } catch {}
     }
 
-    function adversaryCastBeforeWindow(uint256 proposalSeed) external {
+    function adversaryCastBeforeWindow(uint256 proposalSeed, uint256 voterSeed) external {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
-        if (handlerVoted[proposalId]) return;
+        address voter = _trackedVoter(voterSeed);
+        if (expectedVoted[proposalId][voter]) return;
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
         if (proposal.votingStartsAt == 0) return;
 
         VM.warp(uint256(proposal.votingStartsAt) - 1);
+        VM.prank(voter);
         try proposals.castSignalVote(proposalId, true, 1) {
             unauthorizedMutationSuccesses++;
         } catch {}
     }
 
-    function adversaryCastAfterWindow(uint256 proposalSeed) external {
+    function adversaryCastAfterWindow(uint256 proposalSeed, uint256 voterSeed) external {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
-        if (handlerVoted[proposalId]) return;
+        address voter = _trackedVoter(voterSeed);
+        if (expectedVoted[proposalId][voter]) return;
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
 
         VM.warp(uint256(proposal.votingEndsAt) + 1);
+        VM.prank(voter);
         try proposals.castSignalVote(proposalId, false, 1) {
             unauthorizedMutationSuccesses++;
         } catch {}
@@ -2132,12 +2147,24 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         return proposalIds[index];
     }
 
+    function trackedVoterAt(uint256 index) external pure returns (address) {
+        return _trackedVoter(index);
+    }
+
     function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
         return keccak256(abi.encode("frontierbattle.proposal", tag, seed));
     }
 
     function _salt(uint256 seed) internal returns (bytes32) {
         return keccak256(abi.encode("frontierbattle.proposal.salt", seed, nonce++));
+    }
+
+    function _trackedVoter(uint256 seed) internal pure returns (address) {
+        uint256 index = seed % TRACKED_VOTER_COUNT;
+        if (index == 0) return address(0xA11CE);
+        if (index == 1) return address(0xB0B);
+        if (index == 2) return address(0xC0DE);
+        return address(0xD00D);
     }
 }
 
@@ -2189,9 +2216,6 @@ contract GovernanceProposalRegistryInvariantTest is Test {
             assertEq(proposal.noVotes, handler.expectedNoVotes(proposalId));
             assertEq(uint256(proposal.status), uint256(handler.expectedStatus(proposalId)));
             assertEq(
-                proposals.hasVoted(proposalId, address(handler)), handler.handlerVoted(proposalId)
-            );
-            assertEq(
                 keccak256(
                     abi.encode(
                         proposal.targetRecordId,
@@ -2202,6 +2226,22 @@ contract GovernanceProposalRegistryInvariantTest is Test {
                 ),
                 proposalId
             );
+        }
+    }
+
+    function invariant_proposalVoteFlagsMatchHandlerModel() public view {
+        uint256 proposalCount = handler.proposalCount();
+
+        for (uint256 proposalIndex = 0; proposalIndex < proposalCount; proposalIndex++) {
+            bytes32 proposalId = handler.proposalAt(proposalIndex);
+
+            for (uint256 voterIndex = 0; voterIndex < handler.TRACKED_VOTER_COUNT(); voterIndex++) {
+                address voter = handler.trackedVoterAt(voterIndex);
+                assertEq(
+                    proposals.hasVoted(proposalId, voter),
+                    handler.expectedVoted(proposalId, voter)
+                );
+            }
         }
     }
 
