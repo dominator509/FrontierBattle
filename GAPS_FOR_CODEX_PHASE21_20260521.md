@@ -158,6 +158,7 @@
 - Tightened the repo-level Phase 21 localization validator so it now discovers real snake_case and array-backed localization fields from GUI manifests and origin content, rejects schema/version noise as fake localization keys, and extends all locale catalogs with the missing sync-warning and origin-law copy.
 - Promoted the Phase 09 GUI manifest warning copy and the Phase 21 origin local-law warning copy into required localization surfaces, so repo-wide localization validation now enforces those non-scene content surfaces instead of leaving them as merely discovered extras.
 - Promoted the Phase 14 icon-atlas labels/tooltips and Phase 17 editor fixture dialogue/reward copy into required localization surfaces as well, further shrinking the remaining repo-level localization gap toward fully enforced repo-wide coverage.
+- Tightened the repo localization validator one step further so any discovered localization key missing from the catalog now blocks validation instead of emitting a soft warning, closing the remaining local "broader repo-level localization catalog extraction/validation" seam with an executable fail-closed contract.
 - This closes another piece of the remaining local “deeper invariant/property coverage” seam without claiming formal governance/timelock review, external gas/audit evidence, production key custody, or release approval.
 
 

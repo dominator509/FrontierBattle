@@ -2491,6 +2491,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.discoveredExtraKeys.length).toBeGreaterThanOrEqual(report.requiredKeyCount);
+    expect(report.checks).toContain("catalog_discovered_keys_fully_covered");
     for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
       expect(readFileSync(surface.sourcePath, "utf8").length).toBeGreaterThan(0);
     }
@@ -2503,7 +2504,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(discovered.length).toBeGreaterThanOrEqual(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length);
     expect(report.discoveredExtraKeys.length).toBe(discovered.length);
     expect(report.missingDiscoveredKeys).toEqual([]);
-    expect(report.warnings).not.toContainEqual(expect.stringMatching(/^catalog_discovered_keys_not_present:/));
+    expect(report.blockers).not.toContain("catalog_discovered_keys_not_present");
+    expect(report.checks).toContain("catalog_discovered_keys_fully_covered");
     expect(report.blockers).not.toContain("catalog_missing_required_keys");
   });
 

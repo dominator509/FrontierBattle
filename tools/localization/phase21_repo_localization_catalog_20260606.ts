@@ -426,7 +426,9 @@ export function evaluatePhase21RepoLocalizationCatalog(
     warnings.push("catalog_contains_extra_entries_for_future_surfaces");
   }
   if (discoveredButMissingKeys.length > 0) {
-    warnings.push(`catalog_discovered_keys_not_present:${discoveredButMissingKeys.length}`);
+    blockers.push("catalog_discovered_keys_not_present");
+  } else {
+    checks.push("catalog_discovered_keys_fully_covered");
   }
 
   const status = blockers.length === 0 ? "passed" : "blocked";
