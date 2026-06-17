@@ -681,6 +681,7 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
  - Added `phase21_hosted_indexer_monitor_expected_probe_required`, `_configured`, and `_not_configured` checks to distinguish hosted evidence posture from routine local checks.
  - Updated expected-data evaluation branching to use explicit hosted/probe-availability booleans for settlement/title/economy/governance checks so checks are deterministic.
  - Added `tests/phase_scaffold.test.ts` coverage for hosted mode blocker behavior and for deterministic required-key discovery in repo-wide localization.
+ - Added hosted monitor auth/profile runtime controls: `--hosted-profile`, `--hosted-auth-header`, `--hosted-auth-scheme`, `--hosted-auth-token-env` with environment fallbacks, plus enforced `INDEXER_MONITOR_*` header/token checks, header propagation into all hosted probes, and redacted auth token state in reports.
  - Remaining gap in this lane after this pass: deployed hosted monitor evidence and real hosted-service auth/transport hardening are still external and not yet executed in production environments.
 
 ## Latest Local Implementation Delta - 2026-06-06 Accessibility Surface Matrix

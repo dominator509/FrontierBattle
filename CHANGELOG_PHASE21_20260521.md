@@ -182,6 +182,12 @@
 - Added optional `--expect-title-id` / `--expect-title-owner` checks so operator monitoring can verify a known rebuildable title mirror record and owner listing on local or hosted indexer URLs.
 - Extended Vitest and Phase 21 validation while preserving production title records, deployed monitor evidence, hosted services, and release approval as external evidence.
 
+## 2026-06-16 - Indexer Monitor Hosted Auth Hardening
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with hosted monitor auth-profile controls (`--hosted-profile`, `--hosted-auth-header`, `--hosted-auth-scheme`, `--hosted-auth-token-env`) plus environment fallbacks.
+- Added hosted authentication requirement checks for profile/header/scheme/token env/name, redacted token-state reporting, and end-to-end auth header propagation through health/probe requests.
+- Added `tests/phase_scaffold.test.ts` coverage for hosted auth profile/token assertions and probe-header injection for monitor runbooks.
+- Added report fields for hosted profile/header/scheme/token presence so evidence remains deterministic and suitable for hosted-deployment operator checklists.
+
 ## 2026-06-08 - Phase 15 Replay Operator Review Queue
 - Added `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review`.
 - The operator queue consumes replay-enforcement decisions, classifies validator-review/quarantine/reject/advisory actions, emits deterministic hashes, and creates privacy-safe telemetry summaries without canon or settlement authority.

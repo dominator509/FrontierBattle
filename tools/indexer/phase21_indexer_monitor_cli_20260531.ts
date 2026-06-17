@@ -49,6 +49,10 @@ export interface Phase21IndexerMonitorReport {
   status: "passed" | "degraded" | "failed" | "blocked";
   targetBaseUrlRedacted: string;
   settlementValidatorBaseUrlRedacted?: string;
+  hostedProfile?: string;
+  hostedAuthHeaderName?: string;
+  hostedAuthScheme?: string;
+  hostedAuthTokenConfigured?: boolean;
   checks: string[];
   blockers: string[];
   warnings: string[];
@@ -143,6 +147,7 @@ export interface Phase21IndexerMonitorHttpRequest {
   method: string;
   url: string;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 export interface Phase21IndexerMonitorHttpResponse {
@@ -169,6 +174,10 @@ interface ParsedArgs {
   expectedGovernanceProposalId?: string;
   expectedGovernanceVoter?: string;
   outputPath?: string;
+  hostedProfile?: string;
+  hostedAuthHeaderName?: string;
+  hostedAuthScheme?: string;
+  hostedAuthTokenEnv?: string;
   pretty: boolean;
 }
 
@@ -177,11 +186,15 @@ const DEFAULT_WARN_AFTER_MS = 500;
 const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
   "  SETTLEMENT_VALIDATOR_BASE_URL",
+  "  INDEXER_HOSTED_PROFILE",
+  "  INDEXER_HOSTED_AUTH_HEADER_NAME",
+  "  INDEXER_HOSTED_AUTH_SCHEME",
+  "  INDEXER_HOSTED_AUTH_TOKEN_ENV",
 ].join("\n");
 const SEVERITIES = new Set<Phase18TelemetrySeverity>(["info", "warning", "error", "critical", "fatal"]);
 
@@ -192,6 +205,15 @@ export async function runPhase21IndexerMonitorCli(
   const parsed = parseArgs(args, io.env);
   const baseUrl = parsed.baseUrl ?? io.env.INDEXER_BASE_URL;
   const settlementValidatorBaseUrl = parsed.settlementValidatorBaseUrl ?? io.env.SETTLEMENT_VALIDATOR_BASE_URL;
+  const hostedProfile = parsed.hostedProfile ?? io.env.INDEXER_HOSTED_PROFILE;
+  const hostedAuthHeaderName =
+    parsed.hostedAuthHeaderName ??
+    io.env.INDEXER_HOSTED_AUTH_HEADER_NAME ??
+    (parsed.hosted ? "Authorization" : undefined);
+  const hostedAuthScheme =
+    parsed.hostedAuthScheme ?? io.env.INDEXER_HOSTED_AUTH_SCHEME ?? (parsed.hosted ? "Bearer" : undefined);
+  const hostedAuthTokenEnv = parsed.hostedAuthTokenEnv ?? io.env.INDEXER_HOSTED_AUTH_TOKEN_ENV;
+  const hostedAuthToken = hostedAuthTokenEnv ? io.env[hostedAuthTokenEnv] : undefined;
   const report = await buildPhase21IndexerMonitorReport(
     {
       baseUrl,
@@ -210,6 +232,11 @@ export async function runPhase21IndexerMonitorCli(
       expectedEconomyBalance: parsed.expectedEconomyBalance,
       expectedGovernanceProposalId: parsed.expectedGovernanceProposalId,
       expectedGovernanceVoter: parsed.expectedGovernanceVoter,
+      hostedProfile,
+      hostedAuthHeaderName,
+      hostedAuthScheme,
+      hostedAuthTokenEnv,
+      hostedAuthToken,
     },
     io,
   );
@@ -240,6 +267,11 @@ export async function buildPhase21IndexerMonitorReport(
     expectedEconomyBalance?: string;
     expectedGovernanceProposalId?: string;
     expectedGovernanceVoter?: string;
+    hostedProfile?: string;
+    hostedAuthHeaderName?: string;
+    hostedAuthScheme?: string;
+    hostedAuthTokenEnv?: string;
+    hostedAuthToken?: string;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -275,14 +307,39 @@ export async function buildPhase21IndexerMonitorReport(
   const settlementValidatorBaseUrl = input.settlementValidatorBaseUrl
     ? normalizeBaseUrl(input.settlementValidatorBaseUrl)
     : undefined;
-  const health = await probeHealth(baseUrl, io);
+  const hostedMode = input.hosted ?? false;
+  const hostedAuthHeaders = buildHostedAuthHeaders({
+    hostedMode,
+    headerName: hostedMode ? input.hostedAuthHeaderName : undefined,
+    authScheme: hostedMode ? input.hostedAuthScheme : undefined,
+    token: hostedMode ? input.hostedAuthToken : undefined,
+  });
+
+  if (hostedMode) {
+    checks.push("phase21_hosted_indexer_monitor_mode");
+    if (!input.hostedProfile) blockers.push("phase21_hosted_indexer_monitor_hosted_profile_missing");
+    else checks.push("phase21_hosted_indexer_monitor_hosted_profile_configured");
+
+    if (!input.hostedAuthHeaderName) blockers.push("phase21_hosted_indexer_monitor_auth_header_name_missing");
+    else checks.push("phase21_hosted_indexer_monitor_auth_header_name_configured");
+
+    if (!input.hostedAuthTokenEnv) blockers.push("phase21_hosted_indexer_monitor_auth_token_env_missing");
+    else checks.push("phase21_hosted_indexer_monitor_auth_token_env_configured");
+
+    if (!input.hostedAuthToken) blockers.push("phase21_hosted_indexer_monitor_auth_token_missing");
+    else checks.push("phase21_hosted_indexer_monitor_auth_token_configured");
+  } else {
+    checks.push("phase21_hosted_indexer_monitor_not_requested");
+  }
+
+  const health = await probeHealth(baseUrl, io, hostedAuthHeaders);
   checks.push(...health.checks);
   blockers.push(...health.blockers);
   warnings.push(...health.warnings);
   if (health.telemetry) telemetryReports.push(health.telemetry);
 
   const settlementValidatorHealth = settlementValidatorBaseUrl
-    ? await probeSettlementValidatorHealth(settlementValidatorBaseUrl, io)
+    ? await probeSettlementValidatorHealth(settlementValidatorBaseUrl, io, hostedAuthHeaders)
     : undefined;
   if (settlementValidatorHealth) {
     checks.push("settlement_validator_base_url_configured", ...settlementValidatorHealth.checks);
@@ -295,6 +352,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase08CanonSyncLatency = await probeQueryLatency({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE08_VERIFIED_CANON_SYNC_PATH,
@@ -313,6 +371,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase21SettlementSyncProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE21_SETTLEMENT_SYNC_PATH,
@@ -331,6 +390,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase21TitleGetProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE21_TITLE_GET_PATH,
@@ -347,6 +407,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase21TitlesByOwnerProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE21_TITLES_BY_OWNER_PATH,
@@ -363,7 +424,6 @@ export async function buildPhase21IndexerMonitorReport(
   const settlementIdForProbe =
     input.expectedSettlementId ?? "0x0000000000000000000000000000000000000000000000000000000000000000";
 
-  const hostedMode = input.hosted ?? false;
   const hasExpectedSettlementProbe = Boolean(input.expectedSettlementId);
   const hasExpectedTitleProbe = Boolean(input.expectedTitleId && input.expectedTitleOwner);
   const hasExpectedEconomyProbe = Boolean(
@@ -404,6 +464,7 @@ export async function buildPhase21IndexerMonitorReport(
       ? await probeQueryLatencyWithBody({
           baseUrl,
           io,
+          requestHeaders: hostedAuthHeaders,
           request: {
             method: "POST",
             path: PHASE21_ECONOMY_BALANCE_PATH,
@@ -424,6 +485,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase13GovernanceSyncProbe = await probeQueryLatency({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE13_GOVERNANCE_SYNC_PATH,
@@ -440,6 +502,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase13GovernanceProposalProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE13_GOVERNANCE_PROPOSAL_PATH,
@@ -456,6 +519,7 @@ export async function buildPhase21IndexerMonitorReport(
   const phase13GovernanceVotesProbe = await probeQueryLatencyWithBody({
     baseUrl,
     io,
+    requestHeaders: hostedAuthHeaders,
     request: {
       method: "POST",
       path: PHASE13_GOVERNANCE_VOTES_PATH,
@@ -564,6 +628,10 @@ export async function buildPhase21IndexerMonitorReport(
     ]),
     targetBaseUrlRedacted: redactUrl(baseUrl),
     settlementValidatorBaseUrlRedacted: settlementValidatorBaseUrl ? redactUrl(settlementValidatorBaseUrl) : undefined,
+    hostedProfile: input.hosted ? input.hostedProfile : undefined,
+    hostedAuthHeaderName: input.hosted ? input.hostedAuthHeaderName : undefined,
+    hostedAuthScheme: input.hosted ? input.hostedAuthScheme : undefined,
+    hostedAuthTokenConfigured: input.hosted ? Boolean(input.hostedAuthToken) : undefined,
     checks,
     blockers,
     warnings,
@@ -589,8 +657,13 @@ export async function buildPhase21IndexerMonitorReport(
 async function probeHealth(
   baseUrl: string,
   io: Pick<Phase21IndexerMonitorIo, "requestJson">,
+  headers?: Record<string, string>,
 ): Promise<Phase21IndexerHealthProbeReport> {
-  const response = await io.requestJson({ method: "GET", url: joinUrl(baseUrl, PHASE08_INDEXER_HEALTH_PATH) });
+  const response = await io.requestJson({
+    method: "GET",
+    url: joinUrl(baseUrl, PHASE08_INDEXER_HEALTH_PATH),
+    headers,
+  });
   const checks = ["health_endpoint_responded"];
   const blockers: string[] = [];
   const warnings: string[] = [];
@@ -621,10 +694,12 @@ async function probeHealth(
 async function probeSettlementValidatorHealth(
   baseUrl: string,
   io: Pick<Phase21IndexerMonitorIo, "requestJson">,
+  headers?: Record<string, string>,
 ): Promise<Phase21SettlementValidatorHealthProbeReport> {
   const response = await io.requestJson({
     method: "GET",
     url: joinUrl(baseUrl, PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH),
+    headers,
   });
   const checks = ["settlement_validator_health_endpoint_responded"];
   const blockers: string[] = [];
@@ -654,6 +729,7 @@ async function probeSettlementValidatorHealth(
 async function probeQueryLatency(input: {
   baseUrl: string;
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">;
+  requestHeaders?: Record<string, string>;
   request: Phase08VerifiedCanonSyncHttpRequest;
   warnAfterMs: number;
   failAfterMs: number;
@@ -664,6 +740,7 @@ async function probeQueryLatency(input: {
         method: request.method,
         url: joinUrl(input.baseUrl, request.path),
         body: request.body,
+        headers: input.requestHeaders,
       });
       return {
         statusCode: response.statusCode,
@@ -684,6 +761,7 @@ async function probeQueryLatency(input: {
 async function probeQueryLatencyWithBody(input: {
   baseUrl: string;
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">;
+  requestHeaders?: Record<string, string>;
   request: Phase08VerifiedCanonSyncHttpRequest;
   warnAfterMs: number;
   failAfterMs: number;
@@ -695,6 +773,7 @@ async function probeQueryLatencyWithBody(input: {
         method: request.method,
         url: joinUrl(input.baseUrl, request.path),
         body: request.body,
+        headers: input.requestHeaders,
       });
       body = response.body;
       return {
@@ -917,16 +996,36 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
+    const value = args[index + 1];
     if (arg === "--help" || arg === "-h") throw new CliUsageError(USAGE);
     if (arg === "--hosted") {
       parsed.hosted = true;
+      continue;
+    }
+    if (arg === "--hosted-profile") {
+      parsed.hostedProfile = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-auth-header") {
+      parsed.hostedAuthHeaderName = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-auth-scheme") {
+      parsed.hostedAuthScheme = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-auth-token-env") {
+      parsed.hostedAuthTokenEnv = value;
+      index++;
       continue;
     }
     if (arg === "--pretty") {
       parsed.pretty = true;
       continue;
     }
-    const value = args[index + 1];
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--base-url") parsed.baseUrl = value;
     else if (arg === "--settlement-validator-base-url") parsed.settlementValidatorBaseUrl = value;
@@ -1132,6 +1231,24 @@ function isPhase21EconomyBalance(value: unknown): value is {
   );
 }
 
+function buildHostedAuthHeaders(input: {
+  hostedMode: boolean;
+  headerName?: string;
+  authScheme?: string;
+  token?: string;
+}): Record<string, string> | undefined {
+  if (!input.hostedMode || !input.headerName || !input.token) return undefined;
+  const trimmedHeader = input.headerName.trim();
+  const trimmedToken = input.token.trim();
+  if (!trimmedHeader || !trimmedToken) return undefined;
+  if (!input.authScheme) {
+    return { [trimmedHeader]: trimmedToken };
+  }
+  const trimmedScheme = input.authScheme.trim();
+  const headerValue = trimmedScheme ? `${trimmedScheme} ${trimmedToken}` : trimmedToken;
+  return { [trimmedHeader]: headerValue };
+}
+
 function normalizeBaseUrl(value: string): string {
   const url = new URL(value);
   url.pathname = url.pathname.replace(/\/+$/, "");
@@ -1158,9 +1275,13 @@ class CliUsageError extends Error {}
 
 const nodeIo: Phase21IndexerMonitorIo = {
   requestJson: async (request) => {
+    const requestHeaders = request.headers ? { ...request.headers } : {};
+    if (request.body !== undefined) {
+      requestHeaders["content-type"] = "application/json";
+    }
     const response = await fetch(request.url, {
       method: request.method,
-      headers: request.body === undefined ? undefined : { "content-type": "application/json" },
+      headers: Object.keys(requestHeaders).length > 0 ? requestHeaders : undefined,
       body: request.body === undefined ? undefined : JSON.stringify(request.body),
     });
     const text = await response.text();
