@@ -179,6 +179,7 @@ func run_default_flow() -> Dictionary:
 	var creator_operator_portal: Dictionary = creator_operator_portal_snapshot()
 	var telemetry_admin_dashboard: Dictionary = telemetry_admin_dashboard_snapshot()
 	var telemetry_operations_portal: Dictionary = telemetry_operations_portal_snapshot()
+	var high_risk_confirmation: Dictionary = build_high_risk_confirmation_flow("lootable_arena", [])
 	var production_scene_handoffs: Dictionary = build_production_scene_handoff_matrix(
 		combat_snapshot,
 		progression_result,
@@ -189,9 +190,12 @@ func run_default_flow() -> Dictionary:
 	var production_scene_state: Dictionary = build_production_scene_state_snapshot(
 		combat_snapshot,
 		progression_result,
+		review_handoff,
 		world_handoff,
 		settlement_recommendation,
 		settlement_variant_handoffs,
+		indexer_readiness_handoff,
+		high_risk_confirmation,
 		origin_pipeline,
 		creator_operator_portal,
 		telemetry_admin_dashboard,
@@ -226,7 +230,7 @@ func run_default_flow() -> Dictionary:
 		"telemetry_admin_dashboard": telemetry_admin_dashboard,
 		"telemetry_operations_portal": telemetry_operations_portal,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
-		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
+		"high_risk_confirmation": high_risk_confirmation,
 		"flow_hash": "",
 		"ui_accessibility": {},
 		"accessibility_surface_matrix": {},
@@ -348,9 +352,12 @@ func origin_production_pipeline_snapshot() -> Dictionary:
 func build_production_scene_state_snapshot(
 	combat_snapshot: Dictionary,
 	progression_result: Dictionary,
+	review_handoff: Dictionary,
 	world_handoff: Dictionary,
 	settlement_recommendation: Dictionary,
 	variant_matrix: Dictionary,
+	indexer_readiness_handoff: Dictionary,
+	high_risk_confirmation: Dictionary,
 	origin_pipeline: Dictionary,
 	creator_operator_portal: Dictionary,
 	telemetry_admin_dashboard: Dictionary,
@@ -358,6 +365,8 @@ func build_production_scene_state_snapshot(
 ) -> Dictionary:
 	_build_ui()
 	var world_section_summary: Dictionary = _build_world_section_origin_summary(origin_pipeline)
+	var progression_section_summary: Dictionary = _build_progression_section_review_summary(progression_result, review_handoff)
+	var settlement_section_summary: Dictionary = _build_settlement_section_review_summary(settlement_recommendation, indexer_readiness_handoff, high_risk_confirmation)
 	var sections: Array[Dictionary] = [
 		_scene_section(
 			"world",
@@ -401,7 +410,13 @@ func build_production_scene_state_snapshot(
 			{
 				"character_id": progression_result.get("character_id", ""),
 				"level_after_candidate": progression_result.get("level_after_candidate", 0),
-				"progression_result_hash": progression_result.get("result_hash", "")
+				"progression_result_hash": progression_result.get("result_hash", ""),
+				"level_gain_candidate": progression_section_summary.get("level_gain_candidate", false),
+				"quest_completed_objective_count": progression_section_summary.get("quest_completed_objective_count", 0),
+				"reputation_settlement_after": progression_section_summary.get("reputation_settlement_after", 0),
+				"skill_unlock_candidate": progression_section_summary.get("skill_unlock_candidate", false),
+				"review_target_count": progression_section_summary.get("review_target_count", 0),
+				"progression_review_hash": progression_section_summary.get("progression_review_hash", "")
 			}
 		),
 		_scene_section(
@@ -413,7 +428,13 @@ func build_production_scene_state_snapshot(
 			{
 				"recommendation": settlement_recommendation.get("recommendation", ""),
 				"canonical_change": settlement_recommendation.get("canonical_change", true),
-				"requires_validator_review": true
+				"requires_validator_review": true,
+				"indexer_request_count": settlement_section_summary.get("indexer_request_count", 0),
+				"http_response_validation_ok": settlement_section_summary.get("http_response_validation_ok", false),
+				"high_risk_blocks_entry": settlement_section_summary.get("high_risk_blocks_entry", false),
+				"high_risk_missing_confirmation_count": settlement_section_summary.get("high_risk_missing_confirmation_count", 0),
+				"title_id": settlement_section_summary.get("title_id", ""),
+				"settlement_review_hash": settlement_section_summary.get("settlement_review_hash", "")
 			}
 		),
 		_scene_section(
@@ -2205,6 +2226,47 @@ func _build_world_section_origin_summary(origin_pipeline: Dictionary = {}) -> Di
 		"destination_preview_hash": destination_preview.get("parallax_destination_hash", "")
 	}
 	summary["world_section_origin_hash"] = _hash(summary)
+	return summary
+
+func _build_progression_section_review_summary(progression_result: Dictionary = {}, review_handoff: Dictionary = {}) -> Dictionary:
+	var progression_snapshot: Dictionary = progression_view.progression_snapshot()
+	var quest_candidate: Dictionary = progression_snapshot.get("quest_candidate", {})
+	var reputation_candidate: Dictionary = progression_snapshot.get("reputation_candidate", {})
+	var skill_candidate: Dictionary = progression_snapshot.get("skill_candidate", {})
+	var level_before := int(progression_result.get("level_before", 0))
+	var level_after := int(progression_result.get("level_after_candidate", 0))
+	var summary := {
+		"level_gain_candidate": level_after > level_before,
+		"quest_completed_objective_count": quest_candidate.get("completed_objectives", []).size(),
+		"reputation_settlement_after": reputation_candidate.get("settlement", 0),
+		"skill_unlock_candidate": skill_candidate.get("can_unlock", false),
+		"review_target_count": review_handoff.get("review_targets", []).size(),
+		"review_handoff_ok": review_handoff.get("ok", false),
+		"quest_candidate_hash": _hash(quest_candidate),
+		"reputation_candidate_hash": _hash(reputation_candidate),
+		"skill_candidate_hash": _hash(skill_candidate),
+		"review_handoff_hash": _hash(review_handoff)
+	}
+	summary["progression_review_hash"] = _hash(summary)
+	return summary
+
+func _build_settlement_section_review_summary(
+	settlement_recommendation: Dictionary = {},
+	indexer_readiness_handoff: Dictionary = {},
+	high_risk_confirmation: Dictionary = {}
+) -> Dictionary:
+	var http_validation: Dictionary = indexer_readiness_handoff.get("http_response_validation", {})
+	var summary := {
+		"indexer_request_count": indexer_readiness_handoff.get("requests", []).size(),
+		"http_response_validation_ok": http_validation.get("all_http_responses_ok", false),
+		"high_risk_blocks_entry": high_risk_confirmation.get("blocks_entry", false),
+		"high_risk_missing_confirmation_count": high_risk_confirmation.get("missing_confirmations", []).size(),
+		"title_id": indexer_readiness_handoff.get("title_id", ""),
+		"handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
+		"high_risk_hash": high_risk_confirmation.get("confirmation_hash", ""),
+		"settlement_recommendation_hash": _hash(settlement_recommendation)
+	}
+	summary["settlement_review_hash"] = _hash(summary)
 	return summary
 
 func _load_phase17_asset_import_fixture() -> Dictionary:

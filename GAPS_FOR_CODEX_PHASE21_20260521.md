@@ -119,6 +119,14 @@
 - Extended the Godot scaffold assertions so the Phase 21 gameplay flow now proves the mounted world section reflects authored origin-to-Convergence content already present in the canon package.
 - Remaining evidence gap after this pass: richer final authored world art/audio, live Parallax travel execution, validator/indexer approval, official reward/reputation/world-state settlement, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Progression And Settlement Section Review Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated progression section now binds the existing Phase 11 quest/reputation/skill/review-handoff runtime data, and the settlement section now binds the existing Phase 21 indexer-readiness and high-risk review data instead of reporting only minimal hashes and recommendation text.
+- The progression section now reports level-gain candidate state, quest completion count, settlement reputation-after candidate, skill-unlock candidate, review-target count, and deterministic review hashing from the real progression preview/handoff path.
+- The settlement section now reports indexer request count, HTTP mirror validation status, blocked high-risk-entry state, missing confirmation count, title read-review target, and deterministic settlement review hashing from the existing non-canonical settlement/indexer pipeline.
+- Extended the Godot scaffold assertions so the mounted production flow now proves those sections reflect the richer local executable review plumbing already present in the repo.
+- Remaining evidence gap after this pass: real validator/indexer deployment, anti-fraud/risk feeds, official progression/reputation/world-state settlement, on-chain confirmation, and signed/platform-approved exports remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
