@@ -1247,6 +1247,17 @@ contract SettlementRegistryInvariantTest is Test {
         }
     }
 
+    function invariant_settlementValidatorApprovalsMatchHandlerModel() public view {
+        address[2] memory validators_ = [
+            handler.VALIDATOR_A(),
+            handler.VALIDATOR_B()
+        ];
+
+        for (uint256 index = 0; index < validators_.length; index++) {
+            assertEq(settlements.validators(validators_[index]), handler.expectedValidatorApproved(validators_[index]));
+        }
+    }
+
     function invariant_settlementAccessBootstrapAddressesStayBound() public view {
         assertEq(settlements.governance(), address(handler));
         assertEq(settlements.guardian(), address(this));
@@ -1856,6 +1867,17 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                     handler.expectedBalance(accounts[accountIndex], assets[assetIndex])
                 );
             }
+        }
+    }
+
+    function invariant_crossContractValidatorApprovalsMatchHandlerModel() public view {
+        address[2] memory validators_ = [
+            handler.VALIDATOR_A(),
+            handler.VALIDATOR_B()
+        ];
+
+        for (uint256 index = 0; index < validators_.length; index++) {
+            assertEq(settlements.validators(validators_[index]), handler.expectedValidatorApproved(validators_[index]));
         }
     }
 
