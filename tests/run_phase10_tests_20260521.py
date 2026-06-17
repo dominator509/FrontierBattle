@@ -170,6 +170,8 @@ for phrase in [
     'PHASE10_REQUIRED_ARCHETYPES',
     'phase10.encounter_archetype_matrix_check.v1',
     'matrix_missing_required_archetype_cases',
+    'computePhase10EncounterArchetypeCaseHash',
+    'case_hash_mismatch',
     'nonlethal_resolution_mode_missing',
     'matrix_policy_allows_client_settlement',
 ]:

@@ -61,6 +61,11 @@ export interface Phase10EncounterArchetypeCase {
   caseHash: string;
 }
 
+export function computePhase10EncounterArchetypeCaseHash(item: Phase10EncounterArchetypeCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase10EncounterArchetypeMatrixReport {
   schemaVersion: "phase10.encounter_archetype_matrix_check.v1";
   authority: "non_canonical_phase10_encounter_archetype_validator";
@@ -192,6 +197,10 @@ export function evaluatePhase10EncounterArchetypeMatrix(
       blockers.push(`${prefix}:validator_reward_flag_missing`);
     }
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else if (matrix.validationPolicy?.requiresDeterministicHashes === true) {
+      const expectedCaseHash = computePhase10EncounterArchetypeCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
   }
 
   if (cases.length > PHASE10_REQUIRED_ARCHETYPES.length) warnings.push("matrix_contains_extra_phase10_cases");

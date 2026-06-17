@@ -53,7 +53,7 @@
       "resolutionMode": "damage",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "caseHash": "sha256:66b44856b56f31eb693f6c19c2b7747c47b9707b702ee0e3ed5683ded9930530"
     },
     {
       "caseId": "melee_engagement_pin",
@@ -85,7 +85,7 @@
       "resolutionMode": "damage",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "caseHash": "sha256:c16ad56d44995ec50f0d043049ddaaf8b982cdfa84353b8d7fb9d03e652f0cc1"
     },
     {
       "caseId": "status_dot_and_stun_tick",
@@ -117,7 +117,7 @@
       "resolutionMode": "status_tick",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "caseHash": "sha256:5b5a330bba69fa30c502792b2bbbbb8481c9c1697c5ad572a33276e81025db71"
     },
     {
       "caseId": "multi_objective_extract_pressure",
@@ -149,7 +149,7 @@
       "resolutionMode": "objective_progress",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      "caseHash": "sha256:71a8d68caf17b505cd72ef507d6ba19fd5e99efb917348d0c4eb216902d93fc3"
     },
     {
       "caseId": "retreat_failure_route_cutoff",
@@ -181,7 +181,7 @@
       "resolutionMode": "failure_hold_for_review",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      "caseHash": "sha256:968098ee9a972574ac0f6f290a374d45fda52975aa24ba1dc3bc4112b036dd74"
     },
     {
       "caseId": "nonlethal_capture_resolution",
@@ -213,7 +213,7 @@
       "resolutionMode": "nonlethal_capture",
       "reviewRequirements": ["anti_cheat_replay_required", "validator_review_for_rewards"],
       "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "caseHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      "caseHash": "sha256:5c870eae03dfc30c9b82260cfb20b74c08dee97fdd7268b4bb4be526137baf73"
     }
   ]
 }

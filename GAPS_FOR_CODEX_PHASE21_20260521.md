@@ -149,6 +149,13 @@
 - Updated `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so the broader required case set, deterministic per-case hash enforcement, and anchor-projection requirement are now covered in Vitest and static phase validation.
 - `rtk npm run validate:phase12`, `rtk npm test`, and `rtk npm run world:stress-validate -- --matrix content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` remain green, closing another local slice of the world-streaming/procedural-generation stress-fixture gap while deployed transport, production world-content approval, real device/platform validation, and release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Combat Archetype Case Hash Enforcement
+
+- Tightened `tools/combat/phase10_encounter_archetype_matrix_20260606.ts` so the Phase 10 combat archetype validator no longer accepts any well-shaped `caseHash`; it now recomputes each case hash deterministically from the unsigned encounter-case payload and blocks `case_hash_mismatch` drift when authored combat cases change without a matching hash refresh.
+- Refreshed `content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` from placeholder repeated-character hashes to real deterministic hashes for all six authored encounter cases, turning the archetype matrix into a fail-closed authored-fixture contract instead of a shape-only checklist.
+- Updated `tests/phase_scaffold.test.ts`, `tests/run_phase10_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation now require the deterministic hash helper and mismatch blocker path in addition to the existing archetype/review-boundary checks.
+- `rtk npm run validate:phase10`, `rtk npm test`, and `rtk npm exec tsx tools/combat/phase10_encounter_archetype_matrix_20260606.ts -- --matrix content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` remain green, closing another local slice of the authored combat-fixture determinism gap while production balance approval, live validator/anti-cheat enforcement, official reward settlement, final combat content, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.

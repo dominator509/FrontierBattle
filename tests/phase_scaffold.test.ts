@@ -44,6 +44,7 @@ import {
   type Phase13GovernanceIndexerDiff,
 } from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
 import {
+  computePhase10EncounterArchetypeCaseHash,
   evaluatePhase10EncounterArchetypeMatrix,
   parsePhase10EncounterArchetypeMatrix,
   PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
@@ -2177,6 +2178,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(encounterCase.riskFlags).toContain("no_settlement");
       expect(encounterCase.riskFlags).toContain("validator_required_for_rewards");
       expect(encounterCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(encounterCase.caseHash).toBe(computePhase10EncounterArchetypeCaseHash(encounterCase));
     }
   });
 
@@ -2225,6 +2227,16 @@ describe("Phase scaffold authority boundaries", () => {
         "encounter_case:ranged_blocked_line_of_sight:case_hash_invalid",
       ]),
     );
+
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases = mismatchedHashMatrix.cases.map((item: { caseId: string }) =>
+      item.caseId === "melee_engagement_pin"
+        ? { ...item, caseHash: `sha256:${"1".repeat(64)}` }
+        : item,
+    );
+    const mismatchedHash = evaluatePhase10EncounterArchetypeMatrix(mismatchedHashMatrix);
+    expect(mismatchedHash.status).toBe("blocked");
+    expect(mismatchedHash.blockers).toContain("encounter_case:melee_engagement_pin:case_hash_mismatch");
   });
 
   it("runs the Phase 10 encounter archetype matrix CLI", async () => {

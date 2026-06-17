@@ -1077,6 +1077,8 @@ for term in [
     'non_canonical_phase10_encounter_archetype_validator',
     'PHASE10_REQUIRED_ARCHETYPES',
     'matrix_missing_required_archetype_cases',
+    'computePhase10EncounterArchetypeCaseHash',
+    'case_hash_mismatch',
     'matrix_policy_allows_client_settlement',
 ]:
     assert term in phase10_archetype_tool, f'Phase 10 encounter archetype validator missing term: {term}'
