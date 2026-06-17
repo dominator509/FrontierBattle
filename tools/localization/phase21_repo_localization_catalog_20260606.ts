@@ -44,12 +44,24 @@ export const PHASE21_LOCALIZATION_CONTENT_KEYS = [
   "labelKey",
   "tooltipKey",
   "localizationKey",
+  "localizationKeys",
   "titleKey",
+  "title_key",
   "subtitleKey",
   "descriptionKey",
   "warningKey",
+  "warning_key",
+  "warningKeys",
+  "warning_keys",
   "warningTextKey",
+  "warning_text_key",
   "hintKey",
+  "bodyKey",
+  "body_key",
+  "messageKey",
+  "message_key",
+  "highRiskWarningKey",
+  "high_risk_warning_key",
 ] as const;
 
 export const PHASE21_LOCALIZATION_REPO_CONTENT_FILES = [
@@ -538,8 +550,14 @@ function collectLocalizationKeysFromJson(value: unknown, keysOfInterest: readonl
   }
   if (value && typeof value === "object") {
     for (const [key, child] of Object.entries(value)) {
-      if (keysOfInterest.includes(key) && typeof child === "string") output.add(child);
-      if (typeof child === "string" && isLikelyLocalizationKey(child)) output.add(child);
+      if (keysOfInterest.includes(key)) {
+        if (typeof child === "string" && isLikelyLocalizationKey(child)) output.add(child);
+        if (Array.isArray(child)) {
+          for (const entry of child) {
+            if (typeof entry === "string" && isLikelyLocalizationKey(entry)) output.add(entry);
+          }
+        }
+      }
       collectLocalizationKeysFromJson(child, keysOfInterest, output);
     }
   }

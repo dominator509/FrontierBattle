@@ -155,6 +155,7 @@
 - Tightened the standalone `SettlementRegistryInvariantTest` model too, so tracked settlements now preserve exact `recordedAt` values and `evidenceUri` content hashes instead of only proving those fields were non-empty.
 - Tightened the composed `SettlementTitleIntegrationInvariantTest` further so recorded settlements must also keep `sessionSettled(...)` true and preserve tracked participant membership for both expected participant addresses.
 - Tightened the standalone `SettlementRegistryInvariantTest` further so every non-governance validator-backed settlement must also preserve proof that the validator was authorized at record time, closing another local slice of the remaining "deeper invariant/property coverage" seam.
+- Tightened the repo-level Phase 21 localization validator so it now discovers real snake_case and array-backed localization fields from GUI manifests and origin content, rejects schema/version noise as fake localization keys, and extends all locale catalogs with the missing sync-warning and origin-law copy.
 - This closes another piece of the remaining local “deeper invariant/property coverage” seam without claiming formal governance/timelock review, external gas/audit evidence, production key custody, or release approval.
 
 

@@ -2494,10 +2494,8 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase21RepoLocalizationCatalog(catalog);
     expect(discovered.length).toBeGreaterThanOrEqual(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length);
     expect(report.discoveredExtraKeys.length).toBe(discovered.length);
-    if (report.missingDiscoveredKeys.length > 0) {
-      expect(report.warnings).toContainEqual(expect.stringMatching(/^catalog_discovered_keys_not_present:/));
-      expect(report.blockers).not.toContain("catalog_discovered_keys_not_present");
-    }
+    expect(report.missingDiscoveredKeys).toEqual([]);
+    expect(report.warnings).not.toContainEqual(expect.stringMatching(/^catalog_discovered_keys_not_present:/));
     expect(report.blockers).not.toContain("catalog_missing_required_keys");
   });
 
