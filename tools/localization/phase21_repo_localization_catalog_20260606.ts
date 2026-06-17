@@ -7,6 +7,7 @@ export const PHASE21_REPO_LOCALIZATION_CATALOG_PATH = "content/localization/phas
 
 export type Phase21LocalizationSurfaceId =
   | "phase09_gui"
+  | "phase09_gui_manifest"
   | "phase10_combat"
   | "phase11_rpg"
   | "phase12_world"
@@ -14,7 +15,8 @@ export type Phase21LocalizationSurfaceId =
   | "phase14_production_surfaces"
   | "phase17_creator"
   | "phase21_gameplay_flow"
-  | "phase21_origin";
+  | "phase21_origin"
+  | "phase21_origin_local_warnings";
 
 export interface Phase21RepoLocalizationCatalog {
   schemaVersion: "phase21.repo_localization_catalog.v1";
@@ -130,6 +132,23 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase09.gui.overlay.status.healthy",
       "phase09.gui.overlay.primary.review",
       "phase09.gui.overlay.secondary.dismiss",
+    ],
+  },
+  {
+    surfaceId: "phase09_gui_manifest",
+    phase: "09",
+    sourcePath: "content/gui-manifests/dev_gui_manifest_phase09_20260521.json",
+    requiredKeys: [
+      "ui.sync.status.title",
+      "warning.stale_client.title",
+      "warning.stale_client.body",
+      "warning.manifest_failed.title",
+      "warning.manifest_failed.body",
+      "warning.hostile_zone.title",
+      "warning.hostile_zone.body",
+      "warning.hardcore_zone.title",
+      "warning.hardcore_zone.body",
+      "warning.client_update_required.title",
     ],
   },
   {
@@ -278,6 +297,18 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase21.origin.start.explore",
       "phase21.origin.start.conflict",
       "phase21.origin.start.safe_return",
+    ],
+  },
+  {
+    surfaceId: "phase21_origin_local_warnings",
+    phase: "21",
+    sourcePath: "content/canon-packages/dev/dev_seed_universe_package.json",
+    requiredKeys: [
+      "origin.warning.protected_npc",
+      "origin.warning.restricted_zone",
+      "origin.warning.contraband_or_forbidden_power",
+      "origin.warning.hostile_entry",
+      "origin.warning.high_risk_combat",
     ],
   },
 ];

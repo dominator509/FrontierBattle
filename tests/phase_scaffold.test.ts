@@ -2481,6 +2481,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredSurfaceIds.sort()).toEqual(
       PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
     );
+    expect(report.coveredSurfaceIds).toEqual(
+      expect.arrayContaining(["phase09_gui_manifest", "phase21_origin_local_warnings"]),
+    );
     expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.discoveredExtraKeys.length).toBeGreaterThanOrEqual(report.requiredKeyCount);
     for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
