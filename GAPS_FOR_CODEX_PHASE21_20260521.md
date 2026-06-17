@@ -153,6 +153,7 @@
 - Tightened that invariant further so tracked titles must also preserve self-identifying `titleId`, stay active, keep their original `createdAt` timestamp, and never regress `updatedAt` below creation time.
 - Tightened `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` so tracked settlements now preserve full recorded metadata shape as well: `kind`, `sessionId`, `rulesetHash`, `preStateHash`, `commandLogHash`, `replayHash`, `resultHash`, `rewardRoot`, `finalBalanceRoot`, `validatorEvidenceHash`, `validator`, `recordedAt`, `participantCount`, `balanceDeltaCount`, and `evidenceUri`.
 - Tightened the standalone `SettlementRegistryInvariantTest` model too, so tracked settlements now preserve exact `recordedAt` values and `evidenceUri` content hashes instead of only proving those fields were non-empty.
+- Tightened the composed `SettlementTitleIntegrationInvariantTest` further so recorded settlements must also keep `sessionSettled(...)` true and preserve tracked participant membership for both expected participant addresses.
 - This closes another piece of the remaining local “deeper invariant/property coverage” seam without claiming formal governance/timelock review, external gas/audit evidence, production key custody, or release approval.
 
 

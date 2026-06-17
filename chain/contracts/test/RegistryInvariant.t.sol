@@ -1272,6 +1272,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint256) public expectedParticipantCount;
     mapping(bytes32 => uint256) public expectedBalanceDeltaCount;
     mapping(bytes32 => bytes32) public expectedEvidenceUriHash;
+    mapping(bytes32 => address) public expectedParticipantA;
+    mapping(bytes32 => address) public expectedParticipantB;
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
     mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
 
@@ -1450,6 +1452,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedParticipantCount[settlementId] = input.participants.length;
         expectedBalanceDeltaCount[settlementId] = deltas.length;
         expectedEvidenceUriHash[settlementId] = keccak256(bytes(input.evidenceUri));
+        expectedParticipantA[settlementId] = input.participants[0];
+        expectedParticipantB[settlementId] = input.participants[1];
         expectedValidatorApproved[actualValidator] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
         settlementValidatorAuthorizedAtRecord[settlementId] =
@@ -1710,6 +1714,10 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             assertEq(settlement.participantCount, handler.expectedParticipantCount(settlementId));
             assertEq(settlement.balanceDeltaCount, handler.expectedBalanceDeltaCount(settlementId));
             assertEq(keccak256(bytes(settlement.evidenceUri)), handler.expectedEvidenceUriHash(settlementId));
+            assertTrue(settlements.sessionSettled(settlement.sessionId));
+            assertTrue(handler.expectedParticipantA(settlementId) != handler.expectedParticipantB(settlementId));
+            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
+            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
             if (settlement.validator != address(handler)) {
                 assertTrue(handler.settlementValidatorAuthorizedAtRecord(settlementId));
             }
