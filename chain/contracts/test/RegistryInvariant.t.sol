@@ -573,6 +573,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
     mapping(bytes32 => uint64) public expectedUpdatedAt;
+    mapping(bytes32 => bool) public settlementTransferObserved;
 
     uint256 public unauthorizedMutationSuccesses;
     address public expectedSettlementOperator;
@@ -663,6 +664,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
         expectedOwner[titleId] = nextOwner;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
+        settlementTransferObserved[titleId] = true;
     }
 
     function adversaryCreateTitle(uint256 seed) external {
@@ -818,6 +820,9 @@ contract TitleRegistryInvariantTest is Test {
             assertEq(title.atRisk, handler.expectedAtRisk(titleId));
             assertTrue(title.active);
             assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
+            if (title.owner != handler.originalOwner(titleId) && !title.transferable) {
+                assertTrue(handler.settlementTransferObserved(titleId));
+            }
             assertEq(
                 keccak256(
                     abi.encode(
@@ -1267,6 +1272,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint64) public expectedCreatedAt;
     mapping(bytes32 => uint64) public expectedUpdatedAt;
     mapping(bytes32 => address) public expectedOwner;
+    mapping(bytes32 => address) public originalOwner;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
@@ -1339,6 +1345,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedCreatedAt[titleId] = title.createdAt;
         expectedUpdatedAt[titleId] = title.updatedAt;
         expectedOwner[titleId] = owner;
+        originalOwner[titleId] = owner;
         expectedTransferable[titleId] = transferable;
         expectedAtRisk[titleId] = false;
     }
@@ -1709,6 +1716,8 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             if (settlementId != bytes32(0)) {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertGe(title.updatedAt, settlement.recordedAt);
+            } else {
+                assertEq(title.owner, handler.originalOwner(titleId));
             }
         }
     }
