@@ -1244,7 +1244,9 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public expectedAtRisk;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
     mapping(address => bool) public expectedValidatorApproved;
+    mapping(bytes32 => bytes32) public expectedFinalBalanceRoot;
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
+    mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
 
     address public expectedSettlementOperator;
     uint256 public unauthorizedMutationSuccesses;
@@ -1399,10 +1401,14 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         settlementIds.push(settlementId);
 
         address actualValidator = validatorField == address(0) ? caller : validatorField;
+        expectedFinalBalanceRoot[settlementId] = input.finalBalanceRoot;
         expectedValidatorApproved[actualValidator] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
         settlementValidatorAuthorizedAtRecord[settlementId] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
+        for (uint256 index = 0; index < deltas.length; index++) {
+            expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+        }
     }
 
     function _input(uint256 seed, address validatorField, bytes32 finalBalanceRoot)
@@ -1558,6 +1564,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             assertTrue(settlement.sessionId != bytes32(0));
             assertTrue(settlement.replayHash != bytes32(0));
             assertTrue(settlement.resultHash != bytes32(0));
+            assertEq(settlement.finalBalanceRoot, handler.expectedFinalBalanceRoot(settlementId));
             assertTrue(settlement.participantCount > 0);
             assertTrue(settlement.balanceDeltaCount > 0);
             if (settlement.validator != address(handler)) {
@@ -1572,6 +1579,17 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                 assertTrue(settlement.sessionId != otherSettlement.sessionId);
             }
         }
+    }
+
+    function invariant_crossContractSettlementBalancesMatchHandlerModel() public view {
+        assertEq(
+            settlements.balanceOf(handler.OWNER_A(), handler.CREDIT_ASSET()),
+            handler.expectedBalance(handler.OWNER_A(), handler.CREDIT_ASSET())
+        );
+        assertEq(
+            settlements.balanceOf(handler.OWNER_B(), handler.CREDIT_ASSET()),
+            handler.expectedBalance(handler.OWNER_B(), handler.CREDIT_ASSET())
+        );
     }
 
     function invariant_crossContractAccessBootstrapAddressesStayBound() public view {

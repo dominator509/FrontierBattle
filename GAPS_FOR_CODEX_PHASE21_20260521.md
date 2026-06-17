@@ -79,6 +79,12 @@
 - Added `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized` to the composed `SettlementTitleIntegrationInvariantTest`, proving the shared settlement-title state machine never accumulates duplicate settlement ids or session ids and that any non-governance recorded validator stays on the approved validator path.
 - This extends the local contract-depth coverage around settlement replay/session uniqueness and validator authorization inside the existing non-canonical scaffold registries. Formal governance clock/timelock review, completed external gas review evidence, real Base Sepolia execution, source verification evidence, independent audit, and production release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
+
+- Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
+- Added `invariant_crossContractSettlementBalancesMatchHandlerModel` to `SettlementTitleIntegrationInvariantTest`, proving the live `SettlementRegistry.balanceOf(...)` economy mirror for the composed cross-contract state machine stays aligned with the handler model while settlement-backed title transfers, validator rotation, risk mutation, and adversarial calls execute.
+- Extended `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized` so every tracked cross-contract settlement also preserves its expected `finalBalanceRoot`, closing another piece of the active "deeper invariant/property coverage" gap without changing external authority boundaries.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
