@@ -71,11 +71,11 @@
   "trusted_record": {
     "schema_version": "phase21.local_manifest_trusted_record.v1",
     "trust_root_id": "local_non_production_test_root",
-    "public_key_id": "phase21_local_test_manifest_key_20260606",
+    "public_key": "spki-base64:MCowBQYDK2VwAyEAEjxxbVwVcPfvEkainUxX1lFIgM68zewuDpiT3gUdBcw=",
     "algorithm": "ed25519-test-fixture",
     "signature_scope": "manifest_without_trusted_record",
-    "signed_payload_hash": "sha256:24e6458923e674f39e817bb79393ba87cbfb48fc14aefdb95db798237a719ea5",
-    "signature_base64": "cGhhc2UyMS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
+    "signed_payload_hash": "sha256:b8da1991e51bc6694a5c1e05097fba4db00d5a196cf291f50b9b68e39b697e65",
+    "signature": "23BYgdZDzpazpp8m6/8+dud6V5NlRQ8P8kDjI6yDXY7djpTRgvJFALP34AIiEXMg1EuL7Vszydgm4rpC2Y5oAA==",
     "local_fixture_only": true,
     "canonical_authority": false,
     "settlement_authority": false

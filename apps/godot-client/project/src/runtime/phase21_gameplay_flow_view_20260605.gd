@@ -11,6 +11,8 @@ const Phase21IndexerApiAdapter = preload("res://src/adapters/Phase21IndexerApiAd
 const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpClient.gd")
 const Phase21OriginProductionView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
+const TRUST_HELPER := preload("res://src/runtime/Phase21LocalManifestTrust_20260617.gd")
+const PRODUCTION_SCENE_MANIFEST_REPO_PATH := "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json"
 const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json"
 
 const LOCALIZATION_CATALOG := {
@@ -1505,46 +1507,20 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 	}
 
 func _production_manifest_trusted_record_report(manifest: Dictionary) -> Dictionary:
-	var errors: Array[String] = []
-	var record: Dictionary = manifest.get("trusted_record", {})
-	if record.is_empty():
-		errors.append("production_scene_manifest_trusted_record_missing")
-	if record.get("schema_version") != "phase21.local_manifest_trusted_record.v1":
-		errors.append("production_scene_manifest_trusted_record_schema_invalid")
-	if record.get("trust_root_id") != "local_non_production_test_root":
-		errors.append("production_scene_manifest_trusted_record_root_not_local_test")
-	if record.get("algorithm") != "ed25519-test-fixture":
-		errors.append("production_scene_manifest_trusted_record_algorithm_not_test_fixture")
-	if record.get("signature_scope") != "manifest_without_trusted_record":
-		errors.append("production_scene_manifest_trusted_record_scope_invalid")
-	if record.get("local_fixture_only") != true:
-		errors.append("production_scene_manifest_trusted_record_not_local_fixture")
-	if record.get("canonical_authority") != false:
-		errors.append("production_scene_manifest_trusted_record_claims_canonical_authority")
-	if record.get("settlement_authority") != false:
-		errors.append("production_scene_manifest_trusted_record_claims_settlement_authority")
-	var payload_hash := _hash(_manifest_payload_without_trusted_record(manifest))
-	if _normalize_sha256(str(record.get("signed_payload_hash", ""))) != payload_hash:
-		errors.append("production_scene_manifest_trusted_record_payload_hash_mismatch")
-	if str(record.get("public_key_id", "")).strip_edges() == "":
-		errors.append("production_scene_manifest_trusted_record_public_key_missing")
-	if str(record.get("signature_base64", "")).strip_edges().length() < 32:
-		errors.append("production_scene_manifest_trusted_record_signature_missing")
-	return {
-		"schema_version": "phase21.production_manifest_trusted_record_check.v1",
-		"authority": "LOCAL_PRODUCTION_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
-		"canonical_authority": false,
-		"settlement_authority": false,
-		"ok": errors.is_empty(),
-		"errors": errors,
-		"trust_root_id": record.get("trust_root_id", ""),
-		"public_key_id": record.get("public_key_id", ""),
-		"algorithm": record.get("algorithm", ""),
-		"signature_scope": record.get("signature_scope", ""),
-		"signed_payload_hash": record.get("signed_payload_hash", ""),
-		"computed_payload_hash": payload_hash,
-		"trusted_record_hash": _hash(record)
-	}
+	var report := TRUST_HELPER.new().verify_manifest_trusted_record(
+		manifest,
+		PRODUCTION_SCENE_MANIFEST_REPO_PATH,
+		"phase21.production_manifest_trusted_record_check.v1",
+		"LOCAL_PRODUCTION_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL"
+	)
+	var remapped_errors: Array[String] = []
+	for error_variant in report.get("errors", []):
+		remapped_errors.append("production_scene_manifest_" + str(error_variant))
+	report["ok"] = remapped_errors.is_empty()
+	report["errors"] = remapped_errors
+	report["public_key_id"] = str(report.get("public_key", ""))
+	report["trusted_record_hash"] = _hash(manifest.get("trusted_record", manifest.get("trustedRecord", {})))
+	return report
 
 func _manifest_payload_without_trusted_record(manifest: Dictionary) -> Dictionary:
 	var payload := manifest.duplicate(true)

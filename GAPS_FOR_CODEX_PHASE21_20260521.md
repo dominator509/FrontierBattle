@@ -65,6 +65,14 @@
 - Added `invariant_crossContractAccessBootstrapAddressesStayBound` so shared governance/guardian bindings, current settlement operator, non-paused bootstrap state, and unauthorized mutation rejection remain stable across the composed settlement-title state machine.
 - `npm run test:contracts` now runs 45 Foundry tests, including the new cross-contract invariant suite. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Godot Manifest Trust Bundle Enforcement
+
+- Added `apps/godot-client/project/src/runtime/Phase21LocalManifestTrust_20260617.gd`, a shared local Godot trust helper that normalizes trusted-record aliases, recomputes payload hashes, and binds trusted records to the repo-local `content/manifest-trust/phase21_manifest_trust_bundle_20260606.json` instead of accepting arbitrary well-shaped fixture records.
+- Tightened `engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd`, `engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd`, `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd`, and `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so local trusted-record checks now fail when the manifest record drifts from the curated local trust bundle, while preserving explicit non-canonical and non-settlement boundaries.
+- Updated `apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json` to use the real local trust-bundle record for the production gameplay scene manifest instead of the earlier placeholder-style trusted-record metadata.
+- Expanded the Godot headless scaffold assertions so tampered GUI and production-scene trusted records now fail locally on bundle mismatch, closing the remaining local seam between the TypeScript manifest trust validator and the Godot runtime surfaces.
+- Remaining evidence gap after this pass: real production trust roots, chain registration, deployed client trust-root delivery, production signatures, signing-key custody, audits, and release approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

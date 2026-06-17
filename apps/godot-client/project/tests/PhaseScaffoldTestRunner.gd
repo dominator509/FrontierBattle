@@ -762,6 +762,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_content.get("trusted_record", {}).get("canonical_authority") == false, "phase21 production content trusted-record cannot claim canon authority")
 	_expect(production_content.get("trusted_record", {}).get("settlement_authority") == false, "phase21 production content trusted-record cannot settle")
 	_expect(production_content.get("trusted_record", {}).get("computed_payload_hash") == production_content.get("trusted_record", {}).get("signed_payload_hash"), "phase21 production content trusted-record payload hash matches")
+	_expect(production_content.get("trusted_record", {}).get("checks", []).has("trusted_record_bundle_entry_matched"), "phase21 production content trusted-record matches the local trust bundle")
 	_expect(str(production_content.get("trusted_record_hash", "")).begins_with("sha256:"), "phase21 production content trusted-record emits deterministic hash")
 	_expect(str(production_content.get("manifest_application_hash", "")).begins_with("sha256:"), "phase21 production content manifest emits application hash")
 	_expect(int(production_content.get("required_section_count", 0)) == 5, "phase21 production content manifest covers gameplay sections")
@@ -800,6 +801,11 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(transport_button != null, "phase21 production scene exposes transport review button node")
 	_expect(transport_button.disabled == false, "phase21 transport review button remains enabled for local evidence preview")
 	_expect(str(transport_button.tooltip_text).contains("validator replay"), "phase21 transport review tooltip preserves validator replay boundary")
+	var tampered_manifest: Dictionary = _read_repo_json("apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json").duplicate(true)
+	tampered_manifest["trusted_record"]["signature"] = "tampered-signature"
+	var tampered_trusted_report: Dictionary = view._production_manifest_trusted_record_report(tampered_manifest)
+	_expect(tampered_trusted_report.get("ok") == false, "phase21 production content manifest rejects trusted-record drift from the local trust bundle")
+	_expect(tampered_trusted_report.get("errors", []).has("production_scene_manifest_trusted_record_bundle_entry_mismatch"), "phase21 production content manifest reports bundle-entry mismatch for trusted-record drift")
 	var signal_log_start: int = view.production_action_log.size()
 	variants_action_button.emit_signal("pressed")
 	_expect(view.production_action_log.size() >= signal_log_start + 2, "phase21 production action button signal records navigation and action")
@@ -2276,25 +2282,14 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	_expect(verified.get("ok") == true, "phase09 GUI manifest verifier accepts matching hash")
 	_expect(verified.get("errors", []).is_empty(), "phase09 GUI manifest verifier has no errors for matching hash")
 	var trusted_manifest := manifest.duplicate(true)
-	trusted_manifest["trusted_record"] = {
-		"schema_version": "phase21.local_manifest_trusted_record.v1",
-		"trust_root_id": "local_non_production_test_root",
-		"public_key_id": "phase09_local_test_manifest_key_20260606",
-		"algorithm": "ed25519-test-fixture",
-		"signature_scope": "manifest_without_trusted_record",
-		"signed_payload_hash": actual_manifest_hash,
-		"signature_base64": "cGhhc2UwOS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
-		"local_fixture_only": true,
-		"canonical_authority": false,
-		"settlement_authority": false
-	}
 	var trusted_verified: Dictionary = verifier.verify_manifest(trusted_manifest)
 	_expect(trusted_verified.get("ok") == true, "phase09 GUI manifest verifier accepts local trusted-record fixture")
 	_expect(trusted_verified.get("trusted_record", {}).get("ok") == true, "phase09 GUI manifest verifier reports trusted-record pass")
 	var tampered_trusted_manifest := trusted_manifest.duplicate(true)
-	tampered_trusted_manifest["trusted_record"]["signed_payload_hash"] = "sha256:" + "0".repeat(64)
+	tampered_trusted_manifest["trusted_record"]["signature"] = Marshalls.raw_to_base64("tampered-local-signature".to_utf8_buffer())
 	var trusted_rejected: Dictionary = verifier.verify_manifest(tampered_trusted_manifest)
 	_expect(trusted_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects tampered trusted-record payload hash")
+	_expect(trusted_rejected.get("errors", []).has("trusted_record_bundle_entry_mismatch"), "phase09 GUI manifest verifier rejects trusted-record drift from the local trust bundle")
 	var alias_trusted_manifest := trusted_manifest.duplicate(true)
 	alias_trusted_manifest.erase("trusted_record")
 	alias_trusted_manifest["trustedRecord"] = trusted_manifest.get("trusted_record")
