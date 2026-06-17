@@ -4,8 +4,8 @@
   "canonical_authority": false,
   "settlement_authority": false,
   "surface_count": 8,
-  "control_count": 39,
-  "interactive_control_count": 11,
+  "control_count": 50,
+  "interactive_control_count": 18,
   "surfaces": [
     {
       "surface_id": "phase09_gui_update_overlay",
@@ -89,7 +89,7 @@
       },
       "semantic_roles_ok": true,
       "semantic_role_failures": [],
-      "min_touch_target_px": 44
+      "min_touch_target_px": 48
     },
     {
       "surface_id": "phase12_world_map",
@@ -145,7 +145,7 @@
       },
       "semantic_roles_ok": true,
       "semantic_role_failures": [],
-      "min_touch_target_px": 44
+      "min_touch_target_px": 48
     },
     {
       "surface_id": "phase17_creator_proposal",
@@ -154,11 +154,11 @@
       "scaffold_validated": true,
       "canonical_authority": false,
       "settlement_authority": false,
-      "named_controls": ["TitleLabel", "ReadinessLabel", "ValidationLabel", "ProposalLabel", "AuthorityLabel"],
-      "control_count": 5,
-      "interactive_control_count": 0,
+      "named_controls": ["TitleLabel", "ReadinessLabel", "IdentityLabel", "ValidationLabel", "WorkflowLabel", "WarningLabel", "BlockerLabel", "ProposalLabel", "AuthorityLabel", "StartAuthoringButton", "RefreshReadinessButton", "BuildProposalPreviewButton"],
+      "control_count": 12,
+      "interactive_control_count": 3,
       "screen_reader": {
-        "label_count": 5,
+        "label_count": 12,
         "missing_labels": [],
         "all_labels_non_empty": true,
         "announces_authority_boundary": true,
@@ -166,14 +166,14 @@
       },
       "controller_navigation": {
         "input_modes": ["keyboard", "controller"],
-        "expected_focus_order": [],
-        "interactive_control_count": 0,
+        "expected_focus_order": ["StartAuthoringButton", "RefreshReadinessButton", "BuildProposalPreviewButton"],
+        "interactive_control_count": 3,
         "controller_navigation_ok": true,
         "requires_platform_device_qa": true
       },
       "semantic_roles_ok": true,
       "semantic_role_failures": [],
-      "min_touch_target_px": 44
+      "min_touch_target_px": 48
     },
     {
       "surface_id": "phase21_gameplay_flow",
@@ -187,14 +187,18 @@
         "GameplayFlowAuthorityLabel",
         "WorldNavButton",
         "SettlementSectionActionButton",
+        "CreatorNavButton",
+        "CreatorSectionActionButton",
+        "TelemetryNavButton",
+        "TelemetrySectionActionButton",
         "HighRiskConfirmButton",
         "TransportStatusLabel",
         "TransportReviewButton"
       ],
-      "control_count": 7,
-      "interactive_control_count": 4,
+      "control_count": 11,
+      "interactive_control_count": 8,
       "screen_reader": {
-        "label_count": 7,
+        "label_count": 11,
         "missing_labels": [],
         "all_labels_non_empty": true,
         "announces_authority_boundary": true,
@@ -205,10 +209,14 @@
         "expected_focus_order": [
           "WorldNavButton",
           "SettlementSectionActionButton",
+          "CreatorNavButton",
+          "CreatorSectionActionButton",
+          "TelemetryNavButton",
+          "TelemetrySectionActionButton",
           "HighRiskConfirmButton",
           "TransportReviewButton"
         ],
-        "interactive_control_count": 4,
+        "interactive_control_count": 8,
         "controller_navigation_ok": true,
         "requires_platform_device_qa": true
       },

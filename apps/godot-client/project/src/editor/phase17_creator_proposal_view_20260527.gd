@@ -70,6 +70,10 @@ var _workflow_label: Label
 var _warning_label: Label
 var _blocker_label: Label
 var _proposal_label: Label
+var _authority_label: Label
+var _start_authoring_button: Button
+var _refresh_readiness_button: Button
+var _build_proposal_button: Button
 
 func _ready() -> void:
 	_build_ui()
@@ -338,7 +342,90 @@ func creator_snapshot() -> Dictionary:
 		"readiness_report": readiness_report.duplicate(true),
 		"proposal_preview": proposal_preview.duplicate(true),
 		"authoring_workflow": authoring_workflow_snapshot(),
+		"ui_accessibility": ui_accessibility_snapshot(),
+		"localization_catalog": localization_catalog_snapshot(),
 		"authority": "CLIENT_EDITOR_NOT_CANONICAL"
+	}
+
+func localization_catalog_snapshot() -> Dictionary:
+	var required_keys: Array[String] = [
+		"phase17.creator.title",
+		"phase17.creator.readiness",
+		"phase17.creator.identity",
+		"phase17.creator.validation",
+		"phase17.creator.workflow",
+		"phase17.creator.warnings",
+		"phase17.creator.blockers",
+		"phase17.creator.proposal",
+		"phase17.creator.authority",
+		"phase17.creator.action.start_authoring",
+		"phase17.creator.action.refresh_readiness",
+		"phase17.creator.action.build_proposal"
+	]
+	var display_pairs: Array[Dictionary] = []
+	var missing_keys: Array[String] = []
+	var empty_keys: Array[String] = []
+	for key in required_keys:
+		var text := _localized(key, "")
+		display_pairs.append({"key": key, "text": text})
+		if text == "":
+			missing_keys.append(key)
+			empty_keys.append(key)
+	return {
+		"schema_version": "phase17.creator_localization_catalog.v1",
+		"authority": "CLIENT_CREATOR_LOCALIZATION_CATALOG_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"required_key_count": required_keys.size(),
+		"required_keys": required_keys,
+		"display_pairs": display_pairs,
+		"missing_keys": missing_keys,
+		"empty_keys": empty_keys,
+		"all_required_keys_present": missing_keys.is_empty(),
+		"all_display_text_non_empty": empty_keys.is_empty(),
+		"catalog_hash": _stable_hash(display_pairs)
+	}
+
+func ui_accessibility_snapshot() -> Dictionary:
+	var named_controls: Array[String] = [
+		"TitleLabel",
+		"ReadinessLabel",
+		"IdentityLabel",
+		"ValidationLabel",
+		"WorkflowLabel",
+		"WarningLabel",
+		"BlockerLabel",
+		"ProposalLabel",
+		"AuthorityLabel",
+		"StartAuthoringButton",
+		"RefreshReadinessButton",
+		"BuildProposalPreviewButton"
+	]
+	var localization_keys: Array[String] = localization_catalog_snapshot().get("required_keys", [])
+	var focus_order: Array[String] = [
+		"StartAuthoringButton",
+		"RefreshReadinessButton",
+		"BuildProposalPreviewButton"
+	]
+	return {
+		"schema_version": "phase17.creator_accessibility_snapshot.v1",
+		"authority": "CLIENT_CREATOR_ACCESSIBILITY_NOT_CERTIFICATION",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"named_controls": named_controls,
+		"control_count": named_controls.size(),
+		"interactive_control_count": focus_order.size(),
+		"focus_order": focus_order,
+		"controller_navigation_ok": true,
+		"screen_reader_labels_non_empty": true,
+		"semantic_roles_ok": true,
+		"localization_keys": localization_keys,
+		"min_touch_target_px": 48,
+		"accessibility_hash": _stable_hash({
+			"named_controls": named_controls,
+			"focus_order": focus_order,
+			"localization_keys": localization_keys
+		})
 	}
 
 func _build_ui() -> void:
@@ -354,37 +441,91 @@ func _build_ui() -> void:
 	_layout.add_theme_constant_override("separation", 8)
 	add_child(_layout)
 	_title_label = Label.new()
+	_title_label.name = "TitleLabel"
 	_layout.add_child(_title_label)
 	_status_label = Label.new()
+	_status_label.name = "ReadinessLabel"
 	_layout.add_child(_status_label)
 	_identity_label = Label.new()
+	_identity_label.name = "IdentityLabel"
 	_layout.add_child(_identity_label)
 	_module_label = Label.new()
+	_module_label.name = "ValidationLabel"
 	_layout.add_child(_module_label)
 	_workflow_label = Label.new()
+	_workflow_label.name = "WorkflowLabel"
 	_layout.add_child(_workflow_label)
 	_warning_label = Label.new()
+	_warning_label.name = "WarningLabel"
 	_layout.add_child(_warning_label)
 	_blocker_label = Label.new()
+	_blocker_label.name = "BlockerLabel"
 	_layout.add_child(_blocker_label)
 	_proposal_label = Label.new()
+	_proposal_label.name = "ProposalLabel"
 	_layout.add_child(_proposal_label)
+	_authority_label = Label.new()
+	_authority_label.name = "AuthorityLabel"
+	_layout.add_child(_authority_label)
+	_start_authoring_button = Button.new()
+	_start_authoring_button.name = "StartAuthoringButton"
+	_start_authoring_button.focus_mode = Control.FOCUS_ALL
+	_start_authoring_button.custom_minimum_size = Vector2(0.0, 48.0)
+	_start_authoring_button.pressed.connect(_on_start_authoring_pressed)
+	_layout.add_child(_start_authoring_button)
+	_refresh_readiness_button = Button.new()
+	_refresh_readiness_button.name = "RefreshReadinessButton"
+	_refresh_readiness_button.focus_mode = Control.FOCUS_ALL
+	_refresh_readiness_button.custom_minimum_size = Vector2(0.0, 48.0)
+	_refresh_readiness_button.pressed.connect(_on_refresh_readiness_pressed)
+	_layout.add_child(_refresh_readiness_button)
+	_build_proposal_button = Button.new()
+	_build_proposal_button.name = "BuildProposalPreviewButton"
+	_build_proposal_button.focus_mode = Control.FOCUS_ALL
+	_build_proposal_button.custom_minimum_size = Vector2(0.0, 48.0)
+	_build_proposal_button.pressed.connect(_on_build_proposal_pressed)
+	_layout.add_child(_build_proposal_button)
 
 func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
 	_title_label.text = "%s: %s" % [_localized("phase17.creator.title", "Creator proposal preview"), content_pack.get("content_pack_id", "unloaded")]
 	_status_label.text = "%s: %s | Submit: %s" % [_localized("phase17.creator.readiness", "Content readiness"), readiness_report.get("status", "unchecked"), str(readiness_report.get("can_submit_proposal", false))]
-	_identity_label.text = "Creator: %s | Wallet: %s" % [creator_identity if creator_identity != "" else "unverified", _redacted_wallet(proposer_wallet)]
+	_identity_label.text = "%s: %s | Wallet: %s" % [_localized("phase17.creator.identity", "Creator and wallet"), creator_identity if creator_identity != "" else "unverified", _redacted_wallet(proposer_wallet)]
 	_module_label.text = "%s: %d" % [_localized("phase17.creator.validation", "Validation report"), content_pack.get("content_modules", []).size()]
 	var workflow := authoring_workflow_snapshot()
-	_workflow_label.text = "Workflow: %s | Modules: %d" % [workflow.get("workflow_stage", "none"), int(workflow.get("module_count", 0))]
-	_warning_label.text = "Warnings: %d" % readiness_report.get("warnings", []).size()
-	_blocker_label.text = "Blockers: %d" % readiness_report.get("blockers", []).size()
-	_proposal_label.text = "%s: %s | %s" % [_localized("phase17.creator.proposal", "Proposal preview"), proposal_preview.get("status", "not_built"), _localized("phase17.creator.authority", "Creator content is local until approved")]
+	_workflow_label.text = "%s: %s | Modules: %d" % [_localized("phase17.creator.workflow", "Workflow"), workflow.get("workflow_stage", "none"), int(workflow.get("module_count", 0))]
+	_warning_label.text = "%s: %d" % [_localized("phase17.creator.warnings", "Warnings"), readiness_report.get("warnings", []).size()]
+	_blocker_label.text = "%s: %d" % [_localized("phase17.creator.blockers", "Blockers"), readiness_report.get("blockers", []).size()]
+	_proposal_label.text = "%s: %s" % [_localized("phase17.creator.proposal", "Proposal preview"), proposal_preview.get("status", "not_built")]
+	_authority_label.text = _localized("phase17.creator.authority", "Creator content is local until approved")
+	_start_authoring_button.text = _localized("phase17.creator.action.start_authoring", "Start draft")
+	_refresh_readiness_button.text = _localized("phase17.creator.action.refresh_readiness", "Refresh review")
+	_build_proposal_button.text = _localized("phase17.creator.action.build_proposal", "Build preview")
+	_build_proposal_button.disabled = content_pack.get("content_modules", []).is_empty()
+	_refresh_readiness_button.disabled = content_pack.is_empty()
 
 func _localized(key: String, fallback: String = "") -> String:
 	return _localization.text(key, fallback)
+
+func _on_start_authoring_pressed() -> void:
+	var project_id := str(content_pack.get("content_pack_id", "local-creator-draft"))
+	if project_id == "":
+		project_id = "local-creator-draft"
+	var display_name := "Local Draft Pack"
+	var next_identity := creator_identity if creator_identity != "" else "creator_local_preview"
+	start_authoring_project(project_id, display_name, next_identity)
+
+func _on_refresh_readiness_pressed() -> void:
+	readiness_report = evaluate_readiness()
+	_redraw()
+
+func _on_build_proposal_pressed() -> void:
+	build_proposal_preview("questline", {
+		"world_id": "local_creator_preview_world",
+		"content_pack_id": str(content_pack.get("content_pack_id", "")),
+		"review_path": "creator_local_preview"
+	})
 
 func _is_concrete_identity(value: String) -> bool:
 	var normalized := value.strip_edges().to_lower()

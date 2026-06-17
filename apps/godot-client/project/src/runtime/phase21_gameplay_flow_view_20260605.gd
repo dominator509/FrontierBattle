@@ -1108,9 +1108,16 @@ func accessibility_surface_matrix_snapshot() -> Dictionary:
 			[
 				_control_accessibility("TitleLabel", "phase17.creator.title", "label", false, true),
 				_control_accessibility("ReadinessLabel", "phase17.creator.readiness", "label", false, true),
+				_control_accessibility("IdentityLabel", "phase17.creator.identity", "label", false, true),
 				_control_accessibility("ValidationLabel", "phase17.creator.validation", "label", false, true),
+				_control_accessibility("WorkflowLabel", "phase17.creator.workflow", "label", false, true),
+				_control_accessibility("WarningLabel", "phase17.creator.warnings", "label", false, true),
+				_control_accessibility("BlockerLabel", "phase17.creator.blockers", "label", false, true),
 				_control_accessibility("ProposalLabel", "phase17.creator.proposal", "label", false, true),
-				_control_accessibility("AuthorityLabel", "phase17.creator.authority", "label", false, true)
+				_control_accessibility("AuthorityLabel", "phase17.creator.authority", "label", false, true),
+				_control_accessibility("StartAuthoringButton", "phase17.creator.action.start_authoring", "button", true, true),
+				_control_accessibility("RefreshReadinessButton", "phase17.creator.action.refresh_readiness", "button", true, true),
+				_control_accessibility("BuildProposalPreviewButton", "phase17.creator.action.build_proposal", "button", true, true)
 			],
 			true
 		),

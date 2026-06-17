@@ -91,6 +91,13 @@
 - Tightened the handler-side final-balance-root computation and expected balance tracking so the composed cross-contract state machine now proves settlement/title flows against evolving prior balances instead of assuming every settlement starts from zero for one hard-coded asset lane.
 - Expanded `invariant_crossContractSettlementBalancesMatchHandlerModel` to check the full 3x3 owner/asset matrix, reducing the remaining local "deeper invariant/property coverage" gap around settlement economy mirrors while keeping audit, production key custody, real Base Sepolia execution, and release approval external.
 
+## Latest Local Implementation Delta - 2026-06-17 Creator Surface Localization And Accessibility Expansion
+
+- Expanded `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` into a more executable local creator-review surface by adding named localized creator/workflow/warning/blocker controls, controller-focusable draft/review/proposal buttons, and deterministic creator localization/accessibility snapshots while preserving the non-canonical/no-activation/no-settlement boundary.
+- Tightened `tools/localization/phase21_repo_localization_catalog_20260606.ts` so the repo localization validator now requires the actual mounted Phase 17 creator review keys plus the already-rendered Phase 21 creator/telemetry gameplay-flow keys instead of letting those controls drift as optional extras.
+- Updated `content/localization/phase21_repo_{en_US,es_ES,fr_FR}_catalog_20260606.json`, `content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json`, `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, and the Godot/Vitest checks so the source localization and accessibility fixtures now match the broadened mounted creator/gameplay control set.
+- Remaining evidence gap after this pass: authored final creator art/content, moderation/legal/IP review, hosted creator portal workflows, live governance submission execution, arbitrary executable mod sandboxing, marketplace/revenue flows, and live activation remain external or later-phase work.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

@@ -2455,6 +2455,29 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_LOCALIZATION_SURFACES.length);
     expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
     expect(report.entryCount).toBeGreaterThanOrEqual(report.requiredKeyCount);
+    const creatorSurface = PHASE21_REQUIRED_LOCALIZATION_SURFACES.find((surface) => surface.surfaceId === "phase17_creator");
+    expect(creatorSurface?.requiredKeys).toEqual(
+      expect.arrayContaining([
+        "phase17.creator.identity",
+        "phase17.creator.workflow",
+        "phase17.creator.warnings",
+        "phase17.creator.blockers",
+        "phase17.creator.action.start_authoring",
+        "phase17.creator.action.refresh_readiness",
+        "phase17.creator.action.build_proposal",
+      ]),
+    );
+    const gameplaySurface = PHASE21_REQUIRED_LOCALIZATION_SURFACES.find((surface) => surface.surfaceId === "phase21_gameplay_flow");
+    expect(gameplaySurface?.requiredKeys).toEqual(
+      expect.arrayContaining([
+        "phase21.gameplay_flow.nav.creator",
+        "phase21.gameplay_flow.nav.telemetry",
+        "phase21.gameplay_flow.section.creator",
+        "phase21.gameplay_flow.section.telemetry",
+        "phase21.gameplay_flow.action.review_creator_pipeline",
+        "phase21.gameplay_flow.action.review_telemetry_admin",
+      ]),
+    );
     expect(report.coveredSurfaceIds.sort()).toEqual(
       PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
     );
