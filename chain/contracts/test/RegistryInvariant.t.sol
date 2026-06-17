@@ -1241,6 +1241,10 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     bytes32[] internal titleIds;
     bytes32[] internal settlementIds;
 
+    mapping(bytes32 => CanonicalTypes.TitleKind) public expectedKind;
+    mapping(bytes32 => bytes32) public expectedDefinition;
+    mapping(bytes32 => bytes32) public expectedLocation;
+    mapping(bytes32 => bytes32) public expectedManifest;
     mapping(bytes32 => address) public expectedOwner;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
@@ -1290,6 +1294,10 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         bytes32 titleId =
             titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
         titleIds.push(titleId);
+        expectedKind[titleId] = kind;
+        expectedDefinition[titleId] = definitionId;
+        expectedLocation[titleId] = locationId;
+        expectedManifest[titleId] = manifestHash;
         expectedOwner[titleId] = owner;
         expectedTransferable[titleId] = transferable;
         expectedAtRisk[titleId] = false;
@@ -1558,9 +1566,15 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         delta = CanonicalTypes.BalanceDelta({
             account: account,
             assetId: assetId,
-            amount: -int256(debit),
+            amount: _negativeAmount(debit),
             reasonHash: keccak256(abi.encodePacked("cross-reason-debit", seed, offset))
         });
+    }
+
+    function _negativeAmount(uint256 value) internal pure returns (int256) {
+        require(value <= uint256(type(int256).max), "debit exceeds int256");
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return -int256(value);
     }
 }
 
@@ -1612,6 +1626,21 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                 assertTrue(settlement.participantCount > 0);
                 assertTrue(settlement.balanceDeltaCount > 0);
             }
+        }
+    }
+
+    function invariant_crossContractTitleIdentityFieldsRemainStable() public view {
+        uint256 titleCount = handler.titleCount();
+        assertLe(titleCount, handler.MAX_TITLES());
+
+        for (uint256 index = 0; index < titleCount; index++) {
+            bytes32 titleId = handler.titleAt(index);
+            CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+
+            assertEq(uint256(title.kind), uint256(handler.expectedKind(titleId)));
+            assertEq(title.definitionId, handler.expectedDefinition(titleId));
+            assertEq(title.locationId, handler.expectedLocation(titleId));
+            assertEq(title.manifestHash, handler.expectedManifest(titleId));
         }
     }
 

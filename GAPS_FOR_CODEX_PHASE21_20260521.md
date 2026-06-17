@@ -146,6 +146,12 @@
 - Extended the Godot scaffold assertions so the mounted production flow now proves the combat section reflects the richer local tactical review data already present in the repo.
 - Remaining evidence gap after this pass: final authored combat art/content, production balance approval, deployed validator replay/anti-cheat enforcement, official settlement execution, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Title Identity Invariant Expansion
+
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so the composed `SettlementTitleIntegrationInvariantHandler` now tracks each created title's expected `kind`, `definitionId`, `locationId`, and `manifestHash` in addition to owner, transferability, and risk state.
+- Added `invariant_crossContractTitleIdentityFieldsRemainStable()` to prove settlement-backed title transfers, operator rotation, risk mutation, settlement recording, and adversarial calls never mutate those title identity fields across the shared settlement-title state machine.
+- This closes another piece of the remaining local “deeper invariant/property coverage” seam without claiming formal governance/timelock review, external gas/audit evidence, production key custody, or release approval.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
