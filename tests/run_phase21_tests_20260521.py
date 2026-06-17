@@ -1892,6 +1892,10 @@ for term in [
     'commandSignature',
     'ed25519_test_fixture',
     'clientCanSettleCanon',
+    'hostile_zone_reconnect_expired_quarantine',
+    'hardcore_clean_strict_review',
+    'hostile_zone_pvp',
+    'hardcore_zone',
 ]:
     assert term in transport_matrix, f'Phase 15 transport matrix missing term: {term}'
 

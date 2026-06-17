@@ -36,6 +36,13 @@
 - Added governance fallback coverage for `validator == address(0)` and governance-authored settlement attribution to an approved validator, reducing the active Phase 21 contract-depth gap around settlement authority attribution.
 - Remaining evidence gap after this pass: formal external review, deeper cross-contract invariant expansion, audit evidence, production key custody, and production release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 15 Transport Session Family Expansion
+
+- Extended `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json` from the original co-op and lootable-arena cases to four signed local transport session families by adding hostile-zone PvP reconnect-expiry quarantine coverage and hardcore-zone strict-review coverage.
+- Extended `networking/transport/phase15_transport_simulation_harness_20260606.ts` case reports to emit `sessionType`, `disconnectedParticipants`, `settlementTargets`, and `riskWorkflows`, so the local transport evidence now carries the family-specific settlement and risk handoff shape instead of only aggregate packet/replay outcomes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so the broader hostile/hardcore transport families are required by local validation and replay-storage handoff counts stay aligned.
+- Remaining evidence gap after this pass: real relay/matchmaking/session hosting, production transport/auth, live validator replay services, anti-cheat service deployment, settlement execution, and real PvP/co-op/high-risk multiplayer tests remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

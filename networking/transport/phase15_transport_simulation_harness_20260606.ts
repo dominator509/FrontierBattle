@@ -81,6 +81,7 @@ export interface Phase15TransportCommandFixture {
 
 export interface Phase15TransportSimulationCaseReport {
   caseId: string;
+  sessionType: Phase15SessionRuntimeConfig["sessionType"];
   status: "passed" | "blocked";
   acceptedCommandCount: number;
   droppedPacketCount: number;
@@ -90,6 +91,9 @@ export interface Phase15TransportSimulationCaseReport {
   maxObservedDeliveryMs: number;
   desyncDetectedBeforeRepair: boolean;
   repairEvidenceSubmitted: boolean;
+  disconnectedParticipants: string[];
+  settlementTargets: string[];
+  riskWorkflows: string[];
   replayEnforcementGate: "validator_review" | "quarantine" | "blocked" | "no_settlement";
   verifiedCommandSignatureCount: number;
   commandLogHash: string;
@@ -342,6 +346,7 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
 
   return {
     caseId: item.caseId,
+    sessionType: item.sessionConfig.sessionType,
     status: blockers.length === 0 ? "passed" : "blocked",
     acceptedCommandCount,
     droppedPacketCount,
@@ -351,6 +356,9 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
     maxObservedDeliveryMs,
     desyncDetectedBeforeRepair,
     repairEvidenceSubmitted,
+    disconnectedParticipants: replayEvidence.disconnected_participants,
+    settlementTargets: replayEvidence.settlement_targets,
+    riskWorkflows: replayEvidence.risk_workflows,
     replayEnforcementGate,
     verifiedCommandSignatureCount,
     commandLogHash: buildPhase15CommandLogHash(commandLog),

@@ -311,6 +311,317 @@
         "desyncDetectedBeforeRepair": true,
         "settlementGate": "quarantine"
       }
+    },
+    {
+      "caseId": "hostile_zone_reconnect_expired_quarantine",
+      "sessionConfig": {
+        "sessionId": "transport-hostile-20260617",
+        "sessionType": "hostile_zone_pvp",
+        "participants": [
+          "gamma",
+          "delta"
+        ],
+        "canonManifestHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "rulesetHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "preStateHash": "sha256:abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+        "reconnectGraceMs": 10000,
+        "requiredRiskConfirmations": [
+          "hostile_zone",
+          "corpse_ghost_risk",
+          "pvp_exposure"
+        ],
+        "createdAtMs": 4000
+      },
+      "transportProfile": {
+        "region": "local-sim-us-central",
+        "latencyMs": 140,
+        "jitterMs": 20,
+        "packetLossRate": 0.25,
+        "packetLossPattern": [
+          "deliver",
+          "drop",
+          "deliver",
+          "drop"
+        ],
+        "reconnectAtMs": 19050,
+        "resyncSnapshotHash": "sha256:8888aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+      },
+      "participantPublicKeys": {
+        "gamma": "spki-base64:MCowBQYDK2VwAyEAD5aGXH2DBnz9X1HMEgcs+q+v7EADy5Z92myn5zfNCf8=",
+        "delta": "spki-base64:MCowBQYDK2VwAyEAKNP3xiYNUA94e+YerGINGgJsvwo25oq7nwoyr1740yw="
+      },
+      "commands": [
+        {
+          "participantId": "gamma",
+          "characterId": "gamma-scout",
+          "sequence": 1,
+          "commandType": "MOVE_UNIT",
+          "payload": {
+            "from": {
+              "x": 1,
+              "y": 1
+            },
+            "to": {
+              "x": 2,
+              "y": 1
+            }
+          },
+          "clientTimestampMs": 4100,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": [
+            "hostile_zone",
+            "corpse_ghost_risk",
+            "pvp_exposure"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "yXRyEia3X36Mt+PeomzSD5qPUsdU1afOov1LKUJ9b6yUaCPIbs18+gB9ABUD+mJ22W8p1siityWdC3GTu0IDCw==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "delta",
+          "characterId": "delta-warden",
+          "sequence": 1,
+          "commandType": "BASIC_ATTACK",
+          "payload": {
+            "target": "gamma-scout"
+          },
+          "clientTimestampMs": 4200,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": [
+            "hostile_zone",
+            "corpse_ghost_risk",
+            "pvp_exposure"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "myw6TfeAjpBm9YR3H8tMPdWfC9fqNf2zGW6WcYD9+ASXfeDcVP6aqwsdmCpMwFgDFzWvn62JxQ+dGZQICTozBA==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "gamma",
+          "characterId": "gamma-scout",
+          "sequence": 2,
+          "commandType": "MOVE_UNIT",
+          "payload": {
+            "from": {
+              "x": 2,
+              "y": 1
+            },
+            "to": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          "clientTimestampMs": 4500,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": [
+            "hostile_zone",
+            "corpse_ghost_risk",
+            "pvp_exposure"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "OHWVXKQNwJ3+FT/Mb2fisrI9vF69CJwhkRFgTbVTFcykFr/v7UwGEm4e9kGa2RWZE9Va5rtjGEnewYN5/PVqDg==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "delta",
+          "characterId": "delta-warden",
+          "sequence": 2,
+          "commandType": "BASIC_ATTACK",
+          "payload": {
+            "target": "gamma-scout"
+          },
+          "clientTimestampMs": 4700,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": [
+            "hostile_zone",
+            "corpse_ghost_risk",
+            "pvp_exposure"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "UOcI8fUMFqVfOmvPuAqYvMuiQUvbNDFHu8lPR2zqv6etp0Y/zov9VZhj1vy5wtaXD7kYUW5h63nUp2GozNA0DQ==",
+            "localFixture": true
+          }
+        }
+      ],
+      "disconnects": [
+        {
+          "participantId": "delta",
+          "atMs": 5000,
+          "reconnectAtMs": 19050
+        }
+      ],
+      "postStateHashes": {
+        "gamma": "sha256:9999aaaabbbbccccddddeeeeffff000011112222333344445555666677778888",
+        "delta": "sha256:9999aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+      },
+      "expected": {
+        "status": "passed",
+        "acceptedCommandCount": 2,
+        "droppedPacketCount": 2,
+        "reconnectAccepted": false,
+        "desyncDetectedBeforeRepair": false,
+        "settlementGate": "quarantine"
+      }
+    },
+    {
+      "caseId": "hardcore_clean_strict_review",
+      "sessionConfig": {
+        "sessionId": "transport-hardcore-20260617",
+        "sessionType": "hardcore_zone",
+        "participants": [
+          "sigma",
+          "omega"
+        ],
+        "canonManifestHash": "sha256:aaaaaaaa11111111bbbbbbbb22222222cccccccc33333333dddddddd44444444",
+        "rulesetHash": "sha256:eeeeeeee55555555ffffffff66666666777777778888888899999999aaaaaaaa",
+        "preStateHash": "sha256:1234123412341234123412341234123412341234123412341234123412341234",
+        "reconnectGraceMs": 8000,
+        "requiredRiskConfirmations": [
+          "hardcore_death",
+          "resurrection_window"
+        ],
+        "createdAtMs": 5000
+      },
+      "transportProfile": {
+        "region": "local-sim-eu-north",
+        "latencyMs": 160,
+        "jitterMs": 25,
+        "packetLossRate": 0.25,
+        "packetLossPattern": [
+          "deliver",
+          "deliver",
+          "drop",
+          "deliver"
+        ],
+        "resyncSnapshotHash": "sha256:1234aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+      },
+      "participantPublicKeys": {
+        "sigma": "spki-base64:MCowBQYDK2VwAyEAwy1ZCKuRMnJySwe/+n8nVTQuKWGBHV9UeEia4YW2yBE=",
+        "omega": "spki-base64:MCowBQYDK2VwAyEANMo3+YMuBNBdThSZvCDPn0tKtdMckjOGYC27/n8d6eI="
+      },
+      "commands": [
+        {
+          "participantId": "sigma",
+          "characterId": "sigma-vanguard",
+          "sequence": 1,
+          "commandType": "MOVE_UNIT",
+          "payload": {
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 1,
+              "y": 0
+            }
+          },
+          "clientTimestampMs": 5100,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": [
+            "hardcore_death",
+            "resurrection_window"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "sgrn6ypVqe4wZcNYnX5F98M1pPRUpQObin+8Icoy5ViSvQf/VEVJrI/uaONOGPDCX1h0uEOwJOksn1c+q4vKBg==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "omega",
+          "characterId": "omega-sentinel",
+          "sequence": 1,
+          "commandType": "BASIC_ATTACK",
+          "payload": {
+            "target": "sigma-vanguard"
+          },
+          "clientTimestampMs": 5200,
+          "previousHashSource": "pre_state",
+          "riskConfirmations": [
+            "hardcore_death",
+            "resurrection_window"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "0/NscC0wi9HPAsCWbj9BYPrURSUFTbBZhp7qmoC+vzJfVXvpOJvb+LeWMSVuFrDeigWfzXh1r21oiIe3w6xeCw==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "sigma",
+          "characterId": "sigma-vanguard",
+          "sequence": 2,
+          "commandType": "MOVE_UNIT",
+          "payload": {
+            "from": {
+              "x": 1,
+              "y": 0
+            },
+            "to": {
+              "x": 2,
+              "y": 0
+            }
+          },
+          "clientTimestampMs": 5400,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": [
+            "hardcore_death",
+            "resurrection_window"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "+8AqoYa2fKre1a+oWBWfTEGzqwsIV0z2dzNa52rfPIcVQC31LZ4sC49b+nATOhrx+suHcB3S0kYh/IEwXqZqAA==",
+            "localFixture": true
+          }
+        },
+        {
+          "participantId": "omega",
+          "characterId": "omega-sentinel",
+          "sequence": 2,
+          "commandType": "BASIC_ATTACK",
+          "payload": {
+            "target": "sigma-vanguard"
+          },
+          "clientTimestampMs": 5500,
+          "previousHashSource": "last_participant_command",
+          "riskConfirmations": [
+            "hardcore_death",
+            "resurrection_window"
+          ],
+          "commandSignature": {
+            "algorithm": "ed25519_test_fixture",
+            "signatureScope": "phase15_runtime_command_without_signature",
+            "signatureBase64": "JKM7hGiShwJYi6lgKhoJS3Ph+K9KNy4AYkK1CaVumCt7LBjY5syJd/S4327rt3FJYd0TEw7bh+zq2aQo2kBwAQ==",
+            "localFixture": true
+          }
+        }
+      ],
+      "postStateHashes": {
+        "sigma": "sha256:5555aaaabbbbccccddddeeeeffff000011112222333344445555666677778888",
+        "omega": "sha256:5555aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+      },
+      "expected": {
+        "status": "passed",
+        "acceptedCommandCount": 3,
+        "droppedPacketCount": 1,
+        "reconnectAccepted": false,
+        "desyncDetectedBeforeRepair": false,
+        "settlementGate": "validator_review"
+      }
     }
   ]
 }

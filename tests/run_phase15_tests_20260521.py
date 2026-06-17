@@ -125,6 +125,8 @@ assert transport_matrix["validationPolicy"]["clientCanSettleCanon"] is False
 transport_case_ids = {case["caseId"] for case in transport_matrix["cases"]}
 assert "coop_latency_reconnect_replay" in transport_case_ids
 assert "lootable_packet_loss_desync_repair_quarantine" in transport_case_ids
+assert "hostile_zone_reconnect_expired_quarantine" in transport_case_ids
+assert "hardcore_clean_strict_review" in transport_case_ids
 assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in transport_matrix["cases"])
 assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
 assert all(case.get("participantPublicKeys") for case in transport_matrix["cases"]), "transport matrix missing participant public keys"

@@ -10776,8 +10776,8 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "passed",
-      caseCount: 2,
-      passedCaseCount: 2,
+      caseCount: 4,
+      passedCaseCount: 4,
       blockedCaseCount: 0,
       blockers: [],
     });
@@ -10791,15 +10791,21 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     const coOp = report.caseReports.find((item) => item.caseId === "coop_latency_reconnect_replay");
     const lootable = report.caseReports.find((item) => item.caseId === "lootable_packet_loss_desync_repair_quarantine");
+    const hostile = report.caseReports.find((item) => item.caseId === "hostile_zone_reconnect_expired_quarantine");
+    const hardcore = report.caseReports.find((item) => item.caseId === "hardcore_clean_strict_review");
     expect(coOp).toMatchObject({
+      sessionType: "co_op_pve",
       status: "passed",
       acceptedCommandCount: 3,
       droppedPacketCount: 1,
       desyncDetectedBeforeRepair: false,
       replayEnforcementGate: "validator_review",
       verifiedCommandSignatureCount: 3,
+      settlementTargets: ["xp_progression_settlement", "pve_loot_settlement"],
+      riskWorkflows: [],
     });
     expect(lootable).toMatchObject({
+      sessionType: "lootable_arena",
       status: "passed",
       acceptedCommandCount: 3,
       droppedPacketCount: 1,
@@ -10807,11 +10813,39 @@ describe("Phase scaffold authority boundaries", () => {
       repairEvidenceSubmitted: true,
       replayEnforcementGate: "quarantine",
       verifiedCommandSignatureCount: 3,
+      settlementTargets: ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      riskWorkflows: ["lootable_arena_at_risk_inventory_review"],
+    });
+    expect(hostile).toMatchObject({
+      sessionType: "hostile_zone_pvp",
+      status: "passed",
+      acceptedCommandCount: 2,
+      droppedPacketCount: 2,
+      desyncDetectedBeforeRepair: false,
+      disconnectedParticipants: ["delta"],
+      replayEnforcementGate: "quarantine",
+      verifiedCommandSignatureCount: 2,
+      settlementTargets: ["pvp_result_settlement", "corpse_ghost_workflow_creation"],
+      riskWorkflows: ["corpse_ghost_handoff"],
+    });
+    expect(hardcore).toMatchObject({
+      sessionType: "hardcore_zone",
+      status: "passed",
+      acceptedCommandCount: 3,
+      droppedPacketCount: 1,
+      desyncDetectedBeforeRepair: false,
+      disconnectedParticipants: [],
+      replayEnforcementGate: "validator_review",
+      verifiedCommandSignatureCount: 3,
+      settlementTargets: ["hardcore_death_resurrection_update"],
+      riskWorkflows: ["hardcore_resurrection_window_handoff"],
     });
     expect(coOp?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("desync_repair_snapshot_submitted");
     expect(lootable?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("settlement_quarantined_pending_replay_review");
+    expect(hostile?.checks).toContain("replay_enforcement_gate_matches_expected");
+    expect(hardcore?.checks).toContain("settlement_candidate_requires_validator_review");
     for (const caseReport of report.caseReports) {
       expect(caseReport.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(caseReport.transportTranscriptHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -10903,10 +10937,10 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "ready_for_local_archive",
-      caseCount: 2,
-      archiveItemCount: 2,
-      validatorReviewItemCount: 1,
-      quarantineItemCount: 1,
+      caseCount: 4,
+      archiveItemCount: 4,
+      validatorReviewItemCount: 2,
+      quarantineItemCount: 2,
       blockedItemCount: 0,
       blockers: [],
     });
@@ -10986,7 +11020,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(cliReport.status).toBe("ready_for_local_archive");
       expect(persisted.schemaVersion).toBe("phase15.transport_replay_storage_handoff.v1");
       expect(persisted.authority).toBe("non_canonical_transport_replay_storage_handoff");
-      expect(persisted.archiveItemCount).toBe(2);
+      expect(persisted.archiveItemCount).toBe(4);
       expect(persisted.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
