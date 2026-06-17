@@ -1358,6 +1358,15 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
+    function setLocation(uint256 titleSeed, uint256 locationSeed) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        bytes32 locationId = _hash("cross-title-updated-location", locationSeed);
+        titles.setTitleLocation(titleId, locationId);
+        expectedLocation[titleId] = locationId;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
+    }
+
     function recordGovernanceSettlement(uint256 seed) external {
         if (!_canRecordSettlement()) return;
         _recordSettlement(seed, address(this), address(0));
@@ -1402,6 +1411,16 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
         VM.prank(ATTACKER);
         try titles.setSettlementOperator(_operator(operatorSeed)) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetLocation(uint256 titleSeed, uint256 locationSeed) external {
+        if (titleIds.length == 0) return;
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        VM.prank(ATTACKER);
+        try titles.setTitleLocation(titleId, _hash("cross-attacker-location", locationSeed)) {
             unauthorizedMutationSuccesses++;
         } catch {}
     }
@@ -1655,17 +1674,19 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](10);
+        bytes4[] memory selectors = new bytes4[](12);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
         selectors[3] = SettlementTitleIntegrationInvariantHandler.setRisk.selector;
-        selectors[4] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
-        selectors[5] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
-        selectors[6] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
-        selectors[7] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
-        selectors[8] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
-        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
+        selectors[4] = SettlementTitleIntegrationInvariantHandler.setLocation.selector;
+        selectors[5] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
+        selectors[6] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
+        selectors[7] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
+        selectors[8] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
+        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
+        selectors[10] = SettlementTitleIntegrationInvariantHandler.adversarySetLocation.selector;
+        selectors[11] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
