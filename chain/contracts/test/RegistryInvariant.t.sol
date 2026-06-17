@@ -921,6 +921,13 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         _recordSettlement(seed, address(this), address(0));
     }
 
+    function recordGovernanceAttributedSettlement(uint256 seed, uint256 validatorSeed) external {
+        if (!_canRecord()) return;
+        address validator = _validator(validatorSeed);
+        if (!expectedValidatorApproved[validator]) return;
+        _recordSettlement(seed, address(this), validator);
+    }
+
     function recordValidatorSettlement(uint256 seed, uint256 validatorSeed) external {
         if (!_canRecord()) return;
         address validator = _validator(validatorSeed);
@@ -999,7 +1006,8 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
 
         bytes32 settlementId = settlements.recordSettlement(input, deltas);
-        _trackSettlement(settlementId, input, deltas, caller == address(this) ? address(this) : caller);
+        address actualValidator = validatorField == address(0) ? caller : validatorField;
+        _trackSettlement(settlementId, input, deltas, actualValidator);
     }
 
     function _trackSettlement(
@@ -1203,14 +1211,15 @@ contract SettlementRegistryInvariantTest is Test {
         settlements = new SettlementRegistry(address(handler), address(this));
         handler.bindRegistry(settlements);
 
-        bytes4[] memory selectors = new bytes4[](7);
+        bytes4[] memory selectors = new bytes4[](8);
         selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
         selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
-        selectors[2] = SettlementRegistryInvariantHandler.recordValidatorSettlement.selector;
-        selectors[3] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
-        selectors[4] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
-        selectors[5] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
-        selectors[6] = SettlementRegistryInvariantHandler.adversaryPause.selector;
+        selectors[2] = SettlementRegistryInvariantHandler.recordGovernanceAttributedSettlement.selector;
+        selectors[3] = SettlementRegistryInvariantHandler.recordValidatorSettlement.selector;
+        selectors[4] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
+        selectors[5] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
+        selectors[6] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
+        selectors[7] = SettlementRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1486,6 +1495,13 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     function recordGovernanceSettlement(uint256 seed) external {
         if (!_canRecordSettlement()) return;
         _recordSettlement(seed, address(this), address(0));
+    }
+
+    function recordGovernanceAttributedSettlement(uint256 seed, uint256 validatorSeed) external {
+        if (!_canRecordSettlement()) return;
+        address validator = _validator(validatorSeed);
+        if (!expectedValidatorApproved[validator]) return;
+        _recordSettlement(seed, address(this), validator);
     }
 
     function recordValidatorSettlement(uint256 seed, uint256 validatorSeed) external {
@@ -1836,7 +1852,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](14);
+        bytes4[] memory selectors = new bytes4[](15);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
@@ -1844,13 +1860,14 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         selectors[4] = SettlementTitleIntegrationInvariantHandler.setLocation.selector;
         selectors[5] = SettlementTitleIntegrationInvariantHandler.transferTitle.selector;
         selectors[6] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
-        selectors[7] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
-        selectors[8] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
-        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
-        selectors[10] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
-        selectors[11] = SettlementTitleIntegrationInvariantHandler.adversarySetLocation.selector;
-        selectors[12] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
-        selectors[13] = SettlementTitleIntegrationInvariantHandler.adversaryTransferTitle.selector;
+        selectors[7] = SettlementTitleIntegrationInvariantHandler.recordGovernanceAttributedSettlement.selector;
+        selectors[8] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
+        selectors[9] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
+        selectors[10] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
+        selectors[11] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
+        selectors[12] = SettlementTitleIntegrationInvariantHandler.adversarySetLocation.selector;
+        selectors[13] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
+        selectors[14] = SettlementTitleIntegrationInvariantHandler.adversaryTransferTitle.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));

@@ -127,6 +127,13 @@
 - The cross-contract harness now exercises the same broader settlement-kind family already covered by the standalone settlement handler: `PvEResult`, `PvPResult`, `LootTransfer`, `BountyClaim`, `HardcoreDeath`, `TitleTransfer`, and `EconomyReward`.
 - This broadens `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` and the surrounding shared settlement/title state machine over the real settlement-kind surface without changing authority boundaries, closing another local slice of the remaining settlement/property invariant depth gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Governance-Attributed Validator Invariant Expansion
+
+- Tightened both settlement invariant harnesses in `chain/contracts/test/RegistryInvariant.t.sol` so they no longer only exercise governance-self-authored settlements and validator-self-authored settlements; they now also exercise the explicit governance-authored, approved-validator-attributed settlement path supported by `SettlementRegistry.recordSettlement(...)`.
+- Added deterministic `recordGovernanceAttributedSettlement(...)` selector coverage to the standalone `SettlementRegistryInvariantHandler` and the composed `SettlementTitleIntegrationInvariantHandler`, so governance-originated settlement records can attribute canonical validator identity to an approved validator without changing caller authority.
+- Tightened the standalone handler’s actual-validator tracking to respect the explicit `validator` field when governance authors a settlement for an approved validator, keeping the handler model aligned with the contract’s actual attribution semantics instead of collapsing those records back to governance.
+- `rtk npm run test:contracts` and `rtk npm run release:local` remain green, closing another local slice of the settlement authority/property invariant gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
