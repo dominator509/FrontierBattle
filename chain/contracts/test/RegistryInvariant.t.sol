@@ -1288,6 +1288,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
     mapping(bytes32 => bool) public directTransferObserved;
+    mapping(bytes32 => bool) public lastOwnershipChangeWasSettlement;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
     mapping(address => bool) public expectedValidatorApproved;
     mapping(bytes32 => CanonicalTypes.SettlementKind) public expectedSettlementKind;
@@ -1361,6 +1362,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         originalOwner[titleId] = owner;
         expectedTransferable[titleId] = transferable;
         expectedAtRisk[titleId] = false;
+        lastOwnershipChangeWasSettlement[titleId] = false;
     }
 
     function setRisk(uint256 titleSeed, bool atRisk) external {
@@ -1407,6 +1409,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
         expectedOwner[titleId] = nextOwner;
         titleLastSettlementId[titleId] = settlementId;
+        lastOwnershipChangeWasSettlement[titleId] = true;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
@@ -1424,6 +1427,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedOwner[titleId] = nextOwner;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
         directTransferObserved[titleId] = true;
+        lastOwnershipChangeWasSettlement[titleId] = false;
     }
 
     function adversarySetValidator(uint256 validatorSeed) external {
@@ -1775,14 +1779,18 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
 
             bytes32 settlementId = handler.titleLastSettlementId(titleId);
-            if (settlementId != bytes32(0)) {
-                CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
-                assertGe(title.updatedAt, settlement.recordedAt);
-            } else {
-                if (title.owner != handler.originalOwner(titleId)) {
+            if (title.owner != handler.originalOwner(titleId)) {
+                if (handler.lastOwnershipChangeWasSettlement(titleId)) {
+                    assertTrue(settlementId != bytes32(0));
+                } else {
                     assertTrue(handler.expectedTransferable(titleId));
                     assertTrue(handler.directTransferObserved(titleId));
                 }
+            }
+
+            if (settlementId != bytes32(0) && handler.lastOwnershipChangeWasSettlement(titleId)) {
+                CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+                assertGe(title.updatedAt, settlement.recordedAt);
             }
         }
     }
