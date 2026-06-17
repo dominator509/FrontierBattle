@@ -327,6 +327,8 @@ for term in [
     'phase13.governance_policy_matrix_check.v1',
     'non_canonical_governance_policy_matrix_validator',
     'matrix_missing_required_policy_cases',
+    'computePhase13GovernancePolicyCaseHash',
+    'case_hash_mismatch',
     'policy_allows_client_governance_policy_mutation',
     'governance_consensus_preview_cases_verified',
     'governor_timelock_audit_boundary_missing',

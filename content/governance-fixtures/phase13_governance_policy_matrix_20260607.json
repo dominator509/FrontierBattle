@@ -47,7 +47,7 @@
         "wouldPass": true
       },
       "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
-      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "caseHash": "sha256:8ab33cb37bb61d95839bf2d8c942bef49e68d681298a4150715fd2bdb024ddd1"
     },
     {
       "caseId": "standard_region_quorum_fail",
@@ -70,7 +70,7 @@
         "wouldPass": false
       },
       "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
-      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "caseHash": "sha256:61737907684a9ffab436a9266e96bb6926c44b1858873fb2506a42cbdf40140e"
     },
     {
       "caseId": "balance_patch_threshold_fail",
@@ -93,7 +93,7 @@
         "wouldPass": false
       },
       "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required"],
-      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "caseHash": "sha256:00d23d976adab5de3dc2c25c625e2318d9bc8c98553c55bd71b6ba8afbee710d"
     },
     {
       "caseId": "emergency_pause_fast_timelock_pass",
@@ -116,7 +116,7 @@
         "wouldPass": true
       },
       "reviewRequirements": ["governor_timelock_design_audit_required", "production_key_custody_required", "on_chain_activation_required", "emergency_pause_guardian_review_required"],
-      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      "caseHash": "sha256:5f8323215a20ad75a205ec08011f8fc7ded97d5024e79ff9714d75574309ab2d"
     }
   ]
 }

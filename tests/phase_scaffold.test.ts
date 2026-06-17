@@ -19,6 +19,7 @@ import {
   runPhase13GovernanceProposalBreadthMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
 import {
+  computePhase13GovernancePolicyCaseHash,
   evaluatePhase13GovernancePolicyMatrix,
   parsePhase13GovernancePolicyMatrix,
   PHASE13_GOVERNANCE_POLICY_MATRIX_PATH,
@@ -1453,6 +1454,10 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const policyCase of matrix.cases) {
+      expect(policyCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(policyCase.caseHash).toBe(computePhase13GovernancePolicyCaseHash(policyCase));
+    }
   });
 
   it("blocks Phase 13 governance policy matrices with unsafe authority or policy drift", () => {
@@ -1496,6 +1501,21 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase13.governance_policy_matrix_check.v1");
     expect(output.join("")).toContain("phase13_governance_policy_matrix_20260607");
+  });
+
+  it("blocks Phase 13 governance policy matrices with mismatched case hashes", () => {
+    const matrix = parsePhase13GovernancePolicyMatrix(
+      readFileSync(PHASE13_GOVERNANCE_POLICY_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[1].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase13GovernancePolicyMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "governance_policy_case:standard_region_quorum_fail:case_hash_mismatch",
+    );
   });
 
   it("validates Phase 13 proposal moderation rejection and review coverage", () => {

@@ -71,6 +71,11 @@ export interface Phase13GovernancePolicyCase {
   caseHash: string;
 }
 
+export function computePhase13GovernancePolicyCaseHash(item: Phase13GovernancePolicyCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase13GovernancePolicyMatrixReport {
   schemaVersion: "phase13.governance_policy_matrix_check.v1";
   authority: "non_canonical_governance_policy_matrix_validator";
@@ -145,6 +150,10 @@ export function evaluatePhase13GovernancePolicyMatrix(
     if (!item.caseId?.trim()) blockers.push(`${prefix}:case_id_missing`);
     if (!item.proposalType?.trim()) blockers.push(`${prefix}:proposal_type_missing`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase13GovernancePolicyCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     validatePolicyBounds(item, matrix.policyBounds, prefix, blockers);
     const preview = previewConsensus({
       yes_weight: item.voteWeights?.yesWeight ?? 0,
