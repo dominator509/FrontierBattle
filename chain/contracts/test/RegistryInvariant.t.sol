@@ -1258,6 +1258,15 @@ contract SettlementRegistryInvariantTest is Test {
         }
     }
 
+    function invariant_settlementSessionFlagsMatchHandlerModel() public view {
+        uint256 count = handler.settlementCount();
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 settlementId = handler.settlementAt(index);
+            bytes32 sessionId = handler.expectedSession(settlementId);
+            assertEq(settlements.sessionSettled(sessionId), handler.expectedSessionSettled(sessionId));
+        }
+    }
+
     function invariant_settlementAccessBootstrapAddressesStayBound() public view {
         assertEq(settlements.governance(), address(handler));
         assertEq(settlements.guardian(), address(this));
@@ -1317,6 +1326,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint256) public expectedParticipantCount;
     mapping(bytes32 => uint256) public expectedBalanceDeltaCount;
     mapping(bytes32 => bytes32) public expectedEvidenceUriHash;
+    mapping(bytes32 => bool) public expectedSessionSettled;
     mapping(bytes32 => address) public expectedParticipantA;
     mapping(bytes32 => address) public expectedParticipantB;
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
@@ -1549,6 +1559,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedParticipantCount[settlementId] = input.participants.length;
         expectedBalanceDeltaCount[settlementId] = deltas.length;
         expectedEvidenceUriHash[settlementId] = keccak256(bytes(input.evidenceUri));
+        expectedSessionSettled[input.sessionId] = true;
         expectedParticipantA[settlementId] = input.participants[0];
         expectedParticipantB[settlementId] = input.participants[1];
         expectedValidatorApproved[actualValidator] =
@@ -1878,6 +1889,15 @@ contract SettlementTitleIntegrationInvariantTest is Test {
 
         for (uint256 index = 0; index < validators_.length; index++) {
             assertEq(settlements.validators(validators_[index]), handler.expectedValidatorApproved(validators_[index]));
+        }
+    }
+
+    function invariant_crossContractSessionFlagsMatchHandlerModel() public view {
+        uint256 count = handler.settlementCount();
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 settlementId = handler.settlementAt(index);
+            bytes32 sessionId = handler.expectedSessionId(settlementId);
+            assertEq(settlements.sessionSettled(sessionId), handler.expectedSessionSettled(sessionId));
         }
     }
 
