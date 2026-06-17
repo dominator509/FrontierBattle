@@ -1167,8 +1167,25 @@ contract SettlementRegistryInvariantTest is Test {
             assertEq(settlement.participantCount, handler.expectedParticipantCount(settlementId));
             assertEq(settlement.balanceDeltaCount, handler.expectedBalanceDeltaCount(settlementId));
             assertTrue(settlement.recordedAt > 0);
+            assertTrue(settlement.sessionId != bytes32(0));
+            assertTrue(settlement.commandLogHash != bytes32(0));
+            assertTrue(settlement.replayHash != bytes32(0));
+            assertTrue(settlement.resultHash != bytes32(0));
+            assertTrue(settlement.rewardRoot != bytes32(0));
+            assertTrue(settlement.finalBalanceRoot != bytes32(0));
+            assertTrue(settlement.validatorEvidenceHash != bytes32(0));
+            assertTrue(settlement.participantCount >= 2);
+            assertTrue(handler.expectedParticipantA(settlementId) != handler.expectedParticipantB(settlementId));
             assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
             assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
+
+            for (uint256 compareIndex = index + 1; compareIndex < count; compareIndex++) {
+                bytes32 otherSettlementId = handler.settlementAt(compareIndex);
+                CanonicalTypes.SettlementRecord memory otherSettlement =
+                    settlements.getSettlement(otherSettlementId);
+                assertTrue(settlementId != otherSettlementId);
+                assertTrue(settlement.sessionId != otherSettlement.sessionId);
+            }
         }
     }
 
@@ -1227,6 +1244,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public expectedAtRisk;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
     mapping(address => bool) public expectedValidatorApproved;
+    mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
 
     address public expectedSettlementOperator;
     uint256 public unauthorizedMutationSuccesses;
@@ -1383,6 +1401,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         address actualValidator = validatorField == address(0) ? caller : validatorField;
         expectedValidatorApproved[actualValidator] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
+        settlementValidatorAuthorizedAtRecord[settlementId] =
+            actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
     }
 
     function _input(uint256 seed, address validatorField, bytes32 finalBalanceRoot)
@@ -1522,6 +1542,34 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertTrue(settlement.participantCount > 0);
                 assertTrue(settlement.balanceDeltaCount > 0);
+            }
+        }
+    }
+
+    function invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized() public view {
+        uint256 settlementCount = handler.settlementCount();
+        assertLe(settlementCount, handler.MAX_SETTLEMENTS());
+
+        for (uint256 index = 0; index < settlementCount; index++) {
+            bytes32 settlementId = handler.settlementAt(index);
+            CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+
+            assertTrue(settlement.settlementId != bytes32(0));
+            assertTrue(settlement.sessionId != bytes32(0));
+            assertTrue(settlement.replayHash != bytes32(0));
+            assertTrue(settlement.resultHash != bytes32(0));
+            assertTrue(settlement.participantCount > 0);
+            assertTrue(settlement.balanceDeltaCount > 0);
+            if (settlement.validator != address(handler)) {
+                assertTrue(handler.settlementValidatorAuthorizedAtRecord(settlementId));
+            }
+
+            for (uint256 compareIndex = index + 1; compareIndex < settlementCount; compareIndex++) {
+                bytes32 otherSettlementId = handler.settlementAt(compareIndex);
+                CanonicalTypes.SettlementRecord memory otherSettlement =
+                    settlements.getSettlement(otherSettlementId);
+                assertTrue(settlementId != otherSettlementId);
+                assertTrue(settlement.sessionId != otherSettlement.sessionId);
             }
         }
     }

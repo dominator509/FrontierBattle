@@ -73,6 +73,12 @@
 - Expanded the Godot headless scaffold assertions so tampered GUI and production-scene trusted records now fail locally on bundle mismatch, closing the remaining local seam between the TypeScript manifest trust validator and the Godot runtime surfaces.
 - Remaining evidence gap after this pass: real production trust roots, chain registration, deployed client trust-root delivery, production signatures, signing-key custody, audits, and release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Settlement Session/Validator Invariant Expansion
+
+- Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the standalone settlement invariant suite now proves every tracked settlement keeps nonzero session, command-log, replay, result, reward-root, final-balance-root, and validator-evidence fields, preserves distinct participant identities, and never duplicates another tracked settlement's `sessionId`.
+- Added `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized` to the composed `SettlementTitleIntegrationInvariantTest`, proving the shared settlement-title state machine never accumulates duplicate settlement ids or session ids and that any non-governance recorded validator stays on the approved validator path.
+- This extends the local contract-depth coverage around settlement replay/session uniqueness and validator authorization inside the existing non-canonical scaffold registries. Formal governance clock/timelock review, completed external gas review evidence, real Base Sepolia execution, source verification evidence, independent audit, and production release approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
