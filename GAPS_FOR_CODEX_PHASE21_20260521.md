@@ -105,6 +105,13 @@
 - Threaded the telemetry-ops portal into the Phase 21 integrated flow summary and production telemetry section summary, and extended the Godot scaffold assertions so the mounted gameplay flow now proves the telemetry review lane covers both dashboard triage and operator retention/privacy operations.
 - Remaining evidence gap after this pass: deployed telemetry storage, production identity/role providers, live symbol upload/symbolication, live retention execution, real deletion/export transactions, and legal/privacy/security approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Creator Operator Pipeline Surface Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated `creator_operator_portal_snapshot()` now binds the real local Phase 17 asset-import fixture and exposes the asset-import, CAS, submission-bundle, governance-handoff, and manifest-signing rehearsal stages instead of only summarizing the authoring workflow.
+- The mounted creator portal now reports asset fixture id/count/kinds, clean-room and license requirements, explicit executable-content and production-storage blocking, local CAS/submission/governance readiness, and manifest-signing prerequisite readiness while preserving external signing-key custody and production-governance boundaries.
+- Extended the Godot scaffold assertions so the Phase 21 gameplay flow now proves the integrated creator lane reflects the existing local operator pipeline rather than a shallow review stub.
+- Remaining evidence gap after this pass: hosted creator portal workflows, managed signing-key custody, production storage upload, moderation/legal/IP review, governance transaction submission, marketplace/revenue flows, and live activation remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

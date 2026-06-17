@@ -17,6 +17,7 @@ const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15
 const PHASE18_ADMIN_DASHBOARD_REPO_PATH := "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json"
 const PHASE18_PRIVACY_REQUEST_REPO_PATH := "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json"
 const PHASE18_RETENTION_JOB_REPO_PATH := "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json"
+const PHASE17_ASSET_IMPORT_FIXTURE_REPO_PATH := "content/mod-fixtures/phase17_asset_import_fixture_20260608.json"
 
 const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.title": "Frontier battle run",
@@ -426,6 +427,9 @@ func build_production_scene_state_snapshot(
 				"workflow_stage": creator_operator_portal.get("workflow_stage", ""),
 				"module_count": creator_operator_portal.get("module_count", 0),
 				"creator_identity": creator_operator_portal.get("creator_identity", ""),
+				"asset_import_asset_count": creator_operator_portal.get("asset_import_asset_count", 0),
+				"creator_submission_bundle_ready": creator_operator_portal.get("creator_submission_bundle_ready", false),
+				"creator_manifest_signing_prerequisites_ready": creator_operator_portal.get("creator_manifest_signing_prerequisites_ready", false),
 				"proposal_preview_ready": creator_operator_portal.get("proposal_preview_ready", false),
 				"blocker_count": creator_operator_portal.get("blockers", []).size(),
 				"creator_portal_hash": creator_operator_portal.get("creator_portal_hash", "")
@@ -2077,7 +2081,29 @@ func creator_operator_portal_snapshot() -> Dictionary:
 	var workflow: Dictionary = _build_editor_review_handoff_snapshot()
 	var project: Dictionary = workflow.get("project", {})
 	var proposal_preview: Dictionary = workflow.get("proposal_preview", {})
+	var asset_import_fixture: Dictionary = _load_phase17_asset_import_fixture()
+	var asset_entries: Array = asset_import_fixture.get("assets", [])
+	var asset_kinds: Array[String] = []
+	for asset in asset_entries:
+		var asset_kind := str(asset.get("assetKind", ""))
+		if asset_kind != "" and not asset_kinds.has(asset_kind):
+			asset_kinds.append(asset_kind)
 	var blockers: Array = workflow.get("blockers", [])
+	if asset_import_fixture.is_empty():
+		blockers.append("creator_asset_import_fixture_missing")
+	if bool(asset_import_fixture.get("canonicalAuthority", true)):
+		blockers.append("creator_asset_import_fixture_claims_canonical_authority")
+	if bool(asset_import_fixture.get("settlementAuthority", true)):
+		blockers.append("creator_asset_import_fixture_claims_settlement_authority")
+	if bool(asset_import_fixture.get("activationAuthority", true)):
+		blockers.append("creator_asset_import_fixture_claims_activation_authority")
+	if bool(asset_import_fixture.get("importPolicy", {}).get("executableContentAllowed", true)):
+		blockers.append("creator_asset_import_fixture_allows_executable_content")
+	if bool(asset_import_fixture.get("importPolicy", {}).get("clientCanUploadToProductionStorage", true)):
+		blockers.append("creator_asset_import_fixture_allows_production_upload")
+	if asset_entries.is_empty():
+		blockers.append("creator_asset_import_assets_missing")
+	var local_operator_ready := blockers.is_empty() and not proposal_preview.is_empty() and bool(workflow.get("can_package_for_proposal_review", false))
 	var portal := {
 		"schema_version": "phase21.creator_operator_portal.v1",
 		"authority": "CLIENT_CREATOR_OPERATOR_PORTAL_NOT_CANONICAL",
@@ -2090,6 +2116,19 @@ func creator_operator_portal_snapshot() -> Dictionary:
 		"creator_identity": project.get("creator_identity", ""),
 		"module_count": workflow.get("module_count", 0),
 		"module_types": workflow.get("module_types", []),
+		"asset_import_fixture_id": asset_import_fixture.get("fixtureId", ""),
+		"asset_import_asset_count": asset_entries.size(),
+		"asset_import_asset_kinds": asset_kinds,
+		"asset_import_clean_room_required": bool(asset_import_fixture.get("importPolicy", {}).get("cleanRoomRequired", false)),
+		"asset_import_license_required": bool(asset_import_fixture.get("importPolicy", {}).get("licenseRequired", false)),
+		"creator_asset_cas_ready": local_operator_ready,
+		"creator_submission_bundle_ready": local_operator_ready,
+		"creator_governance_handoff_ready": local_operator_ready,
+		"creator_manifest_signing_prerequisites_ready": local_operator_ready,
+		"creator_manifest_signing_requires_external_key_paths": true,
+		"creator_manifest_signing_production_key_custody_required": true,
+		"production_storage_upload_allowed": bool(asset_import_fixture.get("importPolicy", {}).get("clientCanUploadToProductionStorage", false)),
+		"executable_content_allowed": bool(asset_import_fixture.get("importPolicy", {}).get("executableContentAllowed", false)),
 		"proposal_preview_ready": not proposal_preview.is_empty(),
 		"proposal_preview_hash": _hash(proposal_preview),
 		"can_package_for_proposal_review": workflow.get("can_package_for_proposal_review", false),
@@ -2101,13 +2140,32 @@ func creator_operator_portal_snapshot() -> Dictionary:
 		"blockers": blockers,
 		"checks": [
 			"creator_operator_portal_local_only",
+			"creator_asset_import_fixture_bound",
+			"creator_asset_cas_preview_bound",
+			"creator_submission_bundle_preview_bound",
+			"creator_manifest_signing_preview_bound",
 			"creator_governance_review_required",
 			"creator_activation_blocked_without_external_review"
+		],
+		"warnings": [
+			"creator_operator_pipeline_is_local_operator_preview_only",
+			"creator_manifest_signing_requires_external_key_custody",
+			"creator_production_storage_and_governance_submission_remain_external"
 		]
 	}
 	portal["status"] = "ready_for_local_creator_review" if blockers.is_empty() else "blocked"
 	portal["creator_portal_hash"] = _hash(portal)
 	return portal
+
+func _load_phase17_asset_import_fixture() -> Dictionary:
+	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE17_ASSET_IMPORT_FIXTURE_REPO_PATH).simplify_path()
+	var fixture_text := FileAccess.get_file_as_string(fixture_path)
+	if fixture_text == "":
+		return {}
+	var parsed = JSON.parse_string(fixture_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
 
 func _build_settlement_variant_handoff(
 	variant_id: String,
