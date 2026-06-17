@@ -1275,6 +1275,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => address) public originalOwner;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
+    mapping(bytes32 => bool) public directTransferObserved;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
     mapping(address => bool) public expectedValidatorApproved;
     mapping(bytes32 => CanonicalTypes.SettlementKind) public expectedSettlementKind;
@@ -1397,6 +1398,22 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
+    function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
+        if (titleIds.length == 0) return;
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        if (!expectedTransferable[titleId]) return;
+
+        address currentOwner = expectedOwner[titleId];
+        address nextOwner = _owner(ownerSeed);
+
+        VM.prank(currentOwner);
+        titles.transferTitle(titleId, nextOwner);
+        expectedOwner[titleId] = nextOwner;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
+        directTransferObserved[titleId] = true;
+    }
+
     function adversarySetValidator(uint256 validatorSeed) external {
         if (address(settlements) == address(0)) return;
 
@@ -1446,6 +1463,16 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
         VM.prank(ATTACKER);
         try titles.settleTitleTransfer(titleId, _owner(ownerSeed), settlementId) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryTransferTitle(uint256 titleSeed, uint256 ownerSeed) external {
+        if (titleIds.length == 0) return;
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        VM.prank(ATTACKER);
+        try titles.transferTitle(titleId, _owner(ownerSeed)) {
             unauthorizedMutationSuccesses++;
         } catch {}
     }
@@ -1674,19 +1701,21 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](12);
+        bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
         selectors[3] = SettlementTitleIntegrationInvariantHandler.setRisk.selector;
         selectors[4] = SettlementTitleIntegrationInvariantHandler.setLocation.selector;
-        selectors[5] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
-        selectors[6] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
-        selectors[7] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
-        selectors[8] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
-        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
-        selectors[10] = SettlementTitleIntegrationInvariantHandler.adversarySetLocation.selector;
-        selectors[11] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
+        selectors[5] = SettlementTitleIntegrationInvariantHandler.transferTitle.selector;
+        selectors[6] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
+        selectors[7] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
+        selectors[8] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
+        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
+        selectors[10] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
+        selectors[11] = SettlementTitleIntegrationInvariantHandler.adversarySetLocation.selector;
+        selectors[12] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
+        selectors[13] = SettlementTitleIntegrationInvariantHandler.adversaryTransferTitle.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1738,7 +1767,10 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertGe(title.updatedAt, settlement.recordedAt);
             } else {
-                assertEq(title.owner, handler.originalOwner(titleId));
+                if (title.owner != handler.originalOwner(titleId)) {
+                    assertTrue(handler.expectedTransferable(titleId));
+                    assertTrue(handler.directTransferObserved(titleId));
+                }
             }
         }
     }
