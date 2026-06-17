@@ -572,6 +572,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedSalt;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
+    mapping(bytes32 => uint64) public expectedUpdatedAt;
 
     uint256 public unauthorizedMutationSuccesses;
     address public expectedSettlementOperator;
@@ -611,6 +612,8 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         expectedManifest[titleId] = manifest;
         expectedSalt[titleId] = salt;
         expectedTransferable[titleId] = transferable;
+        CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+        expectedUpdatedAt[titleId] = title.updatedAt;
     }
 
     function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
@@ -621,6 +624,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         address nextOwner = _owner(ownerSeed);
         titles.transferTitle(titleId, nextOwner);
         expectedOwner[titleId] = nextOwner;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function setRisk(uint256 titleSeed, bool atRisk) external {
@@ -628,6 +632,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         titles.setTitleRisk(titleId, atRisk);
         expectedAtRisk[titleId] = atRisk;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function setLocation(uint256 titleSeed, uint256 locationSeed) external {
@@ -636,6 +641,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         bytes32 locationId = _hash("updated-location", locationSeed);
         titles.setTitleLocation(titleId, locationId);
         expectedLocation[titleId] = locationId;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function setSettlementOperator(uint256 operatorSeed) external {
@@ -656,6 +662,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         VM.prank(expectedSettlementOperator);
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
         expectedOwner[titleId] = nextOwner;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function adversaryCreateTitle(uint256 seed) external {
@@ -810,7 +817,7 @@ contract TitleRegistryInvariantTest is Test {
             assertEq(title.transferable, handler.expectedTransferable(titleId));
             assertEq(title.atRisk, handler.expectedAtRisk(titleId));
             assertTrue(title.active);
-            assertGe(title.updatedAt, title.createdAt);
+            assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
             assertEq(
                 keccak256(
                     abi.encode(
@@ -1258,6 +1265,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedLocation;
     mapping(bytes32 => bytes32) public expectedManifest;
     mapping(bytes32 => uint64) public expectedCreatedAt;
+    mapping(bytes32 => uint64) public expectedUpdatedAt;
     mapping(bytes32 => address) public expectedOwner;
     mapping(bytes32 => bool) public expectedTransferable;
     mapping(bytes32 => bool) public expectedAtRisk;
@@ -1329,6 +1337,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedLocation[titleId] = locationId;
         expectedManifest[titleId] = manifestHash;
         expectedCreatedAt[titleId] = title.createdAt;
+        expectedUpdatedAt[titleId] = title.updatedAt;
         expectedOwner[titleId] = owner;
         expectedTransferable[titleId] = transferable;
         expectedAtRisk[titleId] = false;
@@ -1339,6 +1348,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         titles.setTitleRisk(titleId, atRisk);
         expectedAtRisk[titleId] = atRisk;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function recordGovernanceSettlement(uint256 seed) external {
@@ -1368,6 +1378,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
         expectedOwner[titleId] = nextOwner;
         titleLastSettlementId[titleId] = settlementId;
+        expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
 
     function adversarySetValidator(uint256 validatorSeed) external {
@@ -1692,7 +1703,13 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             assertEq(title.locationId, handler.expectedLocation(titleId));
             assertEq(title.manifestHash, handler.expectedManifest(titleId));
             assertEq(title.createdAt, handler.expectedCreatedAt(titleId));
-            assertGe(title.updatedAt, title.createdAt);
+            assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
+
+            bytes32 settlementId = handler.titleLastSettlementId(titleId);
+            if (settlementId != bytes32(0)) {
+                CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+                assertGe(title.updatedAt, settlement.recordedAt);
+            }
         }
     }
 

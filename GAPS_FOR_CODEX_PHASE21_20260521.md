@@ -43,6 +43,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so the broader hostile/hardcore transport families are required by local validation and replay-storage handoff counts stay aligned.
 - Remaining evidence gap after this pass: real relay/matchmaking/session hosting, production transport/auth, live validator replay services, anti-cheat service deployment, settlement execution, and real PvP/co-op/high-risk multiplayer tests remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Title Timestamp Invariant Tightening
+
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so both the standalone `TitleRegistryInvariantHandler` and the cross-contract `SettlementTitleIntegrationInvariantHandler` now snapshot exact `updatedAt` values after title creation, owner transfer, risk mutation, location mutation, and settlement-backed transfer instead of only allowing loose `updatedAt >= createdAt` drift.
+- Tightened `invariant_titleRecordsRemainSelfConsistent` and `invariant_crossContractTitleIdentityFieldsRemainStable` to require those exact tracked timestamps, and to prove settlement-backed title transfers never regress below the referenced settlement record's `recordedAt`.
+- `rtk npm run test:contracts` remains green with 48 Foundry tests, including the deeper title chronology coverage inside the shared settlement/title state machine.
+- Remaining evidence gap after this pass: formal external review, deeper adversarial/cross-contract invariant expansion, audit evidence, production key custody, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Governance Proposal Clock Invariant Tightening
 
 - Extended `chain/contracts/test/RegistryInvariant.t.sol` so `GovernanceProposalRegistryInvariantHandler` tracks exact `createdAt`, `votingStartsAt`, and `votingEndsAt` values for every successful proposal creation instead of only deriving vote totals and status.
