@@ -429,7 +429,7 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 		"route_order": route_order,
 		"named_controls": focus_order,
 		"controls": controls,
-		"min_touch_target_px": 44,
+		"min_touch_target_px": 48,
 		"localization_keys": [
 			"phase21.gameplay_flow.nav.world",
 			"phase21.gameplay_flow.nav.combat",
@@ -912,7 +912,7 @@ func build_high_risk_confirmation_flow(session_type: String, provided_confirmati
 		"accessibility": {
 			"focus_order": ["HighRiskWarningLabel", "HighRiskConfirmButton", "HighRiskCancelButton"],
 			"color_only_indicators_allowed": false,
-			"min_touch_target_px": 44,
+			"min_touch_target_px": 48,
 			"confirmation_text_required": true
 		}
 	}
@@ -943,7 +943,7 @@ func ui_accessibility_snapshot() -> Dictionary:
 		"theme_family": application.get("theme_family", ""),
 		"theme_applied_to_controls": application.get("theme_applied_to_controls", false),
 		"authority_warning_visible": _authority_label.text.contains("NOT_CANONICAL"),
-		"touch_minimum_px": 44,
+		"touch_minimum_px": 48,
 		"authority": "CLIENT_UI_ACCESSIBILITY_SMOKE_ONLY"
 	}
 
@@ -1132,7 +1132,7 @@ func _accessibility_surface(surface_id: String, phase: String, mount_status: Str
 		"controller_navigation": controller_navigation,
 		"semantic_roles_ok": semantic_role_failures.is_empty(),
 		"semantic_role_failures": semantic_role_failures,
-		"min_touch_target_px": 44,
+		"min_touch_target_px": 48,
 		"surface_hash": _hash({"surface_id": surface_id, "controls": controls, "mount_status": mount_status})
 	}
 
@@ -1351,7 +1351,7 @@ func _rendered_layout_profile(viewport: Dictionary) -> Dictionary:
 			"width": available_width,
 			"height": height
 		}
-		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= 44
+		var min_touch_ok: bool = not bool(spec.get("interactive", false)) or height >= int(spec.get("min_height", 44))
 		var text_fits: bool = _text_fits_control(spec, available_width, height, text_scale)
 		var scroll_content := bool(spec.get("scroll_content", false))
 		var within_viewport: bool = scroll_content or compact_scroll_mode or (int(bounds.get("y", 0)) >= safe_top and int(bounds.get("y", 0)) + int(bounds.get("height", 0)) <= available_height + safe_top)
@@ -1401,26 +1401,26 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "GameplayFlowTitleLabel", "text_key": _title_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "GameplayFlowAuthorityLabel", "text_key": _authority_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "GameplayFlowStatusLabel", "text_key": _flow_label.text, "interactive": false, "min_height": 28},
-		{"control_name": "WorldNavButton", "text_key": _nav_world_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "CombatNavButton", "text_key": _nav_combat_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "ProgressionNavButton", "text_key": _nav_progression_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "SettlementNavButton", "text_key": _nav_settlement_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "WorldNavButton", "text_key": _nav_world_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "CombatNavButton", "text_key": _nav_combat_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "ProgressionNavButton", "text_key": _nav_progression_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "SettlementNavButton", "text_key": _nav_settlement_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
-		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 44},
-		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 44},
+		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "WorldSectionLabel", "text_key": _world_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "WorldSectionActionButton", "text_key": _world_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "WorldSectionActionButton", "text_key": _world_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "CombatSectionLabel", "text_key": _combat_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "CombatSectionActionButton", "text_key": _combat_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "CombatSectionActionButton", "text_key": _combat_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "ProgressionSectionLabel", "text_key": _progression_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "ProgressionSectionActionButton", "text_key": _progression_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "ProgressionSectionActionButton", "text_key": _progression_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "SettlementSectionLabel", "text_key": _settlement_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "VariantsSectionLabel", "text_key": _variants_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 44, "scroll_content": true},
+		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "TransportStatusLabel", "text_key": _transport_status_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
-		{"control_name": "TransportReviewButton", "text_key": _transport_review_button.text, "interactive": true, "min_height": 44, "scroll_content": true}
+		{"control_name": "TransportReviewButton", "text_key": _transport_review_button.text, "interactive": true, "min_height": 48, "scroll_content": true}
 	]
 
 func _viewport_profiles() -> Array[Dictionary]:
@@ -1889,7 +1889,7 @@ func _navigation_control(control_name: String, localization_key: String, target_
 		"target_section": target_section,
 		"active": target_section == active_section,
 		"enabled": true,
-		"min_touch_target_px": 44,
+		"min_touch_target_px": 48,
 		"canonical_authority": false,
 		"settlement_authority": false
 	}
@@ -2144,78 +2144,78 @@ func _build_ui() -> void:
 	_layout.add_child(_risk_warning_label)
 	_risk_confirm_button = Button.new()
 	_risk_confirm_button.name = "HighRiskConfirmButton"
-	_risk_confirm_button.custom_minimum_size = Vector2(96, 44)
+	_risk_confirm_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_risk_confirm_button)
 	_risk_cancel_button = Button.new()
 	_risk_cancel_button.name = "HighRiskCancelButton"
-	_risk_cancel_button.custom_minimum_size = Vector2(96, 44)
+	_risk_cancel_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_risk_cancel_button)
 	_nav_world_button = Button.new()
 	_nav_world_button.name = "WorldNavButton"
 	_nav_world_button.toggle_mode = true
-	_nav_world_button.custom_minimum_size = Vector2(96, 44)
+	_nav_world_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_world_button)
 	_nav_combat_button = Button.new()
 	_nav_combat_button.name = "CombatNavButton"
 	_nav_combat_button.toggle_mode = true
-	_nav_combat_button.custom_minimum_size = Vector2(96, 44)
+	_nav_combat_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_combat_button)
 	_nav_progression_button = Button.new()
 	_nav_progression_button.name = "ProgressionNavButton"
 	_nav_progression_button.toggle_mode = true
-	_nav_progression_button.custom_minimum_size = Vector2(96, 44)
+	_nav_progression_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_progression_button)
 	_nav_settlement_button = Button.new()
 	_nav_settlement_button.name = "SettlementNavButton"
 	_nav_settlement_button.toggle_mode = true
-	_nav_settlement_button.custom_minimum_size = Vector2(96, 44)
+	_nav_settlement_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_settlement_button)
 	_nav_variants_button = Button.new()
 	_nav_variants_button.name = "VariantNavButton"
 	_nav_variants_button.toggle_mode = true
-	_nav_variants_button.custom_minimum_size = Vector2(96, 44)
+	_nav_variants_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_variants_button)
 	_world_section_label = Label.new()
 	_world_section_label.name = "WorldSectionLabel"
 	_layout.add_child(_world_section_label)
 	_world_section_button = Button.new()
 	_world_section_button.name = "WorldSectionActionButton"
-	_world_section_button.custom_minimum_size = Vector2(96, 44)
+	_world_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_world_section_button)
 	_combat_section_label = Label.new()
 	_combat_section_label.name = "CombatSectionLabel"
 	_layout.add_child(_combat_section_label)
 	_combat_section_button = Button.new()
 	_combat_section_button.name = "CombatSectionActionButton"
-	_combat_section_button.custom_minimum_size = Vector2(96, 44)
+	_combat_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_combat_section_button)
 	_progression_section_label = Label.new()
 	_progression_section_label.name = "ProgressionSectionLabel"
 	_layout.add_child(_progression_section_label)
 	_progression_section_button = Button.new()
 	_progression_section_button.name = "ProgressionSectionActionButton"
-	_progression_section_button.custom_minimum_size = Vector2(96, 44)
+	_progression_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_progression_section_button)
 	_settlement_section_label = Label.new()
 	_settlement_section_label.name = "SettlementSectionLabel"
 	_layout.add_child(_settlement_section_label)
 	_settlement_section_button = Button.new()
 	_settlement_section_button.name = "SettlementSectionActionButton"
-	_settlement_section_button.custom_minimum_size = Vector2(96, 44)
+	_settlement_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_settlement_section_button)
 	_variants_section_label = Label.new()
 	_variants_section_label.name = "VariantsSectionLabel"
 	_layout.add_child(_variants_section_label)
 	_variants_section_button = Button.new()
 	_variants_section_button.name = "VariantsSectionActionButton"
-	_variants_section_button.custom_minimum_size = Vector2(96, 44)
+	_variants_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_variants_section_button)
 	_transport_status_label = Label.new()
 	_transport_status_label.name = "TransportStatusLabel"
 	_layout.add_child(_transport_status_label)
 	_transport_review_button = Button.new()
 	_transport_review_button.name = "TransportReviewButton"
-	_transport_review_button.custom_minimum_size = Vector2(160, 44)
+	_transport_review_button.custom_minimum_size = Vector2(160, 48)
 	_layout.add_child(_transport_review_button)
 	combat_view = CombatView.new()
 	combat_view.name = "IntegratedCombatView"

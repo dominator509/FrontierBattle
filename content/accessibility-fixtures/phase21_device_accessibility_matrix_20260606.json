@@ -6,6 +6,7 @@
   "settlementAuthority": false,
   "certificationAuthority": false,
   "sourceSurfaceMatrix": "phase21.accessibility_surface_matrix.v1",
+  "sourceSurfaceMatrixPath": "content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json",
   "requiredDeviceFamilies": ["mobile", "desktop", "web"],
   "requiredAssistiveFeatures": [
     "screen_reader_labels",

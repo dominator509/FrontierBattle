@@ -4,6 +4,8 @@ import { pathToFileURL } from "node:url";
 
 export const PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH =
   "content/accessibility-fixtures/phase21_device_accessibility_matrix_20260606.json";
+export const PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH =
+  "content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json";
 
 export const PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS = [
   "phase09_gui_update_overlay",
@@ -36,6 +38,7 @@ export interface Phase21DeviceAccessibilityMatrix {
   settlementAuthority: false;
   certificationAuthority: false;
   sourceSurfaceMatrix: string;
+  sourceSurfaceMatrixPath?: string;
   requiredDeviceFamilies: string[];
   requiredAssistiveFeatures: string[];
   certificationBoundary: {
@@ -45,6 +48,51 @@ export interface Phase21DeviceAccessibilityMatrix {
     clientCanSelfCertify: boolean;
   };
   deviceProfiles: Phase21DeviceAccessibilityProfile[];
+}
+
+export interface Phase21AccessibilitySurfaceMatrix {
+  schema_version: "phase21.accessibility_surface_matrix.v1";
+  authority: "LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION";
+  canonical_authority: false;
+  settlement_authority: false;
+  surface_count: number;
+  control_count: number;
+  interactive_control_count: number;
+  surfaces: Phase21AccessibilitySurface[];
+  all_screen_reader_labels_ok: boolean;
+  all_controller_navigation_ok: boolean;
+  all_semantic_roles_ok: boolean;
+  all_non_authoritative: boolean;
+  certification_status: string;
+}
+
+export interface Phase21AccessibilitySurface {
+  surface_id: string;
+  phase: string;
+  mount_status: string;
+  scaffold_validated: boolean;
+  canonical_authority: false;
+  settlement_authority: false;
+  named_controls: string[];
+  control_count: number;
+  interactive_control_count: number;
+  screen_reader: {
+    label_count: number;
+    missing_labels: string[];
+    all_labels_non_empty: boolean;
+    announces_authority_boundary: boolean;
+    color_only_indicators_allowed: boolean;
+  };
+  controller_navigation: {
+    input_modes: string[];
+    expected_focus_order: string[];
+    interactive_control_count: number;
+    controller_navigation_ok: boolean;
+    requires_platform_device_qa: boolean;
+  };
+  semantic_roles_ok: boolean;
+  semantic_role_failures: string[];
+  min_touch_target_px: number;
 }
 
 export interface Phase21DeviceAccessibilityProfile {
@@ -105,6 +153,9 @@ export interface Phase21DeviceAccessibilityMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  sourceSurfaceMatrixPath?: string;
+  sourceSurfaceMatrixHash?: string;
+  sourceSurfaceCoverageCount?: number;
 }
 
 export function parsePhase21DeviceAccessibilityMatrix(text: string): Phase21DeviceAccessibilityMatrix {
@@ -115,9 +166,19 @@ export function parsePhase21DeviceAccessibilityMatrix(text: string): Phase21Devi
   return parsed;
 }
 
+export function parsePhase21AccessibilitySurfaceMatrix(text: string): Phase21AccessibilitySurfaceMatrix {
+  const parsed = JSON.parse(text) as Phase21AccessibilitySurfaceMatrix;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("accessibility_surface_matrix_json_not_object");
+  }
+  return parsed;
+}
+
 export function evaluatePhase21DeviceAccessibilityMatrix(
   matrix: Phase21DeviceAccessibilityMatrix,
   matrixPath = PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+  sourceSurfaceMatrix?: Phase21AccessibilitySurfaceMatrix,
+  sourceSurfaceMatrixPath = PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
 ): Phase21DeviceAccessibilityMatrixReport {
   const blockers: string[] = [];
   const warnings: string[] = [];
@@ -135,6 +196,8 @@ export function evaluatePhase21DeviceAccessibilityMatrix(
   else checks.push("matrix_not_certification");
   if (matrix.sourceSurfaceMatrix !== "phase21.accessibility_surface_matrix.v1") blockers.push("matrix_source_surface_invalid");
   else checks.push("matrix_source_surface_declared");
+  if (!matrix.sourceSurfaceMatrixPath) blockers.push("matrix_source_surface_path_missing");
+  else checks.push("matrix_source_surface_path_declared");
   if (matrix.certificationBoundary?.platformAccessibilityCertificationRequired !== true) {
     blockers.push("matrix_missing_platform_certification_boundary");
   }
@@ -165,7 +228,15 @@ export function evaluatePhase21DeviceAccessibilityMatrix(
   if (duplicateProfiles.length > 0) blockers.push("matrix_duplicate_profile_ids");
   else checks.push("matrix_profile_ids_unique");
 
-  const profileReports = profiles.map(evaluateProfile);
+  let sourceSurfaceCoverageCount = 0;
+  if (!sourceSurfaceMatrix) {
+    blockers.push("matrix_source_surface_fixture_missing");
+  } else {
+    validateSourceSurfaceMatrix(sourceSurfaceMatrix, blockers, checks);
+    sourceSurfaceCoverageCount = Array.isArray(sourceSurfaceMatrix.surfaces) ? sourceSurfaceMatrix.surfaces.length : 0;
+  }
+
+  const profileReports = profiles.map((profile) => evaluateProfile(profile, sourceSurfaceMatrix));
   if (profileReports.some((report) => report.blockers.length > 0)) blockers.push("matrix_profile_blockers_present");
   else checks.push("matrix_profiles_validated");
 
@@ -191,6 +262,9 @@ export function evaluatePhase21DeviceAccessibilityMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+    sourceSurfaceMatrixPath,
+    sourceSurfaceMatrixHash: sourceSurfaceMatrix ? stableHash(sourceSurfaceMatrix) : undefined,
+    sourceSurfaceCoverageCount,
   };
 }
 
@@ -209,9 +283,16 @@ export async function runPhase21DeviceAccessibilityMatrixCli(
   const stdout = io.stdout ?? ((text) => process.stdout.write(text));
   const stderr = io.stderr ?? ((text) => process.stderr.write(text));
   const matrixPath = input.matrixPath ?? PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH;
+  const sourceSurfaceMatrixPath = input.sourceSurfaceMatrixPath ?? PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH;
   try {
     const matrix = parsePhase21DeviceAccessibilityMatrix(await readText(matrixPath));
-    const report = evaluatePhase21DeviceAccessibilityMatrix(matrix, matrixPath);
+    const sourceSurfaceMatrix = parsePhase21AccessibilitySurfaceMatrix(await readText(sourceSurfaceMatrixPath));
+    const report = evaluatePhase21DeviceAccessibilityMatrix(
+      matrix,
+      matrixPath,
+      sourceSurfaceMatrix,
+      sourceSurfaceMatrixPath,
+    );
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -236,6 +317,7 @@ export async function runPhase21DeviceAccessibilityMatrixCli(
       blockers: [`device_accessibility_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
+      sourceSurfaceMatrixPath,
     };
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
@@ -245,7 +327,10 @@ export async function runPhase21DeviceAccessibilityMatrixCli(
   }
 }
 
-function evaluateProfile(profile: Phase21DeviceAccessibilityProfile): Phase21DeviceAccessibilityProfileReport {
+function evaluateProfile(
+  profile: Phase21DeviceAccessibilityProfile,
+  sourceSurfaceMatrix?: Phase21AccessibilitySurfaceMatrix,
+): Phase21DeviceAccessibilityProfileReport {
   const blockers: string[] = [];
   const checks: string[] = [];
   const coveredSurfaces = Array.isArray(profile.coveredSurfaceIds) ? profile.coveredSurfaceIds : [];
@@ -280,6 +365,43 @@ function evaluateProfile(profile: Phase21DeviceAccessibilityProfile): Phase21Dev
   if (profile.localSmokeEvidence?.allLabelsNonEmpty !== true) blockers.push("profile_labels_not_proven");
   if (profile.localSmokeEvidence?.colorOnlyIndicatorsAllowed !== false) blockers.push("profile_allows_color_only_indicators");
   if (profile.localSmokeEvidence?.authorityWarningVisible !== true) blockers.push("profile_authority_warning_not_visible");
+  if (sourceSurfaceMatrix) {
+    const sourceSurfaces = new Map(sourceSurfaceMatrix.surfaces.map((surface) => [surface.surface_id, surface]));
+    const missingSourceSurfaces = coveredSurfaces.filter((surfaceId) => !sourceSurfaces.has(surfaceId));
+    if (missingSourceSurfaces.length > 0) blockers.push("profile_source_surface_missing");
+    else checks.push("profile_source_surfaces_present");
+
+    const coveredSourceSurfaces = coveredSurfaces
+      .map((surfaceId) => sourceSurfaces.get(surfaceId))
+      .filter((surface): surface is Phase21AccessibilitySurface => surface !== undefined);
+    if (coveredSourceSurfaces.some((surface) => surface.screen_reader.all_labels_non_empty !== true)) {
+      blockers.push("profile_surface_screen_reader_labels_not_proven");
+    } else {
+      checks.push("profile_surface_screen_reader_labels_valid");
+    }
+    if (coveredSourceSurfaces.some((surface) => surface.semantic_roles_ok !== true)) {
+      blockers.push("profile_surface_semantic_roles_not_proven");
+    } else {
+      checks.push("profile_surface_semantic_roles_valid");
+    }
+    const interactiveTouchSurfaces = coveredSourceSurfaces.filter((surface) => surface.interactive_control_count > 0);
+    if (interactiveTouchSurfaces.some((surface) => surface.min_touch_target_px < profile.minimumTouchTargetPx)) {
+      blockers.push("profile_surface_touch_target_below_matrix_minimum");
+    } else {
+      checks.push("profile_surface_touch_targets_valid");
+    }
+    if (profile.controllerNavigationRequired) {
+      const controllerRequiredSurfaces = coveredSourceSurfaces.filter((surface) => surface.interactive_control_count > 0);
+      if (
+        controllerRequiredSurfaces.length === 0
+        || controllerRequiredSurfaces.some((surface) => surface.controller_navigation.controller_navigation_ok !== true)
+      ) {
+        blockers.push("profile_surface_controller_navigation_not_proven");
+      } else {
+        checks.push("profile_surface_controller_navigation_valid");
+      }
+    }
+  }
   if (blockers.length === 0) checks.push("profile_local_smoke_evidence_valid");
 
   return {
@@ -294,13 +416,49 @@ function evaluateProfile(profile: Phase21DeviceAccessibilityProfile): Phase21Dev
   };
 }
 
-function parseArgs(argv: string[]): { matrixPath?: string; outPath?: string; pretty: boolean } {
-  const parsed: { matrixPath?: string; outPath?: string; pretty: boolean } = { pretty: false };
+function validateSourceSurfaceMatrix(
+  sourceSurfaceMatrix: Phase21AccessibilitySurfaceMatrix,
+  blockers: string[],
+  checks: string[],
+): void {
+  if (sourceSurfaceMatrix.schema_version !== "phase21.accessibility_surface_matrix.v1") {
+    blockers.push("source_surface_matrix_schema_invalid");
+  } else {
+    checks.push("source_surface_matrix_schema_valid");
+  }
+  if (sourceSurfaceMatrix.authority !== "LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION") {
+    blockers.push("source_surface_matrix_authority_invalid");
+  } else {
+    checks.push("source_surface_matrix_authority_local_not_certification");
+  }
+  if (sourceSurfaceMatrix.canonical_authority !== false) blockers.push("source_surface_matrix_claims_canonical_authority");
+  if (sourceSurfaceMatrix.settlement_authority !== false) blockers.push("source_surface_matrix_claims_settlement_authority");
+  if (sourceSurfaceMatrix.all_screen_reader_labels_ok !== true) blockers.push("source_surface_matrix_labels_not_proven");
+  else checks.push("source_surface_matrix_labels_valid");
+  if (sourceSurfaceMatrix.all_controller_navigation_ok !== true) blockers.push("source_surface_matrix_controller_navigation_not_proven");
+  else checks.push("source_surface_matrix_controller_navigation_valid");
+  if (sourceSurfaceMatrix.all_semantic_roles_ok !== true) blockers.push("source_surface_matrix_semantic_roles_not_proven");
+  else checks.push("source_surface_matrix_semantic_roles_valid");
+  if (sourceSurfaceMatrix.all_non_authoritative !== true) blockers.push("source_surface_matrix_authority_boundary_not_proven");
+  else checks.push("source_surface_matrix_authority_boundary_valid");
+  const surfaceIds = new Set((sourceSurfaceMatrix.surfaces ?? []).map((surface) => surface.surface_id));
+  const missingSurfaceIds = PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.filter((surfaceId) => !surfaceIds.has(surfaceId));
+  if (missingSurfaceIds.length > 0) blockers.push("source_surface_matrix_missing_required_surfaces");
+  else checks.push("source_surface_matrix_required_surfaces_present");
+}
+
+function parseArgs(
+  argv: string[],
+): { matrixPath?: string; sourceSurfaceMatrixPath?: string; outPath?: string; pretty: boolean } {
+  const parsed: { matrixPath?: string; sourceSurfaceMatrixPath?: string; outPath?: string; pretty: boolean } = { pretty: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = argv[i + 1];
     if (arg === "--matrix") {
       parsed.matrixPath = value;
+      i += 1;
+    } else if (arg === "--surface-matrix") {
+      parsed.sourceSurfaceMatrixPath = value;
       i += 1;
     } else if (arg === "--out") {
       parsed.outPath = value;
@@ -308,7 +466,9 @@ function parseArgs(argv: string[]): { matrixPath?: string; outPath?: string; pre
     } else if (arg === "--pretty") {
       parsed.pretty = true;
     } else if (arg === "--help" || arg === "-h") {
-      throw new Error("usage: npm run accessibility:device-matrix -- --matrix <matrix.json> [--out report.json] [--pretty]");
+      throw new Error(
+        "usage: npm run accessibility:device-matrix -- --matrix <matrix.json> [--surface-matrix source.json] [--out report.json] [--pretty]",
+      );
     } else {
       throw new Error(`unknown_arg:${arg}`);
     }

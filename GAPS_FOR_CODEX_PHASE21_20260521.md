@@ -22,6 +22,20 @@
 - Internal executable update: editor fixture library validation now runs through AJV JSON-schema checks and is included in schema fixture matrix coverage.
 - Documentation action: this section now serves as the active handoff point for gap reconciliation review; historical file sections remain read-only provenance.
 
+## Latest Local Implementation Delta - 2026-06-16 Phase 21 Accessibility Surface Matrix Binding
+
+- Added `content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json` as the source-of-record local accessibility surface matrix for the mounted gameplay surfaces already exercised in the Godot runtime.
+- Extended `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts` so the device accessibility validator now binds profile checks to source-surface controller navigation, screen-reader label coverage, semantic-role coverage, interactive touch-target minimums, and deterministic source-matrix hashing.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so the new surface matrix, validator hooks, and blocker paths are covered in both Vitest and static Phase 21 validation.
+- Tightened `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` interactive control sizing and exported accessibility metadata so touch-heavy gameplay-flow controls now report against the same local accessibility surface expectations as the validation fixtures.
+- Remaining evidence gap after this pass: real-device accessibility QA, controller certification, platform/store accessibility review, signed export approval, and final external compliance evidence remain external and are not claimed by this local validation pass.
+
+## Latest Local Implementation Delta - 2026-06-16 Settlement Validator Attribution Property Coverage
+
+- Extended `chain/contracts/test/SettlementRegistry.t.sol` so Foundry now proves an approved validator cannot spoof governance or another validator through the `SettlementRegistry` validator field.
+- Added governance fallback coverage for `validator == address(0)` and governance-authored settlement attribution to an approved validator, reducing the active Phase 21 contract-depth gap around settlement authority attribution.
+- Remaining evidence gap after this pass: formal external review, deeper cross-contract invariant expansion, audit evidence, production key custody, and production release approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

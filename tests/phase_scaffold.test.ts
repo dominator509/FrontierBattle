@@ -519,7 +519,9 @@ import {
   type Phase17EditorContentPack,
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
 import {
+  PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
   evaluatePhase21DeviceAccessibilityMatrix,
+  parsePhase21AccessibilitySurfaceMatrix,
   parsePhase21DeviceAccessibilityMatrix,
   PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
   PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS,
@@ -2592,7 +2594,15 @@ describe("Phase scaffold authority boundaries", () => {
     const matrix = parsePhase21DeviceAccessibilityMatrix(
       readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
     );
-    const report = evaluatePhase21DeviceAccessibilityMatrix(matrix);
+    const sourceSurfaceMatrix = parsePhase21AccessibilitySurfaceMatrix(
+      readFileSync(PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase21DeviceAccessibilityMatrix(
+      matrix,
+      PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+      sourceSurfaceMatrix,
+      PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+    );
 
     expect(report).toMatchObject({
       schemaVersion: "phase21.device_accessibility_matrix_check.v1",
@@ -2604,13 +2614,18 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       missingDeviceFamilies: [],
       missingAssistiveFeatures: [],
+      sourceSurfaceMatrixPath: PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+      sourceSurfaceCoverageCount: PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.length,
     });
     expect(report.coveredDeviceFamilies.sort()).toEqual([...PHASE21_REQUIRED_DEVICE_FAMILIES].sort());
     expect(report.coveredAssistiveFeatures).toEqual(expect.arrayContaining([...PHASE21_REQUIRED_ASSISTIVE_FEATURES]));
     expect(report.deviceProfileCount).toBeGreaterThanOrEqual(4);
     expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.length);
     expect(report.checks).toContain("matrix_profiles_validated");
+    expect(report.checks).toContain("source_surface_matrix_controller_navigation_valid");
+    expect(report.checks).toContain("source_surface_matrix_required_surfaces_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.sourceSurfaceMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     for (const profileReport of report.profileReports) {
       expect(profileReport.blockers).toEqual([]);
       expect(profileReport.missingSurfaceIds).toEqual([]);
@@ -2622,10 +2637,13 @@ describe("Phase scaffold authority boundaries", () => {
     const matrix = parsePhase21DeviceAccessibilityMatrix(
       readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
     );
+    const sourceSurfaceMatrix = parsePhase21AccessibilitySurfaceMatrix(
+      readFileSync(PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH, "utf8"),
+    );
     const missingFamilyReport = evaluatePhase21DeviceAccessibilityMatrix({
       ...matrix,
       deviceProfiles: matrix.deviceProfiles.filter((profile) => profile.deviceFamily !== "web"),
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(missingFamilyReport.status).toBe("blocked");
     expect(missingFamilyReport.blockers).toContain("matrix_missing_device_families");
     expect(missingFamilyReport.missingDeviceFamilies).toContain("web");
@@ -2634,7 +2652,7 @@ describe("Phase scaffold authority boundaries", () => {
       ...matrix,
       certificationAuthority: true as false,
       certificationBoundary: { ...matrix.certificationBoundary, clientCanSelfCertify: true },
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(unsafeCertificationReport.status).toBe("blocked");
     expect(unsafeCertificationReport.blockers).toContain("matrix_claims_certification_authority");
     expect(unsafeCertificationReport.blockers).toContain("matrix_allows_client_self_certification");
@@ -2650,23 +2668,59 @@ describe("Phase scaffold authority boundaries", () => {
         },
         ...matrix.deviceProfiles.slice(1),
       ],
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(missingSurfaceReport.status).toBe("blocked");
     expect(missingSurfaceReport.blockers).toContain("matrix_profile_blockers_present");
     expect(missingSurfaceReport.profileReports[0].blockers).toContain("profile_missing_surface_coverage");
+
+    const brokenSourceSurfaceReport = evaluatePhase21DeviceAccessibilityMatrix(
+      matrix,
+      PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+      {
+        ...sourceSurfaceMatrix,
+        all_controller_navigation_ok: false,
+        surfaces: sourceSurfaceMatrix.surfaces.map((surface) =>
+          surface.surface_id === "phase21_gameplay_flow"
+            ? {
+                ...surface,
+                controller_navigation: {
+                  ...surface.controller_navigation,
+                  controller_navigation_ok: false,
+                },
+              }
+            : surface,
+        ),
+      },
+      PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+    );
+    expect(brokenSourceSurfaceReport.status).toBe("blocked");
+    expect(brokenSourceSurfaceReport.blockers).toContain("source_surface_matrix_controller_navigation_not_proven");
+    expect(brokenSourceSurfaceReport.blockers).toContain("matrix_profile_blockers_present");
+    expect(
+      brokenSourceSurfaceReport.profileReports.find((profile) => profile.profileId === "windows_desktop_keyboard_controller_narrator")?.blockers,
+    ).toContain("profile_surface_controller_navigation_not_proven");
   });
 
   it("runs the Phase 21 device accessibility matrix CLI", async () => {
     const output: string[] = [];
-    const report = await runPhase21DeviceAccessibilityMatrixCli(["--matrix", PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH], {
-      stdout: (text) => output.push(text),
-      stderr: (text) => output.push(text),
-    });
+    const report = await runPhase21DeviceAccessibilityMatrixCli(
+      [
+        "--matrix",
+        PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+        "--surface-matrix",
+        PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+      ],
+      {
+        stdout: (text) => output.push(text),
+        stderr: (text) => output.push(text),
+      },
+    );
 
     expect(report.status).toBe("passed");
     expect(output.join("")).toContain("phase21.device_accessibility_matrix_check.v1");
     expect(output.join("")).toContain("phase21_device_accessibility_matrix_20260606");
     expect(output.join("")).toContain("matrix_not_certification");
+    expect(output.join("")).toContain("phase21_accessibility_surface_matrix_20260616.json");
   });
 
   it("validates Phase 21 manifest trust records across GUI, visual, canon, and content manifests", async () => {

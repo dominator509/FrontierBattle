@@ -113,6 +113,39 @@ contract SettlementRegistryTest is Test {
         settlements.recordSettlement(debitInput, debitDeltas);
     }
 
+    function testSettlementEnforcesValidatorAttributionAndGovernanceFallback() public {
+        CanonicalTypes.BalanceDelta[] memory validatorDeltas = _singleCreditDelta(ALICE, 10, "validator-attribution");
+        SettlementRegistry.SettlementInput memory spoofedInput =
+            _input(_finalBalanceRoot(validatorDeltas, new uint256[](1)), "validator-spoof");
+        spoofedInput.validator = address(this);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.ValidatorNotApproved.selector, address(this))
+        );
+        settlements.recordSettlement(spoofedInput, validatorDeltas);
+
+        SettlementRegistry.SettlementInput memory governanceSelfInput =
+            _input(_finalBalanceRoot(validatorDeltas, new uint256[](1)), "governance-self");
+        governanceSelfInput.validator = address(0);
+        governanceSelfInput.sessionId = keccak256("governance-self-session");
+
+        bytes32 governanceSettlementId = settlements.recordSettlement(governanceSelfInput, validatorDeltas);
+        CanonicalTypes.SettlementRecord memory governanceRecord = settlements.getSettlement(governanceSettlementId);
+        assertEq(governanceRecord.validator, address(this));
+
+        CanonicalTypes.BalanceDelta[] memory governanceApprovedDeltas =
+            _singleCreditDelta(BOB, 12, "governance-approved-validator");
+        uint256[] memory startingBalances = new uint256[](1);
+        SettlementRegistry.SettlementInput memory governanceApprovedInput =
+            _input(_finalBalanceRoot(governanceApprovedDeltas, startingBalances), "governance-approved");
+        governanceApprovedInput.sessionId = keccak256("governance-approved-session");
+
+        bytes32 approvedSettlementId = settlements.recordSettlement(governanceApprovedInput, governanceApprovedDeltas);
+        CanonicalTypes.SettlementRecord memory approvedRecord = settlements.getSettlement(approvedSettlementId);
+        assertEq(approvedRecord.validator, VALIDATOR);
+    }
+
     function testSettlementRejectsDuplicateAndZeroParticipants() public {
         CanonicalTypes.BalanceDelta[] memory deltas = _singleCreditDelta(ALICE, 10, "participant-guards");
         SettlementRegistry.SettlementInput memory duplicateParticipantInput =

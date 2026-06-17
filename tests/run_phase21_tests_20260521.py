@@ -590,6 +590,8 @@ device_accessibility_matrix = (ROOT / 'content/accessibility-fixtures/phase21_de
 for term in [
     'phase21.device_accessibility_matrix.v1',
     'LOCAL_DEVICE_ACCESSIBILITY_MATRIX_NOT_CERTIFICATION',
+    'sourceSurfaceMatrixPath',
+    'phase21_accessibility_surface_matrix_20260616.json',
     'screen_reader_labels',
     'high_contrast',
     'scaled_text',
@@ -600,10 +602,26 @@ for term in [
 ]:
     assert term in device_accessibility_matrix, f'device accessibility matrix missing term: {term}'
 
+accessibility_surface_matrix = (ROOT / 'content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json').read_text(encoding='utf-8')
+for term in [
+    'phase21.accessibility_surface_matrix.v1',
+    'LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION',
+    'phase21_gameplay_flow',
+    'phase21_origin_production',
+    'controller_navigation_ok',
+    'all_screen_reader_labels_ok',
+    'all_semantic_roles_ok',
+]:
+    assert term in accessibility_surface_matrix, f'accessibility surface matrix missing term: {term}'
+
 device_accessibility_tool = (ROOT / 'tools/accessibility/phase21_device_accessibility_matrix_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.device_accessibility_matrix_check.v1',
     'non_canonical_device_accessibility_matrix_validator',
+    'PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH',
+    'parsePhase21AccessibilitySurfaceMatrix',
+    'source_surface_matrix_controller_navigation_not_proven',
+    'profile_surface_controller_navigation_not_proven',
     'matrix_missing_device_families',
     'matrix_missing_assistive_features',
     'matrix_profile_blockers_present',
