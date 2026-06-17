@@ -867,8 +867,10 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedFinalBalanceRoot;
     mapping(bytes32 => bytes32) public expectedValidatorEvidence;
     mapping(bytes32 => address) public expectedValidator;
+    mapping(bytes32 => uint64) public expectedRecordedAt;
     mapping(bytes32 => uint256) public expectedParticipantCount;
     mapping(bytes32 => uint256) public expectedBalanceDeltaCount;
+    mapping(bytes32 => bytes32) public expectedEvidenceUriHash;
     mapping(bytes32 => mapping(address => bool)) public expectedParticipant;
     mapping(bytes32 => address) public expectedParticipantA;
     mapping(bytes32 => address) public expectedParticipantB;
@@ -984,6 +986,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     )
         internal
     {
+        CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
         settlementIds.push(settlementId);
         expectedKind[settlementId] = input.kind;
         expectedSession[settlementId] = input.sessionId;
@@ -996,8 +999,10 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         expectedFinalBalanceRoot[settlementId] = input.finalBalanceRoot;
         expectedValidatorEvidence[settlementId] = input.validatorEvidenceHash;
         expectedValidator[settlementId] = actualValidator;
+        expectedRecordedAt[settlementId] = settlement.recordedAt;
         expectedParticipantCount[settlementId] = input.participants.length;
         expectedBalanceDeltaCount[settlementId] = deltas.length;
+        expectedEvidenceUriHash[settlementId] = keccak256(bytes(input.evidenceUri));
         expectedSessionSettled[input.sessionId] = true;
         expectedParticipantA[settlementId] = input.participants[0];
         expectedParticipantB[settlementId] = input.participants[1];
@@ -1164,9 +1169,10 @@ contract SettlementRegistryInvariantTest is Test {
                 handler.expectedValidatorEvidence(settlementId)
             );
             assertEq(settlement.validator, handler.expectedValidator(settlementId));
+            assertEq(settlement.recordedAt, handler.expectedRecordedAt(settlementId));
             assertEq(settlement.participantCount, handler.expectedParticipantCount(settlementId));
             assertEq(settlement.balanceDeltaCount, handler.expectedBalanceDeltaCount(settlementId));
-            assertTrue(settlement.recordedAt > 0);
+            assertEq(keccak256(bytes(settlement.evidenceUri)), handler.expectedEvidenceUriHash(settlementId));
             assertTrue(settlement.sessionId != bytes32(0));
             assertTrue(settlement.commandLogHash != bytes32(0));
             assertTrue(settlement.replayHash != bytes32(0));
