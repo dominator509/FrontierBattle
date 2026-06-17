@@ -1214,6 +1214,9 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint256) public expectedYesVotes;
     mapping(bytes32 => uint256) public expectedNoVotes;
     mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
+    mapping(bytes32 => uint64) public expectedCreatedAt;
+    mapping(bytes32 => uint64) public expectedVotingStartsAt;
+    mapping(bytes32 => uint64) public expectedVotingEndsAt;
     mapping(bytes32 => bool) public handlerVoted;
 
     uint256 public unauthorizedMutationSuccesses;
@@ -1242,6 +1245,9 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         expectedManifest[proposalId] = manifest;
         expectedSalt[proposalId] = salt;
         expectedStatus[proposalId] = CanonicalTypes.CanonStatus.Proposed;
+        expectedCreatedAt[proposalId] = uint64(block.timestamp);
+        expectedVotingStartsAt[proposalId] = votingStartsAt;
+        expectedVotingEndsAt[proposalId] = votingEndsAt;
     }
 
     function castVote(uint256 proposalSeed, bool supportVote, uint256 weight) external {
@@ -1423,7 +1429,9 @@ contract GovernanceProposalRegistryInvariantTest is Test {
             assertEq(proposal.manifestHash, handler.expectedManifest(proposalId));
             assertTrue(proposal.manifestHash != bytes32(0));
             assertEq(proposal.proposer, address(handler));
-            assertLe(proposal.votingStartsAt, proposal.votingEndsAt);
+            assertEq(proposal.createdAt, handler.expectedCreatedAt(proposalId));
+            assertEq(proposal.votingStartsAt, handler.expectedVotingStartsAt(proposalId));
+            assertEq(proposal.votingEndsAt, handler.expectedVotingEndsAt(proposalId));
             assertEq(proposal.yesVotes, handler.expectedYesVotes(proposalId));
             assertEq(proposal.noVotes, handler.expectedNoVotes(proposalId));
             assertEq(uint256(proposal.status), uint256(handler.expectedStatus(proposalId)));

@@ -43,6 +43,12 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so the broader hostile/hardcore transport families are required by local validation and replay-storage handoff counts stay aligned.
 - Remaining evidence gap after this pass: real relay/matchmaking/session hosting, production transport/auth, live validator replay services, anti-cheat service deployment, settlement execution, and real PvP/co-op/high-risk multiplayer tests remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Governance Proposal Clock Invariant Tightening
+
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` so `GovernanceProposalRegistryInvariantHandler` tracks exact `createdAt`, `votingStartsAt`, and `votingEndsAt` values for every successful proposal creation instead of only deriving vote totals and status.
+- Tightened `invariant_proposalRecordsRemainSelfConsistent` to prove proposal clock fields stay byte-for-byte aligned with the handler model under proposal creation, signal voting, governance status mutation, and adversarial invalid-window / duplicate-vote / before-window / after-window attempts.
+- `npm run test:contracts` remains green with 41 Foundry tests, including the tightened governance invariant suite. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
