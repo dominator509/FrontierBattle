@@ -15,6 +15,8 @@ const TRUST_HELPER := preload("res://src/runtime/Phase21LocalManifestTrust_20260
 const PRODUCTION_SCENE_MANIFEST_REPO_PATH := "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json"
 const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json"
 const PHASE18_ADMIN_DASHBOARD_REPO_PATH := "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json"
+const PHASE18_PRIVACY_REQUEST_REPO_PATH := "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json"
+const PHASE18_RETENTION_JOB_REPO_PATH := "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json"
 
 const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.title": "Frontier battle run",
@@ -175,6 +177,7 @@ func run_default_flow() -> Dictionary:
 	var origin_pipeline: Dictionary = origin_production_pipeline_snapshot()
 	var creator_operator_portal: Dictionary = creator_operator_portal_snapshot()
 	var telemetry_admin_dashboard: Dictionary = telemetry_admin_dashboard_snapshot()
+	var telemetry_operations_portal: Dictionary = telemetry_operations_portal_snapshot()
 	var production_scene_handoffs: Dictionary = build_production_scene_handoff_matrix(
 		combat_snapshot,
 		progression_result,
@@ -189,7 +192,8 @@ func run_default_flow() -> Dictionary:
 		settlement_recommendation,
 		settlement_variant_handoffs,
 		creator_operator_portal,
-		telemetry_admin_dashboard
+		telemetry_admin_dashboard,
+		telemetry_operations_portal
 	)
 	var production_workflow: Dictionary = build_production_workflow_matrix()
 	var transport_status: Dictionary = build_transport_status_snapshot()
@@ -218,6 +222,7 @@ func run_default_flow() -> Dictionary:
 		"origin_production_pipeline": origin_pipeline,
 		"creator_operator_portal": creator_operator_portal,
 		"telemetry_admin_dashboard": telemetry_admin_dashboard,
+		"telemetry_operations_portal": telemetry_operations_portal,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -243,6 +248,7 @@ func run_default_flow() -> Dictionary:
 		"origin_production_pipeline": origin_pipeline,
 		"creator_operator_portal": creator_operator_portal,
 		"telemetry_admin_dashboard": telemetry_admin_dashboard,
+		"telemetry_operations_portal": telemetry_operations_portal,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -344,7 +350,8 @@ func build_production_scene_state_snapshot(
 	settlement_recommendation: Dictionary,
 	variant_matrix: Dictionary,
 	creator_operator_portal: Dictionary,
-	telemetry_admin_dashboard: Dictionary
+	telemetry_admin_dashboard: Dictionary,
+	telemetry_operations_portal: Dictionary
 ) -> Dictionary:
 	_build_ui()
 	var sections: Array[Dictionary] = [
@@ -437,7 +444,12 @@ func build_production_scene_state_snapshot(
 				"symbol_artifact_count": telemetry_admin_dashboard.get("symbol_coverage", {}).get("uploaded_artifact_count", 0),
 				"privacy_ready_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("ready_count", 0),
 				"privacy_blocked_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("blocked_count", 0),
-				"dashboard_hash": telemetry_admin_dashboard.get("dashboard_hash", "")
+				"dashboard_hash": telemetry_admin_dashboard.get("dashboard_hash", ""),
+				"operations_status": telemetry_operations_portal.get("status", ""),
+				"export_entry_count": telemetry_operations_portal.get("export_entry_count", 0),
+				"retention_raw_purge_candidate_count": telemetry_operations_portal.get("retention_raw_purge_candidate_count", 0),
+				"retention_group_expired_count": telemetry_operations_portal.get("retention_group_expired_count", 0),
+				"operations_hash": telemetry_operations_portal.get("telemetry_operations_hash", "")
 			}
 		)
 	]
@@ -2504,6 +2516,26 @@ func _load_phase18_admin_dashboard_fixture() -> Dictionary:
 		return {}
 	return parsed
 
+func _load_phase18_privacy_request_fixture() -> Dictionary:
+	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_PRIVACY_REQUEST_REPO_PATH).simplify_path()
+	var fixture_text := FileAccess.get_file_as_string(fixture_path)
+	if fixture_text == "":
+		return {}
+	var parsed = JSON.parse_string(fixture_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
+func _load_phase18_retention_job_fixture() -> Dictionary:
+	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_RETENTION_JOB_REPO_PATH).simplify_path()
+	var fixture_text := FileAccess.get_file_as_string(fixture_path)
+	if fixture_text == "":
+		return {}
+	var parsed = JSON.parse_string(fixture_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
 func telemetry_admin_dashboard_snapshot() -> Dictionary:
 	var fixture: Dictionary = _load_phase18_admin_dashboard_fixture()
 	if fixture.is_empty():
@@ -2637,6 +2669,155 @@ func telemetry_admin_dashboard_snapshot() -> Dictionary:
 	}
 	dashboard["dashboard_hash"] = _hash(dashboard)
 	return dashboard
+
+func telemetry_operations_portal_snapshot() -> Dictionary:
+	var privacy_fixture: Dictionary = _load_phase18_privacy_request_fixture()
+	var retention_fixture: Dictionary = _load_phase18_retention_job_fixture()
+	if privacy_fixture.is_empty() or retention_fixture.is_empty():
+		var blockers: Array[String] = []
+		if privacy_fixture.is_empty():
+			blockers.append("privacy_request_fixture_missing")
+		if retention_fixture.is_empty():
+			blockers.append("retention_job_fixture_missing")
+		var missing_report := {
+			"schema_version": "phase21.telemetry_operations_portal.v1",
+			"authority": "CLIENT_TELEMETRY_OPERATIONS_PORTAL_NOT_CANONICAL",
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"production_telemetry_authority": false,
+			"status": "blocked",
+			"checks": [],
+			"blockers": blockers,
+			"external_requirements": [
+				"deployed_telemetry_store",
+				"live_privacy_export_or_deletion_execution",
+				"live_retention_job_execution_log",
+				"production_privacy_legal_security_approval"
+			]
+		}
+		missing_report["telemetry_operations_hash"] = _hash(missing_report)
+		return missing_report
+	var checks: Array[String] = []
+	var blockers: Array[String] = []
+	var warnings: Array[String] = []
+	var privacy_policy: Dictionary = privacy_fixture.get("policy", {})
+	var privacy_request: Dictionary = privacy_fixture.get("privacyRequest", {})
+	var privacy_operations: Dictionary = privacy_fixture.get("operations", {})
+	if privacy_fixture.get("schemaVersion", "") == "phase18.privacy_request_input.v1":
+		checks.append("privacy_request_fixture_schema_valid")
+	else:
+		blockers.append("privacy_request_fixture_schema_invalid")
+	if privacy_fixture.get("authority", "") == "LOCAL_PRIVACY_REQUEST_FIXTURE_NOT_PRODUCTION_OPERATION":
+		checks.append("privacy_request_fixture_authority_non_canonical")
+	else:
+		blockers.append("privacy_request_fixture_authority_invalid")
+	if privacy_policy.get("performsLiveDeletion", false) == false:
+		checks.append("privacy_request_live_deletion_disabled")
+	else:
+		blockers.append("privacy_request_policy_allows_live_deletion")
+	if privacy_policy.get("performsLiveExport", false) == false:
+		checks.append("privacy_request_live_export_disabled")
+	else:
+		blockers.append("privacy_request_policy_allows_live_export")
+	if privacy_operations.get("deletionExportProcessDocumented", false) == true:
+		checks.append("privacy_request_process_documented")
+	else:
+		blockers.append("privacy_request_process_not_documented")
+	var subject_hash := str(privacy_request.get("subjectHash", ""))
+	var request_type := str(privacy_request.get("requestType", ""))
+	var matched_reports: Array[Dictionary] = []
+	var retained_report_ids: Array[String] = []
+	for report_variant in privacy_fixture.get("reports", []):
+		var report: Dictionary = report_variant
+		if str(report.get("submitterHash", "")) == subject_hash:
+			matched_reports.append(report)
+		else:
+			retained_report_ids.append(str(report.get("reportId", "")))
+	if matched_reports.is_empty():
+		blockers.append("privacy_request_subject_reports_missing")
+	else:
+		checks.append("privacy_request_subject_reports_bound")
+	var export_entry_count := matched_reports.size() if request_type == "export" else 0
+	var deletion_tombstone_count := matched_reports.size() if request_type == "deletion" else 0
+	if request_type == "export" and export_entry_count > 0:
+		checks.append("privacy_export_entries_built")
+	elif request_type == "deletion" and deletion_tombstone_count > 0:
+		checks.append("privacy_deletion_tombstones_built")
+	else:
+		blockers.append("privacy_request_operation_type_invalid")
+
+	var retention_policy: Dictionary = retention_fixture.get("policy", {})
+	var retention_operations: Dictionary = retention_fixture.get("operations", {})
+	if retention_fixture.get("schemaVersion", "") == "phase18.retention_job_fixture.v1":
+		checks.append("retention_fixture_schema_valid")
+	else:
+		blockers.append("retention_fixture_schema_invalid")
+	if retention_fixture.get("authority", "") == "LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION":
+		checks.append("retention_fixture_authority_non_canonical")
+	else:
+		blockers.append("retention_fixture_authority_invalid")
+	if retention_policy.get("performsProductionDeletion", false) == false:
+		checks.append("retention_production_deletion_disabled")
+	else:
+		blockers.append("retention_policy_allows_production_deletion")
+	if retention_policy.get("performsLiveStorageMutation", false) == false:
+		checks.append("retention_live_storage_mutation_disabled")
+	else:
+		blockers.append("retention_policy_allows_live_storage_mutation")
+	if retention_operations.get("retentionJobConfigured", false) == true:
+		checks.append("retention_job_configured")
+	else:
+		blockers.append("retention_job_not_configured")
+	var raw_purge_ids: Array[String] = []
+	for report_id_variant in retention_fixture.get("expectedRawPurgeReportIds", []):
+		raw_purge_ids.append(str(report_id_variant))
+	var expired_group_keys: Array[String] = []
+	for group_key_variant in retention_fixture.get("expectedExpiredGroupKeys", []):
+		expired_group_keys.append(str(group_key_variant))
+	if not raw_purge_ids.is_empty():
+		checks.append("retention_raw_purge_candidates_built")
+	else:
+		blockers.append("retention_raw_purge_candidates_missing")
+	if not expired_group_keys.is_empty():
+		checks.append("retention_group_expiration_candidates_built")
+	else:
+		blockers.append("retention_group_expiration_candidates_missing")
+	warnings.append("telemetry_operations_portal_is_local_only")
+	warnings.append("production_telemetry_store_and_identity_providers_remain_external")
+	var portal := {
+		"schema_version": "phase21.telemetry_operations_portal.v1",
+		"authority": "CLIENT_TELEMETRY_OPERATIONS_PORTAL_NOT_CANONICAL",
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"production_telemetry_authority": false,
+		"status": "ready_for_local_telemetry_ops_review" if blockers.is_empty() else "blocked",
+		"privacy_request_id": privacy_request.get("requestId", ""),
+		"request_type": request_type,
+		"subject_hash": subject_hash,
+		"matched_report_count": matched_reports.size(),
+		"retained_report_count": retained_report_ids.size(),
+		"export_entry_count": export_entry_count,
+		"deletion_tombstone_count": deletion_tombstone_count,
+		"retention_raw_purge_candidate_count": raw_purge_ids.size(),
+		"retention_group_expired_count": expired_group_keys.size(),
+		"retention_tombstone_count": raw_purge_ids.size(),
+		"live_deletion_allowed": false,
+		"live_export_allowed": false,
+		"retention_job_configured": bool(retention_operations.get("retentionJobConfigured", false)),
+		"privacy_request_documented": bool(privacy_operations.get("deletionExportProcessDocumented", false)),
+		"checks": checks,
+		"blockers": blockers,
+		"warnings": warnings,
+		"external_requirements": [
+			"deployed_telemetry_store",
+			"production_identity_and_role_provider",
+			"live_retention_job_execution_log",
+			"live_privacy_export_or_deletion_transaction_log",
+			"production_privacy_legal_security_approval"
+		]
+	}
+	portal["telemetry_operations_hash"] = _hash(portal)
+	return portal
 
 func _load_production_scene_manifest() -> Dictionary:
 	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)

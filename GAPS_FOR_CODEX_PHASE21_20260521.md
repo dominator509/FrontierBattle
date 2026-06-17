@@ -98,6 +98,13 @@
 - Updated `content/localization/phase21_repo_{en_US,es_ES,fr_FR}_catalog_20260606.json`, `content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json`, `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd`, and the Godot/Vitest checks so the source localization and accessibility fixtures now match the broadened mounted creator/gameplay control set.
 - Remaining evidence gap after this pass: authored final creator art/content, moderation/legal/IP review, hosted creator portal workflows, live governance submission execution, arbitrary executable mod sandboxing, marketplace/revenue flows, and live activation remain external or later-phase work.
 
+## Latest Local Implementation Delta - 2026-06-17 Telemetry Operations Portal Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` with a new `telemetry_operations_portal_snapshot()` that binds the existing Phase 18 privacy-request and retention-job fixtures into an integrated local telemetry-ops review surface instead of exposing only the higher-level admin dashboard summary.
+- The new portal records privacy request type/id, matched report counts, local export/deletion candidate counts, retention raw-purge and grouped-expiration candidate counts, live deletion/export blocking, retention configuration state, and explicit external evidence boundaries while preserving non-canonical/non-settlement/non-production-telemetry authority.
+- Threaded the telemetry-ops portal into the Phase 21 integrated flow summary and production telemetry section summary, and extended the Godot scaffold assertions so the mounted gameplay flow now proves the telemetry review lane covers both dashboard triage and operator retention/privacy operations.
+- Remaining evidence gap after this pass: deployed telemetry storage, production identity/role providers, live symbol upload/symbolication, live retention execution, real deletion/export transactions, and legal/privacy/security approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
