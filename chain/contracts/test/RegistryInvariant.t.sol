@@ -876,6 +876,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => address) public expectedParticipantB;
     mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
     mapping(bytes32 => bool) public expectedSessionSettled;
+    mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
 
     uint256 public unauthorizedMutationSuccesses;
     uint256 internal nonce;
@@ -1006,6 +1007,8 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         expectedSessionSettled[input.sessionId] = true;
         expectedParticipantA[settlementId] = input.participants[0];
         expectedParticipantB[settlementId] = input.participants[1];
+        settlementValidatorAuthorizedAtRecord[settlementId] =
+            actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
 
         for (uint256 index = 0; index < input.participants.length; index++) {
             expectedParticipant[settlementId][input.participants[index]] = true;
@@ -1184,6 +1187,9 @@ contract SettlementRegistryInvariantTest is Test {
             assertTrue(handler.expectedParticipantA(settlementId) != handler.expectedParticipantB(settlementId));
             assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
             assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
+            if (settlement.validator != address(handler)) {
+                assertTrue(handler.settlementValidatorAuthorizedAtRecord(settlementId));
+            }
 
             for (uint256 compareIndex = index + 1; compareIndex < count; compareIndex++) {
                 bytes32 otherSettlementId = handler.settlementAt(compareIndex);
