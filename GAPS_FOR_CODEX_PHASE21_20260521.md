@@ -151,6 +151,7 @@
 - Extended `chain/contracts/test/RegistryInvariant.t.sol` so the composed `SettlementTitleIntegrationInvariantHandler` now tracks each created title's expected `kind`, `definitionId`, `locationId`, and `manifestHash` in addition to owner, transferability, and risk state.
 - Added `invariant_crossContractTitleIdentityFieldsRemainStable()` to prove settlement-backed title transfers, operator rotation, risk mutation, settlement recording, and adversarial calls never mutate those title identity fields across the shared settlement-title state machine.
 - Tightened that invariant further so tracked titles must also preserve self-identifying `titleId`, stay active, keep their original `createdAt` timestamp, and never regress `updatedAt` below creation time.
+- Tightened `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` so tracked settlements now preserve full recorded metadata shape as well: `kind`, `sessionId`, `rulesetHash`, `preStateHash`, `commandLogHash`, `replayHash`, `resultHash`, `rewardRoot`, `finalBalanceRoot`, `validatorEvidenceHash`, `validator`, `recordedAt`, `participantCount`, `balanceDeltaCount`, and `evidenceUri`.
 - This closes another piece of the remaining local “deeper invariant/property coverage” seam without claiming formal governance/timelock review, external gas/audit evidence, production key custody, or release approval.
 
 
