@@ -361,6 +361,10 @@ export async function runPhase21IndexerComposeSmokeCli(
           blockers.push("indexer_health_endpoint_not_reachable");
         }
 
+        const hostedDeployProofBlockedByConfig =
+          parsed.hosted &&
+          (hostedMetadata.parseError !== undefined ||
+            (hostedDeployProofRequired && (!hostedDeployProofHeader || !hostedDeployProofValue)));
         const hostedDeployProof = evaluateHostedDeployProof({
           markerPrefix: "compose_smoke",
           endpoint: "health",
@@ -368,7 +372,7 @@ export async function runPhase21IndexerComposeSmokeCli(
           expectedValue: hostedDeployProofValue,
           headers: health.headers,
           hostedMode: parsed.hosted,
-          blocked: blockers.length > 0,
+          blocked: hostedDeployProofBlockedByConfig,
         });
         const hostedDeployProofFromEndpoint = await evaluateHostedDeployProofFromEndpoint({
           markerPrefix: "compose_smoke",
@@ -377,7 +381,7 @@ export async function runPhase21IndexerComposeSmokeCli(
           expectedHeader: hostedDeployProofHeader,
           expectedValue: hostedDeployProofValue,
           hostedMode: parsed.hosted,
-          blocked: blockers.length > 0,
+          blocked: hostedDeployProofBlockedByConfig,
           io,
           requestHeaders: hostedAuthHeaders,
         });
@@ -1039,16 +1043,22 @@ async function resolveHostedProfileMetadata(
     const parseError = error instanceof Error ? error.message : "Invalid hosted profile metadata";
     return {
       metadataConfigured: false,
-      parseError,
+      parseError: normalizeHostedProfileMetadataParseError(parseError),
       requireHostedDeployProof: false,
     };
   }
 }
 
+function normalizeHostedProfileMetadataParseError(message: string): string {
+  const normalized = message.trim();
+  if (normalized.startsWith("Unexpected token")) return normalized;
+  return `Unexpected token in hosted profile metadata: ${normalized}`;
+}
+
 async function loadHostedProfileMetadataText(
   value: string,
 ): Promise<{ ok: true; value: string } | { ok: false; error: string }> {
-  if (value.startsWith("{") && value.endsWith("}")) {
+  if (value.trimStart().startsWith("{")) {
     return { ok: true, value };
   }
   try {
@@ -1286,8 +1296,14 @@ function buildHostedAuthHeaders(input: {
 }
 
 function joinUrl(baseUrl: string, path: string): string {
-  const trimmed = baseUrl.replace(/\/+$/, "");
-  return `${trimmed}${path.startsWith("/") ? path : `/${path}`}`;
+  const parsed = new URL(baseUrl);
+  parsed.hash = "";
+  parsed.search = "";
+  const basePath = parsed.pathname.replace(/\/+$/, "");
+  const normalizedBasePath = basePath.match(/(^|\/)health$/i) ? "" : basePath;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  parsed.pathname = normalizedBasePath ? `${normalizedBasePath}${normalizedPath}` : normalizedPath;
+  return parsed.toString();
 }
 
 function sleep(ms: number): Promise<void> {

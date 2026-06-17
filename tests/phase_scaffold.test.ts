@@ -7022,15 +7022,20 @@ describe("Phase scaffold authority boundaries", () => {
         "0x" + "7".repeat(64),
       ],
       {
-        requestJson: async (request) =>
-          monitorResponseForRequest(request, healthReport.telemetry, {
+        requestJson: async (request) => {
+          const response = monitorResponseForRequest(request, healthReport.telemetry, {
             [PHASE08_INDEXER_HEALTH_PATH]: {
               "x-hosted-proof": "wrong-proof",
             },
             [proofEndpoint]: {
               "x-hosted-proof": "proof-ok",
             },
-          }),
+          });
+          if (process.env.MONITOR_PROOF_TRACE === "1") {
+            console.log("MONITOR_PROOF_TRACE monitorResponseForRequestObject", JSON.stringify(response.headers));
+          }
+          return response;
+        },
         env: {
           INDEXER_BASE_URL: "https://indexer.example/frontier/",
           INDEXER_MONITOR_TOKEN: "monitor-token",
@@ -7041,6 +7046,20 @@ describe("Phase scaffold authority boundaries", () => {
         now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
       },
     );
+    if (process.env.MONITOR_EVIDENCE_DEBUG === "1") {
+      console.log(
+        JSON.stringify(
+          {
+            hostedDeployProofStatus: report.hostedDeployProofStatus,
+            hostedDeployProofMatched: report.hostedDeployProofMatched,
+            blockers: report.blockers,
+            warnings: report.warnings,
+          },
+          null,
+          2,
+        ),
+      );
+    }
 
     expect(report.status).toBe("passed");
     expect(report.hostedDeployProofStatus).toBe("configured_matched");
@@ -7113,6 +7132,20 @@ describe("Phase scaffold authority boundaries", () => {
         now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
       },
     );
+    if (process.env.MONITOR_EVIDENCE_DEBUG === "1") {
+      console.log(
+        JSON.stringify(
+          {
+            hostedDeployProofStatus: report.hostedDeployProofStatus,
+            hostedDeployProofMatched: report.hostedDeployProofMatched,
+            blockers: report.blockers,
+            warnings: report.warnings,
+          },
+          null,
+          2,
+        ),
+      );
+    }
 
     expect(report.status).toBe("failed");
     expect(report.hostedDeployProofStatus).toBe("configured_mismatch");
@@ -7286,6 +7319,101 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("phase21_hosted_indexer_base_url_must_be_public_not_local_or_private");
   });
 
+  it("validates hosted settlement-validator endpoint posture for public HTTPS URLs", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-validator-posture", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        settlementValidatorBaseUrl: "http://localhost:9000",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_settlement_validator_base_url_must_be_https");
+    expect(report.blockers).toContain("phase21_hosted_settlement_validator_base_url_must_be_public_not_local_or_private");
+  });
+
+  it("validates hosted deploy-proof endpoint posture for absolute URLs", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint-posture", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        hostedDeployProofHeader: "x-hosted-proof",
+        hostedDeployProofValue: "proof-ok",
+        hostedDeployProofEndpoint: "http://127.0.0.1:8080/health",
+        expectedSettlementId: "0x" + "7".repeat(64),
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_deploy_proof_endpoint_must_be_https");
+    expect(report.blockers).toContain("phase21_hosted_deploy_proof_endpoint_must_be_public_not_local_or_private");
+  });
+
   it("requires at least one expected-data probe when hosted mode is enabled", async () => {
     const healthReport = evaluatePhase08IndexerHealth({
       expectedChainId: 84532,
@@ -7433,6 +7561,55 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.blockers).toContain("phase21_hosted_indexer_monitor_auth_token_missing");
     expect(report.hostedAuthTokenConfigured).toBe(false);
+  });
+
+  it("requires hosted auth scheme when hosted mode is requested", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-scheme-missing", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: undefined,
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        hostedDeployProofHeader: "x-hosted-proof",
+        hostedDeployProofValue: "proof-ok",
+        hostedDeployProofEndpoint: "/phase08/indexer/health",
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_auth_scheme_missing");
+    expect(report.checks).not.toContain("phase21_hosted_indexer_monitor_auth_scheme_configured");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_env_missing");
   });
 
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
@@ -21064,6 +21241,8 @@ export_path="../../../../build/exports/production/index.html"
         "INDEXER_HOSTED_MONITOR_TOKEN",
         "--hosted-deploy-proof-header",
         "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
         "--hosted-deploy-proof-endpoint",
         "/phase21/deploy-proof",
         "--health-url",
@@ -22302,20 +22481,50 @@ function buildPersistedPhase08Record(options: {
   };
 }
 
+let monitorResponseForRequestCounter = 0;
+
 function monitorResponseForRequest(
   request: Phase21IndexerMonitorHttpRequest,
   healthTelemetry: Phase18TelemetryReport,
   responseHeadersByPath?: Record<string, Record<string, string>>,
 ): Phase21IndexerMonitorHttpResponse {
+  const requestLogId = ++monitorResponseForRequestCounter;
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} request.url=${request.url}`);
+  } else if (process.env.MONITOR_PROOF_TRACE === "1") {
+    console.log(`MONITOR_PROOF_TRACE id=${requestLogId} request.url=${request.url}`);
+  }
   const path = new URL(request.url).pathname;
+  const normalizedPath = path.endsWith("/") && path.length > 1 ? path.replace(/\/+$/, "") : path;
   const matchingHeadersByPath =
     responseHeadersByPath?.[path] ??
-    Object.entries(responseHeadersByPath ?? {}).find(([pathPattern]) => path.endsWith(pathPattern))?.[1] ??
+    responseHeadersByPath?.[normalizedPath] ??
+    Object.entries(responseHeadersByPath ?? {}).find(([pathPattern]) => {
+      const normalizedPattern = pathPattern.endsWith("/") && pathPattern.length > 1 ? pathPattern.replace(/\/+$/, "") : pathPattern;
+      return (
+        path === pathPattern ||
+        path === normalizedPattern ||
+        normalizedPath === normalizedPattern ||
+        path.endsWith(pathPattern) ||
+        path.endsWith(normalizedPattern) ||
+        normalizedPath.endsWith(pathPattern) ||
+        normalizedPath.endsWith(normalizedPattern)
+      );
+    })?.[1] ??
     {};
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(
+      `MONITOR_PROOF_DEBUG id=${requestLogId} path=${path} matching=${Object.keys(responseHeadersByPath ?? {}).join(",")}`,
+    );
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} headers=${JSON.stringify(matchingHeadersByPath)}`);
+  }
   const responseHeaders = {
     "content-type": "application/json",
     ...matchingHeadersByPath,
   };
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} responseHeaders=${JSON.stringify(responseHeaders)}`);
+  }
   if (path.endsWith(PHASE08_INDEXER_HEALTH_PATH)) {
     return {
       statusCode: 200,
@@ -22528,7 +22737,7 @@ function monitorResponseForRequest(
   }
   return {
     statusCode: 404,
-    headers: { "content-type": "application/json" },
+    headers: responseHeaders,
     body: { ok: false, errors: ["unexpected_monitor_path"] },
   };
 }
@@ -22802,3 +23011,4 @@ function strip0x(value: string): string {
 function buildRpcBlock(hash: string, parentHash: string): { hash: string; parentHash: string } {
   return { hash, parentHash };
 }
+

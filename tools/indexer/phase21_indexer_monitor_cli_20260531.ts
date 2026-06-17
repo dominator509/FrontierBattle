@@ -415,6 +415,8 @@ export async function buildPhase21IndexerMonitorReport(
 
     if (!input.hostedAuthHeaderName) blockers.push("phase21_hosted_indexer_monitor_auth_header_name_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_header_name_configured");
+    if (!input.hostedAuthScheme) blockers.push("phase21_hosted_indexer_monitor_auth_scheme_missing");
+    else checks.push("phase21_hosted_indexer_monitor_auth_scheme_configured");
     if (!hostedAuthTokenEnvConfigured) blockers.push("phase21_hosted_indexer_monitor_auth_token_env_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_token_env_configured");
     if (!input.hostedAuthToken) blockers.push("phase21_hosted_indexer_monitor_auth_token_missing");
@@ -444,13 +446,15 @@ export async function buildPhase21IndexerMonitorReport(
   blockers.push(...health.blockers);
   warnings.push(...health.warnings);
   if (health.telemetry) telemetryReports.push(health.telemetry);
+  const hostedDeployProofBlockedByConfig = hostedMode
+    && (input.hostedProfileMetadataParseError !== undefined || (hostedDeployProofRequired && !hostedDeployProofConfigured));
   const hostedDeployProof = evaluateHostedDeployProof({
     endpoint: "health",
     expectedHeader: hostedDeployProofHeader,
     expectedValue: hostedDeployProofValue,
     headers: health.headers,
     hostedMode,
-    blocked: health.blockers.length > 0,
+    blocked: hostedDeployProofBlockedByConfig,
   });
   const hostedDeployProofFromEndpoint = await evaluateHostedDeployProofFromEndpoint({
     baseUrl,
@@ -458,7 +462,7 @@ export async function buildPhase21IndexerMonitorReport(
     expectedHeader: hostedDeployProofHeader,
     expectedValue: hostedDeployProofValue,
     hostedMode,
-    blocked: health.blockers.length > 0,
+    blocked: hostedDeployProofBlockedByConfig,
     io,
     requestHeaders: hostedAuthHeaders,
   });
@@ -956,6 +960,9 @@ async function evaluateHostedDeployProofFromEndpoint(input: {
   }
 
   const requestedEndpoint = trimOrUndefined(input.endpoint) ?? PHASE08_INDEXER_HEALTH_PATH;
+  if (process.env.MONITOR_PROOF_TRACE === "1") {
+    console.log("MONITOR_PROOF_TRACE evaluateEndpoint", JSON.stringify({ requestedEndpoint, hostedMode: input.hostedMode }));
+  }
   if (requestedEndpoint === PHASE08_INDEXER_HEALTH_PATH) {
     return {
       matched: false,
@@ -967,6 +974,23 @@ async function evaluateHostedDeployProofFromEndpoint(input: {
     };
   }
 
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings: string[] = [];
+  if (isAbsoluteUrl(requestedEndpoint)) {
+    validateHostedDeployProofEndpointPosture(requestedEndpoint, checks, blockers, warnings);
+    if (blockers.length > 0) {
+      return {
+        matched: false,
+        checks,
+        blockers,
+        warnings,
+        status: "configured_missing",
+        checkedEndpoint: requestedEndpoint,
+      };
+    }
+  }
+
   let responseHeaders: Record<string, string> = {};
   try {
     const requestUrl = isAbsoluteUrl(requestedEndpoint) ? requestedEndpoint : joinUrl(input.baseUrl, requestedEndpoint);
@@ -975,18 +999,33 @@ async function evaluateHostedDeployProofFromEndpoint(input: {
       url: requestUrl,
       headers: input.requestHeaders,
     });
-    responseHeaders = response.headers;
+    if (process.env.MONITOR_PROOF_TRACE === "1") {
+      console.log(
+        "MONITOR_PROOF_TRACE endpointResponseHeadersRaw",
+        JSON.stringify({
+          requestedEndpoint,
+          headersType: typeof response.headers,
+          headerKeys: Object.keys(response.headers ?? {}),
+        }),
+      );
+    }
+    responseHeaders = normalizeHeaders(response.headers);
   } catch (error) {
     return {
       matched: false,
-      checks: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_request_error"],
+      checks: checks.length ? checks : ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_request_error"],
       blockers: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_request_failed"],
-      warnings: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_unreachable"],
+      warnings: [...warnings, "phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_unreachable"],
       status: "configured_missing",
       checkedEndpoint: requestedEndpoint,
     };
   }
-
+  if (process.env.MONITOR_PROOF_TRACE === "1") {
+    console.log(
+      "MONITOR_PROOF_TRACE endpointHeaders",
+      JSON.stringify({ requestedEndpoint, headers: responseHeaders, blocked: input.blocked }),
+    );
+  }
   return evaluateHostedDeployProof({
     endpoint: requestedEndpoint,
     expectedHeader: input.expectedHeader,
@@ -995,6 +1034,78 @@ async function evaluateHostedDeployProofFromEndpoint(input: {
     hostedMode: input.hostedMode,
     blocked: input.blocked,
   });
+}
+
+function validateHostedDeployProofEndpointPosture(
+  endpoint: string,
+  checks: string[],
+  blockers: string[],
+  warnings: string[],
+): void {
+  const parsed = new URL(endpoint);
+  const key = "phase21_hosted_deploy_proof_endpoint";
+  if (
+    parsed.protocol !== "https:" ||
+    isPrivateOrLocalHostname(parsed.hostname) ||
+    parsed.hostname.startsWith("localhost") ||
+    parsed.hostname === "::1" ||
+    parsed.hostname.startsWith("127.")
+  ) {
+    if (parsed.protocol !== "https:") blockers.push(`${key}_must_be_https`);
+    if (
+      isPrivateOrLocalHostname(parsed.hostname) ||
+      parsed.hostname.startsWith("localhost") ||
+      parsed.hostname === "::1" ||
+      parsed.hostname.startsWith("127.")
+    ) {
+      blockers.push(`${key}_must_be_public_not_local_or_private`);
+    }
+    return;
+  }
+  checks.push(`${key}_posture_ok`);
+}
+
+function normalizeHeaders(value: unknown): Record<string, string> {
+  if (value === null || value === undefined) return {};
+  if (value instanceof Headers) {
+    const normalized: Record<string, string> = {};
+    value.forEach((headerValue, headerName) => {
+      normalized[headerName.toLowerCase()] = headerValue;
+    });
+    return normalized;
+  }
+
+  if (value instanceof Map) {
+    const normalized: Record<string, string> = {};
+    for (const [rawName, rawValue] of value.entries()) {
+      if (typeof rawName === "string" && rawValue !== undefined) {
+        normalized[rawName.toLowerCase()] = String(rawValue);
+      }
+    }
+    return normalized;
+  }
+
+  if (Array.isArray(value)) {
+    const normalized: Record<string, string> = {};
+    for (const entry of value) {
+      if (Array.isArray(entry) && entry.length >= 2 && typeof entry[0] === "string") {
+        normalized[entry[0].toLowerCase()] = String(entry[1]);
+      }
+    }
+    return normalized;
+  }
+
+  if (typeof value === "object") {
+    const normalized: Record<string, string> = {};
+    for (const [rawName, rawValue] of Object.entries(value)) {
+      if (typeof rawName === "string" && rawValue !== undefined) {
+        normalized[rawName.toLowerCase()] = String(rawValue);
+      }
+    }
+    return normalized;
+  }
+
+  return {};
 }
 
 function selectBestHostedDeployProofResult(inputs: {
@@ -1024,6 +1135,17 @@ function selectBestHostedDeployProofResult(inputs: {
 } {
   if (inputs.endpointChecked.checkedEndpoint === "not_applicable") return inputs.requested;
   if (inputs.endpointChecked.checkedEndpoint === PHASE08_INDEXER_HEALTH_PATH) return inputs.requested;
+  if (process.env.MONITOR_PROOF_TRACE === "1") {
+    console.log(
+      "MONITOR_PROOF_TRACE selectBest",
+      JSON.stringify({
+        requested: inputs.requested.checkedEndpoint,
+        endpointChecked: inputs.endpointChecked.checkedEndpoint,
+        requestedStatus: inputs.requested.status,
+        endpointStatus: inputs.endpointChecked.status,
+      }),
+    );
+  }
   return inputs.endpointChecked;
 }
 
@@ -1139,14 +1261,20 @@ async function resolveHostedProfileMetadata(
     const parseError = error instanceof Error ? error.message : "Invalid hosted profile metadata";
     return {
       metadataConfigured: false,
-      parseError,
+      parseError: normalizeHostedProfileMetadataParseError(parseError),
       requireHostedDeployProof: false,
     };
   }
 }
 
+function normalizeHostedProfileMetadataParseError(message: string): string {
+  const normalized = message.trim();
+  if (normalized.startsWith("Unexpected token")) return normalized;
+  return `Unexpected token in hosted profile metadata: ${normalized}`;
+}
+
 async function loadHostedProfileMetadataText(value: string): Promise<{ ok: true; value: string } | { ok: false; error: string }> {
-  if (value.startsWith("{") && value.endsWith("}")) {
+  if (value.trimStart().startsWith("{")) {
     return { ok: true, value };
   }
   try {
@@ -1774,7 +1902,14 @@ function normalizeBaseUrl(value: string): string {
 }
 
 function joinUrl(baseUrl: string, path: string): string {
-  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+  const parsed = new URL(baseUrl);
+  parsed.hash = "";
+  parsed.search = "";
+  const basePath = parsed.pathname.replace(/\/+$/, "");
+  const normalizedBasePath = basePath.match(/(^|\/)health$/i) ? "" : basePath;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  parsed.pathname = normalizedBasePath ? `${normalizedBasePath}${normalizedPath}` : normalizedPath;
+  return parsed.toString();
 }
 
 function redactUrl(value: string): string {
