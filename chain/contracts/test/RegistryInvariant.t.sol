@@ -1202,6 +1202,342 @@ contract SettlementRegistryInvariantTest is Test {
     }
 }
 
+contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
+    uint256 public constant MAX_TITLES = 16;
+    uint256 public constant MAX_SETTLEMENTS = 24;
+
+    address public constant VALIDATOR_A = address(0xDA7A);
+    address public constant VALIDATOR_B = address(0xB07);
+    address public constant OWNER_A = address(0xA11CE);
+    address public constant OWNER_B = address(0xB0B);
+    address public constant OWNER_C = address(0xCAFE);
+    address public constant OPERATOR_A = address(0x5E771E);
+    address public constant OPERATOR_B = address(0xD00D);
+
+    bytes32 public constant CREDIT_ASSET = keccak256("cross-earned-credit");
+
+    SettlementRegistry internal settlements;
+    TitleRegistry internal titles;
+
+    bytes32[] internal titleIds;
+    bytes32[] internal settlementIds;
+
+    mapping(bytes32 => address) public expectedOwner;
+    mapping(bytes32 => bool) public expectedTransferable;
+    mapping(bytes32 => bool) public expectedAtRisk;
+    mapping(bytes32 => bytes32) public titleLastSettlementId;
+    mapping(address => bool) public expectedValidatorApproved;
+
+    address public expectedSettlementOperator;
+    uint256 public unauthorizedMutationSuccesses;
+    uint256 internal nonce;
+
+    function bindRegistries(SettlementRegistry boundSettlements, TitleRegistry boundTitles) external {
+        require(address(settlements) == address(0), "settlements already bound");
+        require(address(titles) == address(0), "titles already bound");
+        settlements = boundSettlements;
+        titles = boundTitles;
+        expectedSettlementOperator = boundTitles.settlementOperator();
+    }
+
+    function setValidator(uint256 validatorSeed, bool approved) external {
+        if (address(settlements) == address(0)) return;
+        address validator = _validator(validatorSeed);
+        settlements.setValidator(validator, approved);
+        expectedValidatorApproved[validator] = approved;
+    }
+
+    function setSettlementOperator(uint256 operatorSeed) external {
+        if (address(titles) == address(0)) return;
+        address nextOperator = _operator(operatorSeed);
+        titles.setSettlementOperator(nextOperator);
+        expectedSettlementOperator = nextOperator;
+    }
+
+    function createTitle(uint256 seed) external {
+        if (address(titles) == address(0) || titleIds.length >= MAX_TITLES) return;
+
+        CanonicalTypes.TitleKind kind = _titleKind(seed);
+        bytes32 definitionId = _hash("cross-title-definition", seed);
+        bytes32 locationId = _hash("cross-title-location", seed);
+        address owner = _owner(seed);
+        bytes32 manifestHash = _hash("cross-title-manifest", seed);
+        bool transferable = seed % 2 == 0;
+        bytes32 salt = _salt(seed);
+
+        bytes32 titleId =
+            titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
+        titleIds.push(titleId);
+        expectedOwner[titleId] = owner;
+        expectedTransferable[titleId] = transferable;
+        expectedAtRisk[titleId] = false;
+    }
+
+    function setRisk(uint256 titleSeed, bool atRisk) external {
+        if (titleIds.length == 0) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        titles.setTitleRisk(titleId, atRisk);
+        expectedAtRisk[titleId] = atRisk;
+    }
+
+    function recordGovernanceSettlement(uint256 seed) external {
+        if (!_canRecordSettlement()) return;
+        _recordSettlement(seed, address(this), address(0));
+    }
+
+    function recordValidatorSettlement(uint256 seed, uint256 validatorSeed) external {
+        if (!_canRecordSettlement()) return;
+        address validator = _validator(validatorSeed);
+        if (!expectedValidatorApproved[validator]) return;
+
+        VM.prank(validator);
+        _recordSettlement(seed, validator, validator);
+    }
+
+    function settleTitleTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed) external {
+        if (titleIds.length == 0 || settlementIds.length == 0 || expectedSettlementOperator == address(0)) return;
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
+
+        address nextOwner = _owner(ownerSeed);
+        bytes32 settlementId = settlementIds[settlementSeed % settlementIds.length];
+
+        VM.prank(expectedSettlementOperator);
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+        expectedOwner[titleId] = nextOwner;
+        titleLastSettlementId[titleId] = settlementId;
+    }
+
+    function adversarySetValidator(uint256 validatorSeed) external {
+        if (address(settlements) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try settlements.setValidator(_validator(validatorSeed), true) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySetSettlementOperator(uint256 operatorSeed) external {
+        if (address(titles) == address(0)) return;
+
+        VM.prank(ATTACKER);
+        try titles.setSettlementOperator(_operator(operatorSeed)) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryRecordSettlement(uint256 seed) external {
+        if (address(settlements) == address(0) || settlementIds.length >= MAX_SETTLEMENTS) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, ATTACKER, _finalBalanceRoot(deltas));
+
+        VM.prank(ATTACKER);
+        try settlements.recordSettlement(input, deltas) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversarySettlementTransfer(uint256 titleSeed, uint256 ownerSeed) external {
+        if (titleIds.length == 0 || settlementIds.length == 0) return;
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        bytes32 settlementId = settlementIds[titleSeed % settlementIds.length];
+
+        VM.prank(ATTACKER);
+        try titles.settleTitleTransfer(titleId, _owner(ownerSeed), settlementId) {
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function titleCount() external view returns (uint256) {
+        return titleIds.length;
+    }
+
+    function titleAt(uint256 index) external view returns (bytes32) {
+        return titleIds[index];
+    }
+
+    function settlementCount() external view returns (uint256) {
+        return settlementIds.length;
+    }
+
+    function settlementAt(uint256 index) external view returns (bytes32) {
+        return settlementIds[index];
+    }
+
+    function _canRecordSettlement() internal view returns (bool) {
+        return address(settlements) != address(0) && settlementIds.length < MAX_SETTLEMENTS;
+    }
+
+    function _recordSettlement(uint256 seed, address caller, address validatorField) internal {
+        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        bytes32 finalBalanceRoot = _finalBalanceRoot(deltas);
+        SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
+
+        bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        settlementIds.push(settlementId);
+
+        address actualValidator = validatorField == address(0) ? caller : validatorField;
+        expectedValidatorApproved[actualValidator] =
+            actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
+    }
+
+    function _input(uint256 seed, address validatorField, bytes32 finalBalanceRoot)
+        internal
+        returns (SettlementRegistry.SettlementInput memory input)
+    {
+        address[] memory participants = new address[](2);
+        participants[0] = OWNER_A;
+        participants[1] = OWNER_B;
+
+        input = SettlementRegistry.SettlementInput({
+            kind: CanonicalTypes.SettlementKind.PvPResult,
+            sessionId: _hash("cross-session", nonce),
+            rulesetHash: _hash("cross-ruleset", seed),
+            preStateHash: _hash("cross-pre-state", seed),
+            commandLogHash: _hash("cross-command-log", seed),
+            replayHash: _hash("cross-replay", seed),
+            resultHash: _hash("cross-result", seed),
+            rewardRoot: _hash("cross-reward-root", seed),
+            finalBalanceRoot: finalBalanceRoot,
+            validatorEvidenceHash: _hash("cross-validator-evidence", seed),
+            participants: participants,
+            validator: validatorField,
+            evidenceUri: "ipfs://cross-settlement-evidence",
+            salt: _salt(seed)
+        });
+        nonce++;
+    }
+
+    function _singlePositiveDelta(uint256 seed)
+        internal
+        pure
+        returns (CanonicalTypes.BalanceDelta[] memory deltas)
+    {
+        deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = CanonicalTypes.BalanceDelta({
+            account: OWNER_A,
+            assetId: CREDIT_ASSET,
+            amount: int256(uint256(1 + (seed % 1_000_000))),
+            reasonHash: keccak256(abi.encodePacked("cross-reason", seed))
+        });
+    }
+
+    function _finalBalanceRoot(CanonicalTypes.BalanceDelta[] memory deltas)
+        internal
+        view
+        returns (bytes32 root)
+    {
+        for (uint256 index = 0; index < deltas.length; index++) {
+            uint256 finalBalance = uint256(deltas[index].amount);
+            root = settlements.computeNextBalanceRoot(
+                root,
+                deltas[index].account,
+                deltas[index].assetId,
+                finalBalance
+            );
+        }
+    }
+
+    function _owner(uint256 seed) internal pure returns (address) {
+        address[3] memory owners = [OWNER_A, OWNER_B, OWNER_C];
+        return owners[seed % owners.length];
+    }
+
+    function _validator(uint256 seed) internal pure returns (address) {
+        address[2] memory validators_ = [VALIDATOR_A, VALIDATOR_B];
+        return validators_[seed % validators_.length];
+    }
+
+    function _operator(uint256 seed) internal pure returns (address) {
+        address[2] memory operators = [OPERATOR_A, OPERATOR_B];
+        return operators[seed % operators.length];
+    }
+
+    function _titleKind(uint256 seed) internal pure returns (CanonicalTypes.TitleKind) {
+        CanonicalTypes.TitleKind[3] memory kinds = [
+            CanonicalTypes.TitleKind.LandDeed,
+            CanonicalTypes.TitleKind.VehicleTitle,
+            CanonicalTypes.TitleKind.ShopLicense
+        ];
+        return kinds[seed % kinds.length];
+    }
+
+    function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(tag, seed));
+    }
+
+    function _salt(uint256 seed) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked("cross-salt", seed));
+    }
+}
+
+contract SettlementTitleIntegrationInvariantTest is Test {
+    SettlementRegistry internal settlements;
+    TitleRegistry internal titles;
+    SettlementTitleIntegrationInvariantHandler internal handler;
+
+    function setUp() public {
+        handler = new SettlementTitleIntegrationInvariantHandler();
+        settlements = new SettlementRegistry(address(handler), address(this));
+        titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
+        handler.bindRegistries(settlements, titles);
+
+        bytes4[] memory selectors = new bytes4[](10);
+        selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
+        selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
+        selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
+        selectors[3] = SettlementTitleIntegrationInvariantHandler.setRisk.selector;
+        selectors[4] = SettlementTitleIntegrationInvariantHandler.recordGovernanceSettlement.selector;
+        selectors[5] = SettlementTitleIntegrationInvariantHandler.recordValidatorSettlement.selector;
+        selectors[6] = SettlementTitleIntegrationInvariantHandler.settleTitleTransfer.selector;
+        selectors[7] = SettlementTitleIntegrationInvariantHandler.adversarySetValidator.selector;
+        selectors[8] = SettlementTitleIntegrationInvariantHandler.adversarySetSettlementOperator.selector;
+        selectors[9] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
+
+        targetContract(address(handler));
+        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        excludeContract(address(settlements));
+        excludeContract(address(titles));
+    }
+
+    function invariant_crossContractTitleTransfersReferenceRecordedSettlements() public view {
+        uint256 titleCount = handler.titleCount();
+        assertLe(titleCount, handler.MAX_TITLES());
+
+        for (uint256 index = 0; index < titleCount; index++) {
+            bytes32 titleId = handler.titleAt(index);
+            CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+
+            assertEq(title.owner, handler.expectedOwner(titleId));
+            assertEq(title.transferable, handler.expectedTransferable(titleId));
+            assertEq(title.atRisk, handler.expectedAtRisk(titleId));
+
+            bytes32 settlementId = handler.titleLastSettlementId(titleId);
+            if (settlementId != bytes32(0)) {
+                assertTrue(settlements.settlementExists(settlementId));
+                CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+                assertTrue(settlement.participantCount > 0);
+                assertTrue(settlement.balanceDeltaCount > 0);
+            }
+        }
+    }
+
+    function invariant_crossContractAccessBootstrapAddressesStayBound() public view {
+        assertEq(settlements.governance(), address(handler));
+        assertEq(settlements.guardian(), address(this));
+        assertEq(titles.governance(), address(handler));
+        assertEq(titles.guardian(), address(this));
+        assertEq(titles.settlementOperator(), handler.expectedSettlementOperator());
+        assertFalse(settlements.paused());
+        assertFalse(titles.paused());
+        assertEq(handler.unauthorizedMutationSuccesses(), 0);
+    }
+}
+
 contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_PROPOSALS = 24;
 

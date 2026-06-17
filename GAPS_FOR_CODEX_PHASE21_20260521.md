@@ -57,6 +57,14 @@
 - Added `_recordValidatorSettlement(...)` to bind those title-transfer properties to actual `SettlementRegistry` records, session settlement flags, and recorded final-balance roots rather than synthetic hashes.
 - `npm run test:contracts` now runs 43 Foundry tests, including the expanded settlement/title cross-contract property coverage. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Settlement-Title Cross-Contract Invariant Harness
+
+- Extended `chain/contracts/test/RegistryInvariant.t.sol` with `SettlementTitleIntegrationInvariantHandler` and `SettlementTitleIntegrationInvariantTest`, binding `SettlementRegistry` and `TitleRegistry` under one bounded state machine instead of validating them only in isolation.
+- The new cross-contract selectors cover validator approval, settlement-operator rotation, title creation, risk mutation, governance/validator settlement recording, settlement-backed title transfer, and adversarial unauthorized validator/operator/title-transfer attempts.
+- Added `invariant_crossContractTitleTransfersReferenceRecordedSettlements` so any tracked settlement-backed title transfer must point to an actually recorded settlement with nonzero participant and balance-delta counts.
+- Added `invariant_crossContractAccessBootstrapAddressesStayBound` so shared governance/guardian bindings, current settlement operator, non-paused bootstrap state, and unauthorized mutation rejection remain stable across the composed settlement-title state machine.
+- `npm run test:contracts` now runs 45 Foundry tests, including the new cross-contract invariant suite. Formal governance clock/timelock review, completed external gas/audit review, production key custody, release approval, and mainnet approval remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.
