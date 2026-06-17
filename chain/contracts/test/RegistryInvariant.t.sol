@@ -2034,6 +2034,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
 
 contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_PROPOSALS = 24;
+    uint256 public constant TRACKED_PROPOSER_COUNT = 4;
     uint256 public constant TRACKED_VOTER_COUNT = 4;
 
     GovernanceProposalRegistry internal proposals;
@@ -2042,6 +2043,7 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedTarget;
     mapping(bytes32 => bytes32) public expectedManifest;
     mapping(bytes32 => bytes32) public expectedSalt;
+    mapping(bytes32 => address) public expectedProposer;
     mapping(bytes32 => uint256) public expectedYesVotes;
     mapping(bytes32 => uint256) public expectedNoVotes;
     mapping(bytes32 => CanonicalTypes.CanonStatus) public expectedStatus;
@@ -2058,23 +2060,25 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         proposals = boundProposals;
     }
 
-    function createProposal(uint256 seed) external {
+    function createProposal(uint256 seed, uint256 proposerSeed) external {
         if (address(proposals) == address(0) || proposalIds.length >= MAX_PROPOSALS) return;
 
         bytes32 target = _hash("target", seed);
         bytes32 manifest = _hash("manifest", seed);
         bytes32 salt = _salt(seed);
+        address proposer = _trackedProposer(proposerSeed);
         // Cast is safe because the modulo result is bounded to 30 days.
         // forge-lint: disable-next-line(unsafe-typecast)
         uint64 votingStartsAt = uint64(seed % 30 days);
         uint64 votingEndsAt = votingStartsAt + uint64(1 + (seed % 7 days));
-        bytes32 proposalId =
-            proposals.createProposal(target, manifest, votingStartsAt, votingEndsAt, salt);
+        VM.prank(proposer);
+        bytes32 proposalId = proposals.createProposal(target, manifest, votingStartsAt, votingEndsAt, salt);
 
         proposalIds.push(proposalId);
         expectedTarget[proposalId] = target;
         expectedManifest[proposalId] = manifest;
         expectedSalt[proposalId] = salt;
+        expectedProposer[proposalId] = proposer;
         expectedStatus[proposalId] = CanonicalTypes.CanonStatus.Proposed;
         expectedCreatedAt[proposalId] = uint64(block.timestamp);
         expectedVotingStartsAt[proposalId] = votingStartsAt;
@@ -2228,6 +2232,10 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         return _trackedVoter(index);
     }
 
+    function trackedProposerAt(uint256 index) external pure returns (address) {
+        return _trackedProposer(index);
+    }
+
     function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
         return keccak256(abi.encode("frontierbattle.proposal", tag, seed));
     }
@@ -2242,6 +2250,14 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         if (index == 1) return address(0xB0B);
         if (index == 2) return address(0xC0DE);
         return address(0xD00D);
+    }
+
+    function _trackedProposer(uint256 seed) internal pure returns (address) {
+        uint256 index = seed % TRACKED_PROPOSER_COUNT;
+        if (index == 0) return address(0xAA01);
+        if (index == 1) return address(0xAA02);
+        if (index == 2) return address(0xAA03);
+        return address(0xAA04);
     }
 }
 
@@ -2285,7 +2301,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
             assertEq(proposal.targetRecordId, handler.expectedTarget(proposalId));
             assertEq(proposal.manifestHash, handler.expectedManifest(proposalId));
             assertTrue(proposal.manifestHash != bytes32(0));
-            assertEq(proposal.proposer, address(handler));
+            assertEq(proposal.proposer, handler.expectedProposer(proposalId));
             assertEq(proposal.createdAt, handler.expectedCreatedAt(proposalId));
             assertEq(proposal.votingStartsAt, handler.expectedVotingStartsAt(proposalId));
             assertEq(proposal.votingEndsAt, handler.expectedVotingEndsAt(proposalId));
@@ -2297,12 +2313,30 @@ contract GovernanceProposalRegistryInvariantTest is Test {
                     abi.encode(
                         proposal.targetRecordId,
                         proposal.manifestHash,
-                        proposal.proposer,
+                        handler.expectedProposer(proposalId),
                         handler.expectedSalt(proposalId)
                     )
                 ),
                 proposalId
             );
+        }
+    }
+
+    function invariant_proposalCreatorsMatchHandlerModel() public view {
+        uint256 proposalCount = handler.proposalCount();
+
+        for (uint256 proposalIndex = 0; proposalIndex < proposalCount; proposalIndex++) {
+            bytes32 proposalId = handler.proposalAt(proposalIndex);
+            CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+            assertEq(proposal.proposer, handler.expectedProposer(proposalId));
+            bool matchedTrackedProposer = false;
+            for (uint256 proposerIndex = 0; proposerIndex < handler.TRACKED_PROPOSER_COUNT(); proposerIndex++) {
+                if (proposal.proposer == handler.trackedProposerAt(proposerIndex)) {
+                    matchedTrackedProposer = true;
+                    break;
+                }
+            }
+            assertTrue(matchedTrackedProposer);
         }
     }
 
