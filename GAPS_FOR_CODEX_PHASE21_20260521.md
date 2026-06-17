@@ -101,6 +101,13 @@
 - Added `invariant_proposalVoteFlagsMatchHandlerModel()`, proving the live `GovernanceProposalRegistry.hasVoted(proposalId, voter)` map stays byte-for-byte aligned with the handler model for every tracked proposal and tracked voter instead of only checking `address(handler)`.
 - `rtk npm run test:contracts` remains green with 55 Foundry tests, closing another local slice of the scaffold governance property/invariant gap while formal Governor/Timelock design, completed gas review evidence, Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Variable Settlement Participant Invariant Expansion
+
+- Tightened `chain/contracts/test/RegistryInvariant.t.sol` so both the standalone `SettlementRegistryInvariantHandler` and the composed `SettlementTitleIntegrationInvariantHandler` now build deterministic two-or-three participant settlements instead of always collapsing settlement coverage to a fixed two-address participant set.
+- Replaced the earlier first-two-participant-only tracking with exact tracked participant slots for every recorded settlement, and kept the on-chain participant flag model aligned for all tracked participant addresses in both handlers.
+- Tightened `invariant_settlementRecordsRemainSelfConsistent()` and `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized()` so each recorded settlement must now preserve an exact participant count in the exercised two-to-three range, expose every tracked participant through `SettlementRegistry.isSettlementParticipant(...)`, and keep those tracked participant slots distinct instead of only proving the first two addresses were present.
+- `rtk npm run test:contracts` remains green with 55 Foundry tests, closing another local slice of the remaining settlement/property invariant depth gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.

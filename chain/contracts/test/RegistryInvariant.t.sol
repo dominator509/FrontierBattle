@@ -896,8 +896,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint256) public expectedBalanceDeltaCount;
     mapping(bytes32 => bytes32) public expectedEvidenceUriHash;
     mapping(bytes32 => mapping(address => bool)) public expectedParticipant;
-    mapping(bytes32 => address) public expectedParticipantA;
-    mapping(bytes32 => address) public expectedParticipantB;
+    mapping(bytes32 => address[3]) public expectedParticipants;
     mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
     mapping(bytes32 => bool) public expectedSessionSettled;
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
@@ -1029,13 +1028,12 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         expectedBalanceDeltaCount[settlementId] = deltas.length;
         expectedEvidenceUriHash[settlementId] = keccak256(bytes(input.evidenceUri));
         expectedSessionSettled[input.sessionId] = true;
-        expectedParticipantA[settlementId] = input.participants[0];
-        expectedParticipantB[settlementId] = input.participants[1];
         settlementValidatorAuthorizedAtRecord[settlementId] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
 
         for (uint256 index = 0; index < input.participants.length; index++) {
             expectedParticipant[settlementId][input.participants[index]] = true;
+            expectedParticipants[settlementId][index] = input.participants[index];
         }
         for (uint256 index = 0; index < deltas.length; index++) {
             expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
@@ -1050,11 +1048,10 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         internal
         returns (SettlementRegistry.SettlementInput memory input)
     {
-        address[] memory participants = new address[](2);
-        participants[0] = _account(seed);
-        participants[1] = _account(seed + 1);
-        if (participants[1] == participants[0]) {
-            participants[1] = _account(seed + 2);
+        uint256 participantCount = 2 + (seed % 2);
+        address[] memory participants = new address[](participantCount);
+        for (uint256 index = 0; index < participantCount; index++) {
+            participants[index] = _account(seed + index);
         }
 
         input = SettlementRegistry.SettlementInput({
@@ -1208,9 +1205,24 @@ contract SettlementRegistryInvariantTest is Test {
             assertTrue(settlement.finalBalanceRoot != bytes32(0));
             assertTrue(settlement.validatorEvidenceHash != bytes32(0));
             assertTrue(settlement.participantCount >= 2);
-            assertTrue(handler.expectedParticipantA(settlementId) != handler.expectedParticipantB(settlementId));
-            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
-            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
+            assertTrue(settlement.participantCount <= 3);
+            for (uint256 participantIndex = 0; participantIndex < settlement.participantCount; participantIndex++) {
+                address participant = handler.expectedParticipants(settlementId, participantIndex);
+                assertTrue(participant != address(0));
+                assertTrue(settlements.isSettlementParticipant(settlementId, participant));
+                for (
+                    uint256 compareParticipantIndex = 0;
+                    compareParticipantIndex < participantIndex;
+                    compareParticipantIndex++
+                ) {
+                    assertTrue(
+                        participant
+                            != handler.expectedParticipants(
+                                settlementId, compareParticipantIndex
+                            )
+                    );
+                }
+            }
             if (settlement.validator != address(handler)) {
                 assertTrue(handler.settlementValidatorAuthorizedAtRecord(settlementId));
             }
@@ -1347,8 +1359,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bytes32) public expectedEvidenceUriHash;
     mapping(bytes32 => mapping(address => bool)) public expectedParticipant;
     mapping(bytes32 => bool) public expectedSessionSettled;
-    mapping(bytes32 => address) public expectedParticipantA;
-    mapping(bytes32 => address) public expectedParticipantB;
+    mapping(bytes32 => address[3]) public expectedParticipants;
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
     mapping(address => mapping(bytes32 => uint256)) public expectedBalance;
 
@@ -1580,10 +1591,9 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         expectedBalanceDeltaCount[settlementId] = deltas.length;
         expectedEvidenceUriHash[settlementId] = keccak256(bytes(input.evidenceUri));
         expectedSessionSettled[input.sessionId] = true;
-        expectedParticipantA[settlementId] = input.participants[0];
-        expectedParticipantB[settlementId] = input.participants[1];
         for (uint256 index = 0; index < input.participants.length; index++) {
             expectedParticipant[settlementId][input.participants[index]] = true;
+            expectedParticipants[settlementId][index] = input.participants[index];
         }
         expectedValidatorApproved[actualValidator] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
@@ -1602,9 +1612,11 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         internal
         returns (SettlementRegistry.SettlementInput memory input)
     {
-        address[] memory participants = new address[](2);
-        participants[0] = OWNER_A;
-        participants[1] = OWNER_B;
+        uint256 participantCount = 2 + (seed % 2);
+        address[] memory participants = new address[](participantCount);
+        for (uint256 index = 0; index < participantCount; index++) {
+            participants[index] = _owner(seed + index);
+        }
 
         input = SettlementRegistry.SettlementInput({
             kind: CanonicalTypes.SettlementKind.PvPResult,
@@ -1865,9 +1877,25 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             assertEq(settlement.balanceDeltaCount, handler.expectedBalanceDeltaCount(settlementId));
             assertEq(keccak256(bytes(settlement.evidenceUri)), handler.expectedEvidenceUriHash(settlementId));
             assertTrue(settlements.sessionSettled(settlement.sessionId));
-            assertTrue(handler.expectedParticipantA(settlementId) != handler.expectedParticipantB(settlementId));
-            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantA(settlementId)));
-            assertTrue(settlements.isSettlementParticipant(settlementId, handler.expectedParticipantB(settlementId)));
+            assertTrue(settlement.participantCount >= 2);
+            assertTrue(settlement.participantCount <= 3);
+            for (uint256 participantIndex = 0; participantIndex < settlement.participantCount; participantIndex++) {
+                address participant = handler.expectedParticipants(settlementId, participantIndex);
+                assertTrue(participant != address(0));
+                assertTrue(settlements.isSettlementParticipant(settlementId, participant));
+                for (
+                    uint256 compareParticipantIndex = 0;
+                    compareParticipantIndex < participantIndex;
+                    compareParticipantIndex++
+                ) {
+                    assertTrue(
+                        participant
+                            != handler.expectedParticipants(
+                                settlementId, compareParticipantIndex
+                            )
+                    );
+                }
+            }
             if (settlement.validator != address(handler)) {
                 assertTrue(handler.settlementValidatorAuthorizedAtRecord(settlementId));
             }
