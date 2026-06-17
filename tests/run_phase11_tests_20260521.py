@@ -162,6 +162,8 @@ for marker in [
     "phase11.rpg_balance_matrix_check.v1",
     "non_canonical_rpg_balance_validator",
     "matrix_missing_required_rpg_balance_cases",
+    "computePhase11RpgBalanceCaseHash",
+    "case_hash_mismatch",
     "xp_reward_caps_enforced",
     "reputation_caps_enforced",
     "skill_point_cadence_exercised",

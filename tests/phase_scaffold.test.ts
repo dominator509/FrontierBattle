@@ -108,6 +108,7 @@ import {
   runPhase12WorldRegionProposalIndexerCli,
 } from "../indexer/world-indexer/phase12_world_region_proposal_indexer_20260608";
 import {
+  computePhase11RpgBalanceCaseHash,
   evaluatePhase11RpgBalanceMatrix,
   parsePhase11RpgBalanceMatrix,
   PHASE11_REQUIRED_RPG_BALANCE_CASES,
@@ -2998,6 +2999,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(balanceCase.reviewRequirements).toContain("indexer_review_for_progression");
       expect(balanceCase.reviewRequirements).toContain("settlement_required_before_official_reward");
       expect(balanceCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(balanceCase.caseHash).toBe(computePhase11RpgBalanceCaseHash(balanceCase));
     }
   });
 
@@ -3031,6 +3033,16 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toContain("high_risk_pvp_reward_cap");
+
+    const mismatchedHash = JSON.parse(JSON.stringify(matrix));
+    mismatchedHash.cases = mismatchedHash.cases.map((item: { caseId: string }) =>
+      item.caseId === "late_game_story_reward_cap"
+        ? { ...item, caseHash: `sha256:${"2".repeat(64)}` }
+        : item,
+    );
+    const mismatchedHashReport = evaluatePhase11RpgBalanceMatrix(mismatchedHash);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("case:late_game_story_reward_cap:case_hash_mismatch");
   });
 
   it("runs the Phase 11 RPG balance matrix CLI", async () => {

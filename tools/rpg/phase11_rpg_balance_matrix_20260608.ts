@@ -68,6 +68,11 @@ export interface Phase11RpgBalanceCase {
   caseHash: string;
 }
 
+export function computePhase11RpgBalanceCaseHash(item: Phase11RpgBalanceCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase11RpgBalanceCaseResult {
   caseId: string;
   awardedXp: number;
@@ -175,6 +180,10 @@ export function evaluatePhase11RpgBalanceMatrix(
     if (!isFiniteNumber(item.speciesModifier) || item.speciesModifier <= 0) blockers.push(`${prefix}:species_modifier_invalid`);
     if (!isFiniteNumber(item.classModifier) || item.classModifier <= 0) blockers.push(`${prefix}:class_modifier_invalid`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase11RpgBalanceCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     if (item.expected?.officialRewardsAllowed !== false) blockers.push(`${prefix}:official_reward_boundary_missing`);
     for (const requirement of [
       "validator_review_for_rewards",

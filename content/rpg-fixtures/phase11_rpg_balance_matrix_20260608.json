@@ -51,7 +51,7 @@
         "officialRewardsAllowed": false
       },
       "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
-      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "caseHash": "sha256:daf8a7adba4fdfaaf5f1f8e16120d289837268d2226d3723b13a13231adae832"
     },
     {
       "caseId": "act_i_completion_midband_skill_point",
@@ -75,7 +75,7 @@
         "officialRewardsAllowed": false
       },
       "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
-      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "caseHash": "sha256:974387f05c7803f5b19d6c8fc2792ab29853354b48cdc24f23ade5b44995a095"
     },
     {
       "caseId": "high_risk_pvp_reward_cap",
@@ -99,7 +99,7 @@
         "officialRewardsAllowed": false
       },
       "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
-      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "caseHash": "sha256:cb4f907d60cf2cdc95d8085e3bf99fcc1d585c921c27b7b45d1c696b9586af48"
     },
     {
       "caseId": "late_game_story_reward_cap",
@@ -123,7 +123,7 @@
         "officialRewardsAllowed": false
       },
       "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
-      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "caseHash": "sha256:8369868a2c3473d3a3e01acf7d6fc804c8439b37ca8148683fada023abb0f921"
     },
     {
       "caseId": "noncombat_crafting_support_cadence",
@@ -147,7 +147,7 @@
         "officialRewardsAllowed": false
       },
       "reviewRequirements": ["validator_review_for_rewards", "indexer_review_for_progression", "settlement_required_before_official_reward"],
-      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "caseHash": "sha256:21661dd400860d4e07189a0587a361d04652e8c56124c593462260dc3eee0ad4"
     }
   ]
 }

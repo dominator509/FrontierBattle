@@ -156,6 +156,13 @@
 - Updated `tests/phase_scaffold.test.ts`, `tests/run_phase10_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation now require the deterministic hash helper and mismatch blocker path in addition to the existing archetype/review-boundary checks.
 - `rtk npm run validate:phase10`, `rtk npm test`, and `rtk npm exec tsx tools/combat/phase10_encounter_archetype_matrix_20260606.ts -- --matrix content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json` remain green, closing another local slice of the authored combat-fixture determinism gap while production balance approval, live validator/anti-cheat enforcement, official reward settlement, final combat content, and release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 RPG Balance Case Hash Enforcement
+
+- Tightened `tools/rpg/phase11_rpg_balance_matrix_20260608.ts` so the Phase 11 RPG balance validator no longer accepts any well-shaped `caseHash`; it now recomputes each case hash deterministically from the unsigned balance-case payload and blocks `case_hash_mismatch` drift when authored progression/balance cases change without a matching hash refresh.
+- Refreshed `content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json` from placeholder repeated-character hashes to real deterministic hashes for all five authored balance cases, turning the RPG balance matrix into a fail-closed authored-fixture contract instead of a shape-only checklist.
+- Updated `tests/phase_scaffold.test.ts`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation now require the deterministic hash helper and mismatch blocker path in addition to the existing XP-cap, reputation-cap, skill-cadence, and official-authority-boundary checks.
+- `rtk npm run validate:phase11`, `rtk npm test`, and `rtk npm exec tsx tools/rpg/phase11_rpg_balance_matrix_20260608.ts -- --matrix content/rpg-fixtures/phase11_rpg_balance_matrix_20260608.json` remain green, closing another local slice of the authored RPG balance determinism gap while production balance approval, official reward/progression settlement, live validator/indexer review, final content tuning, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
