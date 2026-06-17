@@ -55,3 +55,6 @@ chain/contracts/broadcast/
 # Release artifacts generated locally
 release/artifacts/
 release/checksums/
+
+# Obsidian local vault metadata
+.obsidian/
