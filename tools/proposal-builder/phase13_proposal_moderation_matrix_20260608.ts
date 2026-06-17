@@ -73,6 +73,11 @@ export interface Phase13ProposalModerationCase {
   caseHash: string;
 }
 
+export function computePhase13ProposalModerationCaseHash(item: Phase13ProposalModerationCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase13ProposalModerationCaseReport {
   caseId: string;
   proposalType: string;
@@ -164,6 +169,10 @@ export function evaluatePhase13ProposalModerationMatrix(
     if (!item.proposalType?.trim()) blockers.push(`${prefix}:proposal_type_missing`);
     if (!item.proposalId?.trim()) blockers.push(`${prefix}:proposal_id_missing`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase13ProposalModerationCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     if (!item.appealOrRevisionPath?.trim()) blockers.push(`${prefix}:appeal_or_revision_path_missing`);
     if (!item.reviewRequirements?.includes("production_moderation_required") && item.expected?.decision === "ready_for_governance_review") {
       blockers.push(`${prefix}:production_moderation_boundary_missing`);

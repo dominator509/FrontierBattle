@@ -355,6 +355,8 @@ for term in [
     'phase13.proposal_moderation_matrix_report.v1',
     'non_canonical_proposal_moderation_rehearsal_validator',
     'matrix_missing_required_moderation_cases',
+    'computePhase13ProposalModerationCaseHash',
+    'case_hash_mismatch',
     'policy_allows_client_production_moderation',
     'unsafe_executable_payload',
     'proposal_moderation_blocking_reasons_verified',
