@@ -220,6 +220,8 @@ for phrase in [
     'PHASE10_REQUIRED_COMBAT_BALANCE_CASES',
     'phase10.combat_balance_matrix_check.v1',
     'non_canonical_phase10_combat_balance_validator',
+    'computePhase10CombatBalanceCaseHash',
+    'case_hash_mismatch',
     'damage_preview_mismatch',
     'power_budget_exceeded',
     'official_reward_boundary_missing',

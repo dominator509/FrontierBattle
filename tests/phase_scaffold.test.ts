@@ -54,6 +54,7 @@ import {
   runPhase10EncounterArchetypeMatrixCli,
 } from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
 import {
+  computePhase10CombatBalanceCaseHash,
   evaluatePhase10CombatBalanceMatrix,
   parsePhase10CombatBalanceMatrix,
   PHASE10_COMBAT_BALANCE_MATRIX_PATH,
@@ -2330,6 +2331,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(combatCase.reviewRequirements).toContain("settlement_required_before_official_reward");
       expect(combatCase.expected.officialRewardsAllowed).toBe(false);
       expect(combatCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(combatCase.caseHash).toBe(computePhase10CombatBalanceCaseHash(combatCase));
     }
   });
 
@@ -2380,6 +2382,19 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.combat_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase10_combat_balance_matrix_20260607");
+  });
+
+  it("blocks Phase 10 combat balance matrices with mismatched case hashes", () => {
+    const matrix = parsePhase10CombatBalanceMatrix(
+      readFileSync(PHASE10_COMBAT_BALANCE_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[1].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase10CombatBalanceMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("case:grey_psion_status_budget:case_hash_mismatch");
   });
 
   it("validates Phase 10 death workflow matrix corpse, ghost, and hardcore handoffs", () => {
