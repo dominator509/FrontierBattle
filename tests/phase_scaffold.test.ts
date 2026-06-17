@@ -6605,6 +6605,58 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).not.toContain("phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical");
   });
 
+  it("supports hosted auth/profile settings via environment fallbacks", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-env", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const requests: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerMonitorCli(
+      ["--hosted", "--base-url", "https://indexer.example/frontier/", "--expect-settlement-id", "0x" + "7".repeat(64)],
+      {
+        requestJson: async (request) => {
+          requests.push(request);
+          return monitorResponseForRequest(request, healthReport.telemetry);
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-prod",
+          INDEXER_HOSTED_AUTH_HEADER_NAME: "Authorization",
+          INDEXER_HOSTED_AUTH_SCHEME: "Bearer",
+          INDEXER_HOSTED_AUTH_TOKEN_ENV: "INDEXER_MONITOR_TOKEN",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-prod");
+    expect(report.hostedAuthHeaderName).toBe("Authorization");
+    expect(report.hostedAuthScheme).toBe("Bearer");
+    expect(report.hostedAuthTokenConfigured).toBe(true);
+    expect(requests.length).toBeGreaterThan(5);
+    expect(requests.every((request) => request.headers?.Authorization === "Bearer monitor-token")).toBe(true);
+    expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+  });
+
   it("adds hosted auth headers to monitor probes", async () => {
     const healthReport = evaluatePhase08IndexerHealth({
       expectedChainId: 84532,
