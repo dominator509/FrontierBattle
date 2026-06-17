@@ -546,11 +546,17 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(str(world_section.get("summary", {}).get("world_section_origin_hash", "")).begins_with("sha256:"), "phase21 world section emits deterministic origin summary hash")
 	var progression_section := {}
 	var settlement_section := {}
+	var creator_section := {}
+	var telemetry_section := {}
 	for section in production_scene_state.get("sections", []):
 		if section.get("section_id") == "progression":
 			progression_section = section
 		elif section.get("section_id") == "settlement":
 			settlement_section = section
+		elif section.get("section_id") == "creator":
+			creator_section = section
+		elif section.get("section_id") == "telemetry":
+			telemetry_section = section
 	_expect(progression_section.get("summary", {}).get("level_gain_candidate") == true, "phase21 progression section exposes level gain candidate")
 	_expect(int(progression_section.get("summary", {}).get("quest_completed_objective_count", 0)) == 1, "phase21 progression section exposes quest objective completion count")
 	_expect(int(progression_section.get("summary", {}).get("reputation_settlement_after", 0)) == 10, "phase21 progression section exposes settlement reputation after candidate")
@@ -564,6 +570,17 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(int(settlement_section.get("summary", {}).get("high_risk_missing_confirmation_count", 0)) >= 1, "phase21 settlement section exposes missing confirmation count")
 	_expect(str(settlement_section.get("summary", {}).get("title_id", "")).begins_with("0x"), "phase21 settlement section exposes title id for read review")
 	_expect(str(settlement_section.get("summary", {}).get("settlement_review_hash", "")).begins_with("sha256:"), "phase21 settlement section emits deterministic settlement review hash")
+	_expect(int(creator_section.get("summary", {}).get("asset_kind_count", 0)) == 3, "phase21 creator section exposes asset kind coverage count")
+	_expect(creator_section.get("summary", {}).get("governance_handoff_ready") == true, "phase21 creator section exposes governance handoff readiness")
+	_expect(creator_section.get("summary", {}).get("live_submission_blocked") == true, "phase21 creator section preserves live governance submission boundary")
+	_expect(int(creator_section.get("summary", {}).get("external_requirement_count", 0)) >= 1, "phase21 creator section exposes external requirement count")
+	_expect(str(creator_section.get("summary", {}).get("creator_review_hash", "")).begins_with("sha256:"), "phase21 creator section emits deterministic creator review hash")
+	_expect(telemetry_section.get("summary", {}).get("symbol_coverage_ready") == true, "phase21 telemetry section exposes symbol coverage readiness")
+	_expect(int(telemetry_section.get("summary", {}).get("completed_privacy_request_count", 0)) == 1, "phase21 telemetry section exposes completed privacy request count")
+	_expect(telemetry_section.get("summary", {}).get("live_mutation_blocked") == true, "phase21 telemetry section preserves live mutation boundary")
+	_expect(telemetry_section.get("summary", {}).get("retention_job_configured") == true, "phase21 telemetry section exposes retention job configuration")
+	_expect(int(telemetry_section.get("summary", {}).get("telemetry_external_requirement_count", 0)) >= 1, "phase21 telemetry section exposes external requirement count")
+	_expect(str(telemetry_section.get("summary", {}).get("telemetry_review_hash", "")).begins_with("sha256:"), "phase21 telemetry section emits deterministic telemetry review hash")
 	var production_handoffs: Dictionary = first.get("production_scene_handoffs", {})
 	_expect(production_handoffs.get("schema_version") == "phase21.production_scene_handoff_matrix.v1", "phase21 production handoff matrix uses versioned schema")
 	_expect(production_handoffs.get("authority") == "CLIENT_PRODUCTION_SCENE_HANDOFFS_NOT_CANONICAL", "phase21 production handoff matrix remains non-canonical")

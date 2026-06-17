@@ -127,6 +127,13 @@
 - Extended the Godot scaffold assertions so the mounted production flow now proves those sections reflect the richer local executable review plumbing already present in the repo.
 - Remaining evidence gap after this pass: real validator/indexer deployment, anti-fraud/risk feeds, official progression/reputation/world-state settlement, on-chain confirmation, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Creator And Telemetry Section Review Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated creator section now binds the existing Phase 17 operator workflow data for asset-kind coverage, governance-handoff readiness, blocked live-submission authority, external requirement counts, and deterministic creator review hashing instead of only a shallow portal summary.
+- Expanded the integrated telemetry section so it now binds the existing Phase 18/21 admin and operations review data for symbol-coverage readiness, completed privacy-request counts, blocked live mutation authority, retention-job readiness, external requirement counts, and deterministic telemetry review hashing.
+- Extended the Godot scaffold assertions so the mounted production flow now proves those creator and telemetry sections reflect the richer local executable review plumbing already present in the repo.
+- Remaining evidence gap after this pass: deployed telemetry storage and identity providers, live deletion/export execution, live retention jobs, production moderation/legal/privacy approval, hosted creator workflows, live governance submission, signing-key custody, and signed/platform-approved exports remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

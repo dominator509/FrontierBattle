@@ -367,6 +367,8 @@ func build_production_scene_state_snapshot(
 	var world_section_summary: Dictionary = _build_world_section_origin_summary(origin_pipeline)
 	var progression_section_summary: Dictionary = _build_progression_section_review_summary(progression_result, review_handoff)
 	var settlement_section_summary: Dictionary = _build_settlement_section_review_summary(settlement_recommendation, indexer_readiness_handoff, high_risk_confirmation)
+	var creator_section_summary: Dictionary = _build_creator_section_operator_summary(creator_operator_portal)
+	var telemetry_section_summary: Dictionary = _build_telemetry_section_review_summary(telemetry_admin_dashboard, telemetry_operations_portal)
 	var sections: Array[Dictionary] = [
 		_scene_section(
 			"world",
@@ -464,6 +466,11 @@ func build_production_scene_state_snapshot(
 				"creator_manifest_signing_prerequisites_ready": creator_operator_portal.get("creator_manifest_signing_prerequisites_ready", false),
 				"proposal_preview_ready": creator_operator_portal.get("proposal_preview_ready", false),
 				"blocker_count": creator_operator_portal.get("blockers", []).size(),
+				"asset_kind_count": creator_section_summary.get("asset_kind_count", 0),
+				"governance_handoff_ready": creator_section_summary.get("governance_handoff_ready", false),
+				"live_submission_blocked": creator_section_summary.get("live_submission_blocked", false),
+				"external_requirement_count": creator_section_summary.get("external_requirement_count", 0),
+				"creator_review_hash": creator_section_summary.get("creator_review_hash", ""),
 				"creator_portal_hash": creator_operator_portal.get("creator_portal_hash", "")
 			}
 		),
@@ -485,6 +492,12 @@ func build_production_scene_state_snapshot(
 				"export_entry_count": telemetry_operations_portal.get("export_entry_count", 0),
 				"retention_raw_purge_candidate_count": telemetry_operations_portal.get("retention_raw_purge_candidate_count", 0),
 				"retention_group_expired_count": telemetry_operations_portal.get("retention_group_expired_count", 0),
+				"symbol_coverage_ready": telemetry_section_summary.get("symbol_coverage_ready", false),
+				"completed_privacy_request_count": telemetry_section_summary.get("completed_privacy_request_count", 0),
+				"live_mutation_blocked": telemetry_section_summary.get("live_mutation_blocked", false),
+				"retention_job_configured": telemetry_section_summary.get("retention_job_configured", false),
+				"telemetry_external_requirement_count": telemetry_section_summary.get("telemetry_external_requirement_count", 0),
+				"telemetry_review_hash": telemetry_section_summary.get("telemetry_review_hash", ""),
 				"operations_hash": telemetry_operations_portal.get("telemetry_operations_hash", "")
 			}
 		)
@@ -2267,6 +2280,35 @@ func _build_settlement_section_review_summary(
 		"settlement_recommendation_hash": _hash(settlement_recommendation)
 	}
 	summary["settlement_review_hash"] = _hash(summary)
+	return summary
+
+func _build_creator_section_operator_summary(creator_operator_portal: Dictionary = {}) -> Dictionary:
+	var summary := {
+		"asset_kind_count": creator_operator_portal.get("asset_import_asset_kinds", []).size(),
+		"governance_handoff_ready": creator_operator_portal.get("creator_governance_handoff_ready", false),
+		"live_submission_blocked": not bool(creator_operator_portal.get("governance_transaction_submission_allowed", true)),
+		"external_requirement_count": creator_operator_portal.get("external_requirements", []).size(),
+		"event_count": creator_operator_portal.get("events", []).size(),
+		"portal_hash": creator_operator_portal.get("creator_portal_hash", "")
+	}
+	summary["creator_review_hash"] = _hash(summary)
+	return summary
+
+func _build_telemetry_section_review_summary(
+	telemetry_admin_dashboard: Dictionary = {},
+	telemetry_operations_portal: Dictionary = {}
+) -> Dictionary:
+	var privacy_queue: Dictionary = telemetry_admin_dashboard.get("privacy_request_queue", {})
+	var summary := {
+		"symbol_coverage_ready": telemetry_admin_dashboard.get("symbol_coverage", {}).get("ready", false),
+		"completed_privacy_request_count": privacy_queue.get("completed_count", 0),
+		"live_mutation_blocked": not bool(telemetry_operations_portal.get("live_deletion_allowed", true)) and not bool(telemetry_operations_portal.get("live_export_allowed", true)),
+		"retention_job_configured": telemetry_operations_portal.get("retention_job_configured", false),
+		"telemetry_external_requirement_count": telemetry_operations_portal.get("external_requirements", []).size(),
+		"dashboard_hash": telemetry_admin_dashboard.get("dashboard_hash", ""),
+		"operations_hash": telemetry_operations_portal.get("telemetry_operations_hash", "")
+	}
+	summary["telemetry_review_hash"] = _hash(summary)
 	return summary
 
 func _load_phase17_asset_import_fixture() -> Dictionary:
