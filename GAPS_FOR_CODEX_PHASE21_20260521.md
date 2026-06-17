@@ -696,6 +696,14 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
 - Added coverage in `tests/phase_scaffold.test.ts` for proof match, proof mismatch, proof-config guard, and hosted URL posture failures.
 - Remaining external gap: real deployed hosted endpoint proof evidence and production monitor/token transport hardening remain out-of-repo.
 
+## Latest Local Implementation Delta - 2026-06-16 Indexer Hosted Deploy-Proof Endpoint Check
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with `--hosted-deploy-proof-endpoint` and `INDEXER_HOSTED_DEPLOY_PROOF_ENDPOINT`, plus optional metadata field `hostedDeployProofEndpoint`.
+- The monitor now probes a dedicated hosted deploy-proof endpoint (or defaults to health) when proof header/value are configured, and reports `hostedDeployProofEndpoint` plus the exact checked endpoint in `hostedDeployProofCheckedEndpoint`.
+- Added tests in `tests/phase_scaffold.test.ts` proving:
+  - match behavior when the dedicated proof endpoint contains the expected header value,
+  - failure behavior when the dedicated proof endpoint header value mismatches.
+- This reduces the hosted endpoint proof gap locally; remaining external gap is still evidence from a real deployed service.
+
 ## Latest Local Implementation Delta - 2026-06-06 Accessibility Surface Matrix
 - Added `accessibility_surface_matrix_snapshot()` to the Phase 21 Godot gameplay runtime. The snapshot covers Phase 09 GUI warning overlay, Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.
 - The matrix records screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, integrated-child versus standalone-scaffold validation status, deterministic surface hashes, and non-canonical/non-settlement authority for each surface.

@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
   PHASE08_VERIFIED_CANON_SYNC_PATH,
@@ -50,10 +50,14 @@ export interface Phase21IndexerMonitorReport {
   targetBaseUrlRedacted: string;
   settlementValidatorBaseUrlRedacted?: string;
   hostedDeployProofHeader?: string;
+  hostedDeployProofEndpoint?: string;
   hostedDeployProofStatus?: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
   hostedDeployProofValueConfigured?: boolean;
   hostedDeployProofMatched?: boolean;
   hostedDeployProofCheckedEndpoint?: string;
+  hostedProfileMetadataConfigured?: boolean;
+  hostedProfileMetadataParseError?: string;
+  hostedDeployProofRequired?: boolean;
   hostedProfile?: string;
   hostedAuthHeaderName?: string;
   hostedAuthScheme?: string;
@@ -187,6 +191,10 @@ interface ParsedArgs {
   hostedAuthTokenEnv?: string;
   hostedDeployProofHeader?: string;
   hostedDeployProofValue?: string;
+  hostedDeployProofEndpoint?: string;
+  hostedProfileMetadata?: string;
+  hostedProfileExplicitlySet?: boolean;
+  hostedProfileRequestedFromCli?: string;
   pretty: boolean;
 }
 
@@ -196,7 +204,7 @@ const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const DEFAULT_HOSTED_PROFILE = "indexer-hosted-cli";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--hosted-deploy-proof-header <name>] [--hosted-deploy-proof-value <value>] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-profile-metadata <json-or-path>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--hosted-deploy-proof-header <name>] [--hosted-deploy-proof-value <value>] [--hosted-deploy-proof-endpoint <path-or-url>] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -207,6 +215,8 @@ const USAGE = [
   "  INDEXER_HOSTED_AUTH_TOKEN_ENV",
   "  INDEXER_HOSTED_DEPLOY_PROOF_HEADER",
   "  INDEXER_HOSTED_DEPLOY_PROOF_VALUE",
+  "  INDEXER_HOSTED_DEPLOY_PROOF_ENDPOINT",
+  "  INDEXER_HOSTED_PROFILE_METADATA",
 ].join("\n");
 const SEVERITIES = new Set<Phase18TelemetrySeverity>(["info", "warning", "error", "critical", "fatal"]);
 
@@ -217,17 +227,45 @@ export async function runPhase21IndexerMonitorCli(
   const parsed = parseArgs(args, io.env);
   const baseUrl = parsed.baseUrl ?? io.env.INDEXER_BASE_URL;
   const settlementValidatorBaseUrl = parsed.settlementValidatorBaseUrl ?? io.env.SETTLEMENT_VALIDATOR_BASE_URL;
-  const hostedProfile = parsed.hostedProfile ?? io.env.INDEXER_HOSTED_PROFILE ?? (parsed.hosted ? DEFAULT_HOSTED_PROFILE : undefined);
+  const hostedMetadata = await resolveHostedProfileMetadata(
+    parsed.hostedProfileMetadata ?? io.env.INDEXER_HOSTED_PROFILE_METADATA,
+  );
+  const hostedProfile =
+    hostedMetadata.profileId ??
+    parsed.hostedProfile ??
+    io.env.INDEXER_HOSTED_PROFILE ??
+    (parsed.hosted ? DEFAULT_HOSTED_PROFILE : undefined);
   const hostedAuthHeaderName =
     parsed.hostedAuthHeaderName ??
+    hostedMetadata.hostedAuthHeaderName ??
     io.env.INDEXER_HOSTED_AUTH_HEADER_NAME ??
     (parsed.hosted ? "Authorization" : undefined);
   const hostedAuthScheme =
-    parsed.hostedAuthScheme ?? io.env.INDEXER_HOSTED_AUTH_SCHEME ?? (parsed.hosted ? "Bearer" : undefined);
-  const hostedAuthTokenEnv = parsed.hostedAuthTokenEnv ?? io.env.INDEXER_HOSTED_AUTH_TOKEN_ENV;
+    parsed.hostedAuthScheme ??
+    hostedMetadata.hostedAuthScheme ??
+    io.env.INDEXER_HOSTED_AUTH_SCHEME ??
+    (parsed.hosted ? "Bearer" : undefined);
+  const hostedAuthTokenEnv =
+    parsed.hostedAuthTokenEnv ??
+    hostedMetadata.hostedAuthTokenEnv ??
+    io.env.INDEXER_HOSTED_AUTH_TOKEN_ENV;
   const hostedAuthToken = hostedAuthTokenEnv ? io.env[hostedAuthTokenEnv] : undefined;
-  const hostedDeployProofHeader = parsed.hostedDeployProofHeader ?? io.env.INDEXER_HOSTED_DEPLOY_PROOF_HEADER;
-  const hostedDeployProofValue = parsed.hostedDeployProofValue ?? io.env.INDEXER_HOSTED_DEPLOY_PROOF_VALUE;
+  const hostedDeployProofHeader =
+    parsed.hostedDeployProofHeader ??
+    hostedMetadata.hostedDeployProofHeader ??
+    io.env.INDEXER_HOSTED_DEPLOY_PROOF_HEADER;
+  const hostedDeployProofValue =
+    parsed.hostedDeployProofValue ??
+    hostedMetadata.hostedDeployProofValue ??
+    io.env.INDEXER_HOSTED_DEPLOY_PROOF_VALUE;
+  const hostedDeployProofEndpoint =
+    trimOrUndefined(
+      parsed.hostedDeployProofEndpoint ??
+      hostedMetadata.hostedDeployProofEndpoint ??
+      io.env.INDEXER_HOSTED_DEPLOY_PROOF_ENDPOINT ??
+      PHASE08_INDEXER_HEALTH_PATH,
+    ) || PHASE08_INDEXER_HEALTH_PATH;
+  const hostedDeployProofRequired = hostedMetadata.requireHostedDeployProof;
   const report = await buildPhase21IndexerMonitorReport(
     {
       baseUrl,
@@ -253,6 +291,13 @@ export async function runPhase21IndexerMonitorCli(
       hostedAuthToken,
       hostedDeployProofHeader,
       hostedDeployProofValue,
+      hostedDeployProofEndpoint,
+      hostedDeployProofRequired,
+      hostedProfileMetadataConfigured: hostedMetadata.metadataConfigured,
+      hostedProfileMetadataParseError: hostedMetadata.parseError,
+      hostedProfileMetadataProfileId: hostedMetadata.profileId,
+      hostedProfileExplicitlySet: parsed.hostedProfileExplicitlySet ?? false,
+      hostedProfileRequestedFromCli: parsed.hostedProfile,
       hostedAuthTokenEnvConfigured: hostedAuthTokenEnv !== undefined,
     },
     io,
@@ -292,7 +337,14 @@ export async function buildPhase21IndexerMonitorReport(
     hostedAuthTokenEnvConfigured?: boolean;
     hostedDeployProofHeader?: string;
     hostedDeployProofValue?: string;
+    hostedDeployProofEndpoint?: string;
     hostedDeployProofValueConfigured?: boolean;
+    hostedProfileMetadataConfigured?: boolean;
+    hostedProfileMetadataParseError?: string;
+    hostedProfileMetadataProfileId?: string;
+    hostedProfileExplicitlySet?: boolean;
+    hostedProfileRequestedFromCli?: string;
+    hostedDeployProofRequired?: boolean;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -331,10 +383,12 @@ export async function buildPhase21IndexerMonitorReport(
   const hostedMode = input.hosted ?? false;
   const hostedDeployProofHeader = trimOrUndefined(input.hostedDeployProofHeader);
   const hostedDeployProofValue = trimOrUndefined(input.hostedDeployProofValue);
+  const hostedDeployProofEndpoint = trimOrUndefined(input.hostedDeployProofEndpoint) ?? PHASE08_INDEXER_HEALTH_PATH;
   const hostedDeployProofHeaderConfigured = hostedMode && hostedDeployProofHeader !== undefined;
   const hostedDeployProofValueConfigured = hostedDeployProofValue !== undefined;
   const hostedDeployProofConfigured = hostedMode && hostedDeployProofHeaderConfigured && hostedDeployProofValueConfigured;
   const hostedAuthTokenEnvConfigured = input.hostedAuthTokenEnvConfigured ?? input.hostedAuthTokenEnv !== undefined;
+  const hostedDeployProofRequired = input.hostedDeployProofRequired ?? false;
   const hostedAuthHeaders = buildHostedAuthHeaders({
     hostedMode,
     headerName: hostedMode ? input.hostedAuthHeaderName : undefined,
@@ -344,6 +398,18 @@ export async function buildPhase21IndexerMonitorReport(
 
   if (hostedMode) {
     checks.push("phase21_hosted_indexer_monitor_mode");
+    if (input.hostedProfileMetadataParseError) {
+      blockers.push("phase21_hosted_indexer_monitor_hosted_profile_metadata_parse_error");
+    }
+    if (
+      input.hostedProfileMetadataConfigured &&
+      input.hostedProfileMetadataProfileId &&
+      input.hostedProfileExplicitlySet &&
+      input.hostedProfileRequestedFromCli &&
+      input.hostedProfileMetadataProfileId !== input.hostedProfileRequestedFromCli
+    ) {
+      blockers.push("phase21_hosted_indexer_monitor_hosted_profile_metadata_mismatch");
+    }
     if (!input.hostedProfile) blockers.push("phase21_hosted_indexer_monitor_hosted_profile_missing");
     else checks.push("phase21_hosted_indexer_monitor_hosted_profile_configured");
 
@@ -353,7 +419,9 @@ export async function buildPhase21IndexerMonitorReport(
     else checks.push("phase21_hosted_indexer_monitor_auth_token_env_configured");
     if (!input.hostedAuthToken) blockers.push("phase21_hosted_indexer_monitor_auth_token_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_token_configured");
-    if (hostedDeployProofHeaderConfigured !== hostedDeployProofValueConfigured) {
+    if (hostedDeployProofRequired && !hostedDeployProofConfigured) {
+      blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
+    } else if (hostedDeployProofHeaderConfigured !== hostedDeployProofValueConfigured) {
       blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
     } else if (hostedDeployProofConfigured) {
       checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
@@ -384,9 +452,23 @@ export async function buildPhase21IndexerMonitorReport(
     hostedMode,
     blocked: health.blockers.length > 0,
   });
-  checks.push(...hostedDeployProof.checks);
-  blockers.push(...hostedDeployProof.blockers);
-  warnings.push(...hostedDeployProof.warnings);
+  const hostedDeployProofFromEndpoint = await evaluateHostedDeployProofFromEndpoint({
+    baseUrl,
+    endpoint: hostedMode ? hostedDeployProofEndpoint : undefined,
+    expectedHeader: hostedDeployProofHeader,
+    expectedValue: hostedDeployProofValue,
+    hostedMode,
+    blocked: health.blockers.length > 0,
+    io,
+    requestHeaders: hostedAuthHeaders,
+  });
+  const resolvedHostedDeployProof = selectBestHostedDeployProofResult({
+    requested: hostedDeployProof,
+    endpointChecked: hostedDeployProofFromEndpoint,
+  });
+  checks.push(...resolvedHostedDeployProof.checks);
+  blockers.push(...resolvedHostedDeployProof.blockers);
+  warnings.push(...resolvedHostedDeployProof.warnings);
 
   const settlementValidatorHealth = settlementValidatorBaseUrl
     ? await probeSettlementValidatorHealth(settlementValidatorBaseUrl, io, hostedAuthHeaders)
@@ -678,11 +760,15 @@ export async function buildPhase21IndexerMonitorReport(
     hostedAuthScheme: input.hosted ? input.hostedAuthScheme : undefined,
     hostedAuthTokenEnvConfigured: input.hosted ? Boolean(input.hostedAuthTokenEnv) : undefined,
     hostedAuthTokenConfigured: input.hosted ? Boolean(input.hostedAuthToken) : undefined,
+    hostedProfileMetadataConfigured: input.hosted ? input.hostedProfileMetadataConfigured : undefined,
+    hostedProfileMetadataParseError: input.hosted ? input.hostedProfileMetadataParseError : undefined,
+    hostedDeployProofRequired: input.hosted ? input.hostedDeployProofRequired : undefined,
+    hostedDeployProofEndpoint: hostedMode ? hostedDeployProofEndpoint : undefined,
     hostedDeployProofHeader: input.hosted ? hostedDeployProofHeader : undefined,
-    hostedDeployProofStatus: hostedDeployProof.status,
+    hostedDeployProofStatus: resolvedHostedDeployProof.status,
     hostedDeployProofValueConfigured: input.hosted ? Boolean(hostedDeployProofHeader) && hostedDeployProofValueConfigured : undefined,
-    hostedDeployProofMatched: hostedDeployProof.matched,
-    hostedDeployProofCheckedEndpoint: hostedMode ? hostedDeployProof.checkedEndpoint : undefined,
+    hostedDeployProofMatched: resolvedHostedDeployProof.matched,
+    hostedDeployProofCheckedEndpoint: hostedMode ? resolvedHostedDeployProof.checkedEndpoint : undefined,
     checks,
     blockers,
     warnings,
@@ -841,6 +927,106 @@ function evaluateHostedDeployProof(input: {
   };
 }
 
+async function evaluateHostedDeployProofFromEndpoint(input: {
+  baseUrl: string;
+  endpoint?: string;
+  expectedHeader?: string;
+  expectedValue?: string;
+  hostedMode: boolean;
+  blocked: boolean;
+  io: Pick<Phase21IndexerMonitorIo, "requestJson">;
+  requestHeaders?: Record<string, string>;
+}): Promise<{
+  matched: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  status: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+  checkedEndpoint: string;
+}> {
+  if (!input.hostedMode) {
+    return {
+      matched: false,
+      checks: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_not_requested"],
+      blockers: [],
+      warnings: [],
+      status: "not_configured",
+      checkedEndpoint: "not_applicable",
+    };
+  }
+
+  const requestedEndpoint = trimOrUndefined(input.endpoint) ?? PHASE08_INDEXER_HEALTH_PATH;
+  if (requestedEndpoint === PHASE08_INDEXER_HEALTH_PATH) {
+    return {
+      matched: false,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      status: "not_configured",
+      checkedEndpoint: "not_applicable",
+    };
+  }
+
+  let responseHeaders: Record<string, string> = {};
+  try {
+    const requestUrl = isAbsoluteUrl(requestedEndpoint) ? requestedEndpoint : joinUrl(input.baseUrl, requestedEndpoint);
+    const response = await input.io.requestJson({
+      method: "GET",
+      url: requestUrl,
+      headers: input.requestHeaders,
+    });
+    responseHeaders = response.headers;
+  } catch (error) {
+    return {
+      matched: false,
+      checks: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_request_error"],
+      blockers: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_request_failed"],
+      warnings: ["phase21_hosted_indexer_monitor_hosted_deploy_proof_endpoint_unreachable"],
+      status: "configured_missing",
+      checkedEndpoint: requestedEndpoint,
+    };
+  }
+
+  return evaluateHostedDeployProof({
+    endpoint: requestedEndpoint,
+    expectedHeader: input.expectedHeader,
+    expectedValue: input.expectedValue,
+    headers: responseHeaders,
+    hostedMode: input.hostedMode,
+    blocked: input.blocked,
+  });
+}
+
+function selectBestHostedDeployProofResult(inputs: {
+  requested: {
+    matched: boolean;
+    checks: string[];
+    blockers: string[];
+    warnings: string[];
+    status: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+    checkedEndpoint: string;
+  };
+  endpointChecked: {
+    matched: boolean;
+    checks: string[];
+    blockers: string[];
+    warnings: string[];
+    status: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+    checkedEndpoint: string;
+  };
+}): {
+  matched: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  status: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+  checkedEndpoint: string;
+} {
+  if (inputs.endpointChecked.checkedEndpoint === "not_applicable") return inputs.requested;
+  if (inputs.endpointChecked.checkedEndpoint === PHASE08_INDEXER_HEALTH_PATH) return inputs.requested;
+  return inputs.endpointChecked;
+}
+
 function validateHostedEndpointPosture(
   component: "indexer" | "settlement-validator",
   url: string,
@@ -876,6 +1062,120 @@ function isPrivateOrLocalHostname(hostname: string): boolean {
   if (/^(10|172\.(1[6-9]|2\d|3[0-1])|192\.168|169\.254)\./.test(normalized)) return true;
   if (/^(fc|fd|fe80:)/.test(normalized)) return true;
   return false;
+}
+
+function isAbsoluteUrl(value: string): boolean {
+  const normalized = value.toLowerCase();
+  return normalized.startsWith("http://") || normalized.startsWith("https://");
+}
+
+async function resolveHostedProfileMetadata(
+  rawMetadataValue: string | undefined,
+): Promise<{
+  profileId?: string;
+  hostedAuthHeaderName?: string;
+  hostedAuthScheme?: string;
+  hostedAuthTokenEnv?: string;
+  hostedDeployProofHeader?: string;
+  hostedDeployProofValue?: string;
+  hostedDeployProofEndpoint?: string;
+  requireHostedDeployProof: boolean;
+  metadataConfigured: boolean;
+  parseError?: string;
+}> {
+  const value = trimOrUndefined(rawMetadataValue);
+  if (!value) {
+    return {
+      metadataConfigured: false,
+      requireHostedDeployProof: false,
+    };
+  }
+
+  const payloadText = await loadHostedProfileMetadataText(value);
+  if (!payloadText.ok) {
+    return {
+      metadataConfigured: false,
+      parseError: payloadText.error,
+      requireHostedDeployProof: false,
+    };
+  }
+
+  try {
+    const raw = JSON.parse(payloadText.value) as Record<string, unknown>;
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+      return {
+        metadataConfigured: false,
+        parseError: "Hosted profile metadata must be an object",
+        requireHostedDeployProof: false,
+      };
+    }
+    const requireHostedDeployProofResult = parseOptionalBooleanLike(
+      raw.requireHostedDeployProof,
+      "requireHostedDeployProof",
+    );
+    if (requireHostedDeployProofResult.parseError) {
+      return {
+        metadataConfigured: false,
+        parseError: requireHostedDeployProofResult.parseError,
+        requireHostedDeployProof: false,
+      };
+    }
+    const requireHostedDeployProof = requireHostedDeployProofResult.value ?? false;
+
+    return {
+      metadataConfigured: true,
+      requireHostedDeployProof,
+      profileId: trimOrUndefined(typeof raw.profileId === "string" ? raw.profileId : undefined),
+      hostedAuthHeaderName: trimOrUndefined(typeof raw.hostedAuthHeaderName === "string" ? raw.hostedAuthHeaderName : undefined),
+      hostedAuthScheme: trimOrUndefined(typeof raw.hostedAuthScheme === "string" ? raw.hostedAuthScheme : undefined),
+      hostedAuthTokenEnv: trimOrUndefined(typeof raw.hostedAuthTokenEnv === "string" ? raw.hostedAuthTokenEnv : undefined),
+      hostedDeployProofHeader: trimOrUndefined(
+        typeof raw.hostedDeployProofHeader === "string" ? raw.hostedDeployProofHeader : undefined,
+      ),
+      hostedDeployProofValue: trimOrUndefined(typeof raw.hostedDeployProofValue === "string" ? raw.hostedDeployProofValue : undefined),
+      hostedDeployProofEndpoint: trimOrUndefined(typeof raw.hostedDeployProofEndpoint === "string" ? raw.hostedDeployProofEndpoint : undefined),
+    };
+  } catch (error) {
+    const parseError = error instanceof Error ? error.message : "Invalid hosted profile metadata";
+    return {
+      metadataConfigured: false,
+      parseError,
+      requireHostedDeployProof: false,
+    };
+  }
+}
+
+async function loadHostedProfileMetadataText(value: string): Promise<{ ok: true; value: string } | { ok: false; error: string }> {
+  if (value.startsWith("{") && value.endsWith("}")) {
+    return { ok: true, value };
+  }
+  try {
+    const text = await readFile(value, "utf8");
+    return { ok: true, value: text };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Hosted profile metadata source is not readable JSON text",
+    };
+  }
+}
+
+function parseOptionalBooleanLike(
+  value: unknown,
+  key: string,
+): { value?: boolean; parseError?: string } {
+  if (value === undefined) return {};
+  if (typeof value === "boolean") return { value };
+  if (typeof value === "string") {
+    if (value.toLowerCase() === "true") return { value: true };
+    if (value.toLowerCase() === "false") return { value: false };
+  }
+  return {
+    parseError: `Hosted profile metadata field "${key}" must be boolean`,
+  };
 }
 
 function trimOrUndefined(value: string | undefined): string | undefined {
@@ -1199,6 +1499,7 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     }
     if (arg === "--hosted-profile") {
       parsed.hostedProfile = value;
+      parsed.hostedProfileExplicitlySet = true;
       index++;
       continue;
     }
@@ -1224,6 +1525,16 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     }
     if (arg === "--hosted-deploy-proof-value") {
       parsed.hostedDeployProofValue = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-deploy-proof-endpoint") {
+      parsed.hostedDeployProofEndpoint = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-profile-metadata") {
+      parsed.hostedProfileMetadata = value;
       index++;
       continue;
     }

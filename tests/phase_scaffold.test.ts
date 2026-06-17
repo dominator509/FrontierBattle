@@ -6657,6 +6657,203 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
   });
 
+  it("merges hosted profile metadata for hosted monitor auth and proof settings", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "X-Monitor-Token",
+      hostedAuthScheme: "Token",
+      hostedAuthTokenEnv: "INDEXER_METADATA_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+      requireHostedDeployProof: true,
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const requests: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          requests.push(request);
+          return monitorResponseForRequest(
+            request,
+            healthReport.telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          );
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-env",
+          INDEXER_METADATA_TOKEN: "metadata-token",
+          INDEXER_MONITOR_TOKEN: "wrong-token",
+          INDEXER_HOSTED_PROFILE_METADATA: metadata,
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+    expect(report.hostedProfileMetadataConfigured).toBe(true);
+    expect(report.hostedAuthHeaderName).toBe("X-Monitor-Token");
+    expect(report.hostedAuthScheme).toBe("Token");
+    expect(report.hostedDeployProofRequired).toBe(true);
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(requests.every((request) => request.headers?.["X-Monitor-Token"] === "Token metadata-token")).toBe(true);
+  });
+
+  it("uses hosted profile metadata to enforce deploy-proof requirements", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "Authorization",
+      hostedAuthScheme: "Bearer",
+      hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+      requireHostedDeployProof: true,
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata-proof-required", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "8".repeat(64),
+      ],
+      {
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
+    expect(report.hostedDeployProofRequired).toBe(true);
+  });
+
+  it("blocks hosted monitor when metadata profile id does not match explicit CLI profile", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "Authorization",
+      hostedAuthScheme: "Bearer",
+      hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata-mismatch", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "8".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          return monitorResponseForRequest(
+            request,
+            healthReport.telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          );
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_profile_metadata_mismatch");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+  });
+
   it("adds hosted auth headers to monitor probes", async () => {
     const healthReport = evaluatePhase08IndexerHealth({
       expectedChainId: 84532,
@@ -6780,6 +6977,148 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_matched");
     expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
     expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_missing");
+  });
+
+  it("validates hosted deploy-proof headers from a custom proof endpoint when provided", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint", status: "ACTIVE", blockNumber: 100 })],
+    });
+    const proofEndpoint = "/phase21/indexer/deploy-proof";
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofEndpoint,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) =>
+          monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-proof": "wrong-proof",
+            },
+            [proofEndpoint]: {
+              "x-hosted-proof": "proof-ok",
+            },
+          }),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofMatched).toBe(true);
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofEndpoint);
+    expect(report.hostedDeployProofEndpoint).toBe(proofEndpoint);
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_matched");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+  });
+
+  it("fails hosted deploy-proof matching when the configured custom proof endpoint mismatches", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint-mismatch", status: "ACTIVE", blockNumber: 100 })],
+    });
+    const proofEndpoint = "/phase21/indexer/deploy-proof";
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofEndpoint,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) =>
+          monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-proof": "proof-ok",
+            },
+            [proofEndpoint]: {
+              "x-hosted-proof": "wrong-proof",
+            },
+          }),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.hostedDeployProofStatus).toBe("configured_mismatch");
+    expect(report.hostedDeployProofMatched).toBe(false);
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofEndpoint);
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
   });
 
   it("reports hosted deploy-proof mismatch when configured response header value does not match", async () => {
@@ -20628,6 +20967,363 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
     expect(report.commandLabels).toEqual([]);
     expect(calls).toEqual([]);
+  });
+
+  it("supports hosted compose metadata and deploy proof", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "X-Compose-Token",
+      hostedAuthScheme: "Token",
+      hostedAuthTokenEnv: "INDEXER_HOSTED_MONITOR_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+      requireHostedDeployProof: true,
+    });
+    const calls: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) => {
+          calls.push(request);
+          return monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-metadata", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+                "x-compose-token": "Token compose-monitor-token",
+              },
+            },
+          );
+        },
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+    expect(report.hostedProfileMetadataConfigured).toBe(true);
+    expect(report.hostedDeployProofRequired).toBe(true);
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofCheckedEndpoint).toBe("health");
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_configured");
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_matched");
+    expect(calls.some((request) => request.headers?.["X-Compose-Token"] === "Token compose-monitor-token")).toBe(true);
+  });
+
+  it("enforces hosted compose deploy proof when endpoint is required", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-endpoint",
+        "/phase21/deploy-proof",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) =>
+          monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof-required", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              ["/phase21/deploy-proof"]: {
+                "x-hosted-proof": "wrong-proof",
+              },
+            },
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_deploy_proof_mismatch");
+  });
+
+  it("validates hosted compose deploy proof from custom endpoint", async () => {
+    const proofPath = "/phase21/deploy-proof";
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofPath,
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) => {
+          const healthReport = evaluatePhase08IndexerHealth({
+            expectedChainId: 84532,
+            cursor: {
+              chainId: 84532,
+              lastFinalizedBlock: 0,
+              lastProcessedBlock: 0,
+              lastProcessedLogIndex: 0,
+            },
+            currentHeadBlock: 1,
+            readiness: {
+              productionRpcConfigured: true,
+              productionDatabaseConfigured: true,
+              deployedServiceConfigured: true,
+              alertingConfigured: true,
+            },
+            records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof", status: "ACTIVE", blockNumber: 1 })],
+          }).telemetry;
+          return monitorResponseForRequest(request, healthReport, {
+            [proofPath]: {
+              "x-hosted-proof": "proof-ok",
+            },
+          });
+        },
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofPath);
+    expect(report.hostedDeployProofEndpoint).toBe(proofPath);
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_matched");
+  });
+
+  it("surfaces hosted compose profile metadata parse errors", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        "{invalid-json",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async () =>
+          monitorResponseForRequest(
+            {
+              method: "GET",
+              url: "http://127.0.0.1:8788/phase08/indexer/health?token=secret",
+              headers: {},
+            },
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-metadata-error", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.hostedProfileMetadataConfigured).toBe(false);
+    expect(report.hostedProfileMetadataParseError).toContain("Unexpected token");
+    expect(report.blockers).toContain("compose_smoke_hosted_profile_metadata_parse_error");
+  });
+
+  it("fails hosted deploy proof when only header or value is configured", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) =>
+          monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof-pair", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_deploy_proof_header_value_or_none_required");
   });
 
   it("requires hosted auth settings for compose smoke when hosted mode is requested", async () => {
