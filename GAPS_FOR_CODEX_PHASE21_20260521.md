@@ -85,6 +85,12 @@
 - Added `invariant_crossContractSettlementBalancesMatchHandlerModel` to `SettlementTitleIntegrationInvariantTest`, proving the live `SettlementRegistry.balanceOf(...)` economy mirror for the composed cross-contract state machine stays aligned with the handler model while settlement-backed title transfers, validator rotation, risk mutation, and adversarial calls execute.
 - Extended `invariant_crossContractRecordedSettlementsRemainUniqueAndAuthorized` so every tracked cross-contract settlement also preserves its expected `finalBalanceRoot`, closing another piece of the active "deeper invariant/property coverage" gap without changing external authority boundaries.
 
+## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Multi-Asset Settlement Delta Expansion
+
+- Broadened the composed `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` from a single positive credit path into mixed multi-account and multi-asset settlement shapes covering credit and safe debit flows across `CREDIT_ASSET`, `RELIC_ASSET`, and `TITLE_ASSET`.
+- Tightened the handler-side final-balance-root computation and expected balance tracking so the composed cross-contract state machine now proves settlement/title flows against evolving prior balances instead of assuming every settlement starts from zero for one hard-coded asset lane.
+- Expanded `invariant_crossContractSettlementBalancesMatchHandlerModel` to check the full 3x3 owner/asset matrix, reducing the remaining local "deeper invariant/property coverage" gap around settlement economy mirrors while keeping audit, production key custody, real Base Sepolia execution, and release approval external.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

@@ -1232,6 +1232,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     address public constant OPERATOR_B = address(0xD00D);
 
     bytes32 public constant CREDIT_ASSET = keccak256("cross-earned-credit");
+    bytes32 public constant RELIC_ASSET = keccak256("cross-earned-relic");
+    bytes32 public constant TITLE_ASSET = keccak256("cross-earned-title");
 
     SettlementRegistry internal settlements;
     TitleRegistry internal titles;
@@ -1350,7 +1352,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     function adversaryRecordSettlement(uint256 seed) external {
         if (address(settlements) == address(0) || settlementIds.length >= MAX_SETTLEMENTS) return;
 
-        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
         SettlementRegistry.SettlementInput memory input =
             _input(seed, ATTACKER, _finalBalanceRoot(deltas));
 
@@ -1393,7 +1395,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     }
 
     function _recordSettlement(uint256 seed, address caller, address validatorField) internal {
-        CanonicalTypes.BalanceDelta[] memory deltas = _singlePositiveDelta(seed);
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
         bytes32 finalBalanceRoot = _finalBalanceRoot(deltas);
         SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
 
@@ -1407,7 +1409,11 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         settlementValidatorAuthorizedAtRecord[settlementId] =
             actualValidator == address(this) ? true : expectedValidatorApproved[actualValidator];
         for (uint256 index = 0; index < deltas.length; index++) {
-            expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+            if (deltas[index].amount > 0) {
+                expectedBalance[deltas[index].account][deltas[index].assetId] += uint256(deltas[index].amount);
+            } else {
+                expectedBalance[deltas[index].account][deltas[index].assetId] -= uint256(-deltas[index].amount);
+            }
         }
     }
 
@@ -1438,18 +1444,28 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         nonce++;
     }
 
-    function _singlePositiveDelta(uint256 seed)
+    function _buildDeltas(uint256 seed)
         internal
-        pure
+        view
         returns (CanonicalTypes.BalanceDelta[] memory deltas)
     {
-        deltas = new CanonicalTypes.BalanceDelta[](1);
-        deltas[0] = CanonicalTypes.BalanceDelta({
-            account: OWNER_A,
-            assetId: CREDIT_ASSET,
-            amount: int256(uint256(1 + (seed % 1_000_000))),
-            reasonHash: keccak256(abi.encodePacked("cross-reason", seed))
-        });
+        uint256 variant = seed % 4;
+        if (variant == 0) {
+            deltas = new CanonicalTypes.BalanceDelta[](1);
+            deltas[0] = _positiveDelta(seed, 0);
+            return deltas;
+        }
+
+        if (variant == 1) {
+            deltas = new CanonicalTypes.BalanceDelta[](2);
+            deltas[0] = _positiveDelta(seed, 0);
+            deltas[1] = _positiveDelta(seed + 1, 1);
+            return deltas;
+        }
+
+        deltas = new CanonicalTypes.BalanceDelta[](2);
+        deltas[0] = _positiveDelta(seed, 0);
+        deltas[1] = _positiveOrDebitDelta(seed + 1, 1);
     }
 
     function _finalBalanceRoot(CanonicalTypes.BalanceDelta[] memory deltas)
@@ -1458,7 +1474,10 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         returns (bytes32 root)
     {
         for (uint256 index = 0; index < deltas.length; index++) {
-            uint256 finalBalance = uint256(deltas[index].amount);
+            uint256 currentBalance = expectedBalance[deltas[index].account][deltas[index].assetId];
+            uint256 finalBalance = deltas[index].amount > 0
+                ? currentBalance + uint256(deltas[index].amount)
+                : currentBalance - uint256(-deltas[index].amount);
             root = settlements.computeNextBalanceRoot(
                 root,
                 deltas[index].account,
@@ -1471,6 +1490,15 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     function _owner(uint256 seed) internal pure returns (address) {
         address[3] memory owners = [OWNER_A, OWNER_B, OWNER_C];
         return owners[seed % owners.length];
+    }
+
+    function _account(uint256 seed) internal pure returns (address) {
+        return _owner(seed);
+    }
+
+    function _asset(uint256 seed) internal pure returns (bytes32) {
+        bytes32[3] memory assets = [CREDIT_ASSET, RELIC_ASSET, TITLE_ASSET];
+        return assets[seed % assets.length];
     }
 
     function _validator(uint256 seed) internal pure returns (address) {
@@ -1498,6 +1526,41 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function _salt(uint256 seed) internal pure returns (bytes32) {
         return keccak256(abi.encodePacked("cross-salt", seed));
+    }
+
+    function _positiveDelta(uint256 seed, uint256 offset)
+        internal
+        pure
+        returns (CanonicalTypes.BalanceDelta memory)
+    {
+        return CanonicalTypes.BalanceDelta({
+            account: _account(seed + offset),
+            assetId: _asset(seed + offset),
+            amount: int256(uint256(1 + ((seed + offset) % 1_000_000))),
+            reasonHash: keccak256(abi.encodePacked("cross-reason", seed, offset))
+        });
+    }
+
+    function _positiveOrDebitDelta(uint256 seed, uint256 offset)
+        internal
+        view
+        returns (CanonicalTypes.BalanceDelta memory delta)
+    {
+        address account = _account(seed + offset);
+        bytes32 assetId = _asset(seed + offset);
+        uint256 balance = expectedBalance[account][assetId];
+        if (balance == 0) {
+            return _positiveDelta(seed, offset);
+        }
+
+        uint256 debit = 1 + (seed % balance);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        delta = CanonicalTypes.BalanceDelta({
+            account: account,
+            assetId: assetId,
+            amount: -int256(debit),
+            reasonHash: keccak256(abi.encodePacked("cross-reason-debit", seed, offset))
+        });
     }
 }
 
@@ -1582,14 +1645,25 @@ contract SettlementTitleIntegrationInvariantTest is Test {
     }
 
     function invariant_crossContractSettlementBalancesMatchHandlerModel() public view {
-        assertEq(
-            settlements.balanceOf(handler.OWNER_A(), handler.CREDIT_ASSET()),
-            handler.expectedBalance(handler.OWNER_A(), handler.CREDIT_ASSET())
-        );
-        assertEq(
-            settlements.balanceOf(handler.OWNER_B(), handler.CREDIT_ASSET()),
-            handler.expectedBalance(handler.OWNER_B(), handler.CREDIT_ASSET())
-        );
+        address[3] memory accounts = [
+            handler.OWNER_A(),
+            handler.OWNER_B(),
+            handler.OWNER_C()
+        ];
+        bytes32[3] memory assets = [
+            handler.CREDIT_ASSET(),
+            handler.RELIC_ASSET(),
+            handler.TITLE_ASSET()
+        ];
+
+        for (uint256 accountIndex = 0; accountIndex < accounts.length; accountIndex++) {
+            for (uint256 assetIndex = 0; assetIndex < assets.length; assetIndex++) {
+                assertEq(
+                    settlements.balanceOf(accounts[accountIndex], assets[assetIndex]),
+                    handler.expectedBalance(accounts[accountIndex], assets[assetIndex])
+                );
+            }
+        }
     }
 
     function invariant_crossContractAccessBootstrapAddressesStayBound() public view {
