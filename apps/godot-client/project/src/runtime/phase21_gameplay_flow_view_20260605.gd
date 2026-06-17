@@ -14,6 +14,7 @@ const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_man
 const TRUST_HELPER := preload("res://src/runtime/Phase21LocalManifestTrust_20260617.gd")
 const PRODUCTION_SCENE_MANIFEST_REPO_PATH := "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json"
 const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json"
+const PHASE18_ADMIN_DASHBOARD_REPO_PATH := "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json"
 
 const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.title": "Frontier battle run",
@@ -27,11 +28,13 @@ const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.nav.progression": "Progression",
 	"phase21.gameplay_flow.nav.settlement": "Settlement",
 	"phase21.gameplay_flow.nav.variants": "Variants",
+	"phase21.gameplay_flow.nav.telemetry": "Telemetry",
 	"phase21.gameplay_flow.section.world": "World handoff",
 	"phase21.gameplay_flow.section.combat": "Combat result",
 	"phase21.gameplay_flow.section.progression": "Progression preview",
 	"phase21.gameplay_flow.section.settlement": "Settlement candidate",
 	"phase21.gameplay_flow.section.variants": "Settlement variants",
+	"phase21.gameplay_flow.section.telemetry": "Telemetry admin review",
 	"phase21.gameplay_flow.transport.status": "Transport status",
 	"phase21.gameplay_flow.transport.review": "Review transport evidence",
 	"phase21.gameplay_flow.action.enter_zone": "Enter zone",
@@ -39,6 +42,7 @@ const LOCALIZATION_CATALOG := {
 	"phase21.gameplay_flow.action.preview_progression": "Preview progression",
 	"phase21.gameplay_flow.action.package_settlement_candidate": "Package candidate",
 	"phase21.gameplay_flow.action.review_settlement_variants": "Review variants",
+	"phase21.gameplay_flow.action.review_telemetry_admin": "Review telemetry admin",
 	"phase21.high_risk.lootable_arena": "Lootable arena",
 	"phase21.high_risk.hostile_zone_pvp": "Hostile-zone PvP",
 	"phase21.high_risk.bounty_pursuit": "Bounty pursuit",
@@ -107,16 +111,19 @@ var _nav_combat_button: Button
 var _nav_progression_button: Button
 var _nav_settlement_button: Button
 var _nav_variants_button: Button
+var _nav_telemetry_button: Button
 var _world_section_label: Label
 var _combat_section_label: Label
 var _progression_section_label: Label
 var _settlement_section_label: Label
 var _variants_section_label: Label
+var _telemetry_section_label: Label
 var _world_section_button: Button
 var _combat_section_button: Button
 var _progression_section_button: Button
 var _settlement_section_button: Button
 var _variants_section_button: Button
+var _telemetry_section_button: Button
 var _transport_status_label: Label
 var _transport_review_button: Button
 var _last_applied_manifest_id := ""
@@ -160,6 +167,7 @@ func run_default_flow() -> Dictionary:
 	var indexer_readiness_handoff: Dictionary = build_indexer_readiness_handoff(world_handoff, settlement_recommendation)
 	var production_content_manifest: Dictionary = production_content_manifest_snapshot()
 	var origin_pipeline: Dictionary = origin_production_pipeline_snapshot()
+	var telemetry_admin_dashboard: Dictionary = telemetry_admin_dashboard_snapshot()
 	var production_scene_handoffs: Dictionary = build_production_scene_handoff_matrix(
 		combat_snapshot,
 		progression_result,
@@ -172,7 +180,8 @@ func run_default_flow() -> Dictionary:
 		progression_result,
 		world_handoff,
 		settlement_recommendation,
-		settlement_variant_handoffs
+		settlement_variant_handoffs,
+		telemetry_admin_dashboard
 	)
 	var production_workflow: Dictionary = build_production_workflow_matrix()
 	var transport_status: Dictionary = build_transport_status_snapshot()
@@ -199,6 +208,7 @@ func run_default_flow() -> Dictionary:
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
+		"telemetry_admin_dashboard": telemetry_admin_dashboard,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": build_high_risk_confirmation_flow("lootable_arena", []),
 		"flow_hash": "",
@@ -222,6 +232,7 @@ func run_default_flow() -> Dictionary:
 		"transport_status": transport_status,
 		"production_content_manifest": production_content_manifest,
 		"origin_production_pipeline": origin_pipeline,
+		"telemetry_admin_dashboard": telemetry_admin_dashboard,
 		"settlement_variant_handoffs": settlement_variant_handoffs,
 		"high_risk_confirmation": last_flow_summary.get("high_risk_confirmation", {})
 	})
@@ -321,7 +332,8 @@ func build_production_scene_state_snapshot(
 	progression_result: Dictionary,
 	world_handoff: Dictionary,
 	settlement_recommendation: Dictionary,
-	variant_matrix: Dictionary
+	variant_matrix: Dictionary,
+	telemetry_admin_dashboard: Dictionary
 ) -> Dictionary:
 	_build_ui()
 	var sections: Array[Dictionary] = [
@@ -385,6 +397,22 @@ func build_production_scene_state_snapshot(
 				"variant_ids": variant_matrix.get("variant_ids", []),
 				"all_non_authoritative": variant_matrix.get("all_non_authoritative", false)
 			}
+		),
+		_scene_section(
+			"telemetry",
+			"TelemetrySectionLabel",
+			"TelemetrySectionActionButton",
+			"phase21.gameplay_flow.section.telemetry",
+			"phase21.gameplay_flow.action.review_telemetry_admin",
+			{
+				"dashboard_status": telemetry_admin_dashboard.get("status", ""),
+				"visible_group_count": telemetry_admin_dashboard.get("visible_group_count", 0),
+				"hidden_group_count": telemetry_admin_dashboard.get("hidden_group_count", 0),
+				"symbol_artifact_count": telemetry_admin_dashboard.get("symbol_coverage", {}).get("uploaded_artifact_count", 0),
+				"privacy_ready_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("ready_count", 0),
+				"privacy_blocked_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("blocked_count", 0),
+				"dashboard_hash": telemetry_admin_dashboard.get("dashboard_hash", "")
+			}
 		)
 	]
 	var label_names: Array[String] = []
@@ -417,7 +445,8 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 		_navigation_control("CombatNavButton", "phase21.gameplay_flow.nav.combat", "combat", active_section),
 		_navigation_control("ProgressionNavButton", "phase21.gameplay_flow.nav.progression", "progression", active_section),
 		_navigation_control("SettlementNavButton", "phase21.gameplay_flow.nav.settlement", "settlement", active_section),
-		_navigation_control("VariantNavButton", "phase21.gameplay_flow.nav.variants", "variants", active_section)
+		_navigation_control("VariantNavButton", "phase21.gameplay_flow.nav.variants", "variants", active_section),
+		_navigation_control("TelemetryNavButton", "phase21.gameplay_flow.nav.telemetry", "telemetry", active_section)
 	]
 	var focus_order: Array[String] = []
 	for control in controls:
@@ -438,16 +467,19 @@ func build_production_navigation_smoke(start_section: String = "world") -> Dicti
 			"phase21.gameplay_flow.nav.progression",
 			"phase21.gameplay_flow.nav.settlement",
 			"phase21.gameplay_flow.nav.variants",
+			"phase21.gameplay_flow.nav.telemetry",
 			"phase21.gameplay_flow.section.world",
 			"phase21.gameplay_flow.section.combat",
 			"phase21.gameplay_flow.section.progression",
 			"phase21.gameplay_flow.section.settlement",
 			"phase21.gameplay_flow.section.variants",
+			"phase21.gameplay_flow.section.telemetry",
 			"phase21.gameplay_flow.action.enter_zone",
 			"phase21.gameplay_flow.action.resolve_attack",
 			"phase21.gameplay_flow.action.preview_progression",
 			"phase21.gameplay_flow.action.package_settlement_candidate",
-			"phase21.gameplay_flow.action.review_settlement_variants"
+			"phase21.gameplay_flow.action.review_settlement_variants",
+			"phase21.gameplay_flow.action.review_telemetry_admin"
 		],
 		"focus_order": focus_order,
 		"navigation_hash": _hash({"active_section": active_section, "route_order": route_order, "controls": controls})
@@ -469,6 +501,8 @@ func build_production_scene_handoff_matrix(
 	var review_hash := _hash(review_handoff)
 	var settlement_hash := _hash(settlement_recommendation)
 	var editor_hash := str(editor_snapshot.get("authoring_workflow_hash", ""))
+	var telemetry_admin_dashboard: Dictionary = telemetry_admin_dashboard_snapshot()
+	var telemetry_hash := str(telemetry_admin_dashboard.get("dashboard_hash", ""))
 	var handoffs: Array[Dictionary] = [
 		_scene_handoff(
 			"world_to_combat",
@@ -525,6 +559,22 @@ func build_production_scene_handoff_matrix(
 				"governance_transaction_submission_allowed": editor_snapshot.get("governance_transaction_submission_allowed", true)
 			},
 			["creator_identity_provider", "moderation_legal_ip_review", "governance_transaction_submission"]
+		),
+		_scene_handoff(
+			"telemetry_admin_to_privacy_ops_review",
+			"TelemetryAdminDashboard",
+			"PrivacyOperationsReview",
+			telemetry_hash,
+			_hash(telemetry_admin_dashboard.get("privacy_request_queue", {})),
+			{
+				"dashboard_status": telemetry_admin_dashboard.get("status", ""),
+				"visible_group_count": telemetry_admin_dashboard.get("visible_group_count", 0),
+				"privacy_ready_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("ready_count", 0),
+				"privacy_blocked_count": telemetry_admin_dashboard.get("privacy_request_queue", {}).get("blocked_count", 0),
+				"raw_messages_visible": telemetry_admin_dashboard.get("raw_messages_visible", true),
+				"production_telemetry_authority": telemetry_admin_dashboard.get("production_telemetry_authority", true)
+			},
+			["production_identity_and_role_provider", "deployed_telemetry_store", "legal_privacy_security_approval"]
 		)
 	]
 	var all_review_bound := true
@@ -555,7 +605,10 @@ func build_production_scene_handoff_matrix(
 			"on_chain_settlement_confirmation",
 			"creator_identity_provider",
 			"moderation_legal_ip_review",
-			"governance_transaction_submission"
+			"governance_transaction_submission",
+			"production_identity_and_role_provider",
+			"deployed_telemetry_store",
+			"legal_privacy_security_approval"
 		],
 		"handoff_matrix_hash": _hash({"handoffs": handoffs, "external_requirements": [
 			"deployed_validator_review",
@@ -563,7 +616,10 @@ func build_production_scene_handoff_matrix(
 			"on_chain_settlement_confirmation",
 			"creator_identity_provider",
 			"moderation_legal_ip_review",
-			"governance_transaction_submission"
+			"governance_transaction_submission",
+			"production_identity_and_role_provider",
+			"deployed_telemetry_store",
+			"legal_privacy_security_approval"
 		]})
 	}
 
@@ -1037,6 +1093,8 @@ func accessibility_surface_matrix_snapshot() -> Dictionary:
 				_control_accessibility("GameplayFlowAuthorityLabel", "phase21.gameplay_flow.authority", "label", false, true),
 				_control_accessibility("WorldNavButton", "phase21.gameplay_flow.nav.world", "button", true, true),
 				_control_accessibility("SettlementSectionActionButton", "phase21.gameplay_flow.action.package_settlement_candidate", "button", true, true),
+				_control_accessibility("TelemetryNavButton", "phase21.gameplay_flow.nav.telemetry", "button", true, true),
+				_control_accessibility("TelemetrySectionActionButton", "phase21.gameplay_flow.action.review_telemetry_admin", "button", true, true),
 				_control_accessibility("HighRiskConfirmButton", "phase21.gameplay_flow.confirm_high_risk", "button", true, true),
 				_control_accessibility("TransportStatusLabel", "phase21.gameplay_flow.transport.status", "label", false, true),
 				_control_accessibility("TransportReviewButton", "phase21.gameplay_flow.transport.review", "button", true, true)
@@ -1408,6 +1466,7 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "ProgressionNavButton", "text_key": _nav_progression_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "SettlementNavButton", "text_key": _nav_settlement_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "VariantNavButton", "text_key": _nav_variants_button.text, "interactive": true, "min_height": 48},
+		{"control_name": "TelemetryNavButton", "text_key": _nav_telemetry_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "HighRiskWarningLabel", "text_key": _risk_warning_label.text, "interactive": false, "min_height": 28},
 		{"control_name": "HighRiskConfirmButton", "text_key": _risk_confirm_button.text, "interactive": true, "min_height": 48},
 		{"control_name": "HighRiskCancelButton", "text_key": _risk_cancel_button.text, "interactive": true, "min_height": 48},
@@ -1421,6 +1480,8 @@ func _layout_control_specs() -> Array[Dictionary]:
 		{"control_name": "SettlementSectionActionButton", "text_key": _settlement_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "VariantsSectionLabel", "text_key": _variants_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
 		{"control_name": "VariantsSectionActionButton", "text_key": _variants_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
+		{"control_name": "TelemetrySectionLabel", "text_key": _telemetry_section_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
+		{"control_name": "TelemetrySectionActionButton", "text_key": _telemetry_section_button.text, "interactive": true, "min_height": 48, "scroll_content": true},
 		{"control_name": "TransportStatusLabel", "text_key": _transport_status_label.text, "interactive": false, "min_height": 32, "scroll_content": true},
 		{"control_name": "TransportReviewButton", "text_key": _transport_review_button.text, "interactive": true, "min_height": 48, "scroll_content": true}
 	]
@@ -1871,7 +1932,7 @@ func _navigation_control(control_name: String, localization_key: String, target_
 	}
 
 func _production_route_order() -> Array[String]:
-	return ["world", "combat", "progression", "settlement", "variants"]
+	return ["world", "combat", "progression", "settlement", "variants", "telemetry"]
 
 func _production_section_action_key(section_id: String) -> String:
 	match section_id:
@@ -1880,6 +1941,7 @@ func _production_section_action_key(section_id: String) -> String:
 		"progression": return "phase21.gameplay_flow.action.preview_progression"
 		"settlement": return "phase21.gameplay_flow.action.package_settlement_candidate"
 		"variants": return "phase21.gameplay_flow.action.review_settlement_variants"
+		"telemetry": return "phase21.gameplay_flow.action.review_telemetry_admin"
 		_: return ""
 
 func _scene_section(
@@ -2151,6 +2213,11 @@ func _build_ui() -> void:
 	_nav_variants_button.toggle_mode = true
 	_nav_variants_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_nav_variants_button)
+	_nav_telemetry_button = Button.new()
+	_nav_telemetry_button.name = "TelemetryNavButton"
+	_nav_telemetry_button.toggle_mode = true
+	_nav_telemetry_button.custom_minimum_size = Vector2(96, 48)
+	_layout.add_child(_nav_telemetry_button)
 	_world_section_label = Label.new()
 	_world_section_label.name = "WorldSectionLabel"
 	_layout.add_child(_world_section_label)
@@ -2186,6 +2253,13 @@ func _build_ui() -> void:
 	_variants_section_button.name = "VariantsSectionActionButton"
 	_variants_section_button.custom_minimum_size = Vector2(96, 48)
 	_layout.add_child(_variants_section_button)
+	_telemetry_section_label = Label.new()
+	_telemetry_section_label.name = "TelemetrySectionLabel"
+	_layout.add_child(_telemetry_section_label)
+	_telemetry_section_button = Button.new()
+	_telemetry_section_button.name = "TelemetrySectionActionButton"
+	_telemetry_section_button.custom_minimum_size = Vector2(96, 48)
+	_layout.add_child(_telemetry_section_button)
 	_transport_status_label = Label.new()
 	_transport_status_label.name = "TransportStatusLabel"
 	_layout.add_child(_transport_status_label)
@@ -2222,6 +2296,7 @@ func _redraw() -> void:
 	_nav_progression_button.text = _localized("phase21.gameplay_flow.nav.progression")
 	_nav_settlement_button.text = _localized("phase21.gameplay_flow.nav.settlement")
 	_nav_variants_button.text = _localized("phase21.gameplay_flow.nav.variants")
+	_nav_telemetry_button.text = _localized("phase21.gameplay_flow.nav.telemetry")
 	_redraw_section_panels()
 	_redraw_high_risk_confirmation(last_flow_summary.get("high_risk_confirmation", {}))
 	_redraw_transport_status(last_flow_summary.get("transport_status", {}))
@@ -2244,6 +2319,8 @@ func _redraw_section_panels() -> void:
 	_settlement_section_button.text = _localized("phase21.gameplay_flow.action.package_settlement_candidate")
 	_variants_section_label.text = _section_text(sections.get("variants", {}), "phase21.gameplay_flow.section.variants")
 	_variants_section_button.text = _localized("phase21.gameplay_flow.action.review_settlement_variants")
+	_telemetry_section_label.text = _section_text(sections.get("telemetry", {}), "phase21.gameplay_flow.section.telemetry")
+	_telemetry_section_button.text = _localized("phase21.gameplay_flow.action.review_telemetry_admin")
 
 func _section_text(section: Dictionary, fallback_key: String) -> String:
 	if section.is_empty():
@@ -2290,18 +2367,21 @@ func _base_localization_keys() -> Array[String]:
 		"phase21.gameplay_flow.nav.progression",
 		"phase21.gameplay_flow.nav.settlement",
 		"phase21.gameplay_flow.nav.variants",
+		"phase21.gameplay_flow.nav.telemetry",
 		"phase21.gameplay_flow.section.world",
 		"phase21.gameplay_flow.section.combat",
 		"phase21.gameplay_flow.section.progression",
 		"phase21.gameplay_flow.section.settlement",
 		"phase21.gameplay_flow.section.variants",
+		"phase21.gameplay_flow.section.telemetry",
 		"phase21.gameplay_flow.transport.status",
 		"phase21.gameplay_flow.transport.review",
 		"phase21.gameplay_flow.action.enter_zone",
 		"phase21.gameplay_flow.action.resolve_attack",
 		"phase21.gameplay_flow.action.preview_progression",
 		"phase21.gameplay_flow.action.package_settlement_candidate",
-		"phase21.gameplay_flow.action.review_settlement_variants"
+		"phase21.gameplay_flow.action.review_settlement_variants",
+		"phase21.gameplay_flow.action.review_telemetry_admin"
 	]
 
 func _localized(key: String) -> String:
@@ -2316,6 +2396,150 @@ func _load_transport_simulation_matrix() -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
 	return parsed
+
+func _load_phase18_admin_dashboard_fixture() -> Dictionary:
+	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_ADMIN_DASHBOARD_REPO_PATH).simplify_path()
+	var fixture_text := FileAccess.get_file_as_string(fixture_path)
+	if fixture_text == "":
+		return {}
+	var parsed = JSON.parse_string(fixture_text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
+func telemetry_admin_dashboard_snapshot() -> Dictionary:
+	var fixture: Dictionary = _load_phase18_admin_dashboard_fixture()
+	if fixture.is_empty():
+		return {
+			"schema_version": "phase18.telemetry.admin_dashboard_view.v1",
+			"authority": "non_canonical_telemetry_admin_dashboard",
+			"status": "blocked",
+			"generated_at_unix": 0,
+			"filter": {},
+			"checks": [],
+			"blockers": ["admin_dashboard_fixture_missing"],
+			"visible_groups": [],
+			"visible_group_count": 0,
+			"hidden_group_count": 0,
+			"symbol_coverage": {"ready": false, "uploaded_artifact_count": 0, "missing_versions": []},
+			"privacy_request_queue": {"ready_count": 0, "blocked_count": 0, "completed_count": 0},
+			"raw_messages_visible": false,
+			"attachment_metadata_visible": false,
+			"canonical_authority": false,
+			"settlement_authority": false,
+			"production_telemetry_authority": false,
+			"dashboard_hash": _hash({"status": "blocked", "blockers": ["admin_dashboard_fixture_missing"]})
+		}
+	var access_policy: Dictionary = fixture.get("accessPolicy", {})
+	var filter: Dictionary = fixture.get("filter", {})
+	var checks: Array[String] = []
+	var blockers: Array[String] = []
+	if str(access_policy.get("viewerRole", "")) == "public":
+		blockers.append("admin_dashboard_public_role_forbidden")
+	else:
+		checks.append("admin_dashboard_role_restricted")
+	if bool(access_policy.get("allowRawMessages", false)):
+		blockers.append("admin_dashboard_raw_messages_forbidden")
+	else:
+		checks.append("admin_dashboard_raw_messages_hidden")
+	if not Array(access_policy.get("allowedClassifications", [])).is_empty():
+		checks.append("admin_dashboard_classification_scope_present")
+	else:
+		blockers.append("admin_dashboard_classification_scope_missing")
+	if not Array(fixture.get("accessLog", [])).is_empty():
+		checks.append("admin_dashboard_access_logged")
+	else:
+		blockers.append("admin_dashboard_access_log_missing")
+	var visible_groups: Array[Dictionary] = []
+	for group_variant in fixture.get("groupedCrashes", []):
+		var group: Dictionary = group_variant
+		var allowed_classifications: Array = access_policy.get("allowedClassifications", [])
+		if not allowed_classifications.has(group.get("classification", "")):
+			continue
+		if filter.has("classification") and str(filter.get("classification", "")) != "" and group.get("classification", "") != filter.get("classification", ""):
+			continue
+		if filter.has("severity") and str(filter.get("severity", "")) != "" and group.get("severity", "") != filter.get("severity", ""):
+			continue
+		if filter.has("appVersion") and str(filter.get("appVersion", "")) != "":
+			var versions: Array = group.get("affectedVersions", [])
+			if not versions.has(filter.get("appVersion", "")):
+				continue
+		if filter.has("sinceUnix") and int(group.get("lastSeenUnix", 0)) < int(filter.get("sinceUnix", 0)):
+			continue
+		visible_groups.append(group)
+	visible_groups.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.get("count", 0)) == int(b.get("count", 0)):
+			return int(a.get("lastSeenUnix", 0)) > int(b.get("lastSeenUnix", 0))
+		return int(a.get("count", 0)) > int(b.get("count", 0))
+	)
+	if not visible_groups.is_empty():
+		checks.append("admin_dashboard_groups_filtered")
+	var hidden_group_count: int = max(0, Array(fixture.get("groupedCrashes", [])).size() - visible_groups.size())
+	var uploaded_versions: Dictionary = {}
+	for artifact_variant in fixture.get("symbolArtifacts", []):
+		var artifact: Dictionary = artifact_variant
+		if bool(artifact.get("uploaded", false)) and str(artifact.get("artifactHash", "")).begins_with("sha256:"):
+			uploaded_versions[str(artifact.get("appVersion", ""))] = true
+	var required_versions: Dictionary = {}
+	for group in visible_groups:
+		for version in group.get("affectedVersions", []):
+			required_versions[str(version)] = true
+	var missing_versions: Array[String] = []
+	for version in required_versions.keys():
+		if not uploaded_versions.has(version):
+			missing_versions.append(str(version))
+	missing_versions.sort()
+	var symbol_coverage := {
+		"ready": missing_versions.is_empty(),
+		"uploaded_artifact_count": uploaded_versions.size(),
+		"missing_versions": missing_versions
+	}
+	if symbol_coverage.get("ready", false):
+		checks.append("admin_dashboard_symbol_artifacts_ready")
+	else:
+		for version in missing_versions:
+			blockers.append("admin_dashboard_symbol_artifact_missing:%s" % version)
+	var privacy_queue := {
+		"ready_count": 0,
+		"blocked_count": 0,
+		"completed_count": 0
+	}
+	for request_variant in fixture.get("privacyRequests", []):
+		var request: Dictionary = request_variant
+		match str(request.get("status", "")):
+			"ready_for_processing":
+				privacy_queue["ready_count"] += 1
+			"blocked":
+				privacy_queue["blocked_count"] += 1
+			"completed":
+				privacy_queue["completed_count"] += 1
+	if bool(access_policy.get("allowPrivacyRequestActions", false)):
+		checks.append("admin_dashboard_privacy_actions_role_gated")
+	if int(privacy_queue.get("blocked_count", 0)) > 0:
+		blockers.append("admin_dashboard_privacy_request_blocked")
+	if int(privacy_queue.get("ready_count", 0)) + int(privacy_queue.get("completed_count", 0)) > 0:
+		checks.append("admin_dashboard_privacy_queue_visible")
+	var dashboard := {
+		"schema_version": "phase18.telemetry.admin_dashboard_view.v1",
+		"authority": "non_canonical_telemetry_admin_dashboard",
+		"status": "ready_for_local_admin_review" if blockers.is_empty() else "blocked",
+		"generated_at_unix": int(fixture.get("generatedAtUnix", 0)),
+		"filter": filter,
+		"checks": checks,
+		"blockers": blockers,
+		"visible_groups": visible_groups,
+		"visible_group_count": visible_groups.size(),
+		"hidden_group_count": hidden_group_count,
+		"symbol_coverage": symbol_coverage,
+		"privacy_request_queue": privacy_queue,
+		"raw_messages_visible": false,
+		"attachment_metadata_visible": bool(access_policy.get("allowAttachmentMetadata", false)),
+		"canonical_authority": false,
+		"settlement_authority": false,
+		"production_telemetry_authority": false
+	}
+	dashboard["dashboard_hash"] = _hash(dashboard)
+	return dashboard
 
 func _load_production_scene_manifest() -> Dictionary:
 	var manifest_text := FileAccess.get_file_as_string(PRODUCTION_SCENE_MANIFEST_PATH)
@@ -2467,6 +2691,7 @@ func _all_phase21_scene_controls() -> Array[Control]:
 		_nav_progression_button,
 		_nav_settlement_button,
 		_nav_variants_button,
+		_nav_telemetry_button,
 		_world_section_label,
 		_world_section_button,
 		_combat_section_label,
@@ -2477,6 +2702,8 @@ func _all_phase21_scene_controls() -> Array[Control]:
 		_settlement_section_button,
 		_variants_section_label,
 		_variants_section_button,
+		_telemetry_section_label,
+		_telemetry_section_button,
 		_transport_status_label,
 		_transport_review_button
 	]
@@ -2488,6 +2715,7 @@ func _focus_controls() -> Array[Control]:
 		_nav_progression_button,
 		_nav_settlement_button,
 		_nav_variants_button,
+		_nav_telemetry_button,
 		_risk_confirm_button,
 		_risk_cancel_button,
 		_world_section_button,
@@ -2495,6 +2723,7 @@ func _focus_controls() -> Array[Control]:
 		_progression_section_button,
 		_settlement_section_button,
 		_variants_section_button,
+		_telemetry_section_button,
 		_transport_review_button
 	]
 
@@ -2617,6 +2846,7 @@ func _navigation_button_for_section(section_id: String) -> Button:
 		"progression": return _nav_progression_button
 		"settlement": return _nav_settlement_button
 		"variants": return _nav_variants_button
+		"telemetry": return _nav_telemetry_button
 		_: return null
 
 func _section_action_button_for_section(section_id: String) -> Button:
@@ -2626,6 +2856,7 @@ func _section_action_button_for_section(section_id: String) -> Button:
 		"progression": return _progression_section_button
 		"settlement": return _settlement_section_button
 		"variants": return _variants_section_button
+		"telemetry": return _telemetry_section_button
 		_: return null
 
 func _hash(value: Variant) -> String:

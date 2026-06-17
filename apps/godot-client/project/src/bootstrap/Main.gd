@@ -123,8 +123,8 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var project_text := FileAccess.get_file_as_string("res://project.godot")
     var export_includes_all_resources: bool = export_presets_text.contains("export_filter=\"all_resources\"")
     var main_scene_wired: bool = project_text.contains("run/main_scene=\"res://scenes/bootstrap.tscn\"")
-    var production_sections_export_ready: bool = production_scene_state.get("section_count", 0) == 5 and production_scene_state.get("scrollable_layout") == true
-    var production_navigation_export_ready: bool = production_navigation.get("route_order", []).has("settlement") and production_navigation.get("route_order", []).has("variants")
+    var production_sections_export_ready: bool = production_scene_state.get("section_count", 0) == 6 and production_scene_state.get("scrollable_layout") == true
+    var production_navigation_export_ready: bool = production_navigation.get("route_order", []).has("settlement") and production_navigation.get("route_order", []).has("variants") and production_navigation.get("route_order", []).has("telemetry")
     var settlement_variants_export_ready: bool = settlement_variant_handoffs.get("case_count", 0) == 4 and settlement_variant_handoffs.get("all_non_authoritative") == true
     var scrollable_layout_export_ready: bool = _all_layout_profiles_scrollable(layout_smoke.get("profiles", []))
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
