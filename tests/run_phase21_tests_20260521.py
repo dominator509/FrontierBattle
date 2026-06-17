@@ -1133,6 +1133,8 @@ for term in [
     'phase10.death_workflow_matrix_check.v1',
     'non_canonical_phase10_death_workflow_validator',
     'matrix_missing_required_death_workflow_cases',
+    'computePhase10DeathWorkflowCaseHash',
+    'case_hash_mismatch',
     'death_state_mismatch',
     'corpse_escrow_timer_missing',
     'hardcore_confirmation_missing',

@@ -59,6 +59,7 @@ import {
   runPhase10CombatBalanceMatrixCli,
 } from "../tools/combat/phase10_combat_balance_matrix_20260607";
 import {
+  computePhase10DeathWorkflowCaseHash,
   evaluatePhase10DeathWorkflowMatrix,
   parsePhase10DeathWorkflowMatrix,
   PHASE10_DEATH_WORKFLOW_MATRIX_PATH,
@@ -2378,6 +2379,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(deathCase.reviewRequirements).toContain("settlement_required_before_official_loot");
       expect(deathCase.reviewRequirements).toContain("settlement_required_before_hardcore_finality");
       expect(deathCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(deathCase.caseHash).toBe(computePhase10DeathWorkflowCaseHash(deathCase));
     }
   });
 
@@ -2431,6 +2433,21 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.death_workflow_matrix_check.v1");
     expect(output.join("")).toContain("phase10_death_workflow_matrix_20260608");
+  });
+
+  it("blocks Phase 10 death workflow matrices with mismatched case hashes", () => {
+    const matrix = parsePhase10DeathWorkflowMatrix(
+      readFileSync(PHASE10_DEATH_WORKFLOW_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[2].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase10DeathWorkflowMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "case:ghost_guardian_timer_handoff:case_hash_mismatch",
+    );
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {

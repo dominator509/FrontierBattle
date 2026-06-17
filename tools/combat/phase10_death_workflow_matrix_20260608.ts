@@ -61,6 +61,11 @@ export interface Phase10DeathWorkflowCase {
   caseHash: string;
 }
 
+export function computePhase10DeathWorkflowCaseHash(item: Phase10DeathWorkflowCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase10DeathWorkflowMatrixReport {
   schemaVersion: "phase10.death_workflow_matrix_check.v1";
   authority: "non_canonical_phase10_death_workflow_validator";
@@ -147,6 +152,10 @@ export function evaluatePhase10DeathWorkflowMatrix(
       blockers.push(`${prefix}:settlement_targets_missing`);
     }
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase10DeathWorkflowCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
 
     const computedState = computeDeathState(item);
     if (item.expected?.deathState !== computedState) {
