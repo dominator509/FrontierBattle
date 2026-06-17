@@ -1353,6 +1353,7 @@ for term in [
     'phase21.world_streaming_stress_matrix.v1',
     'CLIENT_WORLD_STREAMING_STRESS_NOT_CANONICAL',
     'nine_chunk_neighbor_ring',
+    'anchor_dense_mobile_pathing',
     'twenty_five_chunk_desktop_sweep',
     'web_export_streaming_cap',
     'procedural_seed_replay_stability',
@@ -1369,6 +1370,8 @@ for term in [
     'PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS',
     'matrix_missing_required_stress_cases',
     'matrix_policy_allows_location_settlement',
+    'stress_hash_mismatch',
+    'anchor_projection_missing',
     'procedural_preview_warning_missing',
     'memory_exceeds_${budgetId}',
 ]:

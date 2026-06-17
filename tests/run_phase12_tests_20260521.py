@@ -137,6 +137,7 @@ assert policy["clientCanSettleLocation"] is False
 stress_case_ids = {case["caseId"] for case in stress_matrix["stressCases"]}
 for case_id in [
     "nine_chunk_neighbor_ring",
+    "anchor_dense_mobile_pathing",
     "twenty_five_chunk_desktop_sweep",
     "web_export_streaming_cap",
     "procedural_seed_replay_stability",
@@ -146,6 +147,7 @@ for case in stress_matrix["stressCases"]:
     assert case["phase"] == "12", f"world stress case has wrong phase: {case['caseId']}"
     assert case["proceduralGenerator"]["authority"] == "local_preview_only", f"world stress generator is not preview-only: {case['caseId']}"
     assert case["proceduralGenerator"]["requiresCanonApproval"] is True, f"world stress generator missing canon approval boundary: {case['caseId']}"
+    assert "anchor_projection_stable" in case["expectedOutcomes"], f"world stress case missing anchor projection evidence: {case['caseId']}"
     assert "minimap_projection_stable" in case["expectedOutcomes"], f"world stress case missing minimap projection evidence: {case['caseId']}"
     assert "client_cache_not_canonical" in case["warnings"], f"world stress case missing cache authority warning: {case['caseId']}"
     assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", case["stressHash"]), f"world stress hash invalid: {case['caseId']}"

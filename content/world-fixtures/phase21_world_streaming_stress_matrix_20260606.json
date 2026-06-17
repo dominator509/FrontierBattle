@@ -64,11 +64,49 @@
       },
       "expectedOutcomes": [
         "all_neighbor_keys_resolved",
+        "anchor_projection_stable",
         "minimap_projection_stable",
         "memory_budget_within_mobile_low_memory"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:9c357d7165c549093c66ac659db7fb261c36163090ea90b1089d2153b8c749d7"
+      "stressHash": "sha256:cfef26cf43110ce12d204de49fdec2579271e924e45abdae4e5029857d17b89a"
+    },
+    {
+      "caseId": "anchor_dense_mobile_pathing",
+      "phase": "12",
+      "scenarioKind": "memory_budget",
+      "regionManifestRef": "content/world-fixtures/dev_region_manifest_phase12_20260521.json",
+      "chunkFixtureRef": "content/world-fixtures/dev_chunk_phase12_20260521.json",
+      "loadedChunkCount": 9,
+      "neighborDepth": 1,
+      "tileCountPerChunk": 25,
+      "poiAnchorsPerChunk": 4,
+      "encounterAnchorsPerChunk": 3,
+      "eventAnchorsPerChunk": 2,
+      "minimapCellCount": 81,
+      "proceduralGenerator": {
+        "generatorId": "phase12_local_anchor_dense_preview",
+        "generatorVersion": "20260617",
+        "seed": "frontier-anchor-dense",
+        "inputHash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
+        "authority": "local_preview_only",
+        "requiresCanonApproval": true
+      },
+      "memoryEstimate": {
+        "estimatedBytes": 262144,
+        "tileBytes": 115200,
+        "anchorBytes": 10368,
+        "chunkOverheadBytes": 49152,
+        "minimapBytes": 1296
+      },
+      "expectedOutcomes": [
+        "anchor_projection_stable",
+        "dense_anchor_budget_within_mobile_low_memory",
+        "minimap_projection_stable",
+        "pathing_anchor_density_preserved"
+      ],
+      "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
+      "stressHash": "sha256:8a26a1b3b789136bf0839b7df083980b29b23f949a875e84074e8888e19167e4"
     },
     {
       "caseId": "twenty_five_chunk_desktop_sweep",
@@ -99,12 +137,13 @@
         "minimapBytes": 3600
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "expanded_neighbor_keys_resolved",
         "minimap_projection_stable",
         "memory_budget_within_desktop_standard"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:a89c6e2ef03a794170553547cd1fa0ab05456ceaf77f0643a1cb5175623e45e1"
+      "stressHash": "sha256:1cf741498cbf1b5b573f4583648e578ccf7efec220415b434b81dfce03c79508"
     },
     {
       "caseId": "web_export_streaming_cap",
@@ -135,12 +174,13 @@
         "minimapBytes": 2304
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "web_export_chunk_cap_respected",
         "minimap_projection_stable",
         "memory_budget_within_web_export"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:fa1cbf4a34819ddd9fb74a8ca5da6eb46627c9cb88ed25e7cb16418fac70826a"
+      "stressHash": "sha256:59d4880611c741209a19ab9c1dff78e7977ab5564c1cc0ebe3c7bc609ae64da1"
     },
     {
       "caseId": "procedural_seed_replay_stability",
@@ -171,13 +211,14 @@
         "minimapBytes": 576
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "generator_fingerprint_deterministic",
         "minimap_projection_stable",
         "procedural_preview_not_canon",
         "memory_budget_within_mobile_low_memory"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:931d32379b286e0b5b916421ad15687e7e87ed7b8834e55c3d40f0bf2dbbe00c"
+      "stressHash": "sha256:cba9c3e83d32d1982798e6981f918ebb2e394227a907975c12308f86020701e9"
     }
   ]
 }

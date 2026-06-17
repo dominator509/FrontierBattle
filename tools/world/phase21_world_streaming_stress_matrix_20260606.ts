@@ -9,6 +9,7 @@ const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export const PHASE21_REQUIRED_WORLD_STRESS_CASES = [
   "nine_chunk_neighbor_ring",
+  "anchor_dense_mobile_pathing",
   "twenty_five_chunk_desktop_sweep",
   "web_export_streaming_cap",
   "procedural_seed_replay_stability",
@@ -77,6 +78,11 @@ export interface Phase21WorldStressCase {
   expectedOutcomes: string[];
   warnings: string[];
   stressHash: string;
+}
+
+export function computePhase21WorldStressCaseHash(item: Phase21WorldStressCase): string {
+  const { stressHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
 }
 
 export interface Phase21WorldStreamingStressReport {
@@ -186,11 +192,16 @@ export function evaluatePhase21WorldStreamingStressMatrix(
     validateProceduralGenerator(item, blockers, prefix);
     validateBudgetFit(item, budgetById, blockers, prefix);
     if (!item.expectedOutcomes?.includes("minimap_projection_stable")) blockers.push(`${prefix}:minimap_projection_missing`);
+    if (!item.expectedOutcomes?.includes("anchor_projection_stable")) blockers.push(`${prefix}:anchor_projection_missing`);
     if (!item.warnings?.includes("client_cache_not_canonical")) blockers.push(`${prefix}:client_cache_warning_missing`);
     if (!item.warnings?.includes("procedural_preview_requires_canon_approval")) {
       blockers.push(`${prefix}:procedural_preview_warning_missing`);
     }
     if (!SHA256_PATTERN.test(item.stressHash ?? "")) blockers.push(`${prefix}:stress_hash_invalid`);
+    else if (matrix.validationPolicy?.requiresDeterministicStressHash === true) {
+      const expectedStressHash = computePhase21WorldStressCaseHash(item);
+      if (item.stressHash !== expectedStressHash) blockers.push(`${prefix}:stress_hash_mismatch`);
+    }
   }
 
   if (stressCases.length > PHASE21_REQUIRED_WORLD_STRESS_CASES.length) warnings.push("matrix_contains_extra_stress_cases");

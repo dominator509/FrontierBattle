@@ -141,6 +141,14 @@
 - The invariant suite continues to prove those spoof attempts never mutate canonical settlement state, never bypass caller authorization, and only add pressure to the unauthorized-mutation counter if the contract were to regress and unexpectedly accept the write.
 - `rtk npm run test:contracts` remains green with 56 Foundry tests, closing another local slice of the settlement authority/property invariant gap while formal governance/timelock review, completed gas review evidence, real Base Sepolia execution, source verification, access-control review, audit, and production approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 World Stress Hash And Anchor Coverage Expansion
+
+- Tightened `tools/world/phase21_world_streaming_stress_matrix_20260606.ts` so the Phase 21 world streaming validator no longer accepts any well-shaped `stressHash`; it now recomputes each case hash deterministically from the unsigned case payload and blocks `stress_hash_mismatch` drift when fixture content changes without a matching hash refresh.
+- Broadened `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with a fifth required Phase 12 case, `anchor_dense_mobile_pathing`, covering anchor-heavy mobile memory pressure while preserving the same local-preview-only procedural authority boundary and mobile budget gating.
+- Tightened the matrix contract further so every required stress case must now explicitly prove both `minimap_projection_stable` and `anchor_projection_stable`, preventing world-streaming evidence from drifting toward chunk counts alone while ignoring the denser point-of-interest / encounter / event anchor surface that the runtime also renders.
+- Updated `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so the broader required case set, deterministic per-case hash enforcement, and anchor-projection requirement are now covered in Vitest and static phase validation.
+- `rtk npm run validate:phase12`, `rtk npm test`, and `rtk npm run world:stress-validate -- --matrix content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` remain green, closing another local slice of the world-streaming/procedural-generation stress-fixture gap while deployed transport, production world-content approval, real device/platform validation, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Cross-Contract Settlement Balance Mirror Invariant Expansion
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so the composed settlement-title invariant handler now snapshots each recorded settlement's `finalBalanceRoot` and expected economy balances at record time instead of only tracking title ownership and validator approval state.
