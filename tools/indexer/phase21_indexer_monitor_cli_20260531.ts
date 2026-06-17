@@ -49,6 +49,11 @@ export interface Phase21IndexerMonitorReport {
   status: "passed" | "degraded" | "failed" | "blocked";
   targetBaseUrlRedacted: string;
   settlementValidatorBaseUrlRedacted?: string;
+  hostedDeployProofHeader?: string;
+  hostedDeployProofStatus?: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+  hostedDeployProofValueConfigured?: boolean;
+  hostedDeployProofMatched?: boolean;
+  hostedDeployProofCheckedEndpoint?: string;
   hostedProfile?: string;
   hostedAuthHeaderName?: string;
   hostedAuthScheme?: string;
@@ -78,6 +83,7 @@ export interface Phase21IndexerMonitorReport {
 export interface Phase21IndexerHealthProbeReport {
   endpoint: typeof PHASE08_INDEXER_HEALTH_PATH;
   statusCode: number;
+  headers: Record<string, string>;
   readyForTraffic: boolean;
   healthStatus?: string;
   telemetryAccepted: boolean;
@@ -179,6 +185,8 @@ interface ParsedArgs {
   hostedAuthHeaderName?: string;
   hostedAuthScheme?: string;
   hostedAuthTokenEnv?: string;
+  hostedDeployProofHeader?: string;
+  hostedDeployProofValue?: string;
   pretty: boolean;
 }
 
@@ -188,7 +196,7 @@ const DEFAULT_FAIL_AFTER_MS = 2_000;
 const DEFAULT_ALERT_ROUTE_ID = "indexer-ops";
 const DEFAULT_HOSTED_PROFILE = "indexer-hosted-cli";
 const USAGE = [
-  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--out <report.json>] [--pretty]",
+  "Usage: npm run indexer:monitor -- [--base-url <url>] [--settlement-validator-base-url <url>] [--chain-id <id>] [--warn-after-ms <ms>] [--fail-after-ms <ms>] [--alert-route-id <id>] [--alert-min-severity <severity>] [--expect-settlement-id <bytes32>] [--expect-economy-account <address> --expect-economy-asset-id <bytes32> --expect-economy-balance <uint>] [--expect-title-id <bytes32> --expect-title-owner <address>] [--expect-governance-proposal-id <bytes32> [--expect-governance-voter <address>]] [--hosted] [--hosted-profile <string>] [--hosted-auth-header <name>] [--hosted-auth-scheme <scheme>] [--hosted-auth-token-env <name>] [--hosted-deploy-proof-header <name>] [--hosted-deploy-proof-value <value>] [--out <report.json>] [--pretty]",
   "",
   "Environment fallback:",
   "  INDEXER_BASE_URL",
@@ -197,6 +205,8 @@ const USAGE = [
   "  INDEXER_HOSTED_AUTH_HEADER_NAME",
   "  INDEXER_HOSTED_AUTH_SCHEME",
   "  INDEXER_HOSTED_AUTH_TOKEN_ENV",
+  "  INDEXER_HOSTED_DEPLOY_PROOF_HEADER",
+  "  INDEXER_HOSTED_DEPLOY_PROOF_VALUE",
 ].join("\n");
 const SEVERITIES = new Set<Phase18TelemetrySeverity>(["info", "warning", "error", "critical", "fatal"]);
 
@@ -216,6 +226,8 @@ export async function runPhase21IndexerMonitorCli(
     parsed.hostedAuthScheme ?? io.env.INDEXER_HOSTED_AUTH_SCHEME ?? (parsed.hosted ? "Bearer" : undefined);
   const hostedAuthTokenEnv = parsed.hostedAuthTokenEnv ?? io.env.INDEXER_HOSTED_AUTH_TOKEN_ENV;
   const hostedAuthToken = hostedAuthTokenEnv ? io.env[hostedAuthTokenEnv] : undefined;
+  const hostedDeployProofHeader = parsed.hostedDeployProofHeader ?? io.env.INDEXER_HOSTED_DEPLOY_PROOF_HEADER;
+  const hostedDeployProofValue = parsed.hostedDeployProofValue ?? io.env.INDEXER_HOSTED_DEPLOY_PROOF_VALUE;
   const report = await buildPhase21IndexerMonitorReport(
     {
       baseUrl,
@@ -239,6 +251,8 @@ export async function runPhase21IndexerMonitorCli(
       hostedAuthScheme,
       hostedAuthTokenEnv,
       hostedAuthToken,
+      hostedDeployProofHeader,
+      hostedDeployProofValue,
       hostedAuthTokenEnvConfigured: hostedAuthTokenEnv !== undefined,
     },
     io,
@@ -276,6 +290,9 @@ export async function buildPhase21IndexerMonitorReport(
     hostedAuthTokenEnv?: string;
     hostedAuthToken?: string;
     hostedAuthTokenEnvConfigured?: boolean;
+    hostedDeployProofHeader?: string;
+    hostedDeployProofValue?: string;
+    hostedDeployProofValueConfigured?: boolean;
   },
   io: Pick<Phase21IndexerMonitorIo, "requestJson" | "now">,
 ): Promise<Phase21IndexerMonitorReport> {
@@ -312,6 +329,11 @@ export async function buildPhase21IndexerMonitorReport(
     ? normalizeBaseUrl(input.settlementValidatorBaseUrl)
     : undefined;
   const hostedMode = input.hosted ?? false;
+  const hostedDeployProofHeader = trimOrUndefined(input.hostedDeployProofHeader);
+  const hostedDeployProofValue = trimOrUndefined(input.hostedDeployProofValue);
+  const hostedDeployProofHeaderConfigured = hostedMode && hostedDeployProofHeader !== undefined;
+  const hostedDeployProofValueConfigured = hostedDeployProofValue !== undefined;
+  const hostedDeployProofConfigured = hostedMode && hostedDeployProofHeaderConfigured && hostedDeployProofValueConfigured;
   const hostedAuthTokenEnvConfigured = input.hostedAuthTokenEnvConfigured ?? input.hostedAuthTokenEnv !== undefined;
   const hostedAuthHeaders = buildHostedAuthHeaders({
     hostedMode,
@@ -331,8 +353,22 @@ export async function buildPhase21IndexerMonitorReport(
     else checks.push("phase21_hosted_indexer_monitor_auth_token_env_configured");
     if (!input.hostedAuthToken) blockers.push("phase21_hosted_indexer_monitor_auth_token_missing");
     else checks.push("phase21_hosted_indexer_monitor_auth_token_configured");
+    if (hostedDeployProofHeaderConfigured !== hostedDeployProofValueConfigured) {
+      blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
+    } else if (hostedDeployProofConfigured) {
+      checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
+    } else {
+      checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_not_configured");
+    }
   } else {
     checks.push("phase21_hosted_indexer_monitor_not_requested");
+  }
+
+  if (hostedMode) {
+    validateHostedEndpointPosture("indexer", baseUrl, checks, blockers);
+    if (settlementValidatorBaseUrl) {
+      validateHostedEndpointPosture("settlement-validator", settlementValidatorBaseUrl, checks, blockers);
+    }
   }
 
   const health = await probeHealth(baseUrl, io, hostedAuthHeaders);
@@ -340,6 +376,17 @@ export async function buildPhase21IndexerMonitorReport(
   blockers.push(...health.blockers);
   warnings.push(...health.warnings);
   if (health.telemetry) telemetryReports.push(health.telemetry);
+  const hostedDeployProof = evaluateHostedDeployProof({
+    endpoint: "health",
+    expectedHeader: hostedDeployProofHeader,
+    expectedValue: hostedDeployProofValue,
+    headers: health.headers,
+    hostedMode,
+    blocked: health.blockers.length > 0,
+  });
+  checks.push(...hostedDeployProof.checks);
+  blockers.push(...hostedDeployProof.blockers);
+  warnings.push(...hostedDeployProof.warnings);
 
   const settlementValidatorHealth = settlementValidatorBaseUrl
     ? await probeSettlementValidatorHealth(settlementValidatorBaseUrl, io, hostedAuthHeaders)
@@ -631,6 +678,11 @@ export async function buildPhase21IndexerMonitorReport(
     hostedAuthScheme: input.hosted ? input.hostedAuthScheme : undefined,
     hostedAuthTokenEnvConfigured: input.hosted ? Boolean(input.hostedAuthTokenEnv) : undefined,
     hostedAuthTokenConfigured: input.hosted ? Boolean(input.hostedAuthToken) : undefined,
+    hostedDeployProofHeader: input.hosted ? hostedDeployProofHeader : undefined,
+    hostedDeployProofStatus: hostedDeployProof.status,
+    hostedDeployProofValueConfigured: input.hosted ? Boolean(hostedDeployProofHeader) && hostedDeployProofValueConfigured : undefined,
+    hostedDeployProofMatched: hostedDeployProof.matched,
+    hostedDeployProofCheckedEndpoint: hostedMode ? hostedDeployProof.checkedEndpoint : undefined,
     checks,
     blockers,
     warnings,
@@ -680,6 +732,7 @@ async function probeHealth(
   return {
     endpoint: PHASE08_INDEXER_HEALTH_PATH,
     statusCode: response.statusCode,
+    headers: response.headers,
     readyForTraffic: body?.readyForTraffic ?? false,
     healthStatus: body?.status,
     telemetryAccepted,
@@ -688,6 +741,147 @@ async function probeHealth(
     warnings,
     telemetry,
   };
+}
+
+function evaluateHostedDeployProof(input: {
+  endpoint: string;
+  expectedHeader?: string;
+  expectedValue?: string;
+  headers?: Record<string, string>;
+  hostedMode: boolean;
+  blocked: boolean;
+}): {
+  matched: boolean;
+  checks: string[];
+  blockers: string[];
+  warnings: string[];
+  status: "not_configured" | "configured_matched" | "configured_missing" | "configured_mismatch";
+  checkedEndpoint: string;
+} {
+  const checks: string[] = [];
+  const blockers: string[] = [];
+  const warnings: string[] = [];
+  const expectedHeader = trimOrUndefined(input.expectedHeader);
+  const expectedValue = trimOrUndefined(input.expectedValue);
+
+  if (!input.hostedMode) {
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_not_requested");
+    return {
+      matched: false,
+      checks,
+      blockers,
+      warnings,
+      status: "not_configured",
+      checkedEndpoint: input.endpoint,
+    };
+  }
+  if (!expectedHeader || !expectedValue) {
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_not_configured");
+    return {
+      matched: false,
+      checks,
+      blockers,
+      warnings,
+      status: "not_configured",
+      checkedEndpoint: input.endpoint,
+    };
+  }
+  if (input.blocked) {
+    blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_blocked_by_hosted_config");
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_not_evaluated");
+    return {
+      matched: false,
+      checks,
+      blockers,
+      warnings,
+      status: "configured_missing",
+      checkedEndpoint: input.endpoint,
+    };
+  }
+
+  const headerEntry = Object.entries(input.headers ?? {}).find(([headerName]) =>
+    headerName.toLowerCase() === expectedHeader.toLowerCase(),
+  );
+  if (!headerEntry) {
+    blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_missing");
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
+    return {
+      matched: false,
+      checks,
+      blockers,
+      warnings,
+      status: "configured_missing",
+      checkedEndpoint: input.endpoint,
+    };
+  }
+  const actualValue = headerEntry[1];
+  if (actualValue === expectedValue) {
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
+    checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_matched");
+    return {
+      matched: true,
+      checks,
+      blockers,
+      warnings,
+      status: "configured_matched",
+      checkedEndpoint: input.endpoint,
+    };
+  }
+
+  blockers.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+  checks.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
+  warnings.push("phase21_hosted_indexer_monitor_hosted_deploy_proof_value_mismatch");
+  return {
+    matched: false,
+    checks,
+    blockers,
+    warnings,
+    status: "configured_mismatch",
+    checkedEndpoint: input.endpoint,
+  };
+}
+
+function validateHostedEndpointPosture(
+  component: "indexer" | "settlement-validator",
+  url: string,
+  checks: string[],
+  blockers: string[],
+): void {
+  const parsed = new URL(url);
+  const key = `phase21_hosted_${component.replace(/[^a-z0-9]+/g, "_")}_base_url`;
+  if (
+    parsed.protocol !== "https:" ||
+    isPrivateOrLocalHostname(parsed.hostname) ||
+    parsed.hostname.startsWith("localhost") ||
+    parsed.hostname === "::1" ||
+    parsed.hostname.startsWith("127.")
+  ) {
+    if (parsed.protocol !== "https:") blockers.push(`${key}_must_be_https`);
+    if (
+      isPrivateOrLocalHostname(parsed.hostname) ||
+      parsed.hostname.startsWith("localhost") ||
+      parsed.hostname === "::1" ||
+      parsed.hostname.startsWith("127.")
+    ) {
+      blockers.push(`${key}_must_be_public_not_local_or_private`);
+    }
+    return;
+  }
+  checks.push(`${key}_posture_ok`);
+}
+
+function isPrivateOrLocalHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase();
+  if (normalized === "localhost" || normalized.endsWith(".local")) return true;
+  if (/^(10|172\.(1[6-9]|2\d|3[0-1])|192\.168|169\.254)\./.test(normalized)) return true;
+  if (/^(fc|fd|fe80:)/.test(normalized)) return true;
+  return false;
+}
+
+function trimOrUndefined(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
 }
 
 async function probeSettlementValidatorHealth(
@@ -943,6 +1137,7 @@ function emptyHealthReport(reason: string): Phase21IndexerHealthProbeReport {
   return {
     endpoint: PHASE08_INDEXER_HEALTH_PATH,
     statusCode: 0,
+    headers: {},
     readyForTraffic: false,
     telemetryAccepted: false,
     checks: [],
@@ -1019,6 +1214,16 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     }
     if (arg === "--hosted-auth-token-env") {
       parsed.hostedAuthTokenEnv = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-deploy-proof-header") {
+      parsed.hostedDeployProofHeader = value;
+      index++;
+      continue;
+    }
+    if (arg === "--hosted-deploy-proof-value") {
+      parsed.hostedDeployProofValue = value;
       index++;
       continue;
     }

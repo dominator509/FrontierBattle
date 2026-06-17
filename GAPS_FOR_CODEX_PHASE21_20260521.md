@@ -684,6 +684,18 @@ Phase 21 is complete. The project is ready for coding-agent implementation, not 
  - Added hosted monitor auth/profile runtime controls: `--hosted-profile`, `--hosted-auth-header`, `--hosted-auth-scheme`, `--hosted-auth-token-env` with environment fallbacks, plus enforced `INDEXER_MONITOR_*` header/token checks, header propagation into all hosted probes, and redacted auth token state in reports.
  - Remaining gap in this lane after this pass: deployed hosted monitor evidence and real hosted-service auth/transport hardening are still external and not yet executed in production environments.
 
+## Latest Local Implementation Delta - 2026-06-16 Indexer Hosted Deploy-Proof Header Posture
+- Added hosted deploy-proof posture to `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` via:
+  - `--hosted-deploy-proof-header`
+  - `--hosted-deploy-proof-value`
+  - `INDEXER_HOSTED_DEPLOY_PROOF_HEADER`
+  - `INDEXER_HOSTED_DEPLOY_PROOF_VALUE`
+- The monitor now evaluates hosted deployment-proof headers in hosted mode, emits `hostedDeployProofStatus`/`hostedDeployProofMatched`/`hostedDeployProofValueConfigured`, and records blocker/warning states for missing/mismatched proof headers.
+- Added `phase21_hosted_indexer_base_url_must_be_https` and `phase21_hosted_indexer_base_url_must_be_public_not_local_or_private` posture checks for hosted indexer endpoints (and equivalent settlement-validator checks when configured) to avoid private/local false positive monitors.
+- Captured response headers in `Phase21IndexerHealthProbeReport.headers` so proofs can be evaluated deterministically per endpoint and persisted with redaction of proof values.
+- Added coverage in `tests/phase_scaffold.test.ts` for proof match, proof mismatch, proof-config guard, and hosted URL posture failures.
+- Remaining external gap: real deployed hosted endpoint proof evidence and production monitor/token transport hardening remain out-of-repo.
+
 ## Latest Local Implementation Delta - 2026-06-06 Accessibility Surface Matrix
 - Added `accessibility_surface_matrix_snapshot()` to the Phase 21 Godot gameplay runtime. The snapshot covers Phase 09 GUI warning overlay, Phase 10 tactical combat, Phase 11 RPG progression, Phase 12 world map, Phase 14 visual overlay, Phase 17 creator proposal, Phase 21 integrated gameplay flow, and Phase 21 origin production surfaces.
 - The matrix records screen-reader label metadata, semantic roles, controller/keyboard navigation expectations, touch-target minimums, integrated-child versus standalone-scaffold validation status, deterministic surface hashes, and non-canonical/non-settlement authority for each surface.
