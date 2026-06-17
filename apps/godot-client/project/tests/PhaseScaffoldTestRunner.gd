@@ -546,6 +546,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(str(world_section.get("summary", {}).get("world_section_origin_hash", "")).begins_with("sha256:"), "phase21 world section emits deterministic origin summary hash")
 	var progression_section := {}
 	var settlement_section := {}
+	var variants_section := {}
 	var creator_section := {}
 	var telemetry_section := {}
 	for section in production_scene_state.get("sections", []):
@@ -553,6 +554,8 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 			progression_section = section
 		elif section.get("section_id") == "settlement":
 			settlement_section = section
+		elif section.get("section_id") == "variants":
+			variants_section = section
 		elif section.get("section_id") == "creator":
 			creator_section = section
 		elif section.get("section_id") == "telemetry":
@@ -570,6 +573,11 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(int(settlement_section.get("summary", {}).get("high_risk_missing_confirmation_count", 0)) >= 1, "phase21 settlement section exposes missing confirmation count")
 	_expect(str(settlement_section.get("summary", {}).get("title_id", "")).begins_with("0x"), "phase21 settlement section exposes title id for read review")
 	_expect(str(settlement_section.get("summary", {}).get("settlement_review_hash", "")).begins_with("sha256:"), "phase21 settlement section emits deterministic settlement review hash")
+	_expect(int(variants_section.get("summary", {}).get("review_required_case_count", 0)) == 4, "phase21 variants section exposes review-required case count")
+	_expect(int(variants_section.get("summary", {}).get("title_variant_case_count", 0)) == 2, "phase21 variants section exposes title-variant coverage count")
+	_expect(variants_section.get("summary", {}).get("storage_variant_present") == true, "phase21 variants section exposes storage variant presence")
+	_expect(variants_section.get("summary", {}).get("all_on_chain_confirmation_required") == true, "phase21 variants section preserves on-chain confirmation requirement")
+	_expect(str(variants_section.get("summary", {}).get("variant_review_hash", "")).begins_with("sha256:"), "phase21 variants section emits deterministic review hash")
 	_expect(int(creator_section.get("summary", {}).get("asset_kind_count", 0)) == 3, "phase21 creator section exposes asset kind coverage count")
 	_expect(creator_section.get("summary", {}).get("governance_handoff_ready") == true, "phase21 creator section exposes governance handoff readiness")
 	_expect(creator_section.get("summary", {}).get("live_submission_blocked") == true, "phase21 creator section preserves live governance submission boundary")

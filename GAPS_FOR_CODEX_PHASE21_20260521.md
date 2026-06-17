@@ -134,6 +134,12 @@
 - Extended the Godot scaffold assertions so the mounted production flow now proves those creator and telemetry sections reflect the richer local executable review plumbing already present in the repo.
 - Remaining evidence gap after this pass: deployed telemetry storage and identity providers, live deletion/export execution, live retention jobs, production moderation/legal/privacy approval, hosted creator workflows, live governance submission, signing-key custody, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Settlement Variants Section Review Expansion
+
+- Expanded `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so the integrated `variants` section now binds the existing Phase 21 settlement-variant handoff matrix for review-required case counts, title-variant coverage counts, storage-variant presence, shared on-chain-confirmation requirements, and deterministic variant review hashing instead of only case-count and id lists.
+- Extended the Godot scaffold assertions so the mounted production flow now proves the `variants` section reflects the richer local settlement-variant review data already present in the repo.
+- Remaining evidence gap after this pass: real hosted validator deployment, live anti-fraud policy inputs, official settlement execution, deployed title records, and signed/platform-approved exports remain external evidence.
+
 
 ## Current Status
 Phase 21 is complete. The project is ready for coding-agent implementation, not production release.

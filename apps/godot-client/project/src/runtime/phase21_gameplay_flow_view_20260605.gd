@@ -367,6 +367,7 @@ func build_production_scene_state_snapshot(
 	var world_section_summary: Dictionary = _build_world_section_origin_summary(origin_pipeline)
 	var progression_section_summary: Dictionary = _build_progression_section_review_summary(progression_result, review_handoff)
 	var settlement_section_summary: Dictionary = _build_settlement_section_review_summary(settlement_recommendation, indexer_readiness_handoff, high_risk_confirmation)
+	var variants_section_summary: Dictionary = _build_variants_section_review_summary(variant_matrix)
 	var creator_section_summary: Dictionary = _build_creator_section_operator_summary(creator_operator_portal)
 	var telemetry_section_summary: Dictionary = _build_telemetry_section_review_summary(telemetry_admin_dashboard, telemetry_operations_portal)
 	var sections: Array[Dictionary] = [
@@ -448,7 +449,12 @@ func build_production_scene_state_snapshot(
 			{
 				"case_count": variant_matrix.get("case_count", 0),
 				"variant_ids": variant_matrix.get("variant_ids", []),
-				"all_non_authoritative": variant_matrix.get("all_non_authoritative", false)
+				"all_non_authoritative": variant_matrix.get("all_non_authoritative", false),
+				"review_required_case_count": variants_section_summary.get("review_required_case_count", 0),
+				"title_variant_case_count": variants_section_summary.get("title_variant_case_count", 0),
+				"storage_variant_present": variants_section_summary.get("storage_variant_present", false),
+				"all_on_chain_confirmation_required": variants_section_summary.get("all_on_chain_confirmation_required", false),
+				"variant_review_hash": variants_section_summary.get("variant_review_hash", "")
 			}
 		),
 		_scene_section(
@@ -2280,6 +2286,31 @@ func _build_settlement_section_review_summary(
 		"settlement_recommendation_hash": _hash(settlement_recommendation)
 	}
 	summary["settlement_review_hash"] = _hash(summary)
+	return summary
+
+func _build_variants_section_review_summary(variant_matrix: Dictionary = {}) -> Dictionary:
+	var review_required_case_count := 0
+	var title_variant_case_count := 0
+	var storage_variant_present := false
+	var all_on_chain_confirmation_required := true
+	for case_variant in variant_matrix.get("cases", []):
+		var case: Dictionary = case_variant
+		if bool(case.get("requires_validator_review", false)) and bool(case.get("requires_indexer_review", false)):
+			review_required_case_count += 1
+		var settlement_targets: Array = case.get("settlement_targets", [])
+		if settlement_targets.has("title_transfer_candidate") or settlement_targets.has("vehicle_title_candidate") or settlement_targets.has("mount_title_candidate") or settlement_targets.has("ship_title_candidate"):
+			title_variant_case_count += 1
+		if settlement_targets.has("secure_storage_delta"):
+			storage_variant_present = true
+		all_on_chain_confirmation_required = all_on_chain_confirmation_required and bool(case.get("requires_on_chain_confirmation", false))
+	var summary := {
+		"review_required_case_count": review_required_case_count,
+		"title_variant_case_count": title_variant_case_count,
+		"storage_variant_present": storage_variant_present,
+		"all_on_chain_confirmation_required": all_on_chain_confirmation_required,
+		"matrix_hash": variant_matrix.get("matrix_hash", "")
+	}
+	summary["variant_review_hash"] = _hash(summary)
 	return summary
 
 func _build_creator_section_operator_summary(creator_operator_portal: Dictionary = {}) -> Dictionary:
