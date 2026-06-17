@@ -12,8 +12,10 @@ export type Phase21LocalizationSurfaceId =
   | "phase11_rpg"
   | "phase12_world"
   | "phase14_visual"
+  | "phase14_icon_atlas"
   | "phase14_production_surfaces"
   | "phase17_creator"
+  | "phase17_editor_fixture_library"
   | "phase21_gameplay_flow"
   | "phase21_origin"
   | "phase21_origin_local_warnings";
@@ -203,6 +205,35 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
     ],
   },
   {
+    surfaceId: "phase14_icon_atlas",
+    phase: "14",
+    sourcePath: "content/visual-fixtures/phase14_native_icon_atlas_20260608.json",
+    requiredKeys: [
+      "phase14.icon.safe_zone.label",
+      "phase14.icon.safe_zone.tooltip",
+      "phase14.icon.hostile_zone.label",
+      "phase14.icon.hostile_zone.tooltip",
+      "phase14.icon.hardcore_zone.label",
+      "phase14.icon.hardcore_zone.tooltip",
+      "phase14.icon.bounty.label",
+      "phase14.icon.bounty.tooltip",
+      "phase14.icon.contraband.label",
+      "phase14.icon.contraband.tooltip",
+      "phase14.icon.at_risk.label",
+      "phase14.icon.at_risk.tooltip",
+      "phase14.icon.secure_storage.label",
+      "phase14.icon.secure_storage.tooltip",
+      "phase14.icon.corpse_escrow.label",
+      "phase14.icon.corpse_escrow.tooltip",
+      "phase14.icon.ghost_guardian.label",
+      "phase14.icon.ghost_guardian.tooltip",
+      "phase14.icon.canonical.label",
+      "phase14.icon.canonical.tooltip",
+      "phase14.icon.proposal.label",
+      "phase14.icon.proposal.tooltip",
+    ],
+  },
+  {
     surfaceId: "phase14_production_surfaces",
     phase: "14",
     sourcePath: "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd",
@@ -231,6 +262,18 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase17.creator.action.start_authoring",
       "phase17.creator.action.refresh_readiness",
       "phase17.creator.action.build_proposal",
+    ],
+  },
+  {
+    surfaceId: "phase17_editor_fixture_library",
+    phase: "17",
+    sourcePath: "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
+    requiredKeys: [
+      "creator.quest.dialogue_walkthrough.title",
+      "creator.quest.dialogue_walkthrough.intro",
+      "creator.quest.dialogue_walkthrough.choice",
+      "creator.quest.reward_review.title",
+      "creator.quest.reward_review.briefing",
     ],
   },
   {
