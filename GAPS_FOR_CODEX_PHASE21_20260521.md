@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Privacy And Restore Context Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_privacy_request_cli_20260606.ts` and `telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts` so local privacy-request and restore-drill evidence now reject drifted telemetry canon/gui context manifest hashes instead of accepting repeated-character shape-valid values.
+- Refreshed `content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json` and `content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json` with deterministic local telemetry context manifest hashes derived from stable runtime context fields.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 18/21 validation require privacy-request and restore-drill context hash verification and tamper blockers.
+- Remaining evidence gap after this pass: deployed telemetry ingest/storage, live production restore execution, real deletion/export transactions, hosted admin UI, retention jobs, and legal/privacy/security approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 16 Host Manifest And Checkpoint Hash Enforcement
 
 - Tightened `networking/hosting/phase16_host_node_manifest_20260521.ts` so dev host node manifests and host session checkpoints no longer accept arbitrary well-shaped build, mirror, ruleset, manifest, command-log, or state hashes; the module now recomputes deterministic local fixture hashes and reports named drift blockers.

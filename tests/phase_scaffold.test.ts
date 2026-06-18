@@ -15293,6 +15293,14 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    for (const telemetryReport of fixture.reports) {
+      expect(telemetryReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(telemetryReport, "canon_manifest_hash"),
+      );
+      expect(telemetryReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(telemetryReport, "gui_manifest_hash"),
+      );
+    }
     const report = evaluatePhase18PrivacyRequest(fixture);
 
     expect(report).toMatchObject({
@@ -15314,6 +15322,7 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(report.requestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("privacy_request_telemetry_context_manifest_hashes_verified");
     expect(report.checks).toContain("privacy_request_subject_reports_matched");
     expect(report.checks).toContain("privacy_request_process_ready");
     expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
@@ -15360,6 +15369,24 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("triage:telemetry_reports_rejected_by_privacy_gate");
     expect(blocked.blockers).toContain("privacy_request_subject_reports_missing");
     expect(blocked.requestHash).toBeUndefined();
+
+    const contextHashDrift = evaluatePhase18PrivacyRequest({
+      ...fixture,
+      reports: [
+        {
+          ...fixture.reports[0],
+          context: {
+            ...fixture.reports[0].context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...fixture.reports.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "privacy_request_report_context_hash:phase18-privacy-report-a:telemetry_context_canon_manifest_hash_mismatch",
+    );
 
     const tempDir = await mkdtemp(join(tmpdir(), "phase18-privacy-request-"));
     try {
@@ -15747,6 +15774,14 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18TelemetryRestoreFixture(fixtureText);
+    for (const record of fixture.records) {
+      expect(record.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(record, "canon_manifest_hash"),
+      );
+      expect(record.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(record, "gui_manifest_hash"),
+      );
+    }
     const report = evaluatePhase18TelemetryRestoreDrill(fixture);
 
     expect(report).toMatchObject({
@@ -15765,6 +15800,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toContain("telemetry_restore_context_manifest_hashes_verified");
     expect(report.checks).toContain("telemetry_restore_records_accepted");
     expect(report.checks).toContain("telemetry_restore_developer_export_rebuilt");
     expect(report.checks).toContain("telemetry_restore_privacy_queue_rebuilt");
@@ -15820,6 +15856,24 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("telemetry_restore_privacy_queue_not_rebuilt");
     expect(report.restoreDrillHash).toBeUndefined();
     expect(JSON.stringify(report)).not.toContain(unsafeMarker);
+
+    const contextHashDrift = evaluatePhase18TelemetryRestoreDrill({
+      ...fixture,
+      records: [
+        {
+          ...fixture.records[0],
+          context: {
+            ...fixture.records[0].context,
+            gui_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...fixture.records.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "telemetry_restore_record_context_hash:phase18-restore-report-a:telemetry_context_gui_manifest_hash_mismatch",
+    );
   });
 
   it("builds Phase 18 crash symbol evidence from accepted telemetry and uploaded source maps", async () => {

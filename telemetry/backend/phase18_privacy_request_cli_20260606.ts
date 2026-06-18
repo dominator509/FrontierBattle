@@ -13,6 +13,7 @@ import {
   type Phase18RetentionPolicy,
 } from "./phase18_telemetry_retention_policy_20260521";
 import { type Phase18TelemetryDashboardFilter } from "./phase18_admin_dashboard_model_20260521";
+import { validatePhase18TelemetryContextManifestHashes } from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_PRIVACY_REQUEST_FIXTURE_PATH =
   "content/telemetry-fixtures/phase18_privacy_request_fixture_20260606.json";
@@ -93,6 +94,18 @@ export function evaluatePhase18PrivacyRequest(
   if (input.policy?.performsLiveDeletion !== false) blockers.push("policy_allows_live_deletion_from_fixture");
   if (input.policy?.performsLiveExport !== false) blockers.push("policy_allows_live_export_from_fixture");
   if (!input.privacyRequest) blockers.push("privacy_request_missing");
+  let telemetryContextHashChecked = false;
+  for (const report of Array.isArray(input.reports) ? input.reports : []) {
+    const contextHashErrors = validatePhase18TelemetryContextManifestHashes(report);
+    if (contextHashErrors.length > 0) {
+      blockers.push(
+        ...contextHashErrors.map((error) => `privacy_request_report_context_hash:${report.reportId}:${error}`),
+      );
+    } else {
+      telemetryContextHashChecked = true;
+    }
+  }
+  if (telemetryContextHashChecked) checks.push("privacy_request_telemetry_context_manifest_hashes_verified");
 
   const triage = evaluatePhase18TelemetryPrivacyTriage({
     reports: Array.isArray(input.reports) ? input.reports : [],

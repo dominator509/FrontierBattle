@@ -262,6 +262,9 @@ for marker in [
     "phase18.privacy_request_report.v1",
     "non_canonical_privacy_request_operator_fixture",
     "privacy_request_subject_reports_missing",
+    "validatePhase18TelemetryContextManifestHashes",
+    "privacy_request_telemetry_context_manifest_hashes_verified",
+    "privacy_request_report_context_hash",
     "production_telemetry_store_required_for_live_deletion_or_export",
     "legal_privacy_approval_required_for_production_processing",
 ]:
@@ -296,6 +299,9 @@ for marker in [
     "non_canonical_telemetry_restore_drill",
     "telemetry_restore_records_accepted",
     "telemetry_restore_privacy_queue_rebuilt",
+    "validatePhase18TelemetryContextManifestHashes",
+    "telemetry_restore_context_manifest_hashes_verified",
+    "telemetry_restore_record_context_hash",
     "telemetry_restore_sensitive_marker_detected",
     "production_telemetry_store_required_for_live_restore",
 ]:

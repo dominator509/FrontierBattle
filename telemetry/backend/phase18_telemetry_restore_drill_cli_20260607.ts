@@ -12,6 +12,7 @@ import {
   type Phase18RetentionPolicy,
 } from "./phase18_telemetry_retention_policy_20260521";
 import { type Phase18TelemetryDashboardFilter } from "./phase18_admin_dashboard_model_20260521";
+import { validatePhase18TelemetryContextManifestHashes } from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_TELEMETRY_RESTORE_FIXTURE_PATH =
   "content/telemetry-fixtures/phase18_telemetry_restore_fixture_20260607.json";
@@ -91,6 +92,16 @@ export function evaluatePhase18TelemetryRestoreDrill(
   if (fixture.policy?.performsLiveExport !== false) blockers.push("telemetry_restore_policy_allows_live_export");
   if (!Array.isArray(fixture.records) || fixture.records.length === 0) blockers.push("telemetry_restore_records_missing");
   if (!Array.isArray(fixture.privacyRequests) || fixture.privacyRequests.length === 0) blockers.push("telemetry_restore_privacy_request_queue_missing");
+  let telemetryContextHashChecked = false;
+  for (const record of Array.isArray(fixture.records) ? fixture.records : []) {
+    const contextHashErrors = validatePhase18TelemetryContextManifestHashes(record);
+    if (contextHashErrors.length > 0) {
+      blockers.push(...contextHashErrors.map((error) => `telemetry_restore_record_context_hash:${record.reportId}:${error}`));
+    } else {
+      telemetryContextHashChecked = true;
+    }
+  }
+  if (telemetryContextHashChecked) checks.push("telemetry_restore_context_manifest_hashes_verified");
 
   const restoredReportIds = (fixture.records ?? []).map((record) => record.reportId).sort();
   const duplicateIds = restoredReportIds.filter((id, index) => restoredReportIds.indexOf(id) !== index);
