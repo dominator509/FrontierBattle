@@ -93,6 +93,16 @@ export interface Phase21GameplayBreadthMatrixReport {
   matrixHash?: string;
 }
 
+export function computePhase21GameplayCombatFixtureHash(item: Phase21GameplayCombatCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
+export function computePhase21GameplayRpgLegalityFixtureHash(item: Phase21GameplayRpgLegalityCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export function parsePhase21GameplayBreadthMatrix(text: string): Phase21GameplayBreadthMatrix {
   const parsed = JSON.parse(text) as Phase21GameplayBreadthMatrix;
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -172,6 +182,9 @@ export function evaluatePhase21GameplayBreadthMatrix(
       blockers.push(`${prefix}:validator_reward_review_missing`);
     }
     if (!SHA256_PATTERN.test(item.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (item.fixtureHash !== computePhase21GameplayCombatFixtureHash(item)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
 
   for (const item of rpgLegalityCases) {
@@ -199,6 +212,9 @@ export function evaluatePhase21GameplayBreadthMatrix(
       }
     }
     if (!SHA256_PATTERN.test(item.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (item.fixtureHash !== computePhase21GameplayRpgLegalityFixtureHash(item)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
 
   if (combatCases.length > PHASE21_REQUIRED_COMBAT_CASES.length || rpgLegalityCases.length > PHASE21_REQUIRED_RPG_LEGALITY_CASES.length) {

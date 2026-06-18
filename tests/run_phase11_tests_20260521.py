@@ -304,6 +304,10 @@ for marker in [
 progression_view = (ROOT/"apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd").read_text(encoding="utf-8")
 if "build_validator_indexer_review_handoff" not in progression_view:
     errors.append("mounted Phase 11 progression view missing validator/indexer review handoff")
+gameplay_tool = (ROOT/"tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts").read_text(encoding="utf-8")
+for marker in ["computePhase21GameplayRpgLegalityFixtureHash", "fixture_hash_mismatch"]:
+    if marker not in gameplay_tool:
+        errors.append(f"Phase 21 gameplay breadth validator missing RPG hash marker: {marker}")
 gameplay_matrix = json.loads((ROOT/"content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json").read_text())
 rpg_case_ids = {case.get("caseId") for case in gameplay_matrix.get("rpgLegalityCases", [])}
 for case_id in [

@@ -581,6 +581,8 @@ import {
   runPhase21RepoLocaleBundleCli,
 } from "../tools/localization/phase21_repo_locale_bundle_20260606";
 import {
+  computePhase21GameplayCombatFixtureHash,
+  computePhase21GameplayRpgLegalityFixtureHash,
   evaluatePhase21GameplayBreadthMatrix,
   parsePhase21GameplayBreadthMatrix,
   PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH,
@@ -3600,11 +3602,13 @@ describe("Phase scaffold authority boundaries", () => {
     for (const combatCase of matrix.combatCases) {
       expect(combatCase.riskFlags).toContain("no_settlement");
       expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(combatCase.fixtureHash).toBe(computePhase21GameplayCombatFixtureHash(combatCase));
       expect(readFileSync(combatCase.fixtureRef, "utf8").length).toBeGreaterThan(0);
     }
     for (const rpgCase of matrix.rpgLegalityCases) {
       expect(rpgCase.canonicalAuthority).toBe(false);
       expect(rpgCase.reviewRequirements).toContain("indexer_review_for_progression");
+      expect(rpgCase.fixtureHash).toBe(computePhase21GameplayRpgLegalityFixtureHash(rpgCase));
     }
   });
 
@@ -3629,6 +3633,27 @@ describe("Phase scaffold authority boundaries", () => {
     const unsafeReport = evaluatePhase21GameplayBreadthMatrix(unsafeProgression);
     expect(unsafeReport.status).toBe("blocked");
     expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_progression");
+
+    const tamperedHashReport = evaluatePhase21GameplayBreadthMatrix({
+      ...matrix,
+      combatCases: [
+        {
+          ...matrix.combatCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.combatCases.slice(1),
+      ],
+      rpgLegalityCases: [
+        {
+          ...matrix.rpgLegalityCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.rpgLegalityCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("combat_case:ranged_blocked_los:fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("rpg_case:species_class_equipment_allowed:fixture_hash_mismatch");
   });
 
   it("runs the Phase 21 gameplay breadth matrix CLI", async () => {

@@ -1056,8 +1056,11 @@ gameplay_tool = (ROOT / 'tools/gameplay/phase21_gameplay_breadth_matrix_20260606
 for term in [
     'PHASE21_REQUIRED_COMBAT_CASES',
     'PHASE21_REQUIRED_RPG_LEGALITY_CASES',
+    'computePhase21GameplayCombatFixtureHash',
+    'computePhase21GameplayRpgLegalityFixtureHash',
     'matrix_missing_required_combat_cases',
     'matrix_policy_allows_official_progression',
+    'fixture_hash_mismatch',
     'settlement_required_before_official_reward',
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'

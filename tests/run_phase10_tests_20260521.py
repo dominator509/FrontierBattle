@@ -107,6 +107,11 @@ for phrase in ['line_of_sight_blocked', '_has_line_of_sight']:
     if phrase not in view_source:
         errors.append(f'Tactical combat view missing line-of-sight runtime phrase: {phrase}')
 
+gameplay_tool=(ROOT/'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
+for phrase in ['computePhase21GameplayCombatFixtureHash', 'fixture_hash_mismatch']:
+    if phrase not in gameplay_tool:
+        errors.append(f'Phase 21 gameplay breadth validator missing combat hash phrase: {phrase}')
+
 gameplay_matrix=json.loads((ROOT/'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text())
 combat_case_ids={case.get('caseId') for case in gameplay_matrix.get('combatCases', [])}
 for case_id in [

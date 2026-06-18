@@ -4,7 +4,11 @@
   "authority": "CLIENT_GAMEPLAY_FIXTURE_BREADTH_NOT_CANONICAL",
   "canonicalAuthority": false,
   "settlementAuthority": false,
-  "sourcePhases": ["10", "11", "21"],
+  "sourcePhases": [
+    "10",
+    "11",
+    "21"
+  ],
   "validationPolicy": {
     "requiresDeterministicFixtureHash": true,
     "requiresValidatorReviewForRewards": true,
@@ -21,12 +25,24 @@
       "scenarioKind": "ranged",
       "terrainProfile": "blocked_line_of_sight",
       "expectedOutcome": "attack_forecast_rejected_line_of_sight_blocked",
-      "commandTypes": ["SELECT_UNIT", "BASIC_ATTACK"],
+      "commandTypes": [
+        "SELECT_UNIT",
+        "BASIC_ATTACK"
+      ],
       "statusEffects": [],
-      "objectiveTypes": ["line_of_sight_validation"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:0d903dd192166c3744382889d56dc237a618635b28b2946fb8b0da7e0c25c30c"
+      "objectiveTypes": [
+        "line_of_sight_validation"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:dc04ebc024725d5c2850175722ba37760cf60f00e3d46d188e91f069d1df3c06"
     },
     {
       "caseId": "melee_engagement",
@@ -35,12 +51,24 @@
       "scenarioKind": "melee",
       "terrainProfile": "adjacent_open_tile",
       "expectedOutcome": "adjacent_attack_forecast_allowed_then_command_logged",
-      "commandTypes": ["MOVE_UNIT", "BASIC_ATTACK"],
+      "commandTypes": [
+        "MOVE_UNIT",
+        "BASIC_ATTACK"
+      ],
       "statusEffects": [],
-      "objectiveTypes": ["eliminate_team"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:2ecc14ed44a10f50eda270d771450d9a719d87796a1a5df5ab3a41c7ad69789e"
+      "objectiveTypes": [
+        "eliminate_team"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:cc0482482db9e7c8c9e473f308f75711a8ddc371af98cfa169c186fd9deb35bf"
     },
     {
       "caseId": "status_dot_and_stun",
@@ -49,12 +77,27 @@
       "scenarioKind": "status_effect",
       "terrainProfile": "open_tile",
       "expectedOutcome": "damage_over_time_ticks_before_stun_limited_action",
-      "commandTypes": ["APPLY_STATUS", "END_TURN"],
-      "statusEffects": ["burning_damage_over_time", "stunned_action_lock"],
-      "objectiveTypes": ["survive_rounds"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:693ac2359d610d3cd29af74f6decaf0bcb83b855df48f44a7e9735b91f82c4c4"
+      "commandTypes": [
+        "APPLY_STATUS",
+        "END_TURN"
+      ],
+      "statusEffects": [
+        "burning_damage_over_time",
+        "stunned_action_lock"
+      ],
+      "objectiveTypes": [
+        "survive_rounds"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:e935f0a60ecb9b2d3c4bde72c18c99ffe326a7e201ccb91610c5b9404b831767"
     },
     {
       "caseId": "multi_objective_extract",
@@ -63,12 +106,26 @@
       "scenarioKind": "multi_objective",
       "terrainProfile": "blocked_and_open_mixed",
       "expectedOutcome": "extract_or_survive_conditions_remain_data_driven",
-      "commandTypes": ["MOVE_UNIT", "INTERACT_OBJECTIVE", "END_TURN"],
+      "commandTypes": [
+        "MOVE_UNIT",
+        "INTERACT_OBJECTIVE",
+        "END_TURN"
+      ],
       "statusEffects": [],
-      "objectiveTypes": ["survive_rounds", "extract_unit"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:357ebdcd8fc04259ce0354c169bbcdbe713e7fb3d635f3326526dc3e802fd2dd"
+      "objectiveTypes": [
+        "survive_rounds",
+        "extract_unit"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:4e4376d092819818ef5ca39ebe2adc1b30c6a5afb85104ff34905eb53e30eed6"
     },
     {
       "caseId": "retreat_failure",
@@ -77,12 +134,26 @@
       "scenarioKind": "failure",
       "terrainProfile": "blocked_escape_route",
       "expectedOutcome": "retreat_denied_then_failure_state_requires_review",
-      "commandTypes": ["MOVE_UNIT", "RETREAT"],
-      "statusEffects": ["downed_review_hold"],
-      "objectiveTypes": ["retreat_or_fail"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:7efac8e7c06221f8d44045c6b33490e92f56f1995f1806a078d298b485843ac2"
+      "commandTypes": [
+        "MOVE_UNIT",
+        "RETREAT"
+      ],
+      "statusEffects": [
+        "downed_review_hold"
+      ],
+      "objectiveTypes": [
+        "retreat_or_fail"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:a34819a54e4aa87deb5883137a12fb79d0b0808f3c8a66158fb4077c66f387a3"
     },
     {
       "caseId": "nonlethal_resolution",
@@ -91,12 +162,26 @@
       "scenarioKind": "nonlethal",
       "terrainProfile": "open_tile",
       "expectedOutcome": "nonlethal_disable_records_no_death_settlement",
-      "commandTypes": ["BASIC_ATTACK", "APPLY_NONLETHAL"],
-      "statusEffects": ["disabled_nonlethal"],
-      "objectiveTypes": ["nonlethal_disable"],
-      "riskFlags": ["fixture_only", "no_settlement", "validator_required_for_rewards"],
-      "reviewRequirements": ["validator_review_for_rewards", "anti_cheat_replay_required"],
-      "fixtureHash": "sha256:0c5bd0851dd27bf35245f6cc08b36cbeeb3b6ff4147ac236f848c746bfc4c53d"
+      "commandTypes": [
+        "BASIC_ATTACK",
+        "APPLY_NONLETHAL"
+      ],
+      "statusEffects": [
+        "disabled_nonlethal"
+      ],
+      "objectiveTypes": [
+        "nonlethal_disable"
+      ],
+      "riskFlags": [
+        "fixture_only",
+        "no_settlement",
+        "validator_required_for_rewards"
+      ],
+      "reviewRequirements": [
+        "validator_review_for_rewards",
+        "anti_cheat_replay_required"
+      ],
+      "fixtureHash": "sha256:77f44bcd3b23e2266e1b0cd724026cb2dba662697bb6b1f03aa5f2b1b807f4f0"
     }
   ],
   "rpgLegalityCases": [
@@ -105,56 +190,85 @@
       "phase": "11",
       "speciesId": "human_terran_baseline",
       "classId": "dev_engineer_scout",
-      "equipmentRefs": ["dev_toolkit_basic"],
-      "skillRefs": ["field_repair_1"],
+      "equipmentRefs": [
+        "dev_toolkit_basic"
+      ],
+      "skillRefs": [
+        "field_repair_1"
+      ],
       "level": 1,
       "expectedLegality": "allowed",
       "balanceBand": "starter",
-      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "reviewRequirements": [
+        "indexer_review_for_progression",
+        "validator_review_for_rewards"
+      ],
       "canonicalAuthority": false,
-      "fixtureHash": "sha256:3ec97ccd036e29a19214414d589970654530583f9205850344a2b453ad393a40"
+      "fixtureHash": "sha256:713d3e601c94a4f0e5d054dc2188a4377c0224ebfa509d3f05e6ff185cf8eb1a"
     },
     {
       "caseId": "species_equipment_restricted",
       "phase": "11",
       "speciesId": "grey_alien_zeta",
       "classId": "dev_psionic_operative",
-      "equipmentRefs": ["dev_heavy_dwarven_hammer"],
-      "skillRefs": ["telemetry_probe_1"],
+      "equipmentRefs": [
+        "dev_heavy_dwarven_hammer"
+      ],
+      "skillRefs": [
+        "telemetry_probe_1"
+      ],
       "level": 1,
       "expectedLegality": "blocked",
       "balanceBand": "restricted",
-      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "reviewRequirements": [
+        "indexer_review_for_progression",
+        "validator_review_for_rewards"
+      ],
       "canonicalAuthority": false,
-      "fixtureHash": "sha256:0ac7e003ea24e7082a409f742a1030d71b38a44ebfb1bd2a4c17bed1ae59f5fe"
+      "fixtureHash": "sha256:5ea211a1558d7d8922b880608cd0693d82e37887fe87b0049f20c985f7d40992"
     },
     {
       "caseId": "skill_requires_level",
       "phase": "11",
       "speciesId": "arcturian_light_architect",
       "classId": "dev_harmonic_mender",
-      "equipmentRefs": ["dev_light_station_focus"],
-      "skillRefs": ["gate_singularity_3"],
+      "equipmentRefs": [
+        "dev_light_station_focus"
+      ],
+      "skillRefs": [
+        "gate_singularity_3"
+      ],
       "level": 1,
       "expectedLegality": "blocked",
       "balanceBand": "advanced_skill_locked",
-      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
+      "reviewRequirements": [
+        "indexer_review_for_progression",
+        "validator_review_for_rewards"
+      ],
       "canonicalAuthority": false,
-      "fixtureHash": "sha256:4c6ef8524f4c24db9bbff7eef2d53c4cb3fc3677d627460d9a9a881f755384c7"
+      "fixtureHash": "sha256:229be48b977f25fdb5dbb7f7edc6d9baeabf7c7f84c76626c52784c9531a1bb7"
     },
     {
       "caseId": "preview_reward_noncanonical",
       "phase": "11",
       "speciesId": "naga_serpentborn",
       "classId": "dev_tide_warden",
-      "equipmentRefs": ["dev_tide_temple_charm"],
-      "skillRefs": ["venom_bind_1"],
+      "equipmentRefs": [
+        "dev_tide_temple_charm"
+      ],
+      "skillRefs": [
+        "venom_bind_1"
+      ],
       "level": 2,
       "expectedLegality": "allowed",
       "balanceBand": "starter_reward_preview",
-      "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards", "settlement_required_before_official_reward"],
+      "reviewRequirements": [
+        "indexer_review_for_progression",
+        "validator_review_for_rewards",
+        "settlement_required_before_official_reward"
+      ],
       "canonicalAuthority": false,
-      "fixtureHash": "sha256:1ae99d684d836bc7b034b50a0dbba0f9d2d3a0d689768b0dd88d0c073809f801"
+      "fixtureHash": "sha256:b85c574b452881c459142014e3c5f73f739162d8108ea580e6b269ee33901b35"
     }
   ]
 }

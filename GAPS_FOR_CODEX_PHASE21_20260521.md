@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Gameplay Breadth Fixture Hash Enforcement
+
+- Tightened `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts` so the cross-phase Phase 10/11 gameplay breadth validator no longer accepts any well-shaped `fixtureHash`; it now recomputes combat and RPG-legality fixture hashes deterministically from unsigned authored payloads and blocks `fixture_hash_mismatch` drift.
+- Refreshed `content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json` from stale fixture hashes to the new deterministic values for all combat and RPG-legality breadth cases.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase10_tests_20260521.py`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 10/11/21 validation require the deterministic hash helpers and tamper-blocker path alongside existing non-canonical gameplay, replay-review, reward-review, and progression-review checks.
+- Remaining evidence gap after this pass: final gameplay balance approval, deployed validator/indexer review, real multiplayer combat telemetry, production content QA, and signed/platform-approved exports remain external evidence.
+
 ## Canonical Reconciliation - 2026-06-09
 
 - Reconciliation status: active backlog and canonical executable source of truth.
