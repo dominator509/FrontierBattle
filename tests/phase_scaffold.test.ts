@@ -4884,6 +4884,35 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks Phase 06 local canon package flow before sync when package hash is uppercase", async () => {
+    const storePath = await mkdtemp(join(tmpdir(), "phase06-canon-package-uppercase-"));
+    try {
+      const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+      const result = await runPhase06LocalCanonPackageFlow({
+        repositoryRoot: process.cwd(),
+        manifestPath: PHASE06_CANON_MANIFEST_PATH,
+        contentAddressedStorePath: storePath,
+        manifestOverride: {
+          ...manifest,
+          package_sha256: manifest.package_sha256.toUpperCase(),
+        },
+      });
+
+      expect(result.status).toBe("blocked");
+      expect(result.blockers).toEqual(["package_sha256_invalid"]);
+      expect(result.sync.changedRecordCount).toBe(0);
+      expect(result.clientVerification).toMatchObject({
+        loadedFromContentAddressedStore: false,
+        verified: false,
+        canonicalAuthority: false,
+      });
+      expect(result.contentAddress).toBeUndefined();
+      expect(result.settlementAuthority).toBe(false);
+    } finally {
+      await rm(storePath, { recursive: true, force: true });
+    }
+  });
+
   it("signs and verifies Phase 06 canon packages through a Phase 21 operator CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-canon-package-sign-"));
     const privateKeyPath = join(tempDir, "canon-private-key.pem");

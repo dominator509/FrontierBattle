@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 06 Local Canon Package Flow Hash Case Enforcement
+- Tightened the TypeScript Phase 06 local canon package flow so uppercase manifest `package_sha256` evidence is rejected before local CAS staging and indexer sync.
+- Extended Vitest plus Phase 06/21 static validation so uppercase package hashes block local sync readiness instead of being normalized into mirror records.
+- Preserved external evidence boundaries for production CAS, mirror/CDN integrity, live chain package registration, deployed client loading, promotion approvals, signed exports, and platform/legal/security/privacy approvals.
+
 ## 2026-06-18 - Phase 21 Canon Package Signing Hash Case Enforcement
 - Tightened the Phase 21 canon package signer so Phase 06 manifest `package_sha256` evidence rejects uppercase SHA-256 characters before local signing.
 - Extended Vitest plus Phase 06/21 static validation so uppercase canon package hashes fail instead of being normalized into a signed package artifact.

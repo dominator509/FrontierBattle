@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 06 Local Canon Package Flow Hash Case Enforcement
+- Hardened the Phase 06 local canon package sync flow so manifest `package_sha256` evidence must already be raw lowercase 64-hex SHA-256 before local CAS staging or mirror ingestion.
+- Added Vitest plus Phase 06/21 static coverage proving uppercase Phase 06 package hashes block local sync readiness.
+- Preserved external boundaries for production CAS, mirror/CDN integrity, live chain package registration, deployed client loading, promotion approvals, signed exports, and platform/legal/security/privacy approvals.
+
 ## 2026-06-18 - Phase 21 Canon Package Signing Hash Case Enforcement
 - Hardened the Phase 21 canon package signer so Phase 06 manifest `package_sha256` evidence must already be raw lowercase 64-hex SHA-256 before local signature readiness.
 - Added Vitest plus Phase 06/21 static coverage proving uppercase canon package hashes block signing instead of being normalized into signed artifacts.

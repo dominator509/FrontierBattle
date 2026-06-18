@@ -209,6 +209,7 @@ assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project
 canon_client = (ROOT / "apps/godot-client/project/src/canon/CanonClient.gd").read_text(encoding="utf-8")
 canon_manifest_verifier = (ROOT / "apps/godot-client/project/src/canon/CanonManifestVerifier.gd").read_text(encoding="utf-8")
 cache = (ROOT / "apps/godot-client/project/src/cache/LocalVerifiedCache.gd").read_text(encoding="utf-8")
+local_canon_package_flow = (ROOT / "indexer/canon/phase06_local_canon_package_flow_20260525.ts").read_text(encoding="utf-8")
 canon_package_sign_cli = (ROOT / "tools/release/phase21_canon_package_sign_cli_20260531.ts").read_text(encoding="utf-8")
 for source_name, source_text in [
     ("CanonClient", canon_client),
@@ -222,6 +223,8 @@ for source_name, source_text in [
 for term in ["_is_sha256_hex", "value.length() != 64", "is_lower_hex"]:
     assert term in canon_manifest_verifier, f"CanonManifestVerifier missing strict package hash term: {term}"
 assert "expected_hash.to_lower()" not in canon_manifest_verifier, "CanonManifestVerifier still lowercases package hash input"
+assert 'package_sha256: requiredString(value.package_sha256, "package_sha256").toLowerCase()' not in local_canon_package_flow, "Phase 06 local canon package flow still lowercases manifest package_sha256"
+assert "store.putPackage(packagePath, manifest.package_sha256.toLowerCase())" not in local_canon_package_flow, "Phase 06 local canon package flow still lowercases before CAS staging"
 assert "const SHA256_PATTERN = /^[a-f0-9]{64}$/;" in canon_package_sign_cli, "canon package signer must require lowercase package_sha256 evidence"
 assert "package_sha256: requiredString(parsed.package_sha256, \"package_sha256\").toLowerCase()" not in canon_package_sign_cli, "canon package signer still lowercases manifest package_sha256 before signing"
 assert "canonical" in cache.lower()

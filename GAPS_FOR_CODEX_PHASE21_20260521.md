@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 06 Local Canon Package Flow Hash Case Enforcement
+
+- Tightened `indexer/canon/phase06_local_canon_package_flow_20260525.ts` so the local Phase 06 content-addressed canon sync flow rejects uppercase manifest `package_sha256` evidence before CAS staging, indexer ingestion, or client verification.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase06_tests.py`, and `tests/run_phase21_tests_20260521.py` so uppercase Phase 06 package hashes block local sync readiness instead of being normalized into a local mirror record.
+- Remaining evidence gap after this pass: durable production content-addressed storage, production mirror/CDN integrity, live chain package registration, deployed client loading from production mirrors, promotion approvals, signed exports, and platform/legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Canon Package Signing Hash Case Enforcement
 
 - Tightened `tools/release/phase21_canon_package_sign_cli_20260531.ts` so Phase 06 manifest `package_sha256` must already be raw lowercase 64-hex SHA-256 package evidence before local canon-package signing.

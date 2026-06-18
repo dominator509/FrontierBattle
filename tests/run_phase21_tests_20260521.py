@@ -2543,6 +2543,17 @@ for term in [
     assert term in canon_package_sign_cli, f'Phase 21 canon package signer missing strict term: {term}'
 assert 'package_sha256: requiredString(parsed.package_sha256, "package_sha256").toLowerCase()' not in canon_package_sign_cli, 'Phase 21 canon package signer still lowercases manifest package hash evidence'
 
+local_canon_package_flow = (ROOT / 'indexer/canon/phase06_local_canon_package_flow_20260525.ts').read_text(encoding='utf-8')
+for term in [
+    'phase06.local_canon_package_flow.v1',
+    'non_canonical_phase06_local_canon_package_flow',
+    'package_sha256_invalid',
+    'phase06_package_hash_verified',
+]:
+    assert term in local_canon_package_flow, f'Phase 06 local canon package flow missing strict term: {term}'
+assert 'package_sha256: requiredString(value.package_sha256, "package_sha256").toLowerCase()' not in local_canon_package_flow, 'Phase 06 local canon package flow still lowercases manifest package hash evidence'
+assert 'store.putPackage(packagePath, manifest.package_sha256.toLowerCase())' not in local_canon_package_flow, 'Phase 06 local canon package flow still lowercases manifest hash before CAS staging'
+
 phase12_chunk_streamer = (ROOT / 'engine/world-runtime/phase12_chunk_streamer_20260521.gd').read_text(encoding='utf-8')
 for term in [
     'streaming_stress_snapshot',
