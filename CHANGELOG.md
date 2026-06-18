@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 08 Manifest Hash Shape Enforcement
+- Hardened Phase 08 verified-record cache, memory/file stores, Postgres writer, and Postgres database dry-run probe validation from prefix-only manifest hash checks to full `sha256:<64 lowercase hex>` checks.
+- Added regression coverage for malformed-but-prefixed manifest hash rejection before cache writes, mirror persistence, Postgres transactions, and database dry-run transactions.
+- Preserved the indexer authority boundary: these checks strengthen rebuildable local mirrors and do not claim canonical chain finality, deployed services, production database execution, monitoring, or external approvals.
+
 ## 2026-06-18 - Phase 21 Settlement Package Hash Verification
 - Added deterministic settlement package hash recomputation for Phase 21 on-chain settlement packages.
 - Hardened the settlement validator service to reject shape-valid forged package hashes before broadcast approval.

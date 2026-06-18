@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 08 Manifest Hash Shape Enforcement
+
+- Tightened `indexer/cache/phase08_verified_universe_cache_20260521.ts`, `indexer/persistence/phase08_verified_record_store_20260523.ts`, `indexer/persistence/phase08_file_verified_record_store_20260523.ts`, `indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts`, and `indexer/persistence/phase08_postgres_database_dry_run_20260524.ts` so rebuildable Phase 08 mirror/cache/dry-run paths no longer accept merely `sha256:`-prefixed manifest hashes; they now require full `sha256:<64 lowercase hex>` values before persistence or probe writes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase08_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 08/21 validation cover malformed-but-prefixed manifest hash rejection before cache writes, in-memory mirror writes, Postgres transactions, and database dry-run transactions.
+- Remaining evidence gap after this pass: live chain ingestion from deployed registries, production database execution, hosted indexer/API services, monitoring, backup/restore approval, content-addressed storage operations, and canonical chain finality remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Settlement Package Hash Verification
 
 - Tightened `tools/settlement/phase21_on_chain_settlement_package_20260531.ts` and `tools/settlement/phase21_settlement_validator_service_20260531.ts` so the validator no longer treats any `sha256:`-prefixed settlement package hash as bound; it now recomputes the deterministic package hash from contract-call fields and rejects mismatches before broadcast approval.

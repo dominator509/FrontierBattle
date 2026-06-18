@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 08 Manifest Hash Shape Enforcement
+- Hardened Phase 08 verified-record cache, in-memory/file stores, Postgres writer, and database dry-run probe validation so malformed `sha256:`-prefixed manifest hashes are rejected before mirror persistence or transaction opening.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase08_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` with regression/static coverage for the strict manifest-hash helper.
+- Preserved external boundaries for live registry ingestion, deployed indexer/API services, production database execution, monitoring, backup/restore approval, and canonical chain finality.
+
 ## 2026-06-18 - Phase 21 Settlement Package Hash Verification
 - Added deterministic settlement package hash recomputation to `tools/settlement/phase21_on_chain_settlement_package_20260531.ts`.
 - Hardened `tools/settlement/phase21_settlement_validator_service_20260531.ts` so prebroadcast validator decisions reject shape-valid forged settlement package hashes.

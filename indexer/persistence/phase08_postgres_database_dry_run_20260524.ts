@@ -1,4 +1,5 @@
 import type { ChainEventEnvelope, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
+import { isPhase08Sha256ManifestHash } from "../cache/phase08_verified_universe_cache_20260521";
 import {
   evaluatePhase08DatabaseReadiness,
   type Phase08DatabaseReadinessInput,
@@ -112,8 +113,8 @@ function assertProbeEvent(event: ChainEventEnvelope): void {
   if (!event.recordId) {
     throw new Error("Phase 08 database dry run probe recordId is required");
   }
-  if (!event.manifestHash?.startsWith("sha256:")) {
-    throw new Error("Phase 08 database dry run probe manifestHash must be sha256-prefixed");
+  if (!isPhase08Sha256ManifestHash(event.manifestHash)) {
+    throw new Error("Phase 08 database dry run probe manifestHash must be sha256:<64 lowercase hex>");
   }
   if (!event.transactionHash.startsWith("0x")) {
     throw new Error("Phase 08 database dry run probe transactionHash must be 0x-prefixed");

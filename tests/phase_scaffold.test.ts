@@ -662,6 +662,7 @@ import type { Phase17AssetReference } from "../tools/content-validator/phase17_a
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
+import { Phase08VerifiedUniverseCache } from "../indexer/cache/phase08_verified_universe_cache_20260521";
 import {
   PHASE08_VERIFIED_CANON_SYNC_PATH,
   Phase08VerifiedCanonSyncEndpoint,
@@ -8518,6 +8519,46 @@ describe("Phase scaffold authority boundaries", () => {
     expect(store.listRecords()).toEqual([]);
   });
 
+  it("rejects malformed-but-prefixed Phase 08 manifest hashes before mirror persistence", async () => {
+    const malformedHash = "sha256:not-a-64-byte-lowercase-hex-hash";
+    const cache = new Phase08VerifiedUniverseCache();
+    const memoryStore = new Phase08InMemoryVerifiedRecordStore();
+    const postgresRunner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase08PostgresVerifiedRecordWriter(postgresRunner);
+
+    expect(() =>
+      cache.upsertVerifiedRecord({
+        recordId: "bad-cache-record",
+        recordType: "Region",
+        status: "ACTIVE",
+        manifestHash: malformedHash,
+        contentUri: "ipfs://frontier/bad-cache-record",
+        schemaVersion: "phase08.dev.v1",
+        rulesetVersion: "phase08.rules.dev",
+      }),
+    ).toThrow("sha256:<64 lowercase hex>");
+
+    await expect(
+      memoryStore.acceptVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          recordId: "bad-memory-record",
+          manifestHash: malformedHash,
+        }),
+      ),
+    ).rejects.toThrow("sha256:<64 lowercase hex>");
+    expect(memoryStore.listRecords()).toEqual([]);
+
+    await expect(
+      writer.writeVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          recordId: "bad-postgres-record",
+          manifestHash: malformedHash,
+        }),
+      ),
+    ).rejects.toThrow("sha256:<64 lowercase hex>");
+    expect(postgresRunner.transactions).toEqual([]);
+  });
+
   it("recovers Phase 08 durable indexer records and cursor state", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-phase08-"));
     const storePath = join(tempDir, "verified-record-store.json");
@@ -9072,6 +9113,30 @@ describe("Phase scaffold authority boundaries", () => {
       "migration_runner_not_configured",
       "database_backups_not_configured",
     ]);
+    expect(runner.transactions).toEqual([]);
+    expect(runner.commits).toEqual([]);
+  });
+
+  it("fails Phase 08 Postgres database dry runs on malformed-but-prefixed probe manifest hashes before opening transactions", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const dryRun = new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+      runner,
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        recordId: "bad-probe-manifest-record",
+        manifestHash: "sha256:not-a-64-byte-lowercase-hex-hash",
+      }),
+    });
+
+    const result = await dryRun.run();
+
+    expect(result.status).toBe("failed");
+    expect(result.blockers).toContain("database_dry_run_failed");
+    expect(result.statementLabels).toEqual([]);
     expect(runner.transactions).toEqual([]);
     expect(runner.commits).toEqual([]);
   });

@@ -925,6 +925,24 @@ for term in [
 ]:
     assert term in phase08_service_runtime, f'Phase 08 service runtime missing GUI manifest status route term: {term}'
 
+phase08_cache = (ROOT / 'indexer/cache/phase08_verified_universe_cache_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'isPhase08Sha256ManifestHash',
+    'SHA256_MANIFEST_HASH_PATTERN',
+    'sha256:<64 lowercase hex>',
+]:
+    assert term in phase08_cache, f'Phase 08 cache missing strict manifest hash term: {term}'
+
+for rel in [
+    'indexer/persistence/phase08_verified_record_store_20260523.ts',
+    'indexer/persistence/phase08_file_verified_record_store_20260523.ts',
+    'indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts',
+    'indexer/persistence/phase08_postgres_database_dry_run_20260524.ts',
+]:
+    text = (ROOT / rel).read_text(encoding='utf-8')
+    assert 'isPhase08Sha256ManifestHash' in text, f'{rel} missing strict Phase 08 manifest hash helper'
+    assert 'startsWith("sha256:")' not in text, f'{rel} still uses prefix-only manifest hash validation'
+
 local_security_evidence_package = (ROOT / 'content/security-fixtures/phase19_local_security_evidence_package_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase19.local_security_evidence_package.v1',

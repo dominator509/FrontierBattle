@@ -68,6 +68,24 @@ for rel in [
     assert DATE in rel
     assert "Phase08" in (ROOT / rel).read_text(encoding="utf-8")
 
+phase08_cache = (ROOT / f"indexer/cache/phase08_verified_universe_cache_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "isPhase08Sha256ManifestHash",
+    "SHA256_MANIFEST_HASH_PATTERN",
+    "sha256:<64 lowercase hex>",
+]:
+    assert term in phase08_cache, f"Phase 08 cache missing strict manifest hash term: {term}"
+
+for rel in [
+    "indexer/persistence/phase08_verified_record_store_20260523.ts",
+    "indexer/persistence/phase08_file_verified_record_store_20260523.ts",
+    "indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts",
+    "indexer/persistence/phase08_postgres_database_dry_run_20260524.ts",
+]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "isPhase08Sha256ManifestHash" in text, f"{rel} missing strict Phase 08 manifest hash helper"
+    assert "startsWith(\"sha256:\")" not in text, f"{rel} still uses prefix-only manifest hash validation"
+
 for rel in [
     f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
     f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",

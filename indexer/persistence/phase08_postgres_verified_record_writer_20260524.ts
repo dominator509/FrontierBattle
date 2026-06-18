@@ -1,4 +1,7 @@
-import type { CanonRecordStatus } from "../cache/phase08_verified_universe_cache_20260521";
+import {
+  isPhase08Sha256ManifestHash,
+  type CanonRecordStatus,
+} from "../cache/phase08_verified_universe_cache_20260521";
 import type {
   ChainEventEnvelope,
   ChainEventSink,
@@ -204,8 +207,8 @@ export function buildCursorUpsertStatement(cursor: EventCursor): Phase08Postgres
 
 function buildPersistedRecord(event: ChainEventEnvelope, verifiedAt: Date): PersistedPhase08CanonRecord {
   const manifestHash = event.manifestHash;
-  if (!manifestHash?.startsWith("sha256:")) {
-    throw new Error("Phase 08 Postgres writer requires a sha256 manifest hash");
+  if (!isPhase08Sha256ManifestHash(manifestHash)) {
+    throw new Error("Phase 08 Postgres writer requires a sha256:<64 lowercase hex> manifest hash");
   }
   if (!event.transactionHash.startsWith("0x")) {
     throw new Error("Phase 08 Postgres writer requires a 0x transaction hash");
