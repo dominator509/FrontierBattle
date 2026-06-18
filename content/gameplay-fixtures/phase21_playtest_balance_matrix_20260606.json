@@ -4,7 +4,12 @@
   "authority": "LOCAL_PLAYTEST_BALANCE_MATRIX_NOT_CANONICAL",
   "canonicalAuthority": false,
   "settlementAuthority": false,
-  "sourcePhases": ["10", "11", "12", "21"],
+  "sourcePhases": [
+    "10",
+    "11",
+    "12",
+    "21"
+  ],
   "validationPolicy": {
     "requiresDeterministicScenarioHash": true,
     "requiresAllOriginFamilies": true,
@@ -59,8 +64,15 @@
     {
       "scenarioId": "human_first_hall_field_drill",
       "scenarioKind": "origin_tutorial",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["human_terran_baseline", "starseed_overlay"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "human_terran_baseline",
+        "starseed_overlay"
+      ],
       "startingAreaId": "the_first_hall",
       "combatArchetype": "mixed_intro",
       "rpgArchetype": "engineer_scout_starter",
@@ -72,13 +84,19 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:fe9ab01c069d442f4490701d26aa4f954e1a961c643a3f74a3096f5dd4d5a4f9"
+      "scenarioHash": "sha256:e22047b39ff7f5af0d2003b8f750f38b083f527c03f6be01fa39360149de6a21"
     },
     {
       "scenarioId": "zeta_node_ranged_pressure",
       "scenarioKind": "ranged_pressure",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["grey_alien_zeta"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "grey_alien_zeta"
+      ],
       "startingAreaId": "zeta_node_nine",
       "combatArchetype": "ranged_blocked_los",
       "rpgArchetype": "psionic_operative_restricted_tools",
@@ -90,13 +108,21 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:ec7ff57819bcbfe3d5680e6b14a9e904dcb89213b9c9eff05a056c08a024b6a2"
+      "scenarioHash": "sha256:baac3a15e20fdcd5935bf045dac01b31cfe1fea24f89e2cea9bbc7553ed414be"
     },
     {
       "scenarioId": "pleiadian_harmonic_gate_split",
       "scenarioKind": "multi_objective",
-      "phaseCoverage": ["10", "11", "12", "21"],
-      "originFamilyCoverage": ["pleiadian_erra", "pleiadian_temmer"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "pleiadian_erra",
+        "pleiadian_temmer"
+      ],
       "startingAreaId": "seren_erra",
       "combatArchetype": "protect_and_extract",
       "rpgArchetype": "diplomatic_harmonic_branch",
@@ -108,13 +134,19 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:2cba8ed15c22476c39a11797f009c80c6d7140538daa1207eb6b8e4b781cab06"
+      "scenarioHash": "sha256:fed44e2d4602aebd44ac637148018bb70dcccc820a1b3d250c5030c6547c4282"
     },
     {
       "scenarioId": "orion_polis_melee_pressure",
       "scenarioKind": "melee_pressure",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["white_alien_orion"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "white_alien_orion"
+      ],
       "startingAreaId": "asterion_polis",
       "combatArchetype": "adjacent_guard_clash",
       "rpgArchetype": "precision_diplomat",
@@ -126,13 +158,19 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:06ef9f2b06e091315db757128f908809b0a8443db190608d9cab78709e20382d"
+      "scenarioHash": "sha256:dc61af5daf725e1df7e861efa83ff19a24bb8ecfeb03b5691dad6519272e1d5b"
     },
     {
       "scenarioId": "mantid_oracle_status_control",
       "scenarioKind": "status_control",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["mantid_oracle"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "mantid_oracle"
+      ],
       "startingAreaId": "khepra_brood_citadel",
       "combatArchetype": "stun_and_focus",
       "rpgArchetype": "oracle_perception",
@@ -144,13 +182,19 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:01569e0d787575c265df3108e474eecfb0037eb5ae93ad0e0735cf6c3cece5fc"
+      "scenarioHash": "sha256:4103448c99485f382193eadd05d5b573824602c8003cc7a5284897bb8d8049db"
     },
     {
       "scenarioId": "arcturian_light_station_world_traversal",
       "scenarioKind": "world_traversal",
-      "phaseCoverage": ["11", "12", "21"],
-      "originFamilyCoverage": ["arcturian_light_architect"],
+      "phaseCoverage": [
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "arcturian_light_architect"
+      ],
       "startingAreaId": "calitha_light_station",
       "combatArchetype": "avoidance_path",
       "rpgArchetype": "harmonic_mender",
@@ -162,13 +206,21 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:49c687f5f5e16963a2119ec7a9849f1407459d486d5fdde48efebdb9cf7f3c34"
+      "scenarioHash": "sha256:aaaac4faa8652996503029e5215faafd0d59c3bf7332ba3ba38c2a69f5715362"
     },
     {
       "scenarioId": "sirian_tide_temple_nonlethal",
       "scenarioKind": "nonlethal_resolution",
-      "phaseCoverage": ["10", "11", "12", "21"],
-      "originFamilyCoverage": ["sirian_tide_scholar", "naga_serpentborn"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "sirian_tide_scholar",
+        "naga_serpentborn"
+      ],
       "startingAreaId": "namaru_tide_temple",
       "combatArchetype": "disable_guardian",
       "rpgArchetype": "tide_warden",
@@ -180,13 +232,21 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:040804ee6486084130ccc70ba38892f8f4daaa611b86341923d475d6956732f4"
+      "scenarioHash": "sha256:90127bdbe99d6002eaf2e72ca38d0e1e2f1cb35cbda7398e5d0ec0c7bedd7fd6"
     },
     {
       "scenarioId": "nibiru_star_engine_multi_objective",
       "scenarioKind": "multi_objective",
-      "phaseCoverage": ["10", "11", "12", "21"],
-      "originFamilyCoverage": ["anunnaki_nibiru", "elohim_creator_lineage"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "anunnaki_nibiru",
+        "elohim_creator_lineage"
+      ],
       "startingAreaId": "ekur_nibiru",
       "combatArchetype": "hold_console_extract",
       "rpgArchetype": "ancient_lineage_review",
@@ -198,13 +258,20 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:16e63b8eb932c113d20812e7254c17787296871c13d76466d061c9492cd6178e"
+      "scenarioHash": "sha256:e5b8d35049f97a09185e73c11e23fe66031394798df154141cbd50d4bd78b371"
     },
     {
       "scenarioId": "nephilim_branch_retreat_failure",
       "scenarioKind": "retreat_failure",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["nephilim_source_aligned", "nephilim_fallen_branch"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "nephilim_source_aligned",
+        "nephilim_fallen_branch"
+      ],
       "startingAreaId": "varrak_crucible",
       "combatArchetype": "blocked_escape_route",
       "rpgArchetype": "branch_consequence_preview",
@@ -216,13 +283,20 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:e0c83ce10cdce28614a66cf120dfc642fe1191f4b981fb3ce66ecc1f2c80ffc6"
+      "scenarioHash": "sha256:b64a30cfcdcecb6007477c79f3444f1d28897597b860f321db358254db15c061"
     },
     {
       "scenarioId": "veilcourt_hidden_flame_nonlethal",
       "scenarioKind": "nonlethal_resolution",
-      "phaseCoverage": ["10", "11", "21"],
-      "originFamilyCoverage": ["angel_luminous", "djinn_hidden_flame"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "angel_luminous",
+        "djinn_hidden_flame"
+      ],
       "startingAreaId": "the_veilcourt",
       "combatArchetype": "bind_not_kill",
       "rpgArchetype": "messenger_hidden_realm",
@@ -234,13 +308,21 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:ef08c1c79d1a2e21f836250b7b0232d81cc5cf844c4e15ab855e7159ac0f4d49"
+      "scenarioHash": "sha256:ebc92c9996fcceb0b0d9a8e5de7b05b43b1c9101ed7bda04d2b85d697620446b"
     },
     {
       "scenarioId": "orbus_stonebriar_melee_pressure",
       "scenarioKind": "melee_pressure",
-      "phaseCoverage": ["10", "11", "12", "21"],
-      "originFamilyCoverage": ["elf_aetherborn", "dwarf_stonekin"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "elf_aetherborn",
+        "dwarf_stonekin"
+      ],
       "startingAreaId": "stonebriar_freehold",
       "combatArchetype": "forge_bridge_clash",
       "rpgArchetype": "aether_smith_legality",
@@ -252,13 +334,21 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:8d950e9e320c8af4989d2ca81451ca376691831aa3b0465d60fd805f1d38f47a"
+      "scenarioHash": "sha256:c4305073e87393f175ebc68fe43acf22ef13f87a043758924939f14ff484c3ef"
     },
     {
       "scenarioId": "thuban_foundry_synthetic_world_traversal",
       "scenarioKind": "world_traversal",
-      "phaseCoverage": ["10", "11", "12", "21"],
-      "originFamilyCoverage": ["reptilian_thuban", "android_synthetic"],
+      "phaseCoverage": [
+        "10",
+        "11",
+        "12",
+        "21"
+      ],
+      "originFamilyCoverage": [
+        "reptilian_thuban",
+        "android_synthetic"
+      ],
       "startingAreaId": "foundry_zero",
       "combatArchetype": "routing_core_pressure",
       "rpgArchetype": "synthetic_adaptation_legality",
@@ -270,7 +360,7 @@
       "validatorReviewRequired": true,
       "indexerProgressionReviewRequired": true,
       "settlementRequiredBeforeOfficialReward": true,
-      "scenarioHash": "sha256:a8ae829451a1f89f5e22d7b6b9ac3f6bd682ccf534ac54ab7b9e2349e28d6e09"
+      "scenarioHash": "sha256:ecc3a35cce9e1ea142cbc2e9373f40e48b80f5ef717ef583216ca5b4b59a11d9"
     }
   ]
 }

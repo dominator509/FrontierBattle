@@ -1345,10 +1345,12 @@ playtest_balance_tool = (ROOT / 'tools/gameplay/phase21_playtest_balance_matrix_
 for term in [
     'phase21.playtest_balance_matrix_check.v1',
     'non_canonical_playtest_balance_validator',
+    'computePhase21PlaytestScenarioHash',
     'matrix_missing_origin_family_coverage',
     'matrix_missing_scenario_kind_coverage',
     'matrix_preview_reward_delta_over_budget',
     'matrix_policy_allows_official_rewards',
+    'scenario_hash_mismatch',
     'settlement_reward_boundary_missing',
 ]:
     assert term in playtest_balance_tool, f'playtest balance validator missing term: {term}'

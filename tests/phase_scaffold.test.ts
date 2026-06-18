@@ -591,6 +591,7 @@ import {
   runPhase21GameplayBreadthMatrixCli,
 } from "../tools/gameplay/phase21_gameplay_breadth_matrix_20260606";
 import {
+  computePhase21PlaytestScenarioHash,
   evaluatePhase21PlaytestBalanceMatrix,
   parsePhase21PlaytestBalanceMatrix,
   PHASE21_PLAYTEST_BALANCE_MATRIX_PATH,
@@ -3695,7 +3696,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(scenario.validatorReviewRequired).toBe(true);
       expect(scenario.indexerProgressionReviewRequired).toBe(true);
       expect(scenario.settlementRequiredBeforeOfficialReward).toBe(true);
-      expect(scenario.scenarioHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(scenario.scenarioHash).toBe(computePhase21PlaytestScenarioHash(scenario));
     }
   });
 
@@ -3725,6 +3726,19 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(unsafeReport.status).toBe("blocked");
     expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_rewards");
+
+    const tamperedHashReport = evaluatePhase21PlaytestBalanceMatrix({
+      ...matrix,
+      scenarios: [
+        {
+          ...matrix.scenarios[0],
+          scenarioHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.scenarios.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("scenario:human_first_hall_field_drill:scenario_hash_mismatch");
   });
 
   it("runs the Phase 21 playtest balance matrix CLI", async () => {

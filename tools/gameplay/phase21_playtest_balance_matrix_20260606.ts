@@ -92,6 +92,11 @@ export interface Phase21PlaytestBalanceMatrixReport {
   matrixHash?: string;
 }
 
+export function computePhase21PlaytestScenarioHash(scenario: Phase21PlaytestBalanceScenario): string {
+  const { scenarioHash: _scenarioHash, ...unsignedScenario } = scenario;
+  return stableHash(unsignedScenario);
+}
+
 export function parsePhase21PlaytestBalanceMatrix(text: string): Phase21PlaytestBalanceMatrix {
   const parsed = JSON.parse(text) as Phase21PlaytestBalanceMatrix;
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -189,6 +194,9 @@ export function evaluatePhase21PlaytestBalanceMatrix(
     if (scenario.indexerProgressionReviewRequired !== true) blockers.push(`${prefix}:indexer_progression_review_missing`);
     if (scenario.settlementRequiredBeforeOfficialReward !== true) blockers.push(`${prefix}:settlement_reward_boundary_missing`);
     if (!SHA256_PATTERN.test(scenario.scenarioHash ?? "")) blockers.push(`${prefix}:scenario_hash_invalid`);
+    else if (scenario.scenarioHash !== computePhase21PlaytestScenarioHash(scenario)) {
+      blockers.push(`${prefix}:scenario_hash_mismatch`);
+    }
   }
 
   if (requiredOriginFamilies.length < 18) warnings.push("matrix_origin_family_list_smaller_than_canon_species_count");

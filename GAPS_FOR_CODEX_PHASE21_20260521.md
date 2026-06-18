@@ -7,6 +7,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase10_tests_20260521.py`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 10/11/21 validation require the deterministic hash helpers and tamper-blocker path alongside existing non-canonical gameplay, replay-review, reward-review, and progression-review checks.
 - Remaining evidence gap after this pass: final gameplay balance approval, deployed validator/indexer review, real multiplayer combat telemetry, production content QA, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Playtest Balance Scenario Hash Enforcement
+
+- Tightened `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts` so the Phase 21 playtest balance validator no longer accepts any well-shaped `scenarioHash`; it now recomputes scenario hashes deterministically from unsigned origin/combat/RPG/world balance payloads and blocks `scenario_hash_mismatch` drift.
+- Refreshed `content/gameplay-fixtures/phase21_playtest_balance_matrix_20260606.json` from stale scenario hashes to deterministic values for all local playtest scenarios.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 21 validation require the deterministic scenario hash helper and tamper-blocker path alongside existing origin-family coverage, scenario-kind coverage, budget, reward-review, progression-review, and settlement-boundary checks.
+- Remaining evidence gap after this pass: real playtest telemetry, final balance approval, deployed validator/indexer review, platform QA, and signed/platform-approved exports remain external evidence.
+
 ## Canonical Reconciliation - 2026-06-09
 
 - Reconciliation status: active backlog and canonical executable source of truth.
