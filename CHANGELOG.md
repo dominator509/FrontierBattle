@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 11 Species Readiness Profile Hash Verification
+- Added deterministic species readiness profile hash recomputation and strict hash-shape helpers to the Phase 11 species readiness validator.
+- Hardened readiness checks so profile hashes are marked verified only when they match the source profile and use lowercase `sha256:<64 hex>` shape.
+- Extended Vitest and Phase 11/21 static validation while keeping production species balance, final art/avatar rigs, official reward settlement, deployed validators/indexers, and approvals external.
+
 ## 2026-06-18 - Phase 11 Economy Title Handoff Hash Verification
 - Added deterministic Phase 21 world-settlement handoff hash recomputation for Phase 11 economy/title review cases.
 - Hardened the economy/title matrix so review readiness requires verified handoff hashes instead of prefix-only checks.

@@ -150,7 +150,9 @@ import {
   runPhase11PvpAntiFarmXpMatrixCli,
 } from "../tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608";
 import {
+  computePhase11SpeciesReadinessProfileHash,
   evaluatePhase11SpeciesReadinessManifest,
+  isPhase11SpeciesReadinessProfileHash,
   parsePhase11SpeciesReadinessManifest,
   PHASE11_SPECIES_READINESS_MANIFEST_PATH,
   runPhase11SpeciesReadinessManifestCli,
@@ -3310,6 +3312,7 @@ describe("Phase scaffold authority boundaries", () => {
         "manifest_covers_all_canon_playable_species",
         "species_sidegrade_budget_caps_enforced",
         "species_profile_hashes_emitted",
+        "species_profile_hashes_verified",
         "avatar_rig_metadata_does_not_claim_final_art_approval",
         "equipment_restrictions_not_client_bypassable",
         "environment_rewards_require_validator_review",
@@ -3337,7 +3340,10 @@ describe("Phase scaffold authority boundaries", () => {
         "white_alien",
       ].sort(),
     );
-    expect(report.profileResults.every((item) => item.profileHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.profileResults.every((item) => isPhase11SpeciesReadinessProfileHash(item.profileHash))).toBe(true);
+    expect(report.profileResults[0]?.profileHash).toBe(computePhase11SpeciesReadinessProfileHash(manifest.profiles[0]!));
+    expect(isPhase11SpeciesReadinessProfileHash(`sha256:${"A".repeat(64)}`)).toBe(false);
+    expect(isPhase11SpeciesReadinessProfileHash("sha256:not-a-real-hash")).toBe(false);
     expect(report.profileResults.find((item) => item.speciesId === "starseed")).toMatchObject({
       profileKind: "soul_overlay_species",
       passed: true,

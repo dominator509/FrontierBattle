@@ -1283,10 +1283,14 @@ for term in [
     'policy_allows_client_official_traits',
     'policy_allows_equipment_bypass',
     'species_sidegrade_budget_caps_enforced',
+    'computePhase11SpeciesReadinessProfileHash',
+    'isPhase11SpeciesReadinessProfileHash',
     'avatar_rig_metadata_does_not_claim_final_art_approval',
     'environment_rewards_require_validator_review',
+    'species_profile_hashes_verified',
 ]:
     assert term in species_readiness_tool, f'species readiness validator missing term: {term}'
+assert '.startsWith("sha256:")' not in species_readiness_tool, 'species readiness validator still uses prefix-only profile hash validation'
 
 pvp_anti_farm_matrix = (ROOT / 'content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json').read_text(encoding='utf-8')
 for term in [

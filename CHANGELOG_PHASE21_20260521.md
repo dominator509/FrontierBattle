@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 11 Species Readiness Profile Hash Verification
+- Added deterministic species readiness profile hash recomputation to `tools/rpg/phase11_species_readiness_manifest_20260608.ts`.
+- Hardened Phase 11 species readiness checks so profile hashes require strict lowercase `sha256:<64 hex>` shape and source-profile recomputation before verified readiness markers are emitted.
+- Preserved external boundaries for production species balance approval, final art/avatar rigs, official reward/progression settlement, deployed validator/indexer services, platform review, and legal/security/privacy approvals.
+
 ## 2026-06-18 - Phase 11 Economy Title Handoff Hash Verification
 - Added deterministic Phase 21 world-settlement handoff hash recomputation to the Phase 11 economy/title settlement matrix validator.
 - Hardened `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` so operator review readiness requires verified handoff hashes rather than `sha256:` prefix checks.

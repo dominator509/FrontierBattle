@@ -201,11 +201,16 @@ for marker in [
     "policy_allows_client_official_traits",
     "policy_allows_equipment_bypass",
     "species_sidegrade_budget_caps_enforced",
+    "computePhase11SpeciesReadinessProfileHash",
+    "isPhase11SpeciesReadinessProfileHash",
     "avatar_rig_metadata_does_not_claim_final_art_approval",
     "environment_rewards_require_validator_review",
+    "species_profile_hashes_verified",
 ]:
     if marker not in species_readiness_tool:
         errors.append(f"species readiness validator missing marker: {marker}")
+if '.startsWith("sha256:")' in species_readiness_tool:
+    errors.append("species readiness validator still uses prefix-only profile hash validation")
 pvp_anti_farm_matrix_text = (ROOT/"content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json").read_text(encoding="utf-8")
 for marker in [
     "phase11.pvp_anti_farm_xp_matrix.v1",

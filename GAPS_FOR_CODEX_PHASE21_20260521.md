@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 11 Species Readiness Profile Hash Verification
+
+- Tightened `tools/rpg/phase11_species_readiness_manifest_20260608.ts` so species readiness profile hashes no longer count as emitted by `sha256:` prefix alone; the validator now uses strict lowercase SHA-256 shape checks and recomputes each profile hash from the source profile before marking profile hashes verified.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 11/21 validation cover profile hash recomputation, malformed/uppercase hash rejection, verified profile-hash readiness markers, and stale prefix-only validation removal.
+- Remaining evidence gap after this pass: final production species balance approval, final avatar/art rigs, official reward/progression settlement, validator/indexer deployment, platform accessibility/release review, and legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 11 Economy Title Handoff Hash Verification
 
 - Tightened `tools/world/phase21_world_settlement_handoff_20260527.ts` and `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` so local economy/title review cases no longer treat a world-settlement handoff hash as valid by prefix; the matrix now recomputes each Phase 21 handoff hash from the settlement intent and expected targets before marking review readiness.
