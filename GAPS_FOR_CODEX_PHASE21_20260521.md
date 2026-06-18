@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Transport Internal Evidence Hash Enforcement
+
+- Tightened `networking/transport/phase15_transport_simulation_harness_20260606.ts` so authored transport simulation session evidence no longer accepts arbitrary well-shaped canon manifest, ruleset, pre-state, or resync snapshot hashes; the harness recomputes deterministic local evidence hashes and blocks drift.
+- Refreshed `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json` with deterministic session/resync hashes and re-signed local Ed25519 command fixtures using ephemeral test keys so packet-loss, reconnect, replay, desync-repair, and command-signature coverage remains executable.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation require the internal evidence hash helpers and tamper blockers alongside the existing case-hash, signature, replay-enforcement, non-canonical, and non-settlement checks.
+- Remaining evidence gap after this pass: deployed relay/matchmaking, live transport storage, production validator replay service, production anti-cheat enforcement, high-risk multiplayer load/desync tests, and canonical settlement execution remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 18 Crash Family Symbol Target Hash Enforcement
 
 - Tightened `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts` so crash-family symbol targets no longer accept arbitrary well-shaped symbol artifact, source-map, or bundle hashes; each target now recomputes deterministic local metadata hashes and blocks drift.

@@ -180,6 +180,8 @@ import {
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
+  computePhase15TransportResyncSnapshotHash,
+  computePhase15TransportSessionConfigHash,
   computePhase15TransportSimulationCaseHash,
   evaluatePhase15TransportSimulationMatrix,
   parsePhase15TransportSimulationMatrix,
@@ -11191,6 +11193,16 @@ describe("Phase scaffold authority boundaries", () => {
     expect(hostile?.checks).toContain("replay_enforcement_gate_matches_expected");
     expect(hardcore?.checks).toContain("settlement_candidate_requires_validator_review");
     for (const transportCase of matrix.cases) {
+      expect(transportCase.sessionConfig.canonManifestHash).toBe(
+        computePhase15TransportSessionConfigHash("canon_manifest", transportCase.sessionConfig),
+      );
+      expect(transportCase.sessionConfig.rulesetHash).toBe(
+        computePhase15TransportSessionConfigHash("ruleset", transportCase.sessionConfig),
+      );
+      expect(transportCase.sessionConfig.preStateHash).toBe(
+        computePhase15TransportSessionConfigHash("pre_state", transportCase.sessionConfig),
+      );
+      expect(transportCase.transportProfile.resyncSnapshotHash).toBe(computePhase15TransportResyncSnapshotHash(transportCase));
       expect(transportCase.caseHash).toBe(computePhase15TransportSimulationCaseHash(transportCase));
     }
     for (const caseReport of report.caseReports) {
@@ -11270,6 +11282,32 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("coop_latency_reconnect_replay:command_signature_verification_failed:alpha:1");
     expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
+  });
+
+  it("blocks Phase 15 transport simulation when authored internal evidence hashes drift", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      cases: [
+        {
+          ...matrix.cases[0],
+          sessionConfig: {
+            ...matrix.cases[0].sessionConfig,
+            rulesetHash: "sha256:" + "0".repeat(64),
+          },
+          transportProfile: {
+            ...matrix.cases[0].transportProfile,
+            resyncSnapshotHash: "sha256:" + "1".repeat(64),
+          },
+        },
+        ...matrix.cases.slice(1),
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("coop_latency_reconnect_replay:ruleset_hash_mismatch");
+    expect(blocked.blockers).toContain("coop_latency_reconnect_replay:resync_snapshot_hash_mismatch");
   });
 
   it("blocks Phase 15 transport simulation when authored case hashes drift", () => {

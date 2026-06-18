@@ -240,7 +240,11 @@ for term in [
     "command_signature_verification_failed",
     "phase15_runtime_command_without_signature",
     "computePhase15TransportSimulationCaseHash",
+    "computePhase15TransportSessionConfigHash",
+    "computePhase15TransportResyncSnapshotHash",
     "case_hash_mismatch",
+    "ruleset_hash_mismatch",
+    "resync_snapshot_hash_mismatch",
     "deployed_relay_matchmaking_required_for_production",
     "settlementAuthority: false",
 ]:

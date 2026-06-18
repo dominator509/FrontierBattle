@@ -23,9 +23,9 @@
           "alpha",
           "beta"
         ],
-        "canonManifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "rulesetHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "preStateHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "canonManifestHash": "sha256:cfe9ec164947faa385747dc6e7e076aa213f2a382a7df0bc9b5d90f6761fc7b5",
+        "rulesetHash": "sha256:687aeef610f151224d89ecadea2dba2eab13a97ea5268142e51ad5057da9d2b7",
+        "preStateHash": "sha256:354fbc0c74d24df008baef72247f310960a471d74c86e5f73f60b07a529da185",
         "reconnectGraceMs": 20000,
         "createdAtMs": 1000
       },
@@ -41,11 +41,11 @@
           "deliver"
         ],
         "reconnectAtMs": 3500,
-        "resyncSnapshotHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        "resyncSnapshotHash": "sha256:a3042df77eaf8c34065ba3ded3d2c88042c1793d2f2d287be92fa6fa8d334672"
       },
       "participantPublicKeys": {
-        "alpha": "spki-base64:MCowBQYDK2VwAyEAefb0r8+E9LjeeO24DXuzTE+KazTTN+WJGhLE74StHP4=",
-        "beta": "spki-base64:MCowBQYDK2VwAyEAZYeSbEJkHMxkIeUM2+cpy40Lt/a85JxFNkYj+zvk0ws="
+        "alpha": "spki-base64:MCowBQYDK2VwAyEA7aMHDx53U4iJhJfjXCTE39+q5gWXipejeMCZAPbQIV8=",
+        "beta": "spki-base64:MCowBQYDK2VwAyEASMaSJ7TKHsrpKLRBQ1Nkpdi5g8Fq6zdN7L96CqCNcYk="
       },
       "commands": [
         {
@@ -68,7 +68,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "oG7M5VnqnpaP3af/gNqD8J3KQooaNCgPVRkcj/+pqTnvkpMS6D3M8bGMjCy8amj5fZy5SCCwUQh+V0deeDlfBg==",
+            "signatureBase64": "i/tFRAFOBtTH6guEWC4Crx7cLTMQMr99vbg4jDMJSk/7zM4mds4XxurqU/3m1kSu7x4jOndOZ/FESaVjdqHNCw==",
             "localFixture": true
           }
         },
@@ -85,7 +85,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "wIMXXMztTSuiaCe28Kf7Jx/jgaFA3lRLm641FcGmRfc5u/xORSB4eyP/ODKhSj3lt7YB8RlYwxumFxWgB/KsAw==",
+            "signatureBase64": "sRXII7Y2vAcBK329EE7+vLKn8GRUI0QjziZ0jxUWkjoIYK5I8r+zv/szgjgpdxz4xjHfCoLfSxi53/SM6+eiDQ==",
             "localFixture": true
           }
         },
@@ -102,7 +102,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "tfgR2Neh418bSM3x/+A+Yw6dcam8Kd7/DwCf1dOjbv10I/IGZIRCBd0Tjvjp136IkQZ3Uy6n93/jjfQpRl9NCQ==",
+            "signatureBase64": "3Kjc0uDmnMxjjrNyDHdFUIYzATJ7fudVg26EKXPyLhv17qwWADiRJL3ysJ0mIVxRD4Kg6YESBr3kha0fkvIEAw==",
             "localFixture": true
           }
         },
@@ -126,7 +126,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "Rb8rNRK4Iha7w8XthmEgmTrqASEBwAMslTd6Bh7Yw9aGJ2aO3df17eAh/X0081we/qp7pF0L8CIRKgOGmcKqCw==",
+            "signatureBase64": "tOYjvDClqT8jVbtIrD5SsIjQ5h7uvWl3dT3ijmtEbrGj/xQ3f+eHpmEISkizXGbs9k6qMg8yMTq6v/9V1j2eDA==",
             "localFixture": true
           }
         }
@@ -150,7 +150,7 @@
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "validator_review"
       },
-      "caseHash": "sha256:5db9bf606c6c8dcddd6d50322773fc5d843fa8ecdc89389b2a1e3b9571c9b51e"
+      "caseHash": "sha256:bf6aa0afd1f439e0be6f8c0f7a34087d239c84650b3cc1862a2285ee38873c71"
     },
     {
       "caseId": "lootable_packet_loss_desync_repair_quarantine",
@@ -161,9 +161,9 @@
           "alpha",
           "beta"
         ],
-        "canonManifestHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "rulesetHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-        "preStateHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "canonManifestHash": "sha256:a224777b989ee2239f66971658f11c9294450d9cdd81f77a81aec34f8c0cac3d",
+        "rulesetHash": "sha256:d070ca88e474a7d90e4b6f45f929d2b86832742276643f5a49ed312199cb8548",
+        "preStateHash": "sha256:e673226484b61db4cd1ec8f92cd78ad58b57878c7a445b7830139e883adc663f",
         "reconnectGraceMs": 10000,
         "requiredRiskConfirmations": [
           "lootable_match",
@@ -183,11 +183,11 @@
           "deliver"
         ],
         "reconnectAtMs": 7000,
-        "resyncSnapshotHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+        "resyncSnapshotHash": "sha256:a908b85f19d52e183edeb161176c7f365b8caaacc92488a34d084c550e58bc5c"
       },
       "participantPublicKeys": {
-        "alpha": "spki-base64:MCowBQYDK2VwAyEAefb0r8+E9LjeeO24DXuzTE+KazTTN+WJGhLE74StHP4=",
-        "beta": "spki-base64:MCowBQYDK2VwAyEAZYeSbEJkHMxkIeUM2+cpy40Lt/a85JxFNkYj+zvk0ws="
+        "alpha": "spki-base64:MCowBQYDK2VwAyEABG4wOH6EdXulbbC+oL4HsP8FiJif2Rn4ApIbec0Nmrc=",
+        "beta": "spki-base64:MCowBQYDK2VwAyEAWog9DikDbu/7stW8CC/bkhkjXAdiQgMnd5F3rkqrE7Q="
       },
       "commands": [
         {
@@ -214,7 +214,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "uu3AMb25OXyyhucsTFZqrSkf+NmkblgvEPsxU6T0zZIARL/3qN0DwQ+JHwCqZwzCh+T7tBO6/Us1Wg02kLvIAQ==",
+            "signatureBase64": "7DfzqmgkSBT8W0aUbK4x53EPLmh5DMho19I7Lr2S+Itf3LLXqPnMvn+kD8y3z9SAS/B50U5AB9NFLSfKkOHyAQ==",
             "localFixture": true
           }
         },
@@ -242,7 +242,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "19Ym4tVepI+b1nIVqSeDqe2M/1cnCQiYe1d7aUer58Cr0Ka2iTNEnFKwF1vavwBAo+QfKYk18yiIxeEHYx7ZDg==",
+            "signatureBase64": "Do+22sUSg91JvQnbt/UjzipAe85uM6/q3wlTRWD8pMPW2hxCvA3L2lvQDMJgaCtdHZKUSuao8gPUz2v65u+LDQ==",
             "localFixture": true
           }
         },
@@ -263,7 +263,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "I7y4LgkpdyD0O8+LLQ7bTM4avSwhdGDhoQtT6sjc4PTsTixf7H4W7Ft2IqpryI7ZP5QU7vOQlYwiamQxE3oCCA==",
+            "signatureBase64": "NjChchkQobAa9E+TGDnG6jROdzbpKAeSW7YLuBHL8r+GrfjkPWARttKUZDAtz2sFUlvwZp5sirQU3MHCEH73DQ==",
             "localFixture": true
           }
         },
@@ -284,7 +284,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "e6ep8uqcg0to/5ro/JIZGykSfasvs3dTxThVJ1uXb5l702zH0hLm0KrmavuBLHgcEyRAMG+5HhWlwj96BZBJAQ==",
+            "signatureBase64": "jfHi+cLQNcdCpxNsggZ6rG9JYudl4JzmNiJ9xAnCMcI/O54nmoFv2+xVmm/nWFyiIkif5o1psuFT4FbVBeKnCQ==",
             "localFixture": true
           }
         }
@@ -312,7 +312,7 @@
         "desyncDetectedBeforeRepair": true,
         "settlementGate": "quarantine"
       },
-      "caseHash": "sha256:cfa8f6fab9f5b4e16973c054c22e371bae59a665b56221c01e224196e2fea635"
+      "caseHash": "sha256:8d228ac8e042367dc753177826eebb557183e115e03ff9a0b11887eb9dec9119"
     },
     {
       "caseId": "hostile_zone_reconnect_expired_quarantine",
@@ -323,9 +323,9 @@
           "gamma",
           "delta"
         ],
-        "canonManifestHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
-        "rulesetHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
-        "preStateHash": "sha256:abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+        "canonManifestHash": "sha256:d6630afb14c71895ea8f0a4a4b36f85c59a2921ef22da35609f56615e38095b8",
+        "rulesetHash": "sha256:bf77f2751745aa2ef98a6dd14edd26aff10ed355dacc8a50151d3c01e54ab4f8",
+        "preStateHash": "sha256:89bb881bc92562b01b7ec3d35c8afe2e5bee8f947d2cc79e1e528f4fd73f1d7a",
         "reconnectGraceMs": 10000,
         "requiredRiskConfirmations": [
           "hostile_zone",
@@ -346,11 +346,11 @@
           "drop"
         ],
         "reconnectAtMs": 19050,
-        "resyncSnapshotHash": "sha256:8888aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+        "resyncSnapshotHash": "sha256:962255299038ad314dcffef4170d113178c159fc2eecb411b6bbf7c84368817e"
       },
       "participantPublicKeys": {
-        "gamma": "spki-base64:MCowBQYDK2VwAyEAD5aGXH2DBnz9X1HMEgcs+q+v7EADy5Z92myn5zfNCf8=",
-        "delta": "spki-base64:MCowBQYDK2VwAyEAKNP3xiYNUA94e+YerGINGgJsvwo25oq7nwoyr1740yw="
+        "gamma": "spki-base64:MCowBQYDK2VwAyEAdZ9zAYaCN6d37ZgkmLXLddEkeElv3vtXevEtQdW2rMY=",
+        "delta": "spki-base64:MCowBQYDK2VwAyEA1phSAUW0gqGvYfHBFTdtuMcZrgqbuoqPjsa7DRCUpvI="
       },
       "commands": [
         {
@@ -378,7 +378,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "yXRyEia3X36Mt+PeomzSD5qPUsdU1afOov1LKUJ9b6yUaCPIbs18+gB9ABUD+mJ22W8p1siityWdC3GTu0IDCw==",
+            "signatureBase64": "Nu0h1eHFoJ0p4vAlW0zA6GtGaXrIBj9Fihq1arxhv31JYH9Qsg0jL90E7dw4HKanp3Z52YgQfXDmYfY38yeUDg==",
             "localFixture": true
           }
         },
@@ -400,7 +400,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "myw6TfeAjpBm9YR3H8tMPdWfC9fqNf2zGW6WcYD9+ASXfeDcVP6aqwsdmCpMwFgDFzWvn62JxQ+dGZQICTozBA==",
+            "signatureBase64": "jy8JdN1ddpdOCDG3JT/qU+/aFtHl7FF8eeV+Yx8WJV07i9XZHTQm0ebIyEXDwPiocmaM9kU0NabozfWAfO+3AQ==",
             "localFixture": true
           }
         },
@@ -429,7 +429,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "OHWVXKQNwJ3+FT/Mb2fisrI9vF69CJwhkRFgTbVTFcykFr/v7UwGEm4e9kGa2RWZE9Va5rtjGEnewYN5/PVqDg==",
+            "signatureBase64": "2iMU7Z7XRW8eEaafuzNcCSs8OusurOAqvLxJhHjMIP9Gt8z2EWgnBmPlURs6WqpW7j2afbdZdbCJyPj5wCmmBQ==",
             "localFixture": true
           }
         },
@@ -451,7 +451,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "UOcI8fUMFqVfOmvPuAqYvMuiQUvbNDFHu8lPR2zqv6etp0Y/zov9VZhj1vy5wtaXD7kYUW5h63nUp2GozNA0DQ==",
+            "signatureBase64": "gwHUZl+SasZ6B1czDXLzZxFtazw6TYixpCmNIxoWVSVaP/gpYOEiZdD/JI4LUcMyUUpKsxw07wQbtcummLKRDw==",
             "localFixture": true
           }
         }
@@ -475,7 +475,7 @@
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "quarantine"
       },
-      "caseHash": "sha256:5bbc6ea48d2147459d9704eeabd70994f244bd59ae3358aa816619b8c80d1444"
+      "caseHash": "sha256:59b3ab95894c5d24ef85c7d649546bff2a6c758dafb6d54d55ba92a976014cff"
     },
     {
       "caseId": "hardcore_clean_strict_review",
@@ -486,9 +486,9 @@
           "sigma",
           "omega"
         ],
-        "canonManifestHash": "sha256:aaaaaaaa11111111bbbbbbbb22222222cccccccc33333333dddddddd44444444",
-        "rulesetHash": "sha256:eeeeeeee55555555ffffffff66666666777777778888888899999999aaaaaaaa",
-        "preStateHash": "sha256:1234123412341234123412341234123412341234123412341234123412341234",
+        "canonManifestHash": "sha256:b69e16cb851b893db2f1163614aa756035c24a15f0903b3dabeded1994e337e5",
+        "rulesetHash": "sha256:42810fde601e7a0e4f016ec8980c002da66605ef14aa5300641460c3ea7d9fb9",
+        "preStateHash": "sha256:ff0b32cdb7364473b2da599506cd07212fe1233b9d8a6edd4c824e3643c6dcf1",
         "reconnectGraceMs": 8000,
         "requiredRiskConfirmations": [
           "hardcore_death",
@@ -507,11 +507,11 @@
           "drop",
           "deliver"
         ],
-        "resyncSnapshotHash": "sha256:1234aaaabbbbccccddddeeeeffff000011112222333344445555666677778888"
+        "resyncSnapshotHash": "sha256:e437f42d43da7d5cae9c6a31667ad6528562540c7d01812d0ee26ee2ce50758c"
       },
       "participantPublicKeys": {
-        "sigma": "spki-base64:MCowBQYDK2VwAyEAwy1ZCKuRMnJySwe/+n8nVTQuKWGBHV9UeEia4YW2yBE=",
-        "omega": "spki-base64:MCowBQYDK2VwAyEANMo3+YMuBNBdThSZvCDPn0tKtdMckjOGYC27/n8d6eI="
+        "sigma": "spki-base64:MCowBQYDK2VwAyEA4GvrqZhI0dABmv69l63mlvzgcpPana6MI7lkV5Gvk3M=",
+        "omega": "spki-base64:MCowBQYDK2VwAyEATsgG+SiURQL03QVhlhMjFWya5JAyRrOGDy3UoTIu3IA="
       },
       "commands": [
         {
@@ -538,7 +538,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "sgrn6ypVqe4wZcNYnX5F98M1pPRUpQObin+8Icoy5ViSvQf/VEVJrI/uaONOGPDCX1h0uEOwJOksn1c+q4vKBg==",
+            "signatureBase64": "T6BSnBPpvL3aYtNR6Z9fm2+wsNVP9GvYI50mn9++14E8YagwZWrLiBeB0iBoxtNmm79vjCXKKxRqhJXoOP8fBQ==",
             "localFixture": true
           }
         },
@@ -559,7 +559,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "0/NscC0wi9HPAsCWbj9BYPrURSUFTbBZhp7qmoC+vzJfVXvpOJvb+LeWMSVuFrDeigWfzXh1r21oiIe3w6xeCw==",
+            "signatureBase64": "DN/J3Rp9Pw75x1UQN0ulYoVh83EI1/4tS8rGEt5wwPjg/D+2jax6+gv+NiRnpY/h4Qeji2ybv8NPW7gj9s+oBQ==",
             "localFixture": true
           }
         },
@@ -587,7 +587,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "+8AqoYa2fKre1a+oWBWfTEGzqwsIV0z2dzNa52rfPIcVQC31LZ4sC49b+nATOhrx+suHcB3S0kYh/IEwXqZqAA==",
+            "signatureBase64": "6GqIN/7/lBmR3QofKsffcDq2pXHlaWOZIfIakAAvwCSRqFjkLCkUnCtxK9rNN2GKfEu7//p0jrbsa+t/BMdHAg==",
             "localFixture": true
           }
         },
@@ -608,7 +608,7 @@
           "commandSignature": {
             "algorithm": "ed25519_test_fixture",
             "signatureScope": "phase15_runtime_command_without_signature",
-            "signatureBase64": "JKM7hGiShwJYi6lgKhoJS3Ph+K9KNy4AYkK1CaVumCt7LBjY5syJd/S4327rt3FJYd0TEw7bh+zq2aQo2kBwAQ==",
+            "signatureBase64": "D4KP7tLfedvE08AM8gIqgFo5nKoRWDAgdCtXE1qz21tyxlV9peP8VHQKfw7R/68pM+GvVcEAC+5TwRyot0JlBw==",
             "localFixture": true
           }
         }
@@ -625,7 +625,7 @@
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "validator_review"
       },
-      "caseHash": "sha256:87d4681d22fee598f596e77e1fd79c279587d67069424bfb68c07a7efa2c2b5f"
+      "caseHash": "sha256:e6e9b9d50db6c3acf7d42f003653ead6463328f9f96fd1e56504f9fef9c7a0eb"
     }
   ]
 }
