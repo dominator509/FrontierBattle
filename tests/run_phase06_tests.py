@@ -9,6 +9,7 @@ required = [
     "apps/godot-client/project/project.godot",
     "apps/godot-client/project/scenes/bootstrap.tscn",
     "apps/godot-client/project/src/bootstrap/Main.gd",
+    "apps/godot-client/project/src/canon/CanonClient.gd",
     "apps/godot-client/project/src/cache/LocalVerifiedCache.gd",
     "content/manifests/dev_seed_manifest_phase06.json",
     "content/canon-packages/dev/dev_seed_universe_package.json",
@@ -205,7 +206,17 @@ assert expected_origin_world_ids <= set(convergence.get("origin_discovery_varian
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project
 
+canon_client = (ROOT / "apps/godot-client/project/src/canon/CanonClient.gd").read_text(encoding="utf-8")
 cache = (ROOT / "apps/godot-client/project/src/cache/LocalVerifiedCache.gd").read_text(encoding="utf-8")
+for source_name, source_text in [
+    ("CanonClient", canon_client),
+    ("LocalVerifiedCache", cache),
+]:
+    assert "_is_sha256_hash" in source_text, f"{source_name} missing strict hash helper"
+    assert "value.length() != 71" in source_text, f"{source_name} missing full sha256 length check"
+    assert "is_lower_hex" in source_text, f"{source_name} missing lowercase hex check"
+    assert "is_upper_hex" not in source_text, f"{source_name} accepts uppercase hex"
+    assert "sha256:a" not in source_text and "sha256:abc" not in source_text, f"{source_name} retains short hash fixture"
 assert "canonical" in cache.lower()
 assert "false" in cache.lower() or "not" in cache.lower()
 

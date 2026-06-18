@@ -1359,6 +1359,17 @@ for term in [
 ]:
     assert term in pvp_anti_farm_tool, f'PvP anti-farm XP validator missing term: {term}'
 
+phase06_canon_client = (ROOT / 'apps/godot-client/project/src/canon/CanonClient.gd').read_text(encoding='utf-8')
+phase06_local_cache = (ROOT / 'apps/godot-client/project/src/cache/LocalVerifiedCache.gd').read_text(encoding='utf-8')
+for source_name, source_text in [
+    ('Phase 06 canon client', phase06_canon_client),
+    ('Phase 06 local cache', phase06_local_cache),
+]:
+    for term in ['_is_sha256_hash', 'value.length() != 71', 'is_lower_hex']:
+        assert term in source_text, f'{source_name} missing strict hash term: {term}'
+    for stale in ['is_upper_hex', 'sha256:a', 'sha256:abc']:
+        assert stale not in source_text, f'{source_name} retains stale loose hash term: {stale}'
+
 economy_title_matrix = (ROOT / 'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json').read_text(encoding='utf-8')
 for term in [
     'phase11.economy_title_settlement_matrix.v1',

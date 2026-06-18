@@ -2735,16 +2735,25 @@ func _test_phase19_determinism_replay_order_boundaries() -> void:
 
 func _test_canon_client_is_not_settlement_authority() -> void:
 	var client = load("res://src/canon/CanonClient.gd").new()
-	_expect(client.verify_manifest_hash("sha256:a", "sha256:a"), "canon client accepts matching hashes")
-	_expect(not client.verify_manifest_hash("", "sha256:a"), "canon client rejects empty expected hash")
+	var valid_hash := "sha256:" + "a".repeat(64)
+	var other_valid_hash := "sha256:" + "b".repeat(64)
+	_expect(client.verify_manifest_hash(valid_hash, valid_hash), "canon client accepts matching strict hashes")
+	_expect(not client.verify_manifest_hash("", valid_hash), "canon client rejects empty expected hash")
+	_expect(not client.verify_manifest_hash("sha256:a", "sha256:a"), "canon client rejects short manifest hashes")
+	_expect(not client.verify_manifest_hash("sha256:" + "A".repeat(64), "sha256:" + "A".repeat(64)), "canon client rejects uppercase manifest hashes")
+	_expect(not client.verify_manifest_hash(valid_hash, other_valid_hash), "canon client rejects strict hash mismatches")
 	_expect(not client.can_settle_canon(), "canon client cannot settle canon")
 
 func _test_local_cache_is_not_canonical_authority() -> void:
 	var cache = load("res://src/cache/LocalVerifiedCache.gd").new()
-	cache.put_verified("record:dev", "sha256:abc", {"name": "dev"})
+	var valid_hash := "sha256:" + "c".repeat(64)
+	_expect(cache.put_verified("record:dev", valid_hash, {"name": "dev"}), "cache stores strict verified manifest hash")
+	_expect(not cache.put_verified("record:bad", "sha256:abc", {"name": "bad"}), "cache rejects short manifest hash")
+	_expect(not cache.put_verified("record:upper", "sha256:" + "C".repeat(64), {"name": "upper"}), "cache rejects uppercase manifest hash")
 	var record: Dictionary = cache.get_record("record:dev")
-	_expect(record.get("manifest_hash") == "sha256:abc", "cache stores verified manifest hash")
+	_expect(record.get("manifest_hash") == valid_hash, "cache stores verified manifest hash")
 	_expect(record.get("authority") == "cache_only", "cache record authority stays cache-only")
+	_expect(cache.get_record("record:bad").is_empty(), "cache does not store invalid manifest hash records")
 	_expect(not cache.is_canonical_authority(), "local cache is not canonical authority")
 
 func _test_input_router_sequences_client_intents() -> void:

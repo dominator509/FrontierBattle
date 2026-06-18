@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 06 Canon Client Cache Hash Enforcement
+- Added lowercase-only SHA-256 validation to the Godot canon client and local verified cache.
+- Extended Godot scaffold tests plus Phase 06/21 static validation so toy hashes like `sha256:a` / `sha256:abc` and uppercase hashes no longer pass local canon package verification or cache writes.
+- Preserved external evidence boundaries for durable production storage, mirror/CDN integrity, live chain registration, deployed client loading, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 09/14 Manifest Trust Hash Case Enforcement
 - Added lowercase-only hash validation to Phase 09 GUI manifest expected-hash checks, Phase 14 visual asset-pack validation, and the shared local manifest trusted-record helper.
 - Extended Godot scaffold tests plus Phase 09/14/21 static validation so uppercase manifest/trust evidence blocks local readiness before review handoff.

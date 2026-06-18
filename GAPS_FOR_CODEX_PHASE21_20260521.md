@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 06 Canon Client Cache Hash Enforcement
+
+- Tightened `apps/godot-client/project/src/canon/CanonClient.gd` and `apps/godot-client/project/src/cache/LocalVerifiedCache.gd` so local client manifest verification and cache writes require lowercase `sha256:<64 hex>` hashes instead of accepting matching short strings such as `sha256:a` or `sha256:abc`.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase06_tests.py`, and `tests/run_phase21_tests_20260521.py` so headless Godot plus static Phase 06/21 validation reject empty, short, uppercase, and mismatched canon/cache manifest hashes while preserving cache-only authority.
+- Remaining evidence gap after this pass: durable production content-addressed storage, production mirror/CDN integrity, live chain package registration, deployed client loading from production mirrors, promotion approvals, signed exports, and platform/legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 09/14 Manifest Trust Hash Case Enforcement
 
 - Tightened `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd`, `engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd`, `engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd`, and `apps/godot-client/project/src/runtime/Phase21LocalManifestTrust_20260617.gd` so GUI/visual manifest trust and visual asset-pack hashes require lowercase `sha256:<64 hex>` evidence instead of normalizing uppercase hash input.

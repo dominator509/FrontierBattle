@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 06 Canon Client Cache Hash Enforcement
+- Hardened Godot canon client manifest verification and local verified-cache writes so they require lowercase `sha256:<64 hex>` hashes and reject short or uppercase manifest-hash evidence.
+- Added headless Godot and Phase 06/21 static coverage for empty, short, uppercase, and mismatched canon/cache manifest hashes.
+- Preserved external boundaries for production content-addressed storage, mirror/CDN integrity, live chain package registration, deployed client loading, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 09/14 Manifest Trust Hash Case Enforcement
 - Hardened Phase 09 GUI manifest verification, Phase 14 visual manifest verification, and local manifest trusted-record checks so hash evidence must use lowercase `sha256:<64 hex>` and uppercase input is rejected instead of normalized.
 - Added headless Godot and Phase 09/14/21 static coverage for uppercase GUI expected hashes, visual asset-pack hashes, and trusted-record signed payload hashes.
