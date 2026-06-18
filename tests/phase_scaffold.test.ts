@@ -5,6 +5,9 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, generateKeyPairSync } from "node:crypto";
 import {
+  computePhase13GovernanceProposalContentPackageHash,
+  computePhase13GovernanceProposalManifestHash,
+  computePhase13GovernanceProposalValidationReportHash,
   validatePhase13Proposal,
   validatePhase13ProposalSchema,
 } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
@@ -1237,6 +1240,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(packaged.checks).toContain("governance_proposal_json_schema_valid");
     expect(packaged.checks).toContain("governance_proposal_boundaries_valid");
     expect(packaged.warnings).toContain("governance_proposal_package_is_preview_only");
+    expect(proposal.content_package_hash).toBe(computePhase13GovernanceProposalContentPackageHash(proposal));
+    for (const [index, manifestHash] of proposal.manifest_hashes.entries()) {
+      expect(manifestHash).toBe(computePhase13GovernanceProposalManifestHash(proposal, index));
+    }
+    for (const [reportKey, reportHash] of Object.entries(proposal.validation_reports)) {
+      expect(reportHash).toBe(computePhase13GovernanceProposalValidationReportHash(proposal, reportKey));
+    }
   });
 
   it("blocks Phase 13 governance proposals with schema drift or authority claims", () => {
@@ -1272,11 +1282,35 @@ describe("Phase scaffold authority boundaries", () => {
         "PACKAGE_HASH",
         "MANIFEST_HASH",
         "VALIDATION_REPORT_HASH",
+        "MANIFEST_HASH_MISMATCH",
+        "VALIDATION_REPORT_HASH_MISMATCH",
         "GOVERNANCE_THRESHOLDS",
       ]),
     );
     expect(packaged.canonicalAuthority).toBe(false);
     expect(packaged.activationAuthority).toBe(false);
+  });
+
+  it("blocks Phase 13 governance proposals with deterministic evidence hash drift", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const driftedProposal = {
+      ...proposal,
+      content_package_hash: "sha256:" + "0".repeat(64),
+      manifest_hashes: ["sha256:" + "0".repeat(64), ...proposal.manifest_hashes.slice(1)],
+      validation_reports: {
+        ...proposal.validation_reports,
+        schema: "sha256:" + "0".repeat(64),
+      },
+    };
+
+    const packaged = packageProposal(driftedProposal);
+
+    expect(packaged.status).toBe("blocked");
+    expect(packaged.blockers).toEqual(
+      expect.arrayContaining(["PACKAGE_HASH_MISMATCH", "MANIFEST_HASH_MISMATCH", "VALIDATION_REPORT_HASH_MISMATCH"]),
+    );
   });
 
   it("runs the Phase 13 governance proposal CLI and writes a review package", async () => {

@@ -248,6 +248,31 @@ for term in [
 ]:
     assert term in runtime_localization, f'runtime localization lookup missing term: {term}'
 
+phase13_proposal_validator = (ROOT / 'tools/proposal-builder/phase13_proposal_validator_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase13GovernanceProposalContentPackageHash',
+    'computePhase13GovernanceProposalManifestHash',
+    'computePhase13GovernanceProposalValidationReportHash',
+    'PACKAGE_HASH_MISMATCH',
+    'MANIFEST_HASH_MISMATCH',
+    'VALIDATION_REPORT_HASH_MISMATCH',
+]:
+    assert term in phase13_proposal_validator, f'Phase 13 governance proposal validator missing term: {term}'
+
+phase13_proposal_fixture = (ROOT / 'content/governance-fixtures/dev_governance_proposal_phase13_20260521.json').read_text(encoding='utf-8')
+for placeholder_hash in [
+    'sha256:' + '1' * 64,
+    'sha256:' + '2' * 64,
+    'sha256:' + '3' * 64,
+    'sha256:' + 'a' * 64,
+    'sha256:' + 'b' * 64,
+    'sha256:' + 'c' * 64,
+    'sha256:' + 'd' * 64,
+    'sha256:' + 'e' * 64,
+    'sha256:' + 'f' * 64,
+]:
+    assert placeholder_hash not in phase13_proposal_fixture, f'Phase 13 proposal fixture retains placeholder hash {placeholder_hash}'
+
 phase13_proposal_cli = (ROOT / 'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'phase13.governance_proposal_cli.v1',

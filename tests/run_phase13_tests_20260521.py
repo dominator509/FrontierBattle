@@ -96,11 +96,30 @@ validator = (ROOT / f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts
 for phrase in [
     "Ajv2020",
     "validatePhase13ProposalSchema",
+    "computePhase13GovernanceProposalContentPackageHash",
+    "computePhase13GovernanceProposalManifestHash",
+    "computePhase13GovernanceProposalValidationReportHash",
     "SELF_CANONIZATION",
     "CANON_BOUNDARY",
+    "PACKAGE_HASH_MISMATCH",
+    "MANIFEST_HASH_MISMATCH",
+    "VALIDATION_REPORT_HASH_MISMATCH",
     "GOVERNANCE_THRESHOLDS",
 ]:
     assert phrase in validator, f"Phase 13 validator missing: {phrase}"
+
+for placeholder_hash in [
+    "sha256:" + "1" * 64,
+    "sha256:" + "2" * 64,
+    "sha256:" + "3" * 64,
+    "sha256:" + "a" * 64,
+    "sha256:" + "b" * 64,
+    "sha256:" + "c" * 64,
+    "sha256:" + "d" * 64,
+    "sha256:" + "e" * 64,
+    "sha256:" + "f" * 64,
+]:
+    assert placeholder_hash not in json.dumps(fixture), f"Phase 13 proposal fixture retains placeholder hash {placeholder_hash}"
 
 cli = (ROOT / "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts").read_text(encoding="utf-8")
 for phrase in [

@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 13 Governance Proposal Evidence Hash Enforcement
+
+- Tightened `tools/proposal-builder/phase13_proposal_validator_20260521.ts` so Phase 13 governance proposals no longer accept arbitrary well-shaped content-package, manifest, or validation-report hashes; the validator now recomputes deterministic local unsigned evidence hashes and blocks drift with named mismatch findings.
+- Refreshed `content/governance-fixtures/dev_governance_proposal_phase13_20260521.json` from repeated-character placeholder hashes to deterministic local governance proposal evidence hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase13_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 13/21 validation require the evidence-hash helpers, mismatch blockers, and stale-placeholder removal.
+- Remaining evidence gap after this pass: real governance transaction submission, production proposal custody/CAS, deployed governance indexing, live voter identity/reputation, formal governance/timelock review, legal/moderation approval, on-chain activation/indexer confirmation, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 17 Creator Content Validation Hash Enforcement
 
 - Tightened `tools/content-validator/phase17_content_validation_pipeline_20260521.ts` so Phase 17 creator validation reports now bind to deterministic local content-pack, asset-package, and unsigned validation-report hashes instead of accepting repeated-character shape-valid placeholders.

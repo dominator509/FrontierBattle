@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 13 Governance Proposal Evidence Hash Enforcement
+- Added deterministic content-package, manifest, and validation-report hash helpers to `tools/proposal-builder/phase13_proposal_validator_20260521.ts`.
+- Refreshed `content/governance-fixtures/dev_governance_proposal_phase13_20260521.json` away from repeated-character placeholders and extended Phase 13/21 validation for mismatch blockers.
+- Preserved external boundaries for live governance submission, production proposal custody/CAS, deployed indexing, formal governance/timelock review, on-chain activation, moderation/legal approval, and release approval.
+
 ## 2026-06-18 - Phase 17 Creator Content Validation Hash Enforcement
 - Added deterministic content-pack, asset-package, and validation-report hash helpers to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
 - Updated `creator:content` proposal previews to use the recomputed validation-report hash, and refreshed Phase 17 dev content fixtures plus the Godot creator proposal default pack/report away from repeated-character placeholders.

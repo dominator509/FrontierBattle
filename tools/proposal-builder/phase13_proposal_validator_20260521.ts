@@ -1,5 +1,6 @@
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020";
 import type { AnySchema } from "ajv";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export const PHASE13_GOVERNANCE_PROPOSAL_SCHEMA_PATH =
@@ -95,6 +96,16 @@ export function validatePhase13Proposal(input: unknown, schema: unknown = loadPh
       message: "content_package_hash must be a sha256 digest.",
       path: "/content_package_hash",
     });
+  } else if (
+    String(proposal.content_package_hash ?? "") &&
+    String(proposal.content_package_hash) !== computePhase13GovernanceProposalContentPackageHash(proposal)
+  ) {
+    findings.push({
+      severity: "error",
+      code: "PACKAGE_HASH_MISMATCH",
+      message: "content_package_hash must match deterministic unsigned proposal content metadata.",
+      path: "/content_package_hash",
+    });
   }
   const manifestHashes = Array.isArray(proposal.manifest_hashes) ? proposal.manifest_hashes : [];
   for (const [index, hash] of manifestHashes.entries()) {
@@ -103,6 +114,13 @@ export function validatePhase13Proposal(input: unknown, schema: unknown = loadPh
         severity: "error",
         code: "MANIFEST_HASH",
         message: "manifest_hashes entries must be sha256 digests.",
+        path: `/manifest_hashes/${index}`,
+      });
+    } else if (String(hash) !== computePhase13GovernanceProposalManifestHash(proposal, index)) {
+      findings.push({
+        severity: "error",
+        code: "MANIFEST_HASH_MISMATCH",
+        message: "manifest_hashes entries must match deterministic proposal manifest metadata.",
         path: `/manifest_hashes/${index}`,
       });
     }
@@ -114,6 +132,13 @@ export function validatePhase13Proposal(input: unknown, schema: unknown = loadPh
         severity: "error",
         code: "VALIDATION_REPORT_HASH",
         message: `validation_reports.${key} must be a sha256 digest.`,
+        path: `/validation_reports/${key}`,
+      });
+    } else if (String(hash) !== computePhase13GovernanceProposalValidationReportHash(proposal, key)) {
+      findings.push({
+        severity: "error",
+        code: "VALIDATION_REPORT_HASH_MISMATCH",
+        message: `validation_reports.${key} must match deterministic proposal review metadata.`,
         path: `/validation_reports/${key}`,
       });
     }
@@ -128,6 +153,41 @@ export function validatePhase13Proposal(input: unknown, schema: unknown = loadPh
     });
   }
   return dedupeFindings(findings);
+}
+
+export function computePhase13GovernanceProposalContentPackageHash(proposal: unknown): string {
+  const proposalRecord = asRecord(proposal);
+  return stableHash({
+    schema_version: "phase13.governance_content_package_hash.v1",
+    proposal: unsignedProposalForEvidenceHash(proposalRecord),
+  });
+}
+
+export function computePhase13GovernanceProposalManifestHash(proposal: unknown, manifestIndex: number): string {
+  const proposalRecord = asRecord(proposal);
+  return stableHash({
+    schema_version: "phase13.governance_manifest_hash.v1",
+    manifest_index: manifestIndex,
+    proposal_id: proposalRecord.proposal_id ?? "",
+    proposal_type: proposalRecord.proposal_type ?? "",
+    target_scope: proposalRecord.target_scope ?? {},
+    dependency: Array.isArray(proposalRecord.dependencies) ? proposalRecord.dependencies[manifestIndex] ?? "" : "",
+    rollout_step: Array.isArray(proposalRecord.rollout_plan) ? proposalRecord.rollout_plan[manifestIndex] ?? "" : "",
+    rollback_step: Array.isArray(proposalRecord.rollback_plan) ? proposalRecord.rollback_plan[manifestIndex] ?? "" : "",
+  });
+}
+
+export function computePhase13GovernanceProposalValidationReportHash(proposal: unknown, reportKey: string): string {
+  const proposalRecord = asRecord(proposal);
+  return stableHash({
+    schema_version: "phase13.governance_validation_report_hash.v1",
+    report_key: reportKey,
+    proposal_id: proposalRecord.proposal_id ?? "",
+    proposal_type: proposalRecord.proposal_type ?? "",
+    target_scope: proposalRecord.target_scope ?? {},
+    governance: proposalRecord.governance ?? {},
+    risk_disclosures: proposalRecord.risk_disclosures ?? [],
+  });
 }
 
 export function validatePhase13ProposalSchema(
@@ -160,6 +220,31 @@ function formatAjvErrors(errors: ErrorObject[] | null | undefined): Phase13Valid
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+function unsignedProposalForEvidenceHash(proposal: Record<string, unknown>): Record<string, unknown> {
+  const {
+    content_package_hash: _contentPackageHash,
+    manifest_hashes: _manifestHashes,
+    validation_reports: _validationReports,
+    ...unsignedProposal
+  } = proposal;
+  return unsignedProposal;
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableStringify(value), "utf8").digest("hex")}`;
+}
+
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableStringify(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
 
 function dedupeFindings(findings: Phase13ValidationFinding[]): Phase13ValidationFinding[] {

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 13 Governance Proposal Evidence Hash Enforcement
+- Added deterministic content-package, manifest, and validation-report hash checks to the Phase 13 governance proposal validator.
+- Refreshed the dev governance proposal fixture away from repeated-character placeholder hashes.
+- Extended Vitest and Phase 13/21 static validation while keeping live governance submission, production custody/CAS, on-chain activation, moderation/legal approval, and release approval external.
+
 ## 2026-06-18 - Phase 17 Creator Content Validation Hash Enforcement
 - Added deterministic content-pack, asset-package, and validation-report hash checks to the Phase 17 creator content readiness path.
 - Refreshed the dev creator content pack/report fixtures and Godot creator proposal defaults away from repeated-character placeholder hashes.
