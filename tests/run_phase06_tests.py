@@ -207,6 +207,7 @@ project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding=
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project
 
 canon_client = (ROOT / "apps/godot-client/project/src/canon/CanonClient.gd").read_text(encoding="utf-8")
+canon_manifest_verifier = (ROOT / "apps/godot-client/project/src/canon/CanonManifestVerifier.gd").read_text(encoding="utf-8")
 cache = (ROOT / "apps/godot-client/project/src/cache/LocalVerifiedCache.gd").read_text(encoding="utf-8")
 for source_name, source_text in [
     ("CanonClient", canon_client),
@@ -217,6 +218,9 @@ for source_name, source_text in [
     assert "is_lower_hex" in source_text, f"{source_name} missing lowercase hex check"
     assert "is_upper_hex" not in source_text, f"{source_name} accepts uppercase hex"
     assert "sha256:a" not in source_text and "sha256:abc" not in source_text, f"{source_name} retains short hash fixture"
+for term in ["_is_sha256_hex", "value.length() != 64", "is_lower_hex"]:
+    assert term in canon_manifest_verifier, f"CanonManifestVerifier missing strict package hash term: {term}"
+assert "expected_hash.to_lower()" not in canon_manifest_verifier, "CanonManifestVerifier still lowercases package hash input"
 assert "canonical" in cache.lower()
 assert "false" in cache.lower() or "not" in cache.lower()
 

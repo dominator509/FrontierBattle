@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 06 Canon Manifest Package Hash Enforcement
+- Tightened the Godot canon manifest verifier so raw `package_sha256` manifest evidence is lowercase-only 64-hex SHA-256 and uppercase input no longer passes through normalization.
+- Removed the unused lowercase-normalizing SHA helper from the Phase 21 gameplay runtime and extended Godot scaffold plus Phase 06/21 static validation.
+- Preserved external evidence boundaries for production content-addressed storage, mirror/CDN integrity, live chain registration, deployed client loading, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 18 Telemetry Admin Symbol Hash Enforcement
 - Tightened the integrated Phase 21 telemetry admin dashboard so uploaded symbol artifacts with malformed hashes no longer satisfy local symbol coverage.
 - Extended Godot scaffold tests plus Phase 21 static validation for strict symbol artifact hash accounting.

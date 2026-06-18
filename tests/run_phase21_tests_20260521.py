@@ -1360,6 +1360,7 @@ for term in [
     assert term in pvp_anti_farm_tool, f'PvP anti-farm XP validator missing term: {term}'
 
 phase06_canon_client = (ROOT / 'apps/godot-client/project/src/canon/CanonClient.gd').read_text(encoding='utf-8')
+phase06_canon_manifest_verifier = (ROOT / 'apps/godot-client/project/src/canon/CanonManifestVerifier.gd').read_text(encoding='utf-8')
 phase06_local_cache = (ROOT / 'apps/godot-client/project/src/cache/LocalVerifiedCache.gd').read_text(encoding='utf-8')
 for source_name, source_text in [
     ('Phase 06 canon client', phase06_canon_client),
@@ -1369,6 +1370,9 @@ for source_name, source_text in [
         assert term in source_text, f'{source_name} missing strict hash term: {term}'
     for stale in ['is_upper_hex', 'sha256:a', 'sha256:abc']:
         assert stale not in source_text, f'{source_name} retains stale loose hash term: {stale}'
+for term in ['_is_sha256_hex', 'value.length() != 64', 'is_lower_hex']:
+    assert term in phase06_canon_manifest_verifier, f'Phase 06 canon manifest verifier missing strict hash term: {term}'
+assert 'expected_hash.to_lower()' not in phase06_canon_manifest_verifier, 'Phase 06 canon manifest verifier still lowercases package hash input'
 
 economy_title_matrix = (ROOT / 'content/rpg-fixtures/phase11_economy_title_settlement_matrix_20260608.json').read_text(encoding='utf-8')
 for term in [
@@ -2461,6 +2465,8 @@ for term in [
     'governance_transaction_submission_allowed',
 ]:
     assert term in gameplay_flow, f'accessibility surface matrix missing term: {term}'
+assert 'func _normalize_sha256(value: String)' not in gameplay_flow, 'Phase 21 gameplay flow still carries unused lowercase-normalizing hash helper'
+assert 'var normalized := value.strip_edges().to_lower()' not in gameplay_flow, 'Phase 21 gameplay flow still lowercases hash evidence'
 
 runtime_snapshot_runner = (ROOT / 'apps/godot-client/project/tests/Phase21RuntimeSnapshotRunner.gd').read_text(encoding='utf-8')
 for term in [

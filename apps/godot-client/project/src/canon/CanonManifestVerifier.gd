@@ -14,7 +14,7 @@ func verify_package_manifest(manifest: Dictionary, repository_root: String) -> D
 	var actual_hash := ""
 	if package_path.is_absolute_path() or package_path.contains(".."):
 		errors.append("unsafe_package_path")
-	elif expected_hash.length() != 64:
+	elif not _is_sha256_hex(expected_hash):
 		errors.append("invalid_package_sha256")
 	else:
 		var full_path := repository_root.path_join(package_path).simplify_path()
@@ -24,7 +24,7 @@ func verify_package_manifest(manifest: Dictionary, repository_root: String) -> D
 			errors.append("package_file_missing")
 		else:
 			actual_hash = _sha256_file(full_path)
-			if actual_hash != expected_hash.to_lower():
+			if actual_hash != expected_hash:
 				errors.append("package_sha256_mismatch")
 
 	return {
@@ -42,3 +42,14 @@ func _sha256_file(path: String) -> String:
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update(bytes)
 	return hashing.finish().hex_encode()
+
+func _is_sha256_hex(value: String) -> bool:
+	if value.length() != 64:
+		return false
+	for index in range(value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
+			return false
+	return true

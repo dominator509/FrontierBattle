@@ -2136,6 +2136,11 @@ func _test_manifest_verifier_checks_package_hash() -> void:
 	tampered["package_sha256"] = "0".repeat(64)
 	var rejected: Dictionary = verifier.verify_package_manifest(tampered, _repo_root())
 	_expect(not rejected.get("ok", true), "canon manifest verifier rejects hash mismatch")
+	var uppercase := manifest.duplicate(true)
+	uppercase["package_sha256"] = str(manifest.get("package_sha256", "")).to_upper()
+	var uppercase_rejected: Dictionary = verifier.verify_package_manifest(uppercase, _repo_root())
+	_expect(not uppercase_rejected.get("ok", true), "canon manifest verifier rejects uppercase package hashes")
+	_expect(uppercase_rejected.get("errors", []).has("invalid_package_sha256"), "canon manifest verifier reports uppercase package hash invalid")
 
 func _test_world_region_and_chunk_runtime_boundaries() -> void:
 	var loader = _load_repo_script("engine/world-runtime/phase12_region_manifest_loader_20260521.gd").new()

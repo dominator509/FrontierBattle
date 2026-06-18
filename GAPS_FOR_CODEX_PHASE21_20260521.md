@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 06 Canon Manifest Package Hash Enforcement
+
+- Tightened `apps/godot-client/project/src/canon/CanonManifestVerifier.gd` so the Phase 06 manifest package hash must be raw lowercase 64-hex SHA-256 evidence and uppercase package hashes are rejected before package comparison instead of being normalized.
+- Removed the unused lowercase-normalizing SHA helper from `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` and extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase06_tests.py`, and `tests/run_phase21_tests_20260521.py` to guard the stricter behavior.
+- Remaining evidence gap after this pass: durable production content-addressed storage, production mirror/CDN integrity, live chain package registration, deployed client loading from production mirrors, promotion approvals, signed exports, and platform/legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 18 Telemetry Admin Symbol Hash Enforcement
 
 - Tightened `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so uploaded telemetry symbol artifacts count toward admin-dashboard symbol coverage only when their artifact hash is strict lowercase `sha256:<64 hex>` evidence; malformed uploaded hashes now add `admin_dashboard_symbol_artifact_hash_invalid` instead of clearing coverage.

@@ -1706,18 +1706,6 @@ func _manifest_payload_without_trusted_record(manifest: Dictionary) -> Dictionar
 	payload.erase("trusted_record")
 	return payload
 
-func _normalize_sha256(value: String) -> String:
-	var normalized := value.strip_edges().to_lower()
-	if normalized.begins_with("sha256:"):
-		normalized = normalized.substr(7)
-	if normalized.length() != 64:
-		return ""
-	for i in range(normalized.length()):
-		var character := normalized.substr(i, 1)
-		if not character in "0123456789abcdef":
-			return ""
-	return "sha256:" + normalized
-
 func _is_strict_sha256(value: String) -> bool:
 	if not value.begins_with("sha256:"):
 		return false
