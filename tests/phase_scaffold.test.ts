@@ -82,6 +82,7 @@ import {
 } from "../tools/world/phase12_region_content_breadth_matrix_20260606";
 import {
   buildPhase12ProceduralPreviewOutput,
+  computePhase12ProceduralPreviewGeneratorInputHash,
   evaluatePhase12ProceduralPreviewPlan,
   parsePhase12ProceduralPreviewPlan,
   PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH,
@@ -4081,9 +4082,17 @@ describe("Phase scaffold authority boundaries", () => {
     for (const anchorKind of PHASE12_REQUIRED_PROCEDURAL_ANCHOR_KINDS) {
       expect(output.anchorKinds).toContain(anchorKind);
     }
+    expect(plan.generator.inputHash).toBe(computePhase12ProceduralPreviewGeneratorInputHash(plan));
+    expect(report.checks).toContain("procedural_preview_generator_input_hash_verified");
     expect(report.checks).toContain("procedural_preview_hash_deterministic");
     expect(report.checks).toContain("procedural_preview_result_hash_present");
     expect(report.warnings).toContain("procedural_preview_requires_protocol_approval");
+
+    const tamperedPlan = JSON.parse(JSON.stringify(plan));
+    tamperedPlan.generator.seed = "drifted_seed";
+    const tamperedReport = evaluatePhase12ProceduralPreviewPlan(tamperedPlan);
+    expect(tamperedReport.status).toBe("blocked");
+    expect(tamperedReport.blockers).toContain("generator_input_hash_mismatch");
   });
 
   it("blocks Phase 12 procedural preview plans with unsafe authority or output policy", () => {

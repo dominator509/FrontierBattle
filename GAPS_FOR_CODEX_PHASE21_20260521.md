@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 12 Procedural Preview Generator Input Hash Enforcement
+
+- Tightened `tools/world/phase12_procedural_preview_generator_20260608.ts` so Phase 12 procedural preview plans no longer accept arbitrary well-shaped generator input hashes; the validator now recomputes a deterministic local hash from source refs, generator identity/version/seed, constraints, and expected output metadata.
+- Refreshed `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` away from the constructed `1200...20260608` hash to the deterministic generator input hash.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 12/21 validation require the generator-input hash helper, verification marker, mismatch blocker, and stale constructed-hash removal.
+- Remaining evidence gap after this pass: protocol-approved procedural generator governance, live deployed world-generation service, canonical region activation, production content-addressed storage, deployed indexer/client ingestion, platform/device QA, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Network Session Evidence Hash Enforcement
 
 - Tightened `networking/session-validator/phase15_session_validator_20260521.ts` so Phase 15 session validation evidence no longer accepts arbitrary well-shaped canon-manifest, ruleset, pre-state, command-log, post-state, or replay hashes; it now recomputes deterministic local evidence hashes and returns named mismatch blockers.

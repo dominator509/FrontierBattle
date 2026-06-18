@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 12 Procedural Preview Generator Input Hash Enforcement
+- Added deterministic generator-input hash verification to `tools/world/phase12_procedural_preview_generator_20260608.ts`.
+- Refreshed `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` away from the constructed `1200...20260608` hash and extended Phase 12/21 validation for mismatch blockers.
+- Preserved external boundaries for protocol-approved procedural generation, canonical region activation, deployed generation/indexer/client services, platform QA, and external approvals.
+
 ## 2026-06-18 - Phase 15 Network Session Evidence Hash Enforcement
 - Added deterministic session and match-result evidence hash helpers to `networking/session-validator/phase15_session_validator_20260521.ts`.
 - Refreshed `content/network-fixtures/dev_network_session_phase15_20260521.json` and `content/network-fixtures/dev_network_match_result_phase15_20260521.json` away from repeated-character placeholders and extended Phase 15/21 validation for mismatch blockers.

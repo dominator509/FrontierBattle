@@ -1478,6 +1478,7 @@ for term in [
     'procedural_preview_requires_protocol_approval',
 ]:
     assert term in procedural_preview_plan, f'Phase 12 procedural preview plan missing term: {term}'
+assert 'sha256:1200000000000000000000000000000000000000000000000000000020260608' not in procedural_preview_plan, 'Phase 12 procedural preview plan retains constructed placeholder input hash'
 
 procedural_preview_tool = (ROOT / 'tools/world/phase12_procedural_preview_generator_20260608.ts').read_text(encoding='utf-8')
 for term in [
@@ -1490,6 +1491,9 @@ for term in [
     'client_location_settlement_allowed',
     'generated_anchor_coverage_missing',
     'PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL',
+    'computePhase12ProceduralPreviewGeneratorInputHash',
+    'procedural_preview_generator_input_hash_verified',
+    'generator_input_hash_mismatch',
 ]:
     assert term in procedural_preview_tool, f'Phase 12 procedural preview validator missing term: {term}'
 

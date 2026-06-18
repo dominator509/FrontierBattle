@@ -213,6 +213,7 @@ assert procedural_plan["activationPolicy"]["clientCanRegisterCanonRegion"] is Fa
 assert procedural_plan["activationPolicy"]["clientCanSettleLocation"] is False
 assert procedural_plan["activationPolicy"]["clientCanMintRewards"] is False
 assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", procedural_plan["generator"]["inputHash"]), "procedural generator input hash invalid"
+assert procedural_plan["generator"]["inputHash"] != "sha256:1200000000000000000000000000000000000000000000000000000020260608", "procedural generator input hash retains constructed placeholder"
 for anchor_kind in ["safe_return", "encounter", "poi", "map_event"]:
     assert anchor_kind in procedural_plan["constraints"]["requiredAnchorKinds"], f"procedural preview missing anchor kind: {anchor_kind}"
 
@@ -227,6 +228,9 @@ for marker in [
     "client_location_settlement_allowed",
     "generated_anchor_coverage_missing",
     "PROCEDURAL_PREVIEW_OUTPUT_NOT_CANONICAL",
+    "computePhase12ProceduralPreviewGeneratorInputHash",
+    "procedural_preview_generator_input_hash_verified",
+    "generator_input_hash_mismatch",
 ]:
     assert marker in procedural_tool, f"Phase 12 procedural preview tool missing marker: {marker}"
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 12 Procedural Preview Generator Input Hash Enforcement
+- Added deterministic generator-input hash verification to the Phase 12 procedural preview generator.
+- Refreshed `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` away from the constructed `1200...20260608` hash.
+- Extended Vitest and Phase 12/21 static validation while keeping protocol-approved generation, canonical activation, deployed services, platform QA, and approvals external.
+
 ## 2026-06-18 - Phase 15 Network Session Evidence Hash Enforcement
 - Added deterministic canon-manifest, ruleset, pre-state, command-log, post-state, and replay hash checks to the Phase 15 session validator.
 - Refreshed the dev network session and match-result fixtures away from repeated-character placeholder hashes.

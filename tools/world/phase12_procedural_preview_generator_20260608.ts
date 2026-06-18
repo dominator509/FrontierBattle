@@ -172,6 +172,11 @@ export function evaluatePhase12ProceduralPreviewPlan(
   if (!plan.generator?.generatorVersion?.trim()) blockers.push("generator_version_missing");
   if (!plan.generator?.seed?.trim()) blockers.push("generator_seed_missing");
   if (!SHA256_PATTERN.test(plan.generator?.inputHash ?? "")) blockers.push("generator_input_hash_invalid");
+  else if (plan.generator.inputHash !== computePhase12ProceduralPreviewGeneratorInputHash(plan)) {
+    blockers.push("generator_input_hash_mismatch");
+  } else {
+    checks.push("procedural_preview_generator_input_hash_verified");
+  }
   if (plan.generator?.authority !== "local_preview_only") blockers.push("generator_not_local_preview_only");
   if (plan.generator?.requiresProtocolApproval !== true) blockers.push("generator_protocol_approval_boundary_missing");
 
@@ -285,6 +290,21 @@ export async function runPhase12ProceduralPreviewCli(
     stderr(`Phase 12 procedural preview failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase12ProceduralPreviewGeneratorInputHash(plan: Phase12ProceduralPreviewPlan): string {
+  return stableHash({
+    schemaVersion: "phase12.procedural_preview_generator_input_hash.v1",
+    planId: plan.planId,
+    sourcePhase: plan.sourcePhase,
+    sourceManifestRef: plan.sourceManifestRef,
+    baseChunkRef: plan.baseChunkRef,
+    generatorId: plan.generator?.generatorId,
+    generatorVersion: plan.generator?.generatorVersion,
+    seed: plan.generator?.seed,
+    constraints: plan.constraints,
+    expectedOutput: plan.expectedOutput,
+  });
 }
 
 function buildChunk(plan: Phase12ProceduralPreviewPlan, chunkX: number, chunkY: number, chunkSize: number): Phase12ProceduralPreviewChunk {
