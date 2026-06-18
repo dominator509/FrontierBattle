@@ -72,7 +72,7 @@ export interface Phase21SignedReleaseExportManifest {
 
 const REQUIRED_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const RELEASE_EVIDENCE_KINDS = ["phase19_local_security_evidence"];
-const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
 const RELEASE_EVIDENCE_PATH_PATTERN = /^(content|production-evidence|security|reports)\/[a-z0-9._/-]+\.json$/i;

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 21 Release Export Hash Case Enforcement
+- Tightened Phase 21 release export signing evidence so settlement package, final-balance, export artifact, and release-evidence hashes reject uppercase SHA-256 characters.
+- Extended Vitest plus Phase 21 static validation so malformed release/export evidence blocks local signature readiness.
+- Preserved external evidence boundaries for signed/platform-approved exports, production signing-key custody, notarization/store approval, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 06 Canon Manifest Package Hash Enforcement
 - Tightened the Godot canon manifest verifier so raw `package_sha256` manifest evidence is lowercase-only 64-hex SHA-256 and uppercase input no longer passes through normalization.
 - Removed the unused lowercase-normalizing SHA helper from the Phase 21 gameplay runtime and extended Godot scaffold plus Phase 06/21 static validation.

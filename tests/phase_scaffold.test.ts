@@ -12702,6 +12702,57 @@ describe("Phase scaffold authority boundaries", () => {
     ).toBe(false);
   });
 
+  it("rejects uppercase SHA-256 release export evidence hashes", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const artifacts: Phase21ReleaseExportArtifact[] = targets.map((target, index) => ({
+      target,
+      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      sha256: target === "android" ? `sha256:${"A".repeat(64)}` : `sha256:${String(index + 1).repeat(64)}`,
+      sizeBytes: 2048 + index,
+      signed: true,
+    }));
+    const uppercaseSettlementPackage = {
+      ...settlementPackage,
+      exports: {
+        ...settlementPackage.exports,
+        settlementPackageHash: uppercaseHash(settlementPackage.exports.settlementPackageHash),
+        finalBalancesHash: uppercaseHash(settlementPackage.exports.finalBalancesHash),
+      },
+    };
+
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-uppercase-export-hash",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "uppercase-hash-test",
+      generatedAtIso: "2026-06-18T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts,
+      settlementPackage: uppercaseSettlementPackage,
+      releaseEvidenceArtifacts: [
+        {
+          artifactId: "phase19-local-security-evidence-uppercase",
+          artifactKind: "phase19_local_security_evidence",
+          artifactPath: "content/security-fixtures/phase19_local_security_evidence_package_20260606.json",
+          sha256: `sha256:${"B".repeat(64)}`,
+          authority: "release_evidence_not_release_approval",
+        },
+      ],
+    });
+
+    expect(manifest.blockers).toContain("settlement_package_hash_invalid");
+    expect(manifest.blockers).toContain("final_balances_hash_invalid");
+    expect(manifest.blockers).toContain("release_export_hash_invalid:android");
+    expect(manifest.blockers).toContain("release_evidence_hash_invalid:phase19_local_security_evidence");
+    expect(manifest.checks).not.toContain("release_export_manifest_ready_for_signature");
+  });
+
   it("signs and verifies Phase 21 release export manifests through an operator CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-sign-"));
     const manifestPath = join(tempDir, "release-manifest.json");

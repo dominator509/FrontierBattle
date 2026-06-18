@@ -1023,6 +1023,8 @@ for term in [
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
 
 release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
+assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in release_export_manifest, 'Phase 21 release export manifest must require lowercase SHA-256 evidence'
+assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;' not in release_export_manifest, 'Phase 21 release export manifest must not accept uppercase SHA-256 evidence'
 for term in [
     'Phase21ReleaseEvidenceArtifact',
     'releaseEvidenceArtifacts',

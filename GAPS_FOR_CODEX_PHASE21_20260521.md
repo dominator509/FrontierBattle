@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Release Export Hash Case Enforcement
+
+- Tightened `tools/release/phase21_release_export_signing_20260531.ts` so settlement package, final-balance, platform export artifact, and release-evidence hashes must be lowercase `sha256:<64 hex>` values before release manifest signature readiness.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so uppercase release/export evidence hashes block local signature readiness instead of passing the manifest gate.
+- Remaining evidence gap after this pass: actual signed/platform-approved exports, production signing-key custody, notarization/store approval, external audit/legal/security/privacy approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 06 Canon Manifest Package Hash Enforcement
 
 - Tightened `apps/godot-client/project/src/canon/CanonManifestVerifier.gd` so the Phase 06 manifest package hash must be raw lowercase 64-hex SHA-256 evidence and uppercase package hashes are rejected before package comparison instead of being normalized.
