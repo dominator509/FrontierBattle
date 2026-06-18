@@ -114,7 +114,7 @@ const SETTLEMENT_KIND_ENUM: Record<Phase21OnChainSettlementKind, number> = {
 
 const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
 const BYTES32_PATTERN = /^0x[a-fA-F0-9]{64}$/;
-const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export function buildPhase21OnChainSettlementPackage(
   input: Phase21OnChainSettlementPackageInput,

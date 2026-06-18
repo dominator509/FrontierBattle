@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Settlement Package Hash Case Enforcement
+
+- Tightened `tools/settlement/phase21_on_chain_settlement_package_20260531.ts` so review-bound settlement hashes must be lowercase `sha256:<64 hex>` evidence before being converted into `SettlementRegistry.recordSettlement` `bytes32` call arguments.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so uppercase result, post-state, ruleset, command-log, replay, and validator-evidence hashes block broadcast readiness instead of being silently normalized.
+- Remaining evidence gap after this pass: hosted validator/operator services, live replay/risk feeds, funded on-chain broadcast, confirmation, production persistence, monitoring, and canonical settlement finality remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Release Export Hash Case Enforcement
 
 - Tightened `tools/release/phase21_release_export_signing_20260531.ts` so settlement package, final-balance, platform export artifact, and release-evidence hashes must be lowercase `sha256:<64 hex>` values before release manifest signature readiness.

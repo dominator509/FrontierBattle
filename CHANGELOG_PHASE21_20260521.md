@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 21 Settlement Package Hash Case Enforcement
+- Tightened Phase 21 settlement package review evidence so uppercase `sha256:<64 hex>` values no longer normalize into contract `bytes32` arguments.
+- Extended Vitest plus Phase 21 static validation so malformed settlement result, state, replay, and validator-evidence hashes block broadcast readiness.
+- Preserved external evidence boundaries for hosted validator/operator services, live replay/risk feeds, funded broadcast, chain confirmation, production persistence, monitoring, and canonical settlement finality.
+
 ## 2026-06-18 - Phase 21 Release Export Hash Case Enforcement
 - Tightened Phase 21 release export signing evidence so settlement package, final-balance, export artifact, and release-evidence hashes reject uppercase SHA-256 characters.
 - Extended Vitest plus Phase 21 static validation so malformed release/export evidence blocks local signature readiness.

@@ -12529,6 +12529,37 @@ describe("Phase scaffold authority boundaries", () => {
     expect(settlementPackage.exports.settlementPackageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
+  it("blocks Phase 21 on-chain settlement packages with uppercase SHA-256 review hashes", () => {
+    const packageInput = buildReadyPhase21SettlementPackageInput();
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const settlementPackage = buildPhase21OnChainSettlementPackage({
+      ...packageInput,
+      resultHash: `sha256:${"A".repeat(64)}`,
+      postStateHash: `sha256:${"B".repeat(64)}`,
+      replayDecision: {
+        ...packageInput.replayDecision,
+        auditEvidenceHash: uppercaseHash(packageInput.replayDecision.auditEvidenceHash),
+      },
+      replayEvidence: {
+        ...packageInput.replayEvidence,
+        ruleset_hash: uppercaseHash(packageInput.replayEvidence.ruleset_hash),
+        pre_state_hash: uppercaseHash(packageInput.replayEvidence.pre_state_hash),
+        command_log_hash: uppercaseHash(packageInput.replayEvidence.command_log_hash),
+        replay_hash: uppercaseHash(packageInput.replayEvidence.replay_hash),
+      },
+    });
+
+    expect(settlementPackage.readyForBroadcast).toBe(false);
+    expect(settlementPackage.blockers).toContain("result_hash");
+    expect(settlementPackage.blockers).toContain("post_state_hash");
+    expect(settlementPackage.blockers).toContain("ruleset_hash");
+    expect(settlementPackage.blockers).toContain("pre_state_hash");
+    expect(settlementPackage.blockers).toContain("command_log_hash");
+    expect(settlementPackage.blockers).toContain("replay_hash");
+    expect(settlementPackage.blockers).toContain("validator_evidence_hash");
+    expect(settlementPackage.checks).not.toContain("settlement_registry_record_call_ready");
+  });
+
   it("runs Phase 21 settlement package generation as an operator CLI artifact writer", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-package-cli-"));
     try {

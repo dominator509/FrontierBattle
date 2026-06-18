@@ -2193,6 +2193,8 @@ for placeholder_hash in [
 
 settlement_package_tool = (ROOT / 'tools/settlement/phase21_on_chain_settlement_package_20260531.ts').read_text(encoding='utf-8')
 settlement_validator_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_service_20260531.ts').read_text(encoding='utf-8')
+assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in settlement_package_tool, 'Phase 21 settlement package builder must require lowercase SHA-256 evidence'
+assert 'const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;' not in settlement_package_tool, 'Phase 21 settlement package builder must not normalize uppercase SHA-256 evidence'
 for term in [
     'computePhase21OnChainSettlementPackageHash',
     'settlement_package_hash_bound',
