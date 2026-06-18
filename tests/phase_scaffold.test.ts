@@ -4963,6 +4963,63 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("rejects uppercase Phase 06 package hashes before canon package signing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-canon-package-sign-uppercase-"));
+    const privateKeyPath = join(tempDir, "canon-private-key.pem");
+    const publicKeyPath = join(tempDir, "canon-public-key.pem");
+    const manifestPath = join(tempDir, "dev_seed_manifest_phase06_uppercase.json");
+    const reportOut = join(tempDir, "canon-package-sign-report.json");
+    const signatureOut = join(tempDir, "frontierbattle-canon-package.sig");
+    const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+
+    try {
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }).toString(), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }).toString(), "utf8");
+      await writeFile(
+        manifestPath,
+        JSON.stringify({ ...manifest, package_sha256: manifest.package_sha256.toUpperCase() }, null, 2),
+        "utf8",
+      );
+
+      const report = await runPhase21CanonPackageSignCli(
+        [
+          "--manifest",
+          manifestPath,
+          "--package",
+          manifest.package_path,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-canon-package.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readBinary: (path) => readFile(path),
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("signing_execution_failed:package_sha256_invalid");
+      expect(report.verificationPassed).toBe(false);
+      expect(report.signedCanonPackage).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks canon package signing before input reads when required paths are missing", async () => {
     let reads = 0;
     const report = await buildPhase21CanonPackageSignReport(

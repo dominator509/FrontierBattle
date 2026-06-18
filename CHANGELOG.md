@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 21 Canon Package Signing Hash Case Enforcement
+- Hardened the Phase 21 canon package signer so Phase 06 manifest `package_sha256` evidence must already be raw lowercase 64-hex SHA-256 before local signature readiness.
+- Added Vitest plus Phase 06/21 static coverage proving uppercase canon package hashes block signing instead of being normalized into signed artifacts.
+- Preserved external boundaries for production signing-key custody, public verification hosting, live chain registration/promotion, signed exports, audits, legal/security/privacy approval, and platform approvals.
+
 ## 2026-06-18 - Phase 13 Proposal Hash Case Enforcement
 - Hardened the Phase 13 governance proposal validator so content-package, manifest, and validation-report hashes must be lowercase `sha256:<64 hex>` evidence.
 - Added Vitest plus Phase 13/21 static coverage proving uppercase deterministic proposal hashes block local proposal-review readiness.

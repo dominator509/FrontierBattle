@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Canon Package Signing Hash Case Enforcement
+
+- Tightened `tools/release/phase21_canon_package_sign_cli_20260531.ts` so Phase 06 manifest `package_sha256` must already be raw lowercase 64-hex SHA-256 package evidence before local canon-package signing.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase06_tests.py`, and `tests/run_phase21_tests_20260521.py` so uppercase canon package hashes block signing readiness instead of being normalized into a signed artifact.
+- Remaining evidence gap after this pass: production signing-key custody, public verification hosting/proof, live chain registration/promotion, signed/platform-approved exports, audits, legal/security/privacy approval, and platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 13 Proposal Hash Case Enforcement
 
 - Tightened `tools/proposal-builder/phase13_proposal_validator_20260521.ts` so governance proposal content-package, manifest, and validation-report hashes must be lowercase `sha256:<64 hex>` deterministic evidence before proposal-review packaging.

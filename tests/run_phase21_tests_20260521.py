@@ -2532,6 +2532,17 @@ for term in [
 ]:
     assert term in platform_export_evidence, f'Phase 21 platform export evidence bundle missing term: {term}'
 
+canon_package_sign_cli = (ROOT / 'tools/release/phase21_canon_package_sign_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.canon_package_sign_cli.v1',
+    'non_canonical_canon_package_signer',
+    'const SHA256_PATTERN = /^[a-f0-9]{64}$/;',
+    'package_sha256_invalid',
+    'signing_keys_must_remain_external_to_repository',
+]:
+    assert term in canon_package_sign_cli, f'Phase 21 canon package signer missing strict term: {term}'
+assert 'package_sha256: requiredString(parsed.package_sha256, "package_sha256").toLowerCase()' not in canon_package_sign_cli, 'Phase 21 canon package signer still lowercases manifest package hash evidence'
+
 phase12_chunk_streamer = (ROOT / 'engine/world-runtime/phase12_chunk_streamer_20260521.gd').read_text(encoding='utf-8')
 for term in [
     'streaming_stress_snapshot',

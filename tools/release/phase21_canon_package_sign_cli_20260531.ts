@@ -78,7 +78,7 @@ const USAGE = [
 ].join("\n");
 
 const SIGNATURE_PATH_PATTERN = /^release\/signatures\/[a-z0-9._/-]+\.sig$/i;
-const SHA256_PATTERN = /^[a-f0-9]{64}$/i;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
 export async function runPhase21CanonPackageSignCli(
   args: readonly string[],
@@ -231,7 +231,7 @@ function parseCanonPackageManifest(text: string): CanonPackageManifest {
     ruleset_version: requiredString(parsed.ruleset_version, "ruleset_version"),
     canon_status: requiredString(parsed.canon_status, "canon_status"),
     package_path: requiredString(parsed.package_path, "package_path"),
-    package_sha256: requiredString(parsed.package_sha256, "package_sha256").toLowerCase(),
+    package_sha256: requiredString(parsed.package_sha256, "package_sha256"),
   };
   if (!SHA256_PATTERN.test(manifest.package_sha256)) throw new Error("package_sha256_invalid");
   return manifest;
