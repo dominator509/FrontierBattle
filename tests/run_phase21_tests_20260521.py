@@ -1034,8 +1034,19 @@ for term in [
     'release_evidence_not_release_approval',
     'phase19_security_evidence_bound_to_release_manifest',
     'release_evidence_hash_invalid',
+    'computePhase21ReleaseExportManifestHash',
+    'release_manifest_hash_mismatch',
 ]:
     assert term in release_export_manifest, f'Phase 21 release export manifest missing security evidence term: {term}'
+
+release_manifest_sign_cli = (ROOT / 'tools/release/phase21_release_manifest_sign_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.release_manifest_sign_cli.v1',
+    'non_canonical_release_manifest_signer',
+    'release_manifest_signature_is_not_release_approval',
+    'signature_verification_failed',
+]:
+    assert term in release_manifest_sign_cli, f'Phase 21 release manifest signer missing term: {term}'
 
 signed_artifact_gate = (ROOT / 'tools/release/phase21_signed_artifact_evidence_gate_20260526.ts').read_text(encoding='utf-8')
 for term in [

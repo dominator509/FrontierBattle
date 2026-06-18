@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Release Manifest Hash Binding
+
+- Tightened `tools/release/phase21_release_export_signing_20260531.ts` so release manifest signing and verification recompute `manifestHash` from the manifest payload instead of trusting the JSON field supplied to the signing CLI.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so stale or forged release manifest hashes block local signing readiness before a signed release manifest artifact is emitted.
+- Remaining evidence gap after this pass: production signing-key custody, signed/platform-approved exports, notarization/store approval, public publication proof, external audit/legal/security/privacy approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 06 Local Canon Package Flow Hash Case Enforcement
 
 - Tightened `indexer/canon/phase06_local_canon_package_flow_20260525.ts` so the local Phase 06 content-addressed canon sync flow rejects uppercase manifest `package_sha256` evidence before CAS staging, indexer ingestion, or client verification.

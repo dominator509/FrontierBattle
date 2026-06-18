@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 21 Release Manifest Hash Binding
+- Hardened release manifest signing and verification so `manifestHash` is recomputed from the manifest payload instead of trusted from operator-supplied JSON.
+- Added Vitest and Phase 21 static coverage proving stale release manifest hashes block local signing before signed artifacts are emitted.
+- Preserved external boundaries for production signing-key custody, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 06 Local Canon Package Flow Hash Case Enforcement
 - Hardened the Phase 06 local canon package sync flow so manifest `package_sha256` evidence must already be raw lowercase 64-hex SHA-256 before local CAS staging or mirror ingestion.
 - Added Vitest plus Phase 06/21 static coverage proving uppercase Phase 06 package hashes block local sync readiness.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 21 Release Manifest Hash Binding
+- Tightened release manifest signing and verification so `manifestHash` is recomputed from the manifest payload before a local signed release manifest artifact can be emitted.
+- Extended Vitest plus Phase 21 static validation so stale or forged release manifest hashes block local signing readiness.
+- Preserved external evidence boundaries for production signing-key custody, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 06 Local Canon Package Flow Hash Case Enforcement
 - Tightened the TypeScript Phase 06 local canon package flow so uppercase manifest `package_sha256` evidence is rejected before local CAS staging and indexer sync.
 - Extended Vitest plus Phase 06/21 static validation so uppercase package hashes block local sync readiness instead of being normalized into mirror records.

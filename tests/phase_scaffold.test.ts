@@ -536,6 +536,7 @@ import {
 } from "../tools/settlement/phase21_settlement_validator_http_server_20260531";
 import {
   buildPhase21ReleaseExportManifest,
+  computePhase21ReleaseExportManifestHash,
   isPhase21ReleaseExportSigningCanonicalAuthority,
   signPhase21ReleaseExportManifest,
   verifyPhase21ReleaseExportManifestSignature,
@@ -12979,6 +12980,7 @@ describe("Phase scaffold authority boundaries", () => {
         manifestHash: manifest.manifestHash,
         verificationPassed: true,
       });
+      expect(manifest.manifestHash).toBe(computePhase21ReleaseExportManifestHash(manifest));
       expect(report.checks).toEqual([
         "manifest_loaded",
         "private_key_loaded_from_external_path",
@@ -12993,6 +12995,80 @@ describe("Phase scaffold authority boundaries", () => {
       expect(signatureFile.trim()).toBe(report.signedManifest?.signatureBase64);
       expect(persisted).toContain("phase21.release_manifest_sign_cli.v1");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 release manifest signing when the manifest hash is stale", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-sign-stale-hash-"));
+    const manifestPath = join(tempDir, "release-manifest.json");
+    const privateKeyPath = join(tempDir, "private-release-key.pem");
+    const publicKeyPath = join(tempDir, "public-release-key.pem");
+    const signedManifestOut = join(tempDir, "signed-release-manifest.json");
+    const signatureOut = join(tempDir, "frontierbattle-phase21-release.sig");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-stale-manifest-hash",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "stale-manifest-hash",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    try {
+      await writeFile(
+        manifestPath,
+        `${JSON.stringify({ ...manifest, manifestHash: `sha256:${"0".repeat(64)}` }, null, 2)}\n`,
+        "utf8",
+      );
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }).toString(), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }).toString(), "utf8");
+
+      const report = await runPhase21ReleaseManifestSignCli(
+        [
+          "--manifest",
+          manifestPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-phase21-release.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          signedManifestOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("signing_execution_failed:release_manifest_hash_mismatch");
+      expect(report.verificationPassed).toBe(false);
+      expect(report.signedManifest).toBeUndefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
