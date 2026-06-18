@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 13 Proposal Hash Case Enforcement
+- Hardened the Phase 13 governance proposal validator so content-package, manifest, and validation-report hashes must be lowercase `sha256:<64 hex>` evidence.
+- Added Vitest plus Phase 13/21 static coverage proving uppercase deterministic proposal hashes block local proposal-review readiness.
+- Preserved external boundaries for live governance submission, production signer custody, formal Governor/Timelock review, audits, legal/security/privacy approval, and on-chain activation.
+
 ## 2026-06-18 - Phase 21 Settlement Package Hash Case Enforcement
 - Hardened the Phase 21 on-chain settlement package builder so review-bound `sha256:<64 hex>` hashes reject uppercase characters before conversion to `SettlementRegistry` call arguments.
 - Added Vitest and Phase 21 static coverage proving uppercase result, post-state, ruleset, command-log, replay, and validator-evidence hashes block broadcast readiness.

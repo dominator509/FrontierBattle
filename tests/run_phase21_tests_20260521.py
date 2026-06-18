@@ -249,6 +249,8 @@ for term in [
     assert term in runtime_localization, f'runtime localization lookup missing term: {term}'
 
 phase13_proposal_validator = (ROOT / 'tools/proposal-builder/phase13_proposal_validator_20260521.ts').read_text(encoding='utf-8')
+assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in phase13_proposal_validator, 'Phase 13 governance proposal validator must require lowercase SHA-256 evidence'
+assert 'const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;' not in phase13_proposal_validator, 'Phase 13 governance proposal validator must not accept uppercase SHA-256 evidence'
 for term in [
     'computePhase13GovernanceProposalContentPackageHash',
     'computePhase13GovernanceProposalManifestHash',

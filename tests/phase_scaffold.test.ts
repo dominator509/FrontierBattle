@@ -1334,6 +1334,37 @@ describe("Phase scaffold authority boundaries", () => {
     );
   });
 
+  it("blocks Phase 13 governance proposals with uppercase deterministic evidence hashes", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const uppercaseProposal = {
+      ...proposal,
+      content_package_hash: uppercaseHash(computePhase13GovernanceProposalContentPackageHash(proposal)),
+      manifest_hashes: proposal.manifest_hashes.map((hash: string) => uppercaseHash(hash)),
+      validation_reports: Object.fromEntries(
+        Object.entries(proposal.validation_reports).map(([key, hash]) => [key, uppercaseHash(String(hash))]),
+      ),
+    };
+
+    const findings = validatePhase13Proposal(uppercaseProposal);
+    const packaged = packageProposal(uppercaseProposal);
+
+    expect(findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "PACKAGE_HASH", path: "/content_package_hash" }),
+        expect.objectContaining({ code: "MANIFEST_HASH", path: "/manifest_hashes/0" }),
+        expect.objectContaining({ code: "VALIDATION_REPORT_HASH", path: "/validation_reports/schema" }),
+      ]),
+    );
+    expect(packaged.status).toBe("blocked");
+    expect(packaged.blockers).toEqual(
+      expect.arrayContaining(["PACKAGE_HASH", "MANIFEST_HASH", "VALIDATION_REPORT_HASH"]),
+    );
+    expect(packaged.checks).not.toContain("governance_proposal_boundaries_valid");
+  });
+
   it("runs the Phase 13 governance proposal CLI and writes a review package", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase13-governance-proposal-"));
     try {

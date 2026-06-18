@@ -19,7 +19,7 @@ const allowedStatuses = new Set([
   "timelocked",
 ]);
 const forbiddenAtSubmission = new Set(["active", "paused", "deprecated", "superseded", "migrated", "active_canon"]);
-const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export interface Phase13ValidationFinding {
   severity: "error" | "warning";

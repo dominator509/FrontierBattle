@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 13 Proposal Hash Case Enforcement
+
+- Tightened `tools/proposal-builder/phase13_proposal_validator_20260521.ts` so governance proposal content-package, manifest, and validation-report hashes must be lowercase `sha256:<64 hex>` deterministic evidence before proposal-review packaging.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase13_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so uppercase deterministic Phase 13 proposal hashes block review readiness instead of passing local validation.
+- Remaining evidence gap after this pass: live governance submission execution, production signer custody, formal Governor/Timelock review, external audit, legal/security/privacy approval, and on-chain activation remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Settlement Package Hash Case Enforcement
 
 - Tightened `tools/settlement/phase21_on_chain_settlement_package_20260531.ts` so review-bound settlement hashes must be lowercase `sha256:<64 hex>` evidence before being converted into `SettlementRegistry.recordSettlement` `bytes32` call arguments.

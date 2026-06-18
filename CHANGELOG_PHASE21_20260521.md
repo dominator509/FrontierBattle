@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 13 Proposal Hash Case Enforcement
+- Tightened Phase 13 proposal-review evidence so uppercase content-package, manifest, and validation-report SHA-256 hashes no longer pass local governance proposal validation.
+- Extended Vitest plus Phase 13/21 static validation so uppercase deterministic proposal hashes block review packaging.
+- Preserved external evidence boundaries for live governance submission, production signer custody, formal Governor/Timelock review, audits, legal/security/privacy approval, and on-chain activation.
+
 ## 2026-06-18 - Phase 21 Settlement Package Hash Case Enforcement
 - Tightened Phase 21 settlement package review evidence so uppercase `sha256:<64 hex>` values no longer normalize into contract `bytes32` arguments.
 - Extended Vitest plus Phase 21 static validation so malformed settlement result, state, replay, and validator-evidence hashes block broadcast readiness.

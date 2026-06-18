@@ -93,6 +93,8 @@ assert "rollback_plan" in fixture and fixture["rollback_plan"]
 assert "risk_disclosures" in fixture and "no_active_canon_claim" in fixture["risk_disclosures"]
 
 validator = (ROOT / f"tools/proposal-builder/phase13_proposal_validator_{VER}.ts").read_text(encoding="utf-8")
+assert "const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;" in validator, "Phase 13 proposal validator must require lowercase SHA-256 evidence"
+assert "const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;" not in validator, "Phase 13 proposal validator must not accept uppercase SHA-256 evidence"
 for phrase in [
     "Ajv2020",
     "validatePhase13ProposalSchema",
