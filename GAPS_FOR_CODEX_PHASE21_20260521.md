@@ -7,6 +7,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase10_tests_20260521.py`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 10/11/21 validation require the deterministic hash helpers and tamper-blocker path alongside existing non-canonical gameplay, replay-review, reward-review, and progression-review checks.
 - Remaining evidence gap after this pass: final gameplay balance approval, deployed validator/indexer review, real multiplayer combat telemetry, production content QA, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Screenshot Attachment Metadata Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_screenshot_permission_cli_20260608.ts` so local screenshot-permission evidence no longer accepts arbitrary well-shaped attachment `contentHash` values; it now recomputes attachment metadata hashes from unsigned screenshot metadata and blocks `attachment_content_hash_mismatch` drift.
+- Refreshed `content/telemetry-fixtures/phase18_screenshot_permission_fixture_20260608.json` from placeholder repeated-character attachment hashes to deterministic metadata-only values for the local screenshot cases, without storing raw image bytes or claiming real platform capture evidence.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 18/21 validation require the deterministic attachment metadata hash helper and tamper-blocker path alongside consent, platform permission, redaction, metadata-only, and no-live-capture checks.
+- Remaining evidence gap after this pass: real platform screenshot permission APIs, real device prompt evidence, production attachment redaction review, deployed telemetry ingest/storage, and legal/privacy/security approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Playtest Balance Scenario Hash Enforcement
 
 - Tightened `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts` so the Phase 21 playtest balance validator no longer accepts any well-shaped `scenarioHash`; it now recomputes scenario hashes deterministically from unsigned origin/combat/RPG/world balance payloads and blocks `scenario_hash_mismatch` drift.

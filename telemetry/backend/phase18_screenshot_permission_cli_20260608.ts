@@ -121,6 +121,15 @@ const EXTERNAL_EVIDENCE_REQUIRED = [
   "legal_privacy_security_approval",
 ] as const;
 
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
+export function computePhase18ScreenshotAttachmentMetadataHash(
+  attachment: Phase18ScreenshotAttachmentMetadata,
+): string {
+  const { contentHash: _contentHash, ...unsignedAttachment } = attachment;
+  return stableHash(unsignedAttachment);
+}
+
 export function parsePhase18ScreenshotPermissionFixture(text: string): Phase18ScreenshotPermissionFixture {
   const parsed = JSON.parse(text) as Phase18ScreenshotPermissionFixture;
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -146,6 +155,7 @@ export function buildPhase18ScreenshotPermissionReport(
 
   const cases = Array.isArray(fixture.cases) ? fixture.cases : [];
   if (cases.length === 0) blockers.push("screenshot_permission_cases_missing");
+  for (const item of cases) validateScreenshotPermissionCaseAttachment(item, blockers);
 
   const actions = cases.map((item) => buildScreenshotPermissionAction(item, fixture.policy));
   for (const action of actions) {
@@ -248,6 +258,21 @@ export async function runPhase18ScreenshotPermissionCli(
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 screenshot permission failed: ${messageFromError(error)}\n`);
     return report;
+  }
+}
+
+function validateScreenshotPermissionCaseAttachment(
+  item: Phase18ScreenshotPermissionCase,
+  blockers: string[],
+): void {
+  if (!item.attachment) return;
+  const prefix = `screenshot_permission_case:${item.caseId || "missing_id"}`;
+  if (!SHA256_PATTERN.test(item.attachment.contentHash ?? "")) {
+    blockers.push(`${prefix}:attachment_content_hash_invalid`);
+    return;
+  }
+  if (item.attachment.contentHash !== computePhase18ScreenshotAttachmentMetadataHash(item.attachment)) {
+    blockers.push(`${prefix}:attachment_content_hash_mismatch`);
   }
 }
 

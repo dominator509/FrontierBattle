@@ -49,7 +49,7 @@
         "width": 1280,
         "height": 720,
         "imageBytesPresent": false,
-        "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "contentHash": "sha256:787e0b31a35b0470f1e95030f0b217fd9773e2844ed2eeda73ccab32c115bf3c"
       },
       "expectedDecision": "attach_redacted_metadata"
     },
@@ -101,7 +101,7 @@
         "width": 3840,
         "height": 2160,
         "imageBytesPresent": false,
-        "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        "contentHash": "sha256:412fdd76e60343b8146dc3456577b03e6e14e5676d5c7761179e587ff6e751fa"
       },
       "expectedDecision": "reject_screenshot_size"
     },
@@ -125,7 +125,7 @@
         "width": 1280,
         "height": 720,
         "imageBytesPresent": true,
-        "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        "contentHash": "sha256:8887380952fa10126a1886f7999fe54006199c20a5d96306f4648f66b016c010"
       },
       "expectedDecision": "reject_raw_image_bytes"
     },

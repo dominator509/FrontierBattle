@@ -261,6 +261,7 @@ import {
 } from "../telemetry/backend/phase18_retention_job_cli_20260608";
 import {
   buildPhase18ScreenshotPermissionReport,
+  computePhase18ScreenshotAttachmentMetadataHash,
   parsePhase18ScreenshotPermissionFixture,
   runPhase18ScreenshotPermissionCli,
   type Phase18ScreenshotPermissionFixture,
@@ -15375,6 +15376,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.screenshotPermissionHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("real_platform_screenshot_permission_api");
     expect(JSON.stringify(report)).not.toContain("imageBytes");
+    for (const screenshotCase of fixture.cases.filter((item) => item.attachment)) {
+      expect(screenshotCase.attachment?.contentHash).toBe(
+        computePhase18ScreenshotAttachmentMetadataHash(screenshotCase.attachment!),
+      );
+    }
   });
 
   it("blocks Phase 18 screenshot permission evidence on unsafe capture policy or expected drift", () => {
@@ -15412,6 +15418,24 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("screenshot_permission_expected_attached_drift");
     expect(report.blockers).toContain("screenshot_permission_expected_omitted_drift");
     expect(report.blockers).toContain("screenshot_permission_expected_rejected_drift");
+
+    const tamperedAttachmentHashReport = buildPhase18ScreenshotPermissionReport({
+      ...fixture,
+      cases: [
+        {
+          ...fixture.cases[0],
+          attachment: {
+            ...fixture.cases[0].attachment!,
+            contentHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          },
+        },
+        ...fixture.cases.slice(1),
+      ],
+    });
+    expect(tamperedAttachmentHashReport.status).toBe("blocked");
+    expect(tamperedAttachmentHashReport.blockers).toContain(
+      "screenshot_permission_case:screenshot-consented-redacted:attachment_content_hash_mismatch",
+    );
   });
 
   it("runs the Phase 18 screenshot permission CLI with metadata-only output", async () => {

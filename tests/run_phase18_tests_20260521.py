@@ -148,6 +148,8 @@ for marker in [
     "screenshot_permission_explicit_consent_required",
     "screenshot_permission_no_live_capture",
     "screenshot_permission_no_raw_image_storage",
+    "computePhase18ScreenshotAttachmentMetadataHash",
+    "attachment_content_hash_mismatch",
     "real_platform_screenshot_permission_api_required_for_release",
 ]:
     assert marker in screenshot_permission_cli, f"telemetry screenshot permission CLI missing marker {marker}"
