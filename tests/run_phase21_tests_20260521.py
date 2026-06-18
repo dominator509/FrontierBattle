@@ -1412,13 +1412,17 @@ for term in [
     'clientCanSettleLocation',
 ]:
     assert term in world_stress_matrix, f'world streaming stress matrix missing term: {term}'
+assert 'sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e' not in world_stress_matrix, 'world streaming stress matrix retains repeated generator input hash'
 
 world_stress_tool = (ROOT / 'tools/world/phase21_world_streaming_stress_matrix_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'PHASE21_REQUIRED_WORLD_STRESS_CASES',
     'PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS',
+    'computePhase21WorldStressGeneratorInputHash',
     'matrix_missing_required_stress_cases',
     'matrix_policy_allows_location_settlement',
+    'generator_input_hash_mismatch',
+    'generator_input_hash_verified',
     'stress_hash_mismatch',
     'anchor_projection_missing',
     'procedural_preview_warning_missing',

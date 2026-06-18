@@ -486,6 +486,7 @@ import {
 } from "../tools/world/phase21_world_settlement_handoff_20260527";
 import {
   computePhase21WorldStressCaseHash,
+  computePhase21WorldStressGeneratorInputHash,
   evaluatePhase21WorldStreamingStressMatrix,
   parsePhase21WorldStreamingStressMatrix,
   PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS,
@@ -4612,6 +4613,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(stressCase.expectedOutcomes).toContain("minimap_projection_stable");
       expect(stressCase.proceduralGenerator.authority).toBe("local_preview_only");
       expect(stressCase.proceduralGenerator.requiresCanonApproval).toBe(true);
+      expect(stressCase.proceduralGenerator.inputHash).toBe(computePhase21WorldStressGeneratorInputHash(stressCase));
       expect(stressCase.stressHash).toBe(computePhase21WorldStressCaseHash(stressCase));
       expect(readFileSync(stressCase.regionManifestRef, "utf8").length).toBeGreaterThan(0);
       expect(readFileSync(stressCase.chunkFixtureRef, "utf8").length).toBeGreaterThan(0);
@@ -4666,6 +4668,20 @@ describe("Phase scaffold authority boundaries", () => {
     const mismatchedHashReport = evaluatePhase21WorldStreamingStressMatrix(mismatchedHash);
     expect(mismatchedHashReport.status).toBe("blocked");
     expect(mismatchedHashReport.blockers).toContain("stress_case:anchor_dense_mobile_pathing:stress_hash_mismatch");
+
+    const mismatchedGeneratorInput = {
+      ...matrix,
+      stressCases: matrix.stressCases.map((item) =>
+        item.caseId === "procedural_seed_replay_stability"
+          ? { ...item, proceduralGenerator: { ...item.proceduralGenerator, seed: "drifted-seed" } }
+          : item,
+      ),
+    };
+    const mismatchedGeneratorInputReport = evaluatePhase21WorldStreamingStressMatrix(mismatchedGeneratorInput);
+    expect(mismatchedGeneratorInputReport.status).toBe("blocked");
+    expect(mismatchedGeneratorInputReport.blockers).toContain(
+      "stress_case:procedural_seed_replay_stability:generator_input_hash_mismatch",
+    );
   });
 
   it("runs the Phase 21 world streaming stress matrix CLI", async () => {

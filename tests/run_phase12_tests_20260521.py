@@ -147,6 +147,7 @@ for case in stress_matrix["stressCases"]:
     assert case["phase"] == "12", f"world stress case has wrong phase: {case['caseId']}"
     assert case["proceduralGenerator"]["authority"] == "local_preview_only", f"world stress generator is not preview-only: {case['caseId']}"
     assert case["proceduralGenerator"]["requiresCanonApproval"] is True, f"world stress generator missing canon approval boundary: {case['caseId']}"
+    assert case["proceduralGenerator"]["inputHash"] != "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e", f"world stress generator retains repeated input hash: {case['caseId']}"
     assert "anchor_projection_stable" in case["expectedOutcomes"], f"world stress case missing anchor projection evidence: {case['caseId']}"
     assert "minimap_projection_stable" in case["expectedOutcomes"], f"world stress case missing minimap projection evidence: {case['caseId']}"
     assert "client_cache_not_canonical" in case["warnings"], f"world stress case missing cache authority warning: {case['caseId']}"

@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 World Streaming Stress Generator Hash Enforcement
+
+- Tightened `tools/world/phase21_world_streaming_stress_matrix_20260606.ts` so Phase 21 world streaming stress cases no longer accept repeated or arbitrary well-shaped procedural generator input hashes; each case now recomputes a deterministic generator-input hash before the broader stress hash is evaluated.
+- Refreshed `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with distinct deterministic generator input hashes for each streaming/procedural stress case and refreshed the dependent stress hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 12/21 validation require the generator-input hash helper, mismatch blocker, verification marker, and stale repeated-hash removal.
+- Remaining evidence gap after this pass: real platform/device stress execution, production chunk streaming telemetry, deployed world-generation services, canonical region activation/indexer ingestion, content storage operations, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 12 Procedural Preview Generator Input Hash Enforcement
 
 - Tightened `tools/world/phase12_procedural_preview_generator_20260608.ts` so Phase 12 procedural preview plans no longer accept arbitrary well-shaped generator input hashes; the validator now recomputes a deterministic local hash from source refs, generator identity/version/seed, constraints, and expected output metadata.

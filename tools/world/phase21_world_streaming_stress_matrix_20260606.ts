@@ -85,6 +85,28 @@ export function computePhase21WorldStressCaseHash(item: Phase21WorldStressCase):
   return stableHash(unsignedCase);
 }
 
+export function computePhase21WorldStressGeneratorInputHash(item: Phase21WorldStressCase): string {
+  const { inputHash: _ignoredInputHash, ...generatorWithoutHash } = item.proceduralGenerator;
+  return stableHash({
+    schemaVersion: "phase21.world_streaming_stress_generator_input_hash.v1",
+    caseId: item.caseId,
+    phase: item.phase,
+    scenarioKind: item.scenarioKind,
+    regionManifestRef: item.regionManifestRef,
+    chunkFixtureRef: item.chunkFixtureRef,
+    loadedChunkCount: item.loadedChunkCount,
+    neighborDepth: item.neighborDepth,
+    tileCountPerChunk: item.tileCountPerChunk,
+    poiAnchorsPerChunk: item.poiAnchorsPerChunk,
+    encounterAnchorsPerChunk: item.encounterAnchorsPerChunk,
+    eventAnchorsPerChunk: item.eventAnchorsPerChunk,
+    minimapCellCount: item.minimapCellCount,
+    proceduralGenerator: generatorWithoutHash,
+    memoryEstimate: item.memoryEstimate,
+    expectedOutcomes: item.expectedOutcomes,
+  });
+}
+
 export interface Phase21WorldStreamingStressReport {
   schemaVersion: "phase21.world_streaming_stress_matrix_check.v1";
   authority: "non_canonical_world_streaming_stress_validator";
@@ -189,7 +211,7 @@ export function evaluatePhase21WorldStreamingStressMatrix(
       blockers.push(`${prefix}:minimap_cell_count_invalid`);
     }
     validateMemoryEstimate(item, blockers, prefix);
-    validateProceduralGenerator(item, blockers, prefix);
+    validateProceduralGenerator(item, blockers, checks, prefix);
     validateBudgetFit(item, budgetById, blockers, prefix);
     if (!item.expectedOutcomes?.includes("minimap_projection_stable")) blockers.push(`${prefix}:minimap_projection_missing`);
     if (!item.expectedOutcomes?.includes("anchor_projection_stable")) blockers.push(`${prefix}:anchor_projection_missing`);
@@ -298,7 +320,12 @@ function validateMemoryEstimate(item: Phase21WorldStressCase, blockers: string[]
   }
 }
 
-function validateProceduralGenerator(item: Phase21WorldStressCase, blockers: string[], prefix: string): void {
+function validateProceduralGenerator(
+  item: Phase21WorldStressCase,
+  blockers: string[],
+  checks: string[],
+  prefix: string,
+): void {
   const generator = item.proceduralGenerator;
   if (!generator || typeof generator !== "object") {
     blockers.push(`${prefix}:procedural_generator_missing`);
@@ -308,6 +335,11 @@ function validateProceduralGenerator(item: Phase21WorldStressCase, blockers: str
   if (!generator.generatorVersion?.trim()) blockers.push(`${prefix}:generator_version_missing`);
   if (!generator.seed?.trim()) blockers.push(`${prefix}:generator_seed_missing`);
   if (!SHA256_PATTERN.test(generator.inputHash ?? "")) blockers.push(`${prefix}:generator_input_hash_invalid`);
+  else if (generator.inputHash !== computePhase21WorldStressGeneratorInputHash(item)) {
+    blockers.push(`${prefix}:generator_input_hash_mismatch`);
+  } else {
+    checks.push(`${prefix}:generator_input_hash_verified`);
+  }
   if (generator.authority !== "local_preview_only") blockers.push(`${prefix}:generator_not_local_preview_only`);
   if (generator.requiresCanonApproval !== true) blockers.push(`${prefix}:generator_canon_approval_boundary_missing`);
 }

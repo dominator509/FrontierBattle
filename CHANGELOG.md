@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 21 World Streaming Stress Generator Hash Enforcement
+- Added deterministic procedural-generator input hash verification to the Phase 21 world streaming stress matrix validator.
+- Refreshed world streaming stress fixture generator hashes and dependent stress hashes so each stress case binds its own generator/workload metadata.
+- Extended Vitest and Phase 12/21 static validation while keeping device stress execution, deployed world services, canonical activation, storage operations, and approvals external.
+
 ## 2026-06-18 - Phase 12 Procedural Preview Generator Input Hash Enforcement
 - Added deterministic generator-input hash verification to the Phase 12 procedural preview generator.
 - Refreshed `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` away from the constructed `1200...20260608` hash.
