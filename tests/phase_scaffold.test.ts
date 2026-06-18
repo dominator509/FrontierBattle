@@ -179,6 +179,7 @@ import {
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
+  computePhase15TransportSimulationCaseHash,
   evaluatePhase15TransportSimulationMatrix,
   parsePhase15TransportSimulationMatrix,
   runPhase15TransportSimulationCli,
@@ -11142,6 +11143,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(lootable?.checks).toContain("settlement_quarantined_pending_replay_review");
     expect(hostile?.checks).toContain("replay_enforcement_gate_matches_expected");
     expect(hardcore?.checks).toContain("settlement_candidate_requires_validator_review");
+    for (const transportCase of matrix.cases) {
+      expect(transportCase.caseHash).toBe(computePhase15TransportSimulationCaseHash(transportCase));
+    }
     for (const caseReport of report.caseReports) {
       expect(caseReport.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(caseReport.transportTranscriptHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -11219,6 +11223,25 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("coop_latency_reconnect_replay:command_signature_verification_failed:alpha:1");
     expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
+  });
+
+  it("blocks Phase 15 transport simulation when authored case hashes drift", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      cases: matrix.cases.map((entry) =>
+        entry.caseId === "lootable_packet_loss_desync_repair_quarantine"
+          ? { ...entry, caseHash: "sha256:" + "0".repeat(64) }
+          : entry,
+      ),
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("lootable_packet_loss_desync_repair_quarantine:case_hash_mismatch");
+    expect(blocked.missingCapabilities).toEqual([]);
+    expect(blocked.canonicalAuthority).toBe(false);
+    expect(blocked.settlementAuthority).toBe(false);
   });
 
   it("builds Phase 15 transport replay storage handoff from a passed simulation report", () => {

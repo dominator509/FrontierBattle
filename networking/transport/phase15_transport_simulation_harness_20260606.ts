@@ -37,6 +37,7 @@ export interface Phase15TransportSimulationMatrix {
 
 export interface Phase15TransportSimulationCase {
   caseId: string;
+  caseHash: string;
   sessionConfig: Phase15SessionRuntimeConfig;
   transportProfile: {
     region: string;
@@ -60,6 +61,11 @@ export interface Phase15TransportSimulationCase {
     desyncDetectedBeforeRepair: boolean;
     settlementGate: "validator_review" | "quarantine" | "blocked" | "no_settlement";
   };
+}
+
+export function computePhase15TransportSimulationCaseHash(item: Phase15TransportSimulationCase): string {
+  const { caseHash: _caseHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
 }
 
 export interface Phase15TransportCommandFixture {
@@ -371,6 +377,8 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
 
 function validateCaseShape(item: Phase15TransportSimulationCase, blockers: string[]): void {
   if (!item.caseId?.trim()) blockers.push("case_id_missing");
+  if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push("case_hash_invalid");
+  else if (item.caseHash !== computePhase15TransportSimulationCaseHash(item)) blockers.push("case_hash_mismatch");
   if (!item.transportProfile.region?.trim()) blockers.push("transport_region_missing");
   if (!Number.isInteger(item.transportProfile.latencyMs) || item.transportProfile.latencyMs < 0) blockers.push("latency_invalid");
   if (!Number.isInteger(item.transportProfile.jitterMs) || item.transportProfile.jitterMs < 0) blockers.push("jitter_invalid");

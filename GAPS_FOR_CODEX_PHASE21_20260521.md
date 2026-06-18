@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Transport Simulation Case Hash Enforcement
+
+- Tightened `networking/transport/phase15_transport_simulation_harness_20260606.ts` so authored transport simulation cases no longer rely only on matrix-level hashing; each case now carries a deterministic `caseHash` recomputed from the unsigned reconnect, packet-loss, signature, replay, desync-repair, risk-workflow, and settlement-gate fixture payload.
+- Refreshed `content/network-fixtures/phase15_transport_simulation_matrix_20260606.json` with deterministic case hashes for co-op reconnect replay, lootable desync repair quarantine, hostile-zone expired reconnect quarantine, and hardcore strict-review cases.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation require the deterministic case-hash helper and `case_hash_mismatch` blocker alongside local Ed25519 command-signature verification, replay enforcement, packet-loss, reconnect, and desync-repair checks.
+- Remaining evidence gap after this pass: deployed relay/matchmaking, live transport storage, validator replay service, production anti-cheat enforcement, high-risk multiplayer load/desync tests, and settlement execution remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 19 Local Security Evidence Reference Hash Enforcement
 
 - Tightened `tools/security/phase19_local_security_evidence_package_20260606.ts` so local security evidence refs no longer accept arbitrary well-shaped `contentHash` values; the validator now recomputes each ref hash from unsigned evidence metadata and blocks `content_hash_mismatch` drift.

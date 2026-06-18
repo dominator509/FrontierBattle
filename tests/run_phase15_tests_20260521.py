@@ -131,6 +131,7 @@ assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in t
 assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
 assert all(case.get("participantPublicKeys") for case in transport_matrix["cases"]), "transport matrix missing participant public keys"
 assert all(command.get("commandSignature", {}).get("algorithm") == "ed25519_test_fixture" for case in transport_matrix["cases"] for command in case["commands"]), "transport commands missing local ed25519 signatures"
+assert all(case.get("caseHash", "").startswith("sha256:") for case in transport_matrix["cases"]), "transport matrix missing case hashes"
 
 wallet_auth_matrix = json.loads((ROOT / "content/network-fixtures/phase15_wallet_auth_challenge_20260608.json").read_text(encoding="utf-8"))
 assert wallet_auth_matrix["schemaVersion"] == "phase15.wallet_auth_challenge_matrix.v1"
@@ -238,6 +239,8 @@ for term in [
     "command_signature_verified",
     "command_signature_verification_failed",
     "phase15_runtime_command_without_signature",
+    "computePhase15TransportSimulationCaseHash",
+    "case_hash_mismatch",
     "deployed_relay_matchmaking_required_for_production",
     "settlementAuthority: false",
 ]:

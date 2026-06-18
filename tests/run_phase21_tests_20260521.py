@@ -1930,6 +1930,7 @@ for term in [
     'requiresCommandSignatureVerification',
     'participantPublicKeys',
     'commandSignature',
+    'caseHash',
     'ed25519_test_fixture',
     'clientCanSettleCanon',
     'hostile_zone_reconnect_expired_quarantine',
@@ -1950,6 +1951,8 @@ for term in [
     'command_signature_verified',
     'command_signature_verification_failed',
     'phase15_runtime_command_without_signature',
+    'computePhase15TransportSimulationCaseHash',
+    'case_hash_mismatch',
     'deployed_relay_matchmaking_required_for_production',
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'

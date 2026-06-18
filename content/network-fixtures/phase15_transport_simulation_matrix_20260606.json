@@ -149,7 +149,8 @@
         "reconnectAccepted": true,
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "validator_review"
-      }
+      },
+      "caseHash": "sha256:5db9bf606c6c8dcddd6d50322773fc5d843fa8ecdc89389b2a1e3b9571c9b51e"
     },
     {
       "caseId": "lootable_packet_loss_desync_repair_quarantine",
@@ -310,7 +311,8 @@
         "reconnectAccepted": true,
         "desyncDetectedBeforeRepair": true,
         "settlementGate": "quarantine"
-      }
+      },
+      "caseHash": "sha256:cfa8f6fab9f5b4e16973c054c22e371bae59a665b56221c01e224196e2fea635"
     },
     {
       "caseId": "hostile_zone_reconnect_expired_quarantine",
@@ -472,7 +474,8 @@
         "reconnectAccepted": false,
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "quarantine"
-      }
+      },
+      "caseHash": "sha256:5bbc6ea48d2147459d9704eeabd70994f244bd59ae3358aa816619b8c80d1444"
     },
     {
       "caseId": "hardcore_clean_strict_review",
@@ -621,7 +624,8 @@
         "reconnectAccepted": false,
         "desyncDetectedBeforeRepair": false,
         "settlementGate": "validator_review"
-      }
+      },
+      "caseHash": "sha256:87d4681d22fee598f596e77e1fd79c279587d67069424bfb68c07a7efa2c2b5f"
     }
   ]
 }
