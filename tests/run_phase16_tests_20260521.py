@@ -55,6 +55,27 @@ for term in ["replay validation", "high-risk session", "host manifest", "privacy
     assert term in security, f"hosting security model missing {term}"
 manifest_type = (ROOT / f"networking/hosting/phase16_host_node_manifest_{DATE}.ts").read_text(encoding="utf-8")
 assert "canonical_authority: false" in manifest_type
+for term in [
+    "computePhase16HostBuildHash",
+    "computePhase16HostContentMirrorHash",
+    "computePhase16HostSessionRulesetHash",
+    "computePhase16HostSessionManifestHash",
+    "computePhase16HostSessionCommandLogHash",
+    "computePhase16HostSessionCurrentStateHash",
+    "validatePhase16HostNodeManifestHashes",
+    "validatePhase16HostSessionCheckpointHashes",
+    "host_build_hash_mismatch",
+    "content_package_mirror_hash_mismatch",
+    "session_ruleset_hash_mismatch",
+    "session_manifest_hash_mismatch",
+    "session_command_log_hash_mismatch",
+    "session_current_state_hash_mismatch",
+]:
+    assert term in manifest_type, f"Phase 16 host manifest model missing {term}"
+discovery_service = (ROOT / f"networking/hosting/phase16_host_discovery_service_{DATE}.ts").read_text(encoding="utf-8")
+assert "host manifest is not discoverable" in discovery_service
+security_checks = (ROOT / f"networking/hosting/phase16_host_security_checks_{DATE}.ts").read_text(encoding="utf-8")
+assert "host manifest hash mismatch" in security_checks
 host_schema = json.loads((ROOT / f"content/schemas/host_node_manifest_phase16_{DATE}.schema.json").read_text(encoding="utf-8"))
 checkpoint_schema = json.loads((ROOT / f"content/schemas/host_session_checkpoint_phase16_{DATE}.schema.json").read_text(encoding="utf-8"))
 assert host_schema["properties"]["canonical_authority"]["const"] is False
@@ -68,6 +89,16 @@ assert host_fixture["canonical_authority"] is False
 assert host_fixture["migration_supported"] is True
 assert "high_risk_with_review" in host_fixture["supported_risk_tiers"]
 assert checkpoint_fixture["evidence_only"] is True and checkpoint_fixture["settlement_requires_validation"] is True
+for stale_hash in [
+    "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+]:
+    assert stale_hash not in json.dumps(host_fixture)
+    assert stale_hash not in json.dumps(checkpoint_fixture)
 trust_policy = (ROOT / "engine/hosting-runtime" / f"phase16_host_trust_policy_{DATE}.gd").read_text(encoding="utf-8")
 for term in ["canonical_authority", "high_risk", "trusted_for_high_risk_with_review"]:
     assert term in trust_policy, f"host trust policy missing {term}"

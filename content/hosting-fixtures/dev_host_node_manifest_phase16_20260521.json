@@ -2,7 +2,7 @@
   "schema_version": "phase16_20260521",
   "host_id": "dev-official-lightweight-host",
   "host_public_key": "dev_host_public_key_placeholder",
-  "build_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "build_hash": "sha256:bd389c1c6377e01e95bb6bbf8c0c02eff761d5c10654f73fdaa01bbe6560b373",
   "supported_protocol_version": "phase16_dev",
   "supported_session_types": [
     "co_op",
@@ -18,7 +18,7 @@
   ],
   "canonical_authority": false,
   "content_package_mirror_hashes": [
-    "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    "sha256:94260661db744f26a9ab0649d14704ac7592baab7276750c6ea869b433a17611"
   ],
   "uptime_reputation": 0.5,
   "migration_supported": true,

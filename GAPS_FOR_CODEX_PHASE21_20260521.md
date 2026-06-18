@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 16 Host Manifest And Checkpoint Hash Enforcement
+
+- Tightened `networking/hosting/phase16_host_node_manifest_20260521.ts` so dev host node manifests and host session checkpoints no longer accept arbitrary well-shaped build, mirror, ruleset, manifest, command-log, or state hashes; the module now recomputes deterministic local fixture hashes and reports named drift blockers.
+- Wired the host manifest hash validation into `networking/hosting/phase16_host_discovery_service_20260521.ts` and `networking/hosting/phase16_host_security_checks_20260521.ts` so shape-valid but hash-drifted hosts are not discoverable and fail boundary checks.
+- Refreshed `content/hosting-fixtures/dev_host_node_manifest_phase16_20260521.json` and `content/hosting-fixtures/dev_host_session_checkpoint_phase16_20260521.json` from repeated-character placeholder hashes to deterministic local evidence hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase16_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 16/21 validation require host/checkpoint hash helpers, stale placeholder removal, discovery rejection, and security-boundary blocker coverage.
+- Remaining evidence gap after this pass: deployed relay/matchmaking/host discovery, live host reputation feeds, production moderation, validator network review, privacy/legal/security approval, and real high-risk multiplayer tests remain external.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 18 Telemetry Context Manifest Hash Enforcement
 
 - Tightened `telemetry/backend/phase18_telemetry_ingest_api_20260521.ts` with deterministic telemetry context manifest hash helpers for canon/gui context metadata, excluding volatile crash-event fields so duplicate crash grouping remains stable.

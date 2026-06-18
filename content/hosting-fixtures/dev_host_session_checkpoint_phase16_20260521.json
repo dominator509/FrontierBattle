@@ -2,14 +2,14 @@
   "schema_version": "phase16_20260521",
   "session_id": "dev-session-phase16",
   "host_id": "dev-official-lightweight-host",
-  "ruleset_hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-  "manifest_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-  "command_log_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "ruleset_hash": "sha256:7490f67e877a7c7ebb66aad6f558f3199f488a228d70091aa3dd8f9b728905cf",
+  "manifest_hash": "sha256:b64a12da135cef8ecb780ae58e3bcda29b6a1ae7d7e0ff1069715d9e7f7f7d21",
+  "command_log_hash": "sha256:2b07f8cecd16e81b33f065545f7404ad4d28bc97812053c4c5deaafda2a27efe",
   "participant_commitments": [
     "wallet:dev-participant-1",
     "wallet:dev-participant-2"
   ],
-  "current_state_hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "current_state_hash": "sha256:f4f3e6e24ece8989de50e2e31482b4089beb92a9500237e11bf1c31e10f266f0",
   "previous_checkpoint_hash": "genesis",
   "block_reference": "base-sepolia-dev",
   "evidence_only": true,

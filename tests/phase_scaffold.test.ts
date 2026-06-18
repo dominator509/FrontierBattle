@@ -202,6 +202,18 @@ import {
   runPhase15WalletAuthChallengeCli,
 } from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
 import {
+  computePhase16HostBuildHash,
+  computePhase16HostContentMirrorHash,
+  computePhase16HostSessionCommandLogHash,
+  computePhase16HostSessionCurrentStateHash,
+  computePhase16HostSessionManifestHash,
+  computePhase16HostSessionRulesetHash,
+  validatePhase16HostNodeManifestHashes,
+  validatePhase16HostSessionCheckpointHashes,
+  type Phase16HostNodeManifest,
+  type Phase16HostSessionCheckpoint,
+} from "../networking/hosting/phase16_host_node_manifest_20260521";
+import {
   computePhase16HostAbuseReputationCaseHash,
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
@@ -213,6 +225,8 @@ import {
   buildPhase16HostDiscoveryHandoff,
   runPhase16HostDiscoveryHandoffCli,
 } from "../networking/hosting/phase16_host_discovery_handoff_cli_20260608";
+import { Phase16HostDiscoveryService } from "../networking/hosting/phase16_host_discovery_service_20260521";
+import { assertHostBoundary } from "../networking/hosting/phase16_host_security_checks_20260521";
 import {
   evaluatePhase21ManifestTrustBundle,
   parsePhase21ManifestTrustBundle,
@@ -11595,6 +11609,81 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("wallet-auth-report.json")).toContain("phase15.wallet_auth_challenge_report.v1");
     expect(writes.get("wallet-auth-report.json")).toContain("non_canonical_wallet_auth_challenge_rehearsal");
     expect(writes.get("wallet-auth-report.json")).toContain("productionAuthAuthority");
+  });
+
+  it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {
+    const hostManifest = JSON.parse(
+      readFileSync("content/hosting-fixtures/dev_host_node_manifest_phase16_20260521.json", "utf8"),
+    ) as Phase16HostNodeManifest;
+    const checkpoint = JSON.parse(
+      readFileSync("content/hosting-fixtures/dev_host_session_checkpoint_phase16_20260521.json", "utf8"),
+    ) as Phase16HostSessionCheckpoint;
+
+    expect(hostManifest.build_hash).toBe(computePhase16HostBuildHash(hostManifest));
+    expect(hostManifest.content_package_mirror_hashes?.[0]).toBe(computePhase16HostContentMirrorHash(hostManifest, 0));
+    expect(validatePhase16HostNodeManifestHashes(hostManifest)).toEqual([]);
+    expect(() => assertHostBoundary(hostManifest)).not.toThrow();
+    const discovery = new Phase16HostDiscoveryService();
+    discovery.registerHost(hostManifest);
+    expect(discovery.findHosts("co_op", "low_risk").map((host) => host.host_id)).toEqual([
+      "dev-official-lightweight-host",
+    ]);
+
+    expect(checkpoint.ruleset_hash).toBe(computePhase16HostSessionRulesetHash(checkpoint));
+    expect(checkpoint.manifest_hash).toBe(computePhase16HostSessionManifestHash(checkpoint));
+    expect(checkpoint.command_log_hash).toBe(computePhase16HostSessionCommandLogHash(checkpoint));
+    expect(checkpoint.current_state_hash).toBe(computePhase16HostSessionCurrentStateHash(checkpoint));
+    expect(validatePhase16HostSessionCheckpointHashes(checkpoint)).toEqual([]);
+
+    expect(
+      validatePhase16HostNodeManifestHashes({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("host_build_hash_mismatch");
+    expect(() =>
+      assertHostBoundary({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toThrow("host manifest hash mismatch");
+    expect(() =>
+      discovery.registerHost({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toThrow("host manifest is not discoverable");
+    expect(
+      validatePhase16HostNodeManifestHashes({
+        ...hostManifest,
+        content_package_mirror_hashes: ["sha256:" + "0".repeat(64)],
+      }),
+    ).toContain("content_package_mirror_hash_mismatch:0");
+
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        ruleset_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_ruleset_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        manifest_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_manifest_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        command_log_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_command_log_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        current_state_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_current_state_hash_mismatch");
   });
 
   it("validates Phase 16 host abuse and reputation decisions without live discovery authority", () => {

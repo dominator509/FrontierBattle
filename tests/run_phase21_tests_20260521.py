@@ -2095,6 +2095,30 @@ for term in [
 ]:
     assert term in phase10_validator_replay, f'Phase 15 Phase 10 validator replay harness missing term: {term}'
 
+phase16_host_manifest_model = (ROOT / 'networking/hosting/phase16_host_node_manifest_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase16HostBuildHash',
+    'computePhase16HostContentMirrorHash',
+    'computePhase16HostSessionRulesetHash',
+    'computePhase16HostSessionManifestHash',
+    'computePhase16HostSessionCommandLogHash',
+    'computePhase16HostSessionCurrentStateHash',
+    'validatePhase16HostNodeManifestHashes',
+    'validatePhase16HostSessionCheckpointHashes',
+    'host_build_hash_mismatch',
+    'content_package_mirror_hash_mismatch',
+    'session_ruleset_hash_mismatch',
+    'session_manifest_hash_mismatch',
+    'session_command_log_hash_mismatch',
+    'session_current_state_hash_mismatch',
+]:
+    assert term in phase16_host_manifest_model, f'Phase 16 host manifest model missing term: {term}'
+
+phase16_host_discovery_service = (ROOT / 'networking/hosting/phase16_host_discovery_service_20260521.ts').read_text(encoding='utf-8')
+assert 'host manifest is not discoverable' in phase16_host_discovery_service
+phase16_host_security_checks = (ROOT / 'networking/hosting/phase16_host_security_checks_20260521.ts').read_text(encoding='utf-8')
+assert 'host manifest hash mismatch' in phase16_host_security_checks
+
 hosting_adapter = (ROOT / 'engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd').read_text(encoding='utf-8')
 for term in [
     'phase16.hosting_session_adapter.v1',
