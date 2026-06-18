@@ -484,7 +484,9 @@ import {
 } from "../tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605";
 import {
   buildPhase21WorldSettlementHandoff,
+  computePhase21WorldSettlementHandoffHash,
   isPhase21WorldSettlementHandoffCanonicalAuthority,
+  isPhase21WorldSettlementHash,
   type Phase21WorldSettlementIntent,
 } from "../tools/world/phase21_world_settlement_handoff_20260527";
 import {
@@ -3509,9 +3511,11 @@ describe("Phase scaffold authority boundaries", () => {
         "land_claim_title_review_covered",
         "crafting_upgrade_economy_review_covered",
         "all_economy_title_handoffs_review_ready",
+        "economy_title_handoff_hashes_verified",
       ]),
     );
-    expect(report.caseReports.every((item) => item.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(report.caseReports.every((item) => isPhase21WorldSettlementHash(item.handoffHash))).toBe(true);
+    expect(report.caseReports.every((item) => item.checks.includes("phase21_world_settlement_handoff_hash_verified"))).toBe(true);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
@@ -12334,8 +12338,45 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(handoffs.every((handoff) => handoff.accepted)).toBe(true);
     expect(handoffs.every((handoff) => handoff.canonicalAuthority === false)).toBe(true);
-    expect(handoffs.every((handoff) => handoff.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(handoffs.every((handoff) => isPhase21WorldSettlementHash(handoff.handoffHash))).toBe(true);
+    expect(handoffs[0]!.handoffHash).toBe(
+      computePhase21WorldSettlementHandoffHash(
+        {
+          ...baseIntent,
+          action: "land_claim",
+          contentKind: "LandParcel",
+          titleKind: "LandDeed",
+        },
+        ["land_deed_title_review"],
+      ),
+    );
+    expect(handoffs.every((handoff) => handoff.checks.includes("validator_evidence_hash_verified"))).toBe(true);
     expect(isPhase21WorldSettlementHandoffCanonicalAuthority()).toBe(false);
+  });
+
+  it("rejects malformed Phase 21 world settlement validator evidence without verified checks", () => {
+    const handoff = buildPhase21WorldSettlementHandoff({
+      action: "land_claim",
+      actorId: "player-alpha",
+      zoneId: "zone-frontier-market",
+      contentKind: "LandParcel",
+      titleKind: "LandDeed",
+      canonRecordId: "record-frontier-unsafe",
+      manifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      proposedStateHash: "sha256:" + "d".repeat(64),
+      clientEvidenceHash: "sha256:" + "e".repeat(64),
+      validationEvidenceHash: "sha256:not-a-real-hash",
+      economySensitive: true,
+      ownershipSensitive: true,
+      clientRequestedCanonicalSettlement: false,
+    });
+
+    expect(handoff.accepted).toBe(false);
+    expect(handoff.blockers).toContain("validation_evidence_hash_invalid");
+    expect(handoff.checks).not.toContain("validator_evidence_hash_present");
+    expect(handoff.checks).not.toContain("validator_evidence_hash_verified");
   });
 
   it("blocks unsafe Phase 21 world settlement handoffs before protocol review", () => {

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 11 Economy Title Handoff Hash Verification
+
+- Tightened `tools/world/phase21_world_settlement_handoff_20260527.ts` and `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` so local economy/title review cases no longer treat a world-settlement handoff hash as valid by prefix; the matrix now recomputes each Phase 21 handoff hash from the settlement intent and expected targets before marking review readiness.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 11/21 validation cover strict world-settlement hash shape, recomputed handoff hash verification, mismatch blocker coverage, and malformed validator-evidence hashes not being counted as verified evidence.
+- Remaining evidence gap after this pass: real economy/title operator services, validator/indexer feeds, on-chain settlement/title execution, deployed marketplace/ownership persistence, production monitoring, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 12 Title Location Call Package Hash Verification
 
 - Tightened `tools/world/phase12_title_location_handoff_package_20260608.ts` so title-location governance call packages no longer pass with merely `sha256:`-prefixed package hashes; the packager now recomputes each unsigned call-package hash and blocks malformed or mismatched hashes.

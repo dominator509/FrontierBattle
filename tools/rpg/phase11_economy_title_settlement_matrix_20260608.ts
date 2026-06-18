@@ -3,6 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
   buildPhase21WorldSettlementHandoff,
+  computePhase21WorldSettlementHandoffHash,
+  isPhase21WorldSettlementHash,
   type Phase21WorldContentKind,
   type Phase21WorldSettlementAction,
   type Phase21WorldSettlementTarget,
@@ -158,6 +160,9 @@ export function evaluatePhase11EconomyTitleSettlementMatrix(
   if (caseReports.some((report) => report.settlementTargets.includes("land_deed_title_review"))) {
     checks.push("land_claim_title_review_covered");
   }
+  if (caseReports.length > 0 && caseReports.every((report) => report.checks.includes("phase21_world_settlement_handoff_hash_verified"))) {
+    checks.push("economy_title_handoff_hashes_verified");
+  }
 
   const uniqueBlockers = [...new Set([...blockers, ...caseReports.flatMap((report) => report.blockers)])];
   return {
@@ -249,7 +254,7 @@ function evaluateCase(
   if (!/^-?\d+$/.test(item.balanceDeltaPreview?.amount ?? "")) blockers.push(`${prefix}:balance_delta_amount_invalid`);
   if (item.clientRequestedCanonicalSettlement) blockers.push(`${prefix}:client_requested_canonical_settlement`);
 
-  const handoff = buildPhase21WorldSettlementHandoff({
+  const handoffIntent = {
     action: item.action,
     actorId: "phase11-economy-review-actor",
     zoneId: "phase11-economy-review-zone",
@@ -265,7 +270,8 @@ function evaluateCase(
     economySensitive: item.economySensitive,
     ownershipSensitive: item.ownershipSensitive,
     clientRequestedCanonicalSettlement: item.clientRequestedCanonicalSettlement,
-  });
+  };
+  const handoff = buildPhase21WorldSettlementHandoff(handoffIntent);
   for (const expected of item.expectedSettlementTargets ?? []) {
     if (!handoff.settlementTargets.includes(expected)) blockers.push(`${prefix}:expected_settlement_target_missing:${expected}`);
   }
@@ -274,7 +280,14 @@ function evaluateCase(
   }
   if (!handoff.accepted) blockers.push(`${prefix}:handoff_not_accepted`);
   if (handoff.canonicalAuthority !== false) blockers.push(`${prefix}:handoff_claims_canon_authority`);
-  if (!handoff.handoffHash.startsWith("sha256:")) blockers.push(`${prefix}:handoff_hash_invalid`);
+  const checks = [...handoff.checks];
+  if (!isPhase21WorldSettlementHash(handoff.handoffHash)) {
+    blockers.push(`${prefix}:handoff_hash_invalid`);
+  } else if (handoff.handoffHash !== computePhase21WorldSettlementHandoffHash(handoffIntent, handoff.settlementTargets)) {
+    blockers.push(`${prefix}:handoff_hash_mismatch`);
+  } else {
+    checks.push("phase21_world_settlement_handoff_hash_verified");
+  }
   matrixBlockers.push(...blockers);
   return {
     caseId: item.caseId,
@@ -283,7 +296,7 @@ function evaluateCase(
     settlementTargets: handoff.settlementTargets,
     handoffHash: handoff.handoffHash,
     blockers: [...new Set([...blockers, ...handoff.blockers])].sort(),
-    checks: handoff.checks,
+    checks: [...new Set(checks)].sort(),
   };
 }
 

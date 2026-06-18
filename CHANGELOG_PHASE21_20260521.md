@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 11 Economy Title Handoff Hash Verification
+- Added deterministic Phase 21 world-settlement handoff hash recomputation to the Phase 11 economy/title settlement matrix validator.
+- Hardened `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` so operator review readiness requires verified handoff hashes rather than `sha256:` prefix checks.
+- Preserved external boundaries for live economy/title operator services, validator/indexer feeds, on-chain settlement/title execution, deployed persistence, monitoring, and external approvals.
+
 ## 2026-06-18 - Phase 12 Title Location Call Package Hash Verification
 - Added deterministic call-package hash recomputation to `tools/world/phase12_title_location_handoff_package_20260608.ts`.
 - Hardened Phase 12 title-location governance handoff package validation so malformed or shape-valid forged package hashes are rejected before operator handoff.

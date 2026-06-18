@@ -1351,8 +1351,14 @@ for term in [
     'crafting_upgrade_economy_review_covered',
     'marketplace_and_shop_review_covered',
     'land_claim_title_review_covered',
+    'computePhase21WorldSettlementHandoffHash',
+    'isPhase21WorldSettlementHash',
+    'economy_title_handoff_hashes_verified',
+    'phase21_world_settlement_handoff_hash_verified',
+    'handoff_hash_mismatch',
 ]:
     assert term in economy_title_tool, f'economy title settlement validator missing term: {term}'
+assert '.startsWith("sha256:")' not in economy_title_tool, 'economy title settlement validator still uses prefix-only handoff hash validation'
 
 economy_operation_handoff = (ROOT / 'tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
