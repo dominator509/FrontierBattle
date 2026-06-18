@@ -1777,6 +1777,8 @@ for term in [
     'non_canonical_crash_symbol_evidence_validator',
     'source_map_missing',
     'symbol_artifact_missing',
+    'symbol_artifact_hash_mismatch',
+    'source_map_metadata_hash_mismatch',
     'policy_allows_client_raw_stack_symbolication',
     'production_symbol_upload_service_required',
 ]:
@@ -1831,6 +1833,16 @@ for term in [
     'real_symbol_upload_and_symbolication',
 ]:
     assert term in admin_dashboard_cli, f'Phase 18 admin dashboard CLI missing term: {term}'
+
+admin_dashboard_model = (ROOT / 'telemetry/backend/phase18_admin_dashboard_model_20260521.ts').read_text(encoding='utf-8').lower()
+for term in [
+    'computephase18telemetrysymbolartifacthash',
+    'computephase18telemetrysymbolsourcemaphash',
+    'admin_dashboard_symbol_artifact_invalid',
+    'artifact_hash_mismatch',
+    'source_map_hash_mismatch',
+]:
+    assert term in admin_dashboard_model, f'Phase 18 admin dashboard model missing term: {term}'
 
 admin_dashboard_fixture = (ROOT / 'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

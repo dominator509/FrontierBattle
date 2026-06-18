@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Admin Dashboard Symbol Artifact Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_admin_dashboard_model_20260521.ts` and `telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts` so local telemetry admin dashboard and crash-symbol evidence artifacts no longer count as ready merely because their hashes have a `sha256:` prefix; uploaded artifact and source-map references now use deterministic metadata hashes and block mismatches.
+- Refreshed `content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json` and `content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json` from repeated-character placeholder hashes to deterministic symbol source-map and artifact reference hashes for the local fixtures.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 18/21 validation require the deterministic symbol hash helpers and tamper-blocker paths alongside existing role, raw-message, privacy queue, crash-symbol, non-canonical, and non-settlement checks.
+- Remaining evidence gap after this pass: real source-map/symbol upload, live production symbolication, hosted telemetry admin UI, production identity provider, deployed telemetry ingest/storage, retention jobs, and legal/privacy/security approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Phase 10 Validator Replay Case Hash Enforcement
 
 - Tightened `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts` so Phase 10 combat command replay cases now carry deterministic `caseHash` values recomputed from unsigned selection, movement, targeting, status, objective, retreat, nonlethal, reward-review, and expected settlement-gate payloads.

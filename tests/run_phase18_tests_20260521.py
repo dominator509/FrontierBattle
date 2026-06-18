@@ -90,9 +90,14 @@ for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
 dashboard = (ROOT / "telemetry/backend/phase18_admin_dashboard_model_20260521.ts").read_text(encoding="utf-8").lower()
 for marker in [
     "non_canonical_telemetry_admin_dashboard",
+    "computephase18telemetrysymbolartifacthash",
+    "computephase18telemetrysymbolsourcemaphash",
     "admin_dashboard_public_role_forbidden",
     "admin_dashboard_raw_messages_forbidden",
     "admin_dashboard_symbol_artifact_missing",
+    "admin_dashboard_symbol_artifact_invalid",
+    "artifact_hash_mismatch",
+    "source_map_hash_mismatch",
     "admin_dashboard_privacy_request_blocked",
     "settlementauthority: false",
 ]:
@@ -204,6 +209,8 @@ for marker in [
     "non_canonical_crash_symbol_evidence_validator",
     "source_map_missing",
     "symbol_artifact_missing",
+    "symbol_artifact_hash_mismatch",
+    "source_map_metadata_hash_mismatch",
     "production_symbol_upload_service_required",
 ]:
     assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"

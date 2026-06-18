@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export interface Phase18TelemetryDashboardFilter {
   severity?: string;
   classification?: string;
@@ -35,6 +37,25 @@ export interface Phase18TelemetrySymbolArtifact {
   artifactHash: string;
   sourceMapHash?: string;
   uploaded: boolean;
+}
+
+export function computePhase18TelemetrySymbolSourceMapHash(artifact: Phase18TelemetrySymbolArtifact): string {
+  return stableHash({
+    schemaVersion: "phase18.telemetry_symbol_source_map_ref.v1",
+    appVersion: artifact.appVersion,
+    platform: artifact.platform,
+    uploaded: artifact.uploaded,
+  });
+}
+
+export function computePhase18TelemetrySymbolArtifactHash(artifact: Phase18TelemetrySymbolArtifact): string {
+  return stableHash({
+    schemaVersion: "phase18.telemetry_symbol_artifact_ref.v1",
+    appVersion: artifact.appVersion,
+    platform: artifact.platform,
+    sourceMapHash: artifact.sourceMapHash,
+    uploaded: artifact.uploaded,
+  });
 }
 
 export interface Phase18TelemetryPrivacyRequestQueueItem {
@@ -76,6 +97,7 @@ export interface Phase18TelemetryAdminDashboardView {
     ready: boolean;
     uploadedArtifactCount: number;
     missingVersions: string[];
+    invalidArtifacts: string[];
   };
   privacyRequestQueue: {
     readyCount: number;
@@ -120,7 +142,10 @@ export function buildPhase18TelemetryAdminDashboardView(
 
   const symbolCoverage = buildSymbolCoverage(visibleGroups, input.symbolArtifacts);
   if (symbolCoverage.ready) checks.push("admin_dashboard_symbol_artifacts_ready");
-  else blockers.push(...symbolCoverage.missingVersions.map((version) => `admin_dashboard_symbol_artifact_missing:${version}`));
+  else {
+    blockers.push(...symbolCoverage.missingVersions.map((version) => `admin_dashboard_symbol_artifact_missing:${version}`));
+    blockers.push(...symbolCoverage.invalidArtifacts.map((reason) => `admin_dashboard_symbol_artifact_invalid:${reason}`));
+  }
 
   const privacyRequestQueue = {
     readyCount: input.privacyRequests.filter((request) => request.status === "ready_for_processing").length,
@@ -160,13 +185,50 @@ function buildSymbolCoverage(
   const requiredVersions = [...new Set(groups.flatMap((group) => group.affectedVersions))].sort();
   const uploadedVersions = new Set(
     artifacts
-      .filter((artifact) => artifact.uploaded && artifact.artifactHash.startsWith("sha256:"))
+      .filter((artifact) => artifact.uploaded && validateSymbolArtifact(artifact).length === 0)
       .map((artifact) => artifact.appVersion),
   );
   const missingVersions = requiredVersions.filter((version) => !uploadedVersions.has(version));
+  const invalidArtifacts = artifacts.flatMap((artifact) => validateSymbolArtifact(artifact));
   return {
-    ready: missingVersions.length === 0,
+    ready: missingVersions.length === 0 && invalidArtifacts.length === 0,
     uploadedArtifactCount: uploadedVersions.size,
     missingVersions,
+    invalidArtifacts,
   };
+}
+
+function validateSymbolArtifact(artifact: Phase18TelemetrySymbolArtifact): string[] {
+  const reasons: string[] = [];
+  const prefix = `${artifact.appVersion || "missing_version"}:${artifact.platform || "missing_platform"}`;
+  if (!artifact.uploaded) return reasons;
+  if (!/^sha256:[a-f0-9]{64}$/.test(artifact.artifactHash ?? "")) {
+    reasons.push(`${prefix}:artifact_hash_invalid`);
+  } else if (artifact.artifactHash !== computePhase18TelemetrySymbolArtifactHash(artifact)) {
+    reasons.push(`${prefix}:artifact_hash_mismatch`);
+  }
+  if (artifact.sourceMapHash !== undefined) {
+    if (!/^sha256:[a-f0-9]{64}$/.test(artifact.sourceMapHash)) {
+      reasons.push(`${prefix}:source_map_hash_invalid`);
+    } else if (artifact.sourceMapHash !== computePhase18TelemetrySymbolSourceMapHash(artifact)) {
+      reasons.push(`${prefix}:source_map_hash_mismatch`);
+    }
+  }
+  return reasons;
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
 }

@@ -232,6 +232,7 @@ function emptyDashboardView(): Phase18TelemetryAdminDashboardView {
       ready: false,
       uploadedArtifactCount: 0,
       missingVersions: [],
+      invalidArtifacts: [],
     },
     privacyRequestQueue: {
       readyCount: 0,

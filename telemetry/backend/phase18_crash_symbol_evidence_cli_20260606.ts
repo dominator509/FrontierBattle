@@ -3,6 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
   buildPhase18TelemetryAdminDashboardView,
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
   type Phase18GroupedCrashSummary,
   type Phase18TelemetryAdminDashboardView,
   type Phase18TelemetrySymbolArtifact,
@@ -141,6 +143,10 @@ export function evaluatePhase18CrashSymbolEvidence(
       blockers.push(`symbol_artifact_not_uploaded:${target}`);
     } else if (!SHA256_PATTERN.test(symbol.artifactHash) || !SHA256_PATTERN.test(symbol.sourceMapHash ?? "")) {
       blockers.push(`symbol_artifact_hash_invalid:${target}`);
+    } else if (symbol.sourceMapHash !== computePhase18TelemetrySymbolSourceMapHash(symbol)) {
+      blockers.push(`symbol_artifact_source_map_hash_mismatch:${target}`);
+    } else if (symbol.artifactHash !== computePhase18TelemetrySymbolArtifactHash(symbol)) {
+      blockers.push(`symbol_artifact_hash_mismatch:${target}`);
     } else {
       checks.push(`symbol_artifact_ready:${target}`);
     }
@@ -152,6 +158,17 @@ export function evaluatePhase18CrashSymbolEvidence(
       blockers.push(`source_map_not_uploaded:${target}`);
     } else if (!SHA256_PATTERN.test(sourceMap.sourceMapHash) || !SHA256_PATTERN.test(sourceMap.bundleHash)) {
       blockers.push(`source_map_hash_invalid:${target}`);
+    } else if (
+      sourceMap.sourceMapHash !==
+      computePhase18TelemetrySymbolSourceMapHash({
+        appVersion: sourceMap.appVersion,
+        platform: sourceMap.platform,
+        artifactHash: "",
+        sourceMapHash: sourceMap.sourceMapHash,
+        uploaded: sourceMap.uploaded,
+      })
+    ) {
+      blockers.push(`source_map_metadata_hash_mismatch:${target}`);
     } else if (symbol?.sourceMapHash && symbol.sourceMapHash !== sourceMap.sourceMapHash) {
       blockers.push(`source_map_symbol_hash_mismatch:${target}`);
     } else {

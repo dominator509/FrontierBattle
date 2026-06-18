@@ -225,6 +225,8 @@ import {
 } from "../telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525";
 import {
   buildPhase18TelemetryAdminDashboardView,
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
   isPhase18TelemetryAdminDashboardCanonicalAuthority,
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import {
@@ -14829,6 +14831,16 @@ describe("Phase scaffold authority boundaries", () => {
   });
 
   it("builds a Phase 18 telemetry privacy admin dashboard view with symbol and privacy queues", () => {
+    const symbolArtifact = {
+      appVersion: "0.0.0-phase21",
+      platform: "windows",
+      artifactHash: "",
+      sourceMapHash: "",
+      uploaded: true,
+    };
+    symbolArtifact.sourceMapHash = computePhase18TelemetrySymbolSourceMapHash(symbolArtifact);
+    symbolArtifact.artifactHash = computePhase18TelemetrySymbolArtifactHash(symbolArtifact);
+
     const view = buildPhase18TelemetryAdminDashboardView({
       groupedCrashes: [
         {
@@ -14858,15 +14870,7 @@ describe("Phase scaffold authority boundaries", () => {
         allowAttachmentMetadata: true,
         allowPrivacyRequestActions: true,
       },
-      symbolArtifacts: [
-        {
-          appVersion: "0.0.0-phase21",
-          platform: "windows",
-          artifactHash: "sha256:" + "1".repeat(64),
-          sourceMapHash: "sha256:" + "2".repeat(64),
-          uploaded: true,
-        },
-      ],
+      symbolArtifacts: [symbolArtifact],
       privacyRequests: [
         {
           requestId: "privacy-export-1",
@@ -14905,6 +14909,7 @@ describe("Phase scaffold authority boundaries", () => {
         ready: true,
         uploadedArtifactCount: 1,
         missingVersions: [],
+        invalidArtifacts: [],
       },
       privacyRequestQueue: {
         readyCount: 1,
@@ -14917,6 +14922,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(view.checks).toContain("admin_dashboard_access_logged");
     expect(view.checks).toContain("admin_dashboard_symbol_artifacts_ready");
     expect(view.checks).toContain("admin_dashboard_privacy_queue_visible");
+    expect(symbolArtifact.sourceMapHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(symbolArtifact.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
   it("blocks unsafe Phase 18 telemetry privacy admin dashboard access and missing symbols", () => {
@@ -14969,6 +14976,10 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    for (const artifact of fixture.symbolArtifacts) {
+      expect(artifact.sourceMapHash).toBe(computePhase18TelemetrySymbolSourceMapHash(artifact));
+      expect(artifact.artifactHash).toBe(computePhase18TelemetrySymbolArtifactHash(artifact));
+    }
     const report = buildPhase18AdminDashboardCliReport(fixture);
 
     expect(report).toMatchObject({
@@ -14996,6 +15007,38 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
     expect(report.externalEvidenceRequired).toContain("real_symbol_upload_and_symbolication");
+  });
+
+  it("blocks Phase 18 admin dashboard reports with tampered symbol artifact hashes", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    const tampered: Phase18AdminDashboardFixture = {
+      ...fixture,
+      symbolArtifacts: fixture.symbolArtifacts.map((artifact, index) =>
+        index === 0
+          ? {
+              ...artifact,
+              artifactHash: "sha256:" + "0".repeat(64),
+            }
+          : artifact,
+      ),
+    };
+    const report = buildPhase18AdminDashboardCliReport(tampered);
+
+    expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBeUndefined();
+    expect(report.dashboardView.symbolCoverage.ready).toBe(false);
+    expect(report.dashboardView.symbolCoverage.invalidArtifacts).toContain(
+      "0.0.0-phase21:windows-dev:artifact_hash_mismatch",
+    );
+    expect(report.blockers).toContain(
+      "admin_dashboard_symbol_artifact_invalid:0.0.0-phase21:windows-dev:artifact_hash_mismatch",
+    );
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.settlementAuthority).toBe(false);
   });
 
   it("blocks Phase 18 admin dashboard reports with unsafe access policy or blocked privacy queue", () => {
@@ -15607,6 +15650,10 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const evidence = parsePhase18CrashSymbolEvidenceInput(fixtureText);
+    for (const artifact of evidence.symbolArtifacts) {
+      expect(artifact.sourceMapHash).toBe(computePhase18TelemetrySymbolSourceMapHash(artifact));
+      expect(artifact.artifactHash).toBe(computePhase18TelemetrySymbolArtifactHash(artifact));
+    }
     const report = evaluatePhase18CrashSymbolEvidence(evidence);
 
     expect(report).toMatchObject({
