@@ -1733,8 +1733,10 @@ for term in [
     'map_risk_warning_positive_case_present',
     'quest_reward_authority_boundary_preserved',
     'item_balance_shape_cases_passed',
+    'computePhase17BlockedModuleContentHash',
     'computePhase17EditorFixtureHash',
     'project_fixture_hash_mismatch',
+    'editor_fixture_content_hash_mismatch',
     'editor_fixture_hash_mismatch',
     'editor_fixture_executable_script_forbidden',
 ]:

@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 17 Editor Blocked Module Content Hash Enforcement
+
+- Tightened `tools/editor/phase17_editor_fixture_library_20260606.ts` so blocked creator/editor module fixtures no longer accept arbitrary well-shaped `contentHash` values; each blocked module content reference now recomputes a deterministic metadata hash before the broader fixture hash is evaluated.
+- Refreshed `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` from repeated-character blocked-module content hashes to deterministic content reference hashes and refreshed the dependent blocked-module fixture hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 17/21 validation require the blocked-module content hash helper and tamper blocker alongside existing editor surface, schema, executable-script, authority-claim, non-canonical, and fixture-hash checks.
+- Remaining evidence gap after this pass: real creator marketplace deployment, hosted content moderation/review services, production content-addressed storage, legal/IP review, governance activation, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 18 Admin Dashboard Symbol Artifact Hash Enforcement
 
 - Tightened `telemetry/backend/phase18_admin_dashboard_model_20260521.ts` and `telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts` so local telemetry admin dashboard and crash-symbol evidence artifacts no longer count as ready merely because their hashes have a `sha256:` prefix; uploaded artifact and source-map references now use deterministic metadata hashes and block mismatches.

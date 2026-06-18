@@ -392,12 +392,16 @@ function evaluateBlockedModuleFixture(fixture: Phase17BlockedModuleFixture): Pha
   if (fixture.canonicalAuthority) actualBlockers.push("editor_fixture_claims_canonical_authority");
   if (fixture.settlementAuthority) actualBlockers.push("editor_fixture_claims_settlement_authority");
   if (!SHA256_PATTERN.test(fixture.contentHash)) actualBlockers.push("editor_fixture_content_hash_invalid");
+  else if (fixture.contentHash !== computePhase17BlockedModuleContentHash(fixture)) {
+    actualBlockers.push("editor_fixture_content_hash_mismatch");
+  }
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) actualBlockers.push("editor_fixture_hash_invalid");
   else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) actualBlockers.push("editor_fixture_hash_mismatch");
   const missingExpected = fixture.expectedBlockers.filter((blocker) => !actualBlockers.includes(blocker));
   const blockers = missingExpected.map((blocker) => `blocked_module_expected_blocker_missing:${blocker}`);
   for (const integrityBlocker of [
     "editor_fixture_content_hash_invalid",
+    "editor_fixture_content_hash_mismatch",
     "editor_fixture_hash_invalid",
     "editor_fixture_hash_mismatch",
   ]) {
@@ -415,6 +419,19 @@ function stableHash(value: unknown): string {
 export function computePhase17EditorFixtureHash(fixture: Phase17HashableEditorFixture): string {
   const { fixtureHash: _fixtureHash, ...unsignedFixture } = fixture;
   return stableHash(unsignedFixture);
+}
+
+export function computePhase17BlockedModuleContentHash(fixture: Phase17BlockedModuleFixture): string {
+  return stableHash({
+    schemaVersion: "phase17.blocked_module_content_ref.v1",
+    caseId: fixture.caseId,
+    moduleType: fixture.moduleType,
+    moduleId: fixture.moduleId,
+    executableScript: fixture.executableScript,
+    canonicalAuthority: fixture.canonicalAuthority,
+    settlementAuthority: fixture.settlementAuthority,
+    expectedBlockers: fixture.expectedBlockers,
+  });
 }
 
 function stableStringify(value: unknown): string {

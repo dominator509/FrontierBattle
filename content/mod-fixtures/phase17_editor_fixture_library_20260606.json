@@ -144,23 +144,23 @@
       "caseId": "script_module_rejected",
       "moduleType": "script",
       "moduleId": "creator_script_attempt",
-      "contentHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "contentHash": "sha256:18987eed5755af9dd66a58208565d4d42a78626b3600f59316fa388916319e5b",
       "executableScript": true,
       "canonicalAuthority": false,
       "settlementAuthority": false,
       "expectedBlockers": ["editor_fixture_executable_script_forbidden"],
-      "fixtureHash": "sha256:9361fb5404238213846b77dd973b9c7681afea19031e2b70652dad3ec55e435d"
+      "fixtureHash": "sha256:39da4d21288aeb41568b4be4fab747f01f65a9db21aef9063dda4273fadc2367"
     },
     {
       "caseId": "authority_claim_rejected",
       "moduleType": "quest",
       "moduleId": "creator_authority_attempt",
-      "contentHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "contentHash": "sha256:2593baa31333831e777df753aef0b356dace7abad7efd99a3c3c66e51747810a",
       "executableScript": false,
       "canonicalAuthority": true,
       "settlementAuthority": true,
       "expectedBlockers": ["editor_fixture_claims_canonical_authority", "editor_fixture_claims_settlement_authority"],
-      "fixtureHash": "sha256:ca970899b8b4b656defcf4d4bd5844357c5a8032c769d791f95b632d134c7ad9"
+      "fixtureHash": "sha256:28db8d3fbf2e25c7cc4ae8fa7ff3304adc6444181ed3a2c96e3c1c5b22ef8a88"
     }
   ]
 }
