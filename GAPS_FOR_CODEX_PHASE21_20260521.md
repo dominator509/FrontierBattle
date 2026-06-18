@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 17 Asset Reference Hash Shape Enforcement
+
+- Tightened `tools/content-validator/phase17_asset_reference_validator_20260521.ts` so creator proposal-safe asset references no longer pass with arbitrary nonempty `contentHash` values; references now require a nonblank asset id, original/licensed status, and full `sha256:<64 lowercase hex>` content hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 17/21 validation cover malformed-but-prefixed licensed asset hashes being rejected before proposal-review readiness.
+- Remaining evidence gap after this pass: durable production content-addressed storage, live asset gateway/CDN integrity, hosted moderation/legal/IP review, governance activation, marketplace publishing, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 08 Manifest Hash Shape Enforcement
 
 - Tightened `indexer/cache/phase08_verified_universe_cache_20260521.ts`, `indexer/persistence/phase08_verified_record_store_20260523.ts`, `indexer/persistence/phase08_file_verified_record_store_20260523.ts`, `indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts`, and `indexer/persistence/phase08_postgres_database_dry_run_20260524.ts` so rebuildable Phase 08 mirror/cache/dry-run paths no longer accept merely `sha256:`-prefixed manifest hashes; they now require full `sha256:<64 lowercase hex>` values before persistence or probe writes.

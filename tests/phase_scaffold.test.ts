@@ -5293,6 +5293,20 @@ describe("Phase scaffold authority boundaries", () => {
     expect(driftedModuleReport.status).toBe("blocked");
     expect(driftedModuleReport.blockers).toContain("creator_module_content_hash_mismatch:dev-private-test-map");
     expect(driftedModuleReport.checks).not.toContain("creator_content_module_hashes_verified");
+
+    const malformedAssetReferenceReport = evaluatePhase17CreatorContentReadiness({
+      contentPack,
+      manifest,
+      assetManifest,
+      assetReferences: [
+        ...assetReferences,
+        { assetId: "bad-but-licensed-asset", contentHash: "sha256:not-a-64-byte-lowercase-hex-hash", licenseStatus: "licensed" },
+      ],
+      validationReport,
+    });
+    expect(malformedAssetReferenceReport.status).toBe("blocked");
+    expect(malformedAssetReferenceReport.blockers).toContain("unsafe_creator_asset_reference:bad-but-licensed-asset");
+    expect(malformedAssetReferenceReport.checks).not.toContain("creator_asset_references_proposal_safe");
   });
 
   it("blocks Phase 17 creator content on unsafe assets, hash drift, or self-activation", () => {

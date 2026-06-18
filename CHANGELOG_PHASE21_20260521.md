@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 17 Asset Reference Hash Shape Enforcement
+- Hardened `tools/content-validator/phase17_asset_reference_validator_20260521.ts` so proposal-safe creator asset references require full `sha256:<64 lowercase hex>` content hashes rather than arbitrary nonempty strings.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` to cover malformed licensed asset reference hashes before proposal-review readiness.
+- Preserved external boundaries for production CAS/CDN storage, hosted moderation/legal/IP review, governance activation, marketplace publishing, signed exports, and platform approvals.
+
 ## 2026-06-18 - Phase 08 Manifest Hash Shape Enforcement
 - Hardened Phase 08 verified-record cache, in-memory/file stores, Postgres writer, and database dry-run probe validation so malformed `sha256:`-prefixed manifest hashes are rejected before mirror persistence or transaction opening.
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase08_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` with regression/static coverage for the strict manifest-hash helper.

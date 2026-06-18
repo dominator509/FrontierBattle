@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 17 Asset Reference Hash Shape Enforcement
+- Hardened Phase 17 creator asset reference proposal-safety checks so arbitrary nonempty content hashes no longer pass as safe assets.
+- Added regression/static coverage requiring full `sha256:<64 lowercase hex>` content hashes for original/licensed asset references.
+- Preserved the creator/content authority boundary: local checks still do not claim production storage, moderation/legal/IP approval, governance activation, marketplace publishing, or platform approval.
+
 ## 2026-06-18 - Phase 08 Manifest Hash Shape Enforcement
 - Hardened Phase 08 verified-record cache, memory/file stores, Postgres writer, and Postgres database dry-run probe validation from prefix-only manifest hash checks to full `sha256:<64 lowercase hex>` checks.
 - Added regression coverage for malformed-but-prefixed manifest hash rejection before cache writes, mirror persistence, Postgres transactions, and database dry-run transactions.

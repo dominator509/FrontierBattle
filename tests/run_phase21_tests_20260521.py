@@ -1812,6 +1812,15 @@ for term in [
 ]:
     assert term in content_validator, f'creator content validator missing term: {term}'
 
+asset_reference_validator = (ROOT / 'tools/content-validator/phase17_asset_reference_validator_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'SHA256_CONTENT_HASH_PATTERN',
+    'assetReferenceHasValidContentHash',
+    'sha256:[a-f0-9]{64}',
+    'asset.assetId.trim()',
+]:
+    assert term in asset_reference_validator, f'asset reference validator missing strict hash term: {term}'
+
 creator_pack_fixture = (ROOT / 'content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json').read_text(encoding='utf-8')
 creator_report_fixture = (ROOT / 'content/mod-fixtures/dev_content_validation_report_phase17_20260521.json').read_text(encoding='utf-8')
 creator_view = (ROOT / 'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd').read_text(encoding='utf-8')

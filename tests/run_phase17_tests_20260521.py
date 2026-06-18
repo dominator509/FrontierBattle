@@ -60,6 +60,14 @@ for phrase in ["Easy creation. Hard canonization.", "LOCAL / NON-CANONICAL CONTE
 
 validator = (ROOT / f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts").read_text(encoding="utf-8")
 assert "validateCanonBoundary" in validator and "declaresNoCanonicalEffect" in validator
+asset_reference_validator = (ROOT / f"tools/content-validator/phase17_asset_reference_validator_{DATE}.ts").read_text(encoding="utf-8")
+for phrase in [
+    "SHA256_CONTENT_HASH_PATTERN",
+    "assetReferenceHasValidContentHash",
+    "sha256:[a-f0-9]{64}",
+    "asset.assetId.trim()",
+]:
+    assert phrase in asset_reference_validator, f"asset reference validator missing strict hash term {phrase}"
 creator_cli = (ROOT / "tools/content-validator/phase17_creator_content_cli_20260606.ts").read_text(encoding="utf-8")
 for phrase in [
     "phase17.creator_content_cli.v1",
