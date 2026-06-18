@@ -22,6 +22,13 @@
 - Internal executable update: editor fixture library validation now runs through AJV JSON-schema checks and is included in schema fixture matrix coverage.
 - Documentation action: this section now serves as the active handoff point for gap reconciliation review; historical file sections remain read-only provenance.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 11 Progression Edge Fixture Hash Enforcement
+
+- Tightened `tools/rpg/phase11_progression_edge_matrix_20260606.ts` so the Phase 11 RPG progression edge validator no longer accepts any well-shaped `fixtureHash`; it now recomputes XP edge case and build-legality case fixture hashes deterministically from unsigned payload content and blocks `fixture_hash_mismatch` drift.
+- Refreshed `content/rpg-fixtures/phase11_progression_edge_matrix_20260606.json` from placeholder repeated-character hashes to real deterministic hashes for all XP edge and build-legality cases.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helpers and mismatch blocker path in addition to existing non-canonical RPG progression, XP clamp/cap, reward-review, and build-legality checks.
+- Remaining evidence gap after this pass: final RPG balance signoff, live validator/indexer reward review, production economy settlement, real gameplay telemetry, platform QA, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Phase 16 Host Abuse Case Hash Enforcement
 
 - Tightened `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts` so the Phase 16 host abuse/reputation validator no longer accepts any well-shaped `caseHash`; it now recomputes each host-abuse case hash deterministically from the unsigned fixture payload and blocks `case_hash_mismatch` drift.

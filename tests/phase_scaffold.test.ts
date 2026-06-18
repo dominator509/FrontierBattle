@@ -448,6 +448,8 @@ import {
   runPhase21WorldStreamingStressMatrixCli,
 } from "../tools/world/phase21_world_streaming_stress_matrix_20260606";
 import {
+  computePhase11BuildLegalityCaseFixtureHash,
+  computePhase11XpEdgeCaseFixtureHash,
   evaluatePhase11ProgressionEdgeMatrix,
   parsePhase11ProgressionEdgeMatrix,
   PHASE11_PROGRESSION_EDGE_MATRIX_PATH,
@@ -2961,6 +2963,12 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("build_legality_allowed_case_present");
     expect(report.checks).toContain("build_legality_blocked_case_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const edgeCase of matrix.xpEdgeCases) {
+      expect(edgeCase.fixtureHash).toBe(computePhase11XpEdgeCaseFixtureHash(edgeCase));
+    }
+    for (const buildCase of matrix.buildLegalityCases) {
+      expect(buildCase.fixtureHash).toBe(computePhase11BuildLegalityCaseFixtureHash(buildCase));
+    }
     expect(report.xpResults.find((item) => item.caseId === "exact_level_two_threshold")).toMatchObject({
       afterXp: 400,
       afterLevel: 2,
@@ -2999,6 +3007,27 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("xp_formula_drift");
     expect(report.blockers).toContain("matrix_missing_required_xp_edge_cases");
     expect(report.missingXpEdgeCaseIds).toContain("max_level_cap_holds");
+
+    const tamperedHashReport = evaluatePhase11ProgressionEdgeMatrix({
+      ...matrix,
+      xpEdgeCases: [
+        {
+          ...matrix.xpEdgeCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.xpEdgeCases.slice(1),
+      ],
+      buildLegalityCases: [
+        {
+          ...matrix.buildLegalityCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.buildLegalityCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("xp_case:negative_total_clamps_to_level_one:fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("build_case:human_engineer_systems_allowed:fixture_hash_mismatch");
 
     const tempDir = await mkdtemp(join(tmpdir(), "phase11-progression-edge-"));
     try {

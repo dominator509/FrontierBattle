@@ -167,6 +167,9 @@ export function evaluatePhase11ProgressionEdgeMatrix(
     if (!Number.isInteger(edgeCase.currentXp)) blockers.push(`${prefix}:current_xp_invalid`);
     if (!Number.isInteger(edgeCase.delta)) blockers.push(`${prefix}:delta_invalid`);
     if (!SHA256_PATTERN.test(edgeCase.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (edgeCase.fixtureHash !== computePhase11XpEdgeCaseFixtureHash(edgeCase)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
   for (const result of xpResults) {
     if (!result.passed) blockers.push(`xp_case_failed:${result.caseId}:${result.errors.join("|")}`);
@@ -190,6 +193,9 @@ export function evaluatePhase11ProgressionEdgeMatrix(
       blockers.push(`${prefix}:validator_reward_review_missing`);
     }
     if (!SHA256_PATTERN.test(buildCase.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (buildCase.fixtureHash !== computePhase11BuildLegalityCaseFixtureHash(buildCase)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
   for (const result of buildResults) {
     if (!result.passed) blockers.push(`build_case_failed:${result.caseId}:${result.errors.join("|")}`);
@@ -341,6 +347,16 @@ function parseArgs(argv: string[]): { matrixPath?: string; outPath?: string; pre
     }
   }
   return parsed;
+}
+
+export function computePhase11XpEdgeCaseFixtureHash(edgeCase: Phase11XpEdgeCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedEdgeCase } = edgeCase;
+  return stableHash(unsignedEdgeCase);
+}
+
+export function computePhase11BuildLegalityCaseFixtureHash(buildCase: Phase11BuildLegalityCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedBuildCase } = buildCase;
+  return stableHash(unsignedBuildCase);
 }
 
 function stableHash(value: unknown): string {

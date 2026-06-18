@@ -137,6 +137,9 @@ for marker in [
     "matrix_missing_required_xp_edge_cases",
     "xp_negative_values_clamped",
     "xp_max_level_cap_enforced",
+    "computePhase11XpEdgeCaseFixtureHash",
+    "computePhase11BuildLegalityCaseFixtureHash",
+    "fixture_hash_mismatch",
     "build_case_failed",
     "build_legality_blocked_case_present",
 ]:

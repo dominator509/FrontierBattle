@@ -27,7 +27,7 @@
       "expectedAfterXp": 0,
       "expectedAfterLevel": 1,
       "expectedLevelsGained": 0,
-      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "fixtureHash": "sha256:02d0b92afcb695c8ba88c005757669ff7d9852ca1d7df0477dc75eae8eba75b7"
     },
     {
       "caseId": "below_threshold_stays_level_one",
@@ -37,7 +37,7 @@
       "expectedAfterXp": 399,
       "expectedAfterLevel": 1,
       "expectedLevelsGained": 0,
-      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "fixtureHash": "sha256:c7abbfd171a9803a5958a86b9ca1396e121eb97f2b5dd2ee1aa38055eea8e6d7"
     },
     {
       "caseId": "exact_level_two_threshold",
@@ -47,7 +47,7 @@
       "expectedAfterXp": 400,
       "expectedAfterLevel": 2,
       "expectedLevelsGained": 1,
-      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "fixtureHash": "sha256:1e9ffad2c56ad35f46be4e5ec541c4b82cf2894955e9262fb81e3430366496a3"
     },
     {
       "caseId": "multi_level_gain_is_bounded_candidate",
@@ -57,7 +57,7 @@
       "expectedAfterXp": 1000,
       "expectedAfterLevel": 3,
       "expectedLevelsGained": 2,
-      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "fixtureHash": "sha256:d7ba9a51caa15f17050df64fc5a56094f850a7aead719ec898eaeddaa6dd7220"
     },
     {
       "caseId": "negative_delta_never_underflows",
@@ -67,7 +67,7 @@
       "expectedAfterXp": 0,
       "expectedAfterLevel": 1,
       "expectedLevelsGained": 0,
-      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "fixtureHash": "sha256:a1fd96ccf19ec05faf4cebd7068e2474d62259dd80670110b91c6c13b2a2b4e8"
     },
     {
       "caseId": "max_level_cap_holds",
@@ -77,7 +77,7 @@
       "expectedAfterXp": 1099999,
       "expectedAfterLevel": 20,
       "expectedLevelsGained": 0,
-      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "fixtureHash": "sha256:f85afada8d23b81703bbb628413126514d5042df1f76445ec73c71a1f0c53a57"
     }
   ],
   "buildLegalityCases": [
@@ -101,7 +101,7 @@
       "skillTrees": ["systems"],
       "expectedLegality": "allowed",
       "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
-      "fixtureHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      "fixtureHash": "sha256:852f8d57c725be5bcc95177d84b1edc50f80905b75d511a9ada29effb6efd611"
     },
     {
       "caseId": "species_mismatch_blocked",
@@ -124,7 +124,7 @@
       "expectedLegality": "blocked",
       "expectedErrors": ["species_definition_mismatch"],
       "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
-      "fixtureHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      "fixtureHash": "sha256:33cca5d971bcab9123aca17031e9d242f28bd09383cb17d3c45c5609812884e0"
     },
     {
       "caseId": "skill_tree_not_allowed_blocked",
@@ -147,7 +147,7 @@
       "expectedLegality": "blocked",
       "expectedErrors": ["skill_tree_not_allowed:psionics"],
       "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
-      "fixtureHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      "fixtureHash": "sha256:fe52e5ef451f7a6f58dcd52147f9f0a6539337dcea3f7acb18303ea55d1adecd"
     },
     {
       "caseId": "species_equipment_tag_restricted",
@@ -170,7 +170,7 @@
       "expectedLegality": "blocked",
       "expectedErrors": ["equipment_tag_not_allowed:heavy_melee"],
       "reviewRequirements": ["indexer_review_for_progression", "validator_review_for_rewards"],
-      "fixtureHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "fixtureHash": "sha256:48f114f11d30198b2970fe7ebff643df6875289124f263fc0554d0bd9ee3b9ef"
     }
   ]
 }

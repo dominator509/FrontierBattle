@@ -1175,6 +1175,9 @@ for term in [
     'xp_formula_drift',
     'xp_negative_values_clamped',
     'xp_max_level_cap_enforced',
+    'computePhase11XpEdgeCaseFixtureHash',
+    'computePhase11BuildLegalityCaseFixtureHash',
+    'fixture_hash_mismatch',
     'build_legality_blocked_case_present',
 ]:
     assert term in progression_edge_tool, f'progression edge validator missing term: {term}'
