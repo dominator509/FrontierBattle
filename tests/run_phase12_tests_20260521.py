@@ -190,9 +190,11 @@ for case in content_breadth["cases"]:
 content_tool = (ROOT / "tools/world/phase12_region_content_breadth_matrix_20260606.ts").read_text(encoding="utf-8")
 for marker in [
     "PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES",
+    "computePhase12RegionContentHash",
     "phase12.region_content_breadth_matrix_check.v1",
     "matrix_missing_required_category_cases",
     "matrix_policy_allows_client_location_settlement",
+    "content_hash_mismatch",
     "ship_layout_type_mismatch",
 ]:
     assert marker in content_tool, f"Phase 12 content breadth validator missing marker: {marker}"

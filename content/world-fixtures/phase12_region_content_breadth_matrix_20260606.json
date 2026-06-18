@@ -48,7 +48,7 @@
       "encounterAnchors": ["first_conflict_training_lane"],
       "mapEvents": ["notice_board_update"],
       "memoryEstimateBytes": 24576,
-      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "contentHash": "sha256:f1e31c5ffde1cdd8eabf596c929a8892e2489677778976bfc3650cf7db42eda3"
     },
     {
       "caseId": "hostile_wilderness_poi_encounter_mix",
@@ -69,7 +69,7 @@
       "encounterAnchors": ["raider_patrol", "nonlethal_capture_tutorial"],
       "mapEvents": ["dust_storm_visibility_drop"],
       "memoryEstimateBytes": 32768,
-      "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "contentHash": "sha256:3861f5dd2a44b9a309fdc0e8491223afdfa4dcf3b60e5915d9c229eb1ea04b92"
     },
     {
       "caseId": "dungeon_threshold_multilevel_preview",
@@ -90,7 +90,7 @@
       "encounterAnchors": ["blocked_terrain_tutorial", "status_effect_warning_room"],
       "mapEvents": ["door_unlock_preview"],
       "memoryEstimateBytes": 40960,
-      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "contentHash": "sha256:71a5430ff947769db8b3c6d6fe61a37926354a6bd2a72450f683fa20524ef2a2"
     },
     {
       "caseId": "player_base_layout_storage_boundaries",
@@ -111,7 +111,7 @@
       "encounterAnchors": ["base_defense_preview"],
       "mapEvents": ["storage_access_preview"],
       "memoryEstimateBytes": 28672,
-      "contentHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "contentHash": "sha256:273581b946c6fa9a1b73af3bc5e0e29ea98306befa0354fa87cc760f0166d705"
     },
     {
       "caseId": "ship_layout_transit_and_docking",
@@ -132,7 +132,7 @@
       "encounterAnchors": ["boarding_interdiction_preview"],
       "mapEvents": ["dock_departure_preview"],
       "memoryEstimateBytes": 36864,
-      "contentHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "contentHash": "sha256:6297c08eba9b13123a72ca218a5cad1bff015014cd2f9b36402618899b41d4ac"
     }
   ]
 }

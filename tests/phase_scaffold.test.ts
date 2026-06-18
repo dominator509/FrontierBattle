@@ -70,6 +70,7 @@ import {
   runPhase10DeathWorkflowMatrixCli,
 } from "../tools/combat/phase10_death_workflow_matrix_20260608";
 import {
+  computePhase12RegionContentHash,
   evaluatePhase12RegionContentBreadthMatrix,
   parsePhase12RegionContentBreadthMatrix,
   PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH,
@@ -3798,6 +3799,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(contentCase.mapEvents.length).toBeGreaterThan(0);
       expect(contentCase.memoryEstimateBytes).toBeGreaterThan(0);
       expect(contentCase.contentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(contentCase.contentHash).toBe(computePhase12RegionContentHash(contentCase));
     }
   });
 
@@ -3845,6 +3847,18 @@ describe("Phase scaffold authority boundaries", () => {
         "region_content_case:terrain_biome_safe_town_grid:memory_estimate_invalid",
         "region_content_case:terrain_biome_safe_town_grid:content_hash_invalid",
       ]),
+    );
+
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases = mismatchedHashMatrix.cases.map((entry: { caseId: string; contentHash: string }) =>
+      entry.caseId === "ship_layout_transit_and_docking"
+        ? { ...entry, contentHash: "sha256:" + "f".repeat(64) }
+        : entry,
+    );
+    const mismatchedHashReport = evaluatePhase12RegionContentBreadthMatrix(mismatchedHashMatrix);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "region_content_case:ship_layout_transit_and_docking:content_hash_mismatch",
     );
   });
 

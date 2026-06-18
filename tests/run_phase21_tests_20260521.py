@@ -1421,10 +1421,12 @@ for term in [
 region_content_tool = (ROOT / 'tools/world/phase12_region_content_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'PHASE12_REQUIRED_REGION_CONTENT_CATEGORIES',
+    'computePhase12RegionContentHash',
     'phase12.region_content_breadth_matrix_check.v1',
     'non_canonical_phase12_region_content_breadth_validator',
     'matrix_missing_required_category_cases',
     'matrix_policy_allows_client_location_settlement',
+    'content_hash_mismatch',
 ]:
     assert term in region_content_tool, f'Phase 12 region content breadth validator missing term: {term}'
 

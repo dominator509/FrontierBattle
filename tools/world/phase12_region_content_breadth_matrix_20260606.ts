@@ -64,6 +64,11 @@ export interface Phase12RegionContentCase {
   contentHash: string;
 }
 
+export function computePhase12RegionContentHash(item: Phase12RegionContentCase): string {
+  const { contentHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase12RegionContentBreadthReport {
   schemaVersion: "phase12.region_content_breadth_matrix_check.v1";
   authority: "non_canonical_phase12_region_content_breadth_validator";
@@ -178,6 +183,10 @@ export function evaluatePhase12RegionContentBreadthMatrix(
       blockers.push(`${prefix}:memory_estimate_invalid`);
     }
     if (!SHA256_PATTERN.test(item.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else {
+      const expectedContentHash = computePhase12RegionContentHash(item);
+      if (item.contentHash !== expectedContentHash) blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     if (item.categories?.includes("dungeon_format") && item.layoutProfile?.layoutType !== "dungeon") {
       blockers.push(`${prefix}:dungeon_layout_type_mismatch`);
     }
