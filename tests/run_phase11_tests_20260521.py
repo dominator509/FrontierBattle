@@ -94,11 +94,11 @@ allowed = set(progression_schema["properties"]["authority_classification"]["enum
 if fixture.get("authority_classification") not in allowed:
     errors.append("progression fixture has invalid authority classification")
 for key in ["source_event_hash","before_state_hash","after_state_hash_candidate","result_hash"]:
-    if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(fixture.get(key,""))):
-        errors.append(f"progression fixture {key} must be content-addressed sha256")
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", str(fixture.get(key,""))):
+        errors.append(f"progression fixture {key} must be lowercase content-addressed sha256")
 char_fixture = json.loads((ROOT/f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json").read_text())
-if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash",""))):
-    errors.append("character fixture build_hash must be content-addressed sha256")
+if not re.fullmatch(r"sha256:[a-f0-9]{64}", str(char_fixture.get("build_hash",""))):
+    errors.append("character fixture build_hash must be lowercase content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
 schema_fixture_matrix_tool = (ROOT/"tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
@@ -304,15 +304,24 @@ for marker in [
     if marker not in economy_operation_handoff:
         errors.append(f"economy operation handoff missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
+exported_review_handoff = (ROOT/"apps/godot-client/project/src/exported_runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",
     "requires_validator_review",
     "requires_indexer_review",
     "client_can_apply_official_progression",
     "client_requested_settlement_forbidden",
+    "is_lower_hex",
 ]:
     if marker not in review_handoff:
         errors.append(f"progression review handoff missing marker: {marker}")
+    if marker not in exported_review_handoff:
+        errors.append(f"exported progression review handoff missing marker: {marker}")
+for stale in ["is_upper_hex", "code >= 65", "code <= 70"]:
+    if stale in review_handoff:
+        errors.append(f"progression review handoff still accepts uppercase hash term: {stale}")
+    if stale in exported_review_handoff:
+        errors.append(f"exported progression review handoff still accepts uppercase hash term: {stale}")
 progression_view = (ROOT/"apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd").read_text(encoding="utf-8")
 if "build_validator_indexer_review_handoff" not in progression_view:
     errors.append("mounted Phase 11 progression view missing validator/indexer review handoff")

@@ -1987,6 +1987,18 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(review_handoff.get("requires_validator_review") == true, "RPG review handoff requires validator review")
 	_expect(review_handoff.get("requires_indexer_review") == true, "RPG review handoff requires indexer review")
 	_expect(review_handoff.get("client_can_apply_official_progression") == false, "RPG review handoff blocks client official progression")
+	var uppercase_progression := formatted.duplicate(true)
+	uppercase_progression["source_event_hash"] = "sha256:" + "A".repeat(64)
+	var uppercase_review = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
+		uppercase_progression,
+		{
+			"session_evidence_hash": "sha256:" + "1".repeat(64),
+			"command_log_hash": "sha256:" + "2".repeat(64),
+			"replay_hash": "sha256:" + "3".repeat(64)
+		}
+	)
+	_expect(not uppercase_review.get("ok", true), "RPG review handoff rejects uppercase progression hashes")
+	_expect(uppercase_review.get("errors", []).has("invalid_hash:source_event_hash"), "RPG review handoff reports uppercase source hash as invalid")
 	var unsafe_review = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
 		{"schema_version": "progression_result_phase11_20260521", "authority_classification": "local_only", "source_event_hash": "bad"},
 		{"settlement_requested_by_client": true}

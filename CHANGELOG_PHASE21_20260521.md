@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 11 Progression Review Handoff Hash Case Enforcement
+- Hardened the engine and exported-runtime Phase 11 progression review handoff helpers so review-bound progression hashes reject uppercase SHA-256 characters.
+- Extended Godot scaffold tests plus Phase 11/21 static validation for uppercase progression hash rejection and exported helper parity.
+- Preserved external evidence boundaries for live validator/indexer reward review, production progression settlement, real telemetry, signed exports, and approvals.
+
 ## 2026-06-18 - Godot Runtime Strict SHA-256 Input Validation
 - Added strict lowercase SHA-256 input helpers to the Phase 17 local mod loader, Phase 17 creator proposal view, and Phase 16 hosting session adapter.
 - Extended Godot scaffold tests plus Phase 16/17/21 static validation so malformed or uppercase hash-shaped creator/mod/hosting inputs block local readiness instead of reaching review-ready reports.

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 11 Progression Review Handoff Hash Case Enforcement
+
+- Tightened `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` and the exported Web helper copy at `apps/godot-client/project/src/exported_runtime/phase11_progression_review_handoff_20260521.gd` so progression review handoff hashes require lowercase `sha256:<64 hex>` values instead of accepting uppercase SHA-256 characters.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so headless Godot plus static Phase 11/21 validation reject uppercase progression source hashes and catch drift between engine/exported review helpers.
+- Remaining evidence gap after this pass: live validator/indexer reward review, production progression settlement, real gameplay telemetry, final RPG balance approval, platform QA, signed exports, and legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Godot Runtime Strict SHA-256 Input Validation
 
 - Tightened `engine/mod-runtime/phase17_local_mod_loader_20260521.gd`, `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd`, and `engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd` so local Godot creator/mod/hosting validator inputs now require full lowercase `sha256:<64 hex>` hashes instead of prefix-only or length-only acceptance.

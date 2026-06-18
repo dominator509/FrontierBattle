@@ -1259,6 +1259,22 @@ for term in [
 ]:
     assert term in rpg_balance_tool, f'RPG balance validator missing term: {term}'
 
+phase11_review_handoff = (ROOT / 'engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd').read_text(encoding='utf-8')
+phase11_exported_review_handoff = (ROOT / 'apps/godot-client/project/src/exported_runtime/phase11_progression_review_handoff_20260521.gd').read_text(encoding='utf-8')
+for term in [
+    'PROGRESSION_REVIEW_HANDOFF_ONLY',
+    'requires_validator_review',
+    'requires_indexer_review',
+    'client_can_apply_official_progression',
+    'client_requested_settlement_forbidden',
+    'is_lower_hex',
+]:
+    assert term in phase11_review_handoff, f'Phase 11 progression review handoff missing term: {term}'
+    assert term in phase11_exported_review_handoff, f'exported Phase 11 progression review handoff missing term: {term}'
+for stale in ['is_upper_hex', 'code >= 65', 'code <= 70']:
+    assert stale not in phase11_review_handoff, f'Phase 11 progression review handoff still accepts uppercase hash term: {stale}'
+    assert stale not in phase11_exported_review_handoff, f'exported Phase 11 progression review handoff still accepts uppercase hash term: {stale}'
+
 species_readiness_manifest = (ROOT / 'content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json').read_text(encoding='utf-8')
 for term in [
     'phase11.species_readiness_manifest.v1',
