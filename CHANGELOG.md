@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 12 Title Location Call Package Hash Verification
+- Added deterministic call-package hash recomputation to the Phase 12 title-location governance handoff packager.
+- Hardened package validation so shape-valid forged or malformed call-package hashes are rejected instead of accepted by prefix.
+- Extended Vitest and Phase 12/21 static validation while keeping governance signer custody, chain execution, deployed indexer/database persistence, and external approvals external.
+
 ## 2026-06-18 - Phase 17 Asset Reference Hash Shape Enforcement
 - Hardened Phase 17 creator asset reference proposal-safety checks so arbitrary nonempty content hashes no longer pass as safe assets.
 - Added regression/static coverage requiring full `sha256:<64 lowercase hex>` content hashes for original/licensed asset references.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 12 Title Location Call Package Hash Verification
+- Added deterministic call-package hash recomputation to `tools/world/phase12_title_location_handoff_package_20260608.ts`.
+- Hardened Phase 12 title-location governance handoff package validation so malformed or shape-valid forged package hashes are rejected before operator handoff.
+- Preserved external boundaries for governance signer custody, on-chain `TitleRegistry.setTitleLocation` execution, chain confirmation, deployed indexer/database persistence, and external approvals.
+
 ## 2026-06-18 - Phase 17 Asset Reference Hash Shape Enforcement
 - Hardened `tools/content-validator/phase17_asset_reference_validator_20260521.ts` so proposal-safe creator asset references require full `sha256:<64 lowercase hex>` content hashes rather than arbitrary nonempty strings.
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` to cover malformed licensed asset reference hashes before proposal-review readiness.

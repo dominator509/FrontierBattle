@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 12 Title Location Call Package Hash Verification
+
+- Tightened `tools/world/phase12_title_location_handoff_package_20260608.ts` so title-location governance call packages no longer pass with merely `sha256:`-prefixed package hashes; the packager now recomputes each unsigned call-package hash and blocks malformed or mismatched hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 12/21 validation cover valid hash recomputation, shape-valid tamper rejection, malformed hash rejection, and stale prefix-only validation removal.
+- Remaining evidence gap after this pass: real governance signer custody, on-chain `TitleRegistry.setTitleLocation` execution, chain confirmation, deployed indexer mirror ingestion, production database persistence, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 17 Asset Reference Hash Shape Enforcement
 
 - Tightened `tools/content-validator/phase17_asset_reference_validator_20260521.ts` so creator proposal-safe asset references no longer pass with arbitrary nonempty `contentHash` values; references now require a nonblank asset id, original/licensed status, and full `sha256:<64 lowercase hex>` content hashes.

@@ -354,8 +354,14 @@ for marker in [
     "title_registry_address_missing_or_invalid",
     "target_location_not_in_coordinate_fixture",
     "locationSettlementAuthority: false",
+    "computePhase12TitleLocationCallPackageHash",
+    "validatePhase12TitleLocationCallPackages",
+    "call_package_hashes_verified",
+    "call_package_hash_invalid",
+    "call_package_hash_mismatch",
 ]:
     assert marker in title_location_package_tool, f"Phase 12 title location handoff package missing marker: {marker}"
+assert '.startsWith("sha256:")' not in title_location_package_tool, "Phase 12 title location package must not use prefix-only hash validation"
 
 region_proposal_fixture = json.loads((ROOT / "content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json").read_text(encoding="utf-8"))
 assert region_proposal_fixture["schemaVersion"] == "phase12.world_region_proposal_indexer_fixture.v1"

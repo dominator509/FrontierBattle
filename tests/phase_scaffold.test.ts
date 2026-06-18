@@ -101,7 +101,9 @@ import {
 } from "../tools/world/phase12_coordinate_registry_hook_validator_20260608";
 import {
   buildPhase12TitleLocationHandoffPackage,
+  computePhase12TitleLocationCallPackageHash,
   runPhase12TitleLocationHandoffPackageCli,
+  validatePhase12TitleLocationCallPackages,
 } from "../tools/world/phase12_title_location_handoff_package_20260608";
 import {
   evaluatePhase12ContentAddressedAssetManifest,
@@ -4525,6 +4527,7 @@ describe("Phase scaffold authority boundaries", () => {
         "title_registry_address_valid",
         "all_title_location_handoffs_packaged",
         "call_package_hashes_emitted",
+        "call_package_hashes_verified",
       ]),
     );
     expect(report.warnings).toContain("title_location_handoff_package_is_not_location_finality");
@@ -4541,6 +4544,41 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.callPackages[0]?.castCalldataCommand).toContain("setTitleLocation(bytes32,bytes32)");
     expect(report.callPackages[0]?.castSendCommandTemplate).toContain("<governance-signer-profile>");
     expect(report.callPackages.every((item) => item.packageHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.callPackages[0]?.packageHash).toBe(computePhase12TitleLocationCallPackageHash(report.callPackages[0]!));
+  });
+
+  it("rejects tampered Phase 12 title location call package hashes", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = buildPhase12TitleLocationHandoffPackage({
+      fixture,
+      titleRegistryAddress: "0x1234567890123456789012345678901234567890",
+    });
+    const tamperedPackages = report.callPackages.map((callPackage, index) =>
+      index === 0 ? { ...callPackage, packageHash: `sha256:${"0".repeat(64)}` } : callPackage,
+    );
+
+    const validation = validatePhase12TitleLocationCallPackages(tamperedPackages);
+
+    expect(validation.blockers).toContain(`call_package_hash_mismatch:${tamperedPackages[0]!.handoffId}`);
+    expect(validation.checks).not.toContain("call_package_hashes_verified");
+  });
+
+  it("rejects malformed Phase 12 title location call package hashes", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = buildPhase12TitleLocationHandoffPackage({
+      fixture,
+      titleRegistryAddress: "0x1234567890123456789012345678901234567890",
+    });
+    const malformedPackages = [{ ...report.callPackages[0]!, packageHash: "sha256:not-a-real-hash" }];
+
+    const validation = validatePhase12TitleLocationCallPackages(malformedPackages);
+
+    expect(validation.blockers).toContain(`call_package_hash_invalid:${malformedPackages[0]!.handoffId}`);
+    expect(validation.checks).toEqual([]);
   });
 
   it("blocks Phase 12 title location handoff packages without governance target or safe reviews", () => {
