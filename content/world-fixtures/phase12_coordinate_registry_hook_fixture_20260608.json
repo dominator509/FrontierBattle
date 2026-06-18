@@ -58,8 +58,8 @@
       "zoneRecordId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "coordinate": { "chunkX": 0, "chunkY": 0, "layer": 0 },
       "tileSpan": { "width": 16, "height": 16 },
-      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-      "collisionHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "contentHash": "sha256:758d622f1580ccc97ead5bd8dc626a8052266a463a144721903834c7a13eeac6",
+      "collisionHash": "sha256:47859a80d7683941145bdd1324e7cc49c10ada24b790d78c3364b903ec9a2d9d",
       "status": "LOCAL_READY"
     },
     {
@@ -67,8 +67,8 @@
       "zoneRecordId": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "coordinate": { "chunkX": 1, "chunkY": 0, "layer": 0 },
       "tileSpan": { "width": 16, "height": 16 },
-      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-      "collisionHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "contentHash": "sha256:191f2a8d3f380cf998c61999e3b25efc3de0d6409a9bc48759763883ef0c9740",
+      "collisionHash": "sha256:28644d8da1aa64dd889a1fdc486a7095b18be9d0c35d5e31da513d327bcc423f",
       "status": "LOCAL_READY"
     }
   ],

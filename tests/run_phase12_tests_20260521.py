@@ -326,6 +326,10 @@ for marker in [
     "chunk_coordinates_inside_zones",
     "title_location_handoffs_review_bound",
     "policy_allows_client_location_settlement",
+    "computePhase12CoordinateChunkContentHash",
+    "computePhase12CoordinateChunkCollisionHash",
+    "content_hash_mismatch",
+    "collision_hash_mismatch",
     "on_chain_title_registry_setTitleLocation",
     "coordinate_registry_hook_is_local_not_deployed",
 ]:

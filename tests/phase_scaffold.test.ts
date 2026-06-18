@@ -86,6 +86,8 @@ import {
   runPhase12ProceduralPreviewCli,
 } from "../tools/world/phase12_procedural_preview_generator_20260608";
 import {
+  computePhase12CoordinateChunkCollisionHash,
+  computePhase12CoordinateChunkContentHash,
   evaluatePhase12CoordinateRegistryHookFixture,
   parsePhase12CoordinateRegistryHookFixture,
   PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH,
@@ -4240,6 +4242,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("title_location_handoffs_review_bound");
     expect(report.warnings).toContain("coordinate_registry_hook_is_local_not_deployed");
     expect(report.coordinateRegistryHookHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const chunk of fixture.chunks) {
+      expect(chunk.contentHash).toBe(computePhase12CoordinateChunkContentHash(chunk));
+      expect(chunk.collisionHash).toBe(computePhase12CoordinateChunkCollisionHash(chunk));
+    }
   });
 
   it("blocks Phase 12 coordinate registry hooks that claim authority or leave bounds", () => {
@@ -4280,6 +4286,18 @@ describe("Phase scaffold authority boundaries", () => {
       "title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:on_chain_title_registry_setTitleLocation",
     );
     expect(report.blockers).toContain("title_location_handoff:safe_town_land_deed_location_preview:client_can_settle_location");
+
+    const mismatchedHashFixture = JSON.parse(JSON.stringify(fixture));
+    mismatchedHashFixture.chunks[0].contentHash = "sha256:" + "f".repeat(64);
+    mismatchedHashFixture.chunks[1].collisionHash = "sha256:" + "f".repeat(64);
+    const mismatchedHashReport = evaluatePhase12CoordinateRegistryHookFixture(mismatchedHashFixture);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "chunk:dev_region_borderlands/dev_zone_safe_town/0/0/0:content_hash_mismatch",
+    );
+    expect(mismatchedHashReport.blockers).toContain(
+      "chunk:dev_region_borderlands/dev_zone_frontier_ring/1/0/0:collision_hash_mismatch",
+    );
   });
 
   it("runs the Phase 12 coordinate registry hook CLI", async () => {

@@ -1528,6 +1528,10 @@ for term in [
     'title_location_handoffs_review_bound',
     'policy_allows_client_location_settlement',
     'target_location_not_registered',
+    'computePhase12CoordinateChunkContentHash',
+    'computePhase12CoordinateChunkCollisionHash',
+    'content_hash_mismatch',
+    'collision_hash_mismatch',
     'coordinate_registry_hook_is_local_not_deployed',
 ]:
     assert term in coordinate_registry_tool, f'Phase 12 coordinate registry validator missing term: {term}'

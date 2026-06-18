@@ -43,6 +43,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing local crash-family, platform, runtime-hook, unsafe-telemetry-rejection, and symbol-target checks.
 - Remaining evidence gap after this pass: deployed telemetry ingest/storage, real symbol upload and symbolication, hosted admin UI, retention/deletion jobs, privacy/legal approval, and production restore evidence remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 12 Coordinate Chunk Hash Enforcement
+
+- Tightened `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts` so Phase 12 coordinate registry hook chunks no longer accept any well-shaped `contentHash` or `collisionHash`; the validator now recomputes both chunk hashes deterministically from unsigned chunk content with explicit hash-kind separation and blocks `content_hash_mismatch` / `collision_hash_mismatch` drift.
+- Refreshed `content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json` from placeholder repeated-character chunk content/collision hashes to real deterministic hashes while leaving region/zone manifest hashes as content-addressed manifest placeholders.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic chunk hash helpers and mismatch blocker paths in addition to existing non-canonical coordinate, bounds, title-location review, and client-settlement boundary checks.
+- Remaining evidence gap after this pass: live chain-registered world/region/zone records, durable production content-addressed storage, deployed indexer mirrors, on-chain title location mutation, governance approval execution, and production content/platform review remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Phase 16 Host Abuse Case Hash Enforcement
 
 - Tightened `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts` so the Phase 16 host abuse/reputation validator no longer accepts any well-shaped `caseHash`; it now recomputes each host-abuse case hash deterministically from the unsigned fixture payload and blocks `case_hash_mismatch` drift.

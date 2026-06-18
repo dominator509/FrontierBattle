@@ -223,7 +223,13 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     if (!Number.isInteger(chunk.tileSpan?.height) || chunk.tileSpan.height <= 0) blockers.push(`${prefix}:tile_height_invalid`);
     if (zone && !chunkInsideZone(chunk, zone.bounds)) blockers.push(`${prefix}:bounds_outside_zone`);
     if (!SHA256_PATTERN.test(chunk.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else if (chunk.contentHash !== computePhase12CoordinateChunkContentHash(chunk)) {
+      blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     if (!SHA256_PATTERN.test(chunk.collisionHash ?? "")) blockers.push(`${prefix}:collision_hash_invalid`);
+    else if (chunk.collisionHash !== computePhase12CoordinateChunkCollisionHash(chunk)) {
+      blockers.push(`${prefix}:collision_hash_mismatch`);
+    }
     if (chunk.status !== "LOCAL_READY") blockers.push(`${prefix}:status_not_local_ready`);
   }
 
@@ -394,6 +400,19 @@ function parseArgs(argv: string[]): { fixturePath?: string; outPath?: string; pr
 
 function stableHash(value: unknown): string {
   return `sha256:${createHash("sha256").update(JSON.stringify(stableJson(value))).digest("hex")}`;
+}
+
+export function computePhase12CoordinateChunkContentHash(chunk: Phase12CoordinateChunkRecord): string {
+  return stableHash(buildUnsignedChunkHashPayload(chunk, "content"));
+}
+
+export function computePhase12CoordinateChunkCollisionHash(chunk: Phase12CoordinateChunkRecord): string {
+  return stableHash(buildUnsignedChunkHashPayload(chunk, "collision"));
+}
+
+function buildUnsignedChunkHashPayload(chunk: Phase12CoordinateChunkRecord, hashKind: "content" | "collision"): unknown {
+  const { contentHash: _contentHash, collisionHash: _collisionHash, ...unsignedChunk } = chunk;
+  return { ...unsignedChunk, hashKind };
 }
 
 function stableJson(value: unknown): unknown {
