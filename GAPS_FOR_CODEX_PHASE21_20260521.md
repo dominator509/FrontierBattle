@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Crash Family Symbol Target Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts` so crash-family symbol targets no longer accept arbitrary well-shaped symbol artifact, source-map, or bundle hashes; each target now recomputes deterministic local metadata hashes and blocks drift.
+- Refreshed `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` from repeated-character symbol target hashes to deterministic local symbol artifact, source-map, and bundle reference hashes for Windows, Android, and Web dev targets.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 18/21 validation require the symbol target hash helpers and tamper blockers alongside existing crash-family, runtime-hook, unsafe telemetry rejection, non-canonical, and fixture-hash checks.
+- Remaining evidence gap after this pass: real production symbol upload, source-map upload, bundle artifact hashing, live symbolication, deployed telemetry ingest/storage, hosted admin UI, retention/deletion jobs, privacy/legal approval, and production restore evidence remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 17 Editor Blocked Module Content Hash Enforcement
 
 - Tightened `tools/editor/phase17_editor_fixture_library_20260606.ts` so blocked creator/editor module fixtures no longer accept arbitrary well-shaped `contentHash` values; each blocked module content reference now recomputes a deterministic metadata hash before the broader fixture hash is evaluated.
@@ -95,7 +102,7 @@
 ## Latest Local Implementation Delta - 2026-06-17 Phase 18 Crash Family Fixture Hash Enforcement
 
 - Tightened `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts` so the Phase 18 crash-family validator no longer accepts any well-shaped crash-case `fixtureHash`; it now recomputes each crash-case fixture hash deterministically from unsigned telemetry case content and blocks `case_fixture_hash_mismatch` drift.
-- Refreshed `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` from placeholder repeated-character crash-case fixture hashes to real deterministic hashes while leaving symbol artifact/source-map/bundle hashes as external evidence placeholders.
+- Refreshed `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` from placeholder repeated-character crash-case fixture hashes to real deterministic case hashes; later Phase 18 work now also binds the local symbol artifact/source-map/bundle target hashes deterministically while keeping real production symbol upload external.
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing local crash-family, platform, runtime-hook, unsafe-telemetry-rejection, and symbol-target checks.
 - Remaining evidence gap after this pass: deployed telemetry ingest/storage, real symbol upload and symbolication, hosted admin UI, retention/deletion jobs, privacy/legal approval, and production restore evidence remain external evidence.
 

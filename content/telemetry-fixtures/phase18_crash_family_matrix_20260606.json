@@ -217,25 +217,25 @@
     {
       "appVersion": "0.0.0-phase21",
       "platform": "windows-dev",
-      "symbolArtifactHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-      "sourceMapHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
-      "bundleHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "symbolArtifactHash": "sha256:3f07709043b13e18d06d2b9a1715bd813ab40ac17286b497557999141972c3e6",
+      "sourceMapHash": "sha256:5e87433847da1b0931a4a615c2f3bf9cbb69761f40a76601c8ac9e6834ae322e",
+      "bundleHash": "sha256:82cfbd83a3660d663fb1f838a550985623c0ff72609a29e50e44d772abfa0235",
       "uploaded": true
     },
     {
       "appVersion": "0.0.0-phase21",
       "platform": "android-dev",
-      "symbolArtifactHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "sourceMapHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bundleHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "symbolArtifactHash": "sha256:059be231aab71b8acad8d859551331a4386bb3e3f332021b38eeb7e461f6a09a",
+      "sourceMapHash": "sha256:0b99f5f5024bc1ee25b4bf1a27007d4014ff0c3da73654978ed151fe07033250",
+      "bundleHash": "sha256:ac26cf8efaa7cbb461f5eb1f5ea75b6382af2067e41447683ebd444fca3a62bb",
       "uploaded": true
     },
     {
       "appVersion": "0.0.0-phase21",
       "platform": "web-dev",
-      "symbolArtifactHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "sourceMapHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      "bundleHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "symbolArtifactHash": "sha256:a227abff382557aad7acb24a046516fcc3985387342af1c3f050cb517a3eba34",
+      "sourceMapHash": "sha256:8f90b735e6713759f554a71b73f9914dac5b5fb753b161a6800f63bda913a516",
+      "bundleHash": "sha256:53741ca5bb1868baa76fc87e830398c97c20d94370d6b49cefbb18b7383c2dfb",
       "uploaded": true
     }
   ]

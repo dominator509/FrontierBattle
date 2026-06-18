@@ -1811,7 +1811,13 @@ for term in [
     'runtime_hook_snapshot_coverage_present',
     'symbol_source_map_targets_present',
     'computePhase18CrashFamilyCaseHash',
+    'computePhase18CrashFamilySourceMapHash',
+    'computePhase18CrashFamilySymbolArtifactHash',
+    'computePhase18CrashFamilyBundleHash',
     'case_fixture_hash_mismatch',
+    'source_map_hash_mismatch',
+    'symbol_artifact_hash_mismatch',
+    'bundle_hash_mismatch',
 ]:
     assert term in crash_family_tool, f'Phase 18 crash family validator missing term: {term}'
 

@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import {
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
+} from "./phase18_admin_dashboard_model_20260521";
 import { makeCrashGroupKey } from "./phase18_crash_grouping_service_20260521";
 import { acceptTelemetryReport, type Phase18TelemetryReport } from "./phase18_telemetry_ingest_api_20260521";
 
@@ -159,8 +163,17 @@ export function evaluatePhase18CrashFamilyMatrix(
     }
     if (!symbolTarget.uploaded) blockers.push(`symbol_target_not_uploaded:${target}`);
     if (!SHA256_PATTERN.test(symbolTarget.symbolArtifactHash)) blockers.push(`symbol_artifact_hash_invalid:${target}`);
+    else if (symbolTarget.symbolArtifactHash !== computePhase18CrashFamilySymbolArtifactHash(symbolTarget)) {
+      blockers.push(`symbol_artifact_hash_mismatch:${target}`);
+    }
     if (!SHA256_PATTERN.test(symbolTarget.sourceMapHash)) blockers.push(`source_map_hash_invalid:${target}`);
+    else if (symbolTarget.sourceMapHash !== computePhase18CrashFamilySourceMapHash(symbolTarget)) {
+      blockers.push(`source_map_hash_mismatch:${target}`);
+    }
     if (!SHA256_PATTERN.test(symbolTarget.bundleHash)) blockers.push(`bundle_hash_invalid:${target}`);
+    else if (symbolTarget.bundleHash !== computePhase18CrashFamilyBundleHash(symbolTarget)) {
+      blockers.push(`bundle_hash_mismatch:${target}`);
+    }
   }
   if (missingSymbolTargets.length > 0) blockers.push("matrix_missing_symbol_targets");
   else if (requiredSymbolTargets.length > 0) checks.push("symbol_source_map_targets_present");
@@ -335,6 +348,36 @@ function stableHash(value: unknown): string {
 export function computePhase18CrashFamilyCaseHash(item: Phase18CrashFamilyCase): string {
   const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
   return stableHash(unsignedCase);
+}
+
+export function computePhase18CrashFamilySourceMapHash(target: Phase18CrashFamilySymbolTarget): string {
+  return computePhase18TelemetrySymbolSourceMapHash({
+    appVersion: target.appVersion,
+    platform: target.platform,
+    artifactHash: target.symbolArtifactHash,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
+}
+
+export function computePhase18CrashFamilySymbolArtifactHash(target: Phase18CrashFamilySymbolTarget): string {
+  return computePhase18TelemetrySymbolArtifactHash({
+    appVersion: target.appVersion,
+    platform: target.platform,
+    artifactHash: target.symbolArtifactHash,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
+}
+
+export function computePhase18CrashFamilyBundleHash(target: Phase18CrashFamilySymbolTarget): string {
+  return stableHash({
+    schemaVersion: "phase18.crash_family_bundle_ref.v1",
+    appVersion: target.appVersion,
+    platform: target.platform,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
 }
 
 function stableStringify(value: unknown): string {

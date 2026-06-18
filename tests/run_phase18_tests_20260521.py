@@ -240,7 +240,13 @@ for marker in [
     "runtime_hook_snapshot_coverage_present",
     "symbol_source_map_targets_present",
     "computePhase18CrashFamilyCaseHash",
+    "computePhase18CrashFamilySourceMapHash",
+    "computePhase18CrashFamilySymbolArtifactHash",
+    "computePhase18CrashFamilyBundleHash",
     "case_fixture_hash_mismatch",
+    "source_map_hash_mismatch",
+    "symbol_artifact_hash_mismatch",
+    "bundle_hash_mismatch",
 ]:
     assert marker in crash_family_tool, f"telemetry crash family validator missing marker {marker}"
 

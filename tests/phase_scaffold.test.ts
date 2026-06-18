@@ -241,7 +241,10 @@ import {
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import {
+  computePhase18CrashFamilyBundleHash,
   computePhase18CrashFamilyCaseHash,
+  computePhase18CrashFamilySourceMapHash,
+  computePhase18CrashFamilySymbolArtifactHash,
   evaluatePhase18CrashFamilyMatrix,
   parsePhase18CrashFamilyMatrix,
   PHASE18_CRASH_FAMILY_MATRIX_PATH,
@@ -15779,6 +15782,11 @@ describe("Phase scaffold authority boundaries", () => {
     for (const crashCase of matrix.crashCases) {
       expect(crashCase.fixtureHash).toBe(computePhase18CrashFamilyCaseHash(crashCase));
     }
+    for (const symbolTarget of matrix.symbolTargets) {
+      expect(symbolTarget.sourceMapHash).toBe(computePhase18CrashFamilySourceMapHash(symbolTarget));
+      expect(symbolTarget.symbolArtifactHash).toBe(computePhase18CrashFamilySymbolArtifactHash(symbolTarget));
+      expect(symbolTarget.bundleHash).toBe(computePhase18CrashFamilyBundleHash(symbolTarget));
+    }
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
@@ -15825,6 +15833,21 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(tamperedHashReport.status).toBe("blocked");
     expect(tamperedHashReport.blockers).toContain("case_fixture_hash_mismatch:runtime_origin_bootstrap_null_guard");
+
+    const tamperedSymbolTargetReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      symbolTargets: [
+        {
+          ...matrix.symbolTargets[0],
+          sourceMapHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.symbolTargets.slice(1),
+      ],
+    });
+    expect(tamperedSymbolTargetReport.status).toBe("blocked");
+    expect(tamperedSymbolTargetReport.blockers).toContain("source_map_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.blockers).toContain("symbol_artifact_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.blockers).toContain("bundle_hash_mismatch:0.0.0-phase21|windows-dev");
   });
 
   it("runs the Phase 18 crash family matrix CLI", async () => {
