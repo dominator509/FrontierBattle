@@ -516,6 +516,7 @@ import {
   runPhase14VisualAssetPackFetchCli,
 } from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
 import {
+  computePhase14NativeIconHash,
   evaluatePhase14NativeIconAtlas,
   parsePhase14NativeIconAtlas,
   PHASE14_NATIVE_ICON_ATLAS_PATH,
@@ -4879,6 +4880,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.atlasHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(atlas.icons.every((icon) => icon.displayRule === "icon_plus_label_plus_tooltip_not_color_only")).toBe(true);
     expect(atlas.icons.every((icon) => icon.reviewStatus === "local_native_review_asset")).toBe(true);
+    for (const icon of atlas.icons) {
+      expect(icon.iconHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(icon.iconHash).toBe(computePhase14NativeIconHash(icon));
+    }
   });
 
   it("blocks Phase 14 native icon atlas authority or display drift", async () => {
@@ -4900,6 +4905,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("icon_registry_key_mismatch");
     expect(report.blockers).toContain("entry_display_rule_missing");
     expect(report.blockers).toContain("entry_review_status_not_local_native");
+
+    const mismatchedHashAtlas = structuredClone(atlas) as any;
+    mismatchedHashAtlas.icons = mismatchedHashAtlas.icons.map((icon: { concept: string; iconHash: string }) =>
+      icon.concept === "safe_zone" ? { ...icon, iconHash: "sha256:" + "f".repeat(64) } : icon,
+    );
+    const mismatchedHashReport = evaluatePhase14NativeIconAtlas(mismatchedHashAtlas);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("icon:safe_zone:icon_hash_mismatch");
   });
 
   it("runs the Phase 14 native icon atlas CLI", async () => {

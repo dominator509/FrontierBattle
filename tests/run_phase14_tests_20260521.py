@@ -112,10 +112,12 @@ for concept in required_icon_concepts:
 native_icon_tool = (ROOT / "tools/visual/phase14_native_icon_atlas_cli_20260608.ts").read_text(encoding="utf-8")
 for phrase in [
     "PHASE14_REQUIRED_ICON_CONCEPTS",
+    "computePhase14NativeIconHash",
     "phase14.native_icon_atlas_check.v1",
     "non_canonical_native_icon_atlas_validator",
     "atlas_missing_required_icon_concepts",
     "atlas_claims_final_art_authority",
+    "icon_hash_mismatch",
     "icon_registry_key_mismatch",
     "native_icon_atlas_display_rules_verified",
 ]:

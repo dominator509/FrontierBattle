@@ -37,7 +37,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "iconHash": "sha256:134a746601b278c7a28ad2bcf2e21a603790f569be90b23beb4db3d0c90399a7"
     },
     {
       "concept": "hostile_zone",
@@ -51,7 +51,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "iconHash": "sha256:8f734b19dc13ccd71f70a118b8e37b798978233c78b8041ae3928ea3f9c9e29a"
     },
     {
       "concept": "hardcore_zone",
@@ -65,7 +65,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "iconHash": "sha256:de7b2c032f3c3a01bc33587429f1bbb779ed0ed5a9673f5165f239a1d49f3948"
     },
     {
       "concept": "bounty",
@@ -79,7 +79,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "iconHash": "sha256:f61ee25371b978edaa3b5913aa0d6b85a2110462c84b25c56a1e093c9978760c"
     },
     {
       "concept": "contraband",
@@ -93,7 +93,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "iconHash": "sha256:c4ab98d7c3c8809af522db6b3355c850bbf4a8e4f2eee036fb0a35ab5962631f"
     },
     {
       "concept": "at_risk",
@@ -107,7 +107,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "iconHash": "sha256:a7d00775485abd7814b6f3bf34519092b79998a78580544e9a33fdaf14661a5f"
     },
     {
       "concept": "secure_storage",
@@ -121,7 +121,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      "iconHash": "sha256:42f9029c437d30297080e4a1b028f409b5734fcdb33dd5d64f11716af329f0cc"
     },
     {
       "concept": "corpse_escrow",
@@ -135,7 +135,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      "iconHash": "sha256:5a426e3a3db199c7b3fdc10c566641b54640e32f3ed7bbca3543ede93ebf652c"
     },
     {
       "concept": "ghost_guardian",
@@ -149,7 +149,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      "iconHash": "sha256:3d576ab05f2d691e4db8b2055419f070d7a39cd6c8266e41ad861a8324f35bb9"
     },
     {
       "concept": "canonical",
@@ -163,7 +163,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "iconHash": "sha256:62374fc84995600c56ae67be5826263eb6b2852d1ea3cd576c4d03f36f7395e2"
     },
     {
       "concept": "proposal",
@@ -177,7 +177,7 @@
       "displayRule": "icon_plus_label_plus_tooltip_not_color_only",
       "reviewStatus": "local_native_review_asset",
       "reviewRequirements": ["final_art_approval_required", "real_device_accessibility_review_required"],
-      "iconHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "iconHash": "sha256:d1f1a48ba7cc560fb62cf9fcbc9f1f0f3d535a86a941a1ae6445647a38abccb6"
     }
   ]
 }

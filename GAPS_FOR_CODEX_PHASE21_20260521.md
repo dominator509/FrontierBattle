@@ -36,6 +36,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing category, authority, travel-warning, encounter-anchor, minimap, and memory-budget checks.
 - Remaining evidence gap after this pass: final authored world art/audio, live world streaming at scale, production content review, validator/indexer/on-chain approval, real device QA, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 14 Native Icon Hash Enforcement
+
+- Tightened `tools/visual/phase14_native_icon_atlas_cli_20260608.ts` so the Phase 14 native icon atlas validator no longer accepts any well-shaped `iconHash`; it now recomputes each icon hash deterministically from the unsigned concept/motif/token/label/accessibility/review payload and blocks `icon_hash_mismatch` drift.
+- Refreshed `content/visual-fixtures/phase14_native_icon_atlas_20260608.json` from placeholder repeated-character hashes to real deterministic hashes for all 11 local native icon records.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase14_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing final-art, display-rule, icon-registry, tooltip/label, and accessibility checks.
+- Remaining evidence gap after this pass: final art approval, real-device accessibility review, platform visual review, signed platform exports, and store/platform approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-16 Phase 21 Accessibility Surface Matrix Binding
 
 - Added `content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json` as the source-of-record local accessibility surface matrix for the mounted gameplay surfaces already exercised in the Godot runtime.
