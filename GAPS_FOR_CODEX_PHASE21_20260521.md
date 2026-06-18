@@ -22,6 +22,13 @@
 - Internal executable update: editor fixture library validation now runs through AJV JSON-schema checks and is included in schema fixture matrix coverage.
 - Documentation action: this section now serves as the active handoff point for gap reconciliation review; historical file sections remain read-only provenance.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 16 Host Abuse Case Hash Enforcement
+
+- Tightened `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts` so the Phase 16 host abuse/reputation validator no longer accepts any well-shaped `caseHash`; it now recomputes each host-abuse case hash deterministically from the unsigned fixture payload and blocks `case_hash_mismatch` drift.
+- Refreshed `content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json` from placeholder repeated-character hashes to real deterministic hashes for official high-risk, probation, suspended, and banned host cases.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase16_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing non-canonical discovery, moderation, suspension, ban, and high-risk lockout checks.
+- Remaining evidence gap after this pass: deployed relay/matchmaking/host discovery, live host reputation feeds, production moderation, audited validator network, privacy/legal review, and real high-risk multiplayer tests remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-16 Phase 21 Accessibility Surface Matrix Binding
 
 - Added `content/accessibility-fixtures/phase21_accessibility_surface_matrix_20260616.json` as the source-of-record local accessibility surface matrix for the mounted gameplay surfaces already exercised in the Godot runtime.

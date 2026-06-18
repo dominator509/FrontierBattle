@@ -76,6 +76,11 @@ export interface Phase16HostAbuseReputationCase {
   caseHash: string;
 }
 
+export function computePhase16HostAbuseReputationCaseHash(item: Phase16HostAbuseReputationCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase16HostAbuseReputationCaseReport {
   caseId: string;
   hostId: string;
@@ -155,6 +160,10 @@ export function evaluatePhase16HostAbuseReputationMatrix(
     if (item.hostManifest?.host_id !== item.hostId) blockers.push(`${prefix}:manifest_host_id_mismatch`);
     if (item.hostManifest?.canonical_authority !== false) blockers.push(`${prefix}:host_claims_canonical_authority`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase16HostAbuseReputationCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     if (!item.reviewRequirements?.some((entry) => entry.includes("moderation") || entry.includes("reputation"))) {
       blockers.push(`${prefix}:moderation_or_reputation_boundary_missing`);
     }

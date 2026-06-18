@@ -192,6 +192,7 @@ import {
   runPhase15WalletAuthChallengeCli,
 } from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
 import {
+  computePhase16HostAbuseReputationCaseHash,
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
   PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH,
@@ -11324,6 +11325,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.discoverableHostIds).toEqual(["community-host-probation-a", "official-lightweight-host-a"]);
     expect(report.highRiskEligibleHostIds).toEqual(["official-lightweight-host-a"]);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const hostCase of matrix.cases) {
+      expect(hostCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(hostCase.caseHash).toBe(computePhase16HostAbuseReputationCaseHash(hostCase));
+    }
     expect(report.cases.find((entry) => entry.caseId === "community_host_probation_standard_only")).toMatchObject({
       reputationScore: 60,
       hostState: "probation_standard_only",
@@ -11377,6 +11382,18 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toEqual(["host_banned_by_governance_moderation"]);
+
+    const mismatchedHash = JSON.parse(JSON.stringify(matrix));
+    mismatchedHash.cases = mismatchedHash.cases.map((entry: { caseId: string; caseHash: string }) =>
+      entry.caseId === "community_host_probation_standard_only"
+        ? { ...entry, caseHash: "sha256:" + "f".repeat(64) }
+        : entry,
+    );
+    const mismatchedHashReport = evaluatePhase16HostAbuseReputationMatrix(mismatchedHash);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "host_abuse_case:community_host_probation_standard_only:case_hash_mismatch",
+    );
   });
 
   it("runs the Phase 16 host abuse and reputation CLI", async () => {

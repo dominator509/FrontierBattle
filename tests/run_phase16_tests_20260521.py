@@ -99,9 +99,11 @@ for term in [
 host_abuse_tool = (ROOT / "networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "PHASE16_REQUIRED_HOST_ABUSE_CASES",
+    "computePhase16HostAbuseReputationCaseHash",
     "phase16.host_abuse_reputation_matrix_report.v1",
     "non_canonical_host_abuse_reputation_rehearsal",
     "matrix_missing_required_host_abuse_cases",
+    "case_hash_mismatch",
     "policy_allows_client_host_discovery_approval",
     "host_high_risk_eligibility_covered",
     "host_ban_state_covered",
