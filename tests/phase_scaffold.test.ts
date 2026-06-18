@@ -10349,6 +10349,43 @@ describe("Phase scaffold authority boundaries", () => {
     expect(relay.accept(command)).toEqual({ accepted: false, reason: "out_of_sequence" });
   });
 
+  it("rejects malformed Phase 15 relay and runtime previous hashes", () => {
+    const relay = new Phase15CommandRelay();
+    expect(
+      relay.accept({
+        session_id: "dev_session",
+        participant_id: "dev_participant",
+        sequence: 1,
+        command_type: "move",
+        payload: {},
+        previous_hash: "sha256:not-a-real-hash",
+      }),
+    ).toEqual({ accepted: false, reason: "bad_previous_hash" });
+
+    const runtime = new Phase15SessionRuntime({
+      sessionId: "malformed-previous-hash-session",
+      sessionType: "friendly_pvp",
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      reconnectGraceMs: 30_000,
+      createdAtMs: 1_000,
+    });
+    expect(
+      runtime.submitCommand({
+        session_id: "malformed-previous-hash-session",
+        participant_id: "alpha",
+        character_id: "unit-alpha",
+        sequence: 1,
+        command_type: "move",
+        payload: { to: { x: 1, y: 0 } },
+        client_timestamp_ms: 1_100,
+        previous_hash: "sha256:not-a-real-hash",
+      }),
+    ).toEqual({ accepted: false, reason: "bad_previous_hash" });
+  });
+
   it("runs Phase 15 session reconnect and replay evidence without settlement authority", () => {
     const runtime = new Phase15SessionRuntime({
       sessionId: "lootable-session-a",

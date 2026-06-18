@@ -203,7 +203,7 @@ risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
     assert warning in risk_gate, f"risk gate missing warning: {warning}"
 relay = (ROOT / f"networking/relay/phase15_command_relay_{DATE}.ts").read_text(encoding="utf-8")
-for term in ["out_of_sequence", "bad_previous_hash", "sha256:"]:
+for term in ["out_of_sequence", "bad_previous_hash", "PHASE15_SHA256_PATTERN", "^sha256:[a-f0-9]{64}$"]:
     assert term in relay, f"relay missing command ordering/hash guard: {term}"
 integrity = (ROOT / f"networking/anti-cheat/phase15_network_integrity_monitor_{DATE}.ts").read_text(encoding="utf-8")
 for term in [

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 15 Runtime Previous Hash Shape Enforcement
+- Hardened Phase 15 session runtime and command relay previous-hash validation from prefix-only checks to full `sha256:<64 lowercase hex>` checks.
+- Added malformed-but-prefixed previous-hash regression coverage for both local runtime and relay paths.
+- Extended Phase 15/21 static validation while keeping deployed relay, live transport storage, validator replay, anti-cheat feeds, and canonical settlement external.
+
 ## 2026-06-18 - Phase 17 Creator Module Content Hash Enforcement
 - Added deterministic per-module content hash verification to the Phase 17 creator content readiness path.
 - Refreshed the dev creator content pack, validation report, and Godot proposal-view defaults so module hashes bind into the pack/report hash chain.

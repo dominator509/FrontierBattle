@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 15 Runtime Previous Hash Shape Enforcement
+- Hardened `networking/session-runtime/phase15_session_runtime_20260527.ts` and `networking/relay/phase15_command_relay_20260521.ts` previous-hash validation from prefix-only checks to full `sha256:<64 lowercase hex>` checks.
+- Added malformed-but-prefixed previous-hash regression coverage for local runtime and relay acceptance paths.
+- Preserved external boundaries for deployed relay/matchmaking, live transport storage, production signature verification, validator replay service, live risk feeds, multiplayer load/desync proof, and canonical settlement execution.
+
 ## 2026-06-18 - Phase 17 Creator Module Content Hash Enforcement
 - Added deterministic per-module content hash verification to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
 - Refreshed `content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json`, `content/mod-fixtures/dev_content_validation_report_phase17_20260521.json`, and `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` so module hashes bind into the creator pack/report hash chain.

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Runtime Previous Hash Shape Enforcement
+
+- Tightened `networking/session-runtime/phase15_session_runtime_20260527.ts` and `networking/relay/phase15_command_relay_20260521.ts` so submitted commands no longer pass with merely `sha256:`-prefixed previous hashes; both now require full `sha256:<64 lowercase hex>` values before command acceptance.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation cover malformed-but-prefixed previous-hash rejection in both the local runtime and relay.
+- Remaining evidence gap after this pass: deployed relay/matchmaking, live transport storage, production command-signature verification, validator replay service, high-risk multiplayer load/desync proof, live anti-cheat/risk feeds, and canonical settlement execution remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 17 Creator Module Content Hash Enforcement
 
 - Tightened `tools/content-validator/phase17_content_validation_pipeline_20260521.ts` so creator content modules no longer pass readiness with arbitrary well-shaped `content_hash` values; each module now recomputes a deterministic unsigned module hash before the content-pack/report hash chain is accepted.
