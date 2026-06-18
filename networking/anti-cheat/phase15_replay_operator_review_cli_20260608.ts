@@ -1,9 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import type {
-  Phase15AntiCheatReplayEnforcementDecision,
-  Phase15ReplayEnforcementAction,
-  Phase15ReplaySettlementGate,
+import {
+  computePhase15AntiCheatReplayDecisionAuditHash,
+  type Phase15AntiCheatReplayEnforcementDecision,
+  type Phase15ReplayEnforcementAction,
+  type Phase15ReplaySettlementGate,
 } from "./phase15_anti_cheat_replay_enforcer_20260521";
 import { phase15StableHash, type Phase15SessionType } from "../session-runtime/phase15_session_runtime_20260527";
 import { acceptTelemetryReport, type Phase18TelemetryReport } from "../../telemetry/backend/phase18_telemetry_ingest_api_20260521";
@@ -77,6 +78,7 @@ const USAGE = [
   "",
   "Input shape: either an array of phase15.anti_cheat_replay_enforcement.v1 decisions or an object with a decisions array.",
 ].join("\n");
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export async function runPhase15ReplayOperatorReviewCli(
   args: readonly string[],
@@ -207,7 +209,13 @@ function validateDecision(
   if (decision.authority !== "non_canonical_anti_cheat_replay_enforcement") blockers.push(`${prefix}:authority_invalid`);
   if (decision.canonicalAuthority !== false) blockers.push(`${prefix}:canonical_authority_claimed`);
   if (decision.settlementAuthority !== false || decision.clientSettlementAllowed !== false) blockers.push(`${prefix}:settlement_authority_claimed`);
-  if (!decision.auditEvidenceHash?.startsWith("sha256:")) blockers.push(`${prefix}:audit_evidence_hash_missing`);
+  if (!decision.auditEvidenceHash) blockers.push(`${prefix}:audit_evidence_hash_missing`);
+  else if (!SHA256_PATTERN.test(decision.auditEvidenceHash)) blockers.push(`${prefix}:audit_evidence_hash_invalid`);
+  else if (decision.auditEvidenceHash !== computePhase15AntiCheatReplayDecisionAuditHash(decision)) {
+    blockers.push(`${prefix}:audit_evidence_hash_mismatch`);
+  } else {
+    checks.push(`${prefix}:audit_evidence_hash_verified`);
+  }
   checks.push(`${prefix}:replay_decision_reviewed`);
 }
 

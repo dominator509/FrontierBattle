@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Replay Operator Audit Hash Enforcement
+
+- Tightened `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` so Phase 15 replay enforcement decisions now carry a deterministic audit hash over the unsigned decision fields rather than an opaque replay-evidence-only digest.
+- Tightened `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so replay operator review queues reject missing, malformed, or mismatched decision audit hashes and only mark valid decisions as audit-hash verified.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation cover valid audit verification, tampered hash rejection, malformed hash rejection, and the non-canonical settlement boundary.
+- Remaining evidence gap after this pass: deployed validator/operator services, live replay storage, live anti-cheat/risk feeds, canonical settlement execution, high-risk multiplayer load/desync proof, and production security/privacy approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 World Streaming Stress Generator Hash Enforcement
 
 - Tightened `tools/world/phase21_world_streaming_stress_matrix_20260606.ts` so Phase 21 world streaming stress cases no longer accept repeated or arbitrary well-shaped procedural generator input hashes; each case now recomputes a deterministic generator-input hash before the broader stress hash is evaluated.

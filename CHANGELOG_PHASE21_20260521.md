@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 15 Replay Operator Audit Hash Enforcement
+- Added deterministic unsigned-decision audit hash computation to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts`.
+- Hardened `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so operator queues reject missing, malformed, or mismatched audit hashes and record verified replay decisions.
+- Preserved external boundaries for deployed validator/operator services, live replay storage, live anti-cheat/risk feeds, canonical settlement execution, multiplayer load/desync proof, and production approvals.
+
 ## 2026-06-18 - Phase 21 World Streaming Stress Generator Hash Enforcement
 - Added deterministic procedural-generator input hash verification to `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`.
 - Refreshed `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with distinct generator input hashes and refreshed dependent stress hashes.

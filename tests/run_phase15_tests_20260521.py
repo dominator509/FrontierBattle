@@ -238,6 +238,10 @@ for term in [
     "reject_replay_and_escalate",
     "PHASE15_REPLAY_OPERATOR_REVIEW",
     "operator_review_telemetry_privacy_safe",
+    "computePhase15AntiCheatReplayDecisionAuditHash",
+    "audit_evidence_hash_verified",
+    "audit_evidence_hash_mismatch",
+    "audit_evidence_hash_invalid",
     "replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority",
     "settlementAuthority: false",
 ]:

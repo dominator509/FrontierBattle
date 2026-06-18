@@ -176,6 +176,7 @@ import {
 } from "../networking/anti-cheat/phase15_network_integrity_monitor_20260521";
 import {
   buildPhase15CommandLogHash,
+  computePhase15AntiCheatReplayDecisionAuditHash,
   enforcePhase15AntiCheatReplay,
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
@@ -10860,6 +10861,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("quarantine_operator_items_present");
     expect(report.checks).toContain("rejected_replay_operator_items_present");
     expect(report.checks).toContain("operator_review_telemetry_privacy_safe");
+    expect(report.checks).toContain("decision:0:audit_evidence_hash_verified");
+    expect(report.checks).toContain("decision:1:audit_evidence_hash_verified");
+    expect(report.checks).toContain("decision:2:audit_evidence_hash_verified");
+    expect(decisions.every((decision) => decision.auditEvidenceHash === computePhase15AntiCheatReplayDecisionAuditHash(decision))).toBe(true);
     expect(report.warnings).toContain("replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority");
     expect(report.reviewQueueHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.queueItems.map((item) => item.operatorAction)).toEqual([
@@ -10887,6 +10892,25 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("decision:0:settlement_authority_claimed");
     expect(report.queueItems[0]?.operatorAction).toBe("send_to_validator_review");
     expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("blocks Phase 15 replay operator review queues with tampered audit hashes", () => {
+    const tamperedDecision = {
+      ...buildPhase15ReplayDecisionForOperatorReview("clean"),
+      auditEvidenceHash: "sha256:" + "0".repeat(64),
+    };
+    const malformedDecision = {
+      ...buildPhase15ReplayDecisionForOperatorReview("quarantine"),
+      auditEvidenceHash: "sha256:not-a-real-hash",
+    };
+    const report = buildPhase15ReplayOperatorReviewQueue({ decisions: [tamperedDecision, malformedDecision] });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("decision:0:audit_evidence_hash_mismatch");
+    expect(report.blockers).toContain("decision:1:audit_evidence_hash_invalid");
+    expect(report.checks).not.toContain("decision:0:audit_evidence_hash_verified");
+    expect(report.checks).not.toContain("decision:1:audit_evidence_hash_verified");
+    expect(report.queueItems.every((item) => item.canonicalAuthority === false && item.settlementAuthority === false)).toBe(true);
   });
 
   it("runs the Phase 15 replay operator review CLI with persisted output", async () => {
