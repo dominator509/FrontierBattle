@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 15 Replay Previous Hash Case Enforcement
+- Added `PHASE15_REPLAY_SHA256_PATTERN` to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` and rejected uppercase previous hashes during replay enforcement.
+- Extended Vitest plus Phase 15/21 static validation so internally consistent replay evidence still blocks settlement review when command previous hashes are not canonical lowercase hashes.
+- Preserved external boundaries for deployed replay validators, production command-signature verification, durable replay storage, live anti-cheat/risk feeds, canonical settlement execution, and security/privacy approval.
+
 ## 2026-06-18 - Phase 11 Species Readiness Profile Hash Verification
 - Added deterministic species readiness profile hash recomputation to `tools/rpg/phase11_species_readiness_manifest_20260608.ts`.
 - Hardened Phase 11 species readiness checks so profile hashes require strict lowercase `sha256:<64 hex>` shape and source-profile recomputation before verified readiness markers are emitted.

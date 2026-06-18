@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Replay Previous Hash Case Enforcement
+
+- Tightened `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` so replay-enforcement command previous hashes now use the same strict lowercase `sha256:<64 hex>` shape as the Phase 15 runtime/relay instead of accepting uppercase SHA-256 characters.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation cover uppercase previous-hash rejection even when command-log and replay hashes are internally consistent, and require the replay enforcer's canonical lowercase hash pattern.
+- Remaining evidence gap after this pass: deployed replay validator services, production command-signature verification, durable replay storage, live anti-cheat/risk feeds, canonical settlement execution, high-risk multiplayer load/desync proof, and security/privacy approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 11 Species Readiness Profile Hash Verification
 
 - Tightened `tools/rpg/phase11_species_readiness_manifest_20260608.ts` so species readiness profile hashes no longer count as emitted by `sha256:` prefix alone; the validator now uses strict lowercase SHA-256 shape checks and recomputes each profile hash from the source profile before marking profile hashes verified.

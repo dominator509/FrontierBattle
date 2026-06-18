@@ -11016,6 +11016,72 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.clientSettlementAllowed).toBe(false);
   });
 
+  it("rejects uppercase Phase 15 replay previous hashes before settlement review", () => {
+    const session = {
+      sessionId: "uppercase-previous-hash-reject",
+      sessionType: "ranked_pvp" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "1".repeat(64),
+      rulesetHash: "sha256:" + "2".repeat(64),
+      preStateHash: "sha256:" + "A".repeat(64),
+      reconnectGraceMs: 10_000,
+      createdAtMs: 4_500,
+    };
+    const commandLog = [
+      {
+        session_id: session.sessionId,
+        participant_id: "alpha",
+        character_id: "alpha-char",
+        sequence: 1,
+        command_type: "BASIC_ATTACK",
+        payload: { target: "beta-char" },
+        client_timestamp_ms: 4_600,
+        previous_hash: session.preStateHash,
+      },
+    ];
+    const commandLogHash = buildPhase15CommandLogHash(commandLog);
+    const postStateHashes = { alpha: "sha256:" + "3".repeat(64) };
+    const replayEvidence: Phase15ReplayEvidence = {
+      schemaVersion: "phase15.session_runtime_replay.v1",
+      authority: "non_canonical_session_runtime",
+      session_id: session.sessionId,
+      session_type: session.sessionType,
+      canon_manifest_hash: session.canonManifestHash,
+      ruleset_hash: session.rulesetHash,
+      pre_state_hash: session.preStateHash,
+      command_log_hash: commandLogHash,
+      replay_hash: phase15StableHash({
+        session_id: session.sessionId,
+        command_log_hash: commandLogHash,
+        post_state_hashes: postStateHashes,
+      }),
+      participant_cursors: { alpha: 1 },
+      post_state_hashes: postStateHashes,
+      desync_detected: false,
+      disconnected_participants: [],
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement"],
+      risk_workflows: [],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    };
+
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence,
+      commandLog,
+      rules: { allowedCommandTypes: ["BASIC_ATTACK"], validCharactersByParticipant: { alpha: ["alpha-char"] } },
+    });
+
+    expect(decision.commandLogHashMatches).toBe(true);
+    expect(decision.replayHashMatches).toBe(true);
+    expect(decision.enforcementAction).toBe("reject_replay");
+    expect(decision.settlementGate).toBe("blocked");
+    expect(decision.blockers).toContain("invalid_previous_hash:alpha:1");
+    expect(decision.checks).toContain("settlement_blocked_by_replay_enforcement");
+    expect(decision.checks).not.toContain("command_enforced:alpha:1");
+  });
+
   it("builds a Phase 15 replay operator review queue from enforcement decisions", () => {
     const decisions = [
       buildPhase15ReplayDecisionForOperatorReview("clean"),

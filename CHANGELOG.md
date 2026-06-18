@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 15 Replay Previous Hash Case Enforcement
+- Hardened the Phase 15 anti-cheat replay enforcer to reject uppercase command previous hashes using a strict lowercase replay hash pattern.
+- Added regression/static coverage proving replay enforcement blocks uppercase previous hashes even when command-log and replay hashes are internally consistent.
+- Preserved the replay authority boundary: deployed validator services, production command signatures, durable replay storage, live anti-cheat/risk feeds, canonical settlement, and approvals remain external.
+
 ## 2026-06-18 - Phase 11 Species Readiness Profile Hash Verification
 - Added deterministic species readiness profile hash recomputation and strict hash-shape helpers to the Phase 11 species readiness validator.
 - Hardened readiness checks so profile hashes are marked verified only when they match the source profile and use lowercase `sha256:<64 hex>` shape.

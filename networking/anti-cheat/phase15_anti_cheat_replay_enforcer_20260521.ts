@@ -10,6 +10,8 @@ import {
   type Phase15SessionType,
 } from "../session-runtime/phase15_session_runtime_20260527";
 
+export const PHASE15_REPLAY_SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
 export type Phase15ReplayEnforcementAction =
   | "advisory_only"
   | "allow_validator_review"
@@ -291,5 +293,5 @@ function numberFrom(value: unknown): number | undefined {
 }
 
 function isSha256(value: string): boolean {
-  return /^sha256:[a-fA-F0-9]{64}$/.test(value);
+  return PHASE15_REPLAY_SHA256_PATTERN.test(value);
 }

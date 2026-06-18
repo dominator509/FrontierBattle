@@ -2083,6 +2083,7 @@ for term in [
 
 phase15_session_runtime = (ROOT / 'networking/session-runtime/phase15_session_runtime_20260527.ts').read_text(encoding='utf-8')
 phase15_command_relay = (ROOT / 'networking/relay/phase15_command_relay_20260521.ts').read_text(encoding='utf-8')
+phase15_replay_enforcer = (ROOT / 'networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts').read_text(encoding='utf-8')
 for term in [
     'PHASE15_SHA256_PATTERN',
     '^sha256:[a-f0-9]{64}$',
@@ -2090,6 +2091,14 @@ for term in [
 ]:
     assert term in phase15_session_runtime, f'Phase 15 session runtime missing previous-hash guard term: {term}'
     assert term in phase15_command_relay, f'Phase 15 command relay missing previous-hash guard term: {term}'
+for term in [
+    'PHASE15_REPLAY_SHA256_PATTERN',
+    '^sha256:[a-f0-9]{64}$',
+    'invalid_previous_hash',
+    'settlement_blocked_by_replay_enforcement',
+]:
+    assert term in phase15_replay_enforcer, f'Phase 15 replay enforcer missing strict hash guard term: {term}'
+assert 'a-fA-F' not in phase15_replay_enforcer, 'Phase 15 replay enforcer still accepts uppercase hash characters'
 
 phase15_session_fixture = (ROOT / 'content/network-fixtures/dev_network_session_phase15_20260521.json').read_text(encoding='utf-8')
 phase15_match_result_fixture = (ROOT / 'content/network-fixtures/dev_network_match_result_phase15_20260521.json').read_text(encoding='utf-8')

@@ -225,10 +225,13 @@ for term in [
     "settlement_quarantined_pending_replay_review",
     "command_log_hash_mismatch",
     "replay_hash_mismatch",
+    "PHASE15_REPLAY_SHA256_PATTERN",
+    "^sha256:[a-f0-9]{64}$",
     "clientSettlementAllowed: false",
     "settlementAuthority: false",
 ]:
     assert term in replay_enforcer, f"anti-cheat replay enforcer missing enforcement term: {term}"
+assert "a-fA-F" not in replay_enforcer, "anti-cheat replay enforcer still accepts uppercase hash characters"
 replay_operator_review = (ROOT / "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.replay_operator_review_queue.v1",
