@@ -1840,6 +1840,7 @@ for term in [
 creator_pack_fixture = (ROOT / 'content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json').read_text(encoding='utf-8')
 creator_report_fixture = (ROOT / 'content/mod-fixtures/dev_content_validation_report_phase17_20260521.json').read_text(encoding='utf-8')
 creator_view = (ROOT / 'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd').read_text(encoding='utf-8')
+phase17_loader = (ROOT / 'engine/mod-runtime/phase17_local_mod_loader_20260521.gd').read_text(encoding='utf-8')
 for placeholder_hash in [
     'sha256:' + '7' * 64,
     'sha256:' + '8' * 64,
@@ -1852,6 +1853,21 @@ for placeholder_hash in [
     assert placeholder_hash not in creator_pack_fixture, f'creator content pack retains placeholder hash {placeholder_hash}'
     assert placeholder_hash not in creator_report_fixture, f'creator validation report retains placeholder hash {placeholder_hash}'
     assert placeholder_hash not in creator_view, f'creator proposal view retains placeholder hash {placeholder_hash}'
+for term in [
+    '_is_strict_sha256',
+    'local_pack_manifest_hash_invalid',
+    'local_pack_asset_manifest_hash_invalid',
+    'module_content_hash_invalid',
+    'creator_manifest_hash_invalid',
+    'creator_asset_manifest_hash_invalid',
+    'creator_module_shape_invalid',
+    'ch >= "a" and ch <= "f"',
+]:
+    assert term in (phase17_loader + creator_view), f'Phase 17 Godot strict hash validation missing term: {term}'
+assert 'pack.get("manifest_hash", "")).begins_with("sha256:")' not in phase17_loader, 'Phase 17 local mod loader still uses prefix-only manifest hash validation'
+assert 'pack.get("asset_manifest_hash", "")).begins_with("sha256:")' not in phase17_loader, 'Phase 17 local mod loader still uses prefix-only asset manifest hash validation'
+assert 'module.get("content_hash", "")).begins_with("sha256:")' not in phase17_loader, 'Phase 17 local mod loader still uses prefix-only module content hash validation'
+assert 'content_hash", "")).begins_with("sha256:")' not in creator_view, 'Phase 17 creator proposal view still uses prefix-only module hash validation'
 
 crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd').read_text(encoding='utf-8')
 for term in [
@@ -2306,8 +2322,10 @@ for term in [
     'no_eligible_host',
     'host_migration_preserves_replay_evidence',
     'relay_fallback_blocks_auto_settlement',
+    'ch >= "a" and ch <= "f"',
 ]:
     assert term in hosting_adapter, f'Phase 16 hosting adapter missing term: {term}'
+assert 'return value.length() == 71' not in hosting_adapter, 'Phase 16 hosting adapter still accepts length-only sha256 values'
 
 phase16_host_abuse_matrix = (ROOT / 'content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json').read_text(encoding='utf-8')
 for term in [

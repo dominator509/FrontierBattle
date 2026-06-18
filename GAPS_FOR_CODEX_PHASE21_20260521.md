@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Godot Runtime Strict SHA-256 Input Validation
+
+- Tightened `engine/mod-runtime/phase17_local_mod_loader_20260521.gd`, `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd`, and `engine/hosting-runtime/phase16_hosting_session_adapter_20260521.gd` so local Godot creator/mod/hosting validator inputs now require full lowercase `sha256:<64 hex>` hashes instead of prefix-only or length-only acceptance.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase16_tests_20260521.py`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so headless Godot plus static Phase 16/17/21 validation reject uppercase or malformed hash-shaped manifest, asset manifest, module content, and hosting request hashes.
+- Remaining evidence gap after this pass: deployed mod/content services, production host discovery/relay infrastructure, live host reputation feeds, external moderation/legal/IP review, platform-approved content/art, signed exports, and security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Replay Previous Hash Case Enforcement
 
 - Tightened `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` so replay-enforcement command previous hashes now use the same strict lowercase `sha256:<64 hex>` shape as the Phase 15 runtime/relay instead of accepting uppercase SHA-256 characters.

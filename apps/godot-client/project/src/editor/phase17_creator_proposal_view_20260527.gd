@@ -267,12 +267,16 @@ func evaluate_readiness() -> Dictionary:
 
 	if content_pack.get("canon_status", "") == "active" or content_pack.get("activation_status", "") == "active":
 		blockers.append("creator_pack_must_not_self_activate_canon")
+	if not _is_strict_sha256(str(content_pack.get("manifest_hash", ""))):
+		blockers.append("creator_manifest_hash_invalid")
+	if not _is_strict_sha256(str(content_pack.get("asset_manifest_hash", ""))):
+		blockers.append("creator_asset_manifest_hash_invalid")
 
 	var module_ids := {}
 	var modules_ok := true
 	for module in content_pack.get("content_modules", []):
 		var module_id := str(module.get("module_id", ""))
-		if module_id == "" or str(module.get("module_type", "")) == "" or not str(module.get("content_hash", "")).begins_with("sha256:"):
+		if module_id == "" or str(module.get("module_type", "")) == "" or not _is_strict_sha256(str(module.get("content_hash", ""))):
 			blockers.append("creator_module_shape_invalid:" + (module_id if module_id != "" else "unknown"))
 			modules_ok = false
 		if module_ids.has(module_id):
@@ -583,6 +587,15 @@ func _record_authoring_event(event_type: String, payload: Dictionary) -> void:
 
 func _stable_hash(value: Variant) -> String:
 	return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()
+
+func _is_strict_sha256(value: String) -> bool:
+	if not value.begins_with("sha256:") or value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var ch := value.substr(index, 1)
+		if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")):
+			return false
+	return true
 
 func _canonicalize(value: Variant) -> Variant:
 	if value is Dictionary:

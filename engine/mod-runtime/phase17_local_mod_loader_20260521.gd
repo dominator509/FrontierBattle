@@ -38,9 +38,9 @@ func load_local_pack(pack: Dictionary) -> Dictionary:
 	var checks: Array[String] = ["local_mod_loader_non_canonical"]
 	if not can_load_local_pack(pack):
 		blockers.append("local_pack_canon_boundary_invalid")
-	if not str(pack.get("manifest_hash", "")).begins_with("sha256:"):
+	if not _is_strict_sha256(str(pack.get("manifest_hash", ""))):
 		blockers.append("local_pack_manifest_hash_invalid")
-	if not str(pack.get("asset_manifest_hash", "")).begins_with("sha256:"):
+	if not _is_strict_sha256(str(pack.get("asset_manifest_hash", ""))):
 		blockers.append("local_pack_asset_manifest_hash_invalid")
 	var warnings: Array = pack.get("warnings", [])
 	if not warnings.has("LOCAL / NON-CANONICAL CONTENT"):
@@ -85,7 +85,7 @@ func _evaluate_module(module: Dictionary) -> Dictionary:
 	var module_id := str(module.get("module_id", "unknown"))
 	if not ALLOWED_MODULE_TYPES.has(module_type):
 		blockers.append("unsupported_module_type")
-	if not str(module.get("content_hash", "")).begins_with("sha256:"):
+	if not _is_strict_sha256(str(module.get("content_hash", ""))):
 		blockers.append("module_content_hash_invalid")
 	for key in FORBIDDEN_MODULE_KEYS:
 		if module.has(key):
@@ -98,3 +98,12 @@ func _evaluate_module(module: Dictionary) -> Dictionary:
 		"blockers": blockers,
 		"execution_mode": "data_only_no_creator_code",
 	}
+
+func _is_strict_sha256(value: String) -> bool:
+	if not value.begins_with("sha256:") or value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var ch := value.substr(index, 1)
+		if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")):
+			return false
+	return true

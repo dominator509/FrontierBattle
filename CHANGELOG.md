@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Godot Runtime Strict SHA-256 Input Validation
+- Hardened Phase 16/17 Godot runtime validator inputs so creator/mod-loader/hosting paths require lowercase `sha256:<64 hex>` hashes instead of prefix-only or length-only checks.
+- Added headless Godot and Phase 16/17/21 static coverage for uppercase/malformed manifest, asset manifest, module content, and hosting request hashes.
+- Preserved external boundaries for deployed host/content services, production moderation, signed exports, and platform/security/privacy approvals.
+
 ## 2026-06-18 - Phase 15 Replay Previous Hash Case Enforcement
 - Hardened the Phase 15 anti-cheat replay enforcer to reject uppercase command previous hashes using a strict lowercase replay hash pattern.
 - Added regression/static coverage proving replay enforcement blocks uppercase previous hashes even when command-log and replay hashes are internally consistent.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Godot Runtime Strict SHA-256 Input Validation
+- Added strict lowercase SHA-256 input helpers to the Phase 17 local mod loader, Phase 17 creator proposal view, and Phase 16 hosting session adapter.
+- Extended Godot scaffold tests plus Phase 16/17/21 static validation so malformed or uppercase hash-shaped creator/mod/hosting inputs block local readiness instead of reaching review-ready reports.
+- Preserved external evidence boundaries for deployed mod/content services, live host infrastructure/reputation feeds, external moderation/legal/IP review, signed exports, and platform/security/privacy approvals.
+
 ## 2026-06-18 - Phase 15 Replay Previous Hash Case Enforcement
 - Added `PHASE15_REPLAY_SHA256_PATTERN` to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` and rejected uppercase previous hashes during replay enforcement.
 - Extended Vitest plus Phase 15/21 static validation so internally consistent replay evidence still blocks settlement review when command previous hashes are not canonical lowercase hashes.

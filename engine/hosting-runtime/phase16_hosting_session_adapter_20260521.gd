@@ -163,9 +163,13 @@ func _normalize_risk_tier(risk_tier: String) -> String:
 	return risk_tier
 
 func _is_sha256(value: String) -> bool:
-	if not value.begins_with("sha256:"):
+	if not value.begins_with("sha256:") or value.length() != 71:
 		return false
-	return value.length() == 71
+	for index in range(7, value.length()):
+		var ch := value.substr(index, 1)
+		if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")):
+			return false
+	return true
 
 func _stable_hash(value: Variant) -> String:
 	return "sha256:" + JSON.stringify(_canonicalize(value)).sha256_text()

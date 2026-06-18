@@ -112,8 +112,10 @@ for term in [
     "no_eligible_host",
     "host_migration_preserves_replay_evidence",
     "relay_fallback_blocks_auto_settlement",
+    'ch >= "a" and ch <= "f"',
 ]:
     assert term in hosting_adapter, f"hosting session adapter missing {term}"
+assert 'return value.length() == 71' not in hosting_adapter, "hosting adapter still accepts length-only sha256 values"
 
 host_abuse_matrix = (ROOT / "content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json").read_text(encoding="utf-8")
 for term in [

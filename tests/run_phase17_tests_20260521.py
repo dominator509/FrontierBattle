@@ -268,7 +268,16 @@ for placeholder_hash in [
     assert placeholder_hash not in json.dumps(pack_fixture), f"content pack retains placeholder hash {placeholder_hash}"
     assert placeholder_hash not in json.dumps(report_fixture), f"validation report retains placeholder hash {placeholder_hash}"
 loader = (ROOT / "engine/mod-runtime" / f"phase17_local_mod_loader_{DATE}.gd").read_text(encoding="utf-8")
-for phrase in ["LOCAL / NON-CANONICAL CONTENT", "no official XP", "ownership", "governance"]:
+for phrase in [
+    "LOCAL / NON-CANONICAL CONTENT",
+    "no official XP",
+    "ownership",
+    "governance",
+    "_is_strict_sha256",
+    'ch >= "a" and ch <= "f"',
+    "local_pack_manifest_hash_invalid",
+    "module_content_hash_invalid",
+]:
     assert phrase in loader, f"local mod loader missing warning phrase: {phrase}"
 creator_view = (ROOT / "apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd").read_text(encoding="utf-8")
 for placeholder_hash in [
@@ -291,7 +300,16 @@ for phrase in [
     "creator_code_execution_allowed",
     "governance_transaction_submission_allowed",
     "authoring_workflow_hash",
+    "_is_strict_sha256",
+    'ch >= "a" and ch <= "f"',
+    "creator_manifest_hash_invalid",
+    "creator_asset_manifest_hash_invalid",
+    "creator_module_shape_invalid",
 ]:
     assert phrase in creator_view, f"creator proposal view missing authoring workflow marker: {phrase}"
+assert 'pack.get("manifest_hash", "")).begins_with("sha256:")' not in loader, "local mod loader still uses prefix-only manifest hash validation"
+assert 'pack.get("asset_manifest_hash", "")).begins_with("sha256:")' not in loader, "local mod loader still uses prefix-only asset manifest hash validation"
+assert 'module.get("content_hash", "")).begins_with("sha256:")' not in loader, "local mod loader still uses prefix-only module content hash validation"
+assert 'content_hash", "")).begins_with("sha256:")' not in creator_view, "creator proposal view still uses prefix-only module hash validation"
 
 print("Phase 17 validation passed: 15 check groups passed.")

@@ -1719,6 +1719,14 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	_expect(local_readiness.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene marks local editor authority")
 	_expect(local_readiness.get("warnings", []).has("creator_pack_status_not_submitted:local"), "phase17 creator proposal scene warns on local pack status")
 	_expect(local_readiness.get("warnings", []).has("creator_proposer_wallet_not_connected"), "phase17 creator proposal scene warns before wallet connection")
+	var malformed_local_pack: Dictionary = view.DEFAULT_CONTENT_PACK.duplicate(true)
+	malformed_local_pack["manifest_hash"] = "sha256:" + "A".repeat(64)
+	malformed_local_pack["asset_manifest_hash"] = "sha256:not-a-real-hash"
+	malformed_local_pack["content_modules"][0]["content_hash"] = "sha256:" + "B".repeat(64)
+	var malformed_readiness: Dictionary = view.load_content_pack(malformed_local_pack, view.DEFAULT_VALIDATION_REPORT)
+	_expect(malformed_readiness.get("blockers", []).has("creator_manifest_hash_invalid"), "phase17 creator proposal scene rejects uppercase manifest hash")
+	_expect(malformed_readiness.get("blockers", []).has("creator_asset_manifest_hash_invalid"), "phase17 creator proposal scene rejects malformed asset manifest hash")
+	_expect(malformed_readiness.get("blockers", []).has("creator_module_shape_invalid:dev-private-test-map"), "phase17 creator proposal scene rejects uppercase module content hash")
 	var pack := {
 		"schema_version": "phase17_20260521",
 		"content_pack_id": "dev-submitted-pack",
@@ -1864,6 +1872,16 @@ func _test_phase17_local_mod_loader_runtime() -> void:
 	var blocked: Dictionary = unsafe_loaded.get("blocked_modules", [])[0]
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:script"), "phase17 local mod loader blocks script key")
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:settlement_authority"), "phase17 local mod loader blocks settlement authority key")
+	var malformed_pack := pack.duplicate(true)
+	malformed_pack["manifest_hash"] = "sha256:" + "A".repeat(64)
+	malformed_pack["asset_manifest_hash"] = "sha256:not-a-real-hash"
+	malformed_pack["content_modules"][0]["content_hash"] = "sha256:" + "B".repeat(64)
+	var malformed_loaded: Dictionary = loader.load_local_pack(malformed_pack)
+	_expect(not malformed_loaded.get("ok", true), "phase17 local mod loader rejects malformed hash-shaped pack")
+	_expect(malformed_loaded.get("blockers", []).has("local_pack_manifest_hash_invalid"), "phase17 local mod loader rejects uppercase manifest hash")
+	_expect(malformed_loaded.get("blockers", []).has("local_pack_asset_manifest_hash_invalid"), "phase17 local mod loader rejects malformed asset manifest hash")
+	_expect(malformed_loaded.get("blocked_modules", []).size() == 1, "phase17 local mod loader blocks uppercase content-hash module")
+	_expect(malformed_loaded.get("blocked_modules", [])[0].get("blockers", []).has("module_content_hash_invalid"), "phase17 local mod loader rejects uppercase module content hash")
 
 func _test_phase13_governance_status_runtime() -> void:
 	var governance_status = _load_repo_script("engine/governance-runtime/phase13_governance_status_model_20260521.gd")
@@ -2416,6 +2434,25 @@ func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
 		}
 	)
 	_expect(unsafe_plan.get("status") == "blocked", "phase16 hosting adapter blocks unsafe hosting plan")
+	var uppercase_hash_plan: Dictionary = hosting_adapter.build_hosting_session_plan(
+		{
+			"session_id": "session:uppercase-hash",
+			"session_type": "lootable_pvp",
+			"risk_tier": "high_review_required",
+			"ruleset_hash": "sha256:" + "A".repeat(64),
+			"manifest_hash": "sha256:" + "b".repeat(64),
+			"client_can_settle_canon": false
+		},
+		[trusted_manifest],
+		{
+			"host_id": "host:old",
+			"checkpoint_hash": "sha256:" + "c".repeat(64),
+			"evidence_only": true,
+			"settlement_requires_validation": true
+		}
+	)
+	_expect(uppercase_hash_plan.get("status") == "blocked", "phase16 hosting adapter blocks uppercase request hashes")
+	_expect(uppercase_hash_plan.get("blockers", []).has("ruleset_hash_invalid"), "phase16 hosting adapter rejects uppercase ruleset hash")
 	_expect(unsafe_plan.get("blockers", []).has("client_settlement_authority_claimed"), "phase16 hosting adapter blocks client settlement claims")
 	_expect(unsafe_plan.get("blockers", []).has("no_eligible_host"), "phase16 hosting adapter blocks when no host is eligible")
 
