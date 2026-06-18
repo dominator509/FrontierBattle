@@ -952,6 +952,8 @@ for term in [
     'visual_surface_telemetry',
     'host_abuse_reputation_rehearsal',
     'repo_schema_fixture_matrix',
+    'computePhase19LocalSecurityEvidenceRefHash',
+    'content_hash_mismatch',
     'redactSecretScanReport',
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'

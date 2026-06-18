@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 19 Local Security Evidence Reference Hash Enforcement
+
+- Tightened `tools/security/phase19_local_security_evidence_package_20260606.ts` so local security evidence refs no longer accept arbitrary well-shaped `contentHash` values; the validator now recomputes each ref hash from unsigned evidence metadata and blocks `content_hash_mismatch` drift.
+- Refreshed `content/security-fixtures/phase19_local_security_evidence_package_20260606.json` from repeated-character placeholder hashes to deterministic local evidence reference hashes across anti-cheat, transport, gameplay, world streaming, telemetry, host-abuse, schema, managed-secret, and external-scan gate refs.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase19_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 19/21 validation require the deterministic reference hash helper and tamper-blocker path alongside existing non-audit, non-release, marker, secret-scan, managed-secret, and external-scan rehearsal checks.
+- Remaining evidence gap after this pass: real external scans, independent audits, deployed anti-cheat/security services, production penetration testing, live multiplayer load/desync tests, mobile security profiles, and legal/security/privacy signoff remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Gameplay Breadth Fixture Hash Enforcement
 
 - Tightened `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts` so the cross-phase Phase 10/11 gameplay breadth validator no longer accepts any well-shaped `fixtureHash`; it now recomputes combat and RPG-legality fixture hashes deterministically from unsigned authored payloads and blocks `fixture_hash_mismatch` drift.

@@ -336,6 +336,7 @@ import {
   type Phase21ExternalScanProvider,
 } from "../tools/security/phase21_external_scan_audit_gate_20260526";
 import {
+  computePhase19LocalSecurityEvidenceRefHash,
   evaluatePhase19LocalSecurityEvidencePackage,
   parsePhase19LocalSecurityEvidencePackage,
   PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
@@ -16341,6 +16342,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredEvidenceCategories).toEqual([...PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES].sort());
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.missingExternalBoundaries).toEqual([]);
+    for (const evidenceRef of evidencePackage.localEvidenceRefs) {
+      expect(evidenceRef.contentHash).toBe(computePhase19LocalSecurityEvidenceRefHash(evidenceRef));
+    }
     expect(report.gateStatuses).toEqual({
       phase19SecurityGatePassed: true,
       secretScanStatus: "passed",
@@ -16412,6 +16416,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain(
       "local_security_evidence_ref:phase18_chunk_streaming_stress_telemetry:required_markers_missing",
+    );
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.auditAuthority).toBe(false);
+  });
+
+  it("blocks Phase 19 local security evidence when reference hashes drift", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.map((entry) =>
+      entry.evidenceId === "phase21_gameplay_breadth"
+        ? {
+            ...entry,
+            contentHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          }
+        : entry,
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "local_security_evidence_ref:phase21_gameplay_breadth:content_hash_mismatch",
     );
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);

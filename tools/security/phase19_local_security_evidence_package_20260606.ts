@@ -148,6 +148,14 @@ export interface Phase19LocalSecurityEvidenceRef {
   evidenceMarkers?: string[];
 }
 
+export function computePhase19LocalSecurityEvidenceRefHash(ref: Phase19LocalSecurityEvidenceRef): string {
+  const { contentHash: _contentHash, ...unsignedRef } = ref;
+  return stableHash({
+    schemaVersion: "phase19.local_security_evidence_ref_hash.v1",
+    ...unsignedRef,
+  });
+}
+
 export interface Phase19LocalSecurityEvidenceReport {
   schemaVersion: "phase19.local_security_evidence_package_report.v1";
   authority: "non_canonical_phase19_local_security_evidence_packager";
@@ -268,6 +276,9 @@ export function evaluatePhase19LocalSecurityEvidencePackage(
     }
     if (!ref.path?.trim()) blockers.push(`${prefix}:path_missing`);
     if (!SHA256_PATTERN.test(ref.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else if (ref.contentHash !== computePhase19LocalSecurityEvidenceRefHash(ref)) {
+      blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     const requiredMarkers = PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS[ref.category] ?? [];
     if (requiredMarkers.length > 0) {
       const evidenceMarkers = Array.isArray(ref.evidenceMarkers) ? ref.evidenceMarkers : [];

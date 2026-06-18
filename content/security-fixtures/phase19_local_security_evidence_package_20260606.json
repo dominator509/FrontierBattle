@@ -8,10 +8,37 @@
   "auditAuthority": false,
   "abuseCaseMatrixRef": "security/phase19_abuse_case_matrix_20260521.json",
   "abuseCaseMatrix": {
-    "prohibited_collection": ["seed_phrases", "private_keys", "wallet_secrets", "auth_tokens"],
-    "untrusted": ["client", "local_cache", "indexer", "host", "telemetry", "creator_package_upload"],
-    "high_risk_outcomes": ["lootable_pvp", "rare_drop", "bounty_claim", "hardcore_death", "title_transfer", "canon_activation"],
-    "required_controls": ["deterministic_replay", "hash_verification", "schema_validation", "anomaly_scoring", "delayed_settlement", "timelock", "redaction"]
+    "prohibited_collection": [
+      "seed_phrases",
+      "private_keys",
+      "wallet_secrets",
+      "auth_tokens"
+    ],
+    "untrusted": [
+      "client",
+      "local_cache",
+      "indexer",
+      "host",
+      "telemetry",
+      "creator_package_upload"
+    ],
+    "high_risk_outcomes": [
+      "lootable_pvp",
+      "rare_drop",
+      "bounty_claim",
+      "hardcore_death",
+      "title_transfer",
+      "canon_activation"
+    ],
+    "required_controls": [
+      "deterministic_replay",
+      "hash_verification",
+      "schema_validation",
+      "anomaly_scoring",
+      "delayed_settlement",
+      "timelock",
+      "redaction"
+    ]
   },
   "secretScanFixtureFiles": [
     {
@@ -25,16 +52,76 @@
   ],
   "managedSecrets": {
     "references": [
-      ["indexer_rpc", "PHASE08_INDEXER_RPC_URL", "PHASE08_INDEXER_RPC_URL", "github_actions", false],
-      ["indexer_database", "PHASE08_INDEXER_DATABASE_URL", "PHASE08_INDEXER_DATABASE_URL", "github_actions", false],
-      ["base_sepolia_rpc", "BASE_SEPOLIA_RPC_URL", "BASE_SEPOLIA_RPC_URL", "github_actions", false],
-      ["deployer_private_key", "DEPLOYER_PRIVATE_KEY", "DEPLOYER_PRIVATE_KEY", "github_actions", true],
-      ["basescan_api_key", "BASESCAN_API_KEY", "BASESCAN_API_KEY", "github_actions", false],
-      ["hosting_api_key", "RENDER_API_KEY", "RENDER_API_KEY", "render_secret", false],
-      ["android_signing", "GODOT_ANDROID_KEYSTORE", "GODOT_ANDROID_KEYSTORE", "platform_signing_store", true],
-      ["apple_signing", "APPLE_DEVELOPER_TEAM_ID", "APPLE_DEVELOPER_TEAM_ID", "platform_signing_store", true],
-      ["release_manifest_signing", "RELEASE_MANIFEST_SIGNING_KEY", "RELEASE_MANIFEST_SIGNING_KEY", "cloud_secret_manager", true],
-      ["external_scan_or_audit", "EXTERNAL_SECURITY_SCAN_TOKEN", "EXTERNAL_SECURITY_SCAN_TOKEN", "cloud_secret_manager", false]
+      [
+        "indexer_rpc",
+        "PHASE08_INDEXER_RPC_URL",
+        "PHASE08_INDEXER_RPC_URL",
+        "github_actions",
+        false
+      ],
+      [
+        "indexer_database",
+        "PHASE08_INDEXER_DATABASE_URL",
+        "PHASE08_INDEXER_DATABASE_URL",
+        "github_actions",
+        false
+      ],
+      [
+        "base_sepolia_rpc",
+        "BASE_SEPOLIA_RPC_URL",
+        "BASE_SEPOLIA_RPC_URL",
+        "github_actions",
+        false
+      ],
+      [
+        "deployer_private_key",
+        "DEPLOYER_PRIVATE_KEY",
+        "DEPLOYER_PRIVATE_KEY",
+        "github_actions",
+        true
+      ],
+      [
+        "basescan_api_key",
+        "BASESCAN_API_KEY",
+        "BASESCAN_API_KEY",
+        "github_actions",
+        false
+      ],
+      [
+        "hosting_api_key",
+        "RENDER_API_KEY",
+        "RENDER_API_KEY",
+        "render_secret",
+        false
+      ],
+      [
+        "android_signing",
+        "GODOT_ANDROID_KEYSTORE",
+        "GODOT_ANDROID_KEYSTORE",
+        "platform_signing_store",
+        true
+      ],
+      [
+        "apple_signing",
+        "APPLE_DEVELOPER_TEAM_ID",
+        "APPLE_DEVELOPER_TEAM_ID",
+        "platform_signing_store",
+        true
+      ],
+      [
+        "release_manifest_signing",
+        "RELEASE_MANIFEST_SIGNING_KEY",
+        "RELEASE_MANIFEST_SIGNING_KEY",
+        "cloud_secret_manager",
+        true
+      ],
+      [
+        "external_scan_or_audit",
+        "EXTERNAL_SECURITY_SCAN_TOKEN",
+        "EXTERNAL_SECURITY_SCAN_TOKEN",
+        "cloud_secret_manager",
+        false
+      ]
     ],
     "repositorySecretScanPassed": true,
     "productionEnvironmentsProtected": true,
@@ -43,11 +130,26 @@
   },
   "externalScanAudit": {
     "evidence": [
-      ["codeql", "security/codeql.sarif"],
-      ["secret_scanning", "security/secret_scanning.sarif"],
-      ["dependency_review", "security/dependency_review.sarif"],
-      ["solidity_static_analysis", "security/solidity_static_analysis.sarif"],
-      ["independent_audit", "audit/independent_audit_scope.md"]
+      [
+        "codeql",
+        "security/codeql.sarif"
+      ],
+      [
+        "secret_scanning",
+        "security/secret_scanning.sarif"
+      ],
+      [
+        "dependency_review",
+        "security/dependency_review.sarif"
+      ],
+      [
+        "solidity_static_analysis",
+        "security/solidity_static_analysis.sarif"
+      ],
+      [
+        "independent_audit",
+        "audit/independent_audit_scope.md"
+      ]
     ],
     "branchProtectionRequiresExternalChecks": true,
     "sarifUploadConfigured": true,
@@ -61,37 +163,37 @@
       "evidenceId": "phase15_anti_cheat_replay_enforcer",
       "category": "anti_cheat_replay",
       "path": "networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts",
-      "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "contentHash": "sha256:5ab0886521e5b11540fc6f54a22b5cd35c55446f997869cf82a01e36cdd69055"
     },
     {
       "evidenceId": "phase15_transport_simulation",
       "category": "transport_simulation",
       "path": "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json",
-      "contentHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "contentHash": "sha256:f16c04c80ed15dc69cf2ed9b08317836886d4298d70a57fa3c435ebaae1287e2"
     },
     {
       "evidenceId": "phase21_gameplay_breadth",
       "category": "gameplay_breadth",
       "path": "content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json",
-      "contentHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "contentHash": "sha256:caff4167525879704bc273b431abe8308f36db32f0c145dc9c6ea3921260157f"
     },
     {
       "evidenceId": "phase21_world_streaming_stress",
       "category": "world_streaming_stress",
       "path": "content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json",
-      "contentHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "contentHash": "sha256:6ab245e79bac98bec5e234c1d308e8a3795490dfc744e03b6207bf927d12b842"
     },
     {
       "evidenceId": "phase18_crash_family_matrix",
       "category": "telemetry_crash_paths",
       "path": "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json",
-      "contentHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "contentHash": "sha256:cf36d4fe94afed4780310d07448ae450d103d15b4dec1b4557dadad9bd85baac"
     },
     {
       "evidenceId": "phase18_chunk_streaming_stress_telemetry",
       "category": "chunk_streaming_telemetry_stress",
       "path": "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd",
-      "contentHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "contentHash": "sha256:b1e20fc7c14abce5a61113bcc32918132bb5e249f1ca1f16616c6e909d053c6f",
       "evidenceMarkers": [
         "phase18.chunk_streaming_stress_telemetry.v1",
         "phase12.chunk_stream_stress_snapshot.v1",
@@ -103,7 +205,7 @@
       "evidenceId": "phase18_minimap_render_telemetry",
       "category": "minimap_render_telemetry",
       "path": "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd",
-      "contentHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "contentHash": "sha256:a08613b66efd9d748e8cb272130c66cb0bf59fde7aca98eb9fe41431c5107b52",
       "evidenceMarkers": [
         "phase18.minimap_render_telemetry.v1",
         "phase12.minimap_render.v1",
@@ -116,7 +218,7 @@
       "evidenceId": "phase18_visual_surface_telemetry",
       "category": "visual_surface_telemetry",
       "path": "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd",
-      "contentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "contentHash": "sha256:80ed0023cf2632fb2853881540bb0eef96665a8a2710b5abc08e6509c384c8ce",
       "evidenceMarkers": [
         "phase18.visual_surface_telemetry.v1",
         "phase14.minimap_legend_payload.v1",
@@ -129,7 +231,7 @@
       "evidenceId": "phase16_host_abuse_reputation_rehearsal",
       "category": "host_abuse_reputation_rehearsal",
       "path": "content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json",
-      "contentHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentHash": "sha256:f66eb9238f4eaa5383fe534ce54edd1cd90bf5dd16cf1f7598380e1e3bb8e05c",
       "evidenceMarkers": [
         "phase16.host_abuse_reputation_matrix_report.v1",
         "non_canonical_host_abuse_reputation_rehearsal",
@@ -143,7 +245,7 @@
       "evidenceId": "phase21_repo_schema_fixture_matrix",
       "category": "repo_schema_fixture_matrix",
       "path": "tools/schema/phase21_schema_fixture_matrix_20260608.ts",
-      "contentHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "contentHash": "sha256:350b386ec9070cdef6464040198c1caf80e48578b8eff294b406535b150e0cc5",
       "evidenceMarkers": [
         "phase21.schema_fixture_matrix.v1",
         "repo_json_schema_validation_uses_ajv_2020",
@@ -158,13 +260,13 @@
       "evidenceId": "phase21_managed_secret_storage_gate",
       "category": "managed_secret_gate",
       "path": "tools/security/phase21_managed_secret_storage_gate_20260526.ts",
-      "contentHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "contentHash": "sha256:1af811b18e650deef775c6d8ab0bb8ef79dc1185030c68475d5c1ac45be921d2"
     },
     {
       "evidenceId": "phase21_external_scan_audit_gate",
       "category": "external_scan_gate",
       "path": "tools/security/phase21_external_scan_audit_gate_20260526.ts",
-      "contentHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      "contentHash": "sha256:d655b50d74c61095e965f9b5342806828ec8d4b16a489dff3244166bc25ad5c8"
     }
   ],
   "externalBoundaries": [
