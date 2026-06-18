@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Phase 10 Validator Replay Case Hash Enforcement
+
+- Tightened `networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts` so Phase 10 combat command replay cases now carry deterministic `caseHash` values recomputed from unsigned selection, movement, targeting, status, objective, retreat, nonlethal, reward-review, and expected settlement-gate payloads.
+- Refreshed `content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json` with deterministic hashes for clean multi-objective replay, status/nonlethal replay, and impossible-retreat quarantine replay cases.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation require the deterministic replay-case hash helper and `case_hash_mismatch` blocker alongside existing Phase 10 command-family coverage, replay enforcement, validator reward-review, and client non-settlement checks.
+- Remaining evidence gap after this pass: deployed validator replay service, real transport session transcripts, production anti-cheat service enforcement, and settlement execution for canonical rewards remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Transport Simulation Case Hash Enforcement
 
 - Tightened `networking/transport/phase15_transport_simulation_harness_20260606.ts` so authored transport simulation cases no longer rely only on matrix-level hashing; each case now carries a deterministic `caseHash` recomputed from the unsigned reconnect, packet-loss, signature, replay, desync-repair, risk-workflow, and settlement-gate fixture payload.

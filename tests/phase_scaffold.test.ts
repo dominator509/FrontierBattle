@@ -168,6 +168,7 @@ import {
   runPhase15ReplayOperatorReviewCli,
 } from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import {
+  computePhase15Phase10ValidatorReplayCaseHash,
   evaluatePhase15Phase10ValidatorReplayFixture,
   parsePhase15Phase10ValidatorReplayFixture,
   PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH,
@@ -10747,6 +10748,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases.map((entry) => entry.settlementGate)).toEqual(["validator_review", "validator_review", "quarantine"]);
     expect(report.cases.every((entry) => entry.commandLogHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.enforcementDecision.clientSettlementAllowed === false)).toBe(true);
+    for (const replayCase of fixture.cases) {
+      expect(replayCase.caseHash).toBe(computePhase15Phase10ValidatorReplayCaseHash(replayCase));
+    }
     expect(report.externalEvidenceRequired).toContain("deployed_validator_replay_service_required_for_production");
   });
 
@@ -10771,6 +10775,28 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("policy_allows_client_combat_settlement");
     expect(report.blockers).toContain("required_phase10_command_families_missing");
     expect(report.blockers).toContain("external_validator_replay_evidence_boundary_missing");
+    expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("blocks Phase 15 Phase 10 validator replay fixtures when authored case hashes drift", () => {
+    const fixture = parsePhase15Phase10ValidatorReplayFixture(
+      readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),
+    );
+    const report = evaluatePhase15Phase10ValidatorReplayFixture({
+      ...fixture,
+      cases: fixture.cases.map((entry) =>
+        entry.caseId === "phase10_status_and_nonlethal_replay"
+          ? { ...entry, caseHash: "sha256:" + "0".repeat(64) }
+          : entry,
+      ),
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("case_blocked:phase10_status_and_nonlethal_replay");
+    expect(report.cases.find((entry) => entry.caseId === "phase10_status_and_nonlethal_replay")?.blockers).toContain(
+      "case_hash_mismatch",
+    );
+    expect(report.canonicalAuthority).toBe(false);
     expect(report.settlementAuthority).toBe(false);
   });
 

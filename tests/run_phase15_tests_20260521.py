@@ -284,11 +284,14 @@ assert phase10_validator_replay_fixture["validationPolicy"]["clientCanSettleComb
 assert "deployed_validator_replay_service_required_for_production" in phase10_validator_replay_fixture["externalEvidenceRequired"]
 assert {"selection", "movement", "targeting", "status", "objective", "retreat", "nonlethal"}.issubset(set(phase10_validator_replay_fixture["requiredCommandFamilies"]))
 assert all(command["commandType"].startswith("phase10_") for case in phase10_validator_replay_fixture["cases"] for command in case["commands"])
+assert all(case.get("caseHash", "").startswith("sha256:") for case in phase10_validator_replay_fixture["cases"])
 phase10_validator_replay = (ROOT / "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.phase10_validator_replay_report.v1",
     "non_canonical_phase10_validator_replay_harness",
     "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
+    "computePhase15Phase10ValidatorReplayCaseHash",
+    "case_hash_mismatch",
     "phase10_combat_commands_replayed_into_phase15",
     "phase15_replay_enforcement_executed",
     "validator_reward_review_boundary_preserved",

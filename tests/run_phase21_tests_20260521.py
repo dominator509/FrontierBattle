@@ -2038,6 +2038,7 @@ for term in [
     'phase10_clean_multi_objective_replay',
     'phase10_status_and_nonlethal_replay',
     'phase10_retreat_impossible_movement_quarantine',
+    'caseHash',
     'deployed_validator_replay_service_required_for_production',
 ]:
     assert term in phase10_validator_replay_fixture, f'Phase 15 Phase 10 validator replay fixture missing term: {term}'
@@ -2046,6 +2047,8 @@ phase10_validator_replay = (ROOT / 'networking/anti-cheat/phase15_phase10_valida
 for term in [
     'phase15.phase10_validator_replay_report.v1',
     'non_canonical_phase10_validator_replay_harness',
+    'computePhase15Phase10ValidatorReplayCaseHash',
+    'case_hash_mismatch',
     'phase10_combat_commands_replayed_into_phase15',
     'phase15_replay_enforcement_executed',
     'validator_reward_review_boundary_preserved',

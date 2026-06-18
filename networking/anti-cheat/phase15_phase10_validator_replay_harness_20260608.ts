@@ -43,6 +43,7 @@ export interface Phase15Phase10ValidatorReplayFixture {
 
 export interface Phase15Phase10ValidatorReplayCase {
   caseId: string;
+  caseHash: string;
   phase10EncounterRef: string;
   expectedSettlementGate: Phase15ReplaySettlementGate;
   expectedEnforcementAction: Phase15ReplayEnforcementAction;
@@ -52,6 +53,11 @@ export interface Phase15Phase10ValidatorReplayCase {
   repeatedPairEvents?: number;
   duplicateDeviceSessionRisk?: boolean;
   commands: readonly Phase15Phase10ReplayCommand[];
+}
+
+export function computePhase15Phase10ValidatorReplayCaseHash(entry: Phase15Phase10ValidatorReplayCase): string {
+  const { caseHash: _caseHash, ...unsignedCase } = entry;
+  return stableHash(unsignedCase);
 }
 
 export interface Phase15Phase10ReplayCommand {
@@ -246,6 +252,10 @@ function evaluateReplayCase(
 ): Phase15Phase10ValidatorReplayCaseReport {
   const blockers: string[] = [];
   if (!entry.caseId?.trim()) blockers.push("case_id_missing");
+  if (!/^sha256:[a-f0-9]{64}$/.test(entry.caseHash ?? "")) blockers.push("case_hash_invalid");
+  else if (entry.caseHash !== computePhase15Phase10ValidatorReplayCaseHash(entry)) {
+    blockers.push("case_hash_mismatch");
+  }
   if (!entry.phase10EncounterRef?.trim()) blockers.push("phase10_encounter_ref_missing");
   if (!Array.isArray(entry.commands) || entry.commands.length === 0) blockers.push("phase10_commands_missing");
   const coveredCommandFamilies = [...new Set((entry.commands ?? []).map((command) => command.family).filter(Boolean))].sort();

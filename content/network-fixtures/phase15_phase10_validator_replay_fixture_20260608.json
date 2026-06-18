@@ -4,7 +4,10 @@
   "authority": "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
   "canonicalAuthority": false,
   "settlementAuthority": false,
-  "sourcePhases": ["10", "15"],
+  "sourcePhases": [
+    "10",
+    "15"
+  ],
   "validationPolicy": {
     "requiresPhase10CombatCommands": true,
     "requiresReplayEnforcement": true,
@@ -16,7 +19,10 @@
   "session": {
     "sessionId": "phase15-phase10-validator-replay",
     "sessionType": "co_op_pve",
-    "participants": ["player-alpha", "player-beta"],
+    "participants": [
+      "player-alpha",
+      "player-beta"
+    ],
     "canonManifestHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "rulesetHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
     "preStateHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
@@ -37,8 +43,13 @@
       "phase10_attempt_retreat": 4
     },
     "validCharactersByParticipant": {
-      "player-alpha": ["alpha_scout", "alpha_guard"],
-      "player-beta": ["beta_medic"]
+      "player-alpha": [
+        "alpha_scout",
+        "alpha_guard"
+      ],
+      "player-beta": [
+        "beta_medic"
+      ]
     }
   },
   "requiredCommandFamilies": [
@@ -56,7 +67,12 @@
       "phase10EncounterRef": "multi_objective_extract_pressure",
       "expectedSettlementGate": "validator_review",
       "expectedEnforcementAction": "allow_validator_review",
-      "expectedCommandFamilies": ["selection", "movement", "targeting", "objective"],
+      "expectedCommandFamilies": [
+        "selection",
+        "movement",
+        "targeting",
+        "objective"
+      ],
       "postStateSalt": "clean-objective-preview",
       "commands": [
         {
@@ -77,8 +93,14 @@
           "family": "movement",
           "payload": {
             "phase10Command": "move_unit",
-            "from": { "x": 0, "y": 0 },
-            "to": { "x": 2, "y": 1 },
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 2,
+              "y": 1
+            },
             "distanceMoved": 3
           },
           "clientTimestampMs": 2000
@@ -108,14 +130,19 @@
           },
           "clientTimestampMs": 3200
         }
-      ]
+      ],
+      "caseHash": "sha256:8e51edb466e726ba770d278e91035ce9790a0f7be6f1b3981cd281f54557b5f6"
     },
     {
       "caseId": "phase10_status_and_nonlethal_replay",
       "phase10EncounterRef": "nonlethal_capture_resolution",
       "expectedSettlementGate": "validator_review",
       "expectedEnforcementAction": "allow_validator_review",
-      "expectedCommandFamilies": ["selection", "status", "nonlethal"],
+      "expectedCommandFamilies": [
+        "selection",
+        "status",
+        "nonlethal"
+      ],
       "postStateSalt": "status-nonlethal-preview",
       "commands": [
         {
@@ -153,14 +180,17 @@
           },
           "clientTimestampMs": 6500
         }
-      ]
+      ],
+      "caseHash": "sha256:bddb56b99287d92cc92073a6af6a7807a3ff8e402086bb64f5c40240fe2173c8"
     },
     {
       "caseId": "phase10_retreat_impossible_movement_quarantine",
       "phase10EncounterRef": "retreat_failure_route_cutoff",
       "expectedSettlementGate": "quarantine",
       "expectedEnforcementAction": "quarantine_rewards",
-      "expectedCommandFamilies": ["retreat"],
+      "expectedCommandFamilies": [
+        "retreat"
+      ],
       "postStateSalt": "retreat-quarantine-preview",
       "highValueRewardAttempt": true,
       "commands": [
@@ -171,13 +201,20 @@
           "family": "retreat",
           "payload": {
             "phase10Command": "attempt_retreat",
-            "from": { "x": 0, "y": 4 },
-            "to": { "x": 6, "y": 4 },
+            "from": {
+              "x": 0,
+              "y": 4
+            },
+            "to": {
+              "x": 6,
+              "y": 4
+            },
             "distanceMoved": 6
           },
           "clientTimestampMs": 8000
         }
-      ]
+      ],
+      "caseHash": "sha256:1158e587a83d1a9643b23618d6b326a793a37a470dddfab6851e16182bd36090"
     }
   ],
   "externalEvidenceRequired": [
