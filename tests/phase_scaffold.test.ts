@@ -559,8 +559,12 @@ import {
   runPhase14NativeIconAtlasCli,
 } from "../tools/visual/phase14_native_icon_atlas_cli_20260608";
 import {
+  computePhase17AssetPackageHash,
+  computePhase17ContentValidationReportHash,
+  computePhase17EditorContentPackContentHash,
   evaluatePhase17CreatorContentReadiness,
   isPhase17CreatorContentReadinessCanonicalAuthority,
+  type Phase17ContentValidationReportInput,
   type Phase17EditorContentPack,
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
 import {
@@ -811,6 +815,23 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
   crashSymbolHandlingConfigured: true,
   retentionJobConfigured: true,
 };
+
+function buildPhase17BoundValidationReport(
+  contentPack: Phase17EditorContentPack,
+  assetManifest: unknown,
+  overrides: Partial<Phase17ContentValidationReportInput> = {},
+): Phase17ContentValidationReportInput {
+  const baseReport = JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")) as Phase17ContentValidationReportInput;
+  const unsignedReport: Phase17ContentValidationReportInput = {
+    ...baseReport,
+    content_pack_id: contentPack.content_pack_id,
+    content_hash: computePhase17EditorContentPackContentHash(contentPack),
+    asset_package_hash: computePhase17AssetPackageHash(assetManifest),
+    ...overrides,
+  };
+  unsignedReport.validation_report_hash = computePhase17ContentValidationReportHash(unsignedReport);
+  return unsignedReport;
+}
 
 async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Promise<void> {
   await mkdir(join(projectPath, "src", "adapters"), { recursive: true });
@@ -5081,12 +5102,12 @@ describe("Phase scaffold authority boundaries", () => {
         {
           module_id: "dev-private-test-map",
           module_type: "map",
-          content_hash: "sha256:" + "9".repeat(64),
+          content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
         },
         {
           module_id: "dev-private-test-quest",
           module_type: "quest",
-          content_hash: "sha256:" + "a".repeat(64),
+          content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
         },
       ],
       schema_version: "phase17_20260521",
@@ -5105,8 +5126,7 @@ describe("Phase scaffold authority boundaries", () => {
       manifest_hash: `sha256:${stableHashJson(manifest)}`,
       asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
     };
-    const validationReport = {
-      ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
+    const validationReport = buildPhase17BoundValidationReport(contentPack, assetManifest, {
       can_submit_proposal: true,
       findings: [
         {
@@ -5115,7 +5135,7 @@ describe("Phase scaffold authority boundaries", () => {
           message: "Content may be reviewed but cannot activate canon directly.",
         },
       ],
-    };
+    });
 
     const report = evaluatePhase17CreatorContentReadiness({
       contentPack,
@@ -5145,39 +5165,60 @@ describe("Phase scaffold authority boundaries", () => {
       "creator_asset_manifest_hash_matches_assets",
       "creator_content_modules_reference_hashes",
       "creator_asset_references_proposal_safe",
+      "creator_validation_report_content_hash_matches_pack",
+      "creator_validation_report_asset_hash_matches_manifest",
+      "creator_validation_report_hash_matches_report",
       "creator_validation_report_preserves_non_canonical_boundary",
     ]);
     expect(report.warnings).toContain("creator_content_readiness_gate_is_not_canonical_activation");
+    expect(contentPack.manifest_hash).toBe(report.computedManifestHash);
+    expect(contentPack.asset_manifest_hash).toBe(report.computedAssetManifestHash);
+    expect(validationReport.content_hash).toBe(report.computedContentHash);
+    expect(validationReport.asset_package_hash).toBe(report.computedAssetPackageHash);
+    expect(validationReport.validation_report_hash).toBe(report.computedValidationReportHash);
+
+    const driftedValidationReport = {
+      ...validationReport,
+      content_hash: "sha256:" + "0".repeat(64),
+      validation_report_hash: "sha256:" + "0".repeat(64),
+    };
+    const driftedReport = evaluatePhase17CreatorContentReadiness({
+      contentPack,
+      manifest,
+      assetManifest,
+      assetReferences,
+      validationReport: driftedValidationReport,
+    });
+    expect(driftedReport.status).toBe("blocked");
+    expect(driftedReport.blockers).toContain("creator_validation_report_content_hash_mismatch");
+    expect(driftedReport.blockers).toContain("creator_validation_report_hash_mismatch");
   });
 
   it("blocks Phase 17 creator content on unsafe assets, hash drift, or self-activation", () => {
     const fixture = JSON.parse(readFileSync(PHASE17_EDITOR_CONTENT_PACK_PATH, "utf8")) as Phase17EditorContentPack;
+    const unsafeContentPack = {
+      ...fixture,
+      canon_status: "active",
+      activation_status: "active",
+      declares_no_canonical_effect: false,
+      warnings: [],
+      manifest_hash: "sha256:" + "0".repeat(64),
+      asset_manifest_hash: "sha256:" + "0".repeat(64),
+      content_modules: [
+        ...fixture.content_modules,
+        { module_type: "quest", module_id: fixture.content_modules[0]?.module_id ?? "duplicate", content_hash: "bad-hash" },
+      ],
+    };
     const report = evaluatePhase17CreatorContentReadiness({
-      contentPack: {
-        ...fixture,
-        canon_status: "active",
-        activation_status: "active",
-        declares_no_canonical_effect: false,
-        warnings: [],
-        manifest_hash: "sha256:" + "0".repeat(64),
-        asset_manifest_hash: "sha256:" + "0".repeat(64),
-        content_modules: [
-          ...fixture.content_modules,
-          { module_type: "quest", module_id: fixture.content_modules[0]?.module_id ?? "duplicate", content_hash: "bad-hash" },
-        ],
-      },
+      contentPack: unsafeContentPack,
       manifest: { modules: [] },
       assetManifest: { assets: [] },
       assetReferences: [{ assetId: "blocked-source-art", contentHash: "", licenseStatus: "blocked" }],
-      validationReport: {
-        schema_version: "phase17_20260521",
-        content_pack_id: fixture.content_pack_id,
-        content_hash: "sha256:" + "b".repeat(64),
-        asset_package_hash: "sha256:" + "c".repeat(64),
+      validationReport: buildPhase17BoundValidationReport(unsafeContentPack, { assets: [] }, {
         can_submit_proposal: true,
         canonical_activation_allowed: true,
         findings: [{ severity: "error", code: "UNSAFE_CONTENT", message: "Unsafe creator content." }],
-      },
+      }),
     });
 
     expect(report.status).toBe("blocked");
@@ -5207,12 +5248,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
           },
         ],
       };
@@ -5229,9 +5270,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -5240,7 +5285,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
       const assetManifestPath = join(tempDir, "asset-manifest.json");
@@ -6009,12 +6054,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
           },
         ],
       };
@@ -6031,9 +6076,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -6042,7 +6091,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
       const assetManifestPath = join(tempDir, "asset-manifest.json");
@@ -6126,12 +6175,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
           },
         ],
       };
@@ -6148,9 +6197,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -6159,7 +6212,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
 
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
@@ -6261,12 +6314,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
           },
         ],
       };
@@ -6283,9 +6336,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -6294,7 +6351,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }), "utf8");
       await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }), "utf8");
 

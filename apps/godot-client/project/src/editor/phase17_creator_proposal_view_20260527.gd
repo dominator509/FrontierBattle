@@ -22,11 +22,11 @@ const DEFAULT_CONTENT_PACK := {
 	"required_capabilities": ["local_mod_loader", "content_validator", "proposal_packager"],
 	"canon_status": "local",
 	"declares_no_canonical_effect": true,
-	"manifest_hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-	"asset_manifest_hash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+	"manifest_hash": "sha256:81dbc7ffe45d59f167b38d9d950fa3c3649de0bbe3bc9f706f6902deea416f8e",
+	"asset_manifest_hash": "sha256:cf77d4e1f7e99f4e19523fa919daf9c92b2f047a1b6629e83ab2e7e4243f799d",
 	"content_modules": [
-		{"module_type": "map", "module_id": "dev-private-test-map", "content_hash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"},
-		{"module_type": "quest", "module_id": "dev-private-test-quest", "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+		{"module_type": "map", "module_id": "dev-private-test-map", "content_hash": "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345"},
+		{"module_type": "quest", "module_id": "dev-private-test-quest", "content_hash": "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88"}
 	],
 	"validation_requirements": REQUIRED_REQUIREMENTS,
 	"warnings": [
@@ -40,15 +40,15 @@ const DEFAULT_CONTENT_PACK := {
 const DEFAULT_VALIDATION_REPORT := {
 	"schema_version": "phase17_20260521",
 	"content_pack_id": "dev-local-content-pack-phase17",
-	"content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-	"asset_package_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+	"content_hash": "sha256:8aff002e8557095389b8e07af5c8c98c3ca610f9fdc05114d2c2f667b638724f",
+	"asset_package_hash": "sha256:da2f87b78425750400eee5c6df792a8f552eff47c996983559d59f5936fa308c",
 	"can_submit_proposal": false,
 	"canonical_activation_allowed": false,
 	"findings": [
 		{"severity": "info", "code": "LOCAL_CONTENT_NON_CANONICAL", "message": "Dev fixture remains local/private content and cannot activate canon."}
 	],
 	"governance_proposal_target": "",
-	"validation_report_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+	"validation_report_hash": "sha256:4c77bc7249d420274c481fe8f44cf78ec6b4133ab109362fe33e485737d35d8a"
 }
 
 var content_pack: Dictionary = {}

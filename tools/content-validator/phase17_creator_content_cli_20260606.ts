@@ -3,13 +3,14 @@ import type { AnySchema } from "ajv";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
+  computePhase17ContentValidationReportHash,
   evaluatePhase17CreatorContentReadiness,
   type Phase17ContentValidationReportInput,
   type Phase17EditorContentPack,
   type Phase17CreatorContentReadinessReport,
 } from "./phase17_content_validation_pipeline_20260521";
 import { type Phase17AssetReference } from "./phase17_asset_reference_validator_20260521";
-import { packageDraftContent, stableHashJson } from "../proposal-builder/phase17_content_packager_20260521";
+import { packageDraftContent } from "../proposal-builder/phase17_content_packager_20260521";
 import {
   buildSubmissionDraft,
   type Phase17GovernanceSubmissionDraft,
@@ -156,8 +157,7 @@ export async function runPhase17CreatorContentCli(
               proposalTitle: `Creator content review: ${packagedContentPack.content_pack_id}`,
               contentPackId: packagedContentPack.content_pack_id,
               manifestHash: packagedContentPack.manifest_hash,
-              validationReportHash:
-                validationReport.validation_report_hash ?? `sha256:${stableHashJson(validationReport)}`,
+              validationReportHash: computePhase17ContentValidationReportHash(validationReport),
               requestedAction: "submit_for_review",
             }),
             canonicalAuthority: false as const,

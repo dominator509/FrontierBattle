@@ -1,8 +1,8 @@
 {
   "schema_version": "phase17_20260521",
   "content_pack_id": "dev-local-content-pack-phase17",
-  "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-  "asset_package_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "content_hash": "sha256:8aff002e8557095389b8e07af5c8c98c3ca610f9fdc05114d2c2f667b638724f",
+  "asset_package_hash": "sha256:da2f87b78425750400eee5c6df792a8f552eff47c996983559d59f5936fa308c",
   "can_submit_proposal": false,
   "canonical_activation_allowed": false,
   "findings": [
@@ -13,5 +13,5 @@
     }
   ],
   "governance_proposal_target": "",
-  "validation_report_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  "validation_report_hash": "sha256:4c77bc7249d420274c481fe8f44cf78ec6b4133ab109362fe33e485737d35d8a"
 }

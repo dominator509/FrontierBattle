@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 17 Creator Content Validation Hash Enforcement
+
+- Tightened `tools/content-validator/phase17_content_validation_pipeline_20260521.ts` so Phase 17 creator validation reports now bind to deterministic local content-pack, asset-package, and unsigned validation-report hashes instead of accepting repeated-character shape-valid placeholders.
+- Updated `tools/content-validator/phase17_creator_content_cli_20260606.ts` so proposal previews use the recomputed validation-report hash from the same readiness path.
+- Refreshed `content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json`, `content/mod-fixtures/dev_content_validation_report_phase17_20260521.json`, and `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` with deterministic local dev-pack/report hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 17/21 validation require the new hash helpers, report-drift blockers, and stale-placeholder removal.
+- Remaining evidence gap after this pass: real creator marketplace deployment, hosted moderation/review, production content-addressed storage, creator identity custody, legal/IP review, governance transaction submission, on-chain activation/indexer confirmation, marketplace/revenue, live publishing, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 18 Privacy And Restore Context Hash Enforcement
 
 - Tightened `telemetry/backend/phase18_privacy_request_cli_20260606.ts` and `telemetry/backend/phase18_telemetry_restore_drill_cli_20260607.ts` so local privacy-request and restore-drill evidence now reject drifted telemetry canon/gui context manifest hashes instead of accepting repeated-character shape-valid values.

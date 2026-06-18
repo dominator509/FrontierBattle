@@ -70,6 +70,9 @@ export interface Phase17CreatorContentReadinessReport {
   canonicalActivationAllowed: false;
   computedManifestHash: string;
   computedAssetManifestHash: string;
+  computedContentHash: string;
+  computedAssetPackageHash: string;
+  computedValidationReportHash?: string;
   unsafeAssetIds: string[];
   settlementAuthority: false;
 }
@@ -95,6 +98,29 @@ export function isPhase17CreatorContentReadinessCanonicalAuthority(): false {
   return false;
 }
 
+export function computePhase17EditorContentPackContentHash(contentPack: Phase17EditorContentPack): string {
+  const { manifest_hash: _manifestHash, asset_manifest_hash: _assetManifestHash, ...hashableContentPack } = contentPack;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.editor_content_pack_content_hash.v1',
+    content_pack: hashableContentPack,
+  })}`;
+}
+
+export function computePhase17AssetPackageHash(assetManifest: unknown): string {
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.asset_package_hash.v1',
+    asset_manifest: assetManifest,
+  })}`;
+}
+
+export function computePhase17ContentValidationReportHash(report: Phase17ContentValidationReportInput): string {
+  const { validation_report_hash: _validationReportHash, ...hashableReport } = report;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.content_validation_report_hash.v1',
+    validation_report: hashableReport,
+  })}`;
+}
+
 export function evaluatePhase17CreatorContentReadiness(
   input: Phase17CreatorContentReadinessInput,
 ): Phase17CreatorContentReadinessReport {
@@ -104,6 +130,11 @@ export function evaluatePhase17CreatorContentReadiness(
   const contentPack = input.contentPack;
   const computedManifestHash = `sha256:${stableHashJson(input.manifest)}`;
   const computedAssetManifestHash = `sha256:${stableHashJson(input.assetManifest)}`;
+  const computedContentHash = computePhase17EditorContentPackContentHash(contentPack);
+  const computedAssetPackageHash = computePhase17AssetPackageHash(input.assetManifest);
+  const computedValidationReportHash = input.validationReport
+    ? computePhase17ContentValidationReportHash(input.validationReport)
+    : undefined;
 
   if (
     contentPack.schema_version === 'phase17_20260521' &&
@@ -194,6 +225,25 @@ export function evaluatePhase17CreatorContentReadiness(
     if (input.validationReport.can_submit_proposal && input.validationReport.findings.some((finding) => finding.severity === 'error')) {
       blockers.push('creator_validation_report_has_submit_with_errors');
     }
+    if (input.validationReport.content_hash === computedContentHash) {
+      checks.push('creator_validation_report_content_hash_matches_pack');
+    } else {
+      blockers.push('creator_validation_report_content_hash_mismatch');
+    }
+    if (input.validationReport.asset_package_hash === computedAssetPackageHash) {
+      checks.push('creator_validation_report_asset_hash_matches_manifest');
+    } else {
+      blockers.push('creator_validation_report_asset_hash_mismatch');
+    }
+    if (input.validationReport.validation_report_hash) {
+      if (input.validationReport.validation_report_hash === computedValidationReportHash) {
+        checks.push('creator_validation_report_hash_matches_report');
+      } else {
+        blockers.push('creator_validation_report_hash_mismatch');
+      }
+    } else {
+      warnings.push('creator_validation_report_hash_missing_for_local_fixture');
+    }
     if (
       input.validationReport.content_pack_id === contentPack.content_pack_id &&
       !input.validationReport.canonical_activation_allowed
@@ -221,6 +271,9 @@ export function evaluatePhase17CreatorContentReadiness(
     canonicalActivationAllowed: false,
     computedManifestHash,
     computedAssetManifestHash,
+    computedContentHash,
+    computedAssetPackageHash,
+    computedValidationReportHash,
     unsafeAssetIds,
     settlementAuthority: false,
   };

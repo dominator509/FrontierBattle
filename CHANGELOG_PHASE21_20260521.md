@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 17 Creator Content Validation Hash Enforcement
+- Added deterministic content-pack, asset-package, and validation-report hash helpers to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
+- Updated `creator:content` proposal previews to use the recomputed validation-report hash, and refreshed Phase 17 dev content fixtures plus the Godot creator proposal default pack/report away from repeated-character placeholders.
+- Extended Vitest and Phase 17/21 static validation for report-drift blockers and stale-placeholder rejection while preserving production moderation, storage, governance activation, marketplace/live publishing, and signed/platform-approved exports as external evidence.
+
 ## 2026-06-08 - Phase 21 Godot Canon Package Mirror Loader
 - Added `apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd`.
 - Bound `Phase21CanonPackageMirrorLoader.gd` into `release:godot-export` production-scene runtime dependency hashes.

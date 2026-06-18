@@ -1747,6 +1747,33 @@ for term in [
 ]:
     assert term in editor_fixture_tool, f'editor fixture validator missing term: {term}'
 
+content_validator = (ROOT / 'tools/content-validator/phase17_content_validation_pipeline_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase17EditorContentPackContentHash',
+    'computePhase17AssetPackageHash',
+    'computePhase17ContentValidationReportHash',
+    'creator_validation_report_content_hash_mismatch',
+    'creator_validation_report_asset_hash_mismatch',
+    'creator_validation_report_hash_mismatch',
+]:
+    assert term in content_validator, f'creator content validator missing term: {term}'
+
+creator_pack_fixture = (ROOT / 'content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json').read_text(encoding='utf-8')
+creator_report_fixture = (ROOT / 'content/mod-fixtures/dev_content_validation_report_phase17_20260521.json').read_text(encoding='utf-8')
+creator_view = (ROOT / 'apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd').read_text(encoding='utf-8')
+for placeholder_hash in [
+    'sha256:' + '7' * 64,
+    'sha256:' + '8' * 64,
+    'sha256:' + '9' * 64,
+    'sha256:' + 'a' * 64,
+    'sha256:' + 'b' * 64,
+    'sha256:' + 'c' * 64,
+    'sha256:' + 'd' * 64,
+]:
+    assert placeholder_hash not in creator_pack_fixture, f'creator content pack retains placeholder hash {placeholder_hash}'
+    assert placeholder_hash not in creator_report_fixture, f'creator validation report retains placeholder hash {placeholder_hash}'
+    assert placeholder_hash not in creator_view, f'creator proposal view retains placeholder hash {placeholder_hash}'
+
 crash_hook = (ROOT / 'engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd').read_text(encoding='utf-8')
 for term in [
     'phase18.godot_crash_hook_smoke.v1',

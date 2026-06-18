@@ -219,6 +219,16 @@ for phrase in [
     "editor_fixture_claims_canonical_authority",
 ]:
     assert phrase in editor_fixture_tool, f"editor fixture validator missing {phrase}"
+content_validator = (ROOT / f"tools/content-validator/phase17_content_validation_pipeline_{DATE}.ts").read_text(encoding="utf-8")
+for phrase in [
+    "computePhase17EditorContentPackContentHash",
+    "computePhase17AssetPackageHash",
+    "computePhase17ContentValidationReportHash",
+    "creator_validation_report_content_hash_mismatch",
+    "creator_validation_report_asset_hash_mismatch",
+    "creator_validation_report_hash_mismatch",
+]:
+    assert phrase in content_validator, f"creator content validator missing {phrase}"
 packager = (ROOT / f"tools/proposal-builder/phase17_content_packager_{DATE}.ts").read_text(encoding="utf-8")
 assert "sha256" in packager
 pack_schema = json.loads((ROOT / f"content/schemas/editor_content_pack_phase17_{DATE}.schema.json").read_text(encoding="utf-8"))
@@ -235,10 +245,31 @@ assert pack_fixture["canon_status"] == "local"
 assert pack_fixture["declares_no_canonical_effect"] is True
 assert any("NON-CANONICAL" in warning for warning in pack_fixture["warnings"])
 assert report_fixture["canonical_activation_allowed"] is False
+for placeholder_hash in [
+    "sha256:" + "7" * 64,
+    "sha256:" + "8" * 64,
+    "sha256:" + "9" * 64,
+    "sha256:" + "a" * 64,
+    "sha256:" + "b" * 64,
+    "sha256:" + "c" * 64,
+    "sha256:" + "d" * 64,
+]:
+    assert placeholder_hash not in json.dumps(pack_fixture), f"content pack retains placeholder hash {placeholder_hash}"
+    assert placeholder_hash not in json.dumps(report_fixture), f"validation report retains placeholder hash {placeholder_hash}"
 loader = (ROOT / "engine/mod-runtime" / f"phase17_local_mod_loader_{DATE}.gd").read_text(encoding="utf-8")
 for phrase in ["LOCAL / NON-CANONICAL CONTENT", "no official XP", "ownership", "governance"]:
     assert phrase in loader, f"local mod loader missing warning phrase: {phrase}"
 creator_view = (ROOT / "apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd").read_text(encoding="utf-8")
+for placeholder_hash in [
+    "sha256:" + "7" * 64,
+    "sha256:" + "8" * 64,
+    "sha256:" + "9" * 64,
+    "sha256:" + "a" * 64,
+    "sha256:" + "b" * 64,
+    "sha256:" + "c" * 64,
+    "sha256:" + "d" * 64,
+]:
+    assert placeholder_hash not in creator_view, f"creator proposal view retains placeholder hash {placeholder_hash}"
 for phrase in [
     "phase17.editor_authoring_workflow.v1",
     "CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL",
