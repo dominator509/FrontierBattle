@@ -193,11 +193,11 @@ export function buildPhase21OnChainSettlementPackage(
   }));
   const replayDecisionHash = sha256Hash(replay);
   const finalBalancesJson = stableJson(finalBalanceComputation.finalBalances);
-  const packageHash = sha256Hash({
+  const packageHash = computePhase21OnChainSettlementPackageHash({
     chainId: input.chainId,
     settlementKind: input.settlementKind,
     settlementRegistryAddress: normalizeAddress(input.settlementRegistryAddress),
-    titleRegistryAddress: input.titleRegistryAddress ? normalizeAddress(input.titleRegistryAddress) : null,
+    titleRegistryAddress: input.titleRegistryAddress ? normalizeAddress(input.titleRegistryAddress) : undefined,
     replayDecisionHash,
     settlementInput,
     balanceDeltas,
@@ -238,6 +238,29 @@ export function buildPhase21OnChainSettlementPackage(
       settlementPackageHash: packageHash,
     },
   };
+}
+
+export function computePhase21OnChainSettlementPackageHash(
+  settlementPackage: Pick<
+    Phase21OnChainSettlementPackage,
+    | "chainId"
+    | "settlementKind"
+    | "settlementRegistryAddress"
+    | "titleRegistryAddress"
+    | "replayDecisionHash"
+    | "settlementInput"
+    | "balanceDeltas"
+  >,
+): string {
+  return sha256Hash({
+    chainId: settlementPackage.chainId,
+    settlementKind: settlementPackage.settlementKind,
+    settlementRegistryAddress: normalizeAddress(settlementPackage.settlementRegistryAddress),
+    titleRegistryAddress: settlementPackage.titleRegistryAddress ? normalizeAddress(settlementPackage.titleRegistryAddress) : null,
+    replayDecisionHash: settlementPackage.replayDecisionHash,
+    settlementInput: settlementPackage.settlementInput,
+    balanceDeltas: settlementPackage.balanceDeltas,
+  });
 }
 
 export function computePhase21FinalBalanceRoot(input: {

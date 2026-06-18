@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
 import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
-import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
+import {
+  computePhase21OnChainSettlementPackageHash,
+  type Phase21OnChainSettlementPackage,
+} from "./phase21_on_chain_settlement_package_20260531";
 
 export type Phase21SettlementValidatorDecisionStatus =
   | "approved_for_broadcast"
@@ -47,6 +50,8 @@ export interface Phase21SettlementValidatorDecision {
   riskFlags: string[];
   validatorAttestationHash: string;
 }
+
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export function evaluatePhase21SettlementValidatorService(
   input: Phase21SettlementValidatorInput,
@@ -160,8 +165,15 @@ export function evaluatePhase21SettlementValidatorService(
   } else {
     blockers.add("final_balance_root_contract_mismatch");
   }
-  if (settlementPackage.exports.settlementPackageHash.startsWith("sha256:")) checks.add("settlement_package_hash_bound");
-  else blockers.add("settlement_package_hash_invalid");
+  const expectedSettlementPackageHash = computePhase21OnChainSettlementPackageHash(settlementPackage);
+  if (!SHA256_PATTERN.test(settlementPackage.exports.settlementPackageHash)) {
+    blockers.add("settlement_package_hash_invalid");
+  } else if (settlementPackage.exports.settlementPackageHash !== expectedSettlementPackageHash) {
+    blockers.add("settlement_package_hash_mismatch");
+  } else {
+    checks.add("settlement_package_hash_bound");
+    checks.add("settlement_package_hash_verified");
+  }
 
   const status: Phase21SettlementValidatorDecisionStatus =
     blockers.size > 0 ? "rejected" : riskFlags.size > 0 ? "quarantine_for_review" : "approved_for_broadcast";

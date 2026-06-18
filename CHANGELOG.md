@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 21 Settlement Package Hash Verification
+- Added deterministic settlement package hash recomputation for Phase 21 on-chain settlement packages.
+- Hardened the settlement validator service to reject shape-valid forged package hashes before broadcast approval.
+- Extended Vitest and Phase 21 static validation while keeping hosted validator services, live risk feeds, funded broadcasts, production persistence, monitoring, and canonical finality external.
+
 ## 2026-06-18 - Phase 15 Runtime Previous Hash Shape Enforcement
 - Hardened Phase 15 session runtime and command relay previous-hash validation from prefix-only checks to full `sha256:<64 lowercase hex>` checks.
 - Added malformed-but-prefixed previous-hash regression coverage for both local runtime and relay paths.

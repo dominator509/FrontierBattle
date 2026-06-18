@@ -2061,6 +2061,18 @@ for placeholder_hash in [
     assert placeholder_hash not in phase15_session_fixture, f'Phase 15 session fixture retains placeholder hash {placeholder_hash}'
     assert placeholder_hash not in phase15_match_result_fixture, f'Phase 15 match result fixture retains placeholder hash {placeholder_hash}'
 
+settlement_package_tool = (ROOT / 'tools/settlement/phase21_on_chain_settlement_package_20260531.ts').read_text(encoding='utf-8')
+settlement_validator_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_service_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase21OnChainSettlementPackageHash',
+    'settlement_package_hash_bound',
+    'settlement_package_hash_verified',
+    'settlement_package_hash_mismatch',
+    'settlement_package_hash_invalid',
+]:
+    assert term in settlement_validator_tool, f'Phase 21 settlement validator missing package hash guard term: {term}'
+assert 'computePhase21OnChainSettlementPackageHash' in settlement_package_tool, 'Phase 21 settlement package helper missing package hash recomputation'
+
 for term in [
     'phase15.transport_simulation_matrix.v1',
     'LOCAL_TRANSPORT_SIMULATION_NOT_DEPLOYED_RELAY',

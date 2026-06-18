@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Settlement Package Hash Verification
+
+- Tightened `tools/settlement/phase21_on_chain_settlement_package_20260531.ts` and `tools/settlement/phase21_settlement_validator_service_20260531.ts` so the validator no longer treats any `sha256:`-prefixed settlement package hash as bound; it now recomputes the deterministic package hash from contract-call fields and rejects mismatches before broadcast approval.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 21 validation cover clean hash verification, shape-valid forged hash rejection, mismatch blockers, and non-canonical prebroadcast authority.
+- Remaining evidence gap after this pass: deployed validator/operator service hosting, live replay/risk feeds, funded on-chain broadcast, confirmation, persistence into production database, monitoring, and canonical settlement finality remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Runtime Previous Hash Shape Enforcement
 
 - Tightened `networking/session-runtime/phase15_session_runtime_20260527.ts` and `networking/relay/phase15_command_relay_20260521.ts` so submitted commands no longer pass with merely `sha256:`-prefixed previous hashes; both now require full `sha256:<64 lowercase hex>` values before command acceptance.

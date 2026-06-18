@@ -505,6 +505,7 @@ import {
 } from "../tools/rpg/phase11_progression_edge_matrix_20260606";
 import {
   buildPhase21OnChainSettlementPackage,
+  computePhase21OnChainSettlementPackageHash,
   isPhase21OnChainSettlementPackageCanonicalAuthority,
   type Phase21EconomyBalanceDelta,
   type Phase21OnChainSettlementPackage,
@@ -13911,7 +13912,31 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.checks).toContain("economy_blocklist_clear");
     expect(decision.checks).toContain("final_balance_root_bound_to_contract_input");
     expect(decision.checks).toContain("indexed_session_uniqueness_checked");
+    expect(decision.checks).toContain("settlement_package_hash_verified");
+    expect(settlementPackage.exports.settlementPackageHash).toBe(computePhase21OnChainSettlementPackageHash(settlementPackage));
     expect(decision.validatorAttestationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("rejects shape-valid forged Phase 21 settlement package hashes before broadcast", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const tamperedPackage: Phase21OnChainSettlementPackage = {
+      ...settlementPackage,
+      exports: {
+        ...settlementPackage.exports,
+        settlementPackageHash: "sha256:" + "0".repeat(64),
+      },
+    };
+    const decision = evaluatePhase21SettlementValidatorService({
+      settlementPackage: tamperedPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+    });
+
+    expect(decision.status).toBe("rejected");
+    expect(decision.broadcastAllowed).toBe(false);
+    expect(decision.blockers).toContain("settlement_package_hash_mismatch");
+    expect(decision.checks).not.toContain("settlement_package_hash_verified");
+    expect(decision.settlementPackageHash).toBe("sha256:" + "0".repeat(64));
   });
 
   it("rejects duplicate or blocked Phase 21 settlements before broadcast", () => {
