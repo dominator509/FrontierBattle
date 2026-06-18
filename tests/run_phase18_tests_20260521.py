@@ -211,6 +211,11 @@ for marker in [
     "symbol_artifact_missing",
     "symbol_artifact_hash_mismatch",
     "source_map_metadata_hash_mismatch",
+    "computePhase18CrashSymbolSourceMapBundleHash",
+    "source_map_bundle_hash_mismatch",
+    "validatePhase18TelemetryContextManifestHashes",
+    "telemetry_context_manifest_hashes_verified",
+    "telemetry_report_context_hash",
     "production_symbol_upload_service_required",
 ]:
     assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"
@@ -243,6 +248,8 @@ for marker in [
     "computePhase18CrashFamilySourceMapHash",
     "computePhase18CrashFamilySymbolArtifactHash",
     "computePhase18CrashFamilyBundleHash",
+    "validatePhase18TelemetryContextManifestHashes",
+    "telemetry_context_manifest_hashes_verified",
     "case_fixture_hash_mismatch",
     "source_map_hash_mismatch",
     "symbol_artifact_hash_mismatch",

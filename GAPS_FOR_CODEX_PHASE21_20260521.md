@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Telemetry Context Manifest Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_telemetry_ingest_api_20260521.ts` with deterministic telemetry context manifest hash helpers for canon/gui context metadata, excluding volatile crash-event fields so duplicate crash grouping remains stable.
+- Tightened `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts` and `telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts` so crash-family and crash-symbol evidence reject drifted telemetry context manifest hashes; crash-symbol source-map bundle refs now also recompute deterministic bundle hashes.
+- Refreshed `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` and `content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json` from repeated-character context/bundle hashes to deterministic local metadata hashes while preserving non-canonical local-only symbol evidence.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 18/21 validation require the context manifest and crash-symbol bundle hash helpers/tamper blockers alongside existing crash-family, symbol artifact/source-map, unsafe telemetry rejection, non-canonical, and non-settlement checks.
+- Remaining evidence gap after this pass: real production telemetry ingest/storage, production symbol/source-map upload, live symbolication, hosted admin UI, retention/deletion jobs, privacy/legal/security approval, and production restore evidence remain external.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 12 World Coordinate Manifest Hash Enforcement
 
 - Tightened `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts` so coordinate registry region and zone records no longer accept arbitrary well-shaped manifest hashes; each record now recomputes deterministic local manifest metadata hashes and blocks drift.

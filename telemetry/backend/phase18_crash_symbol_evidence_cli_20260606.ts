@@ -10,7 +10,11 @@ import {
   type Phase18TelemetrySymbolArtifact,
 } from "./phase18_admin_dashboard_model_20260521";
 import { makeCrashGroupKey } from "./phase18_crash_grouping_service_20260521";
-import { acceptTelemetryReport, type Phase18TelemetryReport } from "./phase18_telemetry_ingest_api_20260521";
+import {
+  acceptTelemetryReport,
+  validatePhase18TelemetryContextManifestHashes,
+  type Phase18TelemetryReport,
+} from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_CRASH_SYMBOL_EVIDENCE_PATH =
   "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
@@ -98,6 +102,12 @@ export function evaluatePhase18CrashSymbolEvidence(
   for (const report of crashReports) {
     const accepted = acceptTelemetryReport(report);
     if (accepted.accepted) {
+      const contextHashErrors = validatePhase18TelemetryContextManifestHashes(report);
+      if (contextHashErrors.length > 0) {
+        blockers.push(...contextHashErrors.map((error) => `telemetry_report_context_hash:${report.classification}:${error}`));
+      } else {
+        checks.push("telemetry_context_manifest_hashes_verified");
+      }
       acceptedReports.push(report);
       continue;
     }
@@ -171,6 +181,8 @@ export function evaluatePhase18CrashSymbolEvidence(
       blockers.push(`source_map_metadata_hash_mismatch:${target}`);
     } else if (symbol?.sourceMapHash && symbol.sourceMapHash !== sourceMap.sourceMapHash) {
       blockers.push(`source_map_symbol_hash_mismatch:${target}`);
+    } else if (sourceMap.bundleHash !== computePhase18CrashSymbolSourceMapBundleHash(sourceMap)) {
+      blockers.push(`source_map_bundle_hash_mismatch:${target}`);
     } else {
       checks.push(`source_map_ready:${target}`);
     }
@@ -248,6 +260,16 @@ export async function runPhase18CrashSymbolEvidenceCli(
     stderr(`Phase 18 crash symbol evidence failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase18CrashSymbolSourceMapBundleHash(sourceMap: Phase18SourceMapArtifact): string {
+  return stableHash({
+    schemaVersion: "phase18.crash_symbol_source_map_bundle_ref.v1",
+    appVersion: sourceMap.appVersion,
+    platform: sourceMap.platform,
+    sourceMapHash: sourceMap.sourceMapHash,
+    uploaded: sourceMap.uploaded,
+  });
 }
 
 function buildGroupedCrashSummaries(reports: readonly Phase18TelemetryReport[]): Phase18GroupedCrashSummary[] {

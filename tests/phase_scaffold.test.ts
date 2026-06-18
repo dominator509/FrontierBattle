@@ -220,6 +220,7 @@ import {
 } from "../tools/manifest-trust/phase21_manifest_trust_bundle_20260606";
 import {
   acceptTelemetryReport,
+  computePhase18TelemetryContextManifestHash,
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
@@ -241,6 +242,7 @@ import {
   type Phase18AdminDashboardFixture,
 } from "../telemetry/backend/phase18_admin_dashboard_cli_20260608";
 import {
+  computePhase18CrashSymbolSourceMapBundleHash,
   evaluatePhase18CrashSymbolEvidence,
   parsePhase18CrashSymbolEvidenceInput,
   runPhase18CrashSymbolEvidenceCli,
@@ -15737,9 +15739,20 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const evidence = parsePhase18CrashSymbolEvidenceInput(fixtureText);
+    for (const crashReport of evidence.crashReports) {
+      expect(crashReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashReport, "canon_manifest_hash"),
+      );
+      expect(crashReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashReport, "gui_manifest_hash"),
+      );
+    }
     for (const artifact of evidence.symbolArtifacts) {
       expect(artifact.sourceMapHash).toBe(computePhase18TelemetrySymbolSourceMapHash(artifact));
       expect(artifact.artifactHash).toBe(computePhase18TelemetrySymbolArtifactHash(artifact));
+    }
+    for (const sourceMap of evidence.sourceMaps) {
+      expect(sourceMap.bundleHash).toBe(computePhase18CrashSymbolSourceMapBundleHash(sourceMap));
     }
     const report = evaluatePhase18CrashSymbolEvidence(evidence);
 
@@ -15806,6 +15819,36 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingArtifacts.status).toBe("blocked");
     expect(missingArtifacts.blockers).toContain("symbol_artifact_missing:0.0.0-phase21|windows-dev");
     expect(missingArtifacts.blockers).toContain("source_map_missing:0.0.0-phase21|windows-dev");
+
+    const contextHashDrift = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      crashReports: [
+        {
+          ...evidence.crashReports[0],
+          context: {
+            ...evidence.crashReports[0].context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...evidence.crashReports.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "telemetry_report_context_hash:ENGINE_CRASH:telemetry_context_canon_manifest_hash_mismatch",
+    );
+
+    const bundleHashDrift = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      sourceMaps: [
+        {
+          ...evidence.sourceMaps[0],
+          bundleHash: "sha256:" + "0".repeat(64),
+        },
+      ],
+    });
+    expect(bundleHashDrift.status).toBe("blocked");
+    expect(bundleHashDrift.blockers).toContain("source_map_bundle_hash_mismatch:0.0.0-phase21|windows-dev");
   });
 
   it("validates Phase 18 crash family matrix coverage", () => {
@@ -15848,6 +15891,12 @@ describe("Phase scaffold authority boundaries", () => {
       passed: true,
     });
     for (const crashCase of matrix.crashCases) {
+      expect(crashCase.telemetryReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashCase.telemetryReport, "canon_manifest_hash"),
+      );
+      expect(crashCase.telemetryReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashCase.telemetryReport, "gui_manifest_hash"),
+      );
       expect(crashCase.fixtureHash).toBe(computePhase18CrashFamilyCaseHash(crashCase));
     }
     for (const symbolTarget of matrix.symbolTargets) {
@@ -15901,6 +15950,27 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(tamperedHashReport.status).toBe("blocked");
     expect(tamperedHashReport.blockers).toContain("case_fixture_hash_mismatch:runtime_origin_bootstrap_null_guard");
+
+    const tamperedContextHashReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      crashCases: [
+        {
+          ...matrix.crashCases[0],
+          telemetryReport: {
+            ...matrix.crashCases[0].telemetryReport,
+            context: {
+              ...matrix.crashCases[0].telemetryReport.context,
+              gui_manifest_hash: "sha256:" + "0".repeat(64),
+            },
+          },
+        },
+        ...matrix.crashCases.slice(1),
+      ],
+    });
+    expect(tamperedContextHashReport.status).toBe("blocked");
+    expect(tamperedContextHashReport.blockers).toContain(
+      "runtime_origin_bootstrap_null_guard:telemetry_context_gui_manifest_hash_mismatch",
+    );
 
     const tamperedSymbolTargetReport = evaluatePhase18CrashFamilyMatrix({
       ...matrix,

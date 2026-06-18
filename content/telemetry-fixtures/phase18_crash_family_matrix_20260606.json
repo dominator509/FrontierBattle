@@ -14,8 +14,18 @@
     "clientCanSymbolicateRawStack": false,
     "clientCanApprovePrivacy": false
   },
-  "requiredFamilies": ["runtime", "rendering", "networking", "content", "privacy_redaction"],
-  "requiredPlatforms": ["windows-dev", "android-dev", "web-dev"],
+  "requiredFamilies": [
+    "runtime",
+    "rendering",
+    "networking",
+    "content",
+    "privacy_redaction"
+  ],
+  "requiredPlatforms": [
+    "windows-dev",
+    "android-dev",
+    "web-dev"
+  ],
   "crashCases": [
     {
       "caseId": "runtime_origin_bootstrap_null_guard",
@@ -34,8 +44,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:f2c1138275c325f273e3945263d5f6aa1a93b42b0b982b43246ae50298cc211a",
+          "gui_manifest_hash": "sha256:c41cc46edca807db92a856501df260f5a7da4847098727f63dc328b3b3bad201",
           "world_checkpoint": "origin:first_hall",
           "last_zone_id": "zone:first_hall",
           "last_chunk_id": "chunk:first_hall:0:0",
@@ -48,7 +58,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:e88a7aa812319f724b7336b7b9fee92f6ce8736a2bafbaf94f01ba378adddb81"
+      "fixtureHash": "sha256:4fae5abb8de75e5fc6df2249b2cfcc94c6be96d6bedaf42f66f2947b96330449"
     },
     {
       "caseId": "rendering_minimap_cell_overflow",
@@ -67,8 +77,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:bc3638e2dc63f4e245528a06cf887dd8621cd6333242638a141733af572d592f",
+          "gui_manifest_hash": "sha256:b1345ac10eae4757e8639befcad679d0bb88d03e7a04e51d7edcf4c50e8aa47b",
           "world_checkpoint": "region:test-grid",
           "last_zone_id": "zone:test-grid",
           "last_chunk_id": "chunk:test-grid:2:2",
@@ -81,7 +91,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:353384712097cc75fe7be002d5c2de76670de6d5e432e894e74db962d3b22716"
+      "fixtureHash": "sha256:d4e80802d4ad017e2ae6873ddb4735aea863f66c178232194cbc8889658da36d"
     },
     {
       "caseId": "networking_reconnect_desync_fault",
@@ -100,8 +110,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:b9790fd48c557e8ecdc117d1892628f7cbdc076505e9f586e5f753e851fea303",
+          "gui_manifest_hash": "sha256:0ed2f8f7ecff7e71b0a49c3959241d65b6add583cdd1ccafc1f4a6da3610ffcb",
           "world_checkpoint": "session:transport-sim",
           "last_zone_id": "zone:arena",
           "last_chunk_id": "chunk:arena:0:1",
@@ -113,7 +123,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:eb043fefe5e874ac644e7f9b8855530dbaa4881e45a9f7f8f19d9b3791dbb9da"
+      "fixtureHash": "sha256:41d444962cdbfe73ed4c427dbb45c8794e2422d7aa421072a67297ad51e9bc92"
     },
     {
       "caseId": "content_mod_asset_reference_fault",
@@ -132,8 +142,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:4e5e237dac01de84e03822d3b0a3670fd6b161226d3a9dfbf940a5195c983411",
+          "gui_manifest_hash": "sha256:b7258898ca4a53e05d740ce81ea1d8e828f4fe22b89b0c18264707139af51a15",
           "world_checkpoint": "creator:proposal-preview",
           "last_zone_id": "zone:creator-preview",
           "last_chunk_id": "chunk:creator-preview:0:0",
@@ -145,7 +155,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:5e49c2d86691604fc8ad2f0eba33f27808d2f616aa02a898968d6ad29d7ff329"
+      "fixtureHash": "sha256:d09c1dccad9fc7cbd4b97c1da1657ce8837a035390cf7329fbccd6b314361849"
     },
     {
       "caseId": "privacy_redacted_stack_marker_allowed",
@@ -164,8 +174,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:38c4c4c91226831dcc3a6577fde45919785bf705da4ac7acd91a34810bf21d79",
+          "gui_manifest_hash": "sha256:672e85cf2d69abf31492eb6e313e22f935d58f5ea000ce3fa5916ee762964d02",
           "world_checkpoint": "telemetry:redaction",
           "last_zone_id": "zone:redaction",
           "last_chunk_id": "chunk:redaction:0:0",
@@ -178,7 +188,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:82a2307ab7fd18d7708180a2b22db55012484936018b53ec7bc9b2d7ee127b5a"
+      "fixtureHash": "sha256:9453a29e2a34926ee2723ea7c34de4b945a75a540299a1c65e4ec4f24bdba642"
     },
     {
       "caseId": "unsafe_unredacted_secret_rejected",
@@ -197,8 +207,8 @@
           "protocol_version": "phase21",
           "build_channel": "dev",
           "chain_network": "base-sepolia",
-          "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "canon_manifest_hash": "sha256:76de620301dfefe7c5e429dc19badff62c5cb04a8e05f365cd56821886c12e4a",
+          "gui_manifest_hash": "sha256:5761877509295a83eee6d66f0f4a81a7c87db773b0e6308a5e556f3db6ae3299",
           "world_checkpoint": "telemetry:redaction",
           "last_zone_id": "zone:redaction",
           "last_chunk_id": "chunk:redaction:0:0",
@@ -210,7 +220,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:cd51429fae6e489caf563ba5c408fddf884c519181bd6f5d003339c4d316d9cc"
+      "fixtureHash": "sha256:afee2541c27833f03db56e9567934e9a0ceb3e35898d19d50f0fa18244183b38"
     }
   ],
   "symbolTargets": [

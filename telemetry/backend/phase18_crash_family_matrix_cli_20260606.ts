@@ -6,7 +6,11 @@ import {
   computePhase18TelemetrySymbolSourceMapHash,
 } from "./phase18_admin_dashboard_model_20260521";
 import { makeCrashGroupKey } from "./phase18_crash_grouping_service_20260521";
-import { acceptTelemetryReport, type Phase18TelemetryReport } from "./phase18_telemetry_ingest_api_20260521";
+import {
+  acceptTelemetryReport,
+  validatePhase18TelemetryContextManifestHashes,
+  type Phase18TelemetryReport,
+} from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_CRASH_FAMILY_MATRIX_PATH =
   "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json";
@@ -272,6 +276,9 @@ function evaluateCrashCase(item: Phase18CrashFamilyCase): Phase18CrashFamilyCase
   const blockers: string[] = [];
   const checks: string[] = [];
   const accepted = acceptTelemetryReport(item.telemetryReport);
+  const contextHashErrors = validatePhase18TelemetryContextManifestHashes(item.telemetryReport);
+  if (contextHashErrors.length === 0) checks.push("telemetry_context_manifest_hashes_verified");
+  else blockers.push(...contextHashErrors);
   const platform = stringContext(item.telemetryReport.context, "platform") ?? "unknown";
   if (accepted.accepted !== item.expectedAccepted) {
     blockers.push(`telemetry_acceptance_mismatch:${accepted.errors.join("|")}`);
