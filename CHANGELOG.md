@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 15 Network Session Evidence Hash Enforcement
+- Added deterministic canon-manifest, ruleset, pre-state, command-log, post-state, and replay hash checks to the Phase 15 session validator.
+- Refreshed the dev network session and match-result fixtures away from repeated-character placeholder hashes.
+- Extended Vitest and Phase 15/21 static validation while keeping deployed relay, validator replay service, live risk feeds, canonical settlement, and production approvals external.
+
 ## 2026-06-18 - Phase 13 Governance Proposal Evidence Hash Enforcement
 - Added deterministic content-package, manifest, and validation-report hash checks to the Phase 13 governance proposal validator.
 - Refreshed the dev governance proposal fixture away from repeated-character placeholder hashes.

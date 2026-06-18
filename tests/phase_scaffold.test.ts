@@ -152,7 +152,16 @@ import {
   PHASE11_SPECIES_READINESS_MANIFEST_PATH,
   runPhase11SpeciesReadinessManifestCli,
 } from "../tools/rpg/phase11_species_readiness_manifest_20260608";
-import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
+import {
+  canSettleCanonDirectly,
+  computePhase15CanonManifestHash,
+  computePhase15CommandLogHash,
+  computePhase15PostStateHash,
+  computePhase15PreStateHash,
+  computePhase15ReplayHash,
+  computePhase15RulesetHash,
+  validatePhase15Evidence,
+} from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
   Phase15SessionRuntime,
@@ -2604,18 +2613,28 @@ describe("Phase scaffold authority boundaries", () => {
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {
-    const validHash = "sha256:" + "a".repeat(64);
-    expect(
-      validatePhase15Evidence({
-        session_id: "dev_session",
-        canon_manifest_hash: validHash,
-        ruleset_hash: validHash,
-        pre_state_hash: validHash,
-        command_log_hash: validHash,
-        post_state_hash: validHash,
-        replay_hash: validHash,
-      }),
-    ).toEqual([]);
+    const session = JSON.parse(readFileSync("content/network-fixtures/dev_network_session_phase15_20260521.json", "utf8"));
+    const matchResult = JSON.parse(readFileSync("content/network-fixtures/dev_network_match_result_phase15_20260521.json", "utf8"));
+    const evidence = {
+      ...session,
+      ...matchResult,
+      risk_confirmations: session.warnings_required,
+    };
+
+    expect(evidence.canon_manifest_hash).toBe(computePhase15CanonManifestHash(evidence));
+    expect(evidence.ruleset_hash).toBe(computePhase15RulesetHash(evidence));
+    expect(evidence.pre_state_hash).toBe(computePhase15PreStateHash(evidence));
+    expect(evidence.command_log_hash).toBe(computePhase15CommandLogHash(evidence));
+    expect(evidence.post_state_hash).toBe(computePhase15PostStateHash(evidence));
+    expect(evidence.replay_hash).toBe(computePhase15ReplayHash(evidence));
+    expect(validatePhase15Evidence(evidence)).toEqual([]);
+
+    expect(validatePhase15Evidence({ ...evidence, command_log_hash: "sha256:" + "0".repeat(64) })).toContain(
+      "command_log_hash_mismatch",
+    );
+    expect(validatePhase15Evidence({ ...evidence, replay_hash: "sha256:" + "0".repeat(64) })).toContain(
+      "replay_hash_mismatch",
+    );
     expect(canSettleCanonDirectly()).toBe(false);
   });
 

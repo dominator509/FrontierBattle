@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 15 Network Session Evidence Hash Enforcement
+- Added deterministic session and match-result evidence hash helpers to `networking/session-validator/phase15_session_validator_20260521.ts`.
+- Refreshed `content/network-fixtures/dev_network_session_phase15_20260521.json` and `content/network-fixtures/dev_network_match_result_phase15_20260521.json` away from repeated-character placeholders and extended Phase 15/21 validation for mismatch blockers.
+- Preserved external boundaries for deployed relay/matchmaking, live validator replay service, live risk feeds, durable replay storage, canonical settlement execution, high-risk multiplayer tests, and production approvals.
+
 ## 2026-06-18 - Phase 13 Governance Proposal Evidence Hash Enforcement
 - Added deterministic content-package, manifest, and validation-report hash helpers to `tools/proposal-builder/phase13_proposal_validator_20260521.ts`.
 - Refreshed `content/governance-fixtures/dev_governance_proposal_phase13_20260521.json` away from repeated-character placeholders and extended Phase 13/21 validation for mismatch blockers.

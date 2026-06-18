@@ -2010,6 +2010,36 @@ for term in [
     assert term in restore_drill_cli, f'Phase 18 telemetry restore drill missing term: {term}'
 
 transport_matrix = (ROOT / 'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json').read_text(encoding='utf-8')
+phase15_session_validator = (ROOT / 'networking/session-validator/phase15_session_validator_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase15CanonManifestHash',
+    'computePhase15RulesetHash',
+    'computePhase15PreStateHash',
+    'computePhase15CommandLogHash',
+    'computePhase15PostStateHash',
+    'computePhase15ReplayHash',
+    'canon_manifest_hash_mismatch',
+    'ruleset_hash_mismatch',
+    'pre_state_hash_mismatch',
+    'command_log_hash_mismatch',
+    'post_state_hash_mismatch',
+    'replay_hash_mismatch',
+]:
+    assert term in phase15_session_validator, f'Phase 15 session validator missing term: {term}'
+
+phase15_session_fixture = (ROOT / 'content/network-fixtures/dev_network_session_phase15_20260521.json').read_text(encoding='utf-8')
+phase15_match_result_fixture = (ROOT / 'content/network-fixtures/dev_network_match_result_phase15_20260521.json').read_text(encoding='utf-8')
+for placeholder_hash in [
+    'sha256:' + '1' * 64,
+    'sha256:' + '2' * 64,
+    'sha256:' + 'a' * 64,
+    'sha256:' + 'b' * 64,
+    'sha256:' + 'c' * 64,
+    'sha256:' + 'd' * 64,
+]:
+    assert placeholder_hash not in phase15_session_fixture, f'Phase 15 session fixture retains placeholder hash {placeholder_hash}'
+    assert placeholder_hash not in phase15_match_result_fixture, f'Phase 15 match result fixture retains placeholder hash {placeholder_hash}'
+
 for term in [
     'phase15.transport_simulation_matrix.v1',
     'LOCAL_TRANSPORT_SIMULATION_NOT_DEPLOYED_RELAY',

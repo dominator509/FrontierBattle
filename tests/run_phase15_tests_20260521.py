@@ -82,6 +82,32 @@ result_fixture = json.loads((ROOT / f"content/network-fixtures/dev_network_match
 assert_matches_schema(result_fixture, result_schema, "Phase 15 network match result fixture")
 assert result_fixture["evidence_only"] is True
 assert result_fixture["settlement_recommendation"] in result_schema["properties"]["settlement_recommendation"]["enum"]
+session_validator = (ROOT / f"networking/session-validator/phase15_session_validator_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "computePhase15CanonManifestHash",
+    "computePhase15RulesetHash",
+    "computePhase15PreStateHash",
+    "computePhase15CommandLogHash",
+    "computePhase15PostStateHash",
+    "computePhase15ReplayHash",
+    "canon_manifest_hash_mismatch",
+    "ruleset_hash_mismatch",
+    "pre_state_hash_mismatch",
+    "command_log_hash_mismatch",
+    "post_state_hash_mismatch",
+    "replay_hash_mismatch",
+]:
+    assert term in session_validator, f"Phase 15 session validator missing term: {term}"
+for placeholder_hash in [
+    "sha256:" + "1" * 64,
+    "sha256:" + "2" * 64,
+    "sha256:" + "a" * 64,
+    "sha256:" + "b" * 64,
+    "sha256:" + "c" * 64,
+    "sha256:" + "d" * 64,
+]:
+    assert placeholder_hash not in json.dumps(fixture), f"Phase 15 session fixture retains placeholder hash {placeholder_hash}"
+    assert placeholder_hash not in json.dumps(result_fixture), f"Phase 15 match result fixture retains placeholder hash {placeholder_hash}"
 schema_fixture_matrix_tool = (ROOT / "tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.schema_fixture_matrix.v1",

@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 15 Network Session Evidence Hash Enforcement
+
+- Tightened `networking/session-validator/phase15_session_validator_20260521.ts` so Phase 15 session validation evidence no longer accepts arbitrary well-shaped canon-manifest, ruleset, pre-state, command-log, post-state, or replay hashes; it now recomputes deterministic local evidence hashes and returns named mismatch blockers.
+- Refreshed `content/network-fixtures/dev_network_session_phase15_20260521.json` and `content/network-fixtures/dev_network_match_result_phase15_20260521.json` from repeated-character placeholder hashes to deterministic local session/match evidence hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase15_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 15/21 validation require the new hash helpers, mismatch blockers, and stale-placeholder removal.
+- Remaining evidence gap after this pass: deployed relay/matchmaking, live validator replay service, live anti-cheat/session risk feeds, durable replay storage, canonical settlement execution, high-risk multiplayer load/desync tests, and production security/privacy approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 13 Governance Proposal Evidence Hash Enforcement
 
 - Tightened `tools/proposal-builder/phase13_proposal_validator_20260521.ts` so Phase 13 governance proposals no longer accept arbitrary well-shaped content-package, manifest, or validation-report hashes; the validator now recomputes deterministic local unsigned evidence hashes and blocks drift with named mismatch findings.
