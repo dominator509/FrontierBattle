@@ -774,8 +774,7 @@ func _is_sha256_hash(value: String) -> bool:
 		var code := value.unicode_at(index)
 		var is_digit := code >= 48 and code <= 57
 		var is_lower_hex := code >= 97 and code <= 102
-		var is_upper_hex := code >= 65 and code <= 70
-		if not (is_digit or is_lower_hex or is_upper_hex):
+		if not (is_digit or is_lower_hex):
 			return false
 	return true
 

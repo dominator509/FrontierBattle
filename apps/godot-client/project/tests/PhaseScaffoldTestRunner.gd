@@ -249,6 +249,11 @@ func _test_phase10_expanded_encounter_fixture_scene() -> void:
 	_expect(not unsafe_loaded.get("ok", true), "phase10 encounter loader rejects unsafe fixture")
 	_expect(unsafe_loaded.get("errors", []).has("fixture_claims_canonical_authority"), "phase10 encounter loader rejects canonical fixture claim")
 	_expect(unsafe_loaded.get("errors", []).has("duplicate_unit_id:alpha_scout"), "phase10 encounter loader rejects duplicate unit ids")
+	var uppercase_hash_fixture := fixture.duplicate(true)
+	uppercase_hash_fixture["canon_package_hash"] = "sha256:" + "A".repeat(64)
+	var uppercase_hash_loaded: Dictionary = loader.load_fixture(uppercase_hash_fixture)
+	_expect(not uppercase_hash_loaded.get("ok", true), "phase10 encounter loader rejects uppercase canon package hashes")
+	_expect(uppercase_hash_loaded.get("errors", []).has("canon_package_hash_invalid"), "phase10 encounter loader reports uppercase canon package hash invalid")
 
 func _test_phase11_progression_view_scene() -> void:
 	var view = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
@@ -377,6 +382,14 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(not unsafe_asset_check.get("ok", true), "phase12 world map scene rejects unsafe asset package claims")
 	_expect(unsafe_asset_check.get("errors", []).has("asset_package_claims_canonical_authority"), "phase12 asset package rejects canonical authority claim")
 	_expect(unsafe_asset_check.get("errors", []).has("unsafe_asset_path:../unsafe.bin"), "phase12 asset package rejects unsafe paths")
+	var uppercase_asset_check: Dictionary = view.verify_content_addressed_asset_package({
+		"package_id": "uppercase",
+		"package_hash": "sha256:" + "A".repeat(64),
+		"canonical_authority": false,
+		"assets": [{"path": "world/hardcore_field/chunk_upper.tiles.json", "hash": "sha256:" + "b".repeat(64), "chunk_key": "phase12/hardcore_field/1/0"}]
+	})
+	_expect(not uppercase_asset_check.get("ok", true), "phase12 world map scene rejects uppercase package hashes")
+	_expect(uppercase_asset_check.get("errors", []).has("invalid_package_hash"), "phase12 asset package reports uppercase package hash invalid")
 	var handoff: Dictionary = view.build_combat_session_handoff(anchor)
 	_expect(handoff.get("ok") == true, "phase12 world map scene builds combat-session handoff")
 	_expect(handoff.get("phase10_result_schema") == "phase10_20260521", "phase12 combat handoff targets Phase 10 result schema")
@@ -415,6 +428,15 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(not unsafe_return.get("ok", true), "phase12 combat return rejects unsafe authority claims")
 	_expect(unsafe_return.get("errors", []).has("combat_result_hash_invalid"), "phase12 combat return rejects invalid result hash")
 	_expect(unsafe_return.get("errors", []).has("combat_result_claims_canonical_authority"), "phase12 combat return rejects canonical result claim")
+	view.launch_combat_session(anchor)
+	var uppercase_return: Dictionary = view.return_from_combat_session({
+		"validation_status": "UNVALIDATED_CLIENT_SUMMARY",
+		"combat_result_hash": "sha256:" + "C".repeat(64),
+		"canonical_authority": false,
+		"settlement_authority": false
+	})
+	_expect(not uppercase_return.get("ok", true), "phase12 combat return rejects uppercase combat result hashes")
+	_expect(uppercase_return.get("errors", []).has("combat_result_hash_invalid"), "phase12 combat return reports uppercase result hash invalid")
 	var memory_budget: Dictionary = view.estimate_streaming_memory_budget({"budget_bytes": 2048})
 	_expect(memory_budget.get("ok") == true, "phase12 world map scene estimates chunk memory budget")
 	_expect(int(memory_budget.get("loaded_chunk_count", 0)) == 2, "phase12 memory budget counts loaded chunks")
@@ -2167,6 +2189,11 @@ func _test_phase12_chunk_streamer_local_fetch_runtime() -> void:
 	var unsafe_validation: Dictionary = streamer.validate_chunk(chunk_key, unsafe)
 	_expect(not unsafe_validation.get("ok", true), "phase12 chunk streamer rejects canonical authority claims")
 	_expect(unsafe_validation.get("errors", []).has("chunk_claims_canonical_authority"), "phase12 chunk streamer reports canonical authority blocker")
+	var uppercase_chunk := chunk.duplicate(true)
+	uppercase_chunk["content_hash"] = "sha256:" + "D".repeat(64)
+	var uppercase_chunk_validation: Dictionary = streamer.validate_chunk(chunk_key, uppercase_chunk)
+	_expect(not uppercase_chunk_validation.get("ok", true), "phase12 chunk streamer rejects uppercase content hashes")
+	_expect(uppercase_chunk_validation.get("errors", []).has("chunk_content_hash_invalid"), "phase12 chunk streamer reports uppercase content hash invalid")
 	var snapshot: Dictionary = streamer.streaming_snapshot()
 	_expect(snapshot.get("schema_version") == "phase12.chunk_stream_snapshot.v1", "phase12 chunk streamer emits cache snapshot")
 	_expect(snapshot.get("authority") == "CLIENT_CHUNK_STREAMER_NOT_CANONICAL", "phase12 chunk streamer declares non-canonical authority")

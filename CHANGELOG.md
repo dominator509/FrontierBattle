@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 10/12 Godot Runtime Hash Case Enforcement
+- Hardened Phase 10 encounter fixture loading and Phase 12 world/chunk runtime validation so combat/world evidence hashes require lowercase `sha256:<64 hex>` and reject uppercase or prefix-only values.
+- Added headless Godot and Phase 10/12/21 static coverage for uppercase encounter canon hashes, world asset package hashes, combat return hashes, and chunk content hashes.
+- Preserved external boundaries for production combat balance, exported-build world streaming/device performance, durable world asset storage/CDN integrity, canonical location settlement, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 11 Progression Review Handoff Hash Case Enforcement
 - Hardened Phase 11 Godot progression review handoff helpers so review-bound progression hashes require lowercase `sha256:<64 hex>` and reject uppercase hash characters.
 - Added headless Godot and Phase 11/21 static coverage for uppercase progression source-hash rejection and exported-runtime helper parity.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 10/12 Godot Runtime Hash Case Enforcement
+- Added strict lowercase SHA-256 helpers to the Phase 10 encounter fixture loader and Phase 12 world/chunk runtime validation paths.
+- Extended Godot scaffold tests plus Phase 10/12/21 static validation so uppercase or prefix-only combat/world/chunk evidence blocks local readiness before review handoff.
+- Preserved external evidence boundaries for production combat balance, exported-build world streaming/device performance, durable world asset storage/CDN integrity, canonical location settlement, deployed services, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 11 Progression Review Handoff Hash Case Enforcement
 - Hardened the engine and exported-runtime Phase 11 progression review handoff helpers so review-bound progression hashes reject uppercase SHA-256 characters.
 - Extended Godot scaffold tests plus Phase 11/21 static validation for uppercase progression hash rejection and exported helper parity.

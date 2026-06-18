@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 10/12 Godot Runtime Hash Case Enforcement
+
+- Tightened `engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd`, `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`, and `engine/world-runtime/phase12_chunk_streamer_20260521.gd` so encounter fixture canon hashes, world asset package/combat return hashes, and chunk content hashes require lowercase `sha256:<64 hex>` values instead of accepting prefix-only or uppercase SHA-256 evidence.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase10_tests_20260521.py`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so headless Godot plus static Phase 10/12/21 validation reject uppercase combat/world/chunk hashes and catch stale prefix-only hash checks.
+- Remaining evidence gap after this pass: production combat balance approval, exported-build world streaming/device performance proof, durable content-addressed world storage/CDN integrity, canonical location settlement, deployed validator/indexer services, signed exports, and legal/security/privacy/platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 11 Progression Review Handoff Hash Case Enforcement
 
 - Tightened `engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd` and the exported Web helper copy at `apps/godot-client/project/src/exported_runtime/phase11_progression_review_handoff_20260521.gd` so progression review handoff hashes require lowercase `sha256:<64 hex>` values instead of accepting uppercase SHA-256 characters.

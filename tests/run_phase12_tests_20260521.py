@@ -81,8 +81,11 @@ for marker in [
     "legend_plus_selected_state_plus_tooltips",
     "legend_hash",
     "semantic_label",
+    "is_lower_hex",
 ]:
     assert marker in world_map_view, f"Phase 12 Godot world map view missing marker: {marker}"
+for stale in ["is_upper_hex", "code >= 65", "code <= 70"]:
+    assert stale not in world_map_view, f"Phase 12 Godot world map view retains stale hash validation term: {stale}"
 
 chunk_streamer = (ROOT / f"engine/world-runtime/phase12_chunk_streamer_{VER}.gd").read_text(encoding="utf-8")
 for marker in [
@@ -101,8 +104,11 @@ for marker in [
     "local_preview_only_requires_canon_approval",
     "chunk_fetch_is_local_rehearsal_not_cdn_or_canonical_evidence",
     "phase12_chunk_streamer_preserves_non_canonical_boundary",
+    "is_lower_hex",
 ]:
     assert marker in chunk_streamer, f"Phase 12 chunk streamer missing marker: {marker}"
+for stale in ["return value.begins_with(\"sha256:\") and value.length() == 71", "is_upper_hex", "code >= 65", "code <= 70"]:
+    assert stale not in chunk_streamer, f"Phase 12 chunk streamer retains stale hash validation term: {stale}"
 
 source_log = (ROOT / f"PHASE_12_SOURCE_REVIEW_LOG_PHASE12_{VER}.md").read_text(encoding="utf-8")
 assert "Markdown files reviewed:" in source_log
@@ -264,7 +270,7 @@ asset_kinds = {record["kind"] for record in world_asset_manifest["assetPackages"
 for kind in ["region_manifest", "chunk_catalog", "collision_layer", "minimap_tile"]:
     assert kind in asset_kinds, f"Phase 12 world asset manifest missing kind: {kind}"
 for record in world_asset_manifest["assetPackages"]:
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", record["expectedSha256"]), f"world asset hash invalid: {record['packageId']}"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", record["expectedSha256"]), f"world asset hash invalid: {record['packageId']}"
     assert record["contentUri"].startswith("local-cas://sha256/"), f"world asset package missing local CAS URI: {record['packageId']}"
     assert record["mirrors"], f"world asset package missing mirror fallback: {record['packageId']}"
     assert "world_manifest_hash_check" in record["requiredReview"], f"world asset package missing manifest review: {record['packageId']}"
@@ -307,14 +313,14 @@ assert coordinate_fixture["expected"]["chunkCount"] == len(coordinate_fixture["c
 assert coordinate_fixture["expected"]["titleLocationHandoffCount"] == len(coordinate_fixture["titleLocationHandoffs"])
 for region_record in coordinate_fixture["regions"]:
     assert re.fullmatch(r"0x[a-fA-F0-9]{64}", region_record["recordId"]), f"coordinate region record id invalid: {region_record['regionId']}"
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", region_record["manifestHash"]), f"coordinate region manifest hash invalid: {region_record['regionId']}"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", region_record["manifestHash"]), f"coordinate region manifest hash invalid: {region_record['regionId']}"
     assert region_record["assetManifestRef"].startswith("cid://"), f"coordinate region asset ref is not content-addressed: {region_record['regionId']}"
 for zone_record in coordinate_fixture["zones"]:
     assert re.fullmatch(r"0x[a-fA-F0-9]{64}", zone_record["recordId"]), f"coordinate zone record id invalid: {zone_record['zoneId']}"
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", zone_record["manifestHash"]), f"coordinate zone manifest hash invalid: {zone_record['zoneId']}"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", zone_record["manifestHash"]), f"coordinate zone manifest hash invalid: {zone_record['zoneId']}"
 for chunk_record in coordinate_fixture["chunks"]:
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", chunk_record["contentHash"]), f"coordinate chunk content hash invalid: {chunk_record['chunkKey']}"
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", chunk_record["collisionHash"]), f"coordinate chunk collision hash invalid: {chunk_record['chunkKey']}"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", chunk_record["contentHash"]), f"coordinate chunk content hash invalid: {chunk_record['chunkKey']}"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", chunk_record["collisionHash"]), f"coordinate chunk collision hash invalid: {chunk_record['chunkKey']}"
 for handoff in coordinate_fixture["titleLocationHandoffs"]:
     assert "validator_review" in handoff["requiredReviews"], f"title location handoff missing validator review: {handoff['handoffId']}"
     assert "indexer_mirror_confirmation" in handoff["requiredReviews"], f"title location handoff missing indexer review: {handoff['handoffId']}"

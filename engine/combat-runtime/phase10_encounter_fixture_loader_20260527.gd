@@ -22,7 +22,7 @@ func load_fixture(fixture: Dictionary) -> Dictionary:
 		errors.append("missing_match_id")
 	if str(fixture.get("ruleset_id", "")) == "":
 		errors.append("missing_ruleset_id")
-	if not str(fixture.get("canon_package_hash", "")).begins_with("sha256:"):
+	if not _valid_sha256(str(fixture.get("canon_package_hash", ""))):
 		errors.append("canon_package_hash_invalid")
 	if bool(fixture.get("canonical_authority", false)):
 		errors.append("fixture_claims_canonical_authority")
@@ -115,3 +115,16 @@ func _in_bounds(coord: Dictionary, width: int, height: int) -> bool:
 
 func _coord_key(coord: Dictionary) -> String:
 	return str(int(coord.get("x", 0))) + ":" + str(int(coord.get("y", 0)))
+
+func _valid_sha256(value: String) -> bool:
+	if not value.begins_with("sha256:"):
+		return false
+	if value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
+			return false
+	return true

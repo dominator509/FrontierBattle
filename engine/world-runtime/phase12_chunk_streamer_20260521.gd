@@ -285,7 +285,17 @@ func _empty_fetch_report(chunk_key: String, source: String) -> Dictionary:
 	}
 
 func _valid_sha256(value: String) -> bool:
-	return value.begins_with("sha256:") and value.length() == 71
+	if not value.begins_with("sha256:"):
+		return false
+	if value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
+			return false
+	return true
 
 func _redact_path(file_path: String) -> String:
 	return "<redacted>/" + file_path.get_file()

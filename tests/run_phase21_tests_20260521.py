@@ -492,6 +492,7 @@ localized_runtime_surfaces = {
         'CLIENT_COMBAT_SESSION_RETURN_NOT_CANONICAL',
         'CLIENT_COMBAT_SESSION_LIFECYCLE_NOT_CANONICAL',
         'requires_on_chain_settlement_before_rewards',
+        'is_lower_hex',
     ],
     'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd': [
         'Phase21RepoLocalization',
@@ -1485,8 +1486,16 @@ for term in [
     'stream_neighbor_ring',
     'chunk_fetch_is_local_rehearsal_not_cdn_or_canonical_evidence',
     'phase12_chunk_streamer_preserves_non_canonical_boundary',
+    'is_lower_hex',
 ]:
     assert term in phase12_chunk_streamer, f'Phase 12 chunk streamer missing term: {term}'
+for stale in [
+    'return value.begins_with("sha256:") and value.length() == 71',
+    'is_upper_hex',
+    'code >= 65',
+    'code <= 70',
+]:
+    assert stale not in phase12_chunk_streamer, f'Phase 12 chunk streamer retains stale hash validation term: {stale}'
 
 region_content_matrix = (ROOT / 'content/world-fixtures/phase12_region_content_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
