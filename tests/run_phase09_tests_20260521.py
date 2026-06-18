@@ -81,6 +81,17 @@ for phrase in ["must not contain", "arbitrary scripts", "executable code", "pres
     if phrase not in spec:
         fail(f"GUI update system spec missing security phrase: {phrase}")
 
+gui_manifest_verifier = (ROOT / f"engine/gui-runtime/phase09_gui_manifest_verifier_{VERSION}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "var normalized := value.strip_edges()",
+    "if not character in \"0123456789abcdef\"",
+]:
+    if phrase not in gui_manifest_verifier:
+        fail(f"Phase 09 GUI manifest verifier missing strict hash marker: {phrase}")
+for stale in ["var normalized := value.strip_edges().to_lower()", "is_upper_hex", "code >= 65", "code <= 70"]:
+    if stale in gui_manifest_verifier:
+        fail(f"Phase 09 GUI manifest verifier retains stale hash normalization term: {stale}")
+
 capability_detector = (ROOT / f"engine/gui-runtime/phase09_platform_capability_detector_{VERSION}.gd").read_text(encoding="utf-8")
 for phrase in [
     "phase09.platform_capability_snapshot.v1",

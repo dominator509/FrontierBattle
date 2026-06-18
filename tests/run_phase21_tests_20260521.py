@@ -571,6 +571,26 @@ for surface_path, terms in localized_runtime_surfaces.items():
 phase14_visual_manifest = json.loads((ROOT / 'content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json').read_text(encoding='utf-8'))
 for pack in phase14_visual_manifest.get('asset_packs', []):
     assert pack.get('status') == 'local_native_review_asset', 'Phase 14 visual asset packs must use local review evidence status'
+    assert re.fullmatch(r'sha256:[a-f0-9]{64}', pack.get('content_hash', '')), 'Phase 14 visual asset pack hashes must be lowercase sha256'
+
+phase14_visual_overlay = (ROOT / 'apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd').read_text(encoding='utf-8')
+phase14_visual_verifier = (ROOT / 'engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd').read_text(encoding='utf-8')
+phase09_gui_verifier = (ROOT / 'engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd').read_text(encoding='utf-8')
+phase21_manifest_trust = (ROOT / 'apps/godot-client/project/src/runtime/Phase21LocalManifestTrust_20260617.gd').read_text(encoding='utf-8')
+for term in [
+    'phase14_visual_asset_pack_hash_invalid',
+    'is_lower_hex',
+]:
+    assert term in phase14_visual_overlay, f'Phase 14 visual overlay missing strict hash term: {term}'
+    assert term in phase14_visual_verifier, f'Phase 14 visual verifier missing strict hash term: {term}'
+for source_name, source_text in [
+    ('phase14 visual overlay', phase14_visual_overlay),
+    ('phase14 visual verifier', phase14_visual_verifier),
+    ('phase09 GUI verifier', phase09_gui_verifier),
+    ('phase21 manifest trust', phase21_manifest_trust),
+]:
+    assert 'var normalized := value.strip_edges().to_lower()' not in source_text, f'{source_name} still lowercases hash input'
+    assert 'is_upper_hex' not in source_text, f'{source_name} still accepts uppercase hash input'
 
 phase14_visual_asset_fetcher = (ROOT / 'tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 09/14 Manifest Trust Hash Case Enforcement
+
+- Tightened `apps/godot-client/project/src/visual/phase14_visual_debug_overlay_20260521.gd`, `engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd`, `engine/gui-runtime/phase09_gui_manifest_verifier_20260521.gd`, and `apps/godot-client/project/src/runtime/Phase21LocalManifestTrust_20260617.gd` so GUI/visual manifest trust and visual asset-pack hashes require lowercase `sha256:<64 hex>` evidence instead of normalizing uppercase hash input.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd`, `tests/run_phase09_tests_20260521.py`, `tests/run_phase14_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so headless Godot plus static Phase 09/14/21 validation reject uppercase expected GUI manifest hashes, visual asset-pack hashes, and trusted-record signed payload hashes.
+- Remaining evidence gap after this pass: production GUI/visual trust roots, signed visual manifests, final externally approved art/content, platform accessibility/certification review, signed exports, store approval, and legal/security/privacy approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 10/12 Godot Runtime Hash Case Enforcement
 
 - Tightened `engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd`, `apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd`, and `engine/world-runtime/phase12_chunk_streamer_20260521.gd` so encounter fixture canon hashes, world asset package/combat return hashes, and chunk content hashes require lowercase `sha256:<64 hex>` values instead of accepting prefix-only or uppercase SHA-256 evidence.

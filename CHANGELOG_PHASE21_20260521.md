@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 09/14 Manifest Trust Hash Case Enforcement
+- Added lowercase-only hash validation to Phase 09 GUI manifest expected-hash checks, Phase 14 visual asset-pack validation, and the shared local manifest trusted-record helper.
+- Extended Godot scaffold tests plus Phase 09/14/21 static validation so uppercase manifest/trust evidence blocks local readiness before review handoff.
+- Preserved external evidence boundaries for production GUI/visual trust roots, signed visual manifests, final approved art/content, accessibility/platform certification, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 10/12 Godot Runtime Hash Case Enforcement
 - Added strict lowercase SHA-256 helpers to the Phase 10 encounter fixture loader and Phase 12 world/chunk runtime validation paths.
 - Extended Godot scaffold tests plus Phase 10/12/21 static validation so uppercase or prefix-only combat/world/chunk evidence blocks local readiness before review handoff.

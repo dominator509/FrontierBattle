@@ -1563,6 +1563,18 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	_expect(summary.get("missing_warning_states", []).is_empty(), "phase14 visual overlay has no missing required warning states")
 	_expect(summary.get("accessibility", {}).get("color_only_indicators_allowed") == false, "phase14 visual overlay rejects color-only risk semantics")
 	_expect(int(summary.get("reviewable_asset_pack_count", 0)) == 2, "phase14 visual overlay recognizes local reviewable asset packs")
+	var uppercase_visual_manifest := manifest.duplicate(true)
+	var uppercase_asset_packs: Array = uppercase_visual_manifest.get("asset_packs", []).duplicate(true)
+	var uppercase_pack: Dictionary = uppercase_asset_packs[0].duplicate(true)
+	uppercase_pack["content_hash"] = "sha256:" + "A".repeat(64)
+	uppercase_asset_packs[0] = uppercase_pack
+	uppercase_visual_manifest["asset_packs"] = uppercase_asset_packs
+	var uppercase_visual_summary: Dictionary = view.load_visual_manifest(uppercase_visual_manifest)
+	_expect(not uppercase_visual_summary.get("ok", true), "phase14 visual overlay rejects uppercase asset-pack hashes")
+	_expect(
+		uppercase_visual_summary.get("errors", []).has("phase14_visual_asset_pack_hash_invalid:" + str(uppercase_pack.get("pack_id", "unknown"))),
+		"phase14 visual overlay reports uppercase asset-pack hash invalid",
+	)
 	var theme_report: Dictionary = view.build_theme_resource_report(manifest)
 	_expect(theme_report.get("schema_version") == "phase14.godot_theme_resource_report.v1", "phase14 visual overlay emits theme resource report schema")
 	_expect(theme_report.get("ok") == true, "phase14 visual overlay builds local theme resource evidence")
@@ -1608,6 +1620,12 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	var visual_manifest_verifier = _load_repo_script("engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd").new()
 	var verified_visual_manifest: Dictionary = visual_manifest_verifier.verify_manifest(manifest)
 	_expect(verified_visual_manifest.get("ok") == true, "phase14 visual manifest verifier accepts valid visual manifest fixture")
+	var uppercase_verified_visual_manifest: Dictionary = visual_manifest_verifier.verify_manifest(uppercase_visual_manifest)
+	_expect(not uppercase_verified_visual_manifest.get("ok", true), "phase14 visual manifest verifier rejects uppercase asset-pack hashes")
+	_expect(
+		uppercase_verified_visual_manifest.get("errors", []).has("phase14_visual_asset_pack_hash_invalid:" + str(uppercase_pack.get("pack_id", "unknown"))),
+		"phase14 visual manifest verifier reports uppercase asset-pack hash invalid",
+	)
 	var non_dict_visual_manifest := manifest.duplicate(true)
 	non_dict_visual_manifest["trusted_record"] = 17
 	var malformed_visual_manifest_report: Dictionary = visual_manifest_verifier.verify_manifest(non_dict_visual_manifest)
@@ -2532,6 +2550,10 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	var actual_manifest_hash := str(mismatch.get("actual_manifest_hash", ""))
 	_expect(actual_manifest_hash.begins_with("sha256:"), "phase09 GUI manifest verifier computes actual hash")
 	_expect(mismatch.get("ok") == false, "phase09 GUI manifest verifier rejects hash mismatch")
+	var uppercase_expected_hash := "sha256:" + actual_manifest_hash.substr(7).to_upper()
+	var uppercase_expected: Dictionary = verifier.verify_manifest(manifest, uppercase_expected_hash)
+	_expect(uppercase_expected.get("ok") == false, "phase09 GUI manifest verifier rejects uppercase expected hashes")
+	_expect(uppercase_expected.get("errors", []).has("Invalid expected GUI manifest hash"), "phase09 GUI manifest verifier reports uppercase expected hash invalid")
 	var verified: Dictionary = verifier.verify_manifest(manifest, actual_manifest_hash)
 	_expect(verified.get("ok") == true, "phase09 GUI manifest verifier accepts matching hash")
 	_expect(verified.get("errors", []).is_empty(), "phase09 GUI manifest verifier has no errors for matching hash")
@@ -2539,6 +2561,13 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	var trusted_verified: Dictionary = verifier.verify_manifest(trusted_manifest)
 	_expect(trusted_verified.get("ok") == true, "phase09 GUI manifest verifier accepts local trusted-record fixture")
 	_expect(trusted_verified.get("trusted_record", {}).get("ok") == true, "phase09 GUI manifest verifier reports trusted-record pass")
+	var uppercase_payload_manifest := trusted_manifest.duplicate(true)
+	var uppercase_payload_record: Dictionary = uppercase_payload_manifest.get("trusted_record", {}).duplicate(true)
+	uppercase_payload_record["signed_payload_hash"] = "sha256:" + str(uppercase_payload_record.get("signed_payload_hash", "")).substr(7).to_upper()
+	uppercase_payload_manifest["trusted_record"] = uppercase_payload_record
+	var uppercase_payload_rejected: Dictionary = verifier.verify_manifest(uppercase_payload_manifest)
+	_expect(uppercase_payload_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects uppercase trusted-record payload hashes")
+	_expect(uppercase_payload_rejected.get("errors", []).has("trusted_record_payload_hash_mismatch"), "phase09 GUI manifest verifier reports uppercase trusted-record payload hash mismatch")
 	var tampered_trusted_manifest := trusted_manifest.duplicate(true)
 	tampered_trusted_manifest["trusted_record"]["signature"] = Marshalls.raw_to_base64("tampered-local-signature".to_utf8_buffer())
 	var trusted_rejected: Dictionary = verifier.verify_manifest(tampered_trusted_manifest)

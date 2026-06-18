@@ -223,7 +223,7 @@ func _canonicalize(value: Variant) -> Variant:
 	return value
 
 func _normalize_sha256(value: String) -> String:
-	var normalized := value.strip_edges().to_lower()
+	var normalized := value.strip_edges()
 	if normalized.begins_with("sha256:"):
 		normalized = normalized.substr(7)
 	if normalized.length() != 64:

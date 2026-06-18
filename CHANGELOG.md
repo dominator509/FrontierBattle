@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 09/14 Manifest Trust Hash Case Enforcement
+- Hardened Phase 09 GUI manifest verification, Phase 14 visual manifest verification, and local manifest trusted-record checks so hash evidence must use lowercase `sha256:<64 hex>` and uppercase input is rejected instead of normalized.
+- Added headless Godot and Phase 09/14/21 static coverage for uppercase GUI expected hashes, visual asset-pack hashes, and trusted-record signed payload hashes.
+- Preserved external boundaries for production trust roots, signed visual manifests, final approved art/content, platform certification, signed exports, and approvals.
+
 ## 2026-06-18 - Phase 10/12 Godot Runtime Hash Case Enforcement
 - Hardened Phase 10 encounter fixture loading and Phase 12 world/chunk runtime validation so combat/world evidence hashes require lowercase `sha256:<64 hex>` and reject uppercase or prefix-only values.
 - Added headless Godot and Phase 10/12/21 static coverage for uppercase encounter canon hashes, world asset package hashes, combat return hashes, and chunk content hashes.

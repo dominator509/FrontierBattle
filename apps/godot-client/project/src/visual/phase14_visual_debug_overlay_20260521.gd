@@ -335,11 +335,13 @@ func _localized(key: String, fallback: String = "") -> String:
 func _is_sha256(value: String) -> bool:
 	if not value.begins_with("sha256:"):
 		return false
-	var body := value.substr(7)
-	if body.length() != 64:
+	if value.length() != 71:
 		return false
-	for i in range(body.length()):
-		if not body.substr(i, 1).to_lower() in "0123456789abcdef":
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
 			return false
 	return true
 
@@ -368,7 +370,7 @@ func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false
 	return true if fallback_boolean else ""
 
 func _normalize_sha256(value: String) -> String:
-	var normalized := value.strip_edges().to_lower()
+	var normalized := value.strip_edges()
 	if normalized.begins_with("sha256:"):
 		normalized = normalized.substr(7)
 	if normalized.length() != 64:
