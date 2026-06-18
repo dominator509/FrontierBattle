@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 12 World Coordinate Manifest Hash Enforcement
+
+- Tightened `tools/world/phase12_coordinate_registry_hook_validator_20260608.ts` so coordinate registry region and zone records no longer accept arbitrary well-shaped manifest hashes; each record now recomputes deterministic local manifest metadata hashes and blocks drift.
+- Tightened `indexer/world-indexer/phase12_world_region_proposal_indexer_20260608.ts` so local world-region/proposal indexer fixture events must carry deterministic unsigned-event manifest hashes before they can be mirrored into the non-canonical rebuildable indexer diff.
+- Refreshed `content/world-fixtures/phase12_coordinate_registry_hook_fixture_20260608.json` and `content/world-fixtures/phase12_region_proposal_indexer_fixture_20260608.json` from repeated-character manifest hashes to deterministic local fixture hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase12_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 12/21 validation require the region/zone/event manifest hash helpers and tamper blockers alongside existing chunk content/collision, coordinate bounds, title-location handoff, non-canonical, activation, and settlement-boundary checks.
+- Remaining evidence gap after this pass: live deployed coordinate registry/indexer ingestion, Base/Base Sepolia coordinate registry deployment, canonical region activation/finality, production database persistence, networked/canonical location settlement, platform/device QA, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Transport Internal Evidence Hash Enforcement
 
 - Tightened `networking/transport/phase15_transport_simulation_harness_20260606.ts` so authored transport simulation session evidence no longer accepts arbitrary well-shaped canon manifest, ruleset, pre-state, or resync snapshot hashes; the harness recomputes deterministic local evidence hashes and blocks drift.

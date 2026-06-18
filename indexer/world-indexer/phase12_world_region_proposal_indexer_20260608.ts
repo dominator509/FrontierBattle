@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { ChainEventEnvelope, ChainEventSink } from "./phase08_chain_event_listener_20260521";
@@ -205,6 +206,14 @@ export function parsePhase12RegionProposalIndexerFixture(text: string): Phase12R
   return parsed;
 }
 
+export function computePhase12RegionProposalEventManifestHash(event: ChainEventEnvelope): string {
+  const { manifestHash: _manifestHash, ...unsignedEvent } = event;
+  return stableHash({
+    schemaVersion: "phase12.region_proposal_event_manifest_hash.v1",
+    event: unsignedEvent,
+  });
+}
+
 export async function buildPhase12WorldRegionProposalIndexerDiffFromFixture(
   fixture: Phase12RegionProposalIndexerFixture,
 ): Promise<Phase12WorldRegionProposalIndexerDiff> {
@@ -253,6 +262,14 @@ function validateFixture(fixture: Phase12RegionProposalIndexerFixture): void {
     throw new Error("fixture_claims_authority");
   }
   if (!Array.isArray(fixture.events) || fixture.events.length === 0) throw new Error("fixture_events_missing");
+  for (const event of fixture.events) {
+    if (!SHA256_PATTERN.test(event.manifestHash ?? "")) {
+      throw new Error(`event_manifest_hash_invalid:${event.recordId ?? "missing_record_id"}`);
+    }
+    if (event.manifestHash !== computePhase12RegionProposalEventManifestHash(event)) {
+      throw new Error(`event_manifest_hash_mismatch:${event.recordId ?? "missing_record_id"}`);
+    }
+  }
 }
 
 function readWorldRecordType(value: unknown): Phase12WorldRegionRecordType | undefined {
@@ -323,6 +340,22 @@ function normalizeHex(value: string): string {
     throw new Error(`Invalid hex value: ${value}`);
   }
   return value.length % 2 === 0 ? value : `0x0${value.slice(2)}`;
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(stableJson(value))).digest("hex")}`;
+}
+
+function stableJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => stableJson(item));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, nested]) => [key, stableJson(nested)]),
+    );
+  }
+  return value;
 }
 
 function requireValue(argv: string[], index: number, flag: string): string {

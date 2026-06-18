@@ -1537,6 +1537,9 @@ for term in [
     'target_location_not_registered',
     'computePhase12CoordinateChunkContentHash',
     'computePhase12CoordinateChunkCollisionHash',
+    'computePhase12CoordinateRegionManifestHash',
+    'computePhase12CoordinateZoneManifestHash',
+    'manifest_hash_mismatch',
     'content_hash_mismatch',
     'collision_hash_mismatch',
     'coordinate_registry_hook_is_local_not_deployed',
@@ -1577,6 +1580,8 @@ for term in [
     'decodePhase12WorldRegionOrProposalLog',
     'GOVERNANCE_PROPOSAL_REGISTERED',
     'REGION_EXPANSION',
+    'computePhase12RegionProposalEventManifestHash',
+    'event_manifest_hash_mismatch',
     'world_region_proposal_indexer_cannot_activate_regions_or_settle_locations',
     'isPhase12WorldRegionProposalIndexerCanonicalAuthority',
 ]:

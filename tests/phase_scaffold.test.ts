@@ -88,6 +88,8 @@ import {
 import {
   computePhase12CoordinateChunkCollisionHash,
   computePhase12CoordinateChunkContentHash,
+  computePhase12CoordinateRegionManifestHash,
+  computePhase12CoordinateZoneManifestHash,
   evaluatePhase12CoordinateRegistryHookFixture,
   parsePhase12CoordinateRegistryHookFixture,
   PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH,
@@ -107,6 +109,7 @@ import {
 } from "../tools/world/phase12_content_addressed_asset_fetcher_20260608";
 import {
   buildPhase12WorldRegionProposalIndexerDiffFromFixture,
+  computePhase12RegionProposalEventManifestHash,
   decodePhase12WorldRegionOrProposalLog,
   isPhase12WorldRegionProposalIndexerCanonicalAuthority,
   parsePhase12RegionProposalIndexerFixture,
@@ -4066,6 +4069,9 @@ describe("Phase scaffold authority boundaries", () => {
       activationAuthority: false,
       settlementAuthority: false,
     });
+    for (const event of fixture.events) {
+      expect(event.manifestHash).toBe(computePhase12RegionProposalEventManifestHash(event));
+    }
     expect(diff.warnings).toContain("world_region_proposal_indexer_is_rebuildable_not_canonical");
     expect(isPhase12WorldRegionProposalIndexerCanonicalAuthority()).toBe(false);
   });
@@ -4081,6 +4087,20 @@ describe("Phase scaffold authority boundaries", () => {
 
     await expect(buildPhase12WorldRegionProposalIndexerDiffFromFixture(unsafeFixture)).rejects.toThrow(
       "fixture_claims_authority",
+    );
+
+    const mismatchedManifestFixture = {
+      ...fixture,
+      events: [
+        {
+          ...fixture.events[0],
+          manifestHash: "sha256:" + "0".repeat(64),
+        },
+        ...fixture.events.slice(1),
+      ],
+    };
+    await expect(buildPhase12WorldRegionProposalIndexerDiffFromFixture(mismatchedManifestFixture)).rejects.toThrow(
+      "event_manifest_hash_mismatch",
     );
   });
 
@@ -4293,6 +4313,12 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("title_location_handoffs_review_bound");
     expect(report.warnings).toContain("coordinate_registry_hook_is_local_not_deployed");
     expect(report.coordinateRegistryHookHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const region of fixture.regions) {
+      expect(region.manifestHash).toBe(computePhase12CoordinateRegionManifestHash(region));
+    }
+    for (const zone of fixture.zones) {
+      expect(zone.manifestHash).toBe(computePhase12CoordinateZoneManifestHash(zone));
+    }
     for (const chunk of fixture.chunks) {
       expect(chunk.contentHash).toBe(computePhase12CoordinateChunkContentHash(chunk));
       expect(chunk.collisionHash).toBe(computePhase12CoordinateChunkCollisionHash(chunk));
@@ -4339,10 +4365,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("title_location_handoff:safe_town_land_deed_location_preview:client_can_settle_location");
 
     const mismatchedHashFixture = JSON.parse(JSON.stringify(fixture));
+    mismatchedHashFixture.regions[0].manifestHash = "sha256:" + "f".repeat(64);
+    mismatchedHashFixture.zones[0].manifestHash = "sha256:" + "f".repeat(64);
     mismatchedHashFixture.chunks[0].contentHash = "sha256:" + "f".repeat(64);
     mismatchedHashFixture.chunks[1].collisionHash = "sha256:" + "f".repeat(64);
     const mismatchedHashReport = evaluatePhase12CoordinateRegistryHookFixture(mismatchedHashFixture);
     expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("region:dev_region_borderlands:manifest_hash_mismatch");
+    expect(mismatchedHashReport.blockers).toContain("zone:dev_zone_safe_town:manifest_hash_mismatch");
     expect(mismatchedHashReport.blockers).toContain(
       "chunk:dev_region_borderlands/dev_zone_safe_town/0/0/0:content_hash_mismatch",
     );

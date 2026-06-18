@@ -190,6 +190,9 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     if (region.parentWorldRecordId !== fixture.worldRecordId) blockers.push(`${prefix}:parent_world_record_mismatch`);
     validateBounds(region.bounds, `${prefix}:bounds`, blockers);
     if (!SHA256_PATTERN.test(region.manifestHash ?? "")) blockers.push(`${prefix}:manifest_hash_invalid`);
+    else if (region.manifestHash !== computePhase12CoordinateRegionManifestHash(region)) {
+      blockers.push(`${prefix}:manifest_hash_mismatch`);
+    }
     if (!region.assetManifestRef?.startsWith("cid://")) blockers.push(`${prefix}:asset_manifest_ref_not_content_addressed`);
     if (region.status !== "APPROVED") blockers.push(`${prefix}:status_not_approved`);
     if (!BYTES32_PATTERN.test(region.approvalProposalId ?? "")) blockers.push(`${prefix}:approval_proposal_id_invalid`);
@@ -204,6 +207,9 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     validateBounds(zone.bounds, `${prefix}:bounds`, blockers);
     if (parent && !boundsInside(zone.bounds, parent.bounds)) blockers.push(`${prefix}:bounds_outside_parent_region`);
     if (!SHA256_PATTERN.test(zone.manifestHash ?? "")) blockers.push(`${prefix}:manifest_hash_invalid`);
+    else if (zone.manifestHash !== computePhase12CoordinateZoneManifestHash(zone)) {
+      blockers.push(`${prefix}:manifest_hash_mismatch`);
+    }
     if (!zone.assetManifestRef?.startsWith("cid://")) blockers.push(`${prefix}:asset_manifest_ref_not_content_addressed`);
     if (zone.status !== "APPROVED") blockers.push(`${prefix}:status_not_approved`);
   }
@@ -408,6 +414,24 @@ export function computePhase12CoordinateChunkContentHash(chunk: Phase12Coordinat
 
 export function computePhase12CoordinateChunkCollisionHash(chunk: Phase12CoordinateChunkRecord): string {
   return stableHash(buildUnsignedChunkHashPayload(chunk, "collision"));
+}
+
+export function computePhase12CoordinateRegionManifestHash(region: Phase12CoordinateRegionRecord): string {
+  const { manifestHash: _manifestHash, ...unsignedRegion } = region;
+  return stableHash({
+    schemaVersion: "phase12.coordinate_region_manifest_hash.v1",
+    recordType: "Region",
+    region: unsignedRegion,
+  });
+}
+
+export function computePhase12CoordinateZoneManifestHash(zone: Phase12CoordinateZoneRecord): string {
+  const { manifestHash: _manifestHash, ...unsignedZone } = zone;
+  return stableHash({
+    schemaVersion: "phase12.coordinate_zone_manifest_hash.v1",
+    recordType: "Zone",
+    zone: unsignedZone,
+  });
 }
 
 function buildUnsignedChunkHashPayload(chunk: Phase12CoordinateChunkRecord, hashKind: "content" | "collision"): unknown {
