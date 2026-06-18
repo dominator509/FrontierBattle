@@ -821,6 +821,8 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(int(telemetry_dashboard.get("visible_group_count", 0)) == 1, "phase21 telemetry admin dashboard filters fixture groups by role and filter")
 	_expect(int(telemetry_dashboard.get("hidden_group_count", 0)) == 1, "phase21 telemetry admin dashboard reports hidden crash groups")
 	_expect(int(telemetry_dashboard.get("symbol_coverage", {}).get("uploaded_artifact_count", 0)) == 1, "phase21 telemetry admin dashboard counts uploaded symbol artifacts")
+	_expect(int(telemetry_dashboard.get("symbol_coverage", {}).get("invalid_uploaded_symbol_hash_count", -1)) == 0, "phase21 telemetry admin dashboard rejects malformed uploaded symbol hashes")
+	_expect(telemetry_dashboard.get("checks", []).has("admin_dashboard_symbol_artifact_hashes_strict"), "phase21 telemetry admin dashboard validates strict symbol artifact hashes")
 	_expect(telemetry_dashboard.get("symbol_coverage", {}).get("missing_versions", []).is_empty(), "phase21 telemetry admin dashboard clears symbol coverage for visible groups")
 	_expect(int(telemetry_dashboard.get("privacy_request_queue", {}).get("ready_count", 0)) == 1, "phase21 telemetry admin dashboard counts ready privacy requests")
 	_expect(int(telemetry_dashboard.get("privacy_request_queue", {}).get("completed_count", 0)) == 1, "phase21 telemetry admin dashboard counts completed privacy requests")

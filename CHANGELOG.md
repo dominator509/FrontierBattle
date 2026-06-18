@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 18 Telemetry Admin Symbol Hash Enforcement
+- Hardened the integrated Godot telemetry admin dashboard so uploaded symbol artifacts only satisfy symbol coverage with lowercase `sha256:<64 hex>` artifact hashes.
+- Added Godot scaffold and Phase 21 static coverage for strict symbol artifact hash accounting.
+- Preserved external boundaries for production symbol upload, source maps, live symbolication, telemetry hosting, privacy/legal approval, and restore evidence.
+
 ## 2026-06-18 - Phase 06 Canon Client Cache Hash Enforcement
 - Hardened Godot canon client manifest verification and local verified-cache writes so they require lowercase `sha256:<64 hex>` hashes and reject short or uppercase manifest-hash evidence.
 - Added headless Godot and Phase 06/21 static coverage for empty, short, uppercase, and mismatched canon/cache manifest hashes.

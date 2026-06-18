@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 18 Telemetry Admin Symbol Hash Enforcement
+
+- Tightened `apps/godot-client/project/src/runtime/phase21_gameplay_flow_view_20260605.gd` so uploaded telemetry symbol artifacts count toward admin-dashboard symbol coverage only when their artifact hash is strict lowercase `sha256:<64 hex>` evidence; malformed uploaded hashes now add `admin_dashboard_symbol_artifact_hash_invalid` instead of clearing coverage.
+- Extended `apps/godot-client/project/tests/PhaseScaffoldTestRunner.gd` and `tests/run_phase21_tests_20260521.py` so the Phase 21 Godot flow and static gate require strict symbol artifact hash accounting in the integrated telemetry admin surface.
+- Remaining evidence gap after this pass: real production symbol upload, source-map upload, bundle artifact hashing, live symbolication, deployed telemetry ingest/storage, hosted admin UI, retention/deletion jobs, privacy/legal approval, and production restore evidence remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 06 Canon Client Cache Hash Enforcement
 
 - Tightened `apps/godot-client/project/src/canon/CanonClient.gd` and `apps/godot-client/project/src/cache/LocalVerifiedCache.gd` so local client manifest verification and cache writes require lowercase `sha256:<64 hex>` hashes instead of accepting matching short strings such as `sha256:a` or `sha256:abc`.

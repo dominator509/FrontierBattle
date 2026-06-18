@@ -1718,6 +1718,19 @@ func _normalize_sha256(value: String) -> String:
 			return ""
 	return "sha256:" + normalized
 
+func _is_strict_sha256(value: String) -> bool:
+	if not value.begins_with("sha256:"):
+		return false
+	if value.length() != 71:
+		return false
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
+			return false
+	return true
+
 func production_control_action_binding_report() -> Dictionary:
 	_build_ui()
 	var bindings: Array[Dictionary] = []
@@ -2879,10 +2892,15 @@ func telemetry_admin_dashboard_snapshot() -> Dictionary:
 		checks.append("admin_dashboard_groups_filtered")
 	var hidden_group_count: int = max(0, Array(fixture.get("groupedCrashes", [])).size() - visible_groups.size())
 	var uploaded_versions: Dictionary = {}
+	var invalid_uploaded_symbol_hash_count := 0
 	for artifact_variant in fixture.get("symbolArtifacts", []):
 		var artifact: Dictionary = artifact_variant
-		if bool(artifact.get("uploaded", false)) and str(artifact.get("artifactHash", "")).begins_with("sha256:"):
+		if not bool(artifact.get("uploaded", false)):
+			continue
+		if _is_strict_sha256(str(artifact.get("artifactHash", ""))):
 			uploaded_versions[str(artifact.get("appVersion", ""))] = true
+		else:
+			invalid_uploaded_symbol_hash_count += 1
 	var required_versions: Dictionary = {}
 	for group in visible_groups:
 		for version in group.get("affectedVersions", []):
@@ -2893,11 +2911,16 @@ func telemetry_admin_dashboard_snapshot() -> Dictionary:
 			missing_versions.append(str(version))
 	missing_versions.sort()
 	var symbol_coverage := {
-		"ready": missing_versions.is_empty(),
+		"ready": missing_versions.is_empty() and invalid_uploaded_symbol_hash_count == 0,
 		"uploaded_artifact_count": uploaded_versions.size(),
-		"missing_versions": missing_versions
+		"missing_versions": missing_versions,
+		"invalid_uploaded_symbol_hash_count": invalid_uploaded_symbol_hash_count
 	}
-	if symbol_coverage.get("ready", false):
+	if invalid_uploaded_symbol_hash_count == 0:
+		checks.append("admin_dashboard_symbol_artifact_hashes_strict")
+	else:
+		blockers.append("admin_dashboard_symbol_artifact_hash_invalid")
+	if symbol_coverage.get("ready", false) and invalid_uploaded_symbol_hash_count == 0:
 		checks.append("admin_dashboard_symbol_artifacts_ready")
 	else:
 		for version in missing_versions:
