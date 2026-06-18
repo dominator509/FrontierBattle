@@ -29,6 +29,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase11_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helpers and mismatch blocker path in addition to existing non-canonical RPG progression, XP clamp/cap, reward-review, and build-legality checks.
 - Remaining evidence gap after this pass: final RPG balance signoff, live validator/indexer reward review, production economy settlement, real gameplay telemetry, platform QA, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 17 Editor Fixture Hash Enforcement
+
+- Tightened `tools/editor/phase17_editor_fixture_library_20260606.ts` so the Phase 17 editor fixture library validator no longer accepts any well-shaped `fixtureHash`; it now recomputes project, map, quest, item, surface, and blocked-module fixture hashes deterministically from unsigned payload content and blocks fixture-hash drift.
+- Refreshed `content/mod-fixtures/phase17_editor_fixture_library_20260606.json` from placeholder repeated-character hashes to real deterministic hashes for all local editor fixture records.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing non-canonical editor, schema, risk-warning, reward-boundary, item-balance, blocked-script, and authority-claim checks.
+- Remaining evidence gap after this pass: real creator marketplace deployment, hosted content moderation/review services, production governance activation, external content policy/legal review, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Phase 16 Host Abuse Case Hash Enforcement
 
 - Tightened `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts` so the Phase 16 host abuse/reputation validator no longer accepts any well-shaped `caseHash`; it now recomputes each host-abuse case hash deterministically from the unsigned fixture payload and blocks `case_hash_mismatch` drift.

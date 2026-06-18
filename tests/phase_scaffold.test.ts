@@ -557,6 +557,7 @@ import {
 } from "../tools/editor/phase17_asset_import_transcode_cli_20260608";
 import { runPhase17CreatorAssetCasCli } from "../tools/editor/phase17_creator_asset_cas_cli_20260608";
 import {
+  computePhase17EditorFixtureHash,
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
   PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
@@ -5590,6 +5591,24 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.libraryHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    for (const fixture of library.projectFixtures) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.mapDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.questDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.itemDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.editorSurfaceFixtures) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.blockedModuleFixtures) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
     expect(report.caseResults.every((result) => result.passed)).toBe(true);
   });
 
@@ -5632,6 +5651,26 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.missingSurfaceIds).toContain("item_editor");
     expect(report.missingBlockedCaseIds).toContain("authority_claim_rejected");
+
+    const tamperedHashReport = evaluatePhase17EditorFixtureLibrary({
+      ...library,
+      projectFixtures: [
+        {
+          ...library.projectFixtures[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+      ],
+      blockedModuleFixtures: [
+        {
+          ...library.blockedModuleFixtures[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...library.blockedModuleFixtures.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("phase17-local-editor-project:project_fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("script_module_rejected:editor_fixture_hash_mismatch");
   });
 
   it("runs the Phase 17 editor fixture library CLI", async () => {
