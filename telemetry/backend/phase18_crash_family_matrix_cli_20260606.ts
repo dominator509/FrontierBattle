@@ -171,6 +171,9 @@ export function evaluatePhase18CrashFamilyMatrix(
   if (crashCases.length === 0) blockers.push("matrix_crash_cases_missing");
   for (const item of crashCases) {
     if (!SHA256_PATTERN.test(item.fixtureHash)) blockers.push(`case_fixture_hash_invalid:${item.caseId || "missing_id"}`);
+    else if (item.fixtureHash !== computePhase18CrashFamilyCaseHash(item)) {
+      blockers.push(`case_fixture_hash_mismatch:${item.caseId || "missing_id"}`);
+    }
   }
 
   const uniqueBlockers = [...new Set(blockers)];
@@ -327,6 +330,11 @@ function requireValue(argv: string[], index: number, flag: string): string {
 
 function stableHash(value: unknown): string {
   return `sha256:${createHash("sha256").update(stableStringify(value)).digest("hex")}`;
+}
+
+export function computePhase18CrashFamilyCaseHash(item: Phase18CrashFamilyCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
 }
 
 function stableStringify(value: unknown): string {

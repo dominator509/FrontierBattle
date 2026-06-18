@@ -36,6 +36,13 @@
 - Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing non-canonical editor, schema, risk-warning, reward-boundary, item-balance, blocked-script, and authority-claim checks.
 - Remaining evidence gap after this pass: real creator marketplace deployment, hosted content moderation/review services, production governance activation, external content policy/legal review, and signed/platform-approved exports remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-17 Phase 18 Crash Family Fixture Hash Enforcement
+
+- Tightened `telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts` so the Phase 18 crash-family validator no longer accepts any well-shaped crash-case `fixtureHash`; it now recomputes each crash-case fixture hash deterministically from unsigned telemetry case content and blocks `case_fixture_hash_mismatch` drift.
+- Refreshed `content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json` from placeholder repeated-character crash-case fixture hashes to real deterministic hashes while leaving symbol artifact/source-map/bundle hashes as external evidence placeholders.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase18_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest and static phase validation require the deterministic hash helper and mismatch blocker path in addition to existing local crash-family, platform, runtime-hook, unsafe-telemetry-rejection, and symbol-target checks.
+- Remaining evidence gap after this pass: deployed telemetry ingest/storage, real symbol upload and symbolication, hosted admin UI, retention/deletion jobs, privacy/legal approval, and production restore evidence remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-17 Phase 16 Host Abuse Case Hash Enforcement
 
 - Tightened `networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts` so the Phase 16 host abuse/reputation validator no longer accepts any well-shaped `caseHash`; it now recomputes each host-abuse case hash deterministically from the unsigned fixture payload and blocks `case_hash_mismatch` drift.

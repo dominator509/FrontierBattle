@@ -48,7 +48,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "fixtureHash": "sha256:e88a7aa812319f724b7336b7b9fee92f6ce8736a2bafbaf94f01ba378adddb81"
     },
     {
       "caseId": "rendering_minimap_cell_overflow",
@@ -81,7 +81,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "fixtureHash": "sha256:353384712097cc75fe7be002d5c2de76670de6d5e432e894e74db962d3b22716"
     },
     {
       "caseId": "networking_reconnect_desync_fault",
@@ -113,7 +113,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "fixtureHash": "sha256:eb043fefe5e874ac644e7f9b8855530dbaa4881e45a9f7f8f19d9b3791dbb9da"
     },
     {
       "caseId": "content_mod_asset_reference_fault",
@@ -145,7 +145,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "fixtureHash": "sha256:5e49c2d86691604fc8ad2f0eba33f27808d2f616aa02a898968d6ad29d7ff329"
     },
     {
       "caseId": "privacy_redacted_stack_marker_allowed",
@@ -178,7 +178,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "fixtureHash": "sha256:82a2307ab7fd18d7708180a2b22db55012484936018b53ec7bc9b2d7ee127b5a"
     },
     {
       "caseId": "unsafe_unredacted_secret_rejected",
@@ -210,7 +210,7 @@
         },
         "attachments": []
       },
-      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "fixtureHash": "sha256:cd51429fae6e489caf563ba5c408fddf884c519181bd6f5d003339c4d316d9cc"
     }
   ],
   "symbolTargets": [

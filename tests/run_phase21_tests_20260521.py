@@ -1795,6 +1795,8 @@ for term in [
     'policy_allows_client_production_upload',
     'runtime_hook_snapshot_coverage_present',
     'symbol_source_map_targets_present',
+    'computePhase18CrashFamilyCaseHash',
+    'case_fixture_hash_mismatch',
 ]:
     assert term in crash_family_tool, f'Phase 18 crash family validator missing term: {term}'
 

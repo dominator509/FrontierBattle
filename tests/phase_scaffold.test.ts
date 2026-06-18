@@ -235,6 +235,7 @@ import {
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import {
+  computePhase18CrashFamilyCaseHash,
   evaluatePhase18CrashFamilyMatrix,
   parsePhase18CrashFamilyMatrix,
   PHASE18_CRASH_FAMILY_MATRIX_PATH,
@@ -15581,6 +15582,9 @@ describe("Phase scaffold authority boundaries", () => {
       expectedAccepted: false,
       passed: true,
     });
+    for (const crashCase of matrix.crashCases) {
+      expect(crashCase.fixtureHash).toBe(computePhase18CrashFamilyCaseHash(crashCase));
+    }
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
@@ -15614,6 +15618,19 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.missingFamilies).toContain("networking");
     expect(report.missingPlatforms).toContain("web-dev");
+
+    const tamperedHashReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      crashCases: [
+        {
+          ...matrix.crashCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.crashCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("case_fixture_hash_mismatch:runtime_origin_bootstrap_null_guard");
   });
 
   it("runs the Phase 18 crash family matrix CLI", async () => {
