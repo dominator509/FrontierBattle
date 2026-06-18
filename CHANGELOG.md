@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 17 Creator Module Content Hash Enforcement
+- Added deterministic per-module content hash verification to the Phase 17 creator content readiness path.
+- Refreshed the dev creator content pack, validation report, and Godot proposal-view defaults so module hashes bind into the pack/report hash chain.
+- Extended Vitest and Phase 17/21 static validation while keeping live marketplace deployment, production storage/CDN, moderation/legal review, governance execution, and platform approvals external.
+
 ## 2026-06-18 - Phase 15 Replay Operator Audit Hash Enforcement
 - Added deterministic unsigned-decision audit hash computation to Phase 15 anti-cheat replay enforcement decisions.
 - Hardened the replay operator review queue to reject missing, malformed, or tampered audit hashes before operator handoff.

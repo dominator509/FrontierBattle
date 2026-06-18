@@ -575,6 +575,7 @@ import {
 } from "../tools/visual/phase14_native_icon_atlas_cli_20260608";
 import {
   computePhase17AssetPackageHash,
+  computePhase17ContentModuleHash,
   computePhase17ContentValidationReportHash,
   computePhase17EditorContentPackContentHash,
   evaluatePhase17CreatorContentReadiness,
@@ -5181,12 +5182,12 @@ describe("Phase scaffold authority boundaries", () => {
         {
           module_id: "dev-private-test-map",
           module_type: "map",
-          content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
+          content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
         },
         {
           module_id: "dev-private-test-quest",
           module_type: "quest",
-          content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
+          content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
         },
       ],
       schema_version: "phase17_20260521",
@@ -5243,6 +5244,7 @@ describe("Phase scaffold authority boundaries", () => {
       "creator_manifest_hash_matches_content",
       "creator_asset_manifest_hash_matches_assets",
       "creator_content_modules_reference_hashes",
+      "creator_content_module_hashes_verified",
       "creator_asset_references_proposal_safe",
       "creator_validation_report_content_hash_matches_pack",
       "creator_validation_report_asset_hash_matches_manifest",
@@ -5252,6 +5254,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.warnings).toContain("creator_content_readiness_gate_is_not_canonical_activation");
     expect(contentPack.manifest_hash).toBe(report.computedManifestHash);
     expect(contentPack.asset_manifest_hash).toBe(report.computedAssetManifestHash);
+    expect(contentPack.content_modules.every((module) => module.content_hash === computePhase17ContentModuleHash(module))).toBe(true);
     expect(validationReport.content_hash).toBe(report.computedContentHash);
     expect(validationReport.asset_package_hash).toBe(report.computedAssetPackageHash);
     expect(validationReport.validation_report_hash).toBe(report.computedValidationReportHash);
@@ -5271,6 +5274,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(driftedReport.status).toBe("blocked");
     expect(driftedReport.blockers).toContain("creator_validation_report_content_hash_mismatch");
     expect(driftedReport.blockers).toContain("creator_validation_report_hash_mismatch");
+
+    const driftedModuleHashPack = {
+      ...contentPack,
+      content_modules: contentPack.content_modules.map((module) =>
+        module.module_id === "dev-private-test-map" ? { ...module, content_hash: "sha256:" + "0".repeat(64) } : module,
+      ),
+    };
+    const driftedModuleReport = evaluatePhase17CreatorContentReadiness({
+      contentPack: driftedModuleHashPack,
+      manifest,
+      assetManifest,
+      assetReferences,
+      validationReport: buildPhase17BoundValidationReport(driftedModuleHashPack, assetManifest),
+    });
+    expect(driftedModuleReport.status).toBe("blocked");
+    expect(driftedModuleReport.blockers).toContain("creator_module_content_hash_mismatch:dev-private-test-map");
+    expect(driftedModuleReport.checks).not.toContain("creator_content_module_hashes_verified");
   });
 
   it("blocks Phase 17 creator content on unsafe assets, hash drift, or self-activation", () => {
@@ -5327,12 +5347,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -6133,12 +6153,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -6254,12 +6274,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -6393,12 +6413,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:4dc85ff09a82fe84df8aa94c625e7a0e6706f79e89a32d71e060efe980f72345",
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:9182ef9c74f0ecba8ebf01114e0f1c2f04913aeda9589741838afdcb07bc4f88",
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };

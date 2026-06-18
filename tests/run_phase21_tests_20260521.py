@@ -1783,8 +1783,11 @@ for term in [
 content_validator = (ROOT / 'tools/content-validator/phase17_content_validation_pipeline_20260521.ts').read_text(encoding='utf-8')
 for term in [
     'computePhase17EditorContentPackContentHash',
+    'computePhase17ContentModuleHash',
     'computePhase17AssetPackageHash',
     'computePhase17ContentValidationReportHash',
+    'creator_content_module_hashes_verified',
+    'creator_module_content_hash_mismatch',
     'creator_validation_report_content_hash_mismatch',
     'creator_validation_report_asset_hash_mismatch',
     'creator_validation_report_hash_mismatch',

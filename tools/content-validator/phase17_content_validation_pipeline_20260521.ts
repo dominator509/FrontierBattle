@@ -85,6 +85,7 @@ const REQUIRED_VALIDATION_REQUIREMENTS = [
 ] as const;
 
 const REQUIRED_CAPABILITIES = ['content_validator', 'proposal_packager'] as const;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export function validateCanonBoundary(contentPack: { canonStatus: string; declaresNoCanonicalEffect?: boolean }): Phase17ValidationFinding[] {
   const findings: Phase17ValidationFinding[] = [];
@@ -103,6 +104,14 @@ export function computePhase17EditorContentPackContentHash(contentPack: Phase17E
   return `sha256:${stableHashJson({
     schema_version: 'phase17.editor_content_pack_content_hash.v1',
     content_pack: hashableContentPack,
+  })}`;
+}
+
+export function computePhase17ContentModuleHash(module: Phase17ContentModule): string {
+  const { content_hash: _contentHash, ...hashableModule } = module;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.content_module_hash.v1',
+    module: hashableModule,
   })}`;
 }
 
@@ -195,16 +204,25 @@ export function evaluatePhase17CreatorContentReadiness(
 
   const moduleIds = new Set<string>();
   for (const module of contentPack.content_modules) {
-    if (!module.module_id || !module.module_type || !module.content_hash.startsWith('sha256:')) {
+    if (!module.module_id || !module.module_type || !SHA256_PATTERN.test(module.content_hash)) {
       blockers.push(`creator_module_shape_invalid:${module.module_id || 'unknown'}`);
+    } else if (module.content_hash !== computePhase17ContentModuleHash(module)) {
+      blockers.push(`creator_module_content_hash_mismatch:${module.module_id}`);
     }
     if (moduleIds.has(module.module_id)) {
       blockers.push(`creator_duplicate_module_id:${module.module_id}`);
     }
     moduleIds.add(module.module_id);
   }
-  if (blockers.every((blocker) => !blocker.startsWith('creator_module_shape_invalid') && !blocker.startsWith('creator_duplicate_module_id'))) {
+  if (
+    blockers.every((blocker) =>
+      !blocker.startsWith('creator_module_shape_invalid') &&
+      !blocker.startsWith('creator_module_content_hash_mismatch') &&
+      !blocker.startsWith('creator_duplicate_module_id')
+    )
+  ) {
     checks.push('creator_content_modules_reference_hashes');
+    checks.push('creator_content_module_hashes_verified');
   }
 
   const unsafeAssetIds = input.assetReferences

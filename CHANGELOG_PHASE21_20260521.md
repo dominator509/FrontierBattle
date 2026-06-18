@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 17 Creator Module Content Hash Enforcement
+- Added deterministic per-module content hash verification to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
+- Refreshed `content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json`, `content/mod-fixtures/dev_content_validation_report_phase17_20260521.json`, and `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` so module hashes bind into the creator pack/report hash chain.
+- Preserved external boundaries for live marketplace deployment, production storage/CDN operations, hosted moderation/review, governance execution, marketplace/revenue, signed exports, and platform approvals.
+
 ## 2026-06-18 - Phase 15 Replay Operator Audit Hash Enforcement
 - Added deterministic unsigned-decision audit hash computation to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts`.
 - Hardened `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so operator queues reject missing, malformed, or mismatched audit hashes and record verified replay decisions.

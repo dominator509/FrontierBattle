@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 17 Creator Module Content Hash Enforcement
+
+- Tightened `tools/content-validator/phase17_content_validation_pipeline_20260521.ts` so creator content modules no longer pass readiness with arbitrary well-shaped `content_hash` values; each module now recomputes a deterministic unsigned module hash before the content-pack/report hash chain is accepted.
+- Refreshed `content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json`, `content/mod-fixtures/dev_content_validation_report_phase17_20260521.json`, and `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` with deterministic module/content/report hashes.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so Vitest plus static Phase 17/21 validation cover module hash verification, shape-valid tamper rejection, and stale hash removal.
+- Remaining evidence gap after this pass: live creator marketplace deployment, production content-addressed storage/CDN operations, hosted moderation/review, creator identity custody, legal/IP review, governance submission execution, marketplace/revenue flows, and signed/platform-approved exports remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 15 Replay Operator Audit Hash Enforcement
 
 - Tightened `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` so Phase 15 replay enforcement decisions now carry a deterministic audit hash over the unsigned decision fields rather than an opaque replay-evidence-only digest.
