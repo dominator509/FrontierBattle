@@ -1121,6 +1121,19 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle direct title-transfer atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState',
+    'setTitleRisk',
+    'setTitleLocation',
+    'NotGovernance',
+    'TitleNotFound',
+    'assertEq(afterRecord.locationId, beforeRecord.locationId)',
+    'assertEq(afterRecord.atRisk, beforeRecord.atRisk)',
+    'assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)',
+    'assertFalse(titles.titleExists(targetTitleId))',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle title-metadata atomicity test missing term: {term}'
+
+for term in [
     'testFuzzInvalidTitleCreationDoesNotMutateTitleExistence',
     'TitleAlreadyExists',
     'TitleNotFound',

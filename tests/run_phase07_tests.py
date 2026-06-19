@@ -171,6 +171,19 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing direct title-transfer atomicity term {term}"
 
 for term in [
+    "testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState",
+    "setTitleRisk",
+    "setTitleLocation",
+    "NotGovernance",
+    "TitleNotFound",
+    "assertEq(afterRecord.locationId, beforeRecord.locationId)",
+    "assertEq(afterRecord.atRisk, beforeRecord.atRisk)",
+    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+    "assertFalse(titles.titleExists(targetTitleId))",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-metadata atomicity term {term}"
+
+for term in [
     "testFuzzInvalidTitleCreationDoesNotMutateTitleExistence",
     "TitleAlreadyExists",
     "TitleNotFound",

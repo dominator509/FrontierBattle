@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Title Metadata Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState` to `chain/contracts/test/RegistryLifecycle.t.sol` so failed `TitleRegistry.setTitleRisk` and `TitleRegistry.setTitleLocation` attempts for non-governance callers and missing title IDs prove they do not mutate title owner, location, risk/active flags, metadata, or timestamps.
+- Extended Phase 07 and Phase 21 static validators so release gates require the title metadata atomicity fuzz test and its covered `NotGovernance` / `TitleNotFound` selectors plus unchanged-title-record and missing-target assertions.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Paused Title Settlement Atomicity Fuzz Coverage
 
 - Added `testFuzzPausedTitleSettlementTransferDoesNotMutateTitleState` to `chain/contracts/test/SettlementRegistry.t.sol` so paused `TitleRegistry.settleTitleTransfer` attempts from the settlement operator prove they do not mutate title owner, metadata, risk/active flags, or timestamps.

@@ -329,6 +329,69 @@ contract RegistryLifecycleTest is Test {
         titles.transferTitle(lockedTitleId, ALICE);
     }
 
+    function testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState(uint8 invalidMutationKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidMutationKind), 0, 3));
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.ShopLicense,
+            keccak256("metadata-atomic-definition"),
+            keccak256("metadata-atomic-location"),
+            ALICE,
+            keccak256("metadata-atomic-manifest"),
+            true,
+            keccak256(abi.encode("metadata-atomic-salt", invalidKind))
+        );
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        bytes32 targetTitleId = titleId;
+        bool mutateRisk = invalidKind < 2;
+        address caller = address(this);
+        bytes memory expectedRevert;
+        if (invalidKind == 0) {
+            caller = BOB;
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.NotGovernance.selector);
+        } else if (invalidKind == 1) {
+            targetTitleId = keccak256(abi.encode("missing-risk-title", invalidKind));
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.TitleNotFound.selector, targetTitleId);
+        } else if (invalidKind == 2) {
+            caller = BOB;
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.NotGovernance.selector);
+        } else {
+            targetTitleId = keccak256(abi.encode("missing-location-title", invalidKind));
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.TitleNotFound.selector, targetTitleId);
+        }
+        if (targetTitleId != titleId) {
+            assertFalse(titles.titleExists(targetTitleId));
+        }
+
+        vm.warp(block.timestamp + 1);
+        vm.prank(caller);
+        vm.expectRevert(expectedRevert);
+        if (mutateRisk) {
+            titles.setTitleRisk(targetTitleId, true);
+        } else {
+            titles.setTitleLocation(targetTitleId, keccak256("metadata-atomic-new-location"));
+        }
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, beforeRecord.owner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+        if (targetTitleId != titleId) {
+            assertFalse(titles.titleExists(targetTitleId));
+        }
+    }
+
     function testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState(uint8 invalidTransferKind)
         public
     {
