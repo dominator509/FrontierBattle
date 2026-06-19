@@ -95,6 +95,7 @@ required = [
     'telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts',
     'telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts',
     'telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts',
+    'telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
     'telemetry/backend/phase18_retention_job_cli_20260608.ts',
@@ -2672,6 +2673,23 @@ for term in [
     'reportHash',
 ]:
     assert term in restore_drill_cli, f'Phase 18 telemetry restore drill missing term: {term}'
+
+store_restore_drill_cli = (ROOT / 'telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_store_restore_drill.v1',
+    'non_canonical_local_telemetry_store_restore_drill',
+    'productionTelemetryAuthority: false',
+    'parsePhase18TelemetryIngestStoreRecords',
+    'telemetry_store_restore_backup_record_hashes_verified',
+    'telemetry_store_restore_context_manifest_hashes_verified',
+    'telemetry_store_restore_written_to_isolated_path',
+    'telemetry_store_restore_hash_matches_backup',
+    'telemetry_store_restore_paths_must_be_distinct',
+    'production_backup_artifact_and_restore_target',
+    'computePhase18TelemetryStoreRestoreDrillReportHash',
+    'reportHash',
+]:
+    assert term in store_restore_drill_cli, f'Phase 18 telemetry store restore drill missing term: {term}'
 
 indexer_restore_drill_cli = (ROOT / 'tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [

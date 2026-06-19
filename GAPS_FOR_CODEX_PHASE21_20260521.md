@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Store Restore Drill
+
+- Added `telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619.ts` and the `telemetry:store-restore-drill` npm script. The CLI accepts `--backup-store <jsonl>` or `PHASE18_TELEMETRY_BACKUP_STORE_PATH` / `TELEMETRY_BACKUP_STORE_PATH`, `--restore-store <jsonl>` or `PHASE18_TELEMETRY_RESTORE_STORE_PATH` / `TELEMETRY_RESTORE_STORE_PATH`, optional `--out`, and `--pretty`.
+- The operation reads a verified local Phase 18 telemetry ingest JSONL backup, revalidates record hashes, privacy acceptance, and telemetry context manifest hashes, writes only to an operator-supplied isolated restore path, re-parses the restored JSONL, and verifies backup/restored store hashes match.
+- Added focused Vitest coverage for backup-to-isolated-restore success, deterministic `reportHash` / `restoreDrillHash`, env fallback CLI output, context-hash drift blocking before restore mutation, same-path blocking before reads, and missing-backup fail-before-read behavior.
+- Extended Phase 18 and Phase 21 validators so release gates require the store restore drill file, non-canonical authority markers, JSONL record parsing, context-hash validation, isolated restore-path markers, production backup/restore external-evidence markers, and deterministic report hash function.
+- Remaining evidence gap: this is non-canonical local operator plumbing only. It does not deploy telemetry storage, prove a production backup artifact or restore target, execute a live production restore, create live restore logs, satisfy disaster-recovery approval, or satisfy legal/privacy/security approval.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Store Admin Dashboard
 
 - Added `telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts` and the `telemetry:store-admin-dashboard` npm script. The CLI accepts `--store <jsonl>` or `PHASE18_TELEMETRY_STORE_PATH` / `TELEMETRY_STORE_PATH`, required `--generated-at <unix>` or `PHASE18_ADMIN_DASHBOARD_GENERATED_AT_UNIX`, optional `--symbols`, `--privacy-requests`, `--access-policy`, filter flags, `--out`, and `--pretty`.

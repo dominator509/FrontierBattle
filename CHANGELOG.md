@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 18 Telemetry Store Restore Drill
+
+- Added a non-canonical local telemetry store restore drill CLI that restores a verified JSONL backup into an isolated path, revalidates record hashes/privacy/context hashes, and verifies backup/restored store hash parity.
+- Wired `telemetry:store-restore-drill`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production backup/restore artifacts, live restore logs, DR approval, and legal/privacy/security approval as external evidence gaps.
+
 ## 2026-06-19 - Phase 18 Telemetry Store Admin Dashboard
 
 - Added a non-canonical local telemetry store admin dashboard CLI that reads verified ingest JSONL, groups persisted reports, feeds the existing role-scoped admin dashboard model, and binds deterministic `reportHash` / `dashboardHash` evidence.

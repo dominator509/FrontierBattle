@@ -286,7 +286,9 @@ import {
 import {
   computePhase18TelemetryIngestStoreRecordHash,
   computePhase18TelemetryIngestStoreReportHash,
+  parsePhase18TelemetryIngestStoreRecords,
   persistPhase18TelemetryIngestReports,
+  renderPhase18TelemetryIngestStoreRecords,
   runPhase18TelemetryIngestStoreCli,
 } from "../telemetry/backend/phase18_telemetry_ingest_store_cli_20260619";
 import {
@@ -378,6 +380,11 @@ import {
   runPhase18TelemetryRestoreDrillCli,
   type Phase18TelemetryRestoreFixture,
 } from "../telemetry/backend/phase18_telemetry_restore_drill_cli_20260607";
+import {
+  computePhase18TelemetryStoreRestoreDrillReportHash,
+  runPhase18TelemetryStoreRestoreDrill,
+  runPhase18TelemetryStoreRestoreDrillCli,
+} from "../telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619";
 import {
   buildPhase21SchemaFixtureMatrixReport,
   computePhase21SchemaFixtureMatrixReportHash,
@@ -1050,6 +1057,23 @@ function buildTelemetryStorePrivacyRequest(
       performsLiveExport: false,
       mutatesLocalStoreOnly: true,
       requiresAcceptedTelemetry: true,
+    },
+  };
+}
+
+function withPhase18ManifestHashes(report: Phase18TelemetryReport): Phase18TelemetryReport {
+  const unsigned = {
+    ...report,
+    context: {
+      ...report.context,
+    },
+  };
+  return {
+    ...unsigned,
+    context: {
+      ...unsigned.context,
+      canon_manifest_hash: computePhase18TelemetryContextManifestHash(unsigned, "canon_manifest_hash"),
+      gui_manifest_hash: computePhase18TelemetryContextManifestHash(unsigned, "gui_manifest_hash"),
     },
   };
 }
@@ -17589,6 +17613,194 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("telemetry_store_admin_dashboard_failed:telemetry_store_admin_store_path_missing");
     expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
     expect(readCount).toBe(0);
+  });
+
+  it("verifies a Phase 18 telemetry store restore drill from local JSONL backup to isolated restore path", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-restore-"));
+    try {
+      const backupStorePath = join(tempDir, "telemetry-backup.jsonl");
+      const restoreStorePath = join(tempDir, "restore", "telemetry-restored.jsonl");
+      const reportPath = join(tempDir, "restore-report.json");
+      const baseContext = {
+        app_version: "0.0.0-phase21",
+        engine_version: "4.6.3",
+        protocol_version: "phase21",
+        platform: "windows-dev",
+        build_channel: "dev",
+        chain_network: "base-sepolia",
+        world_checkpoint: "region:frontier-dev",
+        content_pack_status: "canon-dev",
+        on_chain: false,
+      };
+      const firstTelemetry = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Restore drill network diagnostic with redacted context.",
+        context: { ...baseContext, report_id: "restore-store-report-a", submitter_hash: "userhash:restore-a" },
+      });
+      const secondTelemetry = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Restore drill crash diagnostic with redacted context.",
+        context: { ...baseContext, report_id: "restore-store-report-b", submitter_hash: "userhash:restore-b" },
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...firstTelemetry, reportHash: computePhase18TelemetryReportHash(firstTelemetry) },
+          { ...secondTelemetry, reportHash: computePhase18TelemetryReportHash(secondTelemetry) },
+        ],
+        storePath: backupStorePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await runPhase18TelemetryStoreRestoreDrill({
+        backupStorePath,
+        restoreStorePath,
+      });
+      const restoredText = await readFile(restoreStorePath, "utf8");
+      const restoredRecords = parsePhase18TelemetryIngestStoreRecords(restoredText);
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_restore_drill.v1",
+        authority: "non_canonical_local_telemetry_store_restore_drill",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_restore_verified",
+        backupRecordCount: 2,
+        restoredRecordCount: 2,
+        acceptedRecordCount: 2,
+        rejectedRecordCount: 0,
+        blockers: [],
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(report));
+      expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.backupStoreHash).toBe(report.restoredStoreHash);
+      expect(report.backupReportHashes).toEqual(report.restoredReportHashes);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_restore_backup_loaded",
+          "telemetry_store_restore_backup_record_hashes_verified",
+          "telemetry_store_restore_backup_records_accepted_by_privacy_gate",
+          "telemetry_store_restore_context_manifest_hashes_verified",
+          "telemetry_store_restore_written_to_isolated_path",
+          "telemetry_store_restore_hash_matches_backup",
+        ]),
+      );
+      expect(report.warnings).toContain("telemetry_store_restore_drill_is_not_external_disaster_recovery_approval");
+      expect(report.externalEvidenceRequired).toContain("production_backup_artifact_and_restore_target");
+      expect(restoredRecords).toHaveLength(2);
+
+      const cliReport = await runPhase18TelemetryStoreRestoreDrillCli(["--out", reportPath, "--pretty"], {
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          PHASE18_TELEMETRY_BACKUP_STORE_PATH: backupStorePath,
+          PHASE18_TELEMETRY_RESTORE_STORE_PATH: join(tempDir, "restore-cli", "telemetry-restored.jsonl"),
+        },
+      });
+      const persisted = await readFile(reportPath, "utf8");
+      expect(cliReport.status).toBe("local_restore_verified");
+      expect(cliReport.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(cliReport));
+      expect(persisted).toContain("phase18.telemetry_store_restore_drill.v1");
+      expect(persisted).toContain("reportHash");
+      expect(persisted).toContain("telemetry_store_restore_hash_matches_backup");
+      expect(persisted).not.toContain("private_key");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks unsafe Phase 18 telemetry store restore drills before mutating an isolated restore path", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-restore-blocked-"));
+    try {
+      const backupStorePath = join(tempDir, "telemetry-backup.jsonl");
+      const restoreStorePath = join(tempDir, "telemetry-restored.jsonl");
+      const telemetry: Phase18TelemetryReport = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Restore blocked fixture diagnostic.",
+        context: {
+          app_version: "0.0.0-phase21",
+          engine_version: "4.6.3",
+          protocol_version: "phase21",
+          platform: "windows-dev",
+          build_channel: "dev",
+          chain_network: "base-sepolia",
+          world_checkpoint: "region:frontier-dev",
+          content_pack_status: "canon-dev",
+          on_chain: false,
+          report_id: "restore-blocked-report-a",
+        },
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath: backupStorePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const records = parsePhase18TelemetryIngestStoreRecords(await readFile(backupStorePath, "utf8"));
+      const contextDriftRecord = {
+        ...records[0],
+        report: {
+          ...records[0].report,
+          context: {
+            ...records[0].report.context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+      };
+      records[0] = {
+        ...contextDriftRecord,
+        ingestRecordHash: computePhase18TelemetryIngestStoreRecordHash(contextDriftRecord),
+      };
+      await writeFile(backupStorePath, renderPhase18TelemetryIngestStoreRecords(records), "utf8");
+
+      const blocked = await runPhase18TelemetryStoreRestoreDrill({ backupStorePath, restoreStorePath });
+
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(blocked));
+      expect(blocked.restoreDrillHash).toBeUndefined();
+      expect(blocked.blockers).toContain(
+        "telemetry_store_restore_record_context_hash:restore-blocked-report-a:telemetry_context_canon_manifest_hash_mismatch",
+      );
+      await expect(readFile(restoreStorePath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+      expect(
+        computePhase18TelemetryStoreRestoreDrillReportHash({
+          ...blocked,
+          blockers: [...blocked.blockers, "telemetry_store_restore_extra_blocker"],
+        }),
+      ).not.toBe(blocked.reportHash);
+
+      let readCount = 0;
+      const samePath = await runPhase18TelemetryStoreRestoreDrill({
+        backupStorePath,
+        restoreStorePath: backupStorePath,
+        readText: async (path) => {
+          readCount += 1;
+          return readFile(path, "utf8");
+        },
+      });
+      expect(samePath.status).toBe("blocked");
+      expect(samePath.blockers).toContain("telemetry_store_restore_paths_must_be_distinct");
+      expect(readCount).toBe(0);
+
+      const failed = await runPhase18TelemetryStoreRestoreDrillCli(["--restore-store", restoreStorePath], {
+        readText: async () => {
+          throw new Error("restore should not read without backup path");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+      expect(failed.status).toBe("failed");
+      expect(failed.blockers).toContain("telemetry_store_restore_drill_failed:telemetry_store_restore_backup_path_missing");
+      expect(failed.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(failed));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {
