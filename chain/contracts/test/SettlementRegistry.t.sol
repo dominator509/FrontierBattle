@@ -459,6 +459,76 @@ contract SettlementRegistryTest is Test {
         assertEq(debitRecord.finalBalanceRoot, debitInput.finalBalanceRoot);
     }
 
+    function testFuzzDuplicateSettlementReplayDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw,
+        uint8 duplicateReplayKind
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        CanonicalTypes.BalanceDelta[] memory startingDeltas =
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-replay-start");
+        SettlementRegistry.SettlementInput memory recordedInput =
+            _input(_finalBalanceRoot(startingDeltas, new uint256[](1)), "atomic-replay-start");
+        recordedInput.sessionId = keccak256(
+            abi.encode("atomic-replay-session", startingCredit, attemptedCredit, duplicateReplayKind)
+        );
+
+        vm.prank(VALIDATOR);
+        bytes32 recordedSettlementId = settlements.recordSettlement(recordedInput, startingDeltas);
+        CanonicalTypes.SettlementRecord memory beforeRecord =
+            settlements.getSettlement(recordedSettlementId);
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory attemptedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-replay-attempt");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        SettlementRegistry.SettlementInput memory replayInput = _input(
+            _finalBalanceRoot(attemptedDeltas, startingBalances),
+            "atomic-replay-attempt"
+        );
+        bytes32 replaySettlementId;
+        bytes memory expectedRevert;
+        if (uint8(bound(uint256(duplicateReplayKind), 0, 1)) == 0) {
+            replayInput = recordedInput;
+            attemptedDeltas = startingDeltas;
+            replaySettlementId = recordedSettlementId;
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.SettlementAlreadyExists.selector, recordedSettlementId);
+        } else {
+            replayInput.sessionId = recordedInput.sessionId;
+            replaySettlementId = settlements.computeSettlementId(replayInput);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.SessionAlreadySettled.selector, recordedInput.sessionId);
+            assertFalse(settlements.settlementExists(replaySettlementId));
+        }
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(expectedRevert);
+        settlements.recordSettlement(replayInput, attemptedDeltas);
+
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertTrue(settlements.sessionSettled(recordedInput.sessionId));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, ALICE));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(recordedSettlementId));
+        if (replaySettlementId != recordedSettlementId) {
+            assertFalse(settlements.settlementExists(replaySettlementId));
+            assertFalse(settlements.isSettlementParticipant(replaySettlementId, ALICE));
+            assertFalse(settlements.isSettlementParticipant(replaySettlementId, BOB));
+        }
+    }
+
     function testFuzzFinalBalanceRootMismatchDoesNotMutateSettlementState(
         uint96 startingCreditRaw,
         uint96 attemptedCreditRaw
@@ -882,5 +952,30 @@ contract SettlementRegistryTest is Test {
 
         vm.prank(VALIDATOR);
         settlementId = settlements.recordSettlement(input, deltas);
+    }
+
+    function _assertSettlementRecordUnchanged(
+        CanonicalTypes.SettlementRecord memory beforeRecord,
+        CanonicalTypes.SettlementRecord memory afterRecord
+    )
+        internal
+        pure
+    {
+        assertEq(afterRecord.settlementId, beforeRecord.settlementId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.sessionId, beforeRecord.sessionId);
+        assertEq(afterRecord.rulesetHash, beforeRecord.rulesetHash);
+        assertEq(afterRecord.preStateHash, beforeRecord.preStateHash);
+        assertEq(afterRecord.commandLogHash, beforeRecord.commandLogHash);
+        assertEq(afterRecord.replayHash, beforeRecord.replayHash);
+        assertEq(afterRecord.resultHash, beforeRecord.resultHash);
+        assertEq(afterRecord.rewardRoot, beforeRecord.rewardRoot);
+        assertEq(afterRecord.finalBalanceRoot, beforeRecord.finalBalanceRoot);
+        assertEq(afterRecord.validatorEvidenceHash, beforeRecord.validatorEvidenceHash);
+        assertEq(afterRecord.validator, beforeRecord.validator);
+        assertEq(afterRecord.evidenceUri, beforeRecord.evidenceUri);
+        assertEq(afterRecord.recordedAt, beforeRecord.recordedAt);
+        assertEq(afterRecord.participantCount, beforeRecord.participantCount);
+        assertEq(afterRecord.balanceDeltaCount, beforeRecord.balanceDeltaCount);
     }
 }

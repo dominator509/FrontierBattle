@@ -15,7 +15,7 @@ RegistryLifecycleTest:testTypedDefinitionRegistrationsPreserveKindAndScope() (ga
 RegistryScaffoldTest:testGovernanceCanRegisterUniverseRoot() (gas: 185296)
 RegistryScaffoldTest:testNonGovernanceCannotRegisterUniverseRoot() (gas: 11482)
 RegistryScaffoldTest:testProposalVoteIsEvidenceOnlyBootstrapSignal() (gas: 220569)
-SettlementRegistryTest:testSettlementEnforcesValidatorAttributionAndGovernanceFallback() (gas: 1010652)
+SettlementRegistryTest:testSettlementEnforcesValidatorAttributionAndGovernanceFallback() (gas: 1010674)
 SettlementRegistryTest:testSettlementPauseBlocksRecordingAndTitleSettlementTransfer() (gas: 230356)
 SettlementRegistryTest:testSettlementRejectsDuplicateAndZeroParticipants() (gas: 95788)
 SettlementRegistryTest:testSettlementRejectsDuplicateSessionsAndReplayIds() (gas: 520210)

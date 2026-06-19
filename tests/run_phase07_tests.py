@@ -64,6 +64,16 @@ for term in [
 
 settlement_tests = (ROOT / "chain/contracts/test/SettlementRegistry.t.sol").read_text(encoding="utf-8")
 for term in [
+    "testFuzzDuplicateSettlementReplayDoesNotMutateSettlementState",
+    "SettlementAlreadyExists",
+    "SessionAlreadySettled",
+    "_assertSettlementRecordUnchanged",
+    "assertFalse(settlements.settlementExists(replaySettlementId))",
+    "assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing duplicate replay atomicity term {term}"
+
+for term in [
     "testFuzzInvalidSettlementAuthorizationDoesNotMutateSettlementState",
     "UNAPPROVED_VALIDATOR",
     "NotValidatorOrGovernance",

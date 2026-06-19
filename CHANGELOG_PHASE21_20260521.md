@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Settlement Replay Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving duplicate settlement IDs and duplicate session replay attempts revert without mutating the original settlement record, leaving alternate settlement participant flags, marking extra settlement records, or changing economy balances.
+- Extended Phase 07/21 validation markers for the new duplicate settlement/session replay atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Settlement Authorization Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving unauthorized callers, validator spoofing, unapproved validator attribution, and unapproved validator callers revert without persisting settlement records, marking sessions settled, leaving participant flags, or mutating economy balances.
