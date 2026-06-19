@@ -499,11 +499,13 @@ import {
 import type { Phase21ReleaseEvidenceArtifact } from "../tools/release/phase21_release_export_signing_20260531";
 import {
   buildPhase21CanonPackageSignReport,
+  computePhase21CanonPackageSignReportHash,
   isPhase21CanonPackageSigningCanonicalAuthority,
   runPhase21CanonPackageSignCli,
 } from "../tools/release/phase21_canon_package_sign_cli_20260531";
 import {
   buildPhase21ReleaseManifestSignReport,
+  computePhase21ReleaseManifestSignReportHash,
   runPhase21ReleaseManifestSignCli,
 } from "../tools/release/phase21_release_manifest_sign_cli_20260531";
 import {
@@ -5236,6 +5238,14 @@ describe("Phase scaffold authority boundaries", () => {
         "canon_package_signature_verified",
         "signature_file_written",
       ]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
+      expect(
+        computePhase21CanonPackageSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_canon_package_signature_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.privateKeyPathRedacted).toBe("<external-key:canon-private-key.pem>");
       expect(report.publicKeyPathRedacted).toBe("<external-key:canon-public-key.pem>");
       expect(report.signedCanonPackage).toMatchObject({
@@ -5247,6 +5257,7 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(signatureFile.trim()).toBe(report.signedCanonPackage?.signatureBase64);
       expect(persisted).toContain("phase21.canon_package_sign_cli.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -5303,6 +5314,7 @@ describe("Phase scaffold authority boundaries", () => {
       await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
       expect(report.status).toBe("failed");
       expect(report.blockers).toContain("signing_execution_failed:package_sha256_invalid");
+      expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
       expect(report.verificationPassed).toBe(false);
       expect(report.signedCanonPackage).toBeUndefined();
     } finally {
@@ -5336,6 +5348,7 @@ describe("Phase scaffold authority boundaries", () => {
       "signature_path_missing",
       "report_output_missing",
     ]);
+    expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
     expect(report.verificationPassed).toBe(false);
     expect(reads).toBe(0);
   });
@@ -13319,11 +13332,20 @@ describe("Phase scaffold authority boundaries", () => {
         "release_manifest_signature_verified",
         "signature_file_written",
       ]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
+      expect(
+        computePhase21ReleaseManifestSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_release_manifest_signature_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.privateKeyPathRedacted).toBe("<external-key:private-release-key.pem>");
       expect(report.publicKeyPathRedacted).toBe("<external-key:public-release-key.pem>");
       expect(report.signedManifest?.signatureBase64).toBeTruthy();
       expect(signatureFile.trim()).toBe(report.signedManifest?.signatureBase64);
       expect(persisted).toContain("phase21.release_manifest_sign_cli.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -13397,6 +13419,7 @@ describe("Phase scaffold authority boundaries", () => {
       await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
       expect(report.status).toBe("failed");
       expect(report.blockers).toContain("signing_execution_failed:release_manifest_hash_mismatch");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
       expect(report.verificationPassed).toBe(false);
       expect(report.signedManifest).toBeUndefined();
     } finally {
@@ -13902,6 +13925,7 @@ describe("Phase scaffold authority boundaries", () => {
       "signature_path_missing",
       "signed_manifest_output_missing",
     ]);
+    expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
     expect(report.verificationPassed).toBe(false);
     expect(reads).toBe(0);
   });

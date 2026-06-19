@@ -1151,6 +1151,8 @@ for term in [
     'non_canonical_release_manifest_signer',
     'release_manifest_signature_is_not_release_approval',
     'signature_verification_failed',
+    'reportHash',
+    'computePhase21ReleaseManifestSignReportHash',
 ]:
     assert term in release_manifest_sign_cli, f'Phase 21 release manifest signer missing term: {term}'
 
@@ -2754,6 +2756,8 @@ for term in [
     'const SHA256_PATTERN = /^[a-f0-9]{64}$/;',
     'package_sha256_invalid',
     'signing_keys_must_remain_external_to_repository',
+    'reportHash',
+    'computePhase21CanonPackageSignReportHash',
 ]:
     assert term in canon_package_sign_cli, f'Phase 21 canon package signer missing strict term: {term}'
 assert 'package_sha256: requiredString(parsed.package_sha256, "package_sha256").toLowerCase()' not in canon_package_sign_cli, 'Phase 21 canon package signer still lowercases manifest package hash evidence'

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Signing CLI Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 release-manifest signing reports and canon-package signing reports.
+- Extended Vitest plus Phase 21 static validation so signed, failed, and missing-input signing paths prove their self-hash, persisted reports include the hash, tampered checks produce different hashes, and external key paths remain redacted.
+- Preserved external boundaries for production signing-key custody, approved signing workflow execution, signed/notarized platform artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Signed Artifact Evidence CLI Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported `computePhase21SignedArtifactEvidenceCliReportHash` for the Phase 21 signed-artifact evidence validation CLI report.
 - Extended Vitest plus Phase 21 static validation so missing-input, ready, artifact-hash drift, and release-evidence drift paths prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving release-manifest binding and Phase 19 release-evidence mismatch detection.
