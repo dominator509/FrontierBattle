@@ -285,6 +285,7 @@ import {
   type Phase18AdminDashboardFixture,
 } from "../telemetry/backend/phase18_admin_dashboard_cli_20260608";
 import {
+  computePhase18CrashSymbolEvidenceReportHash,
   computePhase18CrashSymbolSourceMapBundleHash,
   evaluatePhase18CrashSymbolEvidence,
   parsePhase18CrashSymbolEvidenceInput,
@@ -293,6 +294,7 @@ import {
 import {
   computePhase18CrashFamilyBundleHash,
   computePhase18CrashFamilyCaseHash,
+  computePhase18CrashFamilyMatrixReportHash,
   computePhase18CrashFamilySourceMapHash,
   computePhase18CrashFamilySymbolArtifactHash,
   evaluatePhase18CrashFamilyMatrix,
@@ -16933,6 +16935,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.evidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(report));
     expect(report.checks).toContain("telemetry_reports_accepted_for_symbol_review");
     expect(report.checks).toContain("symbol_artifact_ready:0.0.0-phase21|windows-dev");
     expect(report.checks).toContain("source_map_ready:0.0.0-phase21|windows-dev");
@@ -16946,7 +16949,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("ready_for_local_symbol_review");
+    expect(cliReport.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(cliReport));
     expect(stdout).toContain("phase18.crash_symbol_evidence.v1");
+    expect(stdout).toContain("reportHash");
   });
 
   it("blocks Phase 18 crash symbol evidence when source maps or safe telemetry are missing", () => {
@@ -16972,6 +16977,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.acceptedTelemetryCount).toBe(0);
     expect(blocked.rejectedTelemetryCount).toBe(1);
     expect(blocked.blockers.some((blocker) => blocker.startsWith("telemetry_report_rejected:"))).toBe(true);
+    expect(blocked.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(blocked));
+    expect(
+      computePhase18CrashSymbolEvidenceReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered"],
+      }),
+    ).not.toBe(blocked.reportHash);
 
     const missingArtifacts = evaluatePhase18CrashSymbolEvidence({
       ...evidence,
@@ -17011,6 +17023,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(bundleHashDrift.status).toBe("blocked");
     expect(bundleHashDrift.blockers).toContain("source_map_bundle_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(bundleHashDrift.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(bundleHashDrift));
   });
 
   it("validates Phase 18 crash family matrix coverage", () => {
@@ -17067,6 +17080,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(symbolTarget.bundleHash).toBe(computePhase18CrashFamilyBundleHash(symbolTarget));
     }
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18CrashFamilyMatrixReportHash(report));
   });
 
   it("blocks Phase 18 crash family matrices with missing coverage or unsafe authority", () => {
@@ -17148,6 +17162,15 @@ describe("Phase scaffold authority boundaries", () => {
     expect(tamperedSymbolTargetReport.blockers).toContain("source_map_hash_mismatch:0.0.0-phase21|windows-dev");
     expect(tamperedSymbolTargetReport.blockers).toContain("symbol_artifact_hash_mismatch:0.0.0-phase21|windows-dev");
     expect(tamperedSymbolTargetReport.blockers).toContain("bundle_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.reportHash).toBe(
+      computePhase18CrashFamilyMatrixReportHash(tamperedSymbolTargetReport),
+    );
+    expect(
+      computePhase18CrashFamilyMatrixReportHash({
+        ...tamperedSymbolTargetReport,
+        blockers: [...tamperedSymbolTargetReport.blockers, "tampered"],
+      }),
+    ).not.toBe(tamperedSymbolTargetReport.reportHash);
   });
 
   it("runs the Phase 18 crash family matrix CLI", async () => {
@@ -17158,8 +17181,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase18CrashFamilyMatrixReportHash(report));
     expect(output.join("")).toContain("phase18.crash_family_matrix_check.v1");
     expect(output.join("")).toContain("phase18_crash_family_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {

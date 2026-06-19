@@ -93,6 +93,7 @@ export interface Phase18CrashFamilyMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase18CrashFamilyMatrix(text: string): Phase18CrashFamilyMatrix {
@@ -194,7 +195,7 @@ export function evaluatePhase18CrashFamilyMatrix(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase18CrashFamilyMatrixReport({
     schemaVersion: "phase18.crash_family_matrix_check.v1",
     authority: "non_canonical_crash_family_matrix_validator",
     canonicalAuthority: false,
@@ -216,7 +217,7 @@ export function evaluatePhase18CrashFamilyMatrix(
     warnings,
     checks: [...new Set(checks)],
     matrixHash: stableHash(matrix),
-  };
+  });
 }
 
 export async function runPhase18CrashFamilyMatrixCli(
@@ -243,7 +244,7 @@ export async function runPhase18CrashFamilyMatrixCli(
     if (report.status !== "passed") stderr(`Phase 18 crash family matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase18CrashFamilyMatrixReport = {
+    const report = finalizePhase18CrashFamilyMatrixReport({
       schemaVersion: "phase18.crash_family_matrix_check.v1",
       authority: "non_canonical_crash_family_matrix_validator",
       canonicalAuthority: false,
@@ -263,7 +264,7 @@ export async function runPhase18CrashFamilyMatrixCli(
       blockers: [`crash_family_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -355,6 +356,23 @@ function stableHash(value: unknown): string {
 export function computePhase18CrashFamilyCaseHash(item: Phase18CrashFamilyCase): string {
   const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
   return stableHash(unsignedCase);
+}
+
+export function computePhase18CrashFamilyMatrixReportHash(
+  report: Phase18CrashFamilyMatrixReport | Omit<Phase18CrashFamilyMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18CrashFamilyMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18CrashFamilyMatrixReport(
+  report: Omit<Phase18CrashFamilyMatrixReport, "reportHash">,
+): Phase18CrashFamilyMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase18CrashFamilyMatrixReportHash(report),
+  };
 }
 
 export function computePhase18CrashFamilySourceMapHash(target: Phase18CrashFamilySymbolTarget): string {

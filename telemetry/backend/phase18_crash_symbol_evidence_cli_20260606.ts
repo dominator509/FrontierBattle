@@ -63,6 +63,7 @@ export interface Phase18CrashSymbolEvidenceReport {
   checks: string[];
   dashboardView?: Phase18TelemetryAdminDashboardView;
   evidenceHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase18CrashSymbolEvidenceInput(text: string): Phase18CrashSymbolEvidenceInput {
@@ -190,7 +191,7 @@ export function evaluatePhase18CrashSymbolEvidence(
   if (requiredTargets.length > 0) checks.push("source_map_symbol_targets_covered");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  return {
+  return finalizePhase18CrashSymbolEvidenceReport({
     schemaVersion: "phase18.crash_symbol_evidence.v1",
     authority: "non_canonical_crash_symbol_evidence_validator",
     canonicalAuthority: false,
@@ -208,7 +209,7 @@ export function evaluatePhase18CrashSymbolEvidence(
     checks: Array.from(new Set(checks)),
     dashboardView,
     evidenceHash: stableHash({ input, requiredTargets, groupedCrashCount: groups.length }),
-  };
+  });
 }
 
 export async function runPhase18CrashSymbolEvidenceCli(
@@ -237,7 +238,7 @@ export async function runPhase18CrashSymbolEvidenceCli(
     }
     return report;
   } catch (error) {
-    const report: Phase18CrashSymbolEvidenceReport = {
+    const report = finalizePhase18CrashSymbolEvidenceReport({
       schemaVersion: "phase18.crash_symbol_evidence.v1",
       authority: "non_canonical_crash_symbol_evidence_validator",
       canonicalAuthority: false,
@@ -253,7 +254,7 @@ export async function runPhase18CrashSymbolEvidenceCli(
       blockers: [`crash_symbol_evidence_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -270,6 +271,23 @@ export function computePhase18CrashSymbolSourceMapBundleHash(sourceMap: Phase18S
     sourceMapHash: sourceMap.sourceMapHash,
     uploaded: sourceMap.uploaded,
   });
+}
+
+export function computePhase18CrashSymbolEvidenceReportHash(
+  report: Phase18CrashSymbolEvidenceReport | Omit<Phase18CrashSymbolEvidenceReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18CrashSymbolEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18CrashSymbolEvidenceReport(
+  report: Omit<Phase18CrashSymbolEvidenceReport, "reportHash">,
+): Phase18CrashSymbolEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase18CrashSymbolEvidenceReportHash(report),
+  };
 }
 
 function buildGroupedCrashSummaries(reports: readonly Phase18TelemetryReport[]): Phase18GroupedCrashSummary[] {

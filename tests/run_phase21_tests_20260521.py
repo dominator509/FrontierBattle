@@ -2151,6 +2151,8 @@ for term in [
     'telemetry_report_context_hash',
     'policy_allows_client_raw_stack_symbolication',
     'production_symbol_upload_service_required',
+    'computePhase18CrashSymbolEvidenceReportHash',
+    'reportHash',
 ]:
     assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
 
@@ -2188,6 +2190,8 @@ for term in [
     'source_map_hash_mismatch',
     'symbol_artifact_hash_mismatch',
     'bundle_hash_mismatch',
+    'computePhase18CrashFamilyMatrixReportHash',
+    'reportHash',
 ]:
     assert term in crash_family_tool, f'Phase 18 crash family validator missing term: {term}'
 

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 18 Telemetry Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 crash symbol evidence and crash family matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked telemetry reports prove their self-hash and tampered blockers produce different hashes while preserving existing telemetry context, symbol/source-map, bundle, case, and matrix hashes.
+- Preserved external evidence boundaries for deployed telemetry ingest/storage, real symbol upload/symbolication service, hosted admin UI, production retention/deletion jobs, privacy/legal approval, production restore evidence, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 17 Editor Fixture Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 17 editor fixture library validator reports.
 - Extended Vitest and Phase 21 static validation so passed and blocked editor fixture reports prove their self-hash and tampered blockers produce different hashes while preserving existing fixture/content/library hashes.
