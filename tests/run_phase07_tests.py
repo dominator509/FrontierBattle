@@ -147,6 +147,17 @@ for term in [
 ]:
     assert term in settlement_tests, f"SettlementRegistry tests missing title-transfer atomicity term {term}"
 
+for term in [
+    "testFuzzPausedTitleSettlementTransferDoesNotMutateTitleState",
+    "titles.setPaused(true)",
+    "UniverseAccess.Paused.selector",
+    "assertTrue(titles.paused())",
+    "assertEq(afterRecord.owner, beforeRecord.owner)",
+    "assertEq(afterRecord.atRisk, beforeRecord.atRisk)",
+    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing paused title-transfer atomicity term {term}"
+
 registry_lifecycle_tests = (ROOT / "chain/contracts/test/RegistryLifecycle.t.sol").read_text(encoding="utf-8")
 for term in [
     "testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState",

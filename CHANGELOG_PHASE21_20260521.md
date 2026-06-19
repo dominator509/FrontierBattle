@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Paused Title Settlement Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving paused `TitleRegistry.settleTitleTransfer` attempts from the settlement operator revert without mutating title owner, metadata, risk/active flags, or timestamps.
+- Extended Phase 07/21 validation markers for the new paused title-settlement atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Settlement Pause Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving guardian-paused settlement recording attempts revert without mutating the original settlement record, marking the failed settlement/session, leaving participant flags, or changing economy balances.

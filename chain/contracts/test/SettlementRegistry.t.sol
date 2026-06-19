@@ -819,6 +819,49 @@ contract SettlementRegistryTest is Test {
         assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
     }
 
+    function testFuzzPausedTitleSettlementTransferDoesNotMutateTitleState(uint8 ownerSeed)
+        public
+    {
+        address nextOwner = ownerSeed % 2 == 0 ? BOB : address(this);
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.VehicleTitle,
+            keccak256("paused-settlement-title-definition"),
+            keccak256("paused-settlement-title-zone"),
+            ALICE,
+            keccak256("paused-settlement-title-manifest"),
+            false,
+            keccak256(abi.encode("paused-settlement-title-salt", ownerSeed))
+        );
+        titles.setTitleRisk(titleId, true);
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        vm.prank(GUARDIAN);
+        titles.setPaused(true);
+        vm.warp(block.timestamp + 1);
+        vm.prank(address(settlements));
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        titles.settleTitleTransfer(
+            titleId,
+            nextOwner,
+            keccak256(abi.encode("paused-title-settlement", ownerSeed))
+        );
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.paused());
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, beforeRecord.owner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+    }
+
     function testTitleSettlementOperatorRotationAndGovernanceFallback() public {
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,
