@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 08/21 Indexer Operations Evidence Report Self-Hash Binding
+- Added deterministic `reportHash` binding to indexer operations readiness, deployment evidence, and live-wiring reports.
+- Exported indexer operations/deployment/live-wiring report hash helpers and added Vitest plus Phase 08/21 static coverage proving blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external boundaries for production RPC credentials, deployed PostgreSQL dry runs, hosted indexer/API deployment, deployed monitoring/alerting, restore approval, service hosting proof, and release approvals.
+
 ## 2026-06-19 - Phase 20/21 Release Evidence Report Self-Hash Binding
 - Added deterministic `reportHash` binding to Phase 20 CI/CD evidence and Phase 21 production evidence readiness reports.
 - Exported CI/CD and production evidence report hash helpers and added Vitest plus Phase 20/21 static coverage proving blocked and ready reports self-hash correctly and tampered blockers change the hash.

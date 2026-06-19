@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   PHASE08_VERIFIED_CANON_SYNC_PATH,
 } from "../api/phase08_verified_canon_sync_endpoint_20260524";
@@ -53,6 +54,7 @@ export interface Phase08IndexerLiveWiringInput {
 export interface Phase08IndexerLiveWiringReport {
   schemaVersion: "phase08.indexer.live_wiring.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: Phase08IndexerLiveWiringStatus;
   checks: string[];
   blockers: string[];
@@ -121,7 +123,7 @@ export function evaluatePhase08IndexerLiveWiring(
     monitoringEndpointConfigured: "monitoring_endpoint_configured",
   });
 
-  return {
+  return finalizeLiveWiringReport({
     schemaVersion: "phase08.indexer.live_wiring.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_live_rehearsal" : "blocked",
@@ -129,11 +131,19 @@ export function evaluatePhase08IndexerLiveWiring(
     blockers,
     warnings,
     canonicalAuthority: false,
-  };
+  });
 }
 
 export function isPhase08IndexerLiveWiringCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase08IndexerLiveWiringReportHash(
+  report: Phase08IndexerLiveWiringReport | Omit<Phase08IndexerLiveWiringReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase08IndexerLiveWiringReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 function isHealthyTrafficResponse(response: Phase08IndexerHealthHttpResponse): boolean {
@@ -162,4 +172,29 @@ function pushStatusCheck(
 ): void {
   if (passed) checks.push(code);
   else blockers.push(`${code}_missing`);
+}
+
+function finalizeLiveWiringReport(
+  report: Omit<Phase08IndexerLiveWiringReport, "reportHash">,
+): Phase08IndexerLiveWiringReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerLiveWiringReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

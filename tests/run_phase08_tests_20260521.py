@@ -104,4 +104,26 @@ for phrase in [
 ]:
     assert phrase in compose_smoke, f"Phase 08/21 compose smoke missing title expected-data marker: {phrase}"
 
+indexer_operations_readiness = (ROOT / "indexer/operations/phase08_indexer_operations_readiness_20260524.ts").read_text(encoding="utf-8")
+for term in [
+    "phase08.indexer.operations_readiness.v1",
+    "phase08.indexer.deployment_evidence.v1",
+    "reportHash",
+    "computePhase08IndexerOperationsReadinessReportHash",
+    "computePhase08IndexerDeploymentEvidenceReportHash",
+    "operations_readiness_is_not_production_approval",
+    "indexer_deployment_evidence_is_not_production_approval",
+]:
+    assert term in indexer_operations_readiness, f"Phase 08 indexer operations readiness missing self-hash term: {term}"
+
+indexer_live_wiring = (ROOT / "indexer/operations/phase08_indexer_live_wiring_gate_20260526.ts").read_text(encoding="utf-8")
+for term in [
+    "phase08.indexer.live_wiring.v1",
+    "non_canonical_indexer_live_wiring_gate",
+    "reportHash",
+    "computePhase08IndexerLiveWiringReportHash",
+    "indexer_live_wiring_gate_is_not_deployment_approval",
+]:
+    assert term in indexer_live_wiring, f"Phase 08 indexer live wiring missing self-hash term: {term}"
+
 print("Phase 08 validation passed: 5 tests")

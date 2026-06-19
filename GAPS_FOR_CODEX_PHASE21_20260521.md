@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 08/21 Indexer Operations Evidence Report Self-Hash Binding
+
+- Added deterministic `reportHash` binding to Phase 08 indexer operations readiness, indexer deployment evidence, and live-wiring reports in `indexer/operations/phase08_indexer_operations_readiness_20260524.ts` and `indexer/operations/phase08_indexer_live_wiring_gate_20260526.ts`.
+- Exported `computePhase08IndexerOperationsReadinessReportHash`, `computePhase08IndexerDeploymentEvidenceReportHash`, and `computePhase08IndexerLiveWiringReportHash`, then extended Vitest plus Phase 08/21 static validators so blocked and ready reports prove their self-hash and tampered blockers produce different hashes.
+- Remaining evidence gap after this pass: actual production RPC credentials, deployed PostgreSQL dry runs, hosted indexer/API deployment, deployed monitoring/alerting, production database restore approval, service hosting proof, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 20/21 Release Evidence Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding to `tools/release/phase20_release_gate_checker_20260521.ts` Phase 20 CI/CD evidence and Phase 21 production evidence reports, and exported `computePhase20CiCdEvidenceReportHash` plus `computePhase21ProductionEvidenceReportHash` so release-readiness handoff evidence is tamper-evident.

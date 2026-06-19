@@ -727,12 +727,15 @@ import {
   Phase08IndexerHealthEndpoint,
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
 import {
+  computePhase08IndexerDeploymentEvidenceReportHash,
+  computePhase08IndexerOperationsReadinessReportHash,
   evaluatePhase08IndexerDeploymentEvidence,
   evaluatePhase08IndexerOperationsReadiness,
   isPhase08IndexerOperationsReadinessCanonicalAuthority,
   PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
 } from "../indexer/operations/phase08_indexer_operations_readiness_20260524";
 import {
+  computePhase08IndexerLiveWiringReportHash,
   evaluatePhase08IndexerLiveWiring,
   isPhase08IndexerLiveWiringCanonicalAuthority,
 } from "../indexer/operations/phase08_indexer_live_wiring_gate_20260526";
@@ -9580,6 +9583,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       warnings: [],
     });
+    expect(report.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(report));
     expect(report.requiredRunbookSections).toEqual([...PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS]);
     for (const section of PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS) {
       expect(report.checks).toContain(`runbook_section_present:${section}`);
@@ -9640,6 +9644,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(report));
     expect(report.blockers).toEqual([
       "production_rpc_credentials_not_configured",
       "production_database_dry_run_not_completed",
@@ -9648,7 +9653,14 @@ describe("Phase scaffold authority boundaries", () => {
       "service_hosting_not_configured",
     ]);
     expect(report.warnings).toEqual(["operations_readiness_is_not_production_approval"]);
+    expect(
+      computePhase08IndexerOperationsReadinessReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "production_rpc_credentials_not_configured"),
+      }),
+    ).not.toBe(report.reportHash);
     expect(unsafeRunbook.blockers).toContain("runbook_contains_secret_marker");
+    expect(unsafeRunbook.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(unsafeRunbook));
   });
 
   it("blocks Phase 08 indexer deployment evidence until checklist gates exist", () => {
@@ -9676,6 +9688,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["indexer_deployment_evidence_is_not_production_approval"],
     });
+    expect(report.reportHash).toBe(computePhase08IndexerDeploymentEvidenceReportHash(report));
     expect(report.checks).toEqual([]);
     expect(report.blockers).toEqual([
       "environment_rpc_configured_outside_repo_missing",
@@ -9693,6 +9706,12 @@ describe("Phase scaffold authority boundaries", () => {
       "client_sync_hash_validation_passed_missing",
       "no_private_rpc_keys_in_client_bundles_missing",
     ]);
+    expect(
+      computePhase08IndexerDeploymentEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "environment_rpc_configured_outside_repo_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 08 indexer deployment evidence without granting canon authority", () => {
@@ -9718,6 +9737,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase08IndexerDeploymentEvidenceReportHash(report));
     expect(report.checks).toEqual([
       "environment_rpc_configured_outside_repo",
       "deployment_start_block_recorded",
@@ -9867,6 +9887,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("monitoring_endpoint_configured_missing");
     expect(report.checks).toContain("service_runtime_sync_route_mounted");
     expect(report.checks).toContain("service_runtime_health_route_mounted");
+    expect(report.reportHash).toBe(computePhase08IndexerLiveWiringReportHash(report));
+    expect(
+      computePhase08IndexerLiveWiringReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "database_dry_run_passed_missing"),
+      }),
+    ).not.toBe(report.reportHash);
     expect(isPhase08IndexerLiveWiringCanonicalAuthority()).toBe(false);
   });
 
@@ -9990,6 +10017,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("ready_for_live_rehearsal");
+    expect(report.reportHash).toBe(computePhase08IndexerLiveWiringReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.checks).toEqual([
       "service_runtime_ready_for_dry_run",

@@ -1040,6 +1040,28 @@ for term in [
 ]:
     assert term in release_gate_checker_tool, f'Phase 20/21 release evidence checker missing self-hash term: {term}'
 
+indexer_operations_readiness_tool = (ROOT / 'indexer/operations/phase08_indexer_operations_readiness_20260524.ts').read_text(encoding='utf-8')
+for term in [
+    'phase08.indexer.operations_readiness.v1',
+    'phase08.indexer.deployment_evidence.v1',
+    'reportHash',
+    'computePhase08IndexerOperationsReadinessReportHash',
+    'computePhase08IndexerDeploymentEvidenceReportHash',
+    'operations_readiness_is_not_production_approval',
+    'indexer_deployment_evidence_is_not_production_approval',
+]:
+    assert term in indexer_operations_readiness_tool, f'Phase 08/21 indexer operations evidence missing self-hash term: {term}'
+
+indexer_live_wiring_tool = (ROOT / 'indexer/operations/phase08_indexer_live_wiring_gate_20260526.ts').read_text(encoding='utf-8')
+for term in [
+    'phase08.indexer.live_wiring.v1',
+    'non_canonical_indexer_live_wiring_gate',
+    'reportHash',
+    'computePhase08IndexerLiveWiringReportHash',
+    'indexer_live_wiring_gate_is_not_deployment_approval',
+]:
+    assert term in indexer_live_wiring_tool, f'Phase 08/21 indexer live wiring evidence missing self-hash term: {term}'
+
 managed_secret_gate_tool = (ROOT / 'tools/security/phase21_managed_secret_storage_gate_20260526.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.managed_secret_storage.v1',
