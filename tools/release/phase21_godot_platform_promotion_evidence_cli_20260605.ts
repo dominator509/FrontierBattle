@@ -12,12 +12,14 @@ import type {
 } from "./phase21_public_verification_bundle_cli_20260531";
 import {
   computePhase21ReleaseExportManifestHash,
+  type Phase21ReleaseEvidenceArtifact,
   type Phase21ReleaseExportManifest,
   type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
 import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   type Phase21SignedArtifactEvidenceInput,
+  type Phase21SignedArtifactReleaseEvidenceRef,
 } from "./phase21_signed_artifact_evidence_gate_20260526";
 
 export interface Phase21GodotPlatformPromotionEvidenceReport {
@@ -310,7 +312,44 @@ function validateSignedEvidence(
       blockers.push(`signed_artifact_evidence_manifest_hash_mismatch:${target}`);
     }
   }
+  bindReleaseEvidenceArtifacts(evidence.releaseEvidenceArtifacts ?? [], manifest.releaseEvidenceArtifacts ?? [], blockers, checks);
   if (readiness.status === "ready_for_signature_review") checks.push("signed_artifact_evidence_ready_for_review");
+}
+
+function bindReleaseEvidenceArtifacts(
+  evidenceArtifacts: readonly Phase21SignedArtifactReleaseEvidenceRef[],
+  manifestArtifacts: readonly Phase21ReleaseEvidenceArtifact[],
+  blockers: string[],
+  checks: string[],
+): void {
+  const manifestByKey = new Map(manifestArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+  const evidenceByKey = new Map(evidenceArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+  const bindingBlockers: string[] = [];
+
+  for (const artifact of manifestArtifacts) {
+    const evidenceArtifact = evidenceByKey.get(releaseEvidenceBindingKey(artifact));
+    if (!evidenceArtifact) {
+      bindingBlockers.push(`signed_artifact_evidence_release_evidence_missing:${artifact.artifactKind}:${artifact.artifactId}`);
+      continue;
+    }
+    if (evidenceArtifact.sha256 !== artifact.sha256) {
+      bindingBlockers.push(`signed_artifact_evidence_release_evidence_hash_mismatch:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+    if (evidenceArtifact.authority !== artifact.authority) {
+      bindingBlockers.push(`signed_artifact_evidence_release_evidence_authority_mismatch:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+
+  for (const artifact of evidenceArtifacts) {
+    if (!manifestByKey.has(releaseEvidenceBindingKey(artifact))) {
+      bindingBlockers.push(`signed_artifact_evidence_release_evidence_not_in_manifest:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+
+  blockers.push(...bindingBlockers);
+  if (bindingBlockers.length === 0 && manifestArtifacts.length > 0) {
+    checks.push("signed_artifact_evidence_release_evidence_bound_to_manifest");
+  }
 }
 
 function validateVerificationBundle(
@@ -328,12 +367,50 @@ function validateVerificationBundle(
   if (report.releaseEvidenceArtifactCount !== (evidence.releaseEvidenceArtifacts ?? []).length) {
     blockers.push("verification_bundle_release_evidence_count_mismatch");
   }
-  if ((evidence.releaseEvidenceArtifacts ?? []).length > 0 && report.releaseEvidenceArtifactCount === evidence.releaseEvidenceArtifacts?.length) {
-    checks.push("release_evidence_artifacts_bound_to_public_verification");
-  }
+  bindVerificationBundleReleaseEvidence(report.releaseEvidenceArtifacts ?? [], evidence.releaseEvidenceArtifacts ?? [], blockers, checks);
   if (report.evidenceSha256 !== sha256Text(evidenceText)) blockers.push("verification_bundle_evidence_hash_mismatch");
   if (!report.instructionsSha256) blockers.push("verification_bundle_instructions_hash_missing");
   if (!blockers.some((blocker) => blocker.startsWith("verification_bundle_"))) checks.push("verification_bundle_bound_to_signed_evidence");
+}
+
+function bindVerificationBundleReleaseEvidence(
+  bundleArtifacts: readonly Phase21SignedArtifactReleaseEvidenceRef[],
+  evidenceArtifacts: readonly Phase21SignedArtifactReleaseEvidenceRef[],
+  blockers: string[],
+  checks: string[],
+): void {
+  const bundleByKey = new Map(bundleArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+  const evidenceByKey = new Map(evidenceArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+  const bindingBlockers: string[] = [];
+
+  for (const artifact of evidenceArtifacts) {
+    const bundleArtifact = bundleByKey.get(releaseEvidenceBindingKey(artifact));
+    if (!bundleArtifact) {
+      bindingBlockers.push(`verification_bundle_release_evidence_missing:${artifact.artifactKind}:${artifact.artifactId}`);
+      continue;
+    }
+    if (bundleArtifact.sha256 !== artifact.sha256) {
+      bindingBlockers.push(`verification_bundle_release_evidence_hash_mismatch:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+    if (bundleArtifact.authority !== artifact.authority) {
+      bindingBlockers.push(`verification_bundle_release_evidence_authority_mismatch:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+
+  for (const artifact of bundleArtifacts) {
+    if (!evidenceByKey.has(releaseEvidenceBindingKey(artifact))) {
+      bindingBlockers.push(`verification_bundle_release_evidence_not_in_signed_evidence:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+
+  blockers.push(...bindingBlockers);
+  if (bindingBlockers.length === 0 && evidenceArtifacts.length > 0) {
+    checks.push("release_evidence_artifacts_bound_to_public_verification");
+  }
+}
+
+function releaseEvidenceBindingKey(artifact: Phase21SignedArtifactReleaseEvidenceRef | Phase21ReleaseEvidenceArtifact): string {
+  return `${artifact.artifactKind}:${artifact.artifactId}:${artifact.artifactPath.replace(/\\/g, "/")}`;
 }
 
 function baseReport(

@@ -7,9 +7,11 @@ import {
 } from "./phase21_signed_artifact_evidence_gate_20260526";
 import {
   computePhase21ReleaseExportManifestHash,
+  type Phase21ReleaseEvidenceArtifact,
   type Phase21ReleaseExportManifest,
   type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
+import type { Phase21SignedArtifactReleaseEvidenceRef } from "./phase21_signed_artifact_evidence_gate_20260526";
 
 export interface Phase21SignedArtifactEvidenceCliReport {
   schemaVersion: "phase21.signed_artifact_evidence_cli.v1";
@@ -142,10 +144,44 @@ function bindEvidenceToReleaseManifest(
   if (releaseManifestArtifact && releaseManifestArtifact.artifactSha256 !== sha256Text(releaseManifestText)) {
     bindingBlockers.push("signed_artifact_hash_mismatch_with_release_manifest_file");
   }
+  bindReleaseEvidenceArtifactsToManifest(evidence.releaseEvidenceArtifacts ?? [], manifest.releaseEvidenceArtifacts ?? [], bindingBlockers);
   blockers.push(...bindingBlockers);
   if (bindingBlockers.length === 0) {
     checks.push("signed_artifact_evidence_bound_to_release_manifest");
   }
+}
+
+function bindReleaseEvidenceArtifactsToManifest(
+  evidenceArtifacts: readonly Phase21SignedArtifactReleaseEvidenceRef[],
+  manifestArtifacts: readonly Phase21ReleaseEvidenceArtifact[],
+  blockers: string[],
+): void {
+  const manifestByKey = new Map(manifestArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+  const evidenceByKey = new Map(evidenceArtifacts.map((artifact) => [releaseEvidenceBindingKey(artifact), artifact]));
+
+  for (const artifact of manifestArtifacts) {
+    const evidenceArtifact = evidenceByKey.get(releaseEvidenceBindingKey(artifact));
+    if (!evidenceArtifact) {
+      blockers.push(`release_evidence_missing_from_signed_artifact_evidence:${artifact.artifactKind}:${artifact.artifactId}`);
+      continue;
+    }
+    if (evidenceArtifact.sha256 !== artifact.sha256) {
+      blockers.push(`release_evidence_hash_mismatch_with_release_manifest:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+    if (evidenceArtifact.authority !== artifact.authority) {
+      blockers.push(`release_evidence_authority_mismatch_with_release_manifest:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+
+  for (const artifact of evidenceArtifacts) {
+    if (!manifestByKey.has(releaseEvidenceBindingKey(artifact))) {
+      blockers.push(`release_evidence_not_in_release_manifest:${artifact.artifactKind}:${artifact.artifactId}`);
+    }
+  }
+}
+
+function releaseEvidenceBindingKey(artifact: Phase21SignedArtifactReleaseEvidenceRef | Phase21ReleaseEvidenceArtifact): string {
+  return `${artifact.artifactKind}:${artifact.artifactId}:${artifact.artifactPath.replace(/\\/g, "/")}`;
 }
 
 function baseReport(

@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 Release Evidence Reference Binding
+- Tightened direct signed-artifact evidence review so release-evidence artifact refs must match the release manifest by id, kind, path, hash, and authority before local review evidence is reported as bound.
+- Tightened Godot platform promotion evidence so signed release-evidence refs bind to the manifest and public-verification bundle release-evidence refs bind back to the signed evidence.
+- Extended Vitest plus Phase 21 static validation so forged Phase 19 release-evidence hashes block signed-artifact and platform-promotion review even when the rest of the evidence is internally consistent.
+- Preserved external evidence boundaries for real signed/platform-approved exports, production signing-key custody, public verification hosting, store/notarization approval, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 21 Deployment Artifact Self-Hash Binding
 - Tightened contract deployment evidence audits so the Base Sepolia deployment artifact self-hash is recomputed before post-deploy and source-verification report hash bindings are trusted.
 - Exported the deployment artifact hash helper and extended Vitest plus Phase 21 static validation so forged artifact hashes block audits even when downstream reports are updated to match the forged value.

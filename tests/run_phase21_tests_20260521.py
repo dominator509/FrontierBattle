@@ -1076,6 +1076,8 @@ for term in [
     'computePhase21ReleaseExportManifestHash',
     'release_manifest_hash_mismatch',
     'signed_artifact_evidence_bound_to_release_manifest',
+    'release_evidence_hash_mismatch_with_release_manifest',
+    'release_evidence_not_in_release_manifest',
 ]:
     assert term in signed_artifacts_cli, f'Phase 21 signed artifact CLI missing release manifest binding term: {term}'
 
@@ -1116,6 +1118,8 @@ for term in [
     'release_manifest_ready_for_platform_promotion',
     'verification_bundle_release_evidence_count_mismatch',
     'release_evidence_artifacts_bound_to_public_verification',
+    'signed_artifact_evidence_release_evidence_hash_mismatch',
+    'verification_bundle_release_evidence_hash_mismatch',
 ]:
     assert term in platform_promotion_evidence, f'Phase 21 platform promotion evidence missing security term: {term}'
 
