@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Authorization Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidSettlementAuthorizationDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so unauthorized callers, validator spoofing, unapproved validator attribution, and unapproved validator callers prove they do not persist settlement records, mark sessions as settled, leave participant flags, or mutate economy balances.
+- Extended Phase 07 and Phase 21 static validators so release gates require the invalid-settlement-authorization atomicity fuzz test and its covered `SettlementRegistry` authorization guard selectors.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Settlement Input Atomicity Fuzz Coverage
 
 - Added `testFuzzInvalidSettlementInputDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so unknown settlement kind, missing required settlement hashes, missing validator evidence, and empty balance deltas prove they do not persist settlement records, mark sessions as settled, leave participant flags, or mutate economy balances.

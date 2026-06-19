@@ -10,6 +10,7 @@ import {UniverseAccess} from "../src/UniverseAccess.sol";
 contract SettlementRegistryTest is Test {
     address internal constant GUARDIAN = address(0xA11CE);
     address internal constant VALIDATOR = address(0xDA7A);
+    address internal constant UNAPPROVED_VALIDATOR = address(0xBAD);
     address internal constant ALICE = address(0xBEEF);
     address internal constant BOB = address(0xCAFE);
 
@@ -334,6 +335,79 @@ contract SettlementRegistryTest is Test {
         bytes32 badSettlementId = settlements.computeSettlementId(badInput);
 
         vm.prank(VALIDATOR);
+        vm.expectRevert(expectedRevert);
+        settlements.recordSettlement(badInput, attemptedDeltas);
+
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, SETTLEMENT_ID_FIELD)
+        );
+        settlements.getSettlement(badSettlementId);
+    }
+
+    function testFuzzInvalidSettlementAuthorizationDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw,
+        uint8 invalidAuthorizationKind
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-invalid-auth-start"),
+            new uint256[](1),
+            "atomic-invalid-auth-start"
+        );
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory attemptedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-invalid-auth-credit");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        SettlementRegistry.SettlementInput memory badInput = _input(
+            _finalBalanceRoot(attemptedDeltas, startingBalances),
+            "atomic-invalid-auth"
+        );
+        uint8 invalidKind = uint8(bound(uint256(invalidAuthorizationKind), 0, 3));
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-invalid-auth-session", startingCredit, attemptedCredit, invalidKind));
+
+        address caller = BOB;
+        bytes memory expectedRevert =
+            abi.encodeWithSelector(SettlementRegistry.NotValidatorOrGovernance.selector, BOB);
+        if (invalidKind == 1) {
+            caller = VALIDATOR;
+            badInput.validator = address(this);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.ValidatorNotApproved.selector, address(this));
+        } else if (invalidKind == 2) {
+            caller = VALIDATOR;
+            badInput.validator = UNAPPROVED_VALIDATOR;
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.ValidatorNotApproved.selector, UNAPPROVED_VALIDATOR);
+        } else if (invalidKind == 3) {
+            caller = UNAPPROVED_VALIDATOR;
+            badInput.validator = UNAPPROVED_VALIDATOR;
+            expectedRevert = abi.encodeWithSelector(
+                SettlementRegistry.NotValidatorOrGovernance.selector, UNAPPROVED_VALIDATOR
+            );
+        }
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(caller);
         vm.expectRevert(expectedRevert);
         settlements.recordSettlement(badInput, attemptedDeltas);
 

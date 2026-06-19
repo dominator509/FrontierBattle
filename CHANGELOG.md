@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Settlement Authorization Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unauthorized callers, validator spoofing, unapproved validator attribution, and unapproved validator callers revert without persisting settlement records, marking sessions settled, leaving participant flags, or mutating economy balances.
+- Extended Phase 07/21 validation markers for the new invalid-settlement-authorization atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Settlement Input Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving unknown settlement kind, missing required settlement hashes, missing validator evidence, and empty balance deltas revert without persisting settlement records, marking sessions settled, leaving participant flags, or mutating economy balances.
