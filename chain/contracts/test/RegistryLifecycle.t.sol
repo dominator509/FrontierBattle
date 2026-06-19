@@ -593,6 +593,143 @@ contract RegistryLifecycleTest is Test {
         proposals.castSignalVote(expiredProposalId, true, 1);
     }
 
+    function testFuzzInvalidProposalMutationDoesNotMutateRecords(uint8 invalidProposalKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidProposalKind), 0, 9));
+        bytes32 targetRecordId = keccak256("proposal-atomic-target");
+        bytes32 manifestHash = keccak256("proposal-atomic-manifest");
+        uint64 opensAt = uint64(block.timestamp);
+        uint64 closesAt = uint64(block.timestamp + 1 days);
+        bytes32 salt = keccak256(abi.encode("proposal-atomic-salt", invalidKind));
+        bytes32 expectedProposalId =
+            keccak256(abi.encode(targetRecordId, manifestHash, address(this), salt));
+        address voter = ALICE;
+
+        if (invalidKind == 0) {
+            bytes32 emptyManifestId =
+                keccak256(abi.encode(targetRecordId, bytes32(0), address(this), salt));
+            vm.expectRevert(GovernanceProposalRegistry.EmptyManifestHash.selector);
+            proposals.createProposal(targetRecordId, bytes32(0), opensAt, closesAt, salt);
+            assertFalse(proposals.proposalExists(emptyManifestId));
+        } else if (invalidKind == 1) {
+            opensAt = uint64(block.timestamp + 2 days);
+            closesAt = uint64(block.timestamp + 1 days);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.InvalidVotingWindow.selector, opensAt, closesAt
+                )
+            );
+            proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            assertFalse(proposals.proposalExists(expectedProposalId));
+        } else if (invalidKind == 2) {
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.ProposalAlreadyExists.selector, expectedProposalId
+                )
+            );
+            proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+        } else if (invalidKind == 3) {
+            bytes32 missingProposalId = keccak256(abi.encode("missing-proposal", invalidKind));
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.ProposalNotFound.selector, missingProposalId
+                )
+            );
+            proposals.castSignalVote(missingProposalId, true, 1);
+            assertFalse(proposals.proposalExists(missingProposalId));
+            assertFalse(proposals.hasVoted(missingProposalId, address(this)));
+        } else if (invalidKind == 4) {
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.prank(voter);
+            vm.expectRevert(GovernanceProposalRegistry.ZeroVoteWeight.selector);
+            proposals.castSignalVote(expectedProposalId, true, 0);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+            assertFalse(proposals.hasVoted(expectedProposalId, voter));
+        } else if (invalidKind == 5) {
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            vm.prank(voter);
+            proposals.castSignalVote(expectedProposalId, true, 7);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.prank(voter);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.AlreadyVoted.selector, expectedProposalId, voter
+                )
+            );
+            proposals.castSignalVote(expectedProposalId, false, 1);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+            assertTrue(proposals.hasVoted(expectedProposalId, voter));
+        } else if (invalidKind == 6) {
+            opensAt = uint64(block.timestamp + 1 days);
+            closesAt = uint64(block.timestamp + 2 days);
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.prank(voter);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.VotingClosed.selector, expectedProposalId
+                )
+            );
+            proposals.castSignalVote(expectedProposalId, true, 1);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+            assertFalse(proposals.hasVoted(expectedProposalId, voter));
+        } else if (invalidKind == 7) {
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            proposals.setProposalStatus(expectedProposalId, CanonicalTypes.CanonStatus.Validated);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+        } else if (invalidKind == 8) {
+            bytes32 missingProposalId = keccak256(abi.encode("missing-status-proposal", invalidKind));
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.ProposalNotFound.selector, missingProposalId
+                )
+            );
+            proposals.setProposalStatus(missingProposalId, CanonicalTypes.CanonStatus.Validated);
+            assertFalse(proposals.proposalExists(missingProposalId));
+        } else {
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+            proposals.setPaused(true);
+
+            vm.prank(voter);
+            vm.expectRevert(UniverseAccess.Paused.selector);
+            proposals.castSignalVote(expectedProposalId, true, 1);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+            assertFalse(proposals.hasVoted(expectedProposalId, voter));
+        }
+    }
+
     function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(
         uint8 kindValue,
         bytes32 parentId,
@@ -815,6 +952,25 @@ contract RegistryLifecycleTest is Test {
         assertEq(actual.creator, expected.creator);
         assertEq(actual.createdAt, expected.createdAt);
         assertEq(actual.activatedAt, expected.activatedAt);
+    }
+
+    function _assertProposalRecordUnchanged(
+        CanonicalTypes.ProposalRecord memory expected,
+        CanonicalTypes.ProposalRecord memory actual
+    )
+        internal
+        pure
+    {
+        assertEq(actual.proposalId, expected.proposalId);
+        assertEq(actual.targetRecordId, expected.targetRecordId);
+        assertEq(actual.manifestHash, expected.manifestHash);
+        assertEq(actual.proposer, expected.proposer);
+        assertEq(actual.createdAt, expected.createdAt);
+        assertEq(actual.votingStartsAt, expected.votingStartsAt);
+        assertEq(actual.votingEndsAt, expected.votingEndsAt);
+        assertEq(actual.yesVotes, expected.yesVotes);
+        assertEq(actual.noVotes, expected.noVotes);
+        assertEq(uint256(actual.status), uint256(expected.status));
     }
 
     function _usableVoter(address voter) internal view returns (address) {

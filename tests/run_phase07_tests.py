@@ -128,6 +128,18 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing definition registration atomicity term {term}"
 
+for term in [
+    "testFuzzInvalidProposalMutationDoesNotMutateRecords",
+    "ProposalAlreadyExists",
+    "ProposalNotFound",
+    "AlreadyVoted",
+    "VotingClosed",
+    "ZeroVoteWeight",
+    "_assertProposalRecordUnchanged",
+    "assertFalse(proposals.hasVoted(expectedProposalId, voter))",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal mutation atomicity term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",
