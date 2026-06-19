@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Indexer Operator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 indexer runtime-env, container-package, compose/hosted smoke, startup-smoke, and supervised-start operator reports.
+- Extended Vitest plus Phase 21 static validation so ready, blocked, passed, failed, persisted-output, hosted-probe, startup, and tampered indexer operator report paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
+- Preserved external evidence boundaries for hosted indexer deployment, production database/RPC targets, live chain/indexer proof, deployed monitoring, backup/restore approval, production container hosting, signed/platform-approved exports, and approvals.
+
 ## 2026-06-19 - Settlement Operator Orchestration Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement package CLI and settlement execute/orchestration operator reports.
 - Extended Vitest plus Phase 21 static validation so ready, blocked, persisted-output, confirmed, and tampered settlement package/orchestration report paths prove their self-hashes while preserving private-key redaction and non-canonical prebroadcast/indexer-mirror authority.

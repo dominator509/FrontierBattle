@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,6 +12,7 @@ export interface Phase21IndexerContainerPackageReport {
   schemaVersion: "phase21.indexer_container_package.v1";
   authority: "non_canonical_indexer_container_packager";
   canonicalAuthority: false;
+  reportHash: string;
   status: "ready_for_container_build" | "blocked";
   handoffPath: string;
   dockerfilePath: string;
@@ -131,7 +133,7 @@ export function buildPhase21IndexerContainerPackageReport(
   ].sort();
   const healthPort = runtimeEnv[PHASE08_INDEXER_RUNTIME_ENV_KEYS.healthPort] || "8080";
 
-  return {
+  return finalizePhase21IndexerContainerPackageReport({
     schemaVersion: "phase21.indexer_container_package.v1",
     authority: "non_canonical_indexer_container_packager",
     canonicalAuthority: false,
@@ -175,7 +177,38 @@ export function buildPhase21IndexerContainerPackageReport(
         : []),
       "hosted_service_url_monitoring_and_production_database_evidence_remain_external",
     ],
+  });
+}
+
+function finalizePhase21IndexerContainerPackageReport(
+  report: Omit<Phase21IndexerContainerPackageReport, "reportHash">,
+): Phase21IndexerContainerPackageReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerContainerPackageReportHash(report),
   };
+}
+
+export function computePhase21IndexerContainerPackageReportHash(
+  report: Phase21IndexerContainerPackageReport | Omit<Phase21IndexerContainerPackageReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function buildRuntimeEnv(

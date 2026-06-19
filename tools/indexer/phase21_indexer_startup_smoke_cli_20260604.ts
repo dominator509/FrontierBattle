@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -11,6 +12,7 @@ export interface Phase21IndexerStartupSmokeReport {
   schemaVersion: "phase21.indexer_startup_smoke.v1";
   authority: "non_canonical_indexer_startup_smoke";
   canonicalAuthority: false;
+  reportHash: string;
   status: "passed" | "blocked" | "failed";
   runtimeConfigStatus: "ready_for_dry_run" | "blocked";
   runtimeConfigBlockers: readonly string[];
@@ -117,7 +119,7 @@ export async function buildPhase21IndexerStartupSmokeReport(
 
   if (runtimeConfig.status === "ready_for_dry_run") checks.push("runtime_config_ready_for_dry_run");
   const status = runtimeConfig.status === "blocked" ? "blocked" : blockers.length === 0 ? "passed" : "failed";
-  return {
+  return finalizePhase21IndexerStartupSmokeReport({
     schemaVersion: "phase21.indexer_startup_smoke.v1",
     authority: "non_canonical_indexer_startup_smoke",
     canonicalAuthority: false,
@@ -133,7 +135,38 @@ export async function buildPhase21IndexerStartupSmokeReport(
     checks: status === "passed" ? checks.sort() : checks.sort(),
     blockers: [...new Set(blockers)].sort(),
     warnings,
+  });
+}
+
+function finalizePhase21IndexerStartupSmokeReport(
+  report: Omit<Phase21IndexerStartupSmokeReport, "reportHash">,
+): Phase21IndexerStartupSmokeReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerStartupSmokeReportHash(report),
   };
+}
+
+export function computePhase21IndexerStartupSmokeReportHash(
+  report: Phase21IndexerStartupSmokeReport | Omit<Phase21IndexerStartupSmokeReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function buildRuntimeEnv(parsed: ParsedArgs, env: Record<string, string | undefined>): Record<string, string | undefined> {

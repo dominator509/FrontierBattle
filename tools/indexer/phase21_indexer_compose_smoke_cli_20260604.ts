@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -7,6 +8,7 @@ export interface Phase21IndexerComposeSmokeReport {
   schemaVersion: "phase21.indexer_compose_smoke.v1";
   authority: "non_canonical_indexer_compose_smoke";
   canonicalAuthority: false;
+  reportHash: string;
   status: "passed" | "failed";
   composePath: string;
   indexerService: string;
@@ -418,7 +420,7 @@ export async function runPhase21IndexerComposeSmokeCli(
   }
 
   const uniqueBlockers = [...new Set(blockers)].sort();
-  const report: Phase21IndexerComposeSmokeReport = {
+  const report = finalizePhase21IndexerComposeSmokeReport({
     schemaVersion: "phase21.indexer_compose_smoke.v1",
     authority: "non_canonical_indexer_compose_smoke",
     canonicalAuthority: false,
@@ -450,12 +452,43 @@ export async function runPhase21IndexerComposeSmokeCli(
       ...warnings,
     ],
     commandLabels,
-  };
+  });
   const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outPath) await io.writeText(parsed.outPath, json);
   else io.stdout(json);
   if (report.status === "failed") io.stderr(`Phase 21 indexer compose smoke failed: ${report.blockers.join(", ")}\n`);
   return report;
+}
+
+function finalizePhase21IndexerComposeSmokeReport(
+  report: Omit<Phase21IndexerComposeSmokeReport, "reportHash">,
+): Phase21IndexerComposeSmokeReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerComposeSmokeReportHash(report),
+  };
+}
+
+export function computePhase21IndexerComposeSmokeReportHash(
+  report: Phase21IndexerComposeSmokeReport | Omit<Phase21IndexerComposeSmokeReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function pollIndexerApiRoutes(

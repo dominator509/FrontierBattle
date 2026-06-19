@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -12,6 +13,7 @@ export interface Phase21IndexerStartReport {
   schemaVersion: "phase21.indexer_start.v1";
   authority: "non_canonical_indexer_start_supervisor";
   canonicalAuthority: false;
+  reportHash: string;
   status: "started" | "blocked";
   smoke: Phase21IndexerStartupSmokeReport;
   port?: number;
@@ -66,7 +68,7 @@ export async function runPhase21IndexerStartCli(
     checks.push("smoke_only_no_server_started");
   }
 
-  const report: Phase21IndexerStartReport = {
+  const report = finalizePhase21IndexerStartReport({
     schemaVersion: "phase21.indexer_start.v1",
     authority: "non_canonical_indexer_start_supervisor",
     canonicalAuthority: false,
@@ -76,7 +78,7 @@ export async function runPhase21IndexerStartCli(
     checks,
     blockers,
     warnings,
-  };
+  });
   const json = `${JSON.stringify(report, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
   else io.stdout(json);
@@ -84,6 +86,37 @@ export async function runPhase21IndexerStartCli(
     io.stderr(`Phase 21 indexer start blocked: ${report.blockers.join(", ")}\n`);
   }
   return report;
+}
+
+function finalizePhase21IndexerStartReport(
+  report: Omit<Phase21IndexerStartReport, "reportHash">,
+): Phase21IndexerStartReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerStartReportHash(report),
+  };
+}
+
+export function computePhase21IndexerStartReportHash(
+  report: Phase21IndexerStartReport | Omit<Phase21IndexerStartReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {

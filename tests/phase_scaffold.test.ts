@@ -852,13 +852,28 @@ import {
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
-import { runPhase21IndexerComposeSmokeCli } from "../tools/indexer/phase21_indexer_compose_smoke_cli_20260604";
-import { runPhase21IndexerContainerPackageCli } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
+import {
+  computePhase21IndexerComposeSmokeReportHash,
+  runPhase21IndexerComposeSmokeCli,
+} from "../tools/indexer/phase21_indexer_compose_smoke_cli_20260604";
+import {
+  computePhase21IndexerContainerPackageReportHash,
+  runPhase21IndexerContainerPackageCli,
+} from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
 import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
 import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
-import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
-import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
-import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
+import {
+  computePhase21IndexerRuntimeEnvReportHash,
+  runPhase21IndexerRuntimeEnvCli,
+} from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
+import {
+  computePhase21IndexerStartReportHash,
+  runPhase21IndexerStartCli,
+} from "../tools/indexer/phase21_indexer_start_cli_20260604";
+import {
+  computePhase21IndexerStartupSmokeReportHash,
+  runPhase21IndexerStartupSmokeCli,
+} from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
 import {
   computePhase21SettlementRebuildReportHash,
   runPhase21SettlementRebuildFromChainCli,
@@ -23675,6 +23690,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_start_indexer");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRuntimeEnvReportHash(report));
       expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
       expect(report.checks).toContain("start_indexer_env_script_ready");
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
@@ -23688,6 +23705,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(script).toContain("$env:PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(script).toContain("rtk npm run start:indexer");
       expect(persistedReport).toContain("<redacted>");
+      expect(JSON.parse(persistedReport).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerRuntimeEnvReportHash({
+          ...report,
+          blockers: ["tampered_runtime_env_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport).not.toContain("secret");
       expect(persistedReport).not.toContain("operator:");
     } finally {
@@ -23727,6 +23751,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRuntimeEnvReportHash(report));
       expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -23790,6 +23816,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_container_build");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerContainerPackageReportHash(report));
       expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
       expect(report.checks).toContain("indexer_dockerfile_validated");
       expect(report.checks).toContain("container_env_file_ready");
@@ -23823,6 +23851,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(composeFile).toContain("condition: service_healthy");
       expect(composeFile).toContain(`- ${envPath}`);
       expect(persistedReport).toContain("<redacted>");
+      expect(JSON.parse(persistedReport).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerContainerPackageReportHash({
+          ...report,
+          warnings: [...report.warnings, "tampered_container_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport).not.toContain("operator:");
       expect(persistedReport).not.toContain("secret");
     } finally {
@@ -24111,6 +24146,8 @@ export_path="../../../../build/exports/production/index.html"
 
       const persisted = await readFile(outPath, "utf8");
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerComposeSmokeReportHash(report));
       expect(report.checks).toContain("compose_config_validated");
       expect(report.checks).toContain("compose_stack_started");
       expect(report.checks).toContain("indexer_container_running_or_healthy");
@@ -24141,6 +24178,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerComposeSmokeReportHash({
+          ...report,
+          commandLabels: [...report.commandLabels, "tampered_compose_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(calls.some((call) => call.includes("down -v"))).toBe(true);
       expect(persisted).toContain("phase21.indexer_compose_smoke.v1");
       expect(persisted).not.toContain("operator:secret");
@@ -24830,6 +24874,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("failed");
     expect(report.blockers).toContain("compose_smoke_hosted_auth_token_env_missing");
     expect(report.blockers).toContain("compose_smoke_hosted_auth_token_missing");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerComposeSmokeReportHash(report));
   });
 
   it("tears down the Phase 21 indexer compose stack when startup smoke markers are missing", async () => {
@@ -24923,6 +24969,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerContainerPackageReportHash(report));
       expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -25158,6 +25206,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("passed");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report));
       expect(report.rpcChainId).toBe(84532);
       expect(report.rpcHeadBlock).toBe(42410998);
       expect(report.databaseProbePassed).toBe(true);
@@ -25170,6 +25220,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.rpcUrlRedacted).toBe("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>");
       expect(persisted).toContain("<redacted>");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerStartupSmokeReportHash({
+          ...report,
+          blockers: ["tampered_startup_smoke_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).not.toContain("secret");
       expect(persisted).not.toContain("operator:");
     } finally {
@@ -25205,6 +25262,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("rpc_chain_id_mismatch:8453:expected:84532");
     expect(report.databaseProbePassed).toBe(true);
     expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report));
   });
 
   it("starts the Phase 21 indexer runtime only after startup smoke passes", async () => {
@@ -25246,10 +25305,20 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("started");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerStartReportHash(report));
       expect(report.port).toBe(8787);
       expect(report.checks).toEqual(["startup_smoke_passed", "indexer_http_runtime_started"]);
       expect(startedPorts).toEqual([8787]);
       expect(report.smoke.databaseProbePassed).toBe(true);
+      expect(report.smoke.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report.smoke));
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerStartReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_start_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
       expect(persisted).not.toContain("operator:");
@@ -25292,6 +25361,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("rpc_chain_id_mismatch:8453:expected:84532");
     expect(report.checks).toEqual([]);
     expect(serverStarted).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerStartReportHash(report));
   });
 });
 

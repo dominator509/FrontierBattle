@@ -787,6 +787,10 @@ for term in [
     assert term in indexer_rebuild_script_tool, f'Phase 21 indexer rebuild script missing governance rebuild term: {term}'
 
 indexer_compose_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts').read_text(encoding='utf-8')
+indexer_runtime_env_tool = (ROOT / 'tools/indexer/phase21_indexer_runtime_env_cli_20260604.ts').read_text(encoding='utf-8')
+indexer_container_package_tool = (ROOT / 'tools/indexer/phase21_indexer_container_package_cli_20260604.ts').read_text(encoding='utf-8')
+indexer_startup_smoke_tool = (ROOT / 'tools/indexer/phase21_indexer_startup_smoke_cli_20260604.ts').read_text(encoding='utf-8')
+indexer_start_tool = (ROOT / 'tools/indexer/phase21_indexer_start_cli_20260604.ts').read_text(encoding='utf-8')
 for term in [
     '--expect-title-id',
     '--expect-title-owner',
@@ -804,6 +808,20 @@ for term in [
     'phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon',
 ]:
     assert term in indexer_compose_smoke_tool, f'indexer compose smoke missing expected-data term: {term}'
+for tool_name, tool_text, hash_helper in [
+    ('runtime env', indexer_runtime_env_tool, 'computePhase21IndexerRuntimeEnvReportHash'),
+    ('container package', indexer_container_package_tool, 'computePhase21IndexerContainerPackageReportHash'),
+    ('compose smoke', indexer_compose_smoke_tool, 'computePhase21IndexerComposeSmokeReportHash'),
+    ('startup smoke', indexer_startup_smoke_tool, 'computePhase21IndexerStartupSmokeReportHash'),
+    ('start supervisor', indexer_start_tool, 'computePhase21IndexerStartReportHash'),
+]:
+    for term in [
+        'reportHash: string',
+        hash_helper,
+        'canonicalizeJson',
+        'non_canonical_indexer',
+    ]:
+        assert term in tool_text, f'Phase 21 indexer {tool_name} missing report self-hash term: {term}'
 
 indexer_monitor_tool = (ROOT / 'tools/indexer/phase21_indexer_monitor_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [

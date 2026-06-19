@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Indexer Operator Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 indexer runtime-env, container-package, compose/hosted smoke, startup-smoke, and supervised-start operator reports.
+- Extended Vitest plus Phase 21 static validation so ready, blocked, passed, failed, persisted-output, hosted-probe, startup, and tampered indexer operator report paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
+- Remaining evidence gap: real hosted indexer deployment, production database/RPC targets, live chain/indexer data proof, deployed monitoring/alerting, backup/restore approval, production container hosting, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Settlement Operator Orchestration Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement package CLI and settlement execute/orchestration operator reports.
