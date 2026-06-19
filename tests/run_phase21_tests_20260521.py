@@ -1028,6 +1028,17 @@ for term in [
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
 
+managed_secret_gate_tool = (ROOT / 'tools/security/phase21_managed_secret_storage_gate_20260526.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.managed_secret_storage.v1',
+    'non_canonical_managed_secret_storage_gate',
+    'reportHash',
+    'computePhase21ManagedSecretStorageReportHash',
+    'managed_secret_storage_gate_is_not_secret_provisioning_evidence',
+    'managed_secret_storage_ready_for_provisioning',
+]:
+    assert term in managed_secret_gate_tool, f'Phase 21 managed secret gate missing self-hash term: {term}'
+
 release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in release_export_manifest, 'Phase 21 release export manifest must require lowercase SHA-256 evidence'
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;' not in release_export_manifest, 'Phase 21 release export manifest must not accept uppercase SHA-256 evidence'

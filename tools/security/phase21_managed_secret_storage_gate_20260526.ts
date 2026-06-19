@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_managed_secret_storage_gate";
 
 export type Phase21ManagedSecretPurpose =
@@ -33,6 +35,7 @@ export interface Phase21ManagedSecretStorageInput {
 export interface Phase21ManagedSecretStorageReport {
   schemaVersion: "phase21.managed_secret_storage.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "ready_for_secret_provisioning" | "blocked";
   checks: string[];
   blockers: string[];
@@ -59,6 +62,14 @@ const MANAGED_SECRET_NAME_PATTERN = /^[A-Z][A-Z0-9_]{3,}$/;
 
 export function isPhase21ManagedSecretStorageCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase21ManagedSecretStorageReportHash(
+  report: Phase21ManagedSecretStorageReport | Omit<Phase21ManagedSecretStorageReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21ManagedSecretStorageReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase21ManagedSecretStorageReadiness(
@@ -101,7 +112,7 @@ export function evaluatePhase21ManagedSecretStorageReadiness(
 
   if (blockers.length === 0) checks.push("managed_secret_storage_ready_for_provisioning");
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.managed_secret_storage.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_secret_provisioning" : "blocked",
@@ -110,9 +121,32 @@ export function evaluatePhase21ManagedSecretStorageReadiness(
     warnings,
     requiredPurposes: PHASE21_REQUIRED_MANAGED_SECRET_PURPOSES,
     canonicalAuthority: false,
-  };
+  });
 }
 
 function requiresManualApproval(purpose: Phase21ManagedSecretPurpose): boolean {
   return purpose.includes("signing") || purpose === "deployer_private_key";
+}
+
+function finalizeReport(report: Omit<Phase21ManagedSecretStorageReport, "reportHash">): Phase21ManagedSecretStorageReport {
+  return {
+    ...report,
+    reportHash: computePhase21ManagedSecretStorageReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

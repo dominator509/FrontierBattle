@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 21 Managed Secret Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to managed-secret storage readiness reports.
+- Exported a managed-secret report hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external boundaries for real managed-secret provisioning, protected production environments, live rotation execution, production signing custody, external scans/audits, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 External Evidence Checklist Report Self-Hash Binding
 - Added a deterministic `reportHash` to external-evidence checklist validator reports covering passed, blocked, and failed operator handoffs.
 - Exported an external-evidence checklist report hash helper and added Vitest plus Phase 21 static coverage proving valid and blocked reports self-hash correctly and tampered checks change the hash.

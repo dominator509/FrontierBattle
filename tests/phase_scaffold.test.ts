@@ -372,6 +372,7 @@ import {
   type Phase21SecretScanFile,
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
 import {
+  computePhase21ManagedSecretStorageReportHash,
   evaluatePhase21ManagedSecretStorageReadiness,
   isPhase21ManagedSecretStorageCanonicalAuthority,
   type Phase21ManagedSecretReference,
@@ -17330,6 +17331,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["managed_secret_storage_gate_is_not_secret_provisioning_evidence"],
     });
+    expect(report.reportHash).toBe(computePhase21ManagedSecretStorageReportHash(report));
     expect(report.blockers).toContain("plaintext_secret_value_present:deployer_private_key");
     expect(report.blockers).toContain("manual_approval_missing:deployer_private_key");
     expect(report.blockers).toContain("managed_secret_reference_missing:indexer_database");
@@ -17373,6 +17375,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_secret_provisioning");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21ManagedSecretStorageReportHash(report));
+    expect(
+      computePhase21ManagedSecretStorageReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_secret_provisioning_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredPurposes).toHaveLength(10);
     expect(report.checks).toEqual([
       "managed_secret_required_purposes_referenced",
