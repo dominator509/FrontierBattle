@@ -151,6 +151,7 @@ export interface Phase15TransportSimulationReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   matrixHash?: string;
 }
 
@@ -169,6 +170,14 @@ export function parsePhase15TransportSimulationMatrix(text: string): Phase15Tran
     throw new Error("transport_simulation_matrix_json_not_object");
   }
   return parsed;
+}
+
+export function computePhase15TransportSimulationReportHash(
+  report: Phase15TransportSimulationReport | Omit<Phase15TransportSimulationReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase15TransportSimulationReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase15TransportSimulationMatrix(
@@ -208,7 +217,7 @@ export function evaluatePhase15TransportSimulationMatrix(
   if (caseReports.every((report) => report.status === "passed")) checks.push("transport_cases_passed");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  return {
+  return finalizeReport({
     schemaVersion: "phase15.transport_simulation_report.v1",
     authority: "non_canonical_transport_simulation_harness",
     canonicalAuthority: false,
@@ -226,7 +235,7 @@ export function evaluatePhase15TransportSimulationMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
-  };
+  });
 }
 
 export async function runPhase15TransportSimulationCli(
@@ -253,7 +262,7 @@ export async function runPhase15TransportSimulationCli(
     if (report.status !== "passed") stderr(`Phase 15 transport simulation ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase15TransportSimulationReport = {
+    const report = finalizeReport({
       schemaVersion: "phase15.transport_simulation_report.v1",
       authority: "non_canonical_transport_simulation_harness",
       canonicalAuthority: false,
@@ -269,7 +278,7 @@ export async function runPhase15TransportSimulationCli(
       blockers: [`transport_simulation_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -593,6 +602,13 @@ function parseArgs(argv: string[]): { matrixPath?: string; outPath?: string; pre
     }
   }
   return parsed;
+}
+
+function finalizeReport(report: Omit<Phase15TransportSimulationReport, "reportHash">): Phase15TransportSimulationReport {
+  return {
+    ...report,
+    reportHash: computePhase15TransportSimulationReportHash(report),
+  };
 }
 
 function stableHash(value: unknown): string {

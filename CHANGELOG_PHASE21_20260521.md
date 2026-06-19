@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 15 Transport Evidence Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 15 transport simulation and transport replay-storage handoff reports.
+- Extended Vitest plus Phase 15/21 static validation so passed/ready and blocked transport reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix, handoff, source-report, command-log, transcript, replay-evidence, archive-item, signature, reconnect, packet-loss, desync-repair, and non-canonical authority checks.
+- Preserved external evidence boundaries for deployed relay/matchmaking, replay archive storage, hosted validator replay service, live PvP transport telemetry, production anti-fraud/risk feeds, settlement execution, monitoring, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 18 Retention/Screenshot/Restore Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 18 retention job, screenshot permission, and telemetry restore drill reports.
 - Extended Vitest plus Phase 18/21 static validation so ready/passed and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving success-only retention, screenshot permission, restore drill, attachment metadata, no-live-capture, no-live-delete, restore, and privacy queue hashes/checks.

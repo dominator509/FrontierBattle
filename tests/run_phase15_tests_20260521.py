@@ -280,6 +280,8 @@ for term in [
     "resync_snapshot_hash_mismatch",
     "deployed_relay_matchmaking_required_for_production",
     "settlementAuthority: false",
+    "computePhase15TransportSimulationReportHash",
+    "reportHash",
 ]:
     assert term in transport_sim, f"transport simulation harness missing term: {term}"
 transport_replay_handoff = (ROOT / "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts").read_text(encoding="utf-8")
@@ -294,6 +296,8 @@ for term in [
     "source_report_not_passed",
     "source_report_claims_canonical_authority",
     "settlementAuthority: false",
+    "computePhase15TransportReplayStorageHandoffReportHash",
+    "reportHash",
 ]:
     assert term in transport_replay_handoff, f"transport replay storage handoff missing term: {term}"
 godot_websocket_transport = (ROOT / "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd").read_text(encoding="utf-8")

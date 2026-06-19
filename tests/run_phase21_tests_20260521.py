@@ -2433,6 +2433,8 @@ for term in [
     'ruleset_hash_mismatch',
     'resync_snapshot_hash_mismatch',
     'deployed_relay_matchmaking_required_for_production',
+    'computePhase15TransportSimulationReportHash',
+    'reportHash',
 ]:
     assert term in transport_sim, f'Phase 15 transport simulation missing term: {term}'
 
@@ -2447,6 +2449,8 @@ for term in [
     'transport_replay_hashes_bound',
     'source_report_not_passed',
     'source_report_claims_canonical_authority',
+    'computePhase15TransportReplayStorageHandoffReportHash',
+    'reportHash',
 ]:
     assert term in transport_replay_handoff, f'Phase 15 transport replay handoff missing term: {term}'
 

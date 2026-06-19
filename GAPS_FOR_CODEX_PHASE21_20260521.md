@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 15 Transport Evidence Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 15 transport simulation and transport replay-storage handoff reports for passed/ready, blocked, and failed local paths.
+- Extended Vitest plus Phase 15/21 static validation so transport reports prove their self-hash and tampered blockers produce different hashes while preserving existing `matrixHash`, `handoffHash`, `sourceReportHash`, command-log, transcript, replay-evidence, archive-item, local signature, reconnect, packet-loss, desync-repair, and non-canonical authority checks.
+- Remaining evidence gap after this pass: deployed relay/matchmaking, deployed replay archive storage, hosted validator replay service, live PvP transport telemetry, production anti-fraud/risk feeds, settlement execution, production monitoring, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Retention/Screenshot/Restore Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 18 retention job, screenshot permission, and telemetry restore drill reports for ready/passed, blocked, and failed local paths.

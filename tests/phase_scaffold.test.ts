@@ -215,12 +215,14 @@ import {
   computePhase15TransportResyncSnapshotHash,
   computePhase15TransportSessionConfigHash,
   computePhase15TransportSimulationCaseHash,
+  computePhase15TransportSimulationReportHash,
   evaluatePhase15TransportSimulationMatrix,
   parsePhase15TransportSimulationMatrix,
   runPhase15TransportSimulationCli,
 } from "../networking/transport/phase15_transport_simulation_harness_20260606";
 import {
   buildPhase15TransportReplayStorageHandoff,
+  computePhase15TransportReplayStorageHandoffReportHash,
   runPhase15TransportReplayStorageHandoffCli,
 } from "../networking/transport/phase15_transport_replay_storage_handoff_cli_20260608";
 import {
@@ -11982,6 +11984,8 @@ describe("Phase scaffold authority boundaries", () => {
       blockedCaseCount: 0,
       blockers: [],
     });
+    expect(report.reportHash).toBe(computePhase15TransportSimulationReportHash(report));
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.coveredCapabilities).toEqual([
       "command_signature_verification",
       "desync_repair_simulation",
@@ -12074,7 +12078,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("passed");
+    expect(cliReport.reportHash).toBe(computePhase15TransportSimulationReportHash(cliReport));
     expect(stdout).toContain("phase15.transport_simulation_report.v1");
+    expect(stdout).toContain("reportHash");
   });
 
   it("blocks Phase 15 transport simulation when capabilities or authority boundaries are missing", () => {
@@ -12104,6 +12110,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase15TransportSimulationReportHash(blocked));
+    expect(
+      computePhase15TransportSimulationReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "transport_extra_blocker"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toContain("matrix_claims_canonical_authority");
     expect(blocked.blockers).toContain("matrix_policy_allows_client_settlement");
     expect(blocked.blockers).toContain("matrix_policy_missing_packet_loss_simulation");
@@ -12205,6 +12218,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(handoff));
     expect(handoff.checks).toEqual(
       expect.arrayContaining([
         "transport_replay_archive_items_built",
@@ -12252,6 +12266,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(handoff.status).toBe("blocked");
+    expect(handoff.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(handoff));
+    expect(
+      computePhase15TransportReplayStorageHandoffReportHash({
+        ...handoff,
+        blockers: [...handoff.blockers, "transport_replay_extra_blocker"],
+      }),
+    ).not.toBe(handoff.reportHash);
     expect(handoff.blockers).toContain("source_report_not_passed");
     expect(handoff.blockers).toContain("source_report_claims_canonical_authority");
     expect(handoff.blockers).toContain("coop_latency_reconnect_replay:command_log_hash_invalid");
@@ -12280,6 +12301,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(persisted.schemaVersion).toBe("phase15.transport_replay_storage_handoff.v1");
       expect(persisted.authority).toBe("non_canonical_transport_replay_storage_handoff");
       expect(persisted.archiveItemCount).toBe(4);
+      expect(cliReport.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(cliReport));
+      expect(persisted.reportHash).toBe(cliReport.reportHash);
       expect(persisted.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
