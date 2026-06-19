@@ -676,7 +676,7 @@ contract RegistryLifecycleTest is Test {
     function testFuzzInvalidProposalMutationDoesNotMutateRecords(uint8 invalidProposalKind)
         public
     {
-        uint8 invalidKind = uint8(bound(uint256(invalidProposalKind), 0, 9));
+        uint8 invalidKind = uint8(bound(uint256(invalidProposalKind), 0, 11));
         bytes32 targetRecordId = keccak256("proposal-atomic-target");
         bytes32 manifestHash = keccak256("proposal-atomic-manifest");
         uint64 opensAt = uint64(block.timestamp);
@@ -775,6 +775,24 @@ contract RegistryLifecycleTest is Test {
             _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
             assertFalse(proposals.hasVoted(expectedProposalId, voter));
         } else if (invalidKind == 7) {
+            closesAt = uint64(block.timestamp + 1 days);
+            expectedProposalId =
+                proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+            CanonicalTypes.ProposalRecord memory beforeRecord =
+                proposals.getProposal(expectedProposalId);
+
+            vm.warp(uint256(closesAt) + 1);
+            vm.prank(voter);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    GovernanceProposalRegistry.VotingClosed.selector, expectedProposalId
+                )
+            );
+            proposals.castSignalVote(expectedProposalId, true, 1);
+
+            _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
+            assertFalse(proposals.hasVoted(expectedProposalId, voter));
+        } else if (invalidKind == 8) {
             expectedProposalId =
                 proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
             CanonicalTypes.ProposalRecord memory beforeRecord =
@@ -785,7 +803,7 @@ contract RegistryLifecycleTest is Test {
             proposals.setProposalStatus(expectedProposalId, CanonicalTypes.CanonStatus.Validated);
 
             _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
-        } else if (invalidKind == 8) {
+        } else if (invalidKind == 9) {
             bytes32 missingProposalId = keccak256(abi.encode("missing-status-proposal", invalidKind));
             vm.expectRevert(
                 abi.encodeWithSelector(
@@ -794,7 +812,7 @@ contract RegistryLifecycleTest is Test {
             );
             proposals.setProposalStatus(missingProposalId, CanonicalTypes.CanonStatus.Validated);
             assertFalse(proposals.proposalExists(missingProposalId));
-        } else {
+        } else if (invalidKind == 10) {
             expectedProposalId =
                 proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
             CanonicalTypes.ProposalRecord memory beforeRecord =
@@ -807,6 +825,13 @@ contract RegistryLifecycleTest is Test {
 
             _assertProposalRecordUnchanged(beforeRecord, proposals.getProposal(expectedProposalId));
             assertFalse(proposals.hasVoted(expectedProposalId, voter));
+        } else {
+            proposals.setPaused(true);
+
+            vm.expectRevert(UniverseAccess.Paused.selector);
+            proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+
+            assertFalse(proposals.proposalExists(expectedProposalId));
         }
     }
 

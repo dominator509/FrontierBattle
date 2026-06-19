@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Proposal Window And Pause Atomicity Fuzz Coverage
+
+- Extended `testFuzzInvalidProposalMutationDoesNotMutateRecords` with after-window voting and paused `createProposal` cases so late votes do not mutate proposal/vote state and paused proposal creation does not create a proposal record.
+- Extended Phase 07 and Phase 21 static validators so release gates require the after-window `VotingClosed` path, paused proposal creation, unchanged proposal assertions, and non-creation proof.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal Governor/Timelock design review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Unknown Registry Kind Guard Coverage
 
 - Hardened `CanonManifestRegistry.registerCanonRecord` and `TitleRegistry.createTitle` so `ContentKind.Unknown` and `TitleKind.Unknown` sentinel values cannot become canonical manifest records or title records.

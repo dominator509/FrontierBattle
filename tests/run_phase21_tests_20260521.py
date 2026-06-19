@@ -1204,7 +1204,10 @@ for term in [
     'AlreadyVoted',
     'VotingClosed',
     'ZeroVoteWeight',
+    'vm.warp(uint256(closesAt) + 1)',
+    'proposals.setPaused(true)',
     '_assertProposalRecordUnchanged',
+    'assertFalse(proposals.proposalExists(expectedProposalId))',
     'assertFalse(proposals.hasVoted(expectedProposalId, voter))',
 ]:
     assert term in registry_lifecycle_tests, f'RegistryLifecycle proposal mutation atomicity test missing term: {term}'

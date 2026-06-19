@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Proposal Window And Pause Atomicity Fuzz Coverage
+
+- Extended Foundry fuzz coverage proving after-window proposal votes and paused proposal creation revert without mutating proposal/vote state or creating proposal records.
+- Extended Phase 07/21 validation markers for after-window `VotingClosed`, paused proposal creation, unchanged proposal assertions, and non-creation proof while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Unknown Registry Kind Guard Coverage
 
 - Hardened canonical manifest and title creation contracts so `ContentKind.Unknown` and `TitleKind.Unknown` sentinels cannot be persisted as official records.
