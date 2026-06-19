@@ -35,6 +35,7 @@ backend = [
     "telemetry/backend/phase18_crash_grouping_service_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts",
+    "telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
@@ -153,6 +154,20 @@ for marker in [
     "reportHash",
 ]:
     assert marker in admin_dashboard_cli, f"telemetry admin dashboard CLI missing marker {marker}"
+
+store_admin_dashboard_cli = (ROOT / "telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_store_admin_dashboard_report.v1",
+    "non_canonical_local_telemetry_store_admin_dashboard_report",
+    "telemetry_store_admin_records_loaded",
+    "telemetry_store_admin_grouped_crashes_built",
+    "telemetry_store_admin_raw_messages_suppressed",
+    "hosted_production_admin_ui",
+    "real_symbol_upload_and_symbolication",
+    "computePhase18TelemetryStoreAdminDashboardReportHash",
+    "reportHash",
+]:
+    assert marker in store_admin_dashboard_cli, f"telemetry store admin dashboard CLI missing marker {marker}"
 
 admin_dashboard_fixture = (ROOT / "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json").read_text(encoding="utf-8")
 for marker in [

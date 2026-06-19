@@ -92,6 +92,7 @@ required = [
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts',
+    'telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts',
     'telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts',
     'telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
@@ -2501,6 +2502,20 @@ for term in [
     'reportHash',
 ]:
     assert term in admin_dashboard_cli, f'Phase 18 admin dashboard CLI missing term: {term}'
+
+telemetry_store_admin_dashboard = (ROOT / 'telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_store_admin_dashboard_report.v1',
+    'non_canonical_local_telemetry_store_admin_dashboard_report',
+    'telemetry_store_admin_records_loaded',
+    'telemetry_store_admin_grouped_crashes_built',
+    'telemetry_store_admin_raw_messages_suppressed',
+    'hosted_production_admin_ui',
+    'real_symbol_upload_and_symbolication',
+    'computePhase18TelemetryStoreAdminDashboardReportHash',
+    'reportHash',
+]:
+    assert term in telemetry_store_admin_dashboard, f'Phase 18 telemetry store admin dashboard missing term: {term}'
 
 admin_dashboard_model = (ROOT / 'telemetry/backend/phase18_admin_dashboard_model_20260521.ts').read_text(encoding='utf-8').lower()
 for term in [

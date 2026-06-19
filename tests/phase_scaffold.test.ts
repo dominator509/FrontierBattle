@@ -312,6 +312,7 @@ import {
   computePhase18TelemetrySymbolArtifactHash,
   computePhase18TelemetrySymbolSourceMapHash,
   isPhase18TelemetryAdminDashboardCanonicalAuthority,
+  type Phase18TelemetrySymbolArtifact,
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import {
   buildPhase18AdminDashboardCliReport,
@@ -320,6 +321,11 @@ import {
   runPhase18AdminDashboardCli,
   type Phase18AdminDashboardFixture,
 } from "../telemetry/backend/phase18_admin_dashboard_cli_20260608";
+import {
+  buildPhase18TelemetryStoreAdminDashboardReport,
+  computePhase18TelemetryStoreAdminDashboardReportHash,
+  runPhase18TelemetryStoreAdminDashboardCli,
+} from "../telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619";
 import {
   computePhase18CrashSymbolEvidenceReportHash,
   computePhase18CrashSymbolSourceMapBundleHash,
@@ -17429,6 +17435,159 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("failed");
     expect(report.blockers).toContain("telemetry_store_retention_failed:telemetry_store_retention_store_path_missing");
     expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+    expect(readCount).toBe(0);
+  });
+
+  it("builds a Phase 18 telemetry store admin dashboard from local JSONL records", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-admin-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Local admin dashboard diagnostic remains hidden.",
+        context: {
+          on_chain: false,
+          report_id: "store-admin-report-a",
+          submitter_hash: "userhash:admin-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+          canon_manifest_hash: "sha256:" + "a".repeat(64),
+          gui_manifest_hash: "sha256:" + "b".repeat(64),
+          normalized_stack: "network/session/replay",
+        },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const symbolBase: Phase18TelemetrySymbolArtifact = {
+        appVersion: "0.0.0-phase21",
+        platform: "windows-dev",
+        uploaded: true,
+        artifactHash: "sha256:" + "0".repeat(64),
+      };
+      const sourceMapHash = computePhase18TelemetrySymbolSourceMapHash(symbolBase);
+      const symbolWithSource = { ...symbolBase, sourceMapHash };
+      const symbolArtifacts: Phase18TelemetrySymbolArtifact[] = [
+        { ...symbolWithSource, artifactHash: computePhase18TelemetrySymbolArtifactHash(symbolWithSource) },
+      ];
+
+      const report = await buildPhase18TelemetryStoreAdminDashboardReport({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+        symbolArtifacts,
+        privacyRequests: [
+          {
+            requestId: "privacy-store-admin-export-1",
+            requestType: "export",
+            subjectHash: "userhash:admin-subject",
+            status: "ready_for_processing",
+          },
+        ],
+      });
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_admin_dashboard_report.v1",
+        authority: "non_canonical_local_telemetry_store_admin_dashboard_report",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "ready_for_local_admin_review",
+        storeRecordCount: 1,
+        acceptedRecordCount: 1,
+        groupedCrashCount: 1,
+        visibleGroupCount: 1,
+        uploadedSymbolArtifactCount: 1,
+        privacyReadyCount: 1,
+        rawMessagesVisible: false,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
+      expect(report.dashboardHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_admin_records_loaded",
+          "telemetry_store_admin_record_hashes_verified",
+          "telemetry_store_admin_records_accepted_by_privacy_gate",
+          "telemetry_store_admin_grouped_crashes_built",
+          "telemetry_store_admin_visible_groups_ready",
+          "telemetry_store_admin_raw_messages_suppressed",
+        ]),
+      );
+      expect(JSON.stringify(report.dashboardView)).not.toContain("Local admin dashboard diagnostic remains hidden.");
+      expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks unsafe Phase 18 telemetry store admin dashboard access and missing symbols", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-admin-blocked-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Blocked admin dashboard diagnostic.",
+        context: {
+          on_chain: false,
+          report_id: "store-admin-blocked-a",
+          submitter_hash: "userhash:blocked-admin-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+        },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await buildPhase18TelemetryStoreAdminDashboardReport({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+        accessPolicy: {
+          viewerRole: "public",
+          allowedClassifications: ["ENGINE_CRASH"],
+          allowRawMessages: true,
+          allowAttachmentMetadata: false,
+          allowPrivacyRequestActions: false,
+        },
+      });
+
+      expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
+      expect(report.dashboardHash).toBeUndefined();
+      expect(report.blockers).toEqual(
+        expect.arrayContaining([
+          "admin_dashboard_public_role_forbidden",
+          "admin_dashboard_raw_messages_forbidden",
+          "admin_dashboard_symbol_artifact_missing:0.0.0-phase21",
+        ]),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store admin dashboard before reads when store config is missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStoreAdminDashboardCli(["--generated-at", "1780200000"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("telemetry_store_admin_dashboard_failed:telemetry_store_admin_store_path_missing");
+    expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
     expect(readCount).toBe(0);
   });
 

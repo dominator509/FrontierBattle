@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 18 Telemetry Store Admin Dashboard
+
+- Added a non-canonical local telemetry store admin dashboard CLI that reads verified ingest JSONL, groups persisted reports, feeds the existing role-scoped admin dashboard model, and binds deterministic `reportHash` / `dashboardHash` evidence.
+- Wired `telemetry:store-admin-dashboard`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, hosted production admin UI, production identity/role provider integration, real symbolication, live privacy logs, retention execution, and legal/privacy/security approval as external evidence gaps.
+
 ## 2026-06-19 - Phase 18 Telemetry Store Retention Operation
 
 - Added a non-canonical local telemetry store retention operation CLI that reads verified ingest JSONL, applies the Phase 18 raw-report retention cutoff, removes expired local records, emits retention actions/tombstones, and binds deterministic `reportHash` / `retentionOperationHash` evidence.
