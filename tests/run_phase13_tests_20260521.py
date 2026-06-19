@@ -322,7 +322,10 @@ for phrase in [
     "onlyGovernance",
     "whenNotPaused",
     "TimelockNotExpired",
+    "TimelockNotFuture",
+    "ProposalNotApproved",
     "ProposalNotTimelocked",
+    "ProtectedLifecycleStatus",
 ]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
@@ -331,10 +334,15 @@ for phrase in [
     "Phase13GovernanceProposalRegistryTest",
     "testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock",
     "testFuzzPhase13ActivationRequiresTimelockExpiry",
+    "testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions",
+    "testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay",
     "testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation",
     "UniverseAccess.NotGovernance.selector",
     "UniverseAccess.Paused.selector",
     "TimelockNotExpired.selector",
+    "TimelockNotFuture.selector",
+    "ProposalNotApproved.selector",
+    "ProtectedLifecycleStatus.selector",
 ]:
     assert phrase in contract_tests, f"Phase 13 governance registry test missing: {phrase}"
 

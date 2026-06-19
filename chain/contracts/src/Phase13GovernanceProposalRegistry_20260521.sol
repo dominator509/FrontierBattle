@@ -20,7 +20,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
 
     error TimelockNotScheduled();
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
+    error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
+    error ProposalNotApproved();
     error ProposalNotTimelocked();
+    error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
 
     modifier onlyExisting(bytes32 proposalId) {
         require(exists[proposalId], "PHASE13_PROPOSAL_NOT_FOUND");
@@ -66,6 +69,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
         bytes32 reasonHash
     ) external onlyGovernance onlyExisting(proposalId) {
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked
+                || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Active
+        ) {
+            revert ProtectedLifecycleStatus(newStatus);
+        }
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = newStatus;
         emit ProposalStatusChanged(proposalId, oldStatus, newStatus, reasonHash);
@@ -77,6 +86,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         whenNotPaused
         onlyExisting(proposalId)
     {
+        if (proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Approved) {
+            revert ProposalNotApproved();
+        }
+        // forge-lint: disable-next-line(block-timestamp)
+        if (timelockEndsAt <= block.timestamp) revert TimelockNotFuture(block.timestamp, timelockEndsAt);
+
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked;
         proposals[proposalId].timelockEndsAt = timelockEndsAt;

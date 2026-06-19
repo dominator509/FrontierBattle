@@ -56,6 +56,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelocked.selector);
         registry.activate(proposalId);
 
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approved-for-timelock")
+        );
         uint64 delay = uint64(bound(uint256(delaySeed), 1, 30 days));
         uint64 timelockEndsAt = uint64(block.timestamp) + delay;
         registry.scheduleTimelock(proposalId, timelockEndsAt);
@@ -76,6 +81,66 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             _statusAndTimelock(proposalId);
         assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active));
         assertEq(storedTimelockEndsAt, timelockEndsAt);
+    }
+
+    function testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions(uint8 statusSeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("protected-status");
+        Phase13GovernanceTypes_20260521.ProposalStatus protectedStatus = statusSeed % 2 == 0
+            ? Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked
+            : Phase13GovernanceTypes_20260521.ProposalStatus.Active;
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProtectedLifecycleStatus.selector,
+                protectedStatus
+            )
+        );
+        registry.markStatus(proposalId, protectedStatus, keccak256("protected-bypass"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay(uint64 offsetSeed) public {
+        bytes32 proposalId = _submitProposal("timelock-schedule-guard");
+        uint64 blockedTimelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(offsetSeed), 1, 30 days));
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ProposalNotApproved.selector);
+        registry.scheduleTimelock(proposalId, blockedTimelockEndsAt);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterUnapproved, uint64 timelockAfterUnapproved) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterUnapproved), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+        assertEq(timelockAfterUnapproved, 0);
+
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approved-for-delay-check")
+        );
+
+        uint64 currentTimestamp = uint64(block.timestamp);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.TimelockNotFuture.selector,
+                block.timestamp,
+                currentTimestamp
+            )
+        );
+        registry.scheduleTimelock(proposalId, currentTimestamp);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterCurrentDelay, uint64 timelockAfterCurrentDelay) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterCurrentDelay), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        assertEq(timelockAfterCurrentDelay, 0);
     }
 
     function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {

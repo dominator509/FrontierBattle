@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Governance Timelock State-Machine Hardening
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521` so `markStatus` can no longer set protected `Timelocked` or `Active` statuses directly, preventing governance from bypassing the dedicated timelock scheduling and activation functions.
+- Hardened `scheduleTimelock` so only approved proposals can enter timelock and the timelock end must be in the future.
+- Added Foundry fuzz coverage proving protected-status bypass attempts, unapproved timelock scheduling, and current/past timelock scheduling do not mutate proposal state; Phase 13/21 validators now require these markers.
+- Remaining evidence gap after this pass: this hardens the local bootstrap scaffold state machine only. Audited Governor/Timelock design, final quorum/threshold/legal review, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Governance Executor And Timelock Hardening
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521` to use the shared bootstrap `UniverseAccess` guard so status mutation, timelock scheduling, and activation require governance execution, while proposal submission, timelock scheduling, and activation respect pause state.

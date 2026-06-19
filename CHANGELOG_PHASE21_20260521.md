@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Governance Timelock State-Machine Hardening
+
+- Blocked direct `Timelocked`/`Active` status writes in the Phase 13 governance proposal registry so activation must flow through the dedicated timelock and activation functions.
+- Required approved proposals and future timelock timestamps before scheduling timelock, with Foundry fuzz and Phase 13/21 validation coverage while keeping audited Governor/Timelock design, external audit, production custody, on-chain activation, signed exports, and release approval external.
+
 ## 2026-06-19 - Phase 13 Governance Executor And Timelock Hardening
 
 - Hardened the Phase 13 governance proposal registry scaffold with shared bootstrap governance/guardian access control, pause guards, and timelock-expiry enforcement before activation.

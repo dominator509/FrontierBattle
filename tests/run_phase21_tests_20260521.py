@@ -997,7 +997,10 @@ for term in [
     'onlyGovernance',
     'whenNotPaused',
     'TimelockNotExpired',
+    'TimelockNotFuture',
+    'ProposalNotApproved',
     'ProposalNotTimelocked',
+    'ProtectedLifecycleStatus',
 ]:
     assert term in phase13_governance_registry, f'Phase 13 governance registry hardening missing term: {term}'
 
@@ -1005,10 +1008,15 @@ phase13_governance_registry_tests = (ROOT / 'chain/contracts/test/Phase13Governa
 for term in [
     'testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock',
     'testFuzzPhase13ActivationRequiresTimelockExpiry',
+    'testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions',
+    'testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay',
     'testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation',
     'UniverseAccess.NotGovernance.selector',
     'UniverseAccess.Paused.selector',
     'TimelockNotExpired.selector',
+    'TimelockNotFuture.selector',
+    'ProposalNotApproved.selector',
+    'ProtectedLifecycleStatus.selector',
 ]:
     assert term in phase13_governance_registry_tests, f'Phase 13 governance registry hardening test missing term: {term}'
 
