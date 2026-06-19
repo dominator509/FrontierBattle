@@ -903,6 +903,60 @@ contract SettlementRegistryTest is Test {
         assertEq(titles.getTitle(titleId).owner, nextOwner);
     }
 
+    function testFuzzPausedSettlementDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-paused-starting-credit"),
+            new uint256[](1),
+            "atomic-paused-starting-credit"
+        );
+        CanonicalTypes.SettlementRecord memory beforeRecord =
+            settlements.getSettlement(recordedSettlementId);
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory pausedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-paused-credit");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        SettlementRegistry.SettlementInput memory pausedInput = _input(
+            _finalBalanceRoot(pausedDeltas, startingBalances),
+            "atomic-paused"
+        );
+        pausedInput.sessionId =
+            keccak256(abi.encode("atomic-paused-session", startingCredit, attemptedCredit));
+        bytes32 pausedSettlementId = settlements.computeSettlementId(pausedInput);
+
+        vm.prank(GUARDIAN);
+        settlements.setPaused(true);
+        vm.prank(VALIDATOR);
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        settlements.recordSettlement(pausedInput, pausedDeltas);
+
+        assertTrue(settlements.paused());
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertTrue(settlements.sessionSettled(beforeRecord.sessionId));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, ALICE));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, BOB));
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(recordedSettlementId));
+        assertFalse(settlements.settlementExists(pausedSettlementId));
+        assertFalse(settlements.sessionSettled(pausedInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(pausedSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(pausedSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+    }
+
     function testSettlementPauseBlocksRecordingAndTitleSettlementTransfer() public {
         CanonicalTypes.BalanceDelta[] memory deltas = _singleCreditDelta(ALICE, 10, "paused");
         SettlementRegistry.SettlementInput memory input =

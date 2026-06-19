@@ -125,6 +125,18 @@ for term in [
     assert term in settlement_tests, f"SettlementRegistry tests missing underflow atomicity term {term}"
 
 for term in [
+    "testFuzzPausedSettlementDoesNotMutateSettlementState",
+    "UniverseAccess.Paused.selector",
+    "settlements.setPaused(true)",
+    "assertTrue(settlements.paused())",
+    "assertFalse(settlements.settlementExists(pausedSettlementId))",
+    "assertFalse(settlements.sessionSettled(pausedInput.sessionId))",
+    "assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)",
+    "_assertSettlementRecordUnchanged",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing pause atomicity term {term}"
+
+for term in [
     "testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState",
     "NotSettlementOperatorOrGovernance",
     "NotTransferable",
