@@ -17,6 +17,7 @@ export interface Phase21SignedArtifactEvidenceCliReport {
   schemaVersion: "phase21.signed_artifact_evidence_cli.v1";
   authority: "non_canonical_signed_artifact_evidence_cli";
   canonicalAuthority: false;
+  reportHash: string;
   status: "ready_for_signature_review" | "blocked" | "failed";
   evidencePath?: string;
   releaseManifestPath?: string;
@@ -111,6 +112,13 @@ export async function buildPhase21SignedArtifactEvidenceCliReport(
   }
 }
 
+export function computePhase21SignedArtifactEvidenceCliReportHash(
+  report: Phase21SignedArtifactEvidenceCliReport | Omit<Phase21SignedArtifactEvidenceCliReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21SignedArtifactEvidenceCliReport;
+  return sha256Text(stableJson(payload));
+}
+
 function bindEvidenceToReleaseManifest(
   evidence: Phase21SignedArtifactEvidenceInput,
   releaseManifestText: string,
@@ -196,7 +204,7 @@ function baseReport(
   warnings: string[],
   artifactCount: number,
 ): Phase21SignedArtifactEvidenceCliReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.signed_artifact_evidence_cli.v1",
     authority: "non_canonical_signed_artifact_evidence_cli",
     canonicalAuthority: false,
@@ -208,6 +216,15 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizeReport(
+  report: Omit<Phase21SignedArtifactEvidenceCliReport, "reportHash">,
+): Phase21SignedArtifactEvidenceCliReport {
+  return {
+    ...report,
+    reportHash: computePhase21SignedArtifactEvidenceCliReportHash(report),
   };
 }
 
@@ -248,6 +265,20 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 
 function sha256Text(text: string): string {
   return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+  );
 }
 
 function messageFromError(error: unknown): string {

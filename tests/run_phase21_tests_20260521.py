@@ -1190,6 +1190,8 @@ for term in [
     'signed_artifact_evidence_bound_to_release_manifest',
     'release_evidence_hash_mismatch_with_release_manifest',
     'release_evidence_not_in_release_manifest',
+    'reportHash',
+    'computePhase21SignedArtifactEvidenceCliReportHash',
 ]:
     assert term in signed_artifacts_cli, f'Phase 21 signed artifact CLI missing release manifest binding term: {term}'
 

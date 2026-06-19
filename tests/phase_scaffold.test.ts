@@ -521,6 +521,7 @@ import {
 } from "../tools/release/phase21_signed_artifact_evidence_gate_20260526";
 import {
   buildPhase21SignedArtifactEvidenceCliReport,
+  computePhase21SignedArtifactEvidenceCliReportHash,
   runPhase21SignedArtifactEvidenceCli,
 } from "../tools/release/phase21_signed_artifact_evidence_cli_20260605";
 import {
@@ -20018,6 +20019,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["signed_artifact_evidence_path_missing"]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -20100,9 +20102,18 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_signature_review");
       expect(report.artifactCount).toBe(8);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
+      expect(
+        computePhase21SignedArtifactEvidenceCliReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_signed_artifact_cli_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.readiness.checks).toContain("signed_artifacts_ready_for_review");
       expect(persisted).toContain("phase21.signed_artifact_evidence_cli.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -20187,6 +20198,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest:web");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
   });
 
   it("blocks signed artifact evidence CLI when release evidence refs drift from the release manifest", async () => {
@@ -20270,6 +20282,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain(
       "release_evidence_hash_mismatch_with_release_manifest:phase19_local_security_evidence:phase19-local-security-evidence-20260606",
     );
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
     expect(report.checks).not.toContain("signed_artifact_evidence_bound_to_release_manifest");
   });
 
