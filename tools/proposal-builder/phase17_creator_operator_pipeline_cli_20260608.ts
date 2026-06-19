@@ -6,8 +6,12 @@ import {
   runPhase17CreatorManifestSignCli,
   type Phase17CreatorManifestSignReport,
 } from "./phase17_creator_manifest_sign_cli_20260608";
-import type { Phase17CreatorSubmissionBundleReport } from "./phase17_creator_submission_bundle_cli_20260608";
-import { runPhase17CreatorSubmissionBundleCli } from "./phase17_creator_submission_bundle_cli_20260608";
+import {
+  computePhase17CreatorSubmissionBundleReportHash,
+  runPhase17CreatorSubmissionBundleCli,
+  type Phase17CreatorSubmissionBundleReport,
+} from "./phase17_creator_submission_bundle_cli_20260608";
+import { stableHashJson } from "./phase17_content_packager_20260521";
 import { PHASE17_ASSET_IMPORT_FIXTURE_PATH } from "../editor/phase17_asset_import_transcode_cli_20260608";
 
 export interface Phase17CreatorOperatorPipelineReport {
@@ -37,6 +41,7 @@ export interface Phase17CreatorOperatorPipelineReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
 }
 
 interface Phase17CreatorOperatorPipelineInput {
@@ -97,6 +102,22 @@ export interface Phase17CreatorOperatorPipelineIo {
   stdout(text: string): void;
   stderr(text: string): void;
   env: Record<string, string | undefined>;
+}
+
+export function computePhase17CreatorOperatorPipelineReportHash(
+  report: Phase17CreatorOperatorPipelineReport,
+): string {
+  const { reportHash: _reportHash, ...reportWithoutHash } = report;
+  return `sha256:${stableHashJson(reportWithoutHash)}`;
+}
+
+function finalizePhase17CreatorOperatorPipelineReport(
+  report: Phase17CreatorOperatorPipelineReport,
+): Phase17CreatorOperatorPipelineReport {
+  return {
+    ...report,
+    reportHash: computePhase17CreatorOperatorPipelineReportHash(report),
+  };
 }
 
 export async function buildPhase17CreatorOperatorPipelineReport(
@@ -292,7 +313,7 @@ function baseReport(
   submissionBundle?: Phase17CreatorSubmissionBundleReport,
   manifestSignature?: Phase17CreatorManifestSignReport,
 ): Phase17CreatorOperatorPipelineReport {
-  return {
+  return finalizePhase17CreatorOperatorPipelineReport({
     schemaVersion: "phase17.creator_operator_pipeline.v1",
     authority: "non_canonical_creator_operator_pipeline",
     canonicalAuthority: false,
@@ -313,7 +334,9 @@ function baseReport(
     },
     submissionBundle,
     manifestSignature,
-    submissionBundleHash: submissionBundle?.bundleHash,
+    submissionBundleHash:
+      submissionBundle?.bundleHash ??
+      (submissionBundle ? computePhase17CreatorSubmissionBundleReportHash(submissionBundle) : undefined),
     creatorManifestSignatureHash:
       manifestSignature?.signatureArtifact?.signaturePayloadHash ??
       manifestSignature?.signatureArtifact?.signatureBase64,
@@ -326,7 +349,8 @@ function baseReport(
     blockers: [...new Set(blockers)],
     warnings: [...new Set(warnings)],
     checks: [...new Set(checks)],
-  };
+    reportHash: "",
+  });
 }
 
 function parseArgs(

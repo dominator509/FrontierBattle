@@ -690,8 +690,14 @@ import {
   computePhase17CreatorManifestSignReportHash,
   runPhase17CreatorManifestSignCli,
 } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
-import { runPhase17CreatorOperatorPipelineCli } from "../tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608";
-import { runPhase17CreatorSubmissionBundleCli } from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
+import {
+  computePhase17CreatorOperatorPipelineReportHash,
+  runPhase17CreatorOperatorPipelineCli,
+} from "../tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608";
+import {
+  computePhase17CreatorSubmissionBundleReportHash,
+  runPhase17CreatorSubmissionBundleCli,
+} from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
 import {
   evaluatePhase17AssetImportFixture,
   parsePhase17AssetImportFixture,
@@ -6926,6 +6932,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.checks).toContain("creator_submission_governance_handoff_bound");
       expect(report.externalBoundaries).toContain("marketplace_revenue_and_live_publishing_remain_external");
       expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
+      expect(computePhase17CreatorSubmissionBundleReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase17.creator_submission_bundle.v1");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -6950,6 +6963,37 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.authority).toBe("non_canonical_creator_portal_submission_bundle");
     expect(report.canonicalAuthority).toBe(false);
     expect(report.marketplaceAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
+  });
+
+  it("self-hashes failed Phase 17 creator submission bundle reports", async () => {
+    const report = await runPhase17CreatorSubmissionBundleCli(
+      [
+        "--content-pack",
+        "pack.json",
+        "--manifest",
+        "manifest.json",
+        "--asset-manifest",
+        "asset-manifest.json",
+        "--validation-report",
+        "validation-report.json",
+        "--asset-import-fixture",
+        "asset-import.json",
+      ],
+      {
+        readText: async () => {
+          throw new Error("fixture_read_failed");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("creator_submission_bundle_failed:fixture_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
   });
 
   it("runs Phase 17 creator operator pipeline through submission bundle and operator boundary checks", async () => {
@@ -7052,6 +7096,13 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(report.submissionBundle?.status).toBe("ready_for_operator_review");
       expect(report.submissionBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.submissionBundle?.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.submissionBundleHash).toBe(report.submissionBundle?.bundleHash);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
+      expect(computePhase17CreatorOperatorPipelineReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
       expect(report.submissionBundle?.assetImportFixturePath).toBe(PHASE17_ASSET_IMPORT_FIXTURE_PATH);
       expect(report.checks).toContain("creator_operator_pipeline_submission_bundle_stage_executed");
       expect(report.checks).toContain("creator_operator_pipeline_ready_for_operator_review");
@@ -7060,6 +7111,8 @@ describe("Phase scaffold authority boundaries", () => {
         submissionBundlePath: submissionBundleOutPath,
         contentReportPath: contentReportOutPath,
       });
+      const persistedPipelineReport = JSON.parse(await readFile(pipelineOutPath, "utf8"));
+      expect(persistedPipelineReport.reportHash).toBe(report.reportHash);
       expect(await readFile(pipelineOutPath, "utf8")).toContain("phase17.creator_operator_pipeline.v1");
       expect(await readFile(submissionBundleOutPath, "utf8")).toContain("phase17.creator_submission_bundle.v1");
       expect(await readFile(contentReportOutPath, "utf8")).toContain("phase17.creator_content_cli.v1");
@@ -7086,6 +7139,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.authority).toBe("non_canonical_creator_operator_pipeline");
     expect(report.canonicalAuthority).toBe(false);
     expect(report.marketplaceAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
   });
 
   it("runs Phase 17 creator operator pipeline with local Ed25519 manifest signature", async () => {
@@ -7200,6 +7255,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.outputs.signaturePath).toBe(signatureOutPath);
       expect(report.checks).toContain("creator_operator_pipeline_manifest_signature_stage_executed");
       expect(report.checks).toContain("creator_operator_pipeline_manifest_signature_ready");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
       expect(report.manifestSignature?.privateKeyPathRedacted).toBe("<external-key:creator-test-private.pem>");
       expect(report.manifestSignature?.publicKeyPathRedacted).toBe("<external-key:creator-test-public.pem>");
       expect((await readFile(signatureOutPath, "utf8")).trim()).toBe(report.manifestSignature?.signatureArtifact?.signatureBase64);

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 17 Creator Submission Pipeline Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator submission bundle reports and Phase 17 creator operator pipeline reports.
+- Extended Vitest plus Phase 17/21 static validation so ready, blocked, failed, signed, persisted-output, and tampered creator submission/operator evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation, non-marketplace local operator boundaries.
+- Remaining evidence gap: live creator portal, production identity/wallet custody, moderation/legal/IP review, unsafe-content scan approval, durable CAS/storage, managed signing keys, governance submission/on-chain activation/indexer confirmation, marketplace/revenue activation, platform review, signed exports, and external legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 17 Creator Governance Evidence Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator governance handoff reports and Phase 17 creator manifest signing reports.

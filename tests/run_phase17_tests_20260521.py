@@ -21,6 +21,7 @@ required = [
     "tools/content-validator/phase17_creator_content_cli_20260606.ts",
     "tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts",
     "tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts",
+    "tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608.ts",
     "tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts",
     f"tools/proposal-builder/phase17_content_packager_{DATE}.ts",
     f"tools/proposal-builder/phase17_governance_submission_adapter_{DATE}.ts",
@@ -185,6 +186,8 @@ for phrase in [
     "creator_submission_governance_handoff_bound",
     "creator_submission_preserves_non_canonical_boundary",
     "creator_submission_marketplace_live_publishing_external",
+    "computePhase17CreatorSubmissionBundleReportHash",
+    "reportHash",
     "creator_content_report_not_ready",
     "creator_asset_import_report_not_passed",
     "creator_governance_handoff_not_ready",
@@ -200,6 +203,28 @@ for phrase in [
     "marketplaceAuthority: false",
 ]:
     assert phrase in creator_submission_bundle_cli, f"creator submission bundle CLI missing {phrase}"
+creator_operator_pipeline_cli = (ROOT / "tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608.ts").read_text(encoding="utf-8")
+for phrase in [
+    "phase17.creator_operator_pipeline.v1",
+    "non_canonical_creator_operator_pipeline",
+    "ready_for_operator_review",
+    "creator_operator_pipeline_submission_bundle_stage_executed",
+    "creator_operator_pipeline_manifest_signature_stage_executed",
+    "creator_operator_pipeline_ready_for_operator_review",
+    "computePhase17CreatorOperatorPipelineReportHash",
+    "computePhase17CreatorSubmissionBundleReportHash",
+    "reportHash",
+    "submissionBundleHash",
+    "creatorManifestSignatureHash",
+    "live_governance_transaction_submission_external",
+    "production_creator_identity_provider_required",
+    "creator_manifest_signature_requires_managed_external_key_custody",
+    "canonicalAuthority: false",
+    "settlementAuthority: false",
+    "activationAuthority: false",
+    "marketplaceAuthority: false",
+]:
+    assert phrase in creator_operator_pipeline_cli, f"creator operator pipeline CLI missing {phrase}"
 editor_fixture_library = (ROOT / "content/mod-fixtures/phase17_editor_fixture_library_20260606.json").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library.v1",
