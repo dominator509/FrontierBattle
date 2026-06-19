@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Platform Promotion Manifest Hash Binding
+
+- Tightened `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` so platform promotion evidence recomputes the release manifest payload hash before treating manifest/export/signature/public-verification evidence as locally bound.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so otherwise valid promotion evidence blocks when the embedded release `manifestHash` is stale or forged.
+- Remaining evidence gap after this pass: real signed/platform-approved exports, production signing-key custody, notarization/store approval, public verification publication proof, real device/store promotion evidence, external audit/legal/security/privacy approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Direct Signed Artifact Evidence Manifest Hash Binding
 
 - Tightened `tools/release/phase21_signed_artifact_evidence_cli_20260605.ts` so direct signed-artifact evidence review with a release manifest recomputes and verifies the release manifest payload hash before reporting bound evidence.

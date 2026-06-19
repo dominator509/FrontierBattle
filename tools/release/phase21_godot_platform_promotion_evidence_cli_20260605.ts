@@ -10,9 +10,10 @@ import type { Phase21GodotWebExportSmokeReport } from "./phase21_godot_web_expor
 import type {
   Phase21PublicVerificationBundleReport,
 } from "./phase21_public_verification_bundle_cli_20260531";
-import type {
-  Phase21ReleaseExportManifest,
-  Phase21ReleaseExportTarget,
+import {
+  computePhase21ReleaseExportManifestHash,
+  type Phase21ReleaseExportManifest,
+  type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
 import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
@@ -244,6 +245,9 @@ function validateManifest(
 ): void {
   if (manifest.schemaVersion !== "phase21.release_export_manifest.v1") blockers.push("release_manifest_schema_invalid");
   if (manifest.canonicalAuthority !== false) blockers.push("release_manifest_claims_canonical_authority");
+  if (manifest.manifestHash !== computePhase21ReleaseExportManifestHash(manifest)) {
+    blockers.push("release_manifest_hash_mismatch");
+  }
   if (!Array.isArray(manifest.artifacts)) blockers.push("release_manifest_artifacts_missing");
   if (manifest.blockers.length > 0) {
     blockers.push(...manifest.blockers.map((blocker) => `release_manifest_has_blocker:${blocker}`));

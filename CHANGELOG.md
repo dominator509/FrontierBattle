@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-18 - Phase 21 Platform Promotion Manifest Hash Binding
+- Hardened Godot platform promotion evidence so release manifest payload hashes are recomputed before manifest, export, signature, and public-verification evidence is reported as locally bound.
+- Added Vitest and Phase 21 static coverage proving otherwise valid promotion evidence blocks when the embedded release `manifestHash` is stale or forged.
+- Preserved external boundaries for signed/platform-approved exports, production signing-key custody, notarization/store approval, public verification publication proof, real device/store promotion evidence, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 21 Direct Signed Artifact Evidence Manifest Hash Binding
 - Hardened the direct signed-artifact evidence CLI so release-manifest binding recomputes the internal manifest payload hash before reporting evidence as bound.
 - Added Vitest and Phase 21 static coverage proving evidence that matches every platform artifact and the release manifest file digest still blocks when `manifestHash` is stale or forged.
