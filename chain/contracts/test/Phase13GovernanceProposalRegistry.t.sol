@@ -389,6 +389,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
             _rejectableSourceStatus(sourceStatusSeed);
         _setReviewStatus(proposalId, sourceStatus);
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
+            _warpToVotingClose(proposalId);
+        }
 
         registry.markStatus(proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, keccak256("valid-rejection-evidence"));
 
@@ -476,9 +479,60 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
+    function testFuzzPhase13VotingWindowRecordsPlaceholderPeriod(uint64 startTimeSeed) public {
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD()));
+        vm.warp(startTime);
+        bytes32 proposalId = _submitProposal("voting-window-record");
+
+        _advanceToVoting(proposalId);
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
+        assertEq(votingStartsAt, startTime);
+        assertEq(votingEndsAt, startTime + registry.BOOTSTRAP_VOTING_PERIOD());
+    }
+
+    function testFuzzPhase13VotingDecisionRequiresClosedWindow(uint8 decisionSeed) public {
+        bytes32 proposalId = _submitProposal("voting-window-decision");
+        _advanceToVoting(proposalId);
+        Phase13GovernanceTypes_20260521.ProposalStatus targetStatus = decisionSeed % 2 == 0
+            ? Phase13GovernanceTypes_20260521.ProposalStatus.Approved
+            : Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.VotingPeriodNotClosed.selector,
+                uint64(block.timestamp),
+                votingEndsAt
+            )
+        );
+        registry.markStatus(proposalId, targetStatus, keccak256("early-voting-decision"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus, uint64 afterEarlyTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterEarlyStatus), uint256(beforeStatus));
+        assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
+
+        vm.warp(votingEndsAt);
+        registry.markStatus(proposalId, targetStatus, keccak256("closed-voting-decision"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus finalStatus, uint64 finalTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(finalStatus), uint256(targetStatus));
+        assertEq(finalTimelockEndsAt, 0);
+    }
+
     function testFuzzPhase13ApprovalRequiresReasonHash() public {
         bytes32 proposalId = _submitProposal("approval-reason-guard");
         _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
 
         Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
         uint64 beforeTimelockEndsAt;
@@ -672,6 +726,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _approveProposal(bytes32 proposalId, string memory reasonSalt) internal {
         _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
@@ -942,12 +997,29 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _advanceToReview(proposalId);
     }
 
+    function _warpToVotingClose(bytes32 proposalId) internal {
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+    }
+
     function _statusAndTimelock(bytes32 proposalId)
         internal
         view
         returns (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 timelockEndsAt)
     {
         (,, status,,,,,,,,,, timelockEndsAt,) = registry.proposals(proposalId);
+    }
+
+    function _statusAndVotingWindow(bytes32 proposalId)
+        internal
+        view
+        returns (
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        )
+    {
+        (,, status,,,,,,,, votingStartsAt, votingEndsAt,,) = registry.proposals(proposalId);
     }
 
     function _supersedes(bytes32 proposalId) internal view returns (bytes32 supersedesProposalId) {

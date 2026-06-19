@@ -9,6 +9,8 @@ import "./UniverseAccess.sol";
 contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     using Phase13GovernanceTypes_20260521 for Phase13GovernanceTypes_20260521.ProposalRecord;
 
+    uint64 public constant BOOTSTRAP_VOTING_PERIOD = 7 days;
+
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
 
@@ -21,6 +23,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error TimelockNotScheduled();
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
     error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
+    error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
     error EmptyProposalId();
     error EmptyContentPackageHash();
     error EmptyValidationReportHash();
@@ -173,7 +176,23 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         ) {
             revert EmptyStatusReasonHash(newStatus);
         }
+        if (
+            (
+                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved
+                    || (
+                        newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+                            && oldStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                    )
+            // forge-lint: disable-next-line(block-timestamp)
+            ) && block.timestamp < proposals[proposalId].votingEndsAt
+        ) {
+            revert VotingPeriodNotClosed(uint64(block.timestamp), proposals[proposalId].votingEndsAt);
+        }
         proposals[proposalId].status = newStatus;
+        if (newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
+            proposals[proposalId].votingStartsAt = uint64(block.timestamp);
+            proposals[proposalId].votingEndsAt = uint64(block.timestamp) + BOOTSTRAP_VOTING_PERIOD;
+        }
         emit ProposalStatusChanged(proposalId, oldStatus, newStatus, reasonHash);
     }
 

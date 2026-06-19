@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Voting Window Enforcement
+
+- Recorded bootstrap voting start/end timestamps when Phase 13 proposals enter `Voting` and enforced the placeholder 7-day window before approval or voting-stage rejection decisions can be applied.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for early voting-decision rejection, closed-window success, and voting-window timestamp binding.
+
 ## 2026-06-19 - Phase 13 Rejection Source Guards
 
 - Restricted Phase 13 governance proposal rejection to pre-canonical review states: `Submitted`, `Validated`, `Review`, and `Voting`.

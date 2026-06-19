@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Voting Window Enforcement
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so entering `Voting` records `votingStartsAt` and `votingEndsAt` using the Phase 13 placeholder 7-day bootstrap voting period.
+- Added local bootstrap enforcement so `Approved`, and `Rejected` decisions from `Voting`, cannot be recorded before the voting window closes; pre-voting validation/review rejection still remains available for fail-fast review gates.
+- Added Foundry fuzz coverage and Phase 13/21 validators proving the voting window is recorded, early approve/reject voting decisions revert without mutating status/timelock data, and closed-window decisions succeed.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real quorum/threshold calculation, vote tally identity, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Rejection Source Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Rejected` can only be applied during pre-canonical review states: `Submitted`, `Validated`, `Review`, or `Voting`.
