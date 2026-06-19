@@ -156,6 +156,7 @@ export interface Phase21DeviceAccessibilityMatrixReport {
   sourceSurfaceMatrixPath?: string;
   sourceSurfaceMatrixHash?: string;
   sourceSurfaceCoverageCount?: number;
+  reportHash: string;
 }
 
 export function parsePhase21DeviceAccessibilityMatrix(text: string): Phase21DeviceAccessibilityMatrix {
@@ -242,7 +243,7 @@ export function evaluatePhase21DeviceAccessibilityMatrix(
 
   if (profiles.length < 4) warnings.push("matrix_has_fewer_than_four_device_profiles");
 
-  return {
+  return finalizePhase21DeviceAccessibilityMatrixReport({
     schemaVersion: "phase21.device_accessibility_matrix_check.v1",
     authority: "non_canonical_device_accessibility_matrix_validator",
     canonicalAuthority: false,
@@ -265,6 +266,25 @@ export function evaluatePhase21DeviceAccessibilityMatrix(
     sourceSurfaceMatrixPath,
     sourceSurfaceMatrixHash: sourceSurfaceMatrix ? stableHash(sourceSurfaceMatrix) : undefined,
     sourceSurfaceCoverageCount,
+  });
+}
+
+export function computePhase21DeviceAccessibilityMatrixReportHash(
+  report:
+    | Phase21DeviceAccessibilityMatrixReport
+    | Omit<Phase21DeviceAccessibilityMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21DeviceAccessibilityMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21DeviceAccessibilityMatrixReport(
+  report: Omit<Phase21DeviceAccessibilityMatrixReport, "reportHash">,
+): Phase21DeviceAccessibilityMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase21DeviceAccessibilityMatrixReportHash(report),
   };
 }
 
@@ -299,7 +319,7 @@ export async function runPhase21DeviceAccessibilityMatrixCli(
     if (report.status !== "passed") stderr(`Phase 21 device accessibility matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21DeviceAccessibilityMatrixReport = {
+    const report = finalizePhase21DeviceAccessibilityMatrixReport({
       schemaVersion: "phase21.device_accessibility_matrix_check.v1",
       authority: "non_canonical_device_accessibility_matrix_validator",
       canonicalAuthority: false,
@@ -318,7 +338,7 @@ export async function runPhase21DeviceAccessibilityMatrixCli(
       warnings: [],
       checks: [],
       sourceSurfaceMatrixPath,
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

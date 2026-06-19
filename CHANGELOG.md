@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Device Accessibility Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 device accessibility matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed/blocked accessibility reports prove their self-hash and tampered blockers produce different hashes.
+- Preserved external boundaries for real-device accessibility QA, assistive-technology/controller certification, platform/store review, signed export approval, and final compliance evidence.
+
 ## 2026-06-19 - Contract Evidence Review Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 21 contract deployment evidence audit and contract access-control review reports.
 - Preserved success-only `auditHash` / `reviewHash` compatibility while adding Vitest and Phase 21 static validation for passed/blocked report self-hashes and tamper drift.

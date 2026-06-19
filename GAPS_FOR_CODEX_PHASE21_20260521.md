@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Device Accessibility Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts` for passed, blocked, and failed local device-accessibility matrix reports.
+- Extended Vitest and Phase 21 static validation so accessibility matrix reports prove their self-hash and tampered blockers produce different hashes.
+- Remaining evidence gap after this pass: real-device accessibility QA, assistive-technology certification, controller certification, platform/store accessibility review, signed export approval, and final external compliance evidence remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Contract Evidence Review Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts` and `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` while preserving success-only `auditHash` and `reviewHash` compatibility.

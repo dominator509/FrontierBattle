@@ -609,6 +609,7 @@ import {
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
 import {
   PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+  computePhase21DeviceAccessibilityMatrixReportHash,
   evaluatePhase21DeviceAccessibilityMatrix,
   parsePhase21AccessibilitySurfaceMatrix,
   parsePhase21DeviceAccessibilityMatrix,
@@ -2934,6 +2935,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("source_surface_matrix_required_surfaces_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.sourceSurfaceMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(report));
     for (const profileReport of report.profileReports) {
       expect(profileReport.blockers).toEqual([]);
       expect(profileReport.missingSurfaceIds).toEqual([]);
@@ -2955,6 +2957,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingFamilyReport.status).toBe("blocked");
     expect(missingFamilyReport.blockers).toContain("matrix_missing_device_families");
     expect(missingFamilyReport.missingDeviceFamilies).toContain("web");
+    expect(missingFamilyReport.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(missingFamilyReport));
+    expect(
+      computePhase21DeviceAccessibilityMatrixReportHash({
+        ...missingFamilyReport,
+        blockers: [...missingFamilyReport.blockers, "tampered_device_accessibility_claim"],
+      }),
+    ).not.toBe(missingFamilyReport.reportHash);
 
     const unsafeCertificationReport = evaluatePhase21DeviceAccessibilityMatrix({
       ...matrix,
@@ -3025,8 +3034,10 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.device_accessibility_matrix_check.v1");
     expect(output.join("")).toContain("phase21_device_accessibility_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
     expect(output.join("")).toContain("matrix_not_certification");
     expect(output.join("")).toContain("phase21_accessibility_surface_matrix_20260616.json");
   });

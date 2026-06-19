@@ -681,6 +681,8 @@ for term in [
     'matrix_profile_blockers_present',
     'matrix_allows_client_self_certification',
     'profile_missing_surface_coverage',
+    'reportHash',
+    'computePhase21DeviceAccessibilityMatrixReportHash',
 ]:
     assert term in device_accessibility_tool, f'device accessibility validator missing term: {term}'
 
