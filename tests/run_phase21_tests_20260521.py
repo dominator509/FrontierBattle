@@ -118,6 +118,8 @@ required = [
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
+    'tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts',
+    'tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts',
     'tools/indexer/phase21_title_persist_cli_20260608.ts',
     'tools/settlement/phase21_settlement_persist_cli_20260531.ts',
     'tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608.ts',
@@ -2088,6 +2090,19 @@ for term in [
 ]:
     assert term in title_persist_tool, f'title persist tool missing term: {term}'
 
+title_rebuild_tool = (ROOT / 'tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.title_rebuild_from_chain_report.v1',
+    'non_canonical_title_rebuild_operator',
+    'reportHash',
+    'computePhase21TitleRebuildReportHash',
+    'title_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority',
+    'title_rebuild_diff_empty',
+    '--title-registry',
+    'PHASE08_INDEXER_DATABASE_URL',
+]:
+    assert term in title_rebuild_tool, f'title rebuild tool missing term: {term}'
+
 settlement_persist_tool = (ROOT / 'tools/settlement/phase21_settlement_persist_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.settlement_persist_report.v1',
@@ -2101,6 +2116,19 @@ for term in [
     'PHASE08_INDEXER_DATABASE_URL',
 ]:
     assert term in settlement_persist_tool, f'settlement persist tool missing term: {term}'
+
+settlement_rebuild_tool = (ROOT / 'tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.settlement_rebuild_from_chain_report.v1',
+    'non_canonical_settlement_rebuild_operator',
+    'reportHash',
+    'computePhase21SettlementRebuildReportHash',
+    'settlement_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority',
+    'settlement_rebuild_diff_empty',
+    '--settlement-registry',
+    'PHASE08_INDEXER_DATABASE_URL',
+]:
+    assert term in settlement_rebuild_tool, f'settlement rebuild tool missing term: {term}'
 
 creator_submission_bundle = (ROOT / 'tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [

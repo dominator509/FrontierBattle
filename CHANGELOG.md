@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Settlement/Title Rebuild Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement/economy rebuild-from-chain and title rebuild-from-chain operator reports.
+- Extended Vitest plus Phase 21 static validation so rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered settlement/title rebuild report paths prove their self-hashes while preserving RPC/database redaction and non-canonical rebuildable-mirror authority.
+- Preserved external boundaries for live RPC execution against deployed registries, production Postgres deployment, hosted indexer/API proof, funded Base Sepolia transactions, source verification, monitoring, signed/platform-approved exports, and approvals.
+
 ## 2026-06-19 - Governance Operator Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance persistence and governance rebuild-from-chain operator reports.
 - Extended Vitest plus Phase 21 static validation so persisted, rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered governance operator report paths prove their self-hashes while preserving database/RPC redaction and non-canonical/no-activation authority.

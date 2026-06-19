@@ -6,6 +6,12 @@
 - Extended Vitest plus Phase 21 static validation so successful, blocked, persisted-output, and tampered persistence report paths prove their self-hashes while preserving database URL redaction and non-canonical rebuildable-mirror authority.
 - Remaining evidence gap: production Postgres migration/deployment, live chain/indexer data persistence, hosted indexer services, production monitoring, funded transaction execution, source verification, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement/Title Rebuild Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement/economy rebuild-from-chain and title rebuild-from-chain operator reports.
+- Extended Vitest plus Phase 21 static validation so rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered settlement/title rebuild report paths prove their self-hashes while preserving RPC/database redaction and non-canonical rebuildable-mirror authority.
+- Remaining evidence gap: live RPC execution against deployed registries, production Postgres deployment, hosted indexer/API service proof, funded Base Sepolia transactions, source verification, production monitoring, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Governance Operator Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance persistence and governance rebuild-from-chain operator reports.
