@@ -460,6 +460,7 @@ import {
 import { runPhase21GodotExportedRuntimeDriftCli } from "../tools/release/phase21_godot_exported_runtime_drift_cli_20260605";
 import {
   buildPhase21GodotRuntimeSnapshotCliReport,
+  computePhase21GodotRuntimeSnapshotCliReportHash,
   runPhase21GodotRuntimeSnapshotCli,
   type Phase21GodotRuntimeSnapshot,
 } from "../tools/release/phase21_godot_runtime_snapshot_cli_20260607";
@@ -19160,7 +19161,16 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_runtime_snapshot_stable:handoff_matrix_hash");
       expect(report.blockers).toEqual([]);
       expect(report.warnings).toContain("godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotRuntimeSnapshotCliReportHash(report));
+      expect(
+        computePhase21GodotRuntimeSnapshotCliReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_runtime_snapshot_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase21.godot_runtime_snapshot_cli.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -19193,6 +19203,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_runtime_snapshot_drift:flow_hash");
     expect(report.blockers).not.toContain("godot_runtime_snapshot_drift:origin_pipeline_hash");
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21GodotRuntimeSnapshotCliReportHash(report));
   });
 
   it("serves and probes the exported Godot Web bundle with local COOP/COEP smoke", async () => {

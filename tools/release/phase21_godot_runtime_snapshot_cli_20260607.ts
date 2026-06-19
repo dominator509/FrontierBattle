@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -38,6 +39,7 @@ export interface Phase21GodotRuntimeSnapshotCliReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotRuntimeSnapshotCliIo {
@@ -81,6 +83,14 @@ const USAGE = [
   "",
   "Runs the Phase 21 integrated Godot runtime snapshot twice and verifies deterministic non-canonical hashes.",
 ].join("\n");
+
+export function computePhase21GodotRuntimeSnapshotCliReportHash(
+  report: Phase21GodotRuntimeSnapshotCliReport | Omit<Phase21GodotRuntimeSnapshotCliReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
 
 export async function runPhase21GodotRuntimeSnapshotCli(
   args: readonly string[],
@@ -191,7 +201,7 @@ function baseReport(
   blockers: string[],
   warnings: string[],
 ): Phase21GodotRuntimeSnapshotCliReport {
-  return {
+  const report: Omit<Phase21GodotRuntimeSnapshotCliReport, "reportHash"> = {
     schemaVersion: "phase21.godot_runtime_snapshot_cli.v1",
     authority: "non_canonical_godot_runtime_snapshot_evidence",
     canonicalAuthority: false,
@@ -204,6 +214,10 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  };
+  return {
+    ...report,
+    reportHash: computePhase21GodotRuntimeSnapshotCliReportHash(report),
   };
 }
 
@@ -241,6 +255,22 @@ function normalizePath(path: string): string {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

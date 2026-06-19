@@ -2736,6 +2736,8 @@ for term in [
     'godot_runtime_snapshot_pair_incomplete',
     'origin_encounter_chain_count_incomplete',
     'godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval',
+    'reportHash',
+    'computePhase21GodotRuntimeSnapshotCliReportHash',
 ]:
     assert term in runtime_snapshot_cli, f'Phase 21 runtime snapshot CLI missing term: {term}'
 

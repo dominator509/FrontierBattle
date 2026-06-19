@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Godot Runtime Snapshot Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported `computePhase21GodotRuntimeSnapshotCliReportHash` for Phase 21 Godot runtime snapshot CLI reports.
+- Extended Vitest plus Phase 21 static validation so passed, failed, persisted, and tampered runtime snapshot report paths prove their self-hash.
+- Remaining evidence gap: real signed/notarized exports, real device/browser/platform execution matrices, platform/store approval, public verification hosting/proof, external audit/legal/security/privacy approval, and final release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Godot Export Execution Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot export execution reports and exported-runtime drift reports.

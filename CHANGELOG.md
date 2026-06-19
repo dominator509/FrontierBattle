@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Godot Runtime Snapshot Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21GodotRuntimeSnapshotCliReportHash` for Phase 21 Godot runtime snapshot CLI reports.
+- Extended Vitest plus Phase 21 static validation so passed, failed, persisted, and tampered runtime snapshot report paths prove their self-hash.
+- Preserved external boundaries for signed/notarized exports, device/browser/platform execution matrices, platform/store approval, public verification hosting/proof, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Godot Export Execution Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot export execution reports and exported-runtime drift reports.
 - Extended Vitest plus Phase 21 static validation so passed, blocked, failed, persisted CLI, and runtime-drift paths prove their self-hash and tampered checks produce different hashes.
