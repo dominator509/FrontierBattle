@@ -650,6 +650,7 @@ import { runPhase17CreatorAssetCasCli } from "../tools/editor/phase17_creator_as
 import {
   computePhase17BlockedModuleContentHash,
   computePhase17EditorFixtureHash,
+  computePhase17EditorFixtureLibraryReportHash,
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
   PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
@@ -6265,6 +6266,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.libraryHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
     for (const fixture of library.projectFixtures) {
       expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
     }
@@ -6313,6 +6315,13 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
+    expect(
+      computePhase17EditorFixtureLibraryReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase17_editor_fixture_library_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "library_claims_canonical_authority",
@@ -6344,6 +6353,7 @@ describe("Phase scaffold authority boundaries", () => {
       ],
     });
     expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(tamperedHashReport));
     expect(tamperedHashReport.blockers).toContain("phase17-local-editor-project:project_fixture_hash_mismatch");
     expect(tamperedHashReport.blockers).toContain("script_module_rejected:editor_fixture_hash_mismatch");
 
@@ -6358,6 +6368,9 @@ describe("Phase scaffold authority boundaries", () => {
       ],
     });
     expect(tamperedContentHashReport.status).toBe("blocked");
+    expect(tamperedContentHashReport.reportHash).toBe(
+      computePhase17EditorFixtureLibraryReportHash(tamperedContentHashReport),
+    );
     expect(tamperedContentHashReport.blockers).toContain("script_module_rejected:editor_fixture_content_hash_mismatch");
     expect(tamperedContentHashReport.blockers).toContain("script_module_rejected:editor_fixture_hash_mismatch");
   });
@@ -6370,11 +6383,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
     expect(report.schemaValidation?.ok).toBe(true);
     expect(report.schemaValidation?.errors).toEqual([]);
     expect(report.checks).toContain("library_json_schema_valid");
     expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
     expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("blocks the Phase 17 editor fixture library CLI when schema validation fails", async () => {
@@ -6390,9 +6405,10 @@ describe("Phase scaffold authority boundaries", () => {
         stderr: () => undefined,
       });
 
-    expect(report.status).toBe("blocked");
-    expect(report.schemaValidation?.ok).toBe(false);
-    expect(report.schemaValidation?.errors).toEqual(expect.arrayContaining(["/authority:const:must be equal to constant"]));
+      expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
+      expect(report.schemaValidation?.ok).toBe(false);
+      expect(report.schemaValidation?.errors).toEqual(expect.arrayContaining(["/authority:const:must be equal to constant"]));
       expect(report.blockers).toEqual(expect.arrayContaining(["library_schema_validation:/authority:const:must be equal to constant"]));
     } finally {
       await rm(tempDir, { recursive: true, force: true });

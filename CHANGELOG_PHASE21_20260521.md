@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 17 Editor Fixture Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 17 editor fixture library validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked editor fixture reports prove their self-hash and tampered blockers produce different hashes while preserving existing fixture/content/library hashes.
+- Preserved external evidence boundaries for production creator portal deployment, moderation/legal review, arbitrary content sandboxing beyond data-only packs, governance execution, production storage/CDN operations, marketplace flows, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 10 Combat Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 10 encounter archetype, combat balance, and death workflow matrix validator reports.
 - Extended Vitest and Phase 21 static validation so passed and blocked Phase 10 combat reports prove their self-hash and tampered blockers produce different hashes while preserving existing case/matrix hashes.

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 17 Editor Fixture Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 17 editor fixture library validator reports for passed, blocked, and failed local paths.
+- Extended Vitest and Phase 21 static validation so editor fixture library reports prove their self-hash and tampered blockers produce different hashes while preserving existing fixture, content, and library hashes.
+- Remaining evidence gap after this pass: production creator portal deployment, moderation/legal review, arbitrary content sandboxing beyond data-only packs, governance submission execution, production storage/CDN operations, marketplace/revenue flows, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 10 Combat Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 10 encounter archetype, combat balance, and death workflow matrix validator reports for passed, blocked, and failed local paths.

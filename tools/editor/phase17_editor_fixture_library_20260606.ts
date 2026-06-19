@@ -130,6 +130,7 @@ export interface Phase17EditorFixtureLibraryReport {
   warnings: string[];
   checks: string[];
   libraryHash?: string;
+  reportHash: string;
   schemaValidation?: Phase17EditorFixtureLibrarySchemaValidationReport;
 }
 
@@ -233,7 +234,7 @@ export function evaluatePhase17EditorFixtureLibrary(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase17EditorFixtureLibraryReport({
     schemaVersion: "phase17.editor_fixture_library_check.v1",
     authority: "non_canonical_editor_fixture_library_validator",
     canonicalAuthority: false,
@@ -256,6 +257,25 @@ export function evaluatePhase17EditorFixtureLibrary(
     checks: [...new Set(checks)],
     schemaValidation: resolvedSchemaValidation,
     libraryHash: stableHash(library),
+  });
+}
+
+export function computePhase17EditorFixtureLibraryReportHash(
+  report:
+    | Phase17EditorFixtureLibraryReport
+    | Omit<Phase17EditorFixtureLibraryReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase17EditorFixtureLibraryReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase17EditorFixtureLibraryReport(
+  report: Omit<Phase17EditorFixtureLibraryReport, "reportHash">,
+): Phase17EditorFixtureLibraryReport {
+  return {
+    ...report,
+    reportHash: computePhase17EditorFixtureLibraryReportHash(report),
   };
 }
 
@@ -285,7 +305,7 @@ export async function runPhase17EditorFixtureLibraryCli(
     if (report.status !== "passed") stderr(`Phase 17 editor fixture library ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase17EditorFixtureLibraryReport = {
+    const report = finalizePhase17EditorFixtureLibraryReport({
       schemaVersion: "phase17.editor_fixture_library_check.v1",
       authority: "non_canonical_editor_fixture_library_validator",
       canonicalAuthority: false,
@@ -311,7 +331,7 @@ export async function runPhase17EditorFixtureLibraryCli(
         errorCount: 1,
         errors: [messageFromError(error)],
       },
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

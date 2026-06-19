@@ -2041,6 +2041,8 @@ for term in [
     'item_balance_shape_cases_passed',
     'computePhase17BlockedModuleContentHash',
     'computePhase17EditorFixtureHash',
+    'computePhase17EditorFixtureLibraryReportHash',
+    'reportHash',
     'project_fixture_hash_mismatch',
     'editor_fixture_content_hash_mismatch',
     'editor_fixture_hash_mismatch',
