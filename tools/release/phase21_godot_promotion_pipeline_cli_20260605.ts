@@ -65,6 +65,7 @@ export interface Phase21GodotPromotionPipelineReport {
   blockers: string[];
   warnings: string[];
   pipelineHash: string;
+  reportHash: string;
 }
 
 export interface Phase21GodotPromotionPipelineIo {
@@ -118,9 +119,22 @@ const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "mac
 const CHANNELS: Phase21ReleaseChannel[] = ["dev", "internal", "alpha", "beta", "release-candidate", "production"];
 
 export function computePhase21GodotPromotionPipelineHash(
-  report: Phase21GodotPromotionPipelineReport | Omit<Phase21GodotPromotionPipelineReport, "pipelineHash">,
+  report:
+    | Phase21GodotPromotionPipelineReport
+    | Omit<Phase21GodotPromotionPipelineReport, "pipelineHash">
+    | Omit<Phase21GodotPromotionPipelineReport, "pipelineHash" | "reportHash">,
 ): string {
-  const { pipelineHash: _pipelineHash, ...payload } = report as Phase21GodotPromotionPipelineReport;
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.pipelineHash;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+export function computePhase21GodotPromotionPipelineReportHash(
+  report: Phase21GodotPromotionPipelineReport | Omit<Phase21GodotPromotionPipelineReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
   return stableHash(payload);
 }
 
@@ -380,7 +394,7 @@ function baseReport(
     platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
   } = {},
 ): Phase21GodotPromotionPipelineReport {
-  const reportWithoutHash: Omit<Phase21GodotPromotionPipelineReport, "pipelineHash"> = {
+  const reportWithoutHashes: Omit<Phase21GodotPromotionPipelineReport, "pipelineHash" | "reportHash"> = {
     schemaVersion: "phase21.godot_promotion_pipeline.v1",
     authority: "non_canonical_godot_promotion_pipeline",
     canonicalAuthority: false,
@@ -404,9 +418,13 @@ function baseReport(
     blockers,
     warnings,
   };
+  const reportWithPipelineHash: Omit<Phase21GodotPromotionPipelineReport, "reportHash"> = {
+    ...reportWithoutHashes,
+    pipelineHash: computePhase21GodotPromotionPipelineHash(reportWithoutHashes),
+  };
   return {
-    ...reportWithoutHash,
-    pipelineHash: computePhase21GodotPromotionPipelineHash(reportWithoutHash),
+    ...reportWithPipelineHash,
+    reportHash: computePhase21GodotPromotionPipelineReportHash(reportWithPipelineHash),
   };
 }
 

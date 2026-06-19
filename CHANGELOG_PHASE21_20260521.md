@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Godot Web Smoke And Promotion Pipeline Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot Web HTTP smoke reports, Godot Web browser smoke reports, and Godot promotion pipeline reports while preserving the existing `pipelineHash` compatibility field.
+- Extended Vitest plus Phase 21 static validation so passed, blocked, failed, and persisted Web smoke/promotion pipeline evidence proves top-level report self-hashes and tampered checks/page data produce different hashes.
+- Preserved external evidence boundaries for real device/browser matrix execution, signed/notarized exports, platform/store approval, public verification hosting/proof, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Godot Export Manifest Bridge Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported `computePhase21ReleaseManifestFromGodotExportReportHash` for the Phase 21 Godot-export-to-release-manifest bridge report.
 - Extended Vitest plus Phase 21 static validation so ready, unsigned/blocked, dependency-blocked, security-evidence-blocked, and Web-smoke-blocked bridge reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes.

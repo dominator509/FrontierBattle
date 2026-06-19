@@ -22,6 +22,7 @@ export interface Phase21GodotWebExportSmokeReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotWebExportProbe {
@@ -162,7 +163,7 @@ export async function buildPhase21GodotWebExportSmokeReport(
     await server.close();
   }
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.godot_web_export_smoke.v1",
     authority: "non_canonical_godot_web_export_smoke",
     canonicalAuthority: false,
@@ -178,7 +179,15 @@ export async function buildPhase21GodotWebExportSmokeReport(
     checks,
     blockers,
     warnings,
-  };
+  });
+}
+
+export function computePhase21GodotWebExportSmokeReportHash(
+  report: Phase21GodotWebExportSmokeReport | Omit<Phase21GodotWebExportSmokeReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 async function probeWebPath(input: {
@@ -218,7 +227,7 @@ function blockedReport(input: {
   blockers: string[];
   warnings: string[];
 }): Phase21GodotWebExportSmokeReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.godot_web_export_smoke.v1",
     authority: "non_canonical_godot_web_export_smoke",
     canonicalAuthority: false,
@@ -228,6 +237,15 @@ function blockedReport(input: {
     checks: input.checks,
     blockers: input.blockers,
     warnings: input.warnings,
+  });
+}
+
+function finalizeReport(
+  report: Omit<Phase21GodotWebExportSmokeReport, "reportHash">,
+): Phase21GodotWebExportSmokeReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotWebExportSmokeReportHash(report),
   };
 }
 
@@ -326,6 +344,23 @@ function normalizePath(path: string): string {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, entry]) => entry !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 const nodeIo: Phase21GodotWebExportSmokeIo = {

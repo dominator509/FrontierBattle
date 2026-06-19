@@ -1249,13 +1249,33 @@ promotion_pipeline = (ROOT / 'tools/release/phase21_godot_promotion_pipeline_cli
 for term in [
     'phase21.godot_promotion_pipeline.v1',
     'computePhase21GodotPromotionPipelineHash',
+    'computePhase21GodotPromotionPipelineReportHash',
     'pipelineHash',
+    'reportHash',
     '--security-evidence-package',
     'PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON',
     'security_evidence_package_path_missing',
     'securityEvidencePackagePath: input.securityEvidencePackagePath',
 ]:
     assert term in promotion_pipeline, f'Phase 21 promotion pipeline missing security evidence term: {term}'
+
+godot_web_export_smoke = (ROOT / 'tools/release/phase21_godot_web_export_smoke_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_web_export_smoke.v1',
+    'computePhase21GodotWebExportSmokeReportHash',
+    'reportHash',
+    'godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval',
+]:
+    assert term in godot_web_export_smoke, f'Phase 21 Godot Web export smoke missing report hash term: {term}'
+
+godot_web_browser_smoke = (ROOT / 'tools/release/phase21_godot_web_browser_smoke_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_web_browser_smoke.v1',
+    'computePhase21GodotWebBrowserSmokeReportHash',
+    'reportHash',
+    'godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval',
+]:
+    assert term in godot_web_browser_smoke, f'Phase 21 Godot Web browser smoke missing report hash term: {term}'
 
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [

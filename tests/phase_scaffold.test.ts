@@ -463,6 +463,7 @@ import {
 } from "../tools/release/phase21_godot_runtime_snapshot_cli_20260607";
 import {
   buildPhase21GodotWebExportSmokeReport,
+  computePhase21GodotWebExportSmokeReportHash,
   runPhase21GodotWebExportSmokeCli,
 } from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
 import {
@@ -480,6 +481,7 @@ import {
 } from "../tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608";
 import {
   buildPhase21GodotWebBrowserSmokeReport,
+  computePhase21GodotWebBrowserSmokeReportHash,
   runPhase21GodotWebBrowserSmokeCli,
 } from "../tools/release/phase21_godot_web_browser_smoke_cli_20260605";
 import {
@@ -490,6 +492,7 @@ import {
 import {
   buildPhase21GodotPromotionPipelineReport,
   computePhase21GodotPromotionPipelineHash,
+  computePhase21GodotPromotionPipelineReportHash,
   runPhase21GodotPromotionPipelineCli,
 } from "../tools/release/phase21_godot_promotion_pipeline_cli_20260605";
 import {
@@ -19215,8 +19218,17 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.html");
       expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.wasm");
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
+      expect(
+        computePhase21GodotWebExportSmokeReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_web_http_smoke_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.warnings).toContain("godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval");
       expect(persisted).toContain("phase21.godot_web_export_smoke.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -19247,6 +19259,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(started).toBe(false);
     expect(report.blockers).toContain("godot_export_report_not_passed:failed");
     expect(report.blockers).toContain("godot_web_bundle_static_smoke_missing_or_blocked");
+    expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
   });
 
   it("runs local browser smoke against a served Godot Web export when a browser executable is provided", async () => {
@@ -19313,9 +19326,18 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.localServer?.crossOriginOpenerPolicy).toBe("same-origin");
       expect(report.page?.canvasCount).toBe(1);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotWebBrowserSmokeReportHash(report));
+      expect(
+        computePhase21GodotWebBrowserSmokeReportHash({
+          ...report,
+          page: { ...report.page!, consoleErrors: ["tampered console error"] },
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.warnings).toContain("godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval");
       expect(serverClosed).toBe(true);
       expect(persisted).toContain("phase21.godot_web_browser_smoke.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -19343,6 +19365,7 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["browser_executable_path_missing"]);
+    expect(report.reportHash).toBe(computePhase21GodotWebBrowserSmokeReportHash(report));
     expect(read).toBe(false);
     expect(started).toBe(false);
   });
@@ -19383,6 +19406,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("failed");
     expect(report.probes).toHaveLength(9);
     expect(report.blockers).toContain("godot_web_export_http_probe:/index.html:coop_header_invalid:<missing>");
+    expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
     expect(report.blockers).toContain("godot_web_export_http_probe:/index.wasm:coep_header_invalid:<missing>");
   });
 
@@ -21487,6 +21511,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("signature_metadata_path_missing");
     expect(report.blockers).toContain("platform_promotion_report_output_missing");
     expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
+    expect(report.reportHash).toBe(computePhase21GodotPromotionPipelineReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -21671,16 +21696,25 @@ export_path="../../../../build/exports/production/index.html"
       expect(browserSmoke.status).toBe("passed");
       expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotPromotionPipelineReportHash(report));
       expect(
         computePhase21GodotPromotionPipelineHash({
           ...report,
           checks: report.checks.filter((check) => check !== "godot_promotion_pipeline_ready_for_platform_review"),
         }),
       ).not.toBe(report.pipelineHash);
+      expect(
+        computePhase21GodotPromotionPipelineReportHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "godot_promotion_pipeline_ready_for_platform_review"),
+        }),
+      ).not.toBe(report.reportHash);
       const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
       expect(promotion.status).toBe("ready_for_platform_review");
       expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
       expect(persisted).toContain(report.pipelineHash);
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
