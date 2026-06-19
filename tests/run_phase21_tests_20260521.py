@@ -1222,6 +1222,8 @@ for term in [
     'phase19_security_evidence_missing_minimap_render_telemetry',
     'phase19_security_evidence_missing_visual_surface_telemetry',
     'phase19_security_evidence_missing_host_abuse_reputation_rehearsal',
+    'reportHash',
+    'computePhase21ReleaseManifestFromGodotExportReportHash',
 ]:
     assert term in release_manifest_from_godot, f'Phase 21 release manifest bridge missing security evidence term: {term}'
 

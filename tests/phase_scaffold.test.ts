@@ -494,6 +494,7 @@ import {
 } from "../tools/release/phase21_godot_promotion_pipeline_cli_20260605";
 import {
   buildPhase21ReleaseManifestFromGodotExportReport,
+  computePhase21ReleaseManifestFromGodotExportReportHash,
   runPhase21ReleaseManifestFromGodotExportCli,
 } from "../tools/release/phase21_release_manifest_from_godot_export_cli_20260605";
 import type { Phase21ReleaseEvidenceArtifact } from "../tools/release/phase21_release_export_signing_20260531";
@@ -13474,6 +13475,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("manifest:release_export_missing:ios");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:android");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:web");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
+      expect(
+        computePhase21ReleaseManifestFromGodotExportReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(manifest.artifacts[0]?.sizeBytes).toBeGreaterThan(0);
       expect(manifest.blockers).toContain("release_export_missing:ios");
     } finally {
@@ -13526,6 +13534,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
       expect(manifest.releaseEvidenceArtifacts).toHaveLength(1);
       expect(manifest.releaseEvidenceArtifacts[0]).toMatchObject({
         artifactId: "phase19-local-security-evidence-20260606",
@@ -13578,6 +13588,7 @@ describe("Phase scaffold authority boundaries", () => {
         "godot_production_runtime_dependency_required_missing:res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
       );
       expect(report.checks).not.toContain("godot_production_runtime_dependencies_required_set_bound");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13633,6 +13644,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_has_blockers");
       expect(report.manifest?.releaseEvidenceArtifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13687,6 +13699,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
       expect(report.blockers).toContain("phase19_security_evidence_missing_visual_surface_telemetry");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13741,6 +13754,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
       expect(report.blockers).toContain("phase19_security_evidence_missing_host_abuse_reputation_rehearsal");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13777,6 +13791,9 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(missingSmokeReport.status).toBe("blocked");
       expect(missingSmokeReport.blockers).toContain("godot_web_smoke_report_required_for_web_artifact");
+      expect(missingSmokeReport.reportHash).toBe(
+        computePhase21ReleaseManifestFromGodotExportReportHash(missingSmokeReport),
+      );
 
       const failedSmokePath = join(tempDir, "godot-web-smoke-failed.json");
       await writeFile(
@@ -13817,6 +13834,9 @@ describe("Phase scaffold authority boundaries", () => {
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_not_passed:failed");
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_has_blockers");
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_probe_failed");
+      expect(failedSmokeReport.reportHash).toBe(
+        computePhase21ReleaseManifestFromGodotExportReportHash(failedSmokeReport),
+      );
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13893,12 +13913,15 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.artifactCount).toBe(6);
       expect(report.blockers).toEqual([]);
       expect(report.manifestHash).toBe(manifest.manifestHash);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
       expect(report.checks).toContain("godot_web_smoke_bound_to_release_manifest");
       expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
       expect(manifest.artifacts.map((artifact) => artifact.signed)).toEqual([true, true, true, true, true, true]);
       expect(manifest.artifacts[5]?.sizeBytes).toBeGreaterThan(0);
       expect(persistedReport).toContain("phase21.release_manifest_from_godot_export_cli.v1");
+      expect(persistedReport).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

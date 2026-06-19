@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Godot Export Manifest Bridge Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21ReleaseManifestFromGodotExportReportHash` for the Phase 21 Godot-export-to-release-manifest bridge report.
+- Extended Vitest plus Phase 21 static validation so ready, unsigned/blocked, dependency-blocked, security-evidence-blocked, and Web-smoke-blocked bridge reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes.
+- Preserved external evidence boundaries for signed Godot exports, approved signing workflow execution, notarized/platform artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Signing CLI Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 release-manifest signing reports and canon-package signing reports.
 - Extended Vitest plus Phase 21 static validation so signed, failed, and missing-input signing paths prove their self-hash, persisted reports include the hash, tampered checks produce different hashes, and external key paths remain redacted.

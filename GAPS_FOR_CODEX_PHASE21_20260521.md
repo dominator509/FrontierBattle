@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Godot Export Manifest Bridge Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported `computePhase21ReleaseManifestFromGodotExportReportHash` for the Phase 21 Godot-export-to-release-manifest bridge report.
+- Extended Vitest plus Phase 21 static validation so ready, unsigned/blocked, dependency-blocked, security-evidence-blocked, and Web-smoke-blocked bridge reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes.
+- Remaining evidence gap after this pass: real signed Godot exports, externally approved signing workflow execution, notarized/platform artifacts, public verification hosting/proof, platform/store approval, external audit/legal/security/privacy approval, and final release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Signing CLI Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 release-manifest signing reports and canon-package signing reports.

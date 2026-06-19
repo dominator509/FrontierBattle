@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -40,6 +41,7 @@ export interface Phase21ReleaseManifestFromGodotExportReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21ReleaseManifestFromGodotExportIo {
@@ -194,6 +196,16 @@ export async function buildPhase21ReleaseManifestFromGodotExportReport(
   }
 }
 
+export function computePhase21ReleaseManifestFromGodotExportReportHash(
+  report:
+    | Phase21ReleaseManifestFromGodotExportReport
+    | Omit<Phase21ReleaseManifestFromGodotExportReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return sha256Text(stableJson(payload));
+}
+
 function validateGodotExportReport(
   report: Phase21GodotExportExecutionCliReport,
   blockers: string[],
@@ -331,7 +343,7 @@ function baseReport(
   artifacts: readonly Phase21ReleaseExportArtifact[],
   manifest?: Phase21ReleaseExportManifest,
 ): Phase21ReleaseManifestFromGodotExportReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.release_manifest_from_godot_export_cli.v1",
     authority: "non_canonical_release_manifest_from_godot_export",
     canonicalAuthority: false,
@@ -353,6 +365,15 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizeReport(
+  report: Omit<Phase21ReleaseManifestFromGodotExportReport, "reportHash">,
+): Phase21ReleaseManifestFromGodotExportReport {
+  return {
+    ...report,
+    reportHash: computePhase21ReleaseManifestFromGodotExportReportHash(report),
   };
 }
 
@@ -417,6 +438,27 @@ function parseTarget(value: string): Phase21ReleaseExportTarget {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function sha256Text(text: string): string {
+  return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, entry]) => entry !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}
