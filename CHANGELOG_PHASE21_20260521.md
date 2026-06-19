@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Review Attester Allowlist
+
+- Added a local bootstrap allowlist for Phase 13 review attesters controlled by governance.
+- Required review attestations to use approved reviewer addresses, with Foundry coverage and Phase 13/21 validators for unapproved-reviewer rejection and allowlist mutation guards.
+
 ## 2026-06-19 - Phase 13 Review Attester Uniqueness
 
 - Required Phase 13 review attestations to include a nonzero reviewer address and reject duplicate reviewer addresses per proposal.

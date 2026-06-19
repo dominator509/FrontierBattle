@@ -19,6 +19,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function setUp() public {
         registry = new Phase13GovernanceProposalRegistry_20260521(address(this), GUARDIAN);
+        registry.setBootstrapReviewAttester(REVIEWER_A, true);
+        registry.setBootstrapReviewAttester(REVIEWER_B, true);
     }
 
     function testFuzzPhase13SubmissionRequiresProposalAndReviewHashes(uint8 invalidSubmissionKind)
@@ -549,6 +551,23 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
     }
 
+    function testFuzzPhase13ReviewAttesterApprovalRequiresGovernanceAndReviewer() public {
+        address unapprovedReviewer = address(0xC0FFEE + 2);
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        registry.setBootstrapReviewAttester(unapprovedReviewer, true);
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttester.selector);
+        registry.setBootstrapReviewAttester(address(0), true);
+
+        assertFalse(registry.bootstrapReviewAttesterApproved(unapprovedReviewer));
+        registry.setBootstrapReviewAttester(unapprovedReviewer, true);
+        assertTrue(registry.bootstrapReviewAttesterApproved(unapprovedReviewer));
+        registry.setBootstrapReviewAttester(unapprovedReviewer, false);
+        assertFalse(registry.bootstrapReviewAttesterApproved(unapprovedReviewer));
+    }
+
     function testFuzzPhase13ReviewAttestationRequiresReviewer() public {
         bytes32 proposalId = _submitProposal("review-attestation-reviewer-guard");
         _advanceToReview(proposalId);
@@ -557,6 +576,36 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.recordReviewAttestation(proposalId, address(0), keccak256("missing-reviewer-attestation"));
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+    }
+
+    function testFuzzPhase13ReviewAttestationRequiresApprovedReviewer() public {
+        bytes32 proposalId = _submitProposal("review-attestation-approval-guard");
+        _advanceToReview(proposalId);
+        address unapprovedReviewer = address(0xC0FFEE + 3);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ReviewAttesterNotApproved.selector,
+                unapprovedReviewer
+            )
+        );
+        registry.recordReviewAttestation(
+            proposalId,
+            unapprovedReviewer,
+            keccak256("unapproved-reviewer-attestation")
+        );
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+
+        registry.setBootstrapReviewAttester(unapprovedReviewer, true);
+        registry.recordReviewAttestation(
+            proposalId,
+            unapprovedReviewer,
+            keccak256("approved-reviewer-attestation")
+        );
+
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, unapprovedReviewer));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
     }
 
     function testFuzzPhase13ReviewAttestationDeduplicatesEvidenceHash() public {
@@ -1360,9 +1409,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     function _recordReviewAttestations(bytes32 proposalId, uint64 attestationCount, string memory salt) internal {
         uint64 existingAttestationCount = registry.proposalReviewAttestationCount(proposalId);
         for (uint64 attestationIndex = 0; attestationIndex < attestationCount; attestationIndex++) {
+            address reviewer = _reviewAttesterForIndex(existingAttestationCount + attestationIndex);
+            registry.setBootstrapReviewAttester(reviewer, true);
             registry.recordReviewAttestation(
                 proposalId,
-                _reviewAttesterForIndex(existingAttestationCount + attestationIndex),
+                reviewer,
                 keccak256(abi.encodePacked(salt, attestationIndex))
             );
         }

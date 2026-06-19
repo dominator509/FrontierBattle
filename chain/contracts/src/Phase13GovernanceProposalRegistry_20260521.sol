@@ -23,6 +23,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     mapping(bytes32 => uint64) public proposalReviewAttestationCount;
     mapping(bytes32 => mapping(bytes32 => bool)) public proposalReviewAttestationHashUsed;
     mapping(bytes32 => mapping(address => bool)) public proposalReviewAttesterUsed;
+    mapping(address => bool) public bootstrapReviewAttesterApproved;
     mapping(bytes32 => bytes32) public proposalConsensusTallyHash;
     mapping(bytes32 => uint256) public proposalConsensusEligibleWeight;
     mapping(bytes32 => uint256) public proposalConsensusParticipationWeight;
@@ -42,6 +43,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         uint64 attestationCount,
         bytes32 attestationHash
     );
+    event BootstrapReviewAttesterSet(address indexed reviewer, bool approved);
     event ProposalConsensusTallyRecorded(
         bytes32 indexed proposalId,
         uint256 eligibleWeight,
@@ -61,6 +63,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error EmptyReviewAttestationHash();
     error DuplicateReviewAttestationHash(bytes32 attestationHash);
     error DuplicateReviewAttester(address reviewer);
+    error ReviewAttesterNotApproved(address reviewer);
     error ProposalNotInReviewForAttestation(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error InsufficientReviewAttestations(uint64 attestationCount, uint64 requiredAttestationCount);
     error EmptyConsensusTallyHash();
@@ -111,6 +114,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
 
     constructor(address initialGovernance, address initialGuardian) UniverseAccess(initialGovernance, initialGuardian) {}
 
+    function setBootstrapReviewAttester(address reviewer, bool approved) external onlyGovernance {
+        if (reviewer == address(0)) revert EmptyReviewAttester();
+        bootstrapReviewAttesterApproved[reviewer] = approved;
+        emit BootstrapReviewAttesterSet(reviewer, approved);
+    }
+
     function recordReviewAttestation(bytes32 proposalId, address reviewer, bytes32 attestationHash)
         external
         onlyGovernance
@@ -118,6 +127,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         onlyExisting(proposalId)
     {
         if (reviewer == address(0)) revert EmptyReviewAttester();
+        if (!bootstrapReviewAttesterApproved[reviewer]) revert ReviewAttesterNotApproved(reviewer);
         if (attestationHash == bytes32(0)) revert EmptyReviewAttestationHash();
         Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
         if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
