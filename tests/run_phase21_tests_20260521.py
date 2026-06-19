@@ -2036,6 +2036,8 @@ for term in [
 creator_governance_handoff = (ROOT / 'tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
     'phase17.creator_governance_handoff.v1',
+    'computePhase17CreatorGovernanceHandoffReportHash',
+    'reportHash',
     'non_canonical_creator_governance_submission_handoff',
     'ready_for_operator_review',
     'creator_governance_handoff_proposal_preview_bound',
@@ -2052,6 +2054,8 @@ for term in [
 creator_manifest_sign = (ROOT / 'tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
     'phase17.creator_manifest_sign_cli.v1',
+    'computePhase17CreatorManifestSignReportHash',
+    'reportHash',
     'phase17.creator_manifest_signature.v1',
     'non_canonical_creator_manifest_signer',
     'non_canonical_creator_manifest_signature_rehearsal',

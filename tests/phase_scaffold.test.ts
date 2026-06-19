@@ -683,9 +683,13 @@ import {
 import { runPhase17CreatorContentCli } from "../tools/content-validator/phase17_creator_content_cli_20260606";
 import {
   buildPhase17CreatorGovernanceHandoff,
+  computePhase17CreatorGovernanceHandoffReportHash,
   runPhase17CreatorGovernanceHandoffCli,
 } from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
-import { runPhase17CreatorManifestSignCli } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
+import {
+  computePhase17CreatorManifestSignReportHash,
+  runPhase17CreatorManifestSignCli,
+} from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
 import { runPhase17CreatorOperatorPipelineCli } from "../tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608";
 import { runPhase17CreatorSubmissionBundleCli } from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
 import {
@@ -6194,6 +6198,14 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(handoff));
+    expect(
+      computePhase17CreatorGovernanceHandoffReportHash({
+        ...handoff,
+        externalBoundaries: [...handoff.externalBoundaries, "tampered_boundary"],
+      }),
+    ).not.toBe(handoff.reportHash);
   });
 
   it("runs Phase 17 creator governance handoff CLI and blocks unsafe source reports", async () => {
@@ -6251,7 +6263,10 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(handoff.status).toBe("ready_for_operator_review");
       expect(handoff.handoffActionCount).toBe(6);
-      expect(await readFile(outPath, "utf8")).toContain("phase17.creator_governance_handoff.v1");
+      expect(handoff.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(handoff));
+      const persistedHandoff = await readFile(outPath, "utf8");
+      expect(persistedHandoff).toContain("phase17.creator_governance_handoff.v1");
+      expect(JSON.parse(persistedHandoff).reportHash).toBe(handoff.reportHash);
 
       const blockedPath = join(tempDir, "blocked-report.json");
       await writeFile(
@@ -6270,6 +6285,7 @@ describe("Phase scaffold authority boundaries", () => {
         stderr: () => undefined,
       });
       expect(blocked.status).toBe("blocked");
+      expect(blocked.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(blocked));
       expect(blocked.blockers).toEqual(
         expect.arrayContaining([
           "creator_report_not_ready_for_proposal_review",
@@ -6278,6 +6294,16 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_report_has_blockers",
         ]),
       );
+
+      const failed = await runPhase17CreatorGovernanceHandoffCli(["--creator-report", join(tempDir, "missing.json")], {
+        readText: async () => {
+          throw new Error("creator_report_missing");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(failed.status).toBe("failed");
+      expect(failed.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(failed));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -6377,6 +6403,14 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.signatureArtifact?.signatureBase64).toMatch(/^[A-Za-z0-9+/=]+$/);
       expect(report.signatureArtifact?.publicKeyFingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.signatureArtifact?.signaturePayloadHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorManifestSignReportHash(report));
+      expect(
+        computePhase17CreatorManifestSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toEqual(
         expect.arrayContaining([
           "creator_manifest_signature_verified",
@@ -6384,7 +6418,9 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_manifest_signer_preserves_non_canonical_boundary",
         ]),
       );
-      expect(await readFile(signedOutPath, "utf8")).toContain("phase17.creator_manifest_signature.v1");
+      const persistedSignedReport = await readFile(signedOutPath, "utf8");
+      expect(persistedSignedReport).toContain("phase17.creator_manifest_signature.v1");
+      expect(JSON.parse(persistedSignedReport).reportHash).toBe(report.reportHash);
       expect((await readFile(signatureOutPath, "utf8")).trim()).toBe(report.signatureArtifact?.signatureBase64);
 
       const blockedReportPath = join(tempDir, "blocked-report.json");
@@ -6417,6 +6453,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(blocked.status).toBe("blocked");
       expect(blocked.verificationPassed).toBe(false);
       expect(blocked.signatureArtifact).toBeUndefined();
+      expect(blocked.reportHash).toBe(computePhase17CreatorManifestSignReportHash(blocked));
       expect(blocked.blockers).toEqual(
         expect.arrayContaining([
           "creator_report_not_ready_for_proposal_review",
@@ -6425,6 +6462,28 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_governance_handoff_not_ready",
         ]),
       );
+
+      const failed = await runPhase17CreatorManifestSignCli(
+        [
+          "--creator-report",
+          creatorReportPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--out",
+          join(tempDir, "failed-signature-report.json"),
+        ],
+        {
+          readText: async () => {
+            throw new Error("creator_report_unreadable");
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      expect(failed.status).toBe("failed");
+      expect(failed.reportHash).toBe(computePhase17CreatorManifestSignReportHash(failed));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

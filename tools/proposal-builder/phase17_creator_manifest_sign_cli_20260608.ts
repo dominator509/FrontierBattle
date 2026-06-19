@@ -30,6 +30,7 @@ export interface Phase17CreatorManifestSignatureArtifact {
 export interface Phase17CreatorManifestSignReport {
   schemaVersion: "phase17.creator_manifest_sign_cli.v1";
   authority: "non_canonical_creator_manifest_signer";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   activationAuthority: false;
@@ -48,6 +49,11 @@ export interface Phase17CreatorManifestSignReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+}
+
+export function computePhase17CreatorManifestSignReportHash(report: Phase17CreatorManifestSignReport): string {
+  const { reportHash: _reportHash, ...payload } = report;
+  return `sha256:${stableHashJson(payload)}`;
 }
 
 interface Phase17CreatorManifestSignInput {
@@ -104,12 +110,12 @@ export async function runPhase17CreatorManifestSignCli(
     if (!handoff.handoffHash) blockers.push("creator_governance_handoff_hash_missing");
     if (!handoff.contentPackId) blockers.push("creator_governance_handoff_content_pack_id_missing");
     if (blockers.length > 0) {
-      const report = {
+      const report = finalizePhase17CreatorManifestSignReport({
         ...baseReport(input, "blocked", false, blockers, checks),
         contentPackId: handoff.contentPackId,
         handoffHash: handoff.handoffHash,
         handoff,
-      };
+      });
       await renderReport(report, input, writeText, stdout);
       stderr(`Phase 17 creator manifest signing blocked: ${report.blockers.join(", ")}\n`);
       return report;
@@ -146,14 +152,14 @@ export async function runPhase17CreatorManifestSignCli(
       checks.push("creator_manifest_signature_file_written");
     }
 
-    const report: Phase17CreatorManifestSignReport = {
+    const report = finalizePhase17CreatorManifestSignReport({
       ...baseReport(input, blockers.length === 0 ? "signed" : "failed", verificationPassed, blockers, checks),
       contentPackId: handoff.contentPackId,
       handoffHash: handoff.handoffHash,
       publicKeyFingerprint,
       handoff,
       signatureArtifact,
-    };
+    });
     await renderReport(report, input, writeText, stdout);
     if (report.status !== "signed") {
       stderr(`Phase 17 creator manifest signing ${report.status}: ${report.blockers.join(", ")}\n`);
@@ -204,9 +210,10 @@ function baseReport(
   blockers: string[],
   checks: string[],
 ): Phase17CreatorManifestSignReport {
-  return {
+  return finalizePhase17CreatorManifestSignReport({
     schemaVersion: "phase17.creator_manifest_sign_cli.v1",
     authority: "non_canonical_creator_manifest_signer",
+    reportHash: "",
     canonicalAuthority: false,
     settlementAuthority: false,
     activationAuthority: false,
@@ -228,6 +235,15 @@ function baseReport(
       "creator_manifest_signer_preserves_non_canonical_boundary",
       "creator_manifest_signature_requires_external_key_paths",
     ])],
+  });
+}
+
+function finalizePhase17CreatorManifestSignReport(
+  report: Phase17CreatorManifestSignReport,
+): Phase17CreatorManifestSignReport {
+  return {
+    ...report,
+    reportHash: computePhase17CreatorManifestSignReportHash(report),
   };
 }
 

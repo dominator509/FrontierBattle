@@ -24,6 +24,7 @@ export interface Phase17CreatorGovernanceHandoffAction {
 export interface Phase17CreatorGovernanceHandoffReport {
   schemaVersion: "phase17.creator_governance_handoff.v1";
   authority: "non_canonical_creator_governance_submission_handoff";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   activationAuthority: false;
@@ -40,6 +41,13 @@ export interface Phase17CreatorGovernanceHandoffReport {
   warnings: string[];
   checks: string[];
   handoffHash?: string;
+}
+
+export function computePhase17CreatorGovernanceHandoffReportHash(
+  report: Phase17CreatorGovernanceHandoffReport,
+): string {
+  const { reportHash: _reportHash, ...payload } = report;
+  return `sha256:${stableHashJson(payload)}`;
 }
 
 interface Phase17CreatorGovernanceHandoffInput {
@@ -80,10 +88,10 @@ export async function runPhase17CreatorGovernanceHandoffCli(
     }
     return report;
   } catch (error) {
-    const report: Phase17CreatorGovernanceHandoffReport = {
+    const report = finalizePhase17CreatorGovernanceHandoffReport({
       ...blockedReport(input, [`creator_governance_handoff_failed:${messageFromError(error)}`]),
       status: "failed",
-    };
+    });
     await renderReport(report, input, writeText, stdout);
     stderr(`Phase 17 creator governance handoff failed: ${messageFromError(error)}\n`);
     return report;
@@ -136,6 +144,7 @@ export function buildPhase17CreatorGovernanceHandoff(
   const handoff: Phase17CreatorGovernanceHandoffReport = {
     schemaVersion: "phase17.creator_governance_handoff.v1",
     authority: "non_canonical_creator_governance_submission_handoff",
+    reportHash: "",
     canonicalAuthority: false,
     settlementAuthority: false,
     activationAuthority: false,
@@ -162,8 +171,8 @@ export function buildPhase17CreatorGovernanceHandoff(
     ],
     checks: [...new Set(checks)],
   };
-  handoff.handoffHash = `sha256:${stableHashJson({ ...handoff, handoffHash: undefined })}`;
-  return handoff;
+  handoff.handoffHash = `sha256:${stableHashJson({ ...handoff, reportHash: undefined, handoffHash: undefined })}`;
+  return finalizePhase17CreatorGovernanceHandoffReport(handoff);
 }
 
 function buildHandoffActions(
@@ -242,9 +251,10 @@ function blockedReport(
   input: Phase17CreatorGovernanceHandoffInput,
   blockers: string[],
 ): Phase17CreatorGovernanceHandoffReport {
-  return {
+  return finalizePhase17CreatorGovernanceHandoffReport({
     schemaVersion: "phase17.creator_governance_handoff.v1",
     authority: "non_canonical_creator_governance_submission_handoff",
+    reportHash: "",
     canonicalAuthority: false,
     settlementAuthority: false,
     activationAuthority: false,
@@ -256,6 +266,15 @@ function blockedReport(
     blockers,
     warnings: ["creator_governance_handoff_is_local_review_not_live_governance_submission"],
     checks: ["creator_governance_handoff_preserves_non_canonical_boundary"],
+  });
+}
+
+function finalizePhase17CreatorGovernanceHandoffReport(
+  report: Phase17CreatorGovernanceHandoffReport,
+): Phase17CreatorGovernanceHandoffReport {
+  return {
+    ...report,
+    reportHash: computePhase17CreatorGovernanceHandoffReportHash(report),
   };
 }
 

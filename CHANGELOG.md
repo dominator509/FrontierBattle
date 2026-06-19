@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 17 Creator Governance Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator governance handoff reports and creator manifest signing reports.
+- Extended Vitest plus Phase 17/21 static validation so ready, blocked, failed, signed, persisted-output, and tampered creator governance/signing evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation local-rehearsal authority boundaries.
+- Preserved external boundaries for production creator identity, moderation/legal/IP review, production CAS/content hosting, managed signing-key custody, governance submission, on-chain activation/indexer confirmation, marketplace activation, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 15 Auth/Replay Evidence Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 15 wallet-auth challenge reports and Phase 15 Phase 10 validator replay harness reports.
 - Extended Vitest plus Phase 15/21 static validation so passed, blocked, failed, persisted-output, and tampered auth/replay evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production authority boundaries.
