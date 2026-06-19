@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -14,6 +15,7 @@ export interface Phase21SettlementPersistReport {
   schemaVersion: "phase21.settlement_persist_report.v1";
   authority: "non_canonical_settlement_persistence_operator";
   canonicalAuthority: false;
+  reportHash: string;
   status: "persisted" | "blocked";
   chainId: number;
   transactionHash: string;
@@ -72,16 +74,17 @@ export async function runPhase21SettlementPersistCli(
   const baseReport = buildBaseReport(confirmation, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase21SettlementPersistReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 21 settlement persistence blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const pool = io.createPool(database.value!);
   try {
     const runner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
     const writeResult = await new Phase21PostgresSettlementWriter(runner).writeSettlementDiff(confirmation.indexerDiff);
-    const report: Phase21SettlementPersistReport = {
+    const report = finalizePhase21SettlementPersistReport({
       ...baseReport,
       status: "persisted",
       settlementCount: writeResult.settlementCount,
@@ -91,7 +94,7 @@ export async function runPhase21SettlementPersistCli(
       economyBalanceKeys: confirmation.indexerDiff.changedBalances.map(
         (balance) => `${balance.account}:${balance.assetId}`,
       ),
-    };
+    });
     await emitReport(io, parsed, report);
     return report;
   } finally {
@@ -167,7 +170,7 @@ function buildBaseReport(
   confirmation: Phase21SettlementConfirmationArtifact,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase21SettlementPersistReport {
+): Omit<Phase21SettlementPersistReport, "reportHash"> {
   return {
     schemaVersion: "phase21.settlement_persist_report.v1",
     authority: "non_canonical_settlement_persistence_operator",
@@ -190,6 +193,37 @@ function buildBaseReport(
       ...(confirmation.indexerDiff?.warnings ?? []),
     ],
   };
+}
+
+function finalizePhase21SettlementPersistReport(
+  report: Omit<Phase21SettlementPersistReport, "reportHash">,
+): Phase21SettlementPersistReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementPersistReportHash(report),
+  };
+}
+
+export function computePhase21SettlementPersistReportHash(
+  report: Phase21SettlementPersistReport | Omit<Phase21SettlementPersistReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(

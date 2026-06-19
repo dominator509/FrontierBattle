@@ -586,7 +586,10 @@ import {
 import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
 import { runPhase21SettlementExecuteCli } from "../tools/settlement/phase21_settlement_execute_cli_20260604";
-import { runPhase21SettlementPersistCli } from "../tools/settlement/phase21_settlement_persist_cli_20260531";
+import {
+  computePhase21SettlementPersistReportHash,
+  runPhase21SettlementPersistCli,
+} from "../tools/settlement/phase21_settlement_persist_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
@@ -852,7 +855,10 @@ import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_star
 import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
 import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
 import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
-import { runPhase21TitlePersistCli } from "../tools/indexer/phase21_title_persist_cli_20260608";
+import {
+  computePhase21TitlePersistReportHash,
+  runPhase21TitlePersistCli,
+} from "../tools/indexer/phase21_title_persist_cli_20260608";
 import { runPhase13GovernancePersistCli } from "../tools/indexer/phase13_governance_persist_cli_20260608";
 import { runPhase13GovernanceRebuildFromChainCli } from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
 import {
@@ -14646,6 +14652,11 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitlePersistReportHash(report));
+    expect(computePhase21TitlePersistReportHash({ ...report, titleCount: report.titleCount + 1 })).not.toBe(
+      report.reportHash,
+    );
     expect(report.warnings).toContain("title_persistence_is_rebuildable_indexer_mirror_not_chain_finality");
     expect(report.warnings).toContain("title_indexer_is_rebuildable_not_canonical");
     expect(poolCreates).toBe(1);
@@ -14660,6 +14671,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stderr).toEqual([]);
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
   });
 
   it("blocks Phase 21 title persist before database transactions when diff authority or config is invalid", async () => {
@@ -14698,9 +14713,15 @@ describe("Phase scaffold authority boundaries", () => {
       "title_diff_empty",
     ]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitlePersistReportHash(report));
+    expect(computePhase21TitlePersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 21 title persistence blocked");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("serves Phase 21 title mirror reads without canonical authority", () => {
@@ -15908,6 +15929,12 @@ describe("Phase scaffold authority boundaries", () => {
           "upsert_phase21_economy_balance",
         ],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPersistReportHash(report));
+      expect(
+        computePhase21SettlementPersistReportHash({ ...report, settlementCount: report.settlementCount + 1 }),
+      ).not.toBe(report.reportHash);
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(pool.client.queries.map((query) => query.text)).toEqual([
         "BEGIN",
         expect.stringContaining("phase21_settlement_indexer_metadata"),
@@ -15987,7 +16014,14 @@ describe("Phase scaffold authority boundaries", () => {
         "confirmation_receipt_not_success:failed",
         "database_url_missing",
       ]);
-      expect(await readFile(reportPath, "utf8")).toContain("<missing-database-url>");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPersistReportHash(report));
+      expect(computePhase21SettlementPersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+        report.reportHash,
+      );
+      const persisted = await readFile(reportPath, "utf8");
+      expect(persisted).toContain("<missing-database-url>");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

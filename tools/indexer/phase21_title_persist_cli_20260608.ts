@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -14,6 +15,7 @@ export interface Phase21TitlePersistReport {
   schemaVersion: "phase21.title_persist_report.v1";
   authority: "non_canonical_title_persistence_operator";
   canonicalAuthority: false;
+  reportHash: string;
   status: "persisted" | "blocked";
   chainId: number;
   fromVersion: string;
@@ -71,23 +73,24 @@ export async function runPhase21TitlePersistCli(
   const baseReport = buildBaseReport(diff, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase21TitlePersistReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 21 title persistence blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const pool = io.createPool(database.value!);
   try {
     const runner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
     const writeResult = await new Phase21PostgresTitleWriter(runner).writeTitleDiff(diff);
-    const report: Phase21TitlePersistReport = {
+    const report = finalizePhase21TitlePersistReport({
       ...baseReport,
       status: "persisted",
       titleCount: writeResult.titleCount,
       statementLabels: writeResult.statementLabels.length > 0 ? writeResult.statementLabels : TITLE_PERSIST_EXPECTED_STATEMENT_LABELS,
       titleIds: diff.changedTitles.map((title) => title.titleId),
       owners: uniqueSorted(diff.changedTitles.map((title) => title.owner)),
-    };
+    });
     await emitReport(io, parsed, report);
     return report;
   } finally {
@@ -167,7 +170,7 @@ function buildBaseReport(
   diff: Phase21TitleIndexerDiff,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase21TitlePersistReport {
+): Omit<Phase21TitlePersistReport, "reportHash"> {
   return {
     schemaVersion: "phase21.title_persist_report.v1",
     authority: "non_canonical_title_persistence_operator",
@@ -188,6 +191,37 @@ function buildBaseReport(
       ...(Array.isArray(diff.warnings) ? diff.warnings : []),
     ],
   };
+}
+
+function finalizePhase21TitlePersistReport(
+  report: Omit<Phase21TitlePersistReport, "reportHash">,
+): Phase21TitlePersistReport {
+  return {
+    ...report,
+    reportHash: computePhase21TitlePersistReportHash(report),
+  };
+}
+
+export function computePhase21TitlePersistReportHash(
+  report: Phase21TitlePersistReport | Omit<Phase21TitlePersistReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(
