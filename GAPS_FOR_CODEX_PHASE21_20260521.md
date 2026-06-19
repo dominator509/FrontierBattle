@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Proposal Submission Evidence Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.submitProposal` so zero proposal IDs, content package hashes, validation report hashes, risk report hashes, rollout plan hashes, and rollback plan hashes are rejected before records enter the governance lifecycle.
+- Added Foundry fuzz coverage proving incomplete proposal submissions revert without persisting records; Phase 13/21 validators now require the submission guard markers.
+- Remaining evidence gap after this pass: this hardens local bootstrap proposal admission only. Real content package review, reviewer identity policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Governance Timelock State-Machine Hardening
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521` so `markStatus` can no longer set protected `Timelocked` or `Active` statuses directly, preventing governance from bypassing the dedicated timelock scheduling and activation functions.

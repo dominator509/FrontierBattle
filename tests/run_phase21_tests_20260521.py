@@ -996,6 +996,12 @@ for term in [
     'is UniverseAccess',
     'onlyGovernance',
     'whenNotPaused',
+    'EmptyProposalId',
+    'EmptyContentPackageHash',
+    'EmptyValidationReportHash',
+    'EmptyRiskReportHash',
+    'EmptyRolloutPlanHash',
+    'EmptyRollbackPlanHash',
     'TimelockNotExpired',
     'TimelockNotFuture',
     'ProposalNotApproved',
@@ -1006,6 +1012,7 @@ for term in [
 
 phase13_governance_registry_tests = (ROOT / 'chain/contracts/test/Phase13GovernanceProposalRegistry.t.sol').read_text(encoding='utf-8')
 for term in [
+    'testFuzzPhase13SubmissionRequiresProposalAndReviewHashes',
     'testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock',
     'testFuzzPhase13ActivationRequiresTimelockExpiry',
     'testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions',
@@ -1013,6 +1020,12 @@ for term in [
     'testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation',
     'UniverseAccess.NotGovernance.selector',
     'UniverseAccess.Paused.selector',
+    'EmptyProposalId.selector',
+    'EmptyContentPackageHash.selector',
+    'EmptyValidationReportHash.selector',
+    'EmptyRiskReportHash.selector',
+    'EmptyRolloutPlanHash.selector',
+    'EmptyRollbackPlanHash.selector',
     'TimelockNotExpired.selector',
     'TimelockNotFuture.selector',
     'ProposalNotApproved.selector',

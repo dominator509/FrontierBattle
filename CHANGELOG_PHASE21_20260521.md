@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Proposal Submission Evidence Guards
+
+- Rejected zero proposal IDs and missing proposal evidence hashes at Phase 13 governance proposal submission time, covering content package, validation report, risk report, rollout plan, and rollback plan evidence.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers for incomplete proposal admission while keeping real content review, audited governance/timelock design, production custody, on-chain activation, signed exports, and release approval external.
+
 ## 2026-06-19 - Phase 13 Governance Timelock State-Machine Hardening
 
 - Blocked direct `Timelocked`/`Active` status writes in the Phase 13 governance proposal registry so activation must flow through the dedicated timelock and activation functions.

@@ -21,6 +21,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error TimelockNotScheduled();
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
     error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
+    error EmptyProposalId();
+    error EmptyContentPackageHash();
+    error EmptyValidationReportHash();
+    error EmptyRiskReportHash();
+    error EmptyRolloutPlanHash();
+    error EmptyRollbackPlanHash();
     error ProposalNotApproved();
     error ProposalNotTimelocked();
     error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
@@ -42,8 +48,13 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         bytes32 rollbackPlanHash,
         bytes32 supersedesProposalId
     ) external whenNotPaused {
+        if (proposalId == bytes32(0)) revert EmptyProposalId();
+        if (contentPackageHash == bytes32(0)) revert EmptyContentPackageHash();
+        if (validationReportHash == bytes32(0)) revert EmptyValidationReportHash();
+        if (riskReportHash == bytes32(0)) revert EmptyRiskReportHash();
+        if (rolloutPlanHash == bytes32(0)) revert EmptyRolloutPlanHash();
+        if (rollbackPlanHash == bytes32(0)) revert EmptyRollbackPlanHash();
         require(!exists[proposalId], "PHASE13_DUPLICATE_PROPOSAL");
-        require(contentPackageHash != bytes32(0), "PHASE13_EMPTY_CONTENT_HASH");
         proposals[proposalId] = Phase13GovernanceTypes_20260521.ProposalRecord({
             proposalId: proposalId,
             kind: kind,

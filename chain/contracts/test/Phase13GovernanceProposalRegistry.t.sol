@@ -16,6 +16,54 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry = new Phase13GovernanceProposalRegistry_20260521(address(this), GUARDIAN);
     }
 
+    function testFuzzPhase13SubmissionRequiresProposalAndReviewHashes(uint8 invalidSubmissionKind)
+        public
+    {
+        uint8 fieldKind = uint8(bound(uint256(invalidSubmissionKind), 0, 5));
+        bytes32 proposalId = keccak256("submission-guard");
+        bytes32 contentPackageHash = keccak256("submission-content");
+        bytes32 validationReportHash = keccak256("submission-validation");
+        bytes32 riskReportHash = keccak256("submission-risk");
+        bytes32 rolloutPlanHash = keccak256("submission-rollout");
+        bytes32 rollbackPlanHash = keccak256("submission-rollback");
+        bytes4 expectedSelector;
+
+        if (fieldKind == 0) {
+            proposalId = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyProposalId.selector;
+        } else if (fieldKind == 1) {
+            contentPackageHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyContentPackageHash.selector;
+        } else if (fieldKind == 2) {
+            validationReportHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyValidationReportHash.selector;
+        } else if (fieldKind == 3) {
+            riskReportHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRiskReportHash.selector;
+        } else if (fieldKind == 4) {
+            rolloutPlanHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRolloutPlanHash.selector;
+        } else {
+            rollbackPlanHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRollbackPlanHash.selector;
+        }
+
+        vm.prank(ALICE);
+        vm.expectRevert(expectedSelector);
+        registry.submitProposal(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.RegionExpansion,
+            contentPackageHash,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash,
+            bytes32(0)
+        );
+
+        assertFalse(registry.exists(proposalId));
+    }
+
     function testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock(uint8 unauthorizedMutationKind)
         public
     {
