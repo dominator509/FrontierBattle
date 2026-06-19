@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Security And Gas Evidence Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 contract gas review package reports, Phase 21 secret-scan classification reports, and Phase 19 local security evidence package reports.
+- Extended Vitest plus Phase 19/21 static validation so passed, blocked, failed, persisted-output, and tampered gas/security evidence report paths prove their self-hashes while preserving existing gas budget, formal-review readiness, secret classification, evidence-ref hash, redaction, and non-audit/non-release authority boundaries.
+- Remaining evidence gap: completed formal gas review, independent smart-contract audit, production penetration test, live multiplayer load/desync testing, production managed-secret provisioning, external scan/audit artifacts, legal/security/privacy approval, signed/platform-approved exports, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Indexer Operator Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 indexer runtime-env, container-package, compose/hosted smoke, startup-smoke, and supervised-start operator reports.

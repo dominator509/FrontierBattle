@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -13,6 +14,7 @@ export interface Phase21ContractGasReviewPackageReport {
   schemaVersion: "phase21.contract.gas_review_package.v1";
   authority: "non_canonical_contract_gas_review_package";
   canonicalAuthority: false;
+  reportHash: string;
   status: "packaged_for_external_review" | "blocked";
   snapshotPathRedacted: string;
   budgetManifestPathRedacted: string;
@@ -142,7 +144,7 @@ export async function buildPhase21ContractGasReviewPackageReport(
   if (measurementSummary.length > 0) checks.push("gas_measurement_summary_built");
   else blockers.push("gas_measurement_summary_empty");
 
-  return {
+  return finalizePhase21ContractGasReviewPackageReport({
     schemaVersion: "phase21.contract.gas_review_package.v1",
     authority: "non_canonical_contract_gas_review_package",
     canonicalAuthority: false,
@@ -156,7 +158,38 @@ export async function buildPhase21ContractGasReviewPackageReport(
     checks,
     blockers: Array.from(new Set(blockers)),
     warnings,
+  });
+}
+
+function finalizePhase21ContractGasReviewPackageReport(
+  report: Omit<Phase21ContractGasReviewPackageReport, "reportHash">,
+): Phase21ContractGasReviewPackageReport {
+  return {
+    ...report,
+    reportHash: computePhase21ContractGasReviewPackageReportHash(report),
   };
+}
+
+export function computePhase21ContractGasReviewPackageReportHash(
+  report: Phase21ContractGasReviewPackageReport | Omit<Phase21ContractGasReviewPackageReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function parseArgs(args: readonly string[], env: Record<string, string | undefined>): ParsedArgs {

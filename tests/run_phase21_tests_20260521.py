@@ -1086,6 +1086,7 @@ for term in [
     assert term in local_security_evidence_package, f'local security evidence package missing term: {term}'
 
 local_security_evidence_tool = (ROOT / 'tools/security/phase19_local_security_evidence_package_20260606.ts').read_text(encoding='utf-8')
+secret_scan_classifier_tool = (ROOT / 'tools/security/phase21_secret_scan_classifier_20260524.ts').read_text(encoding='utf-8')
 for term in [
     'PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES',
     'phase19.local_security_evidence_package_report.v1',
@@ -1101,10 +1102,20 @@ for term in [
     'host_abuse_reputation_rehearsal',
     'repo_schema_fixture_matrix',
     'computePhase19LocalSecurityEvidenceRefHash',
+    'reportHash: string',
+    'computePhase19LocalSecurityEvidenceReportHash',
     'content_hash_mismatch',
     'redactSecretScanReport',
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
+for term in [
+    'phase21.secret_scan.classification.v1',
+    'non_canonical_secret_scan_classifier',
+    'reportHash: string',
+    'computePhase21SecretScanReportHash',
+    'secret_scan_no_unclassified_secret_patterns',
+]:
+    assert term in secret_scan_classifier_tool, f'Phase 21 secret scan classifier missing self-hash term: {term}'
 
 release_gate_checker_tool = (ROOT / 'tools/release/phase20_release_gate_checker_20260521.ts').read_text(encoding='utf-8')
 for term in [
@@ -1163,6 +1174,7 @@ for term in [
     assert term in external_scan_audit_gate_tool, f'Phase 21 external scan/audit gate missing self-hash term: {term}'
 
 contract_gas_budget_gate_tool = (ROOT / 'tools/contracts/phase21_contract_gas_budget_gate_20260524.ts').read_text(encoding='utf-8')
+contract_gas_review_package_tool = (ROOT / 'tools/contracts/phase21_contract_gas_review_package_cli_20260601.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.contract.formal_gas_review_readiness.v1',
     'non_canonical_contract_gas_budget_gate',
@@ -1172,6 +1184,14 @@ for term in [
     'ready_for_release_review',
 ]:
     assert term in contract_gas_budget_gate_tool, f'Phase 21 formal gas review gate missing self-hash term: {term}'
+for term in [
+    'phase21.contract.gas_review_package.v1',
+    'non_canonical_contract_gas_review_package',
+    'reportHash: string',
+    'computePhase21ContractGasReviewPackageReportHash',
+    'gas_review_package_is_not_formal_reviewer_approval',
+]:
+    assert term in contract_gas_review_package_tool, f'Phase 21 gas review package missing self-hash term: {term}'
 
 godot_export_readiness_tool = (ROOT / 'tools/release/phase21_godot_export_readiness_20260525.ts').read_text(encoding='utf-8')
 for term in [

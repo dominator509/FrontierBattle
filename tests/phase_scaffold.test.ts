@@ -357,6 +357,7 @@ import {
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
 import {
   buildPhase21ContractGasReviewPackageReport,
+  computePhase21ContractGasReviewPackageReportHash,
   runPhase21ContractGasReviewPackageCli,
 } from "../tools/contracts/phase21_contract_gas_review_package_cli_20260601";
 import {
@@ -396,6 +397,7 @@ import {
 } from "../tools/contracts/phase21_contract_access_control_review_cli_20260608";
 import {
   collectPhase21SecretScanFiles,
+  computePhase21SecretScanReportHash,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
   type Phase21SecretScanFile,
@@ -414,6 +416,7 @@ import {
   type Phase21ExternalScanProvider,
 } from "../tools/security/phase21_external_scan_audit_gate_20260526";
 import {
+  computePhase19LocalSecurityEvidenceReportHash,
   computePhase19LocalSecurityEvidenceRefHash,
   evaluatePhase19LocalSecurityEvidencePackage,
   parsePhase19LocalSecurityEvidencePackage,
@@ -17963,6 +17966,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.scaffoldReport.status).toBe("passed");
     expect(report.formalReviewReadiness.status).toBe("blocked");
     expect(report.formalReviewReadiness.blockers).toContain("missing_base_mainnet_fee_assumption");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
+    expect(
+      computePhase21ContractGasReviewPackageReportHash({
+        ...report,
+        blockers: ["tampered_gas_review_package"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.measurementSummary).toHaveLength(10);
     expect(report.checks).toContain("formal_gas_review_readiness_evaluated");
     expect(report.warnings).toContain("formal_gas_review_evidence_incomplete_or_external");
@@ -18028,11 +18039,14 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(report.status).toBe("packaged_for_external_review");
       expect(report.formalReviewReadiness.status).toBe("ready_for_release_review");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
       expect(report.measurementSummary.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
         gasUsed: 13_178_923,
         maxGas: 15_000_000,
       });
       expect(persisted).toContain("phase21.contract.gas_review_package.v1");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(persisted).toContain("ready_for_release_review");
       expect(persisted).not.toContain("external-gas-reviewer-secret");
     } finally {
@@ -18054,6 +18068,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.scannedFileCount).toBeGreaterThan(100);
     expect(report.findingCount).toBeGreaterThan(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
+    expect(computePhase21SecretScanReportHash({ ...report, blockers: ["tampered_secret_scan"] })).not.toBe(
+      report.reportHash,
+    );
     expect(report.checks).toContain("secret_scan_no_unclassified_secret_patterns");
     expect(report.classificationCounts.documentation_policy_reference).toBeGreaterThan(0);
     expect(report.classificationCounts.test_or_fixture_marker).toBeGreaterThan(0);
@@ -18081,6 +18100,8 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.status).toBe("failed");
     expect(report.blockers).toEqual(["unclassified_secret_pattern:src/unsafe_runtime_config.ts:1"]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
     expect(report.classificationCounts.potential_committed_secret).toBe(1);
     expect(report.classificationCounts.documentation_policy_reference).toBe(3);
     expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
@@ -18108,6 +18129,8 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase21SecretScan({ files });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
     expect(report.blockers).toHaveLength(0);
     expect(report.classificationCounts.env_var_reference).toBeGreaterThan(0);
     expect(report.findings.every((entry) => entry.classification !== "potential_committed_secret")).toBe(true);
@@ -18342,6 +18365,14 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.blockers).toEqual([]);
     expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
+    expect(
+      computePhase19LocalSecurityEvidenceReportHash({
+        ...report,
+        blockers: ["tampered_local_security_report"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.coveredEvidenceCategories).toEqual([...PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES].sort());
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.missingExternalBoundaries).toEqual([]);
@@ -18399,6 +18430,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("external_security_boundaries_missing");
     expect(report.missingEvidenceCategories).toEqual(["telemetry_crash_paths"]);
     expect(report.missingExternalBoundaries).toEqual([PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES[0]]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
   });
 
   it("blocks Phase 19 local security evidence when chunk streaming telemetry markers drift", () => {
@@ -18564,9 +18597,12 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("security-report.json")).toContain("\"status\": \"passed\"");
+    expect(JSON.parse(writes.get("security-report.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("security-report.json")).toContain("\"excerpt\": \"[redacted]\"");
     expect(writes.get("security-report.json")).not.toContain("redacted-placeholder");
     expect(writes.get("security-report.json")).not.toContain("DEPLOYER_PRIVATE_KEY ??");

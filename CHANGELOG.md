@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Security And Gas Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 contract gas review package reports, Phase 21 secret-scan classification reports, and Phase 19 local security evidence package reports.
+- Extended Vitest plus Phase 19/21 static validation so passed, blocked, failed, persisted-output, and tampered gas/security evidence report paths prove their self-hashes while preserving gas budget, formal-review readiness, secret classification, evidence-ref hash, redaction, and non-audit/non-release authority boundaries.
+- Preserved external boundaries for formal gas review, independent audit, penetration testing, live load/desync testing, managed-secret provisioning, external scan/audit artifacts, legal/security/privacy approval, signed/platform-approved exports, and release approval.
+
 ## 2026-06-19 - Indexer Operator Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 indexer runtime-env, container-package, compose/hosted smoke, startup-smoke, and supervised-start operator reports.
 - Extended Vitest plus Phase 21 static validation so ready, blocked, passed, failed, persisted-output, hosted-probe, startup, and tampered indexer operator report paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
