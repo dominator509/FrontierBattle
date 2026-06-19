@@ -1023,6 +1023,17 @@ for term in [
 ]:
     assert term in settlement_tests, f'SettlementRegistry invalid-delta atomicity test missing term: {term}'
 
+for term in [
+    'testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState',
+    'NotSettlementOperatorOrGovernance',
+    'NotTransferable',
+    'ZeroAddress',
+    'EmptySettlementId',
+    'assertEq(afterRecord.owner, beforeRecord.owner)',
+    'assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)',
+]:
+    assert term in settlement_tests, f'SettlementRegistry title-transfer atomicity test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',

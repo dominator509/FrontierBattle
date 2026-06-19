@@ -73,6 +73,17 @@ for term in [
 ]:
     assert term in settlement_tests, f"SettlementRegistry tests missing invalid-delta atomicity term {term}"
 
+for term in [
+    "testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState",
+    "NotSettlementOperatorOrGovernance",
+    "NotTransferable",
+    "ZeroAddress",
+    "EmptySettlementId",
+    "assertEq(afterRecord.owner, beforeRecord.owner)",
+    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing title-transfer atomicity term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",

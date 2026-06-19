@@ -378,6 +378,63 @@ contract SettlementRegistryTest is Test {
         assertEq(titles.getTitle(titleId).owner, ALICE);
     }
 
+    function testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState(uint8 invalidTransferKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidTransferKind), 0, 3));
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.VehicleTitle,
+            keccak256("atomic-title-definition"),
+            keccak256("atomic-title-zone"),
+            ALICE,
+            keccak256("atomic-title-manifest"),
+            false,
+            keccak256(abi.encode("atomic-title-salt", invalidKind))
+        );
+
+        if (invalidKind != 1) {
+            titles.setTitleRisk(titleId, true);
+        }
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        address caller = address(settlements);
+        address nextOwner = BOB;
+        bytes32 settlementId = keccak256(abi.encode("atomic-title-settlement", invalidKind));
+        bytes memory expectedRevert;
+        if (invalidKind == 0) {
+            caller = BOB;
+            expectedRevert =
+                abi.encodeWithSelector(TitleRegistry.NotSettlementOperatorOrGovernance.selector, BOB);
+        } else if (invalidKind == 1) {
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.NotTransferable.selector, titleId);
+        } else if (invalidKind == 2) {
+            nextOwner = address(0);
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.ZeroAddress.selector);
+        } else {
+            settlementId = bytes32(0);
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.EmptySettlementId.selector);
+        }
+
+        vm.warp(block.timestamp + 1);
+        vm.prank(caller);
+        vm.expectRevert(expectedRevert);
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, beforeRecord.owner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+    }
+
     function testTitleSettlementOperatorRotationAndGovernanceFallback() public {
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,

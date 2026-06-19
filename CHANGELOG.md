@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Title Settlement Transfer Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid title-settlement transfer attempts for unauthorized callers, non-transferable/non-risk titles, zero new owners, and empty settlement IDs revert without partially mutating title ownership, metadata, risk/active flags, or timestamps.
+- Extended Phase 07/21 validation markers for the new title-transfer atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Settlement Invalid-Delta Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid settlement balance deltas for zero account, missing asset, missing reason, and zero amount revert without persisting settlement records, session flags, participant flags, or tentative balance changes.
