@@ -1,8 +1,13 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Supersession Activation Lifecycle Guards
+
+- Required supersession replacements to activate only over active proposals, then mark the replaced proposal `Superseded` and emit `ProposalSuperseded` at activation time.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers for inactive-target activation rejection and active-target replacement lifecycle state transitions.
+
 ## 2026-06-19 - Phase 13 Proposal Supersession Integrity Guards
 
-- Required Phase 13 governance proposal supersession links to target an existing, different proposal and emitted the existing `ProposalSuperseded` audit event for valid links.
+- Required Phase 13 governance proposal supersession links to target an existing, different proposal and preserved the existing `ProposalSuperseded` audit surface for follow-on lifecycle handling.
 - Added Foundry fuzz coverage and Phase 13/21 validation markers proving missing/self supersession attempts do not persist records while valid replacement metadata preserves the original proposal record unchanged.
 
 ## 2026-06-19 - Phase 13 Proposal Submission Evidence Guards

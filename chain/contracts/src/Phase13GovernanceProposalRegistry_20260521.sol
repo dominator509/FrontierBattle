@@ -29,6 +29,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error EmptyRollbackPlanHash();
     error SelfSupersession();
     error SupersededProposalNotFound(bytes32 supersedesProposalId);
+    error SupersededProposalNotActive(
+        bytes32 supersedesProposalId,
+        Phase13GovernanceTypes_20260521.ProposalStatus status
+    );
     error ProposalNotApproved();
     error ProposalNotTimelocked();
     error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
@@ -79,7 +83,6 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         });
         exists[proposalId] = true;
         emit ProposalSubmitted(proposalId, msg.sender, kind, contentPackageHash);
-        if (supersedesProposalId != bytes32(0)) emit ProposalSuperseded(supersedesProposalId, proposalId);
     }
 
     function markStatus(
@@ -126,9 +129,29 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < timelockEndsAt) revert TimelockNotExpired(uint64(block.timestamp), timelockEndsAt);
 
-        Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
-        proposals[proposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Active;
+        Phase13GovernanceTypes_20260521.ProposalRecord storage proposal = proposals[proposalId];
+        bytes32 supersedesProposalId = proposal.supersedesProposalId;
+        if (supersedesProposalId != bytes32(0)) {
+            Phase13GovernanceTypes_20260521.ProposalStatus supersededStatus = proposals[supersedesProposalId].status;
+            if (supersededStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active) {
+                revert SupersededProposalNotActive(supersedesProposalId, supersededStatus);
+            }
+        }
+
+        Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposal.status;
+        proposal.status = Phase13GovernanceTypes_20260521.ProposalStatus.Active;
         emit ProposalStatusChanged(proposalId, oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus.Active, bytes32(0));
-        emit ProposalActivated(proposalId, proposals[proposalId].contentPackageHash);
+        emit ProposalActivated(proposalId, proposal.contentPackageHash);
+
+        if (supersedesProposalId != bytes32(0)) {
+            proposals[supersedesProposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Superseded;
+            emit ProposalStatusChanged(
+                supersedesProposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Active,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Superseded,
+                proposalId
+            );
+            emit ProposalSuperseded(supersedesProposalId, proposalId);
+        }
     }
 }

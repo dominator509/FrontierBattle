@@ -1,9 +1,15 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Supersession Activation Lifecycle Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.activate` so a supersession replacement can only activate over an already active proposal, then marks the replaced proposal `Superseded` and emits the `ProposalSuperseded` audit event at activation time.
+- Added Foundry fuzz coverage proving inactive supersession targets block replacement activation without mutating either proposal, while valid active-target replacements activate and retire the original proposal record through the controlled lifecycle path.
+- Remaining evidence gap after this pass: this hardens local bootstrap proposal lifecycle semantics only. Real duplicate-content review, package-review identity policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Proposal Supersession Integrity Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.submitProposal` so supersession proposals must reference an existing, different proposal before they can enter the governance lifecycle.
-- Wired the existing `ProposalSuperseded` audit event for valid supersession links and added Foundry fuzz coverage proving missing/self supersession attempts do not persist records while valid links preserve the original proposal record unchanged.
+- Preserved the existing `ProposalSuperseded` audit surface for follow-on lifecycle handling and added Foundry fuzz coverage proving missing/self supersession attempts do not persist records while valid links preserve the original proposal record unchanged.
 - Remaining evidence gap after this pass: this hardens local bootstrap proposal supersession metadata only. Real duplicate-content review, reviewer identity policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Proposal Submission Evidence Guards

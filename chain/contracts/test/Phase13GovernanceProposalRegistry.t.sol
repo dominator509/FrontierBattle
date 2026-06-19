@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {Phase13GovernanceProposalRegistry_20260521} from "../src/Phase13GovernanceProposalRegistry_20260521.sol";
 import {Phase13GovernanceTypes_20260521} from "../src/Phase13GovernanceTypes_20260521.sol";
 import {UniverseAccess} from "../src/UniverseAccess.sol";
@@ -106,8 +107,6 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         vm.assume(replacementProposalId != bytes32(0));
         vm.assume(replacementProposalId != originalProposalId);
 
-        vm.expectEmit(true, true, false, false, address(registry));
-        emit ProposalSuperseded(originalProposalId, replacementProposalId);
         vm.prank(ALICE);
         registry.submitProposal(
             replacementProposalId,
@@ -126,6 +125,69 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
         assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+    }
+
+    function testFuzzPhase13SupersessionActivationRequiresActiveTarget(uint64 delaySeed) public {
+        bytes32 originalProposalId = _submitProposal("supersession-inactive-original");
+        bytes32 replacementProposalId = _submitSupersessionProposal("supersession-inactive-replacement", originalProposalId);
+
+        registry.markStatus(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approve-inactive-target-replacement")
+        );
+        uint64 timelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
+        registry.scheduleTimelock(replacementProposalId, timelockEndsAt);
+        vm.warp(timelockEndsAt);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.SupersededProposalNotActive.selector,
+                originalProposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+            )
+        );
+        registry.activate(replacementProposalId);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus, uint64 replacementTimelockEndsAt) =
+            _statusAndTimelock(replacementProposalId);
+        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+        assertEq(uint256(replacementStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked));
+        assertEq(replacementTimelockEndsAt, timelockEndsAt);
+    }
+
+    function testFuzzPhase13SupersessionActivationMarksOriginalSuperseded(uint64 originalDelaySeed, uint64 replacementDelaySeed)
+        public
+    {
+        bytes32 originalProposalId = _submitProposal("supersession-active-original");
+        uint64 originalDelay = uint64(bound(uint256(originalDelaySeed), 1, 30 days));
+        _approveScheduleAndActivate(originalProposalId, originalDelay, "activate-original-for-supersession");
+
+        bytes32 replacementProposalId = _submitSupersessionProposal("supersession-active-replacement", originalProposalId);
+        registry.markStatus(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approve-active-target-replacement")
+        );
+        uint64 replacementDelay = uint64(bound(uint256(replacementDelaySeed), 1, 30 days));
+        uint64 replacementTimelockEndsAt = uint64(block.timestamp) + replacementDelay;
+        registry.scheduleTimelock(replacementProposalId, replacementTimelockEndsAt);
+        vm.warp(replacementTimelockEndsAt);
+
+        vm.recordLogs();
+        registry.activate(replacementProposalId);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus,) = _statusAndTimelock(replacementProposalId);
+        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded));
+        assertEq(uint256(replacementStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active));
+        assertEq(_supersedes(replacementProposalId), originalProposalId);
+        assertEq(logs.length, 4);
+        assertEq(logs[3].topics[0], keccak256("ProposalSuperseded(bytes32,bytes32)"));
+        assertEq(logs[3].topics[1], originalProposalId);
+        assertEq(logs[3].topics[2], replacementProposalId);
     }
 
     function testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock(uint8 unauthorizedMutationKind)
@@ -300,6 +362,36 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256(abi.encodePacked(salt, ":rollback")),
             bytes32(0)
         );
+    }
+
+    function _submitSupersessionProposal(string memory salt, bytes32 supersedesProposalId)
+        internal
+        returns (bytes32 proposalId)
+    {
+        proposalId = keccak256(bytes(salt));
+        vm.prank(ALICE);
+        registry.submitProposal(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            keccak256(abi.encodePacked(salt, ":content")),
+            keccak256(abi.encodePacked(salt, ":validation")),
+            keccak256(abi.encodePacked(salt, ":risk")),
+            keccak256(abi.encodePacked(salt, ":rollout")),
+            keccak256(abi.encodePacked(salt, ":rollback")),
+            supersedesProposalId
+        );
+    }
+
+    function _approveScheduleAndActivate(bytes32 proposalId, uint64 delay, string memory reasonSalt) internal {
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256(bytes(reasonSalt))
+        );
+        uint64 timelockEndsAt = uint64(block.timestamp) + delay;
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+        vm.warp(timelockEndsAt);
+        registry.activate(proposalId);
     }
 
     function _statusAndTimelock(bytes32 proposalId)
