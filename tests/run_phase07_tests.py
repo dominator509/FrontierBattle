@@ -59,6 +59,8 @@ for term in [
     "adversaryCastDuplicateVote",
     "adversaryCastBeforeWindow",
     "adversaryCastAfterWindow",
+    "adversaryCreateWhilePaused",
+    "proposals.setPaused(true)",
 ]:
     assert term in registry_invariant, f"RegistryInvariant missing settlement invariant term {term}"
 

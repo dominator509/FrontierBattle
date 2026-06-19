@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Proposal Paused-Create Invariant Coverage
+
+- Extended the governance proposal invariant handler with a paused-create adversary path so successful proposal creation while paused is treated as unauthorized mutation.
+- Extended Phase 07/21 validation markers for the paused-create invariant selector while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Proposal Window And Pause Atomicity Fuzz Coverage
 
 - Extended Foundry fuzz coverage proving after-window proposal votes and paused proposal creation revert without mutating proposal/vote state or creating proposal records.

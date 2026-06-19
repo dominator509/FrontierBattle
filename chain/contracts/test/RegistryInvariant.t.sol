@@ -2203,6 +2203,30 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function adversaryCreateWhilePaused(uint256 seed) external {
+        if (address(proposals) == address(0)) return;
+
+        VM.prank(address(this));
+        proposals.setPaused(true);
+        // Cast is safe because the modulo result is bounded to 30 days.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 votingStartsAt = uint64(seed % 30 days);
+        uint64 votingEndsAt = votingStartsAt + 1;
+        try proposals.createProposal(
+            _hash("paused-create-target", seed),
+            _hash("paused-create-manifest", seed),
+            votingStartsAt,
+            votingEndsAt,
+            _salt(seed)
+        ) returns (
+            bytes32 proposalId
+        ) {
+            proposalIds.push(proposalId);
+            unauthorizedMutationSuccesses++;
+        } catch {}
+        proposals.setPaused(false);
+    }
+
     function adversaryCastZeroWeight(uint256 proposalSeed) external {
         if (proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
@@ -2348,7 +2372,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](10);
+        bytes4[] memory selectors = new bytes4[](11);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
@@ -2360,6 +2384,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         selectors[7] = GovernanceProposalRegistryInvariantHandler.adversaryCastDuplicateVote.selector;
         selectors[8] = GovernanceProposalRegistryInvariantHandler.adversaryCastBeforeWindow.selector;
         selectors[9] = GovernanceProposalRegistryInvariantHandler.adversaryCastAfterWindow.selector;
+        selectors[10] = GovernanceProposalRegistryInvariantHandler.adversaryCreateWhilePaused.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
