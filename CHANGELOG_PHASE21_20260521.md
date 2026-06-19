@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Governance Operator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance persistence and governance rebuild-from-chain operator reports.
+- Extended Vitest plus Phase 21 static validation so persisted, rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered governance operator report paths prove their self-hashes while preserving database/RPC redaction and non-canonical/no-activation authority.
+- Preserved external evidence boundaries for live governance registry ingestion, production Postgres deployment, hosted indexer/API proof, governance activation transactions, source verification, formal governance/timelock review, signed/platform-approved exports, and approvals.
+
 ## 2026-06-19 - Persistence Operator Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement persistence and title persistence operator reports.
 - Extended Vitest plus Phase 21 static validation so successful, blocked, persisted-output, and tampered persistence report paths prove their self-hashes while preserving database URL redaction and non-canonical rebuildable-mirror authority.

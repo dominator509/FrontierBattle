@@ -425,6 +425,8 @@ phase13_governance_persist = (ROOT / 'tools/indexer/phase13_governance_persist_c
 for term in [
     'phase13.governance_persist_report.v1',
     'non_canonical_governance_persistence_operator',
+    'reportHash',
+    'computePhase13GovernancePersistReportHash',
     'governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality',
     'governance_diff_authority_invalid',
     'governance_diff_activation_authority_invalid',
@@ -762,6 +764,8 @@ governance_rebuild_tool = (ROOT / 'tools/indexer/phase13_governance_rebuild_from
 for term in [
     'phase13.governance_rebuild_from_chain_report.v1',
     'non_canonical_governance_rebuild_operator',
+    'reportHash',
+    'computePhase13GovernanceRebuildReportHash',
     '--governance-registry',
     'governance_rebuild_diff_empty',
     'governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority',

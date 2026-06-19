@@ -859,8 +859,14 @@ import {
   computePhase21TitlePersistReportHash,
   runPhase21TitlePersistCli,
 } from "../tools/indexer/phase21_title_persist_cli_20260608";
-import { runPhase13GovernancePersistCli } from "../tools/indexer/phase13_governance_persist_cli_20260608";
-import { runPhase13GovernanceRebuildFromChainCli } from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
+import {
+  computePhase13GovernancePersistReportHash,
+  runPhase13GovernancePersistCli,
+} from "../tools/indexer/phase13_governance_persist_cli_20260608";
+import {
+  computePhase13GovernanceRebuildReportHash,
+  runPhase13GovernanceRebuildFromChainCli,
+} from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
 import {
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
@@ -2033,6 +2039,11 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePersistReportHash(report));
+    expect(computePhase13GovernancePersistReportHash({ ...report, voteCount: report.voteCount + 1 })).not.toBe(
+      report.reportHash,
+    );
     expect(report.warnings).toContain("governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality");
     expect(report.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
     expect(poolCreates).toBe(1);
@@ -2046,6 +2057,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stderr).toEqual([]);
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
   });
 
   it("rebuilds Phase 13 governance chain mirrors from chain into Postgres without activation authority", async () => {
@@ -2146,6 +2161,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(
+      computePhase13GovernanceRebuildReportHash({ ...report, eventsIngested: report.eventsIngested + 1 }),
+    ).not.toBe(report.reportHash);
     expect(report.warnings).toContain(
       "governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority",
     );
@@ -2165,6 +2185,68 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      rpcUrlRedacted: "<redacted-rpc-url>",
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
+  });
+
+  it("blocks Phase 13 governance chain rebuild empty diffs before opening Postgres and hashes the report", async () => {
+    const registryAddress = "0x9999999999999999999999999999999999999999";
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+    let sourceReads = 0;
+
+    const report = await runPhase13GovernanceRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--governance-registry",
+        registryAddress,
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "100",
+        "--to-block",
+        "100",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool for empty diff");
+        },
+        createSource: () => ({
+          readEvents: async () => {
+            sourceReads++;
+            return [];
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["governance_rebuild_diff_empty"]);
+    expect(report.eventsIngested).toBe(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(computePhase13GovernanceRebuildReportHash({ ...report, blockers: [] })).not.toBe(report.reportHash);
+    expect(poolCreates).toBe(0);
+    expect(sourceReads).toBe(1);
+    expect(stderr.join("")).toContain("Phase 13 governance rebuild blocked");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 13 governance chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
@@ -2209,10 +2291,16 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
     expect(report.activationAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(computePhase13GovernanceRebuildReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(sourceCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 13 governance rebuild blocked");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 13 governance persist before database transactions when diff authority or config is invalid", async () => {
@@ -2253,8 +2341,14 @@ describe("Phase scaffold authority boundaries", () => {
       "governance_diff_canonical_authority_invalid",
       "governance_diff_empty",
     ]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePersistReportHash(report));
+    expect(computePhase13GovernancePersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 13 governance persistence blocked");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("serves Phase 13 governance proposal and vote mirrors through a non-canonical API", () => {

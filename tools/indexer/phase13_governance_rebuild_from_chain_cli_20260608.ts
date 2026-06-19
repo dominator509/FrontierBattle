@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -27,6 +28,7 @@ export interface Phase13GovernanceRebuildReport {
   authority: "non_canonical_governance_rebuild_operator";
   canonicalAuthority: false;
   activationAuthority: false;
+  reportHash: string;
   status: "rebuilt" | "blocked";
   chainId: number;
   fromBlock: number;
@@ -106,9 +108,10 @@ export async function runPhase13GovernanceRebuildFromChainCli(
   const baseReport = buildBaseReport(parsed, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase13GovernanceRebuildReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 13 governance rebuild blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const store = new Phase13GovernanceEventStore();
@@ -127,13 +130,13 @@ export async function runPhase13GovernanceRebuildFromChainCli(
   const diff = store.createDiff("phase13-governance-rebuild-empty", parsed.chainId!);
 
   if (diff.changedProposals.length + diff.changedVotes.length === 0 && !parsed.allowEmpty) {
-    const blockedReport: Phase13GovernanceRebuildReport = {
+    const blockedReport = finalizePhase13GovernanceRebuildReport({
       ...baseReport,
       batchesProcessed: rebuild.batchesProcessed,
       eventsIngested: rebuild.eventsIngested,
       blockers: ["governance_rebuild_diff_empty"],
       warnings: [...baseReport.warnings, ...rebuild.warnings],
-    };
+    });
     await emitReport(io, parsed, blockedReport);
     io.stderr("Phase 13 governance rebuild blocked: governance_rebuild_diff_empty\n");
     return blockedReport;
@@ -154,7 +157,7 @@ export async function runPhase13GovernanceRebuildFromChainCli(
     }
   }
 
-  const report: Phase13GovernanceRebuildReport = {
+  const report = finalizePhase13GovernanceRebuildReport({
     ...baseReport,
     status: "rebuilt",
     batchesProcessed: rebuild.batchesProcessed,
@@ -165,7 +168,7 @@ export async function runPhase13GovernanceRebuildFromChainCli(
     voteKeys: diff.changedVotes.map(({ proposalId, vote }) => `${proposalId}:${vote.voter}`),
     statementLabels: writeResult.statementLabels,
     warnings: [...baseReport.warnings, ...rebuild.warnings, ...diff.warnings],
-  };
+  });
   await emitReport(io, parsed, report);
   return report;
 }
@@ -231,7 +234,7 @@ function buildBaseReport(
   parsed: ParsedArgs,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase13GovernanceRebuildReport {
+): Omit<Phase13GovernanceRebuildReport, "reportHash"> {
   return {
     schemaVersion: "phase13.governance_rebuild_from_chain_report.v1",
     authority: "non_canonical_governance_rebuild_operator",
@@ -256,6 +259,37 @@ function buildBaseReport(
     blockers,
     warnings: ["governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority"],
   };
+}
+
+function finalizePhase13GovernanceRebuildReport(
+  report: Omit<Phase13GovernanceRebuildReport, "reportHash">,
+): Phase13GovernanceRebuildReport {
+  return {
+    ...report,
+    reportHash: computePhase13GovernanceRebuildReportHash(report),
+  };
+}
+
+export function computePhase13GovernanceRebuildReportHash(
+  report: Phase13GovernanceRebuildReport | Omit<Phase13GovernanceRebuildReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(
