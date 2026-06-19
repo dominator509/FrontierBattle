@@ -355,6 +355,7 @@ import {
 } from "../telemetry/backend/phase18_telemetry_restore_drill_cli_20260607";
 import {
   buildPhase21SchemaFixtureMatrixReport,
+  computePhase21SchemaFixtureMatrixReportHash,
   PHASE21_SCHEMA_FIXTURE_PAIRS,
   runPhase21SchemaFixtureMatrixCli,
 } from "../tools/schema/phase21_schema_fixture_matrix_20260608";
@@ -761,6 +762,7 @@ import {
   runPhase21PlaytestBalanceMatrixCli,
 } from "../tools/gameplay/phase21_playtest_balance_matrix_20260606";
 import {
+  computePhase21OriginStartTutorialReportHash,
   evaluatePhase21OriginStartTutorials,
   parsePhase21OriginCanonPackage,
   PHASE21_ORIGIN_CANON_PACKAGE_PATH,
@@ -889,6 +891,7 @@ import {
 } from "../tools/indexer/phase21_indexer_monitor_cli_20260531";
 import {
   buildPhase21IndexerPostgresRestoreDrillReport,
+  computePhase21IndexerPostgresRestoreDrillReportHash,
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
@@ -4462,6 +4465,14 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.tutorialMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21OriginStartTutorialReportHash({
+        ...report,
+        validatedTutorialCount: report.validatedTutorialCount + 1,
+      }),
+    );
     for (const tutorialReport of report.tutorialReports) {
       expect(tutorialReport.stepCount).toBe(PHASE21_REQUIRED_ORIGIN_TUTORIAL_STEPS.length);
       expect(tutorialReport.encounterActionCount).toBe(PHASE21_REQUIRED_ORIGIN_ENCOUNTER_ACTIONS.length);
@@ -4492,6 +4503,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("origin_tutorial_script_validation_failed");
     expect(report.blockers).toContain("origin_tutorial_authority_boundary_failed");
     expect(report.blockedTutorialIds).toContain("origin_start_tutorial_alpha_primus_aurelion_gate");
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
     const blockedTutorial = report.tutorialReports.find(
       (entry) => entry.scriptId === "origin_start_tutorial_alpha_primus_aurelion_gate",
     );
@@ -4519,7 +4531,9 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
     expect(output).toEqual([]);
+    expect(writes.get("origin-tutorial-report.json")).toContain("reportHash");
     expect(writes.get("origin-tutorial-report.json")).toContain("phase21.origin_start_tutorial_validation.v1");
     expect(writes.get("origin-tutorial-report.json")).toContain("origin_tutorial_scripts_playable_preview_ready");
   });
@@ -7474,6 +7488,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("all_content_schemas_have_fixture_pairs");
     expect(report.cases.every((entry) => entry.schemaHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.fixtureHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21SchemaFixtureMatrixReportHash({
+        ...report,
+        pairCount: report.pairCount + 1,
+      }),
+    );
     expect(report.externalEvidenceRequired).toContain("deployed_validator_schema_enforcement_required_for_live_services");
   });
 
@@ -7502,6 +7524,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases[0]?.validationErrors.join("\n")).toContain("required");
     expect(report.cases[0]?.status).toBe("blocked");
     expect(report.settlementAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
   });
 
   it("blocks Phase 21 schema fixture matrix when a content schema lacks fixture coverage", async () => {
@@ -7517,6 +7540,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("schema_fixture_schema_uncovered:content/schemas/uncovered_future_phase.schema.json");
     expect(report.checks).not.toContain("all_content_schemas_have_fixture_pairs");
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
   });
 
   it("runs the Phase 21 schema fixture matrix CLI", async () => {
@@ -7534,8 +7558,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
       expect(persisted).toContain("phase21.schema_fixture_matrix.v1");
       expect(persisted).toContain("non_canonical_repo_json_schema_validator");
+      expect(persisted).toContain("reportHash");
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
     } finally {
@@ -10263,6 +10289,17 @@ describe("Phase scaffold authority boundaries", () => {
       ...allRequiredTables.map((table) => `restored_table_counted:${table}`),
     ]);
     expect(report.rowCounts.phase08_verified_records).toBe(1);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21IndexerPostgresRestoreDrillReportHash({
+        ...report,
+        rowCounts: {
+          ...report.rowCounts,
+          phase08_verified_records: 2,
+        },
+      }),
+    );
     expect(executed).toEqual([
       { url: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require", sql: backupSql },
     ]);
@@ -10306,6 +10343,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(["restore_database_url_not_configured", "backup_sql_path_not_configured"]);
     expect(report.backupSqlBytes).toBe(0);
     expect(report.restoredTables).toEqual([]);
+    expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
     expect(executions).toBe(0);
   });
 
@@ -10335,8 +10373,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
       expect(persisted).toContain("phase21.indexer_postgres_restore_drill.v1");
       expect(persisted).toContain("postgres://<redacted>@db.example/frontier_restore");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("cli-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });

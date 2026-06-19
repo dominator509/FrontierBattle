@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Schema, Origin Tutorial, And Restore Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 schema fixture matrix, Phase 21 origin start tutorial validation, and Phase 21 indexer Postgres restore drill reports.
+- Extended Vitest plus Phase 08/21 static validation so passed, blocked, CLI-output, persisted-output, and tampered schema/origin/restore evidence paths prove their self-hashes while preserving non-canonical content-validation, tutorial-preview, and disaster-recovery rehearsal authority boundaries.
+- Remaining evidence gap: deployed validator schema enforcement, final content/platform approval, production restore execution and approval, production database targets, hosted services, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Indexer Operations Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 08 database readiness, Phase 08 Postgres database dry-run, Phase 21 settlement database dry-run, Phase 08 backup/restore drill, Phase 08 health, Phase 08 query latency, Phase 21 combined indexer database dry-run, Phase 21 indexer monitor, and Phase 21 indexer rebuild-script reports.

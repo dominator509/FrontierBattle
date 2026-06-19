@@ -49,6 +49,8 @@ for term in [
     f"content/schemas/world_sync_event_phase08_{DATE}.schema.json",
     f"content/sync-fixtures/dev_world_sync_event_phase08_{DATE}.json",
     "all_content_schemas_have_fixture_pairs",
+    "reportHash: string",
+    "computePhase21SchemaFixtureMatrixReportHash",
 ]:
     assert term in schema_fixture_matrix, f"schema fixture matrix missing Phase 08 term {term}"
 

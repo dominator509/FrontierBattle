@@ -119,6 +119,7 @@ required = [
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     'tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts',
+    'tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts',
     'tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604.ts',
     'tools/indexer/phase21_title_rebuild_from_chain_cli_20260604.ts',
     'tools/indexer/phase21_title_persist_cli_20260608.ts',
@@ -1035,6 +1036,8 @@ for term in [
     'content/schemas/world_sync_event_phase08_20260521.schema.json',
     'content/schemas/network_command_phase15_20260521.schema.json',
     'content/schemas/telemetry_report_phase18_20260521.schema.json',
+    'reportHash: string',
+    'computePhase21SchemaFixtureMatrixReportHash',
 ]:
     assert term in schema_fixture_matrix_tool, f'schema fixture matrix missing term: {term}'
 
@@ -1810,6 +1813,8 @@ for term in [
     'phase15_confirmation_requirement_missing',
     'encounter_required_actions_missing',
     'halls_of_the_creator_first_hall_excluded_from_origin_tutorials',
+    'reportHash: string',
+    'computePhase21OriginStartTutorialReportHash',
 ]:
     assert term in origin_tutorial_tool, f'origin tutorial validator missing term: {term}'
 
@@ -2571,6 +2576,21 @@ for term in [
     'reportHash',
 ]:
     assert term in restore_drill_cli, f'Phase 18 telemetry restore drill missing term: {term}'
+
+indexer_restore_drill_cli = (ROOT / 'tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.indexer_postgres_restore_drill.v1',
+    'non_canonical_indexer_postgres_restore_drill',
+    'restore_database_url_configured',
+    'backup_sql_loaded',
+    'required_restore_tables_present',
+    'restore_drill_must_target_isolated_database_not_primary_production',
+    'restore_drill_is_not_external_disaster_recovery_approval',
+    'restore_database_url_not_configured',
+    'reportHash: string',
+    'computePhase21IndexerPostgresRestoreDrillReportHash',
+]:
+    assert term in indexer_restore_drill_cli, f'Phase 21 indexer Postgres restore drill missing term: {term}'
 
 transport_matrix = (ROOT / 'content/network-fixtures/phase15_transport_simulation_matrix_20260606.json').read_text(encoding='utf-8')
 phase15_session_validator = (ROOT / 'networking/session-validator/phase15_session_validator_20260521.ts').read_text(encoding='utf-8')

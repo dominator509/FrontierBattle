@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Schema, Origin Tutorial, And Restore Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 schema fixture matrix, Phase 21 origin start tutorial validation, and Phase 21 indexer Postgres restore drill reports.
+- Extended Vitest plus Phase 08/21 static validation so passed, blocked, CLI-output, persisted-output, and tampered schema/origin/restore evidence paths prove their self-hashes while preserving non-canonical content-validation, tutorial-preview, and disaster-recovery rehearsal boundaries.
+- Preserved external boundaries for deployed validator schema enforcement, final content/platform approval, production restore execution and approval, production databases, hosted services, signed/platform-approved exports, and approvals.
+
 ## 2026-06-19 - Indexer Operations Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 08 database readiness, Postgres dry-run, backup/restore, health, query latency, Phase 21 settlement database dry-run, combined indexer database dry-run, indexer monitor, and rebuild-script reports.
 - Extended Vitest plus Phase 08/21 static validation so ready/passed, blocked, failed, degraded, persisted-output, nested-readiness, hosted-monitor, and tampered indexer operations evidence paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
