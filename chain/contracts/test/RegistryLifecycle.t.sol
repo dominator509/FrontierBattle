@@ -296,6 +296,62 @@ contract RegistryLifecycleTest is Test {
         _createTitle(ALICE, true, "duplicate-title");
     }
 
+    function testFuzzInvalidTitleCreationDoesNotMutateTitleExistence(uint8 invalidCreateKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidCreateKind), 0, 3));
+        CanonicalTypes.TitleKind kind = CanonicalTypes.TitleKind.LandDeed;
+        bytes32 definitionId = keccak256("creation-atomic-definition");
+        bytes32 locationId = keccak256("creation-atomic-location");
+        address owner = ALICE;
+        bytes32 manifestHash = keccak256("creation-atomic-manifest");
+        bool transferable = true;
+        bytes32 salt = keccak256(abi.encode("creation-atomic-salt", invalidKind));
+        bytes32 expectedTitleId;
+        bytes memory expectedRevert;
+
+        if (invalidKind == 0) {
+            owner = address(0);
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.ZeroAddress.selector);
+        } else if (invalidKind == 1) {
+            manifestHash = bytes32(0);
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.EmptyManifestHash.selector);
+        } else if (invalidKind == 2) {
+            expectedTitleId =
+                titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
+            CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(expectedTitleId);
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.TitleAlreadyExists.selector, expectedTitleId);
+
+            vm.expectRevert(expectedRevert);
+            titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
+
+            CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(expectedTitleId);
+            assertEq(afterRecord.titleId, beforeRecord.titleId);
+            assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+            assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+            assertEq(afterRecord.locationId, beforeRecord.locationId);
+            assertEq(afterRecord.owner, beforeRecord.owner);
+            assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+            assertEq(afterRecord.transferable, beforeRecord.transferable);
+            assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+            assertEq(afterRecord.active, beforeRecord.active);
+            assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+            assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+            return;
+        } else {
+            titles.setPaused(true);
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.Paused.selector);
+        }
+
+        expectedTitleId = keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
+        vm.expectRevert(expectedRevert);
+        titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
+
+        assertFalse(titles.titleExists(expectedTitleId));
+        vm.expectRevert(abi.encodeWithSelector(TitleRegistry.TitleNotFound.selector, expectedTitleId));
+        titles.getTitle(expectedTitleId);
+    }
+
     function testProposalLifecycleAndVoteGuards() public {
         bytes32 proposalId = proposals.createProposal(
             keccak256("proposal-target"),

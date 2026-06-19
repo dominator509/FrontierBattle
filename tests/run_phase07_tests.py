@@ -96,6 +96,17 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing direct title-transfer atomicity term {term}"
 
+for term in [
+    "testFuzzInvalidTitleCreationDoesNotMutateTitleExistence",
+    "TitleAlreadyExists",
+    "TitleNotFound",
+    "EmptyManifestHash",
+    "assertFalse(titles.titleExists(expectedTitleId))",
+    "assertEq(afterRecord.owner, beforeRecord.owner)",
+    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-creation atomicity term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",

@@ -1046,6 +1046,17 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f'RegistryLifecycle direct title-transfer atomicity test missing term: {term}'
 
+for term in [
+    'testFuzzInvalidTitleCreationDoesNotMutateTitleExistence',
+    'TitleAlreadyExists',
+    'TitleNotFound',
+    'EmptyManifestHash',
+    'assertFalse(titles.titleExists(expectedTitleId))',
+    'assertEq(afterRecord.owner, beforeRecord.owner)',
+    'assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle title-creation atomicity test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',

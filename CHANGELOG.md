@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Title Creation Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid title creation attempts for zero owner, empty manifest, duplicate title ID, and paused registry state revert without creating unintended title records or mutating an existing duplicate title record.
+- Extended Phase 07/21 validation markers for the new title-creation atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Direct Title Transfer Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid direct title transfers for non-owner callers, non-transferable titles, zero new owners, and paused registry state revert without partially mutating title ownership, metadata, risk/active flags, or timestamps.
