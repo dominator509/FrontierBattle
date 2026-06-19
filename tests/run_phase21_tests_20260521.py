@@ -1034,6 +1034,18 @@ for term in [
 ]:
     assert term in settlement_tests, f'SettlementRegistry title-transfer atomicity test missing term: {term}'
 
+registry_lifecycle_tests = (ROOT / 'chain/contracts/test/RegistryLifecycle.t.sol').read_text(encoding='utf-8')
+for term in [
+    'testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState',
+    'NotTitleOwner',
+    'NotTransferable',
+    'ZeroAddress',
+    'Paused',
+    'assertEq(afterRecord.owner, beforeRecord.owner)',
+    'assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle direct title-transfer atomicity test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',

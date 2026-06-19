@@ -216,6 +216,58 @@ contract RegistryLifecycleTest is Test {
         titles.transferTitle(lockedTitleId, ALICE);
     }
 
+    function testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState(uint8 invalidTransferKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidTransferKind), 0, 3));
+        bool transferable = invalidKind != 1;
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256("direct-atomic-definition"),
+            keccak256("direct-atomic-location"),
+            ALICE,
+            keccak256("direct-atomic-manifest"),
+            transferable,
+            keccak256(abi.encode("direct-atomic-salt", invalidKind))
+        );
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        address caller = ALICE;
+        address nextOwner = BOB;
+        bytes memory expectedRevert;
+        if (invalidKind == 0) {
+            caller = BOB;
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.NotTitleOwner.selector, titleId, BOB);
+        } else if (invalidKind == 1) {
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.NotTransferable.selector, titleId);
+        } else if (invalidKind == 2) {
+            nextOwner = address(0);
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.ZeroAddress.selector);
+        } else {
+            titles.setPaused(true);
+            expectedRevert = abi.encodeWithSelector(UniverseAccess.Paused.selector);
+        }
+
+        vm.warp(block.timestamp + 1);
+        vm.prank(caller);
+        vm.expectRevert(expectedRevert);
+        titles.transferTitle(titleId, nextOwner);
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, beforeRecord.owner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+    }
+
     function testTitleCreationRejectsZeroOwnerEmptyManifestAndDuplicate() public {
         vm.expectRevert(UniverseAccess.ZeroAddress.selector);
         titles.createTitle(

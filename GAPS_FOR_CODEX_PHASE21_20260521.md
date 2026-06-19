@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Direct Title Transfer Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState` to `chain/contracts/test/RegistryLifecycle.t.sol` so invalid direct title transfers for non-owner caller, non-transferable title, zero new owner, and paused registry prove they do not partially mutate title owner, metadata, risk/active flags, or timestamps.
+- Extended Phase 07 and Phase 21 static validators so release gates require the direct title-transfer atomicity fuzz test and its covered `TitleRegistry` / `UniverseAccess` error selectors.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Title Settlement Transfer Atomicity Fuzz Coverage
 
 - Added `testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState` to `chain/contracts/test/SettlementRegistry.t.sol` so invalid settlement-title transfer attempts for unauthorized caller, non-transferable/non-risk title, zero new owner, and empty settlement ID prove they do not partially mutate title owner, metadata, risk/active flags, or timestamps.
