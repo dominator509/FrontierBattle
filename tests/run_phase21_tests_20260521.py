@@ -1198,6 +1198,8 @@ for term in [
     'release_evidence_artifacts_bound_to_public_verification',
     'Required Release Evidence',
     'Evidence SHA-256',
+    'reportHash',
+    'computePhase21PublicVerificationBundleReportHash',
 ]:
     assert term in public_verification_bundle, f'Phase 21 public verification bundle missing release evidence term: {term}'
 

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Public Verification Bundle Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21PublicVerificationBundleReportHash` for Phase 21 public verification bundle reports.
+- Extended Vitest plus Phase 21 static validation so ready and blocked public-verification bundle reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving signed-artifact and Phase 19 release-evidence bindings.
+- Preserved external boundaries for public verification hosting/proof, signed/notarized artifacts, production signing-key custody, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Godot Platform Promotion Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported `computePhase21GodotPlatformPromotionEvidenceReportHash` for Phase 21 Godot platform promotion evidence reports.
 - Extended Vitest plus Phase 21 static validation so ready and blocked platform-promotion reports prove their self-hash and tampered checks/blockers produce different hashes while preserving export, release-manifest, signed-artifact, public-verification, Phase 19 release-evidence, Web smoke, and browser-smoke bindings.

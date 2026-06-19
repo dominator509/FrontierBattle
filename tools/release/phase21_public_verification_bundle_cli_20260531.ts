@@ -12,6 +12,7 @@ export interface Phase21PublicVerificationBundleReport {
   schemaVersion: "phase21.public_verification_bundle.v1";
   authority: "non_canonical_public_verification_bundle_generator";
   canonicalAuthority: false;
+  reportHash: string;
   status: "ready_for_publication" | "blocked" | "failed";
   evidencePath?: string;
   instructionsOut?: string;
@@ -128,6 +129,13 @@ export function isPhase21PublicVerificationBundleCanonicalAuthority(): false {
   return false;
 }
 
+export function computePhase21PublicVerificationBundleReportHash(
+  report: Phase21PublicVerificationBundleReport,
+): string {
+  const { reportHash: _reportHash, ...payload } = report;
+  return sha256Text(stableJson(payload));
+}
+
 function parseEvidence(text: string): Phase21SignedArtifactEvidenceInput {
   const parsed = JSON.parse(text) as Phase21SignedArtifactEvidenceInput;
   if (!Array.isArray(parsed.artifacts)) throw new Error("signed_artifact_evidence_artifacts_missing");
@@ -208,7 +216,7 @@ function baseReport(
   evidenceSha256?: string,
   instructionsSha256?: string,
 ): Phase21PublicVerificationBundleReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.public_verification_bundle.v1",
     authority: "non_canonical_public_verification_bundle_generator",
     canonicalAuthority: false,
@@ -225,6 +233,19 @@ function baseReport(
     warnings,
     artifacts,
     releaseEvidenceArtifacts,
+  });
+}
+
+function finalizeReport(
+  report: Omit<Phase21PublicVerificationBundleReport, "reportHash">,
+): Phase21PublicVerificationBundleReport {
+  const reportWithPlaceholder = {
+    ...report,
+    reportHash: "",
+  };
+  return {
+    ...report,
+    reportHash: computePhase21PublicVerificationBundleReportHash(reportWithPlaceholder),
   };
 }
 
@@ -253,6 +274,20 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 
 function sha256Text(text: string): string {
   return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+  );
 }
 
 function messageFromError(error: unknown): string {

@@ -508,6 +508,7 @@ import {
 } from "../tools/release/phase21_release_manifest_sign_cli_20260531";
 import {
   buildPhase21PublicVerificationBundleReport,
+  computePhase21PublicVerificationBundleReportHash,
   isPhase21PublicVerificationBundleCanonicalAuthority,
   runPhase21PublicVerificationBundleCli,
 } from "../tools/release/phase21_public_verification_bundle_cli_20260531";
@@ -20713,6 +20714,14 @@ export_path="../../../../build/exports/production/index.html"
         "public_verification_instructions_written",
       ]);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21PublicVerificationBundleReportHash(report));
+      expect(
+        computePhase21PublicVerificationBundleReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_public_verification_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.instructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.evidenceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(instructions).toContain("FrontierBattle Phase 21 Release Verification");
@@ -20721,6 +20730,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(instructions).toContain("phase19_local_security_evidence");
       expect(instructions).toContain("release approval requires the external signoffs");
       expect(persisted).toContain("phase21.public_verification_bundle.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -20742,6 +20752,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["evidence_path_missing", "instructions_output_missing", "report_output_missing"]);
     expect(report.artifactCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21PublicVerificationBundleReportHash(report));
     expect(reads).toBe(0);
   });
 
