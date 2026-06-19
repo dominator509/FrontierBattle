@@ -167,6 +167,70 @@ contract SettlementRegistryTest is Test {
         settlements.recordSettlement(zeroParticipantInput, deltas);
     }
 
+    function testFuzzInvalidParticipantSetDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw,
+        uint8 invalidParticipantKind
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-invalid-participant-start"),
+            new uint256[](1),
+            "atomic-invalid-participant-start"
+        );
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory attemptedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-invalid-participant-credit");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        SettlementRegistry.SettlementInput memory badInput = _input(
+            _finalBalanceRoot(attemptedDeltas, startingBalances),
+            "atomic-invalid-participant"
+        );
+        uint8 invalidKind = uint8(bound(uint256(invalidParticipantKind), 0, 2));
+        bytes memory expectedRevert;
+        if (invalidKind == 0) {
+            badInput.participants = new address[](0);
+            expectedRevert = abi.encodeWithSelector(SettlementRegistry.ParticipantRequired.selector);
+        } else if (invalidKind == 1) {
+            badInput.participants[1] = ALICE;
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.DuplicateParticipant.selector, ALICE);
+        } else {
+            badInput.participants[1] = address(0);
+            expectedRevert = abi.encodeWithSelector(SettlementRegistry.ZeroParticipant.selector);
+        }
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-invalid-participant-session", startingCredit, attemptedCredit, invalidKind));
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(expectedRevert);
+        settlements.recordSettlement(badInput, attemptedDeltas);
+
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, SETTLEMENT_ID_FIELD)
+        );
+        settlements.getSettlement(badSettlementId);
+    }
+
     function testFuzzSettlementCreditsAndDebitsPreserveFinalBalanceRoot(uint96 creditRaw, uint96 debitRaw) public {
         uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
         uint256 debit = bound(uint256(debitRaw), 1, credit);

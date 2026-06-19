@@ -1014,6 +1014,16 @@ for term in [
 
 settlement_tests = (ROOT / 'chain/contracts/test/SettlementRegistry.t.sol').read_text(encoding='utf-8')
 for term in [
+    'testFuzzInvalidParticipantSetDoesNotMutateSettlementState',
+    'ParticipantRequired',
+    'DuplicateParticipant',
+    'ZeroParticipant',
+    'assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE))',
+    'assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)',
+]:
+    assert term in settlement_tests, f'SettlementRegistry participant atomicity test missing term: {term}'
+
+for term in [
     'testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState',
     'BalanceDeltaAccountZero',
     'BalanceDeltaAssetMissing',

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Settlement Participant Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving missing participants, duplicate participants, and zero-address participants revert without persisting settlement records, marking sessions settled, leaving partial participant flags, or mutating economy balances.
+- Extended Phase 07/21 validation markers for the new participant-set atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Proposal Mutation Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid proposal creation, duplicate creation, missing-proposal votes/status updates, zero-weight votes, duplicate votes, closed-window votes, unauthorized status updates, and paused-registry votes revert without creating unintended proposal records, mutating existing proposal records, or marking failed voters as voted.

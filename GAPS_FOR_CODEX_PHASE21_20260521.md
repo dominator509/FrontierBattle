@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Participant Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidParticipantSetDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so missing participants, duplicate participants, and zero-address participants prove they do not persist settlement records, mark sessions as settled, leave partial participant flags, or mutate economy balances.
+- Extended Phase 07 and Phase 21 static validators so release gates require the participant-set atomicity fuzz test and its covered `SettlementRegistry` participant guard selectors.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Proposal Mutation Atomicity Fuzz Coverage
 
 - Added `testFuzzInvalidProposalMutationDoesNotMutateRecords` to `chain/contracts/test/RegistryLifecycle.t.sol` so invalid proposal creation, duplicate creation, missing-proposal votes/status updates, zero-weight votes, duplicate votes, closed-window votes, unauthorized status updates, and paused-registry votes prove they do not create unintended proposal records, mutate existing proposal records, or mark failed voters as voted.
