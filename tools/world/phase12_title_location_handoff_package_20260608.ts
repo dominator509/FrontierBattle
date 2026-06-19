@@ -66,6 +66,7 @@ export interface Phase12TitleLocationHandoffPackageReport {
   warnings: string[];
   checks: string[];
   packageHash?: string;
+  reportHash: string;
 }
 
 export interface Phase12TitleLocationCallPackageValidation {
@@ -120,7 +121,7 @@ export function buildPhase12TitleLocationHandoffPackage(
     titleRegistryAddress,
     callPackages,
   });
-  return {
+  return finalizePhase12TitleLocationHandoffPackageReport({
     schemaVersion: "phase12.title_location_handoff_package.v1",
     authority: "non_canonical_title_location_handoff_packager",
     canonicalAuthority: false,
@@ -139,6 +140,25 @@ export function buildPhase12TitleLocationHandoffPackage(
     warnings,
     checks: [...new Set(checks)],
     packageHash,
+  });
+}
+
+export function computePhase12TitleLocationHandoffPackageReportHash(
+  report:
+    | Phase12TitleLocationHandoffPackageReport
+    | Omit<Phase12TitleLocationHandoffPackageReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12TitleLocationHandoffPackageReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12TitleLocationHandoffPackageReport(
+  report: Omit<Phase12TitleLocationHandoffPackageReport, "reportHash">,
+): Phase12TitleLocationHandoffPackageReport {
+  return {
+    ...report,
+    reportHash: computePhase12TitleLocationHandoffPackageReportHash(report),
   };
 }
 
@@ -195,7 +215,7 @@ export async function runPhase12TitleLocationHandoffPackageCli(
     if (report.status !== "ready") stderr(`Phase 12 title location handoff package ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase12TitleLocationHandoffPackageReport = {
+    const report = finalizePhase12TitleLocationHandoffPackageReport({
       schemaVersion: "phase12.title_location_handoff_package.v1",
       authority: "non_canonical_title_location_handoff_packager",
       canonicalAuthority: false,
@@ -211,7 +231,7 @@ export async function runPhase12TitleLocationHandoffPackageCli(
       blockers: [`phase12_title_location_handoff_package_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -73,6 +73,7 @@ import {
   runPhase10DeathWorkflowMatrixCli,
 } from "../tools/combat/phase10_death_workflow_matrix_20260608";
 import {
+  computePhase12RegionContentBreadthReportHash,
   computePhase12RegionContentHash,
   evaluatePhase12RegionContentBreadthMatrix,
   parsePhase12RegionContentBreadthMatrix,
@@ -83,6 +84,7 @@ import {
 import {
   buildPhase12ProceduralPreviewOutput,
   computePhase12ProceduralPreviewGeneratorInputHash,
+  computePhase12ProceduralPreviewReportHash,
   evaluatePhase12ProceduralPreviewPlan,
   parsePhase12ProceduralPreviewPlan,
   PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH,
@@ -92,6 +94,7 @@ import {
 import {
   computePhase12CoordinateChunkCollisionHash,
   computePhase12CoordinateChunkContentHash,
+  computePhase12CoordinateRegistryHookReportHash,
   computePhase12CoordinateRegionManifestHash,
   computePhase12CoordinateZoneManifestHash,
   evaluatePhase12CoordinateRegistryHookFixture,
@@ -102,6 +105,7 @@ import {
 import {
   buildPhase12TitleLocationHandoffPackage,
   computePhase12TitleLocationCallPackageHash,
+  computePhase12TitleLocationHandoffPackageReportHash,
   runPhase12TitleLocationHandoffPackageCli,
   validatePhase12TitleLocationCallPackages,
 } from "../tools/world/phase12_title_location_handoff_package_20260608";
@@ -4085,6 +4089,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("matrix_required_category_cases_present");
     expect(report.checks).toContain("matrix_required_categories_declared");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
     for (const contentCase of matrix.cases) {
       expect(contentCase.travelWarnings.length).toBeGreaterThan(0);
       expect(contentCase.encounterAnchors.length).toBeGreaterThan(0);
@@ -4123,6 +4128,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12RegionContentBreadthMatrix(unsafeMatrix);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
+    expect(
+      computePhase12RegionContentBreadthReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_region_content_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingCategories).toContain("ship_layout");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -4163,9 +4175,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase12.region_content_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase12_region_content_breadth_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 12 procedural preview generation", () => {
@@ -4199,6 +4213,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("procedural_preview_generator_input_hash_verified");
     expect(report.checks).toContain("procedural_preview_hash_deterministic");
     expect(report.checks).toContain("procedural_preview_result_hash_present");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
     expect(report.warnings).toContain("procedural_preview_requires_protocol_approval");
 
     const tamperedPlan = JSON.parse(JSON.stringify(plan));
@@ -4226,6 +4241,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12ProceduralPreviewPlan(unsafePlan);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
+    expect(
+      computePhase12ProceduralPreviewReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_procedural_preview_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "plan_claims_canonical_authority",
@@ -4251,8 +4273,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
     expect(output.join("")).toContain("phase12.procedural_preview_check.v1");
     expect(output.join("")).toContain("phase12_procedural_preview_plan_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("mirrors Phase 12 world region proposal indexer events without canon authority", async () => {
@@ -4525,6 +4549,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("title_location_handoffs_review_bound");
     expect(report.warnings).toContain("coordinate_registry_hook_is_local_not_deployed");
     expect(report.coordinateRegistryHookHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
     for (const region of fixture.regions) {
       expect(region.manifestHash).toBe(computePhase12CoordinateRegionManifestHash(region));
     }
@@ -4565,6 +4590,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12CoordinateRegistryHookFixture(unsafeFixture);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
+    expect(
+      computePhase12CoordinateRegistryHookReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_coordinate_registry_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("fixture_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_client_location_settlement");
     expect(report.blockers).toContain("zone:dev_zone_safe_town:bounds_outside_parent_region");
@@ -4600,10 +4632,12 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
     expect(report.regionCount).toBe(1);
     expect(report.zoneCount).toBe(2);
     expect(output.join("")).toContain("phase12.coordinate_registry_hook_check.v1");
     expect(output.join("")).toContain("non_canonical_phase12_coordinate_registry_hook_validator");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("packages Phase 12 title location handoffs for governance execution only", () => {
@@ -4638,6 +4672,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.warnings).toContain("title_location_handoff_package_is_not_location_finality");
     expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
     expect(report.callPackages[0]).toMatchObject({
       contractName: "TitleRegistry",
       functionSignature: "setTitleLocation(bytes32,bytes32)",
@@ -4700,6 +4735,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase12TitleLocationHandoffPackage({ fixture: unsafe });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
+    expect(
+      computePhase12TitleLocationHandoffPackageReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_title_location_handoff_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.callPackageCount).toBe(0);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -4728,9 +4770,11 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("ready");
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase12.title_location_handoff_package.v1");
     expect(output.join("")).toContain("non_canonical_title_location_handoff_packager");
+    expect(output.join("")).toContain("reportHash");
     expect(output.join("")).toContain("setTitleLocation(bytes32,bytes32)");
   });
 

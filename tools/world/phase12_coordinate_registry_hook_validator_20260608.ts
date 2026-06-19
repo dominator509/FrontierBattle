@@ -117,6 +117,7 @@ export interface Phase12CoordinateRegistryHookReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
 }
 
 export function parsePhase12CoordinateRegistryHookFixture(text: string): Phase12CoordinateRegistryHookFixture {
@@ -267,7 +268,7 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     checks.push("title_location_handoffs_review_bound");
   }
 
-  return {
+  return finalizePhase12CoordinateRegistryHookReport({
     schemaVersion: "phase12.coordinate_registry_hook_check.v1",
     authority: "non_canonical_phase12_coordinate_registry_hook_validator",
     canonicalAuthority: false,
@@ -292,6 +293,25 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     blockers: Array.from(new Set(blockers)),
     warnings,
     checks,
+  });
+}
+
+export function computePhase12CoordinateRegistryHookReportHash(
+  report:
+    | Phase12CoordinateRegistryHookReport
+    | Omit<Phase12CoordinateRegistryHookReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12CoordinateRegistryHookReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12CoordinateRegistryHookReport(
+  report: Omit<Phase12CoordinateRegistryHookReport, "reportHash">,
+): Phase12CoordinateRegistryHookReport {
+  return {
+    ...report,
+    reportHash: computePhase12CoordinateRegistryHookReportHash(report),
   };
 }
 
@@ -319,7 +339,7 @@ export async function runPhase12CoordinateRegistryHookCli(
     if (report.status !== "passed") stderr(`Phase 12 coordinate registry hook ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase12CoordinateRegistryHookReport = {
+    const report = finalizePhase12CoordinateRegistryHookReport({
       schemaVersion: "phase12.coordinate_registry_hook_check.v1",
       authority: "non_canonical_phase12_coordinate_registry_hook_validator",
       canonicalAuthority: false,
@@ -334,7 +354,7 @@ export async function runPhase12CoordinateRegistryHookCli(
       blockers: [`phase12_coordinate_registry_hook_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

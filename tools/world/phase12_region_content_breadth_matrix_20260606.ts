@@ -85,6 +85,7 @@ export interface Phase12RegionContentBreadthReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase12RegionContentBreadthMatrix(text: string): Phase12RegionContentBreadthMatrix {
@@ -201,7 +202,7 @@ export function evaluatePhase12RegionContentBreadthMatrix(
     }
   }
 
-  return {
+  return finalizePhase12RegionContentBreadthReport({
     schemaVersion: "phase12.region_content_breadth_matrix_check.v1",
     authority: "non_canonical_phase12_region_content_breadth_validator",
     canonicalAuthority: false,
@@ -217,6 +218,25 @@ export function evaluatePhase12RegionContentBreadthMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase12RegionContentBreadthReportHash(
+  report:
+    | Phase12RegionContentBreadthReport
+    | Omit<Phase12RegionContentBreadthReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12RegionContentBreadthReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12RegionContentBreadthReport(
+  report: Omit<Phase12RegionContentBreadthReport, "reportHash">,
+): Phase12RegionContentBreadthReport {
+  return {
+    ...report,
+    reportHash: computePhase12RegionContentBreadthReportHash(report),
   };
 }
 
@@ -246,7 +266,7 @@ export async function runPhase12RegionContentBreadthMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase12RegionContentBreadthReport = {
+    const report = finalizePhase12RegionContentBreadthReport({
       schemaVersion: "phase12.region_content_breadth_matrix_check.v1",
       authority: "non_canonical_phase12_region_content_breadth_validator",
       canonicalAuthority: false,
@@ -260,7 +280,7 @@ export async function runPhase12RegionContentBreadthMatrixCli(
       blockers: [`phase12_region_content_breadth_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 12 World Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 12 region content breadth, procedural preview, coordinate registry hook, and title-location handoff package reports for passed/ready, blocked, and failed local validator paths.
+- Extended Vitest and Phase 21 static validation so the Phase 12 world reports prove their self-hash and tampered blockers produce different hashes while preserving existing `matrixHash`, `previewHash`, `coordinateRegistryHookHash`, `packageHash`, and call-package hashes.
+- Remaining evidence gap after this pass: protocol-approved procedural generation, live region activation, on-chain `TitleRegistry.setTitleLocation` execution, chain confirmation, deployed indexer persistence, production content-addressed storage/CDN operations, platform/device QA, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Gameplay/World Matrix Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts`, and `tools/world/phase21_world_streaming_stress_matrix_20260606.ts` for passed, blocked, and failed local validator reports.

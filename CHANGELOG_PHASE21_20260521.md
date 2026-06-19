@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 12 World Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 12 region content breadth, procedural preview, coordinate registry hook, and title-location handoff package reports.
+- Extended Vitest and Phase 21 static validation so passed/ready and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/output/package hashes.
+- Preserved external evidence boundaries for protocol-approved procedural generation, live region activation, on-chain title-location execution, chain confirmation, deployed indexer persistence, production storage/CDN operations, platform QA, signed exports, and approvals.
+
 ## 2026-06-19 - Gameplay/World Matrix Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 21 gameplay breadth, playtest balance, and world streaming stress validator reports.
 - Extended Vitest and Phase 21 static validation so passed/blocked reports prove their self-hash and tampered blockers produce different hashes.
