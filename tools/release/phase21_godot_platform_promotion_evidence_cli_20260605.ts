@@ -41,6 +41,7 @@ export interface Phase21GodotPlatformPromotionEvidenceReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotPlatformPromotionEvidenceIo {
@@ -169,6 +170,15 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
     blockers.push(`godot_platform_promotion_evidence_failed:${messageFromError(error)}`);
     return baseReport(input, "failed", checks, blockers, warnings, 0, 0);
   }
+}
+
+export function computePhase21GodotPlatformPromotionEvidenceReportHash(
+  report:
+    | Phase21GodotPlatformPromotionEvidenceReport
+    | Omit<Phase21GodotPlatformPromotionEvidenceReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21GodotPlatformPromotionEvidenceReport;
+  return sha256Text(stableJson(payload));
 }
 
 function validateGodotExport(
@@ -432,7 +442,7 @@ function baseReport(
   signedEvidenceSha256?: string,
   verificationInstructionsSha256?: string,
 ): Phase21GodotPlatformPromotionEvidenceReport {
-  return {
+  const reportWithoutHash: Omit<Phase21GodotPlatformPromotionEvidenceReport, "reportHash"> = {
     schemaVersion: "phase21.godot_platform_promotion_evidence.v1",
     authority: "non_canonical_godot_platform_promotion_evidence",
     canonicalAuthority: false,
@@ -451,6 +461,10 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  };
+  return {
+    ...reportWithoutHash,
+    reportHash: computePhase21GodotPlatformPromotionEvidenceReportHash(reportWithoutHash),
   };
 }
 
@@ -488,6 +502,22 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 
 function sha256Text(text: string): string {
   return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 function messageFromError(error: unknown): string {

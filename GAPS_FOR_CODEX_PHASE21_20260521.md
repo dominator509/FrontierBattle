@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Godot Platform Promotion Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported `computePhase21GodotPlatformPromotionEvidenceReportHash` for Phase 21 Godot platform promotion evidence reports.
+- Extended Vitest plus Phase 21 static validation so ready and blocked platform-promotion reports prove their self-hash and tampered checks/blockers produce different hashes while preserving existing export, release-manifest, signed-artifact, public-verification, Phase 19 release-evidence, Web smoke, and browser-smoke bindings.
+- Remaining evidence gap after this pass: real signed/platform-approved exports, production signing-key custody, notarization/store approval, public verification publication proof, real device/store promotion evidence, external audit/legal/security/privacy approval, and final release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Godot Export Evidence Bundle Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 21 Godot Web export evidence bundle reports and Phase 21 Godot platform export evidence bundle reports.

@@ -1220,6 +1220,8 @@ for term in [
 platform_promotion_evidence = (ROOT / 'tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.godot_platform_promotion_evidence.v1',
+    'computePhase21GodotPlatformPromotionEvidenceReportHash',
+    'reportHash',
     'computePhase21ReleaseExportManifestHash',
     'release_manifest_hash_mismatch',
     'release_manifest_phase19_security_evidence_missing',

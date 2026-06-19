@@ -484,6 +484,7 @@ import {
 } from "../tools/release/phase21_godot_web_browser_smoke_cli_20260605";
 import {
   buildPhase21GodotPlatformPromotionEvidenceReport,
+  computePhase21GodotPlatformPromotionEvidenceReportHash,
   runPhase21GodotPlatformPromotionEvidenceCli,
 } from "../tools/release/phase21_godot_platform_promotion_evidence_cli_20260605";
 import {
@@ -20765,6 +20766,13 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.canonicalAuthority).toBe(false);
     expect(reads).toBe(0);
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
+    expect(
+      computePhase21GodotPlatformPromotionEvidenceReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_platform_promotion_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("proves Godot platform promotion evidence across export, manifest, signatures, and verification bundle", async () => {
@@ -20925,7 +20933,16 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("verification_bundle_bound_to_signed_evidence");
       expect(report.checks).toContain("release_evidence_artifacts_bound_to_public_verification");
       expect(report.verificationInstructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
+      expect(
+        computePhase21GodotPlatformPromotionEvidenceReportHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "release_manifest_ready_for_platform_promotion"),
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase21.godot_platform_promotion_evidence.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -21042,6 +21059,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("release_manifest_hash_mismatch");
     expect(report.blockers).not.toContain("verification_bundle_evidence_hash_mismatch");
     expect(report.checks).not.toContain("release_manifest_ready_for_platform_promotion");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
   });
 
   it("blocks Godot platform promotion evidence when signed release evidence refs drift from the manifest", async () => {
@@ -21160,6 +21178,7 @@ export_path="../../../../build/exports/production/index.html"
     );
     expect(report.blockers).not.toContain("verification_bundle_evidence_hash_mismatch");
     expect(report.checks).not.toContain("signed_artifact_evidence_release_evidence_bound_to_manifest");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
   });
 
   it("blocks Godot platform promotion evidence when signed artifact hashes drift from the manifest", async () => {
