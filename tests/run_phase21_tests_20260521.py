@@ -2205,6 +2205,8 @@ for term in [
     'privacy_request_report_context_hash',
     'production_telemetry_store_required_for_live_deletion_or_export',
     'legal_privacy_approval_required_for_production_processing',
+    'computePhase18PrivacyRequestReportHash',
+    'reportHash',
 ]:
     assert term in privacy_request_cli, f'Phase 18 privacy request CLI missing term: {term}'
 
@@ -2250,6 +2252,8 @@ for term in [
     'privacy_request_operation_policy_allows_live_deletion',
     'live_deletion_or_export_transaction_log',
     'production_telemetry_store_required_for_live_deletion_or_export',
+    'computePhase18PrivacyRequestOperationReportHash',
+    'reportHash',
 ]:
     assert term in privacy_request_operation, f'Phase 18 privacy request operation missing term: {term}'
 

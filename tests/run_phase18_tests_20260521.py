@@ -269,6 +269,8 @@ for marker in [
     "privacy_request_report_context_hash",
     "production_telemetry_store_required_for_live_deletion_or_export",
     "legal_privacy_approval_required_for_production_processing",
+    "computePhase18PrivacyRequestReportHash",
+    "reportHash",
 ]:
     assert marker in privacy_request, f"telemetry privacy request CLI missing marker {marker}"
 
@@ -282,6 +284,8 @@ for marker in [
     "privacy_request_operation_policy_allows_live_deletion",
     "live_deletion_or_export_transaction_log",
     "production_telemetry_store_required_for_live_deletion_or_export",
+    "computePhase18PrivacyRequestOperationReportHash",
+    "reportHash",
 ]:
     assert marker in privacy_operation, f"telemetry privacy request operation missing marker {marker}"
 

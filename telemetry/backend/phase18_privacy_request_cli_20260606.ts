@@ -54,6 +54,7 @@ export interface Phase18PrivacyRequestReport {
   warnings: string[];
   checks: string[];
   requestHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase18PrivacyRequestInput(text: string): Phase18PrivacyRequestInput {
@@ -141,7 +142,7 @@ export function evaluatePhase18PrivacyRequest(
         })
       : undefined;
 
-  return {
+  return finalizePhase18PrivacyRequestReport({
     schemaVersion: "phase18.privacy_request_report.v1",
     authority: "non_canonical_privacy_request_operator_fixture",
     canonicalAuthority: false,
@@ -158,7 +159,7 @@ export function evaluatePhase18PrivacyRequest(
     warnings: uniqueWarnings,
     checks: uniqueChecks,
     requestHash,
-  };
+  });
 }
 
 export async function runPhase18PrivacyRequestCli(
@@ -188,7 +189,7 @@ export async function runPhase18PrivacyRequestCli(
     }
     return report;
   } catch (error) {
-    const report: Phase18PrivacyRequestReport = {
+    const report = finalizePhase18PrivacyRequestReport({
       schemaVersion: "phase18.privacy_request_report.v1",
       authority: "non_canonical_privacy_request_operator_fixture",
       canonicalAuthority: false,
@@ -203,13 +204,30 @@ export async function runPhase18PrivacyRequestCli(
       blockers: [`privacy_request_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 privacy request failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase18PrivacyRequestReportHash(
+  report: Phase18PrivacyRequestReport | Omit<Phase18PrivacyRequestReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18PrivacyRequestReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18PrivacyRequestReport(
+  report: Omit<Phase18PrivacyRequestReport, "reportHash">,
+): Phase18PrivacyRequestReport {
+  return {
+    ...report,
+    reportHash: computePhase18PrivacyRequestReportHash(report),
+  };
 }
 
 function parseArgs(argv: string[]): { fixturePath?: string; outPath?: string; pretty: boolean } {

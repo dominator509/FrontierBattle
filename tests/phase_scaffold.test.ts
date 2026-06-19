@@ -304,6 +304,7 @@ import {
   runPhase18CrashFamilyMatrixCli,
 } from "../telemetry/backend/phase18_crash_family_matrix_cli_20260606";
 import {
+  computePhase18PrivacyRequestReportHash,
   evaluatePhase18PrivacyRequest,
   parsePhase18PrivacyRequestInput,
   runPhase18PrivacyRequestCli,
@@ -311,6 +312,7 @@ import {
 } from "../telemetry/backend/phase18_privacy_request_cli_20260606";
 import {
   buildPhase18PrivacyRequestOperationReport,
+  computePhase18PrivacyRequestOperationReportHash,
   runPhase18PrivacyRequestOperationCli,
 } from "../telemetry/backend/phase18_privacy_request_operation_cli_20260608";
 import {
@@ -16353,6 +16355,7 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(report.requestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestReportHash(report));
     expect(report.checks).toContain("privacy_request_telemetry_context_manifest_hashes_verified");
     expect(report.checks).toContain("privacy_request_subject_reports_matched");
     expect(report.checks).toContain("privacy_request_process_ready");
@@ -16368,7 +16371,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("ready_for_local_privacy_request");
+    expect(cliReport.reportHash).toBe(computePhase18PrivacyRequestReportHash(cliReport));
     expect(stdout).toContain("phase18.privacy_request_report.v1");
+    expect(stdout).toContain("reportHash");
     expect(stdout).not.toContain("Network desync during reconnect");
   });
 
@@ -16400,6 +16405,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("triage:telemetry_reports_rejected_by_privacy_gate");
     expect(blocked.blockers).toContain("privacy_request_subject_reports_missing");
     expect(blocked.requestHash).toBeUndefined();
+    expect(blocked.reportHash).toBe(computePhase18PrivacyRequestReportHash(blocked));
+    expect(
+      computePhase18PrivacyRequestReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered"],
+      }),
+    ).not.toBe(blocked.reportHash);
 
     const contextHashDrift = evaluatePhase18PrivacyRequest({
       ...fixture,
@@ -16418,6 +16430,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(contextHashDrift.blockers).toContain(
       "privacy_request_report_context_hash:phase18-privacy-report-a:telemetry_context_canon_manifest_hash_mismatch",
     );
+    expect(contextHashDrift.reportHash).toBe(computePhase18PrivacyRequestReportHash(contextHashDrift));
 
     const tempDir = await mkdtemp(join(tmpdir(), "phase18-privacy-request-"));
     try {
@@ -16434,8 +16447,10 @@ describe("Phase scaffold authority boundaries", () => {
         },
       );
       expect(cliReport.status).toBe("blocked");
+      expect(cliReport.reportHash).toBe(computePhase18PrivacyRequestReportHash(cliReport));
       const rendered = await readFile(reportPath, "utf8");
       expect(rendered).toContain("privacy_request_subject_reports_missing");
+      expect(rendered).toContain("reportHash");
       expect(rendered).not.toContain(unsafeMarker);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -16473,6 +16488,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("privacy_request_export_entries_built");
     expect(report.checks).toContain("privacy_request_operation_live_deletion_disabled");
     expect(report.operationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
     expect(report.externalEvidenceRequired).toContain("deployed_telemetry_store");
     expect(report.externalEvidenceRequired).toContain("live_deletion_or_export_transaction_log");
   });
@@ -16503,6 +16519,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.deletionTombstones[0].reason).toBe("user_privacy_request");
     expect(report.deletionTombstones[0].tombstoneHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
     expect(report.checks).toContain("privacy_request_deletion_tombstones_built");
     expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
   });
@@ -16530,8 +16547,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("local_operation_ready");
+      expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
       expect(persisted).toContain("phase18.privacy_request_operation_report.v1");
       expect(persisted).toContain("non_canonical_local_privacy_request_operation");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("Network desync during reconnect");
 
       const unsafe = {
@@ -16551,6 +16570,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(blocked.blockers).toContain("privacy_request:policy_allows_live_deletion_from_fixture");
       expect(blocked.blockers).toContain("privacy_request_operation_policy_allows_live_deletion");
       expect(blocked.operationHash).toBeUndefined();
+      expect(blocked.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(blocked));
+      expect(
+        computePhase18PrivacyRequestOperationReportHash({
+          ...blocked,
+          blockers: [...blocked.blockers, "tampered"],
+        }),
+      ).not.toBe(blocked.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

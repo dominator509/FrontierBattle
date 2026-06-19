@@ -31,6 +31,7 @@ export interface Phase18PrivacyRequestOperationReport {
   blockers: string[];
   warnings: string[];
   operationHash?: string;
+  reportHash: string;
   externalEvidenceRequired: string[];
 }
 
@@ -161,10 +162,10 @@ export function buildPhase18PrivacyRequestOperationReport(
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
 
-  return {
+  return finalizePhase18PrivacyRequestOperationReport({
     ...withoutHash,
     operationHash: uniqueBlockers.length === 0 ? stableHash(withoutHash) : undefined,
-  };
+  });
 }
 
 export async function runPhase18PrivacyRequestOperationCli(
@@ -194,7 +195,7 @@ export async function runPhase18PrivacyRequestOperationCli(
     }
     return report;
   } catch (error) {
-    const report: Phase18PrivacyRequestOperationReport = {
+    const report = finalizePhase18PrivacyRequestOperationReport({
       schemaVersion: "phase18.privacy_request_operation_report.v1",
       authority: "non_canonical_local_privacy_request_operation",
       canonicalAuthority: false,
@@ -213,13 +214,30 @@ export async function runPhase18PrivacyRequestOperationCli(
       blockers: [`privacy_request_operation_failed:${messageFromError(error)}`],
       warnings: [],
       externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 privacy request operation failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase18PrivacyRequestOperationReportHash(
+  report: Phase18PrivacyRequestOperationReport | Omit<Phase18PrivacyRequestOperationReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18PrivacyRequestOperationReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18PrivacyRequestOperationReport(
+  report: Omit<Phase18PrivacyRequestOperationReport, "reportHash">,
+): Phase18PrivacyRequestOperationReport {
+  return {
+    ...report,
+    reportHash: computePhase18PrivacyRequestOperationReportHash(report),
+  };
 }
 
 function toExportEntry(report: Phase18TelemetryTriageReport): Phase18PrivacyExportEntry {

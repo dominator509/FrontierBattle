@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Privacy Request Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 18 privacy request readiness and privacy request operation reports for ready, blocked, and failed local paths.
+- Extended Vitest plus Phase 18/21 static validation so privacy request reports prove their self-hash and tampered blockers produce different hashes while preserving existing success-only `requestHash`/`operationHash`, context manifest hash, redaction, no-live-operation, export, and deletion tombstone checks.
+- Remaining evidence gap after this pass: deployed telemetry store, production privacy approval, production authentication and request identity verification, live deletion/export transaction log, retention job execution, legal/security/privacy approval, hosted admin UI, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Admin Dashboard Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 18 local telemetry admin dashboard reports for ready, blocked, and failed local paths.
