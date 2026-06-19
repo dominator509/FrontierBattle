@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Definition Registration Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid definition registrations for unauthorized caller, empty manifest, paused registry, and duplicate record ID revert without creating unintended definition records or mutating an existing duplicate definition record.
+- Extended Phase 07/21 validation markers for the new definition-registration atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Canon Mutation Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid canon status/supersession attempts for unauthorized caller, missing records, missing replacements, and self-supersession revert without mutating existing canon records or creating missing records.

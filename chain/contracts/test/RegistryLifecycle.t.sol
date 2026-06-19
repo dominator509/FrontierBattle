@@ -225,6 +225,74 @@ contract RegistryLifecycleTest is Test {
         );
     }
 
+    function testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords(uint8 invalidDefinitionKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidDefinitionKind), 0, 3));
+        CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind.QuestDefinition;
+        bytes32 scopeId = keccak256("definition-atomic-scope");
+        bytes32 manifestHash = keccak256("definition-atomic-manifest");
+        string memory contentUri = "ipfs://definition-atomic";
+        uint64 schemaVersion = 1;
+        uint64 rulesetVersion = 1;
+        bytes32 salt = keccak256(abi.encode("definition-atomic-salt", invalidKind));
+        address creator = address(this);
+        bytes32 expectedDefinitionId;
+
+        if (invalidKind == 0) {
+            creator = ALICE;
+            expectedDefinitionId =
+                definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt);
+
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+
+            assertFalse(definitions.recordExists(expectedDefinitionId));
+        } else if (invalidKind == 1) {
+            manifestHash = bytes32(0);
+            expectedDefinitionId =
+                definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt);
+
+            vm.expectRevert(CanonManifestRegistry.EmptyManifestHash.selector);
+            definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+
+            assertFalse(definitions.recordExists(expectedDefinitionId));
+        } else if (invalidKind == 2) {
+            expectedDefinitionId =
+                definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt);
+            definitions.setPaused(true);
+
+            vm.expectRevert(UniverseAccess.Paused.selector);
+            definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+
+            assertFalse(definitions.recordExists(expectedDefinitionId));
+        } else {
+            expectedDefinitionId = definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+            CanonicalTypes.CanonRecord memory beforeRecord =
+                definitions.getCanonRecord(expectedDefinitionId);
+
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    CanonManifestRegistry.RecordAlreadyExists.selector, expectedDefinitionId
+                )
+            );
+            definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+
+            _assertCanonRecordUnchanged(beforeRecord, definitions.getCanonRecord(expectedDefinitionId));
+        }
+    }
+
     function testTitleLifecycleAccessAndTransferRules() public {
         bytes32 titleId = _createTitle(ALICE, true, "transferable");
 

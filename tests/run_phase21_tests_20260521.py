@@ -1067,6 +1067,17 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f'RegistryLifecycle canon mutation atomicity test missing term: {term}'
 
+for term in [
+    'testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords',
+    'QuestDefinition',
+    'EmptyManifestHash',
+    'RecordAlreadyExists',
+    'Paused',
+    'assertFalse(definitions.recordExists(expectedDefinitionId))',
+    '_assertCanonRecordUnchanged(beforeRecord, definitions.getCanonRecord(expectedDefinitionId))',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle definition registration atomicity test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',
