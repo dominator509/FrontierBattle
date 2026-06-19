@@ -1039,6 +1039,17 @@ for term in [
 ]:
     assert term in managed_secret_gate_tool, f'Phase 21 managed secret gate missing self-hash term: {term}'
 
+external_scan_audit_gate_tool = (ROOT / 'tools/security/phase21_external_scan_audit_gate_20260526.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.external_scan_audit.v1',
+    'non_canonical_external_scan_audit_gate',
+    'reportHash',
+    'computePhase21ExternalScanAuditReportHash',
+    'external_scan_audit_gate_is_not_completed_audit_evidence',
+    'external_scan_audit_ready_for_rehearsal',
+]:
+    assert term in external_scan_audit_gate_tool, f'Phase 21 external scan/audit gate missing self-hash term: {term}'
+
 release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in release_export_manifest, 'Phase 21 release export manifest must require lowercase SHA-256 evidence'
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;' not in release_export_manifest, 'Phase 21 release export manifest must not accept uppercase SHA-256 evidence'

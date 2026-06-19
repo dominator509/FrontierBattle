@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 21 External Scan Audit Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to external scan/audit rehearsal readiness reports.
+- Exported an external scan/audit report hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external boundaries for real external scan execution, independent audits, clean external findings, SARIF publication, hosted branch protection enforcement, release approval, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 Managed Secret Gate Report Self-Hash Binding
 - Added deterministic `reportHash` binding to managed-secret storage readiness reports.
 - Exported a managed-secret report hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered checks change the hash.

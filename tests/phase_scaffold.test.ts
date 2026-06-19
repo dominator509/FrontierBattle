@@ -378,6 +378,7 @@ import {
   type Phase21ManagedSecretReference,
 } from "../tools/security/phase21_managed_secret_storage_gate_20260526";
 import {
+  computePhase21ExternalScanAuditReportHash,
   evaluatePhase21ExternalScanAuditReadiness,
   isPhase21ExternalScanAuditCanonicalAuthority,
   type Phase21ExternalScanEvidence,
@@ -17436,6 +17437,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["external_scan_audit_gate_is_not_completed_audit_evidence"],
     });
+    expect(report.reportHash).toBe(computePhase21ExternalScanAuditReportHash(report));
     expect(report.blockers).toContain("external_scan_high_block_missing:codeql");
     expect(report.blockers).toContain("external_scan_latest_run_missing:codeql");
     expect(report.blockers).toContain("external_scan_open_high_findings:codeql:1");
@@ -17484,6 +17486,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_external_scan_rehearsal");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21ExternalScanAuditReportHash(report));
+    expect(
+      computePhase21ExternalScanAuditReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_external_audit_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredProviders).toHaveLength(5);
     expect(report.checks).toEqual([
       "external_scan_required_providers_referenced",

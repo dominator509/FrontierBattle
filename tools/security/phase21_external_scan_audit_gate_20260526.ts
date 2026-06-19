@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_external_scan_audit_gate";
 
 export type Phase21ExternalScanProvider =
@@ -32,6 +34,7 @@ export interface Phase21ExternalScanAuditInput {
 export interface Phase21ExternalScanAuditReport {
   schemaVersion: "phase21.external_scan_audit.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "ready_for_external_scan_rehearsal" | "blocked";
   checks: string[];
   blockers: string[];
@@ -52,6 +55,14 @@ const SAFE_ARTIFACT_PATH = /^(security|audit|reports)\/[a-z0-9._/-]+\.(sarif|jso
 
 export function isPhase21ExternalScanAuditCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase21ExternalScanAuditReportHash(
+  report: Phase21ExternalScanAuditReport | Omit<Phase21ExternalScanAuditReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21ExternalScanAuditReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase21ExternalScanAuditReadiness(
@@ -105,7 +116,7 @@ export function evaluatePhase21ExternalScanAuditReadiness(
 
   if (blockers.length === 0) checks.push("external_scan_audit_ready_for_rehearsal");
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.external_scan_audit.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_external_scan_rehearsal" : "blocked",
@@ -114,5 +125,28 @@ export function evaluatePhase21ExternalScanAuditReadiness(
     warnings,
     requiredProviders: PHASE21_REQUIRED_EXTERNAL_SCAN_PROVIDERS,
     canonicalAuthority: false,
+  });
+}
+
+function finalizeReport(report: Omit<Phase21ExternalScanAuditReport, "reportHash">): Phase21ExternalScanAuditReport {
+  return {
+    ...report,
+    reportHash: computePhase21ExternalScanAuditReportHash(report),
   };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }
