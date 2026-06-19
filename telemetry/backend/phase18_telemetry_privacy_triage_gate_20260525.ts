@@ -149,6 +149,15 @@ export interface Phase18TelemetryPrivacyTriageReport {
   developerTriageExport: Phase18DeveloperTriageExport;
   privacyRequestTicket?: Phase18PrivacyRequestTicket;
   settlementAuthority: false;
+  reportHash: string;
+}
+
+export function computePhase18TelemetryPrivacyTriageReportHash(
+  report: Phase18TelemetryPrivacyTriageReport | Omit<Phase18TelemetryPrivacyTriageReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18TelemetryPrivacyTriageReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase18TelemetryPrivacyTriage(
@@ -213,7 +222,7 @@ export function evaluatePhase18TelemetryPrivacyTriage(
     checks.push("developer_triage_export_sanitized");
   }
 
-  return {
+  return finalizePhase18TelemetryPrivacyTriageReport({
     schemaVersion: "phase18.telemetry.privacy_triage.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_local_triage" : "blocked",
@@ -229,7 +238,7 @@ export function evaluatePhase18TelemetryPrivacyTriage(
     developerTriageExport,
     privacyRequestTicket,
     settlementAuthority: false,
-  };
+  });
 }
 
 export function isPhase18TelemetryPrivacyTriageCanonicalAuthority(): false {
@@ -534,4 +543,29 @@ function booleanContext(report: Phase18TelemetryTriageReport, ...keys: string[])
 
 function sha256(material: string): string {
   return "sha256:" + createHash("sha256").update(material).digest("hex");
+}
+
+function finalizePhase18TelemetryPrivacyTriageReport(
+  report: Omit<Phase18TelemetryPrivacyTriageReport, "reportHash">,
+): Phase18TelemetryPrivacyTriageReport {
+  return {
+    ...report,
+    reportHash: computePhase18TelemetryPrivacyTriageReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return "sha256:" + createHash("sha256").update(stableJson(value)).digest("hex");
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

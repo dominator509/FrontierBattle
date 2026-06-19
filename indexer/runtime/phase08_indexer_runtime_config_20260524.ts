@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_runtime";
 
 export const PHASE08_INDEXER_RUNTIME_ENV_KEYS = {
@@ -34,6 +36,15 @@ export interface Phase08IndexerRuntimeConfigReport {
   blockers: string[];
   warnings: string[];
   config?: Phase08IndexerRuntimeConfig;
+  reportHash: string;
+}
+
+export function computePhase08IndexerRuntimeConfigReportHash(
+  report: Phase08IndexerRuntimeConfigReport | Omit<Phase08IndexerRuntimeConfigReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08IndexerRuntimeConfigReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase08IndexerRuntimeConfig(
@@ -87,13 +98,22 @@ export function evaluatePhase08IndexerRuntimeConfig(
         }
       : undefined;
 
-  return {
+  return finalizePhase08IndexerRuntimeConfigReport({
     schemaVersion: "phase08.indexer.runtime.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_dry_run" : "blocked",
     blockers,
     warnings,
     config,
+  });
+}
+
+function finalizePhase08IndexerRuntimeConfigReport(
+  report: Omit<Phase08IndexerRuntimeConfigReport, "reportHash">,
+): Phase08IndexerRuntimeConfigReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerRuntimeConfigReportHash(report),
   };
 }
 
@@ -196,4 +216,20 @@ function parseEndpoint(
     blockers.push(blockerCode);
     return undefined;
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

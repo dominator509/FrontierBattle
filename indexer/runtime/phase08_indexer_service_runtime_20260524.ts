@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   PHASE08_VERIFIED_CANON_SYNC_PATH,
   type Phase08VerifiedCanonSyncEndpoint,
@@ -39,6 +40,7 @@ import {
   type Phase13GovernanceSyncHttpResponse,
 } from "../api/phase13_governance_sync_endpoint_20260608";
 import {
+  computePhase08IndexerRuntimeConfigReportHash,
   evaluatePhase08IndexerRuntimeConfig,
   type Phase08IndexerRuntimeConfigReport,
 } from "./phase08_indexer_runtime_config_20260524";
@@ -80,6 +82,15 @@ export interface Phase08IndexerServiceRuntimeReport {
   mountedRoutes: readonly string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
+}
+
+export function computePhase08IndexerServiceRuntimeReportHash(
+  report: Phase08IndexerServiceRuntimeReport | Omit<Phase08IndexerServiceRuntimeReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08IndexerServiceRuntimeReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase08IndexerServiceRuntimeErrorResponse {
@@ -112,7 +123,7 @@ export class Phase08IndexerServiceRuntime {
   }
 
   startupReport(): Phase08IndexerServiceRuntimeReport {
-    return {
+    return finalizePhase08IndexerServiceRuntimeReport({
       schemaVersion: "phase08.indexer.service_runtime.v1",
       authority: NON_CANONICAL_AUTHORITY,
       status: this.runtimeConfig.status,
@@ -120,7 +131,7 @@ export class Phase08IndexerServiceRuntime {
       mountedRoutes: this.mountedRoutes,
       blockers: [...this.runtimeConfig.blockers],
       warnings: [...this.runtimeConfig.warnings],
-    };
+    });
   }
 
   async handle(request: Phase08IndexerServiceRuntimeRequest): Promise<Phase08IndexerServiceRuntimeResponse> {
@@ -172,4 +183,39 @@ export class Phase08IndexerServiceRuntime {
       },
     };
   }
+}
+
+function finalizePhase08IndexerServiceRuntimeReport(
+  report: Omit<Phase08IndexerServiceRuntimeReport, "reportHash">,
+): Phase08IndexerServiceRuntimeReport {
+  if (report.runtimeConfig.reportHash !== computePhase08IndexerRuntimeConfigReportHash(report.runtimeConfig)) {
+    return {
+      ...report,
+      blockers: [...report.blockers, "phase08_runtime_config_report_hash_mismatch"],
+      reportHash: computePhase08IndexerServiceRuntimeReportHash({
+        ...report,
+        blockers: [...report.blockers, "phase08_runtime_config_report_hash_mismatch"],
+      }),
+    };
+  }
+  return {
+    ...report,
+    reportHash: computePhase08IndexerServiceRuntimeReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

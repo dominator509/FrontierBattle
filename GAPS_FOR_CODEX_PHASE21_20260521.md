@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Runtime, Telemetry, And Meta Validator Report Self-Hash Binding
+
+- Added deterministic `reportHash` binding and exported recomputation helpers for Phase 08 indexer runtime config, Phase 08 indexer service startup, Phase 18 telemetry payload hash verification, Phase 18 privacy triage, Phase 21 gap reconciliation validation, and Phase 21 trinity retrofit validation reports.
+- Extended Vitest plus Phase 08/18/21 static validation so blocked/ready runtime paths, sanitized/blocked telemetry triage, optional telemetry payload hashes, meta-validator outputs, and tampered evidence paths prove their self-hashes; a repo scan now finds no exported TypeScript `*Report` interfaces without `reportHash`.
+- Remaining evidence gap: hosted indexer/runtime deployment, deployed telemetry ingest/admin services, production telemetry privacy approval, production database/RPC targets, production monitoring/alerting, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Schema, Origin Tutorial, And Restore Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 schema fixture matrix, Phase 21 origin start tutorial validation, and Phase 21 indexer Postgres restore drill reports.

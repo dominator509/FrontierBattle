@@ -280,9 +280,11 @@ import {
 import {
   acceptTelemetryReport,
   computePhase18TelemetryContextManifestHash,
+  computePhase18TelemetryReportHash,
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
+  computePhase18TelemetryPrivacyTriageReportHash,
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
   type Phase18TelemetryPrivacyOperations,
@@ -956,11 +958,15 @@ import {
   Phase08RetryingTransactionRunner,
 } from "../indexer/persistence/phase08_retrying_transaction_runner_20260524";
 import {
+  computePhase08IndexerRuntimeConfigReportHash,
   evaluatePhase08IndexerRuntimeConfig,
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
 } from "../indexer/runtime/phase08_indexer_runtime_config_20260524";
 import { Phase08LiveIndexerWorker } from "../indexer/runtime/phase08_live_indexer_worker_20260526";
-import { Phase08IndexerServiceRuntime } from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
+import {
+  computePhase08IndexerServiceRuntimeReportHash,
+  Phase08IndexerServiceRuntime,
+} from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
 import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
@@ -11056,6 +11062,14 @@ describe("Phase scaffold authority boundaries", () => {
       "missing_phase08_indexer_confirmation_depth",
       "missing_phase08_indexer_health_port",
     ]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase08IndexerRuntimeConfigReportHash({
+        ...report,
+        blockers: report.blockers.slice(1),
+      }),
+    );
   });
 
   it("builds a redacted Phase 08 indexer runtime dry-run configuration", () => {
@@ -11093,6 +11107,8 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(JSON.stringify(report)).not.toContain("secret-password");
     expect(JSON.stringify(report)).not.toContain("not-a-committed-secret");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(report));
   });
 
   it("blocks Phase 08 service runtime dispatch when startup configuration is missing", async () => {
@@ -11158,6 +11174,15 @@ describe("Phase scaffold authority boundaries", () => {
         "missing_phase08_indexer_health_port",
       ],
     });
+    expect(startup.runtimeConfig.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(startup.runtimeConfig));
+    expect(startup.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(startup.reportHash).toBe(computePhase08IndexerServiceRuntimeReportHash(startup));
+    expect(startup.reportHash).not.toBe(
+      computePhase08IndexerServiceRuntimeReportHash({
+        ...startup,
+        mountedRoutes: startup.mountedRoutes.slice(1),
+      }),
+    );
     expect(response).toMatchObject({
       statusCode: 503,
       body: {
@@ -11340,6 +11365,9 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE13_GOVERNANCE_VOTES_PATH,
     ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
+    expect(startup.runtimeConfig.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(startup.runtimeConfig));
+    expect(startup.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(startup.reportHash).toBe(computePhase08IndexerServiceRuntimeReportHash(startup));
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
     expect("manifests" in guiManifestStatusResponse.body ? guiManifestStatusResponse.body.manifests[0]?.manifestId : undefined).toBe(
       "phase09_gui_dev_manifest",
@@ -16835,6 +16863,24 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.errors.some((error) => error.includes("private_key"))).toBe(true);
   });
 
+  it("accepts Phase 18 telemetry payload self-hashes and rejects tampered hashes", () => {
+    const telemetry: Phase18TelemetryReport = {
+      schema_version: "phase18_20260521",
+      classification: "ENGINE_CRASH",
+      severity: "error",
+      message: "Renderer crashed after zone transition.",
+      context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+    };
+    const reportHash = computePhase18TelemetryReportHash(telemetry);
+
+    expect(reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(acceptTelemetryReport({ ...telemetry, reportHash })).toEqual({ accepted: true, errors: [] });
+    expect(acceptTelemetryReport({ ...telemetry, severity: "fatal", reportHash })).toEqual({
+      accepted: false,
+      errors: ["telemetry_report_hash_mismatch"],
+    });
+  });
+
   it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {
     const baseContext = {
       app_version: "0.0.0-phase21",
@@ -16927,6 +16973,14 @@ describe("Phase scaffold authority boundaries", () => {
       contentPackId: "starter-pack",
       hasReproSteps: true,
     });
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase18TelemetryPrivacyTriageReportHash(result));
+    expect(result.reportHash).not.toBe(
+      computePhase18TelemetryPrivacyTriageReportHash({
+        ...result,
+        acceptedReportCount: result.acceptedReportCount + 1,
+      }),
+    );
     const serializedExport = JSON.stringify(result.developerTriageExport);
     expect(serializedExport).not.toContain("Open session");
     expect(serializedExport).not.toContain("REDACTED_PRIVATE_KEY");
@@ -16969,6 +17023,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.blockers).toContain("telemetry_reports_rejected_by_privacy_gate");
     expect(result.warnings).toContain("attachment_without_explicit_consent:unsafe-report");
     expect(result.developerTriageExport.entries).toEqual([]);
+    expect(result.reportHash).toBe(computePhase18TelemetryPrivacyTriageReportHash(result));
     const serializedExport = JSON.stringify(result.developerTriageExport).toLowerCase();
     expect(serializedExport).not.toContain("auth token");
     expect(serializedExport).not.toContain("bearer");

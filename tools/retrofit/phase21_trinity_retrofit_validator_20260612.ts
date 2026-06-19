@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,6 +17,7 @@ interface RetrofitValidationReport {
   checks: readonly string[];
   warnings: readonly string[];
   blockers: readonly string[];
+  reportHash: string;
 }
 
 interface QueueEntry {
@@ -77,6 +79,14 @@ const UNSAFE_AUTHORITY_PATTERNS = [
   /\bsignedExports\s*:\s*approved\b/i,
 ] as const;
 
+export function computePhase21TrinityRetrofitValidationReportHash(
+  report: RetrofitValidationReport | Omit<RetrofitValidationReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<RetrofitValidationReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
+}
+
 export function buildPhase21TrinityRetrofitValidationReport(root = process.cwd()): RetrofitValidationReport {
   const checks: string[] = [];
   const warnings: string[] = [];
@@ -120,7 +130,7 @@ export function buildPhase21TrinityRetrofitValidationReport(root = process.cwd()
   warnings.push("active_software_gap_backlog_remains_phase21");
   warnings.push("external_approvals_and_hosted_services_remain_external");
 
-  return {
+  return finalizeRetrofitValidationReport({
     schemaVersion: "phase21.trinity_retrofit_validation.v1",
     authority: "non_canonical_trinity_retrofit_overlay_validator",
     canonicalAuthority: false,
@@ -132,6 +142,15 @@ export function buildPhase21TrinityRetrofitValidationReport(root = process.cwd()
     checks,
     warnings,
     blockers,
+  });
+}
+
+function finalizeRetrofitValidationReport(
+  report: Omit<RetrofitValidationReport, "reportHash">,
+): RetrofitValidationReport {
+  return {
+    ...report,
+    reportHash: computePhase21TrinityRetrofitValidationReportHash(report),
   };
 }
 
@@ -239,6 +258,22 @@ function fileExists(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
 
 function unquote(value: string): string {

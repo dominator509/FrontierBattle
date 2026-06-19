@@ -83,6 +83,8 @@ assert fixture["context"]["content_pack_status"] == "private_noncanonical"
 ingest = (ROOT / f"telemetry/backend/phase18_telemetry_ingest_api_{DATE}.ts").read_text(encoding="utf-8").lower()
 for marker in ["private_key", "seed phrase", "mnemonic", "bearer"]:
     assert marker in ingest, f"telemetry ingest missing redaction marker {marker}"
+for marker in ["reporthash", "computephase18telemetryreporthash", "telemetry_report_hash_mismatch"]:
+    assert marker in ingest, f"telemetry ingest missing report hash marker {marker}"
 redactor = (ROOT / f"engine/telemetry-runtime/phase18_telemetry_redactor_{DATE}.gd").read_text(encoding="utf-8").lower()
 for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
     assert marker in redactor, f"telemetry redactor missing marker {marker}"
@@ -176,7 +178,13 @@ for marker in [
     assert marker in screenshot_permission_fixture, f"telemetry screenshot permission fixture missing marker {marker}"
 
 triage = (ROOT / "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts").read_text(encoding="utf-8").lower()
-for marker in ["crash_symbol_handling_configured", "retention_job_configured", "privacy_request_process_ready"]:
+for marker in [
+    "crash_symbol_handling_configured",
+    "retention_job_configured",
+    "privacy_request_process_ready",
+    "reporthash",
+    "computephase18telemetryprivacytriagereporthash",
+]:
     assert marker in triage, f"telemetry privacy triage missing marker {marker}"
 
 crash_hook = (ROOT / "engine/telemetry-runtime/phase18_crash_hook_smoke_20260606.gd").read_text(encoding="utf-8")

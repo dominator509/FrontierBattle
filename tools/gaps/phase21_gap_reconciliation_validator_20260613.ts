@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,6 +16,7 @@ interface GapReconciliationReport {
   handoffQueueEntries: number;
   checks: string[];
   blockers: string[];
+  reportHash: string;
 }
 
 interface QueueEntry {
@@ -38,6 +40,14 @@ const STALE_STATUS_PATTERNS = [
 ] as const;
 
 const VALID_QUEUE_STATUSES = ["OPEN", "RESOLVED", "DEFERRED", "ESCALATED", "STALE"] as const;
+
+export function computePhase21GapReconciliationReportHash(
+  report: GapReconciliationReport | Omit<GapReconciliationReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<GapReconciliationReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
+}
 
 export function buildGapReconciliationReport(root = process.cwd()): GapReconciliationReport {
   const checks: string[] = [];
@@ -95,7 +105,7 @@ export function buildGapReconciliationReport(root = process.cwd()): GapReconcili
     checks.push(`gap_file_reconciled:${file}`);
   }
 
-  return {
+  return finalizeGapReconciliationReport({
     schemaVersion: "phase21.gap_reconciliation_validation.v1",
     authority: "non_canonical_gap_reconciliation_validator",
     canonicalAuthority: false,
@@ -106,6 +116,15 @@ export function buildGapReconciliationReport(root = process.cwd()): GapReconcili
     handoffQueueEntries: queueEntries.length,
     checks,
     blockers,
+  });
+}
+
+function finalizeGapReconciliationReport(
+  report: Omit<GapReconciliationReport, "reportHash">,
+): GapReconciliationReport {
+  return {
+    ...report,
+    reportHash: computePhase21GapReconciliationReportHash(report),
   };
 }
 
@@ -184,6 +203,22 @@ function fileExists(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
 
 function unquote(value: string): string {

@@ -129,6 +129,8 @@ for term in [
     assert term in indexer_live_wiring, f"Phase 08 indexer live wiring missing self-hash term: {term}"
 
 for rel, helper in [
+    ("indexer/runtime/phase08_indexer_runtime_config_20260524.ts", "computePhase08IndexerRuntimeConfigReportHash"),
+    ("indexer/runtime/phase08_indexer_service_runtime_20260524.ts", "computePhase08IndexerServiceRuntimeReportHash"),
     ("indexer/persistence/phase08_database_readiness_gate_20260524.ts", "computePhase08DatabaseReadinessReportHash"),
     ("indexer/persistence/phase08_postgres_database_dry_run_20260524.ts", "computePhase08PostgresDatabaseDryRunResultHash"),
     ("indexer/operations/phase08_indexer_backup_restore_drill_20260525.ts", "computePhase08IndexerBackupRestoreReportHash"),

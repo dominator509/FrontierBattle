@@ -190,6 +190,24 @@ for name in gap_files:
         assert required_term in lower_text, f'missing reconciliation term in {name}: {required_term}'
     assert 'GAPS_FOR_CODEX_PHASE21_20260521.md' in text, f'{name} must point to the active Phase 21 backlog'
 
+gap_reconciliation_validator = (ROOT / 'tools/gaps/phase21_gap_reconciliation_validator_20260613.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.gap_reconciliation_validation.v1',
+    'non_canonical_gap_reconciliation_validator',
+    'reportHash: string',
+    'computePhase21GapReconciliationReportHash',
+]:
+    assert term in gap_reconciliation_validator, f'gap reconciliation validator missing self-hash term: {term}'
+
+trinity_retrofit_validator = (ROOT / 'tools/retrofit/phase21_trinity_retrofit_validator_20260612.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.trinity_retrofit_validation.v1',
+    'non_canonical_trinity_retrofit_overlay_validator',
+    'reportHash: string',
+    'computePhase21TrinityRetrofitValidationReportHash',
+]:
+    assert term in trinity_retrofit_validator, f'trinity retrofit validator missing self-hash term: {term}'
+
 localization_catalog = (ROOT / 'content/localization/phase21_repo_en_US_catalog_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.repo_localization_catalog.v1',
@@ -1071,8 +1089,20 @@ for term in [
     'PHASE09_GUI_MANIFEST_STATUS_PATH',
     'guiManifestStatusEndpoint',
     'Phase09GuiManifestStatusHttpRequest',
+    'reportHash: string',
+    'computePhase08IndexerServiceRuntimeReportHash',
+    'computePhase08IndexerRuntimeConfigReportHash',
 ]:
     assert term in phase08_service_runtime, f'Phase 08 service runtime missing GUI manifest status route term: {term}'
+
+phase08_runtime_config = (ROOT / 'indexer/runtime/phase08_indexer_runtime_config_20260524.ts').read_text(encoding='utf-8')
+for term in [
+    'phase08.indexer.runtime.v1',
+    'non_canonical_indexer_runtime',
+    'reportHash: string',
+    'computePhase08IndexerRuntimeConfigReportHash',
+]:
+    assert term in phase08_runtime_config, f'Phase 08 runtime config missing self-hash term: {term}'
 
 phase08_cache = (ROOT / 'indexer/cache/phase08_verified_universe_cache_20260521.ts').read_text(encoding='utf-8')
 for term in [

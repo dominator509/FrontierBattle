@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Runtime, Telemetry, And Meta Validator Report Self-Hash Binding
+- Added deterministic `reportHash` binding and exported recomputation helpers for Phase 08 indexer runtime config, Phase 08 indexer service startup, Phase 18 telemetry payload hash verification, Phase 18 privacy triage, Phase 21 gap reconciliation validation, and Phase 21 trinity retrofit validation reports.
+- Extended Vitest plus Phase 08/18/21 static validation so blocked/ready runtime paths, sanitized/blocked telemetry triage, optional telemetry payload hashes, meta-validator outputs, and tampered evidence paths prove their self-hashes; no exported TypeScript `*Report` interfaces remain without `reportHash`.
+- Preserved external evidence boundaries for hosted indexer/runtime deployment, deployed telemetry services, production telemetry privacy approval, production databases/RPC, monitoring, signed/platform-approved exports, and approvals.
+
 ## 2026-06-19 - Schema, Origin Tutorial, And Restore Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 schema fixture matrix, Phase 21 origin start tutorial validation, and Phase 21 indexer Postgres restore drill reports.
 - Extended Vitest plus Phase 08/21 static validation so passed, blocked, CLI-output, persisted-output, and tampered schema/origin/restore evidence paths prove their self-hashes while preserving non-canonical content-validation, tutorial-preview, and disaster-recovery rehearsal boundaries.

@@ -10,6 +10,7 @@ export interface Phase18TelemetryReport {
   context: Record<string, unknown>;
   repro_steps?: string;
   attachments?: unknown[];
+  reportHash?: string;
 }
 
 const ALLOWED_REDACTION_LABELS = [
@@ -46,6 +47,9 @@ export function validateTelemetryPayload(report: Phase18TelemetryReport): string
   if (report.schema_version !== "phase18_20260521") errors.push("bad schema_version");
   if (!report.classification) errors.push("missing classification");
   if (!report.message) errors.push("missing message");
+  if (report.reportHash !== undefined && report.reportHash !== computePhase18TelemetryReportHash(report)) {
+    errors.push("telemetry_report_hash_mismatch");
+  }
   const serialized = stripAllowedRedactionLabels(JSON.stringify(report).toLowerCase());
   for (const marker of SENSITIVE_MARKERS) {
     if (serialized.includes(marker)) errors.push(`sensitive marker detected: ${marker}`);
@@ -59,6 +63,17 @@ export function acceptTelemetryReport(report: Phase18TelemetryReport): { accepte
 }
 
 export type Phase18TelemetryContextManifestHashKind = "canon_manifest_hash" | "gui_manifest_hash";
+
+export function computePhase18TelemetryReportHash(
+  report: Phase18TelemetryReport | Omit<Phase18TelemetryReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18TelemetryReport>;
+  delete unsigned.reportHash;
+  return stableHash({
+    schemaVersion: "phase18.telemetry_report_hash.v1",
+    report: unsigned,
+  });
+}
 
 export function computePhase18TelemetryContextManifestHash(
   report: Phase18TelemetryReport,
