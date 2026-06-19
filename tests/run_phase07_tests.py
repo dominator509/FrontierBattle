@@ -62,6 +62,17 @@ for term in [
 ]:
     assert term in registry_invariant, f"RegistryInvariant missing settlement invariant term {term}"
 
+settlement_tests = (ROOT / "chain/contracts/test/SettlementRegistry.t.sol").read_text(encoding="utf-8")
+for term in [
+    "testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState",
+    "BalanceDeltaAccountZero",
+    "BalanceDeltaAssetMissing",
+    "BalanceDeltaReasonMissing",
+    "ZeroBalanceDelta",
+    "assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE))",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing invalid-delta atomicity term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",

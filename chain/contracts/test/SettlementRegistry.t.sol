@@ -252,6 +252,79 @@ contract SettlementRegistryTest is Test {
         settlements.getSettlement(badSettlementId);
     }
 
+    function testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint8 invalidDeltaKind
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-invalid-starting-credit"),
+            new uint256[](1),
+            "atomic-invalid-starting-credit"
+        );
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        CanonicalTypes.BalanceDelta[] memory invalidDeltas = new CanonicalTypes.BalanceDelta[](1);
+        bytes4 expectedSelector;
+        uint8 invalidKind = uint8(bound(uint256(invalidDeltaKind), 0, 3));
+        if (invalidKind == 0) {
+            invalidDeltas[0] = CanonicalTypes.BalanceDelta({
+                account: address(0),
+                assetId: CREDIT_ASSET,
+                amount: 1,
+                reasonHash: keccak256("invalid-account")
+            });
+            expectedSelector = SettlementRegistry.BalanceDeltaAccountZero.selector;
+        } else if (invalidKind == 1) {
+            invalidDeltas[0] = CanonicalTypes.BalanceDelta({
+                account: ALICE,
+                assetId: bytes32(0),
+                amount: 1,
+                reasonHash: keccak256("invalid-asset")
+            });
+            expectedSelector = SettlementRegistry.BalanceDeltaAssetMissing.selector;
+        } else if (invalidKind == 2) {
+            invalidDeltas[0] = CanonicalTypes.BalanceDelta({
+                account: ALICE,
+                assetId: CREDIT_ASSET,
+                amount: 1,
+                reasonHash: bytes32(0)
+            });
+            expectedSelector = SettlementRegistry.BalanceDeltaReasonMissing.selector;
+        } else {
+            invalidDeltas[0] = CanonicalTypes.BalanceDelta({
+                account: ALICE,
+                assetId: CREDIT_ASSET,
+                amount: 0,
+                reasonHash: keccak256("zero-delta")
+            });
+            expectedSelector = SettlementRegistry.ZeroBalanceDelta.selector;
+        }
+
+        SettlementRegistry.SettlementInput memory badInput =
+            _input(keccak256("nonzero-invalid-delta-root"), "atomic-invalid-delta");
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-invalid-delta-session", startingCredit, invalidKind));
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(expectedSelector);
+        settlements.recordSettlement(badInput, invalidDeltas);
+
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(address(0), CREDIT_ASSET), 0);
+    }
+
     function testTitleSettlementOperatorTransfersValidatedAtRiskTitles() public {
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,

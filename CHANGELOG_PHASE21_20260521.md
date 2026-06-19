@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Settlement Invalid-Delta Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid settlement balance deltas for zero account, missing asset, missing reason, and zero amount revert without persisting settlement records, session flags, participant flags, or tentative balance changes.
+- Extended Phase 07/21 validation markers for the new invalid-delta atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Phase 18 Telemetry Store Restore Drill
 
 - Added a non-canonical local telemetry store restore drill CLI that restores a verified JSONL backup into an isolated path, revalidates record hashes/privacy/context hashes, and verifies backup/restored store hash parity.

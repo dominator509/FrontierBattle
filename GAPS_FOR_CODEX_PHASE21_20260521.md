@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Invalid-Delta Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so invalid balance-delta variants for zero account, missing asset, missing reason, and zero amount prove they do not persist settlement records, session flags, participant flags, or tentative balance changes.
+- Extended Phase 07 and Phase 21 static validators so release gates require the invalid-delta atomicity fuzz test and its covered `SettlementRegistry` error selectors.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Store Restore Drill
 
 - Added `telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619.ts` and the `telemetry:store-restore-drill` npm script. The CLI accepts `--backup-store <jsonl>` or `PHASE18_TELEMETRY_BACKUP_STORE_PATH` / `TELEMETRY_BACKUP_STORE_PATH`, `--restore-store <jsonl>` or `PHASE18_TELEMETRY_RESTORE_STORE_PATH` / `TELEMETRY_RESTORE_STORE_PATH`, optional `--out`, and `--pretty`.

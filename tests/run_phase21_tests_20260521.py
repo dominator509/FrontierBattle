@@ -1012,6 +1012,17 @@ for term in [
 ]:
     assert term in registry_invariant, f'Settlement registry invariant missing term: {term}'
 
+settlement_tests = (ROOT / 'chain/contracts/test/SettlementRegistry.t.sol').read_text(encoding='utf-8')
+for term in [
+    'testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState',
+    'BalanceDeltaAccountZero',
+    'BalanceDeltaAssetMissing',
+    'BalanceDeltaReasonMissing',
+    'ZeroBalanceDelta',
+    'assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE))',
+]:
+    assert term in settlement_tests, f'SettlementRegistry invalid-delta atomicity test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',
