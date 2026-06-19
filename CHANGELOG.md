@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Review Attester Uniqueness
+
+- Required Phase 13 review attestations to include a nonzero reviewer address and reject duplicate reviewer addresses per proposal.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving distinct local reviewers are required for the bootstrap review minimum.
+
 ## 2026-06-19 - Phase 13 Supersession Kind Guard
 
 - Required proposals with `supersedesProposalId` to use the `DeprecationOrSupersession` proposal kind.

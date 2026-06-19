@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attester Uniqueness
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation` so every local review attestation must name a nonzero reviewer address and each reviewer address can only count once per proposal.
+- Added `proposalReviewAttesterUsed`, `EmptyReviewAttester`, and `DuplicateReviewAttester`, with Foundry coverage and Phase 13/21 validators proving zero-reviewer and duplicate-reviewer attestations fail without inflating the review count while distinct reviewers satisfy the bootstrap minimum.
+- Remaining evidence gap after this pass: this hardens local bootstrap reviewer evidence only. Real reviewer credentialing, curator/validator authorization policy, identity proofing, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Supersession Kind Guard
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.submitProposal` so a proposal that references `supersedesProposalId` must use `ProposalKind.DeprecationOrSupersession`, matching the governance spec's replacement/deprecation action family instead of allowing unrelated proposal kinds to carry replacement links.
