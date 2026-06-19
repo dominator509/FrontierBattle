@@ -63,6 +63,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ConsensusParticipationBelowQuorum(uint256 participationWeight, uint256 requiredParticipationWeight);
     error ConsensusApprovalBelowThreshold(uint256 yesWeight, uint256 decisionWeight, uint256 requiredYesWeight);
     error ConsensusTallyAlreadyRecorded(bytes32 currentTallyHash);
+    error ConsensusTallyPassedCannotReject(bytes32 tallyHash);
     error ConsensusTallyNotPassed();
     error EmptyProposalId();
     error EmptyContentPackageHash();
@@ -320,6 +321,13 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
                 && block.timestamp < proposalAppealOpensAt[proposalId]
         ) {
             revert AppealDelayNotElapsed(uint64(block.timestamp), proposalAppealOpensAt[proposalId]);
+        }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+                && oldStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                && proposalConsensusTallyPassed[proposalId]
+        ) {
+            revert ConsensusTallyPassedCannotReject(proposalConsensusTallyHash[proposalId]);
         }
         if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved

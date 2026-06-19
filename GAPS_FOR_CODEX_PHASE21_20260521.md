@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Passed Tally Rejection Guard
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so a proposal with a passed local consensus tally cannot be marked `Rejected` from `Voting`, preventing local governance from contradicting already-recorded vote-tally evidence.
+- Added `ConsensusTallyPassedCannotReject`, with Foundry coverage and Phase 13/21 validators proving the rejected transition reverts without mutating status, timelock, or tally state while the normal approval path remains available.
+- Remaining evidence gap after this pass: this hardens local bootstrap vote-tally lifecycle consistency only. Real eligible-governance-weight calculation, voter identity/deduplication, delegation, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Consensus Tally Single Assignment
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.recordConsensusTally` so a passed consensus tally becomes single-assignment evidence for the proposal instead of allowing later tally-hash/weight replacement while the proposal remains in `Voting`.

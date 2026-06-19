@@ -846,6 +846,49 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(approvedTimelockEndsAt, 0);
     }
 
+    function testFuzzPhase13PassedConsensusTallyBlocksVotingRejection() public {
+        bytes32 proposalId = _submitProposal("passed-consensus-rejection-guard");
+        _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
+
+        bytes32 tallyHash = keccak256("passed-consensus-rejection-guard:tally");
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, tallyHash);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(beforeStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassedCannotReject.selector,
+                tallyHash
+            )
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("reject-after-passed-consensus-tally")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterRejectStatus, uint64 afterRejectTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterRejectStatus), uint256(beforeStatus));
+        assertEq(afterRejectTimelockEndsAt, beforeTimelockEndsAt);
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approve-after-rejected-contradiction-blocked")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus, uint64 approvedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(approvedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        assertEq(approvedTimelockEndsAt, 0);
+    }
+
     function testFuzzPhase13ApprovalRequiresReasonHash() public {
         bytes32 proposalId = _submitProposal("approval-reason-guard");
         _advanceToVoting(proposalId);
