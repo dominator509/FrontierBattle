@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 16 Hosting Evidence Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 16 host abuse/reputation matrix reports and Phase 16 host discovery handoff reports.
+- Extended Vitest plus Phase 16/21 static validation so passed, blocked, failed, persisted-output, and tampered host discovery/reputation evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production-moderation/discovery authority boundaries.
+- Remaining evidence gap: deployed relay/matchmaking, live host reputation network, production moderation review, validator network operation, durable replay/discovery storage, platform review, signed exports, and external legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Security And Gas Evidence Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 contract gas review package reports, Phase 21 secret-scan classification reports, and Phase 19 local security evidence package reports.

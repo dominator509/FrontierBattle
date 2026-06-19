@@ -246,6 +246,7 @@ import {
   type Phase16HostSessionCheckpoint,
 } from "../networking/hosting/phase16_host_node_manifest_20260521";
 import {
+  computePhase16HostAbuseReputationMatrixReportHash,
   computePhase16HostAbuseReputationCaseHash,
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
@@ -255,6 +256,7 @@ import {
 } from "../networking/hosting/phase16_host_abuse_reputation_matrix_20260608";
 import {
   buildPhase16HostDiscoveryHandoff,
+  computePhase16HostDiscoveryHandoffReportHash,
   runPhase16HostDiscoveryHandoffCli,
 } from "../networking/hosting/phase16_host_discovery_handoff_cli_20260608";
 import { Phase16HostDiscoveryService } from "../networking/hosting/phase16_host_discovery_service_20260521";
@@ -12725,6 +12727,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.discoverableHostIds).toEqual(["community-host-probation-a", "official-lightweight-host-a"]);
     expect(report.highRiskEligibleHostIds).toEqual(["official-lightweight-host-a"]);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(report));
+    expect(
+      computePhase16HostAbuseReputationMatrixReportHash({
+        ...report,
+        discoverableHostIds: [...report.discoverableHostIds, "tampered-host"],
+      }),
+    ).not.toBe(report.reportHash);
     for (const hostCase of matrix.cases) {
       expect(hostCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(hostCase.caseHash).toBe(computePhase16HostAbuseReputationCaseHash(hostCase));
@@ -12782,6 +12792,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toEqual(["host_banned_by_governance_moderation"]);
+    expect(report.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(report));
 
     const mismatchedHash = JSON.parse(JSON.stringify(matrix));
     mismatchedHash.cases = mismatchedHash.cases.map((entry: { caseId: string; caseHash: string }) =>
@@ -12791,6 +12802,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
     const mismatchedHashReport = evaluatePhase16HostAbuseReputationMatrix(mismatchedHash);
     expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(mismatchedHashReport));
     expect(mismatchedHashReport.blockers).toContain(
       "host_abuse_case:community_host_probation_standard_only:case_hash_mismatch",
     );
@@ -12818,6 +12830,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("host-abuse.json")).toContain("phase16.host_abuse_reputation_matrix_report.v1");
+    expect(JSON.parse(writes.get("host-abuse.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("host-abuse.json")).toContain("banned_from_discovery");
     expect(writes.get("host-abuse.json")).toContain("\"productionModerationAuthority\": false");
   });
@@ -12848,6 +12861,14 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase16HostDiscoveryHandoffReportHash(handoff));
+    expect(
+      computePhase16HostDiscoveryHandoffReportHash({
+        ...handoff,
+        blockedHostIds: [...handoff.blockedHostIds, "tampered-host"],
+      }),
+    ).not.toBe(handoff.reportHash);
     expect(handoff.discoveryEntries.map((entry) => entry.hostId)).toEqual([
       "community-host-probation-a",
       "official-lightweight-host-a",
@@ -12913,6 +12934,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(handoff.discoveryEntries).toEqual([]);
     expect(handoff.productionDiscoveryAuthority).toBe(false);
+    expect(handoff.reportHash).toBe(computePhase16HostDiscoveryHandoffReportHash(handoff));
   });
 
   it("runs the Phase 16 host discovery handoff CLI with persisted output", async () => {
@@ -12947,6 +12969,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("host-discovery-handoff.json")).toContain("phase16.host_discovery_handoff.v1");
+    expect(JSON.parse(writes.get("host-discovery-handoff.json") ?? "{}").reportHash).toBe(handoff.reportHash);
     expect(writes.get("host-discovery-handoff.json")).toContain("non_canonical_host_discovery_handoff");
     expect(writes.get("host-discovery-handoff.json")).toContain("deployed_relay_or_p2p_endpoint_required");
   });

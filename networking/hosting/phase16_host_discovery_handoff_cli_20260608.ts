@@ -32,6 +32,7 @@ export interface Phase16HostDiscoveryHandoffEntry {
 export interface Phase16HostDiscoveryHandoffReport {
   schemaVersion: "phase16.host_discovery_handoff.v1";
   authority: "non_canonical_host_discovery_handoff";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   productionDiscoveryAuthority: false;
@@ -50,6 +51,11 @@ export interface Phase16HostDiscoveryHandoffReport {
   warnings: string[];
   checks: string[];
   handoffHash?: string;
+}
+
+export function computePhase16HostDiscoveryHandoffReportHash(report: Phase16HostDiscoveryHandoffReport): string {
+  const { reportHash: _ignored, ...payload } = report;
+  return stableHash(payload);
 }
 
 export function parsePhase16HostAbuseReputationReport(text: string): Phase16HostAbuseReputationMatrixReport {
@@ -100,7 +106,7 @@ export function buildPhase16HostDiscoveryHandoff(
   if (blockedHostIds.length > 0) checks.push("unsafe_hosts_removed_from_discovery");
   checks.push("host_discovery_handoff_non_canonical");
 
-  const base: Omit<Phase16HostDiscoveryHandoffReport, "handoffHash"> = {
+  const base: Omit<Phase16HostDiscoveryHandoffReport, "handoffHash" | "reportHash"> = {
     schemaVersion: "phase16.host_discovery_handoff.v1",
     authority: "non_canonical_host_discovery_handoff",
     canonicalAuthority: false,
@@ -122,10 +128,11 @@ export function buildPhase16HostDiscoveryHandoff(
     checks: Array.from(new Set(checks)).sort(),
   };
 
-  return {
+  return finalizePhase16HostDiscoveryHandoffReport({
     ...base,
+    reportHash: "",
     handoffHash: stableHash(base),
-  };
+  });
 }
 
 export async function runPhase16HostDiscoveryHandoffCli(
@@ -154,9 +161,10 @@ export async function runPhase16HostDiscoveryHandoffCli(
     }
     return handoff;
   } catch (error) {
-    const handoff: Phase16HostDiscoveryHandoffReport = {
+    const handoff = finalizePhase16HostDiscoveryHandoffReport({
       schemaVersion: "phase16.host_discovery_handoff.v1",
       authority: "non_canonical_host_discovery_handoff",
+      reportHash: "",
       canonicalAuthority: false,
       settlementAuthority: false,
       productionDiscoveryAuthority: false,
@@ -172,13 +180,22 @@ export async function runPhase16HostDiscoveryHandoffCli(
       blockers: [`phase16_host_discovery_handoff_failed:${messageFromError(error)}`],
       warnings: ["host_discovery_handoff_is_local_rehearsal_not_deployed_discovery"],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(handoff, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 16 host discovery handoff failed: ${messageFromError(error)}\n`);
     return handoff;
   }
+}
+
+function finalizePhase16HostDiscoveryHandoffReport(
+  report: Phase16HostDiscoveryHandoffReport,
+): Phase16HostDiscoveryHandoffReport {
+  return {
+    ...report,
+    reportHash: computePhase16HostDiscoveryHandoffReportHash(report),
+  };
 }
 
 function buildDiscoveryEntry(entry: Phase16HostAbuseReputationCaseReport): Phase16HostDiscoveryHandoffEntry {

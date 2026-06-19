@@ -133,6 +133,8 @@ host_abuse_tool = (ROOT / "networking/hosting/phase16_host_abuse_reputation_matr
 for term in [
     "PHASE16_REQUIRED_HOST_ABUSE_CASES",
     "computePhase16HostAbuseReputationCaseHash",
+    "computePhase16HostAbuseReputationMatrixReportHash",
+    "reportHash",
     "phase16.host_abuse_reputation_matrix_report.v1",
     "non_canonical_host_abuse_reputation_rehearsal",
     "matrix_missing_required_host_abuse_cases",
@@ -147,6 +149,8 @@ for term in [
 host_discovery_handoff = (ROOT / "networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase16.host_discovery_handoff.v1",
+    "computePhase16HostDiscoveryHandoffReportHash",
+    "reportHash",
     "non_canonical_host_discovery_handoff",
     "ready_for_local_discovery_rehearsal",
     "host_discovery_handoff_is_local_rehearsal_not_deployed_discovery",

@@ -95,6 +95,7 @@ export interface Phase16HostAbuseReputationCaseReport {
 export interface Phase16HostAbuseReputationMatrixReport {
   schemaVersion: "phase16.host_abuse_reputation_matrix_report.v1";
   authority: "non_canonical_host_abuse_reputation_rehearsal";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   productionModerationAuthority: false;
@@ -112,6 +113,13 @@ export interface Phase16HostAbuseReputationMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+}
+
+export function computePhase16HostAbuseReputationMatrixReportHash(
+  report: Phase16HostAbuseReputationMatrixReport,
+): string {
+  const { reportHash: _ignored, ...payload } = report;
+  return stableHash(payload);
 }
 
 export function parsePhase16HostAbuseReputationMatrix(text: string): Phase16HostAbuseReputationMatrix {
@@ -196,9 +204,10 @@ export function evaluatePhase16HostAbuseReputationMatrix(
   if (caseReports.some((item) => item.hostState === "banned_from_discovery")) checks.push("host_ban_state_covered");
   if (caseReports.some((item) => item.hostState === "suspended_pending_review")) checks.push("host_suspension_state_covered");
 
-  return {
+  return finalizePhase16HostAbuseReputationMatrixReport({
     schemaVersion: "phase16.host_abuse_reputation_matrix_report.v1",
     authority: "non_canonical_host_abuse_reputation_rehearsal",
+    reportHash: "",
     canonicalAuthority: false,
     settlementAuthority: false,
     productionModerationAuthority: false,
@@ -216,7 +225,7 @@ export function evaluatePhase16HostAbuseReputationMatrix(
     warnings,
     checks: Array.from(new Set(checks)),
     matrixHash: stableHash(matrix),
-  };
+  });
 }
 
 export async function runPhase16HostAbuseReputationMatrixCli(
@@ -243,9 +252,10 @@ export async function runPhase16HostAbuseReputationMatrixCli(
     if (report.status !== "passed") stderr(`Phase 16 host abuse/reputation ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase16HostAbuseReputationMatrixReport = {
+    const report = finalizePhase16HostAbuseReputationMatrixReport({
       schemaVersion: "phase16.host_abuse_reputation_matrix_report.v1",
       authority: "non_canonical_host_abuse_reputation_rehearsal",
+      reportHash: "",
       canonicalAuthority: false,
       settlementAuthority: false,
       productionModerationAuthority: false,
@@ -261,13 +271,22 @@ export async function runPhase16HostAbuseReputationMatrixCli(
       blockers: [`phase16_host_abuse_reputation_matrix_failed:${messageFromError(error)}`],
       warnings: ["host_abuse_reputation_is_local_rehearsal_not_live_host_reputation_network"],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 16 host abuse/reputation failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+function finalizePhase16HostAbuseReputationMatrixReport(
+  report: Phase16HostAbuseReputationMatrixReport,
+): Phase16HostAbuseReputationMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase16HostAbuseReputationMatrixReportHash(report),
+  };
 }
 
 function validatePolicy(matrix: Phase16HostAbuseReputationMatrix, blockers: string[]): void {
