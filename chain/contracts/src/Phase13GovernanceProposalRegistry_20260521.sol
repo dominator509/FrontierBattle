@@ -12,6 +12,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     uint64 public constant BOOTSTRAP_VOTING_PERIOD = 7 days;
     uint64 public constant BOOTSTRAP_APPEAL_DELAY = 72 hours;
     uint64 public constant BOOTSTRAP_MIN_REVIEW_ATTESTATIONS = 2;
+    uint64 public constant BOOTSTRAP_MIN_TIMELOCK_DELAY = 48 hours;
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
@@ -28,6 +29,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error TimelockNotScheduled();
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
     error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
+    error TimelockDelayTooShort(uint64 timelockDelay, uint64 requiredTimelockDelay);
     error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
     error EmptyReviewAttestationHash();
@@ -250,7 +252,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
             revert ProposalNotApproved();
         }
         // forge-lint: disable-next-line(block-timestamp)
-        if (timelockEndsAt <= block.timestamp) revert TimelockNotFuture(block.timestamp, timelockEndsAt);
+        uint64 currentTimestamp = uint64(block.timestamp);
+        if (timelockEndsAt <= currentTimestamp) revert TimelockNotFuture(currentTimestamp, timelockEndsAt);
+        uint64 timelockDelay = timelockEndsAt - currentTimestamp;
+        if (timelockDelay < BOOTSTRAP_MIN_TIMELOCK_DELAY) {
+            revert TimelockDelayTooShort(timelockDelay, BOOTSTRAP_MIN_TIMELOCK_DELAY);
+        }
 
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked;

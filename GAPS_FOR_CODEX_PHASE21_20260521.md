@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Timelock Delay Floor
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.scheduleTimelock` so approved proposals must use at least the Phase 13 placeholder 48-hour bootstrap timelock delay, not merely any future timestamp.
+- Added `BOOTSTRAP_MIN_TIMELOCK_DELAY` and `TimelockDelayTooShort`, with Foundry fuzz coverage and Phase 13/21 validators proving current timestamps and short future delays fail without mutating proposal status/timelock state while minimum-delay lifecycle paths still work.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Audited Governor/Timelock design, formal timelock parameter governance, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attestation Threshold
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521` so governance must record at least two nonzero local review-attestation hashes while a proposal is in `Review` before moving it to `Voting`, matching the Phase 13 placeholder minimum review-attestation parameter.

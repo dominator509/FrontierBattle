@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Timelock Delay Floor
+
+- Required Phase 13 approved proposals to schedule timelocks at least 48 hours in the future using `BOOTSTRAP_MIN_TIMELOCK_DELAY`.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for current-timestamp rejection, short-delay rejection, and minimum-delay lifecycle paths.
+
 ## 2026-06-19 - Phase 13 Review Attestation Threshold
 
 - Added local Phase 13 review-attestation recording and required two nonzero review attestations before a proposal can move from `Review` to `Voting`.

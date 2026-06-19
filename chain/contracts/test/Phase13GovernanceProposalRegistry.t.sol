@@ -132,7 +132,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 replacementProposalId = _submitSupersessionProposal("supersession-inactive-replacement", originalProposalId);
 
         _approveProposal(replacementProposalId, "approve-inactive-target-replacement");
-        uint64 timelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
+        uint64 timelockEndsAt = uint64(block.timestamp)
+            + uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         registry.scheduleTimelock(replacementProposalId, timelockEndsAt);
         vm.warp(timelockEndsAt);
 
@@ -157,12 +158,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         public
     {
         bytes32 originalProposalId = _submitProposal("supersession-active-original");
-        uint64 originalDelay = uint64(bound(uint256(originalDelaySeed), 1, 30 days));
+        uint64 originalDelay =
+            uint64(bound(uint256(originalDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         _approveScheduleAndActivate(originalProposalId, originalDelay, "activate-original-for-supersession");
 
         bytes32 replacementProposalId = _submitSupersessionProposal("supersession-active-replacement", originalProposalId);
         _approveProposal(replacementProposalId, "approve-active-target-replacement");
-        uint64 replacementDelay = uint64(bound(uint256(replacementDelaySeed), 1, 30 days));
+        uint64 replacementDelay =
+            uint64(bound(uint256(replacementDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         uint64 replacementTimelockEndsAt = uint64(block.timestamp) + replacementDelay;
         registry.scheduleTimelock(replacementProposalId, replacementTimelockEndsAt);
         vm.warp(replacementTimelockEndsAt);
@@ -233,7 +236,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(proposalId);
 
         _approveProposal(proposalId, "approved-for-timelock");
-        uint64 delay = uint64(bound(uint256(delaySeed), 1, 30 days));
+        uint64 delay = uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         uint64 timelockEndsAt = uint64(block.timestamp) + delay;
         registry.scheduleTimelock(proposalId, timelockEndsAt);
 
@@ -716,7 +719,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("canon-retirement-reason-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
             _canonRetirementStatus(retirementStatusSeed);
-        _approveScheduleAndActivate(proposalId, 1 days, "canon-retirement-activation");
+        _approveScheduleAndActivate(
+            proposalId,
+            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+            "canon-retirement-activation"
+        );
 
         Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
         uint64 beforeTimelockEndsAt;
@@ -740,7 +747,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("canon-retirement-valid-transition");
         Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
             _canonRetirementStatus(retirementStatusSeed);
-        _approveScheduleAndActivate(proposalId, 1 days, "canon-retirement-valid-activation");
+        _approveScheduleAndActivate(
+            proposalId,
+            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+            "canon-retirement-valid-activation"
+        );
 
         registry.markStatus(proposalId, retirementStatus, keccak256("valid-canon-retirement-evidence"));
 
@@ -764,11 +775,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         _approveProposal(proposalId, "approved-for-delay-check");
 
-        uint64 currentTimestamp = uint64(block.timestamp);
+        (,, uint64 currentTimestamp) = _statusAndVotingWindow(proposalId);
         vm.expectRevert(
             abi.encodeWithSelector(
                 Phase13GovernanceProposalRegistry_20260521.TimelockNotFuture.selector,
-                block.timestamp,
+                currentTimestamp,
                 currentTimestamp
             )
         );
@@ -778,6 +789,21 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             _statusAndTimelock(proposalId);
         assertEq(uint256(statusAfterCurrentDelay), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
         assertEq(timelockAfterCurrentDelay, 0);
+
+        uint64 shortDelay = registry.BOOTSTRAP_MIN_TIMELOCK_DELAY() - 1;
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.TimelockDelayTooShort.selector,
+                shortDelay,
+                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY()
+            )
+        );
+        registry.scheduleTimelock(proposalId, currentTimestamp + shortDelay);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterShortDelay, uint64 timelockAfterShortDelay) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterShortDelay), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        assertEq(timelockAfterShortDelay, 0);
     }
 
     function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {
@@ -978,18 +1004,26 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) {
             proposalId = _submitProposal("rejection-blocked-timelocked");
             _approveProposal(proposalId, "blocked-rejection-timelocked");
-            uint64 timelockEndsAt = uint64(block.timestamp) + 1 days;
+            uint64 timelockEndsAt = uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
             registry.scheduleTimelock(proposalId, timelockEndsAt);
             return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked);
         }
         if (sourceStatusKind == 3) {
             proposalId = _submitProposal("rejection-blocked-active");
-            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-active");
+            _approveScheduleAndActivate(
+                proposalId,
+                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+                "blocked-rejection-active"
+            );
             return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Active);
         }
         if (sourceStatusKind == 4) {
             proposalId = _submitProposal("rejection-blocked-paused");
-            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-paused-active");
+            _approveScheduleAndActivate(
+                proposalId,
+                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+                "blocked-rejection-paused-active"
+            );
             registry.markStatus(
                 proposalId,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Paused,
@@ -999,7 +1033,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
         if (sourceStatusKind == 5) {
             proposalId = _submitProposal("rejection-blocked-deprecated");
-            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-deprecated-active");
+            _approveScheduleAndActivate(
+                proposalId,
+                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+                "blocked-rejection-deprecated-active"
+            );
             registry.markStatus(
                 proposalId,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated,
@@ -1009,7 +1047,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
         if (sourceStatusKind == 6) {
             proposalId = _submitProposal("rejection-blocked-migrated");
-            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-migrated-active");
+            _approveScheduleAndActivate(
+                proposalId,
+                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+                "blocked-rejection-migrated-active"
+            );
             registry.markStatus(
                 proposalId,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Migrated,
@@ -1019,10 +1061,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
 
         proposalId = _submitProposal("rejection-blocked-superseded-original");
-        _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-superseded-original-active");
+        _approveScheduleAndActivate(
+            proposalId,
+            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+            "blocked-rejection-superseded-original-active"
+        );
         bytes32 replacementProposalId =
             _submitSupersessionProposal("rejection-blocked-superseded-replacement", proposalId);
-        _approveScheduleAndActivate(replacementProposalId, 1 days, "blocked-rejection-superseded-replacement-active");
+        _approveScheduleAndActivate(
+            replacementProposalId,
+            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
+            "blocked-rejection-superseded-replacement-active"
+        );
         return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Superseded);
     }
 
