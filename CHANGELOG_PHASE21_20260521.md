@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 21 Direct Signed Artifact Evidence Manifest Hash Binding
+- Tightened the direct signed-artifact evidence CLI so release-manifest binding recomputes the internal `manifestHash` from the manifest payload before reporting local review evidence as bound.
+- Extended Vitest plus Phase 21 static validation so direct evidence that matches platform artifacts and release manifest file bytes still blocks when `manifestHash` is stale or forged.
+- Preserved external evidence boundaries for production signing-key custody, externally managed signature metadata, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
 ## 2026-06-18 - Phase 21 Signed Artifact Evidence Manifest Hash Binding
 - Tightened signed-artifact evidence generation from release manifests so the internal `manifestHash` is recomputed from the manifest payload before local review evidence can be emitted.
 - Extended Vitest plus Phase 21 static validation so stale or forged release manifest hashes block signed-artifact evidence output even when signature metadata matches the release manifest file bytes.

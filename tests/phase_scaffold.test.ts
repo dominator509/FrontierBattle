@@ -19656,6 +19656,75 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
   });
 
+  it("blocks signed artifact evidence CLI when release manifest payload hash is stale", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = {
+      ...buildPhase21ReleaseExportManifest({
+        releaseId: "frontierbattle-signed-artifact-cli-stale-manifest-hash",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "604b27b",
+        generatedAtIso: new Date(0).toISOString(),
+        chainId: settlementPackage.chainId,
+        contractAddresses: {
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+        },
+        artifacts: platformTargets.map((target, index) => ({
+          target,
+          artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+          sha256: `sha256:${String(index + 1).repeat(64)}`,
+          sizeBytes: 4096 + index,
+          signed: true,
+        })),
+        settlementPackage,
+      }),
+      manifestHash: `sha256:${"0".repeat(64)}`,
+    };
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestText)}`;
+    const targets: Phase21SignedArtifactTarget[] = [
+      ...platformTargets,
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidence = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+
+    const report = await buildPhase21SignedArtifactEvidenceCliReport(
+      { evidencePath: "signed-artifacts.json", releaseManifestPath: "release-manifest.json" },
+      {
+        readText: async (path) => (path.includes("release-manifest") ? manifestText : JSON.stringify(evidence)),
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("release_manifest_hash_mismatch");
+    expect(report.blockers).not.toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
+    expect(report.checks).not.toContain("signed_artifact_evidence_bound_to_release_manifest");
+  });
+
   it("blocks signed artifact evidence generation from manifest before reads when inputs are missing", async () => {
     let reads = 0;
     const report = await buildPhase21SignedArtifactEvidenceFromManifestReport(

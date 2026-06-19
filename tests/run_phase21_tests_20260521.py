@@ -1069,6 +1069,14 @@ for term in [
 ]:
     assert term in signed_artifacts_from_manifest, f'Phase 21 signed artifact generator missing release evidence term: {term}'
 
+signed_artifacts_cli = (ROOT / 'tools/release/phase21_signed_artifact_evidence_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'computePhase21ReleaseExportManifestHash',
+    'release_manifest_hash_mismatch',
+    'signed_artifact_evidence_bound_to_release_manifest',
+]:
+    assert term in signed_artifacts_cli, f'Phase 21 signed artifact CLI missing release manifest binding term: {term}'
+
 public_verification_bundle = (ROOT / 'tools/release/phase21_public_verification_bundle_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [
     'releaseEvidenceArtifactCount',

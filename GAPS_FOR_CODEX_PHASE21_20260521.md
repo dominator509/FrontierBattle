@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Direct Signed Artifact Evidence Manifest Hash Binding
+
+- Tightened `tools/release/phase21_signed_artifact_evidence_cli_20260605.ts` so direct signed-artifact evidence review with a release manifest recomputes and verifies the release manifest payload hash before reporting bound evidence.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so direct evidence that matches platform artifacts and the release-manifest file bytes still blocks when the embedded `manifestHash` is stale or forged.
+- Remaining evidence gap after this pass: production signing-key custody, externally managed signature metadata, signed/platform-approved exports, notarization/store approval, public publication proof, external audit/legal/security/privacy approval, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Signed Artifact Evidence Manifest Hash Binding
 
 - Tightened `tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605.ts` so signed-artifact evidence generated from a release manifest recomputes and verifies the manifest payload hash before emitting review evidence.

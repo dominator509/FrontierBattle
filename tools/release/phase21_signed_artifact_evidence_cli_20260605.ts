@@ -5,9 +5,10 @@ import {
   evaluatePhase21SignedArtifactEvidenceReadiness,
   type Phase21SignedArtifactEvidenceInput,
 } from "./phase21_signed_artifact_evidence_gate_20260526";
-import type {
-  Phase21ReleaseExportManifest,
-  Phase21ReleaseExportTarget,
+import {
+  computePhase21ReleaseExportManifestHash,
+  type Phase21ReleaseExportManifest,
+  type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
 
 export interface Phase21SignedArtifactEvidenceCliReport {
@@ -118,6 +119,9 @@ function bindEvidenceToReleaseManifest(
   const manifest = JSON.parse(releaseManifestText) as Phase21ReleaseExportManifest;
   if (manifest.schemaVersion !== "phase21.release_export_manifest.v1") bindingBlockers.push("release_manifest_schema_invalid");
   if (manifest.canonicalAuthority !== false) bindingBlockers.push("release_manifest_claims_canonical_authority");
+  if (manifest.manifestHash !== computePhase21ReleaseExportManifestHash(manifest)) {
+    bindingBlockers.push("release_manifest_hash_mismatch");
+  }
   const evidenceByTarget = new Map(evidence.artifacts.map((artifact) => [artifact.target, artifact]));
   for (const target of PLATFORM_TARGETS) {
     const manifestArtifact = manifest.artifacts.find((artifact) => artifact.target === target);
