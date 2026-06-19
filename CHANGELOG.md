@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Canon Retirement Guards
+
+- Required `Paused`, `Deprecated`, and `Migrated` Phase 13 governance proposal status changes to start from an `Active` proposal and carry nonzero reason/evidence hashes.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving invalid canon-retirement sources and empty evidence hashes do not mutate proposal state.
+
 ## 2026-06-19 - Phase 13 Appeal Reason And Source Guards
 
 - Required `Rejected` and `Appealed` Phase 13 governance proposal status changes to carry nonzero reason/evidence hashes.

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Canon Retirement Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Paused`, `Deprecated`, and `Migrated` can only be applied to already `Active` proposals, matching the governance spec's post-active canon lifecycle.
+- Required nonzero reason/evidence hashes for `Paused`, `Deprecated`, and `Migrated` transitions, with Foundry fuzz coverage and Phase 13/21 validators proving invalid source states and empty evidence hashes do not mutate proposal status or timelock data while valid active-canon retirement transitions succeed.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real pause/deprecation/migration policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Appeal Reason And Source Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Appealed` can only follow a `Rejected` proposal, and both `Rejected` and `Appealed` require a nonzero reason/evidence hash.

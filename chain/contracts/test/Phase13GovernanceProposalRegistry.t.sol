@@ -369,6 +369,75 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
     }
 
+    function testFuzzPhase13CanonicalRetirementRequiresActiveProposal(
+        uint8 sourceStatusSeed,
+        uint8 retirementStatusSeed
+    ) public {
+        bytes32 proposalId = _submitProposal("canon-retirement-source-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
+            _canonRetirementSourceStatus(sourceStatusSeed);
+        Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
+            _canonRetirementStatus(retirementStatusSeed);
+
+        _setReviewStatus(proposalId, sourceStatus);
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotActiveForCanonRetirement.selector,
+                retirementStatus,
+                sourceStatus
+            )
+        );
+        registry.markStatus(proposalId, retirementStatus, keccak256("invalid-canon-retirement-source"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13CanonicalRetirementRequiresReasonHash(uint8 retirementStatusSeed) public {
+        bytes32 proposalId = _submitProposal("canon-retirement-reason-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
+            _canonRetirementStatus(retirementStatusSeed);
+        _approveScheduleAndActivate(proposalId, 1 days, "canon-retirement-activation");
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.EmptyStatusReasonHash.selector,
+                retirementStatus
+            )
+        );
+        registry.markStatus(proposalId, retirementStatus, bytes32(0));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13CanonicalRetirementRecordsReasonedActiveTransition(uint8 retirementStatusSeed) public {
+        bytes32 proposalId = _submitProposal("canon-retirement-valid-transition");
+        Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
+            _canonRetirementStatus(retirementStatusSeed);
+        _approveScheduleAndActivate(proposalId, 1 days, "canon-retirement-valid-activation");
+
+        registry.markStatus(proposalId, retirementStatus, keccak256("valid-canon-retirement-evidence"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterRetirement, uint64 timelockAfterRetirement) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterRetirement), uint256(retirementStatus));
+        assertGt(timelockAfterRetirement, 0);
+    }
+
     function testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay(uint64 offsetSeed) public {
         bytes32 proposalId = _submitProposal("timelock-schedule-guard");
         uint64 blockedTimelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(offsetSeed), 1, 30 days));
@@ -491,6 +560,46 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
         if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
         return Phase13GovernanceTypes_20260521.ProposalStatus.Approved;
+    }
+
+    function _canonRetirementStatus(uint8 statusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus)
+    {
+        uint8 statusKind = statusSeed % 3;
+        if (statusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Paused;
+        if (statusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Migrated;
+    }
+
+    function _canonRetirementSourceStatus(uint8 sourceStatusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    {
+        uint8 sourceStatusKind = sourceStatusSeed % 7;
+        if (sourceStatusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Submitted;
+        if (sourceStatusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Validated;
+        if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
+        if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+        if (sourceStatusKind == 4) return Phase13GovernanceTypes_20260521.ProposalStatus.Approved;
+        if (sourceStatusKind == 5) return Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
+    }
+
+    function _setReviewStatus(bytes32 proposalId, Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+        internal
+    {
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Submitted) return;
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed) {
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+                keccak256("rejected-before-source-appeal")
+            );
+        }
+        registry.markStatus(proposalId, sourceStatus, keccak256("canon-retirement-source-status"));
     }
 
     function _statusAndTimelock(bytes32 proposalId)

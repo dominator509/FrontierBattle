@@ -36,6 +36,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ProposalNotApproved();
     error ProposalNotTimelocked();
     error ProposalNotRejectedForAppeal(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error ProposalNotActiveForCanonRetirement(
+        Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
+        Phase13GovernanceTypes_20260521.ProposalStatus oldStatus
+    );
     error EmptyStatusReasonHash(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
 
@@ -110,8 +114,20 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         }
         if (
             (
+                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Paused
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Migrated
+            ) && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active
+        ) {
+            revert ProposalNotActiveForCanonRetirement(newStatus, oldStatus);
+        }
+        if (
+            (
                 newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
                     || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Paused
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Migrated
             ) && reasonHash == bytes32(0)
         ) {
             revert EmptyStatusReasonHash(newStatus);

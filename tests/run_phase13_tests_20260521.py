@@ -337,11 +337,15 @@ for phrase in [
     "ProposalNotTimelocked",
     "ProtectedLifecycleStatus",
     "ProposalNotRejectedForAppeal",
+    "ProposalNotActiveForCanonRetirement",
     "EmptyStatusReasonHash",
     "ProposalStatus.Draft",
     "ProposalStatus.Submitted",
     "ProposalStatus.Rejected",
     "ProposalStatus.Appealed",
+    "ProposalStatus.Paused",
+    "ProposalStatus.Deprecated",
+    "ProposalStatus.Migrated",
     "ProposalStatus.Superseded",
 ]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
@@ -359,6 +363,9 @@ for phrase in [
     "testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions",
     "testFuzzPhase13RejectedAndAppealedRequireReasonHash",
     "testFuzzPhase13AppealRequiresRejectedProposal",
+    "testFuzzPhase13CanonicalRetirementRequiresActiveProposal",
+    "testFuzzPhase13CanonicalRetirementRequiresReasonHash",
+    "testFuzzPhase13CanonicalRetirementRecordsReasonedActiveTransition",
     "protectedStatusKind",
     "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Draft",
     "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Submitted",
@@ -385,8 +392,10 @@ for phrase in [
     "ProposalNotApproved.selector",
     "ProtectedLifecycleStatus.selector",
     "ProposalNotRejectedForAppeal.selector",
+    "ProposalNotActiveForCanonRetirement.selector",
     "EmptyStatusReasonHash.selector",
     'keccak256("valid-appeal-evidence")',
+    'keccak256("valid-canon-retirement-evidence")',
 ]:
     assert phrase in contract_tests, f"Phase 13 governance registry test missing: {phrase}"
 
