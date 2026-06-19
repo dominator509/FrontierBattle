@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 Web Export Evidence Self-Hash Binding
+- Tightened platform export evidence so supplied Web evidence bundle hashes are recomputed before the Web evidence report is accepted.
+- Exported a Web evidence bundle hash helper and extended Vitest plus Phase 21 static validation so stale or forged Web evidence bundle hashes block platform export evidence.
+- Preserved external evidence boundaries for signed/notarized platform exports, iOS signing/provisioning, real-device browser matrix smoke, platform/store approval, release approval, and legal/security/privacy approval.
+
 ## 2026-06-19 - Phase 21 Release Evidence Reference Binding
 - Tightened direct signed-artifact evidence review so release-evidence artifact refs must match the release manifest by id, kind, path, hash, and authority before local review evidence is reported as bound.
 - Tightened Godot platform promotion evidence so signed release-evidence refs bind to the manifest and public-verification bundle release-evidence refs bind back to the signed evidence.

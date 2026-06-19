@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 21 Web Export Evidence Self-Hash Binding
+
+- Exported `computePhase21GodotWebExportEvidenceBundleHash` from `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so Web export evidence bundle hashes can be recomputed from the unsigned bundle payload.
+- Tightened `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so platform export evidence rejects stale or forged Web evidence bundle hashes instead of accepting any shape-valid `evidenceBundleHash`.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so valid Web evidence self-hashes are verified and forged Web evidence hashes block platform export evidence while preserving no release/canon/settlement authority.
+- Remaining evidence gap after this pass: real signed/notarized platform exports, iOS signing/provisioning, real-device/browser matrix smoke, platform policy/store approval, production release approval, and legal/security/privacy approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 Release Evidence Reference Binding
 
 - Tightened `tools/release/phase21_signed_artifact_evidence_cli_20260605.ts` so signed-artifact evidence bound to a release manifest now compares release-evidence artifact refs against the manifest by id, kind, path, hash, and authority instead of accepting shape-valid Phase 19 evidence refs.

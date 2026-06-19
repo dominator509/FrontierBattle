@@ -435,7 +435,9 @@ import {
 } from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
 import {
   buildPhase21GodotWebExportEvidenceBundleReport,
+  computePhase21GodotWebExportEvidenceBundleHash,
   runPhase21GodotWebExportEvidenceBundleCli,
+  type Phase21GodotWebExportEvidenceBundleReport,
 } from "../tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608";
 import {
   buildPhase21GodotPlatformExportEvidenceBundleReport,
@@ -19014,6 +19016,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.externalEvidenceRequired).toContain("signed_or_notarized_web_release_artifact");
     expect(report.externalEvidenceRequired).toContain("real_browser_device_matrix_smoke");
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.evidenceBundleHash).toBe(computePhase21GodotWebExportEvidenceBundleHash(report));
   });
 
   it("blocks Phase 21 Godot Web export evidence on hash drift or missing smoke headers", async () => {
@@ -19234,7 +19237,7 @@ export_path="../../../../build/exports/production/index.html"
       "export_platform_policy_review_missing:web",
       "export_artifact_missing:ios",
     ];
-    const webEvidenceReport = {
+    const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
       schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
       authority: "non_canonical_godot_web_export_evidence_bundle",
       canonicalAuthority: false,
@@ -19251,6 +19254,7 @@ export_path="../../../../build/exports/production/index.html"
       externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
       evidenceBundleHash: "sha256:" + "a".repeat(64),
     };
+    webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
 
     const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
       { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
@@ -19280,12 +19284,50 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_export_production_scene_evidence_bound");
     expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
     expect(report.checks).toContain("godot_web_evidence_report_ready");
+    expect(report.checks).toContain("godot_web_evidence_bundle_hash_verified");
     expect(report.externalPlatformReviewBlockers).toContain("export_signing_evidence_missing:android");
     expect(report.externalPlatformReviewBlockers).toContain("export_artifact_missing:ios");
     expect(report.externalEvidenceRequired).toContain("ios_apple_developer_team_and_provisioning_assets");
     expect(report.externalEvidenceRequired).toContain("real_device_browser_matrix_smoke");
     expect(report.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when Web evidence bundle hashes are stale", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["web"]) as Phase21GodotExportExecutionCliReport;
+    const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
+      schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
+      authority: "non_canonical_godot_web_export_evidence_bundle",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "ready_for_web_export_review",
+      exportReportPath: "godot-export.json",
+      webSmokeReportPath: "web-smoke.json",
+      supportingArtifacts: [],
+      smokeProbeCount: 9,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+      evidenceBundleHash: "sha256:" + "0".repeat(64),
+    };
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify(exportReport);
+          if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
+          throw new Error(`unexpected read ${path}`);
+        },
+      },
+    );
+
+    expect(computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport)).not.toBe(webEvidenceReport.evidenceBundleHash);
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("godot_web_evidence_bundle_hash_mismatch");
+    expect(report.checks).not.toContain("godot_web_evidence_bundle_hash_verified");
   });
 
   it("blocks Phase 21 Godot platform export evidence when selected exports are missing web evidence or artifact checks fail", async () => {
@@ -19329,7 +19371,7 @@ export_path="../../../../build/exports/production/index.html"
       const webEvidenceReportPath = join(tempDir, "web-evidence.json");
       const outPath = join(tempDir, "platform-evidence.json");
       const exportReport = buildPhase21GodotExportReportFixture(["linux", "web"]) as Phase21GodotExportExecutionCliReport;
-      const webEvidenceReport = {
+      const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
         schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
         authority: "non_canonical_godot_web_export_evidence_bundle",
         canonicalAuthority: false,
@@ -19346,6 +19388,7 @@ export_path="../../../../build/exports/production/index.html"
         externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
         evidenceBundleHash: "sha256:" + "b".repeat(64),
       };
+      webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
       await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
       await writeFile(webEvidenceReportPath, JSON.stringify(webEvidenceReport), "utf8");
 
