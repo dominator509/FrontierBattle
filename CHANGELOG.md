@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Failed Tally Rejection Evidence
+
+- Added failed consensus-tally recording for Phase 13 voting rejections, including quorum/approval-threshold failure evidence.
+- Required voting-state rejection to have failed tally evidence, while preventing passing tallies from using the rejection-tally path.
+
 ## 2026-06-19 - Phase 13 Passed Tally Rejection Guard
 
 - Blocked Phase 13 voting-proposal rejection after a passed consensus tally has been recorded, preserving local tally evidence consistency.

@@ -63,7 +63,9 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ConsensusParticipationBelowQuorum(uint256 participationWeight, uint256 requiredParticipationWeight);
     error ConsensusApprovalBelowThreshold(uint256 yesWeight, uint256 decisionWeight, uint256 requiredYesWeight);
     error ConsensusTallyAlreadyRecorded(bytes32 currentTallyHash);
+    error ConsensusTallyPassesApprovalThreshold();
     error ConsensusTallyPassedCannotReject(bytes32 tallyHash);
+    error ConsensusTallyRequiredForVotingRejection();
     error ConsensusTallyNotPassed();
     error EmptyProposalId();
     error EmptyContentPackageHash();
@@ -137,7 +139,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         uint64 currentTimestamp = uint64(block.timestamp);
         uint64 votingEndsAt = proposals[proposalId].votingEndsAt;
         if (currentTimestamp < votingEndsAt) revert ConsensusTallyBeforeVotingClosed(currentTimestamp, votingEndsAt);
-        if (proposalConsensusTallyPassed[proposalId]) {
+        if (proposalConsensusTallyHash[proposalId] != bytes32(0)) {
             revert ConsensusTallyAlreadyRecorded(proposalConsensusTallyHash[proposalId]);
         }
         if (eligibleWeight == 0) revert ConsensusEligibleWeightZero();
@@ -166,6 +168,59 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         proposalConsensusNoWeight[proposalId] = noWeight;
         proposalConsensusAbstainWeight[proposalId] = abstainWeight;
         proposalConsensusTallyPassed[proposalId] = true;
+
+        emit ProposalConsensusTallyRecorded(
+            proposalId,
+            eligibleWeight,
+            yesWeight,
+            noWeight,
+            abstainWeight,
+            tallyHash
+        );
+    }
+
+    function recordConsensusRejectionTally(
+        bytes32 proposalId,
+        uint256 eligibleWeight,
+        uint256 yesWeight,
+        uint256 noWeight,
+        uint256 abstainWeight,
+        bytes32 tallyHash
+    ) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
+        if (tallyHash == bytes32(0)) revert EmptyConsensusTallyHash();
+        Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
+        if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
+            revert ProposalNotVotingForConsensus(status);
+        }
+        // forge-lint: disable-next-line(block-timestamp)
+        uint64 currentTimestamp = uint64(block.timestamp);
+        uint64 votingEndsAt = proposals[proposalId].votingEndsAt;
+        if (currentTimestamp < votingEndsAt) revert ConsensusTallyBeforeVotingClosed(currentTimestamp, votingEndsAt);
+        if (proposalConsensusTallyHash[proposalId] != bytes32(0)) {
+            revert ConsensusTallyAlreadyRecorded(proposalConsensusTallyHash[proposalId]);
+        }
+        if (eligibleWeight == 0) revert ConsensusEligibleWeightZero();
+
+        uint256 participationWeight = yesWeight + noWeight + abstainWeight;
+        if (participationWeight > eligibleWeight) {
+            revert ConsensusParticipationExceedsEligible(participationWeight, eligibleWeight);
+        }
+        uint256 requiredParticipationWeight = _ceilBps(eligibleWeight, BOOTSTRAP_QUORUM_BPS);
+        uint256 decisionWeight = yesWeight + noWeight;
+        uint256 requiredYesWeight = decisionWeight == 0
+            ? 1
+            : _ceilBps(decisionWeight, BOOTSTRAP_APPROVAL_THRESHOLD_BPS);
+        if (participationWeight >= requiredParticipationWeight && yesWeight >= requiredYesWeight) {
+            revert ConsensusTallyPassesApprovalThreshold();
+        }
+
+        proposalConsensusTallyHash[proposalId] = tallyHash;
+        proposalConsensusEligibleWeight[proposalId] = eligibleWeight;
+        proposalConsensusParticipationWeight[proposalId] = participationWeight;
+        proposalConsensusYesWeight[proposalId] = yesWeight;
+        proposalConsensusNoWeight[proposalId] = noWeight;
+        proposalConsensusAbstainWeight[proposalId] = abstainWeight;
+        proposalConsensusTallyPassed[proposalId] = false;
 
         emit ProposalConsensusTallyRecorded(
             proposalId,
@@ -328,6 +383,13 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
                 && proposalConsensusTallyPassed[proposalId]
         ) {
             revert ConsensusTallyPassedCannotReject(proposalConsensusTallyHash[proposalId]);
+        }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+                && oldStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                && proposalConsensusTallyHash[proposalId] == bytes32(0)
+        ) {
+            revert ConsensusTallyRequiredForVotingRejection();
         }
         if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved

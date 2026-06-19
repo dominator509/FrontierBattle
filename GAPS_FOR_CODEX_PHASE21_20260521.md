@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Failed Tally Rejection Evidence
+
+- Added `Phase13GovernanceProposalRegistry_20260521.recordConsensusRejectionTally` so failed voting outcomes can be recorded as explicit local tally evidence when quorum or approval-threshold requirements are not met.
+- Hardened voting-state rejection so `Rejected` from `Voting` now requires a recorded failed consensus tally, while passing tallies cannot be recorded through the rejection-tally path and earlier validation/review refusals remain available.
+- Added `ConsensusTallyPassesApprovalThreshold` and `ConsensusTallyRequiredForVotingRejection`, with Foundry coverage and Phase 13/21 validators proving failed-tally storage, passing-tally rejection, single-assignment against later passing tallies, rejection blocking without failed evidence, and rejection success after failed evidence.
+- Remaining evidence gap after this pass: this hardens local bootstrap failed-vote evidence only. Real eligible-governance-weight calculation, voter identity/deduplication, delegation, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Passed Tally Rejection Guard
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so a proposal with a passed local consensus tally cannot be marked `Rejected` from `Voting`, preventing local governance from contradicting already-recorded vote-tally evidence.
