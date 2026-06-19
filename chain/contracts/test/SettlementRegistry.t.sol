@@ -17,6 +17,26 @@ contract SettlementRegistryTest is Test {
     bytes32 internal constant RARE_ITEM_ASSET = keccak256("rare-item");
     bytes32 internal constant SETTLEMENT_ID_FIELD =
         0x736574746c656d656e7449640000000000000000000000000000000000000000;
+    bytes32 internal constant KIND_FIELD =
+        0x6b696e6400000000000000000000000000000000000000000000000000000000;
+    bytes32 internal constant SESSION_ID_FIELD =
+        0x73657373696f6e49640000000000000000000000000000000000000000000000;
+    bytes32 internal constant RULESET_HASH_FIELD =
+        0x72756c6573657448617368000000000000000000000000000000000000000000;
+    bytes32 internal constant PRE_STATE_HASH_FIELD =
+        0x7072655374617465486173680000000000000000000000000000000000000000;
+    bytes32 internal constant COMMAND_LOG_HASH_FIELD =
+        0x636f6d6d616e644c6f6748617368000000000000000000000000000000000000;
+    bytes32 internal constant REPLAY_HASH_FIELD =
+        0x7265706c61794861736800000000000000000000000000000000000000000000;
+    bytes32 internal constant RESULT_HASH_FIELD =
+        0x726573756c744861736800000000000000000000000000000000000000000000;
+    bytes32 internal constant REWARD_ROOT_FIELD =
+        0x726577617264526f6f7400000000000000000000000000000000000000000000;
+    bytes32 internal constant FINAL_BALANCE_ROOT_FIELD =
+        0x66696e616c42616c616e6365526f6f7400000000000000000000000000000000;
+    bytes32 internal constant VALIDATOR_EVIDENCE_HASH_FIELD =
+        0x76616c696461746f7245766964656e6365486173680000000000000000000000;
 
     SettlementRegistry internal settlements;
     TitleRegistry internal titles;
@@ -212,6 +232,105 @@ contract SettlementRegistryTest is Test {
         }
         badInput.sessionId =
             keccak256(abi.encode("atomic-invalid-participant-session", startingCredit, attemptedCredit, invalidKind));
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(expectedRevert);
+        settlements.recordSettlement(badInput, attemptedDeltas);
+
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, SETTLEMENT_ID_FIELD)
+        );
+        settlements.getSettlement(badSettlementId);
+    }
+
+    function testFuzzInvalidSettlementInputDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw,
+        uint8 invalidInputKind
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-invalid-input-start"),
+            new uint256[](1),
+            "atomic-invalid-input-start"
+        );
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory attemptedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-invalid-input-credit");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        SettlementRegistry.SettlementInput memory badInput = _input(
+            _finalBalanceRoot(attemptedDeltas, startingBalances),
+            "atomic-invalid-input"
+        );
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-invalid-input-session", startingCredit, attemptedCredit, invalidInputKind));
+
+        uint8 invalidKind = uint8(bound(uint256(invalidInputKind), 0, 10));
+        bytes memory expectedRevert;
+        if (invalidKind == 0) {
+            badInput.kind = CanonicalTypes.SettlementKind.Unknown;
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, KIND_FIELD);
+        } else if (invalidKind == 1) {
+            badInput.sessionId = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, SESSION_ID_FIELD);
+        } else if (invalidKind == 2) {
+            badInput.rulesetHash = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, RULESET_HASH_FIELD);
+        } else if (invalidKind == 3) {
+            badInput.preStateHash = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, PRE_STATE_HASH_FIELD);
+        } else if (invalidKind == 4) {
+            badInput.commandLogHash = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, COMMAND_LOG_HASH_FIELD);
+        } else if (invalidKind == 5) {
+            badInput.replayHash = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, REPLAY_HASH_FIELD);
+        } else if (invalidKind == 6) {
+            badInput.resultHash = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, RESULT_HASH_FIELD);
+        } else if (invalidKind == 7) {
+            badInput.rewardRoot = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, REWARD_ROOT_FIELD);
+        } else if (invalidKind == 8) {
+            badInput.finalBalanceRoot = bytes32(0);
+            expectedRevert =
+                abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, FINAL_BALANCE_ROOT_FIELD);
+        } else if (invalidKind == 9) {
+            badInput.validatorEvidenceHash = bytes32(0);
+            expectedRevert = abi.encodeWithSelector(
+                SettlementRegistry.EmptySettlementField.selector, VALIDATOR_EVIDENCE_HASH_FIELD
+            );
+        } else {
+            attemptedDeltas = new CanonicalTypes.BalanceDelta[](0);
+            expectedRevert = abi.encodeWithSelector(SettlementRegistry.BalanceDeltaRequired.selector);
+        }
         bytes32 badSettlementId = settlements.computeSettlementId(badInput);
 
         vm.prank(VALIDATOR);
