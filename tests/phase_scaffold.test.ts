@@ -50,6 +50,7 @@ import {
 } from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
 import {
   computePhase10EncounterArchetypeCaseHash,
+  computePhase10EncounterArchetypeMatrixReportHash,
   evaluatePhase10EncounterArchetypeMatrix,
   parsePhase10EncounterArchetypeMatrix,
   PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
@@ -58,6 +59,7 @@ import {
 } from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
 import {
   computePhase10CombatBalanceCaseHash,
+  computePhase10CombatBalanceMatrixReportHash,
   evaluatePhase10CombatBalanceMatrix,
   parsePhase10CombatBalanceMatrix,
   PHASE10_COMBAT_BALANCE_MATRIX_PATH,
@@ -66,6 +68,7 @@ import {
 } from "../tools/combat/phase10_combat_balance_matrix_20260607";
 import {
   computePhase10DeathWorkflowCaseHash,
+  computePhase10DeathWorkflowMatrixReportHash,
   evaluatePhase10DeathWorkflowMatrix,
   parsePhase10DeathWorkflowMatrix,
   PHASE10_DEATH_WORKFLOW_MATRIX_PATH,
@@ -2411,6 +2414,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("matrix_required_archetype_cases_present");
     expect(report.checks).toContain("matrix_required_archetypes_declared");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(report));
     for (const encounterCase of matrix.cases) {
       expect(encounterCase.reviewRequirements).toContain("anti_cheat_replay_required");
       expect(encounterCase.reviewRequirements).toContain("validator_review_for_rewards");
@@ -2448,6 +2452,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10EncounterArchetypeMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(blocked));
+    expect(
+      computePhase10EncounterArchetypeMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_encounter_archetype_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.missingArchetypes).toContain("nonlethal_resolution");
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
@@ -2487,9 +2498,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.encounter_archetype_matrix_check.v1");
     expect(output.join("")).toContain("phase10_encounter_archetype_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 10 combat balance matrix formula and RPG budget coverage", () => {
@@ -2520,6 +2533,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.maxObservedPowerScore).toBeGreaterThan(0);
     expect(report.maxObservedDamagePreview).toBeGreaterThan(0);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(report));
     for (const combatCase of matrix.cases) {
       expect(combatCase.reviewRequirements).toContain("manifest_formula_inputs_required");
       expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
@@ -2548,6 +2562,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10CombatBalanceMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(blocked));
+    expect(
+      computePhase10CombatBalanceMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_combat_balance_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
         "matrix_manifest_formula_input_missing",
@@ -2575,9 +2596,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.combat_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase10_combat_balance_matrix_20260607");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("blocks Phase 10 combat balance matrices with mismatched case hashes", () => {
@@ -2621,6 +2644,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(report));
     for (const deathCase of matrix.cases) {
       expect(deathCase.expected.officialLootAllowed).toBe(false);
       expect(deathCase.expected.hardcoreFinalityAllowed).toBe(false);
@@ -2653,6 +2677,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10DeathWorkflowMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(blocked));
+    expect(
+      computePhase10DeathWorkflowMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_death_workflow_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
         "matrix_policy_allows_client_loot",
@@ -2681,9 +2712,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.death_workflow_matrix_check.v1");
     expect(output.join("")).toContain("phase10_death_workflow_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("blocks Phase 10 death workflow matrices with mismatched case hashes", () => {

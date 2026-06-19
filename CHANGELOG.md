@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 10 Combat Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 10 encounter archetype, combat balance, and death workflow matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked Phase 10 combat reports prove their self-hash and tampered blockers produce different hashes while preserving existing case/matrix hashes.
+- Preserved external boundaries for final production combat balance approval, live playtest telemetry, deployed anti-cheat/validator review, official loot/reward/death finality settlement, platform/device QA, signed exports, and approvals.
+
 ## 2026-06-19 - Localization Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 21 repo localization catalog and locale bundle validator reports.
 - Extended Vitest and Phase 21 static validation so passed and blocked localization reports prove their self-hash and tampered blockers produce different hashes while preserving existing catalog/bundle hashes.

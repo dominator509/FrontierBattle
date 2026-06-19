@@ -82,6 +82,7 @@ export interface Phase10DeathWorkflowMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase10DeathWorkflowMatrix(text: string): Phase10DeathWorkflowMatrix {
@@ -195,7 +196,7 @@ export function evaluatePhase10DeathWorkflowMatrix(
   else blockers.push("matrix_hardcore_review_hold_missing");
   if (cases.length > PHASE10_REQUIRED_DEATH_WORKFLOW_CASES.length) warnings.push("matrix_contains_extra_death_workflow_cases");
 
-  return {
+  return finalizePhase10DeathWorkflowMatrixReport({
     schemaVersion: "phase10.death_workflow_matrix_check.v1",
     authority: "non_canonical_phase10_death_workflow_validator",
     canonicalAuthority: false,
@@ -211,6 +212,23 @@ export function evaluatePhase10DeathWorkflowMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase10DeathWorkflowMatrixReportHash(
+  report: Phase10DeathWorkflowMatrixReport | Omit<Phase10DeathWorkflowMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase10DeathWorkflowMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase10DeathWorkflowMatrixReport(
+  report: Omit<Phase10DeathWorkflowMatrixReport, "reportHash">,
+): Phase10DeathWorkflowMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase10DeathWorkflowMatrixReportHash(report),
   };
 }
 
@@ -240,7 +258,7 @@ export async function runPhase10DeathWorkflowMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase10DeathWorkflowMatrixReport = {
+    const report = finalizePhase10DeathWorkflowMatrixReport({
       schemaVersion: "phase10.death_workflow_matrix_check.v1",
       authority: "non_canonical_phase10_death_workflow_validator",
       canonicalAuthority: false,
@@ -254,7 +272,7 @@ export async function runPhase10DeathWorkflowMatrixCli(
       blockers: [`phase10_death_workflow_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
