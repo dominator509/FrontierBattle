@@ -126,4 +126,20 @@ for term in [
 ]:
     assert term in indexer_live_wiring, f"Phase 08 indexer live wiring missing self-hash term: {term}"
 
+for rel, helper in [
+    ("indexer/persistence/phase08_database_readiness_gate_20260524.ts", "computePhase08DatabaseReadinessReportHash"),
+    ("indexer/persistence/phase08_postgres_database_dry_run_20260524.ts", "computePhase08PostgresDatabaseDryRunResultHash"),
+    ("indexer/operations/phase08_indexer_backup_restore_drill_20260525.ts", "computePhase08IndexerBackupRestoreReportHash"),
+    ("indexer/observability/phase08_indexer_query_latency_probe_20260524.ts", "computePhase08IndexerQueryLatencyReportHash"),
+    ("indexer/observability/phase08_indexer_health_monitor_20260523.ts", "computePhase08IndexerHealthReportHash"),
+]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    for term in [
+        "reportHash: string",
+        helper,
+        "stableHash",
+        "non_canonical_indexer",
+    ]:
+        assert term in text, f"{rel} missing report self-hash term: {term}"
+
 print("Phase 08 validation passed: 5 tests")

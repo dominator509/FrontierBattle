@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Indexer Operations Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 08 database readiness, Phase 08 Postgres database dry-run, Phase 21 settlement database dry-run, Phase 08 backup/restore drill, Phase 08 health, Phase 08 query latency, Phase 21 combined indexer database dry-run, Phase 21 indexer monitor, and Phase 21 indexer rebuild-script reports.
+- Extended Vitest plus Phase 08/21 static validation so ready/passed, blocked, failed, degraded, persisted-output, nested-readiness, hosted-monitor, and tampered indexer operations evidence paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
+- Remaining evidence gap: real hosted indexer deployment, production database/RPC targets, production backup/restore approval, deployed monitoring/alerting, live chain/indexer proof, funded Base Sepolia transactions, source verification, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Governance Proposal Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance proposal CLI, proposal custody, governance policy matrix, and proposal moderation matrix reports.

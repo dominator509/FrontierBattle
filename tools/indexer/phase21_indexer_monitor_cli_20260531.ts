@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -82,6 +83,15 @@ export interface Phase21IndexerMonitorReport {
   expectedGovernanceData?: Phase21ExpectedGovernanceDataProbeReport;
   alertRouting: Phase08IndexerAlertRoutingResult;
   routedAlertCount: number;
+  reportHash: string;
+}
+
+export function computePhase21IndexerMonitorReportHash(
+  report: Phase21IndexerMonitorReport | Omit<Phase21IndexerMonitorReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21IndexerMonitorReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase21IndexerHealthProbeReport {
@@ -360,7 +370,7 @@ export async function buildPhase21IndexerMonitorReport(
       routes: [],
       telemetryReports: [],
     });
-    return {
+    return finalizePhase21IndexerMonitorReport({
       schemaVersion: "phase21.indexer_monitor.v1",
       authority: "non_canonical_indexer_monitor",
       canonicalAuthority: false,
@@ -372,7 +382,7 @@ export async function buildPhase21IndexerMonitorReport(
       health: emptyHealthReport("health_endpoint_not_checked"),
       alertRouting,
       routedAlertCount: 0,
-    };
+    });
   }
 
   checks.push("indexer_base_url_configured");
@@ -743,7 +753,7 @@ export async function buildPhase21IndexerMonitorReport(
   collectLatencyStatus("phase13_governance_proposal", phase13GovernanceProposalProbe.report, checks, blockers, warnings);
   collectLatencyStatus("phase13_governance_votes", phase13GovernanceVotesProbe.report, checks, blockers, warnings);
 
-  return {
+  return finalizePhase21IndexerMonitorReport({
     schemaVersion: "phase21.indexer_monitor.v1",
     authority: "non_canonical_indexer_monitor",
     canonicalAuthority: false,
@@ -792,6 +802,15 @@ export async function buildPhase21IndexerMonitorReport(
     expectedGovernanceData,
     alertRouting,
     routedAlertCount: alertRouting.routedAlerts.length,
+  });
+}
+
+function finalizePhase21IndexerMonitorReport(
+  report: Omit<Phase21IndexerMonitorReport, "reportHash">,
+): Phase21IndexerMonitorReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerMonitorReportHash(report),
   };
 }
 
@@ -1959,4 +1978,20 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       process.exitCode = error instanceof CliUsageError ? 2 : 1;
     },
   );
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

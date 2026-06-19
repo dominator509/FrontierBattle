@@ -794,6 +794,9 @@ for term in [
     'governance_rebuild_command_ready',
     'indexer:governance-rebuild',
     '--governance-registry',
+    'reportHash: string',
+    'computePhase21IndexerRebuildScriptReportHash',
+    'stableHash',
 ]:
     assert term in indexer_rebuild_script_tool, f'Phase 21 indexer rebuild script missing governance rebuild term: {term}'
 
@@ -836,6 +839,9 @@ for tool_name, tool_text, hash_helper in [
 
 indexer_monitor_tool = (ROOT / 'tools/indexer/phase21_indexer_monitor_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [
+    'reportHash: string',
+    'computePhase21IndexerMonitorReportHash',
+    'stableHash',
     '--expect-title-id',
     '--expect-title-owner',
     '--expect-governance-proposal-id',
@@ -860,6 +866,28 @@ for term in [
     'phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon',
 ]:
     assert term in indexer_monitor_tool, f'indexer monitor missing expected-data term: {term}'
+
+indexer_database_dry_run_tool = (ROOT / 'tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.indexer_database_dry_run.v1',
+    'reportHash: string',
+    'computePhase21IndexerDatabaseDryRunReportHash',
+    'stableHash',
+    'phase08_postgres_database_dry_run_passed',
+    'phase21_settlement_postgres_database_dry_run_passed',
+    'phase13_governance_postgres_probe_write_passed',
+]:
+    assert term in indexer_database_dry_run_tool, f'indexer database dry-run CLI missing report self-hash term: {term}'
+
+settlement_database_dry_run = (ROOT / 'indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'reportHash: string',
+    'computePhase21SettlementDatabaseReadinessReportHash',
+    'computePhase21SettlementPostgresDatabaseDryRunResultHash',
+    'stableHash',
+    'phase13_governance_probe_write_dry_run_executed',
+]:
+    assert term in settlement_database_dry_run, f'Phase 21 settlement database dry-run missing report self-hash term: {term}'
 
 contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts').read_text(encoding='utf-8')
 for term in [

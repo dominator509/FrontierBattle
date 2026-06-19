@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { Phase08FileVerifiedRecordStore } from "../persistence/phase08_file_verified_record_store_20260523";
@@ -38,6 +39,15 @@ export interface Phase08IndexerBackupRestoreReport {
   restored?: Phase08IndexerBackupRestoreStoreSummary;
   migration?: Phase08PostgresMigrationValidation;
   expectedDatabaseTables: readonly string[];
+  reportHash: string;
+}
+
+export function computePhase08IndexerBackupRestoreReportHash(
+  report: Phase08IndexerBackupRestoreReport | Omit<Phase08IndexerBackupRestoreReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08IndexerBackupRestoreReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function isPhase08IndexerBackupRestoreDrillCanonicalAuthority(): boolean {
@@ -128,7 +138,7 @@ export function runPhase08IndexerBackupRestoreDrill(
     }
   }
 
-  return {
+  return finalizePhase08IndexerBackupRestoreReport({
     schemaVersion: "phase08.indexer.backup_restore_drill.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "passed" : "blocked",
@@ -140,6 +150,15 @@ export function runPhase08IndexerBackupRestoreDrill(
     restored: restoredSummary,
     migration,
     expectedDatabaseTables,
+  });
+}
+
+function finalizePhase08IndexerBackupRestoreReport(
+  report: Omit<Phase08IndexerBackupRestoreReport, "reportHash">,
+): Phase08IndexerBackupRestoreReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerBackupRestoreReportHash(report),
   };
 }
 
@@ -169,4 +188,20 @@ function areDistinctPaths(paths: string[]): boolean {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

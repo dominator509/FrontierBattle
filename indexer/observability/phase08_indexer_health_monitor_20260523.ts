@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PersistedPhase08CanonRecord } from "../persistence/phase08_verified_record_store_20260523";
 import type { Phase08ReorgRepairRecord } from "../persistence/phase08_file_verified_record_store_20260523";
 import type { Phase08ReorgCheckResult } from "../rpc/phase08_json_rpc_reorg_detector_20260523";
@@ -51,6 +52,15 @@ export interface Phase08IndexerHealthReport {
   warnings: string[];
   metrics: Phase08IndexerHealthMetrics;
   telemetry: Phase18TelemetryReport;
+  reportHash: string;
+}
+
+export function computePhase08IndexerHealthReportHash(
+  report: Phase08IndexerHealthReport | Omit<Phase08IndexerHealthReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08IndexerHealthReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase08IndexerHealth(input: Phase08IndexerHealthInput): Phase08IndexerHealthReport {
@@ -132,7 +142,7 @@ export function evaluatePhase08IndexerHealth(input: Phase08IndexerHealthInput): 
     },
   };
 
-  return {
+  return finalizePhase08IndexerHealthReport({
     schemaVersion: "phase08.indexer.health.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status,
@@ -141,6 +151,15 @@ export function evaluatePhase08IndexerHealth(input: Phase08IndexerHealthInput): 
     warnings,
     metrics,
     telemetry,
+  });
+}
+
+function finalizePhase08IndexerHealthReport(
+  report: Omit<Phase08IndexerHealthReport, "reportHash">,
+): Phase08IndexerHealthReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerHealthReportHash(report),
   };
 }
 
@@ -174,4 +193,20 @@ function assertNonNegativeInteger(value: number, fieldName: string): void {
   if (!Number.isInteger(value) || value < 0) {
     throw new Error(`Phase 08 indexer health ${fieldName} must be a non-negative integer`);
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

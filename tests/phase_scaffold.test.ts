@@ -810,7 +810,10 @@ import {
   type Phase08JsonRpcLog,
 } from "../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
 import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
-import { evaluatePhase08IndexerHealth } from "../indexer/observability/phase08_indexer_health_monitor_20260523";
+import {
+  computePhase08IndexerHealthReportHash,
+  evaluatePhase08IndexerHealth,
+} from "../indexer/observability/phase08_indexer_health_monitor_20260523";
 import {
   PHASE08_INDEXER_HEALTH_PATH,
   Phase08IndexerHealthEndpoint,
@@ -829,15 +832,20 @@ import {
   isPhase08IndexerLiveWiringCanonicalAuthority,
 } from "../indexer/operations/phase08_indexer_live_wiring_gate_20260526";
 import {
+  computePhase08IndexerBackupRestoreReportHash,
   isPhase08IndexerBackupRestoreDrillCanonicalAuthority,
   runPhase08IndexerBackupRestoreDrill,
 } from "../indexer/operations/phase08_indexer_backup_restore_drill_20260525";
-import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
+import {
+  computePhase08IndexerQueryLatencyReportHash,
+  Phase08IndexerQueryLatencyProbe,
+} from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
   isPhase08IndexerAlertRouterCanonicalAuthority,
   routePhase08IndexerAlerts,
 } from "../indexer/observability/phase08_indexer_alert_router_20260524";
 import {
+  computePhase08DatabaseReadinessReportHash,
   evaluatePhase08DatabaseReadiness,
   PHASE08_POSTGRES_MIGRATION_ID,
   PHASE08_REQUIRED_POSTGRES_TABLES,
@@ -863,13 +871,18 @@ import {
   Phase08PostgresMigrationExecutor,
 } from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
 import { Phase21SettlementPostgresMigrationExecutor } from "../indexer/persistence/phase21_settlement_postgres_migration_executor_20260531";
-import { Phase08PostgresDatabaseDryRun } from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
+import {
+  computePhase08PostgresDatabaseDryRunResultHash,
+  Phase08PostgresDatabaseDryRun,
+} from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
 import {
   buildPhase21IndexerDatabaseDryRunReport,
+  computePhase21IndexerDatabaseDryRunReportHash,
   runPhase21IndexerDatabaseDryRunCli,
 } from "../tools/indexer/phase21_indexer_database_dry_run_cli_20260531";
 import {
   buildPhase21IndexerMonitorReport,
+  computePhase21IndexerMonitorReportHash,
   runPhase21IndexerMonitorCli,
   type Phase21IndexerMonitorHttpRequest,
   type Phase21IndexerMonitorHttpResponse,
@@ -888,7 +901,10 @@ import {
   runPhase21IndexerContainerPackageCli,
 } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
 import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
-import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
+import {
+  computePhase21IndexerRebuildScriptReportHash,
+  runPhase21IndexerRebuildScriptCli,
+} from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
 import {
   computePhase21IndexerRuntimeEnvReportHash,
   runPhase21IndexerRuntimeEnvCli,
@@ -922,6 +938,8 @@ import {
   runPhase13GovernanceRebuildFromChainCli,
 } from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
 import {
+  computePhase21SettlementDatabaseReadinessReportHash,
+  computePhase21SettlementPostgresDatabaseDryRunResultHash,
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
 } from "../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
@@ -7702,6 +7720,14 @@ describe("Phase scaffold authority boundaries", () => {
       warnings: [],
       blockers: [],
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(report));
+    expect(
+      computePhase08IndexerQueryLatencyReportHash({
+        ...report,
+        latencyMs: report.latencyMs + 1,
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.telemetry).toMatchObject({
       classification: "PHASE08_INDEXER_QUERY_LATENCY",
       severity: "info",
@@ -7748,11 +7774,13 @@ describe("Phase scaffold authority boundaries", () => {
     const failingReport = await failingProbe.run();
 
     expect(slowReport.status).toBe("degraded");
+    expect(slowReport.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(slowReport));
     expect(slowReport.warnings).toEqual(["indexer_query_latency_warn_threshold_exceeded"]);
     expect(slowReport.telemetry.severity).toBe("warning");
     expect(acceptTelemetryReport(slowReport.telemetry).accepted).toBe(true);
 
     expect(failingReport.status).toBe("failed");
+    expect(failingReport.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(failingReport));
     expect(failingReport.statusCode).toBe(405);
     expect(failingReport.blockers).toEqual(["indexer_query_status_not_ok"]);
     expect(failingReport.telemetry.severity).toBe("error");
@@ -7921,6 +7949,17 @@ describe("Phase scaffold authority boundaries", () => {
       settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
       routedAlertCount: 9,
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
+    expect(report.phase08CanonSyncLatency?.reportHash).toBe(
+      report.phase08CanonSyncLatency ? computePhase08IndexerQueryLatencyReportHash(report.phase08CanonSyncLatency) : undefined,
+    );
+    expect(
+      computePhase21IndexerMonitorReportHash({
+        ...report,
+        routedAlertCount: report.routedAlertCount + 1,
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.health).toMatchObject({
       endpoint: PHASE08_INDEXER_HEALTH_PATH,
       statusCode: 200,
@@ -8083,6 +8122,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
     expect(report.hostedProfile).toBe("indexer-hosted-prod");
     expect(report.hostedAuthHeaderName).toBe("Authorization");
     expect(report.hostedAuthScheme).toBe("Bearer");
@@ -9122,6 +9162,8 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
     expect(report.blockers).toEqual(["indexer_base_url_not_configured"]);
     expect(report.health.blockers).toEqual(["health_endpoint_not_checked"]);
     expect(report.routedAlertCount).toBe(0);
@@ -9202,8 +9244,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
       expect(persisted).toContain("phase21.indexer_monitor.v1");
-        expect(persisted).toContain("https://<redacted>@indexer.example");
+      expect(persisted).toContain("reportHash");
+      expect(persisted).toContain("https://<redacted>@indexer.example");
         expect(persisted).toContain("https://<redacted>@validator.example");
         expect(persisted).not.toContain("monitor-secret");
         expect(persisted).not.toContain("validator-secret");
@@ -9747,6 +9791,14 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.authority).toBe("non_canonical_indexer_observability");
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerHealthReportHash(report));
+    expect(
+      computePhase08IndexerHealthReportHash({
+        ...report,
+        metrics: { ...report.metrics, recordCount: report.metrics.recordCount + 1 },
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual([
       "production_rpc_not_configured",
       "production_database_not_configured",
@@ -9810,6 +9862,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("repair_required");
+    expect(report.reportHash).toBe(computePhase08IndexerHealthReportHash(report));
     expect(report.blockers).toEqual(["reorg_repair_required"]);
     expect(report.warnings).toEqual(["reorg_detector_block_hash_mismatch"]);
     expect(report.telemetry.severity).toBe("critical");
@@ -9926,6 +9979,8 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(blocked.status).toBe("blocked");
     expect(blocked.authority).toBe("non_canonical_indexer_mirror");
+    expect(blocked.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(blocked.reportHash).toBe(computePhase08DatabaseReadinessReportHash(blocked));
     expect(blocked.migration.passed).toBe(true);
     expect(blocked.blockers).toEqual([
       "production_database_url_not_configured",
@@ -9941,6 +9996,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(readyForDryRun.status).toBe("ready_for_dry_run");
+    expect(readyForDryRun.reportHash).toBe(computePhase08DatabaseReadinessReportHash(readyForDryRun));
+    expect(
+      computePhase08DatabaseReadinessReportHash({
+        ...readyForDryRun,
+        checks: [...readyForDryRun.checks, "tampered_check"],
+      }),
+    ).not.toBe(readyForDryRun.reportHash);
     expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
   });
 
@@ -9968,6 +10030,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(dryRun.isCanonicalAuthority()).toBe(false);
     expect(result.authority).toBe("non_canonical_indexer_database_dry_run");
     expect(result.status).toBe("passed");
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
+    expect(result.readiness.reportHash).toBe(computePhase08DatabaseReadinessReportHash(result.readiness));
     expect(result.readiness.status).toBe("ready_for_dry_run");
     expect(result.blockers).toEqual([]);
     expect(result.checks).toEqual([
@@ -10018,6 +10083,7 @@ describe("Phase scaffold authority boundaries", () => {
     const result = await dryRun.run();
 
     expect(result.status).toBe("blocked");
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
     expect(result.statementLabels).toEqual([]);
     expect(result.blockers).toEqual([
       "production_database_url_not_configured",
@@ -10046,6 +10112,7 @@ describe("Phase scaffold authority boundaries", () => {
     const result = await dryRun.run();
 
     expect(result.status).toBe("failed");
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
     expect(result.blockers).toContain("database_dry_run_failed");
     expect(result.statementLabels).toEqual([]);
     expect(runner.transactions).toEqual([]);
@@ -10087,6 +10154,14 @@ describe("Phase scaffold authority boundaries", () => {
         status: "passed",
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase08IndexerBackupRestoreReportHash(report));
+      expect(
+        computePhase08IndexerBackupRestoreReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_backup_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toEqual([
         "source_snapshot_loaded",
         "source_cursor_matches_expected_chain",
@@ -10124,6 +10199,7 @@ describe("Phase scaffold authority boundaries", () => {
       });
 
       expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase08IndexerBackupRestoreReportHash(report));
       expect(report.blockers).toEqual([
         "backup_restore_paths_must_be_distinct",
         "source_store_snapshot_missing",
@@ -16299,6 +16375,9 @@ describe("Phase scaffold authority boundaries", () => {
         voteCount: 1,
       },
     });
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(result));
+    expect(result.readiness.reportHash).toBe(computePhase21SettlementDatabaseReadinessReportHash(result.readiness));
     expect(result.readiness.checks).toContain("phase21_settlement_postgres_migration_contract_passed");
     expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
     expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
@@ -16348,7 +16427,9 @@ describe("Phase scaffold authority boundaries", () => {
     const result = await dryRun.run();
 
     expect(readiness.status).toBe("blocked");
+    expect(readiness.reportHash).toBe(computePhase21SettlementDatabaseReadinessReportHash(readiness));
     expect(result.status).toBe("blocked");
+    expect(result.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(result));
     expect(result.statementLabels).toEqual([]);
     expect(result.blockers).toEqual([
       "production_database_url_not_configured",
@@ -16378,6 +16459,16 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       blockers: [],
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
+    expect(report.phase08.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(report.phase08));
+    expect(report.phase21.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(report.phase21));
+    expect(
+      computePhase21IndexerDatabaseDryRunReportHash({
+        ...report,
+        statementLabels: [...report.statementLabels, "tampered_statement"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.phase08.status).toBe("passed");
     expect(report.phase21.status).toBe("passed");
     expect(report.checks).toEqual([
@@ -16430,6 +16521,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
     expect(report.checks).toEqual([]);
     expect(report.blockers).toEqual([
       "phase08:database_backups_not_configured",
@@ -16469,8 +16561,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
       expect(closeCount).toBe(1);
       expect(persisted).toContain("phase21.indexer_database_dry_run.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("postgres://<redacted>@db.example/frontier");
       expect(persisted).not.toContain("env-secret");
     } finally {
@@ -25434,6 +25528,14 @@ export_path="../../../../build/exports/production/index.html"
         titleRegistryAddress: deployment.titleRegistry,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
+      expect(
+        computePhase21IndexerRebuildScriptReportHash({
+          ...report,
+          toBlock: report.toBlock + 1,
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("governance_rebuild_command_ready");
       expect(report.checks).toContain("settlement_rebuild_command_ready");
       expect(report.checks).toContain("title_rebuild_command_ready");
@@ -25447,6 +25549,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(script).toContain(`--title-registry ${deployment.titleRegistry}`);
       expect(script).toContain("--from-block 12345654 --to-block 12345999 --batch-size 250");
       expect(persistedReport).toContain("<redacted>");
+      expect(persistedReport).toContain("reportHash");
       expect(persistedReport).not.toContain("secret");
       expect(persistedReport).not.toContain("operator:");
     } finally {
@@ -25499,6 +25602,7 @@ export_path="../../../../build/exports/production/index.html"
       const script = await readFile(scriptPath, "utf8");
 
       expect(report.status).toBe("ready_for_rebuild");
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
       expect(report.toBlockSource).toBe("rpc_finalized_head");
       expect(report.rpcHeadBlock).toBe(12_345_881);
       expect(report.confirmationDepth).toBe(18);
@@ -25550,6 +25654,7 @@ export_path="../../../../build/exports/production/index.html"
 
       await expect(readFile(scriptPath, "utf8")).rejects.toThrow();
       expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
       expect(report.checks).toEqual([]);
       expect(report.blockers).toEqual(["block_range_invalid", "database_url_requires_unredacted_operator_input"]);
       expect(JSON.stringify(report)).not.toContain("secret");

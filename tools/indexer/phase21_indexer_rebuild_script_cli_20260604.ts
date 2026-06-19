@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Phase21BaseSepoliaIndexerHandoffReport } from "../contracts/phase21_base_sepolia_indexer_handoff_20260531";
@@ -25,6 +26,15 @@ export interface Phase21IndexerRebuildScriptReport {
   checks: readonly string[];
   blockers: readonly string[];
   warnings: readonly string[];
+  reportHash: string;
+}
+
+export function computePhase21IndexerRebuildScriptReportHash(
+  report: Phase21IndexerRebuildScriptReport | Omit<Phase21IndexerRebuildScriptReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21IndexerRebuildScriptReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase21IndexerRebuildScriptIo {
@@ -131,7 +141,7 @@ export async function buildPhase21IndexerRebuildScriptReport(
   if (!runtime.titleRegistryAddress) blockers.push("title_registry_missing");
 
   const uniqueBlockers = [...new Set(blockers)].sort();
-  return {
+  return finalizePhase21IndexerRebuildScriptReport({
     schemaVersion: "phase21.indexer_rebuild_script.v1",
     authority: "non_canonical_indexer_rebuild_operator_setup",
     canonicalAuthority: false,
@@ -165,6 +175,15 @@ export async function buildPhase21IndexerRebuildScriptReport(
       "rebuild_script_is_operator_setup_not_deployed_service_evidence",
       "indexer_database_is_rebuildable_mirror_not_canonical_authority",
     ],
+  });
+}
+
+function finalizePhase21IndexerRebuildScriptReport(
+  report: Omit<Phase21IndexerRebuildScriptReport, "reportHash">,
+): Phase21IndexerRebuildScriptReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerRebuildScriptReportHash(report),
   };
 }
 
@@ -345,4 +364,20 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       process.exitCode = error instanceof CliUsageError ? 2 : 1;
     },
   );
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
