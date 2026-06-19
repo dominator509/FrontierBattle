@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 20/21 Release Evidence Report Self-Hash Binding
+- Added deterministic `reportHash` binding to Phase 20 CI/CD evidence and Phase 21 production evidence readiness reports.
+- Exported CI/CD and production evidence report hash helpers and extended Vitest plus Phase 20/21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external evidence boundaries for managed-secret provisioning, live external scans/audits, signed/platform-approved exports, deployed infrastructure proof, release approvals, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 Platform Export Execution Report Self-Hash Binding
 - Added deterministic `reportHash` binding to platform export execution readiness reports.
 - Exported a platform export execution report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.

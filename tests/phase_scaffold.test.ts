@@ -395,6 +395,8 @@ import {
   runPhase19LocalSecurityEvidencePackageCli,
 } from "../tools/security/phase19_local_security_evidence_package_20260606";
 import {
+  computePhase20CiCdEvidenceReportHash,
+  computePhase21ProductionEvidenceReportHash,
   evaluatePhase20CiCdEvidence,
   evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
@@ -21202,6 +21204,7 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       warnings: ["cicd_evidence_gate_is_not_release_approval"],
     });
+    expect(report.reportHash).toBe(computePhase20CiCdEvidenceReportHash(report));
     expect(report.checks).toEqual(["phase20_workflow_scaffold_contains_required_local_gates"]);
     expect(report.blockers).toEqual([
       "remote_ci_execution_evidence_missing",
@@ -21212,6 +21215,12 @@ export_path="../../../../build/exports/production/index.html"
       "signed_artifact_evidence_missing",
       "deployment_approval_missing",
     ]);
+    expect(
+      computePhase20CiCdEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "remote_ci_execution_evidence_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 20 CI/CD evidence only when production approvals are present", () => {
@@ -21231,6 +21240,7 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase20CiCdEvidenceReportHash(report));
     expect(report.checks).toEqual([
       "phase20_workflow_scaffold_contains_required_local_gates",
       "remote_ci_execution_evidence_present",
@@ -21372,6 +21382,7 @@ export_path="../../../../build/exports/production/index.html"
       warnings: ["production_evidence_gate_is_not_release_approval"],
       checks: [],
     });
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
     expect(report.blockers).toEqual([
       "git_remote_configured_missing",
       "remote_ci_run_history_present_missing",
@@ -21391,6 +21402,12 @@ export_path="../../../../build/exports/production/index.html"
       "release_approvals_present_missing",
       "platform_legal_security_privacy_approvals_present_missing",
     ]);
+    expect(
+      computePhase21ProductionEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "git_remote_configured_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 21 production evidence only as release-review evidence", () => {
@@ -21415,6 +21432,7 @@ export_path="../../../../build/exports/production/index.html"
     });
 
     expect(report.status).toBe("ready_for_release_review");
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
     expect(report.checks).toEqual([

@@ -1028,6 +1028,18 @@ for term in [
 ]:
     assert term in local_security_evidence_tool, f'local security evidence validator missing term: {term}'
 
+release_gate_checker_tool = (ROOT / 'tools/release/phase20_release_gate_checker_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'phase20.cicd_evidence.v1',
+    'phase21.production_evidence.v1',
+    'reportHash',
+    'computePhase20CiCdEvidenceReportHash',
+    'computePhase21ProductionEvidenceReportHash',
+    'cicd_evidence_gate_is_not_release_approval',
+    'production_evidence_gate_is_not_release_approval',
+]:
+    assert term in release_gate_checker_tool, f'Phase 20/21 release evidence checker missing self-hash term: {term}'
+
 managed_secret_gate_tool = (ROOT / 'tools/security/phase21_managed_secret_storage_gate_20260526.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.managed_secret_storage.v1',

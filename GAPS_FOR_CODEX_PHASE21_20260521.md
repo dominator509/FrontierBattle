@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 20/21 Release Evidence Report Self-Hash Binding
+
+- Added deterministic `reportHash` binding to `tools/release/phase20_release_gate_checker_20260521.ts` Phase 20 CI/CD evidence and Phase 21 production evidence reports, and exported `computePhase20CiCdEvidenceReportHash` plus `computePhase21ProductionEvidenceReportHash` so release-readiness handoff evidence is tamper-evident.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase20_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` so blocked and ready CI/CD/production-evidence reports prove their self-hash and tampered blockers produce different hashes.
+- Remaining evidence gap after this pass: actual managed-secret provisioning, live external scan/audit integrations, signed/platform-approved exports, hosted/deployed infrastructure proof, release approvals, and legal/security/privacy/platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 Platform Export Execution Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding to `tools/release/phase21_platform_export_execution_gate_20260526.ts` reports and exported `computePhase21PlatformExportExecutionReportHash` so platform export execution evidence is tamper-evident before release review.

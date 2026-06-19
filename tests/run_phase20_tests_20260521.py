@@ -105,6 +105,14 @@ assert 'evidence only' in manifest['authority_boundary'].lower()
 gate_checker = (ROOT / f'tools/release/phase20_release_gate_checker_{DATE}.ts').read_text()
 for blocker in ['secret_scan_failed', 'phase19_regression_failed', 'phase20_packaging_failed', 'security_gate_failed', 'privacy_gate_failed', 'missing_signed_release_manifest', 'critical_findings_open']:
     assert blocker in gate_checker, f'Missing release gate blocker: {blocker}'
+for term in [
+    'reportHash',
+    'computePhase20CiCdEvidenceReportHash',
+    'computePhase21ProductionEvidenceReportHash',
+    'cicd_evidence_gate_is_not_release_approval',
+    'production_evidence_gate_is_not_release_approval',
+]:
+    assert term in gate_checker, f'Missing release evidence self-hash term: {term}'
 manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()
 for field in ['releaseId', 'packageHashes', 'schemaVersions', 'contractAddresses', 'signature']:
     assert field in manifest_builder, f'Missing release manifest field: {field}'
