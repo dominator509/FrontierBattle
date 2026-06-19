@@ -10,6 +10,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     address internal constant GUARDIAN = address(0xA11CE);
     address internal constant ALICE = address(0xBEEF);
 
+    event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
+
     Phase13GovernanceProposalRegistry_20260521 internal registry;
 
     function setUp() public {
@@ -62,6 +64,68 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
 
         assertFalse(registry.exists(proposalId));
+    }
+
+    function testFuzzPhase13SupersessionRequiresExistingDifferentProposal(uint8 invalidSupersessionKind)
+        public
+    {
+        uint8 fieldKind = uint8(bound(uint256(invalidSupersessionKind), 0, 1));
+        bytes32 proposalId = keccak256("invalid-supersession");
+        bytes32 supersedesProposalId = fieldKind == 0 ? keccak256("missing-superseded-proposal") : proposalId;
+
+        vm.prank(ALICE);
+        if (fieldKind == 0) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.SupersededProposalNotFound.selector,
+                    supersedesProposalId
+                )
+            );
+        } else {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.SelfSupersession.selector);
+        }
+        registry.submitProposal(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            keccak256("invalid-supersession:content"),
+            keccak256("invalid-supersession:validation"),
+            keccak256("invalid-supersession:risk"),
+            keccak256("invalid-supersession:rollout"),
+            keccak256("invalid-supersession:rollback"),
+            supersedesProposalId
+        );
+
+        assertFalse(registry.exists(proposalId));
+    }
+
+    function testFuzzPhase13SupersessionLinksExistingProposalWithoutMutatingOriginal(bytes32 replacementSalt)
+        public
+    {
+        bytes32 originalProposalId = _submitProposal("supersession-original");
+        bytes32 replacementProposalId = keccak256(abi.encodePacked("supersession-replacement", replacementSalt));
+        vm.assume(replacementProposalId != bytes32(0));
+        vm.assume(replacementProposalId != originalProposalId);
+
+        vm.expectEmit(true, true, false, false, address(registry));
+        emit ProposalSuperseded(originalProposalId, replacementProposalId);
+        vm.prank(ALICE);
+        registry.submitProposal(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            keccak256(abi.encodePacked(replacementSalt, ":content")),
+            keccak256(abi.encodePacked(replacementSalt, ":validation")),
+            keccak256(abi.encodePacked(replacementSalt, ":risk")),
+            keccak256(abi.encodePacked(replacementSalt, ":rollout")),
+            keccak256(abi.encodePacked(replacementSalt, ":rollback")),
+            originalProposalId
+        );
+
+        assertTrue(registry.exists(replacementProposalId));
+        assertEq(_supersedes(replacementProposalId), originalProposalId);
+        assertEq(_supersedes(originalProposalId), bytes32(0));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
+        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
     }
 
     function testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock(uint8 unauthorizedMutationKind)
@@ -244,5 +308,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         returns (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 timelockEndsAt)
     {
         (,, status,,,,,,,,,, timelockEndsAt,) = registry.proposals(proposalId);
+    }
+
+    function _supersedes(bytes32 proposalId) internal view returns (bytes32 supersedesProposalId) {
+        (,,,,,,,,,,,,, supersedesProposalId) = registry.proposals(proposalId);
     }
 }

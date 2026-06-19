@@ -27,6 +27,8 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error EmptyRiskReportHash();
     error EmptyRolloutPlanHash();
     error EmptyRollbackPlanHash();
+    error SelfSupersession();
+    error SupersededProposalNotFound(bytes32 supersedesProposalId);
     error ProposalNotApproved();
     error ProposalNotTimelocked();
     error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
@@ -54,6 +56,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (riskReportHash == bytes32(0)) revert EmptyRiskReportHash();
         if (rolloutPlanHash == bytes32(0)) revert EmptyRolloutPlanHash();
         if (rollbackPlanHash == bytes32(0)) revert EmptyRollbackPlanHash();
+        if (supersedesProposalId == proposalId) revert SelfSupersession();
+        if (supersedesProposalId != bytes32(0) && !exists[supersedesProposalId]) {
+            revert SupersededProposalNotFound(supersedesProposalId);
+        }
         require(!exists[proposalId], "PHASE13_DUPLICATE_PROPOSAL");
         proposals[proposalId] = Phase13GovernanceTypes_20260521.ProposalRecord({
             proposalId: proposalId,
@@ -73,6 +79,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         });
         exists[proposalId] = true;
         emit ProposalSubmitted(proposalId, msg.sender, kind, contentPackageHash);
+        if (supersedesProposalId != bytes32(0)) emit ProposalSuperseded(supersedesProposalId, proposalId);
     }
 
     function markStatus(

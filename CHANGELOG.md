@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Proposal Supersession Integrity Guards
+
+- Required Phase 13 governance proposal supersession links to target an existing, different proposal and emitted the existing `ProposalSuperseded` audit event for valid links.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving missing/self supersession attempts do not persist records while valid replacement metadata preserves the original proposal record unchanged.
+
 ## 2026-06-19 - Phase 13 Proposal Submission Evidence Guards
 
 - Rejected zero proposal IDs and missing proposal evidence hashes at Phase 13 governance proposal submission time, covering content package, validation report, risk report, rollout plan, and rollback plan evidence.
