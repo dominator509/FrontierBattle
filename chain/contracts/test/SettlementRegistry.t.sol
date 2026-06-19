@@ -15,6 +15,8 @@ contract SettlementRegistryTest is Test {
 
     bytes32 internal constant CREDIT_ASSET = keccak256("earned-credit");
     bytes32 internal constant RARE_ITEM_ASSET = keccak256("rare-item");
+    bytes32 internal constant SETTLEMENT_ID_FIELD =
+        0x736574746c656d656e7449640000000000000000000000000000000000000000;
 
     SettlementRegistry internal settlements;
     TitleRegistry internal titles;
@@ -198,6 +200,56 @@ contract SettlementRegistryTest is Test {
         assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit - debit);
         CanonicalTypes.SettlementRecord memory debitRecord = settlements.getSettlement(debitSettlementId);
         assertEq(debitRecord.finalBalanceRoot, debitInput.finalBalanceRoot);
+    }
+
+    function testFuzzFinalBalanceRootMismatchDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 attemptedCreditRaw
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 attemptedCredit = bound(uint256(attemptedCreditRaw), 1, 1_000_000);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-starting-credit"),
+            new uint256[](1),
+            "atomic-starting-credit"
+        );
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedCreditAmount = int256(attemptedCredit);
+        CanonicalTypes.BalanceDelta[] memory attemptedDeltas =
+            _singleCreditDelta(ALICE, attemptedCreditAmount, "atomic-mismatch-credit");
+        uint256[] memory startingBalances = new uint256[](1);
+        startingBalances[0] = startingCredit;
+        bytes32 actualRoot = _finalBalanceRoot(attemptedDeltas, startingBalances);
+        bytes32 wrongRoot = keccak256(abi.encode(actualRoot, "frontierbattle.bad-final-balance-root"));
+        SettlementRegistry.SettlementInput memory badInput = _input(wrongRoot, "atomic-mismatch");
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-mismatch-session", startingCredit, attemptedCredit));
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.FinalBalanceRootMismatch.selector, wrongRoot, actualRoot)
+        );
+        settlements.recordSettlement(badInput, attemptedDeltas);
+
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.EmptySettlementField.selector, SETTLEMENT_ID_FIELD)
+        );
+        settlements.getSettlement(badSettlementId);
     }
 
     function testTitleSettlementOperatorTransfersValidatedAtRiskTitles() public {

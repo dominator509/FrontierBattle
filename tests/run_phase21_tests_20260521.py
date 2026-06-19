@@ -855,6 +855,7 @@ for term in [
     'invariant_settlementRecordsRemainSelfConsistent',
     'invariant_settlementBalancesMatchHandlerModel',
     'adversaryDuplicateSession',
+    'adversaryFinalBalanceRootMismatch',
     'expectedSessionSettled',
     'TitleRegistryInvariantHandler',
     'setSettlementOperator',

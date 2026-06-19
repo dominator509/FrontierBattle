@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Settlement Atomicity Fuzz and Invariant Coverage
+- Added fuzz coverage proving final-balance-root mismatches do not persist settlement records, session flags, participant flags, or tentative balance deltas.
+- Added a SettlementRegistry invariant adversary selector for authorized malformed-root settlement attempts and required it in Phase 21 static validation.
+- Preserved external evidence boundaries for formal audit, governance/timelock/access-control review, gas review, Base Sepolia execution/source verification/post-deploy proof, production key custody, and release approvals.
+
 ## 2026-06-19 - Phase 08/21 Indexer Operations Evidence Report Self-Hash Binding
 - Added deterministic `reportHash` binding to indexer operations readiness, deployment evidence, and live-wiring reports.
 - Exported indexer operations/deployment/live-wiring report hash helpers and extended Vitest plus Phase 08/21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.

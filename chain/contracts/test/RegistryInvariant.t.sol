@@ -989,6 +989,20 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function adversaryFinalBalanceRootMismatch(uint256 seed) external {
+        if (!_canRecord()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
+        bytes32 correctRoot = _finalBalanceRoot(deltas);
+        bytes32 wrongRoot = keccak256(abi.encode(correctRoot, "frontierbattle.invariant.bad-root"));
+        SettlementRegistry.SettlementInput memory input = _input(seed, address(this), wrongRoot);
+
+        try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
+            settlementIds.push(settlementId);
+            unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
     function adversarySetValidator(uint256 validatorSeed) external {
         if (address(settlements) == address(0)) return;
         address validator = _validator(validatorSeed);
@@ -1227,7 +1241,7 @@ contract SettlementRegistryInvariantTest is Test {
         settlements = new SettlementRegistry(address(handler), address(this));
         handler.bindRegistry(settlements);
 
-        bytes4[] memory selectors = new bytes4[](9);
+        bytes4[] memory selectors = new bytes4[](10);
         selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
         selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
         selectors[2] = SettlementRegistryInvariantHandler.recordGovernanceAttributedSettlement.selector;
@@ -1235,8 +1249,9 @@ contract SettlementRegistryInvariantTest is Test {
         selectors[4] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
         selectors[5] = SettlementRegistryInvariantHandler.adversarySpoofApprovedValidatorSettlement.selector;
         selectors[6] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
-        selectors[7] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
-        selectors[8] = SettlementRegistryInvariantHandler.adversaryPause.selector;
+        selectors[7] = SettlementRegistryInvariantHandler.adversaryFinalBalanceRootMismatch.selector;
+        selectors[8] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
+        selectors[9] = SettlementRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Atomicity Fuzz/Invariant Coverage
+
+- Added `testFuzzFinalBalanceRootMismatchDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so malformed final-balance roots prove they do not persist settlement records, session flags, participant flags, or tentative economy balance changes.
+- Added `adversaryFinalBalanceRootMismatch` to the `SettlementRegistryInvariantHandler` selector set and extended Phase 21 static validation so the invariant harness repeatedly attempts authorized malformed-root settlements while the settlement balance/session/participant model must remain unchanged.
+- Remaining evidence gap after this pass: full external audit, formal governance/timelock/access-control review, completed gas review evidence, real Base Sepolia execution/source verification/post-deploy evidence, production key custody, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 08/21 Indexer Operations Evidence Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding to Phase 08 indexer operations readiness, indexer deployment evidence, and live-wiring reports in `indexer/operations/phase08_indexer_operations_readiness_20260524.ts` and `indexer/operations/phase08_indexer_live_wiring_gate_20260526.ts`.
