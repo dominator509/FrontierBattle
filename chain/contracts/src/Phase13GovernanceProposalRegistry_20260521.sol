@@ -93,6 +93,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked
                 || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Active
+                || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Superseded
         ) {
             revert ProtectedLifecycleStatus(newStatus);
         }

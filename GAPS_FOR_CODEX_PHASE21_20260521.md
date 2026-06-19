@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Superseded Status Bypass Guard
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Superseded` is protected alongside `Timelocked` and `Active`, preventing governance from bypassing the dedicated supersession activation lifecycle.
+- Extended Foundry fuzz coverage and Phase 13/21 validators so direct protected-status writes now cover `Timelocked`, `Active`, and `Superseded` without mutating proposal state or timelock data.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Audited Governor/Timelock design, production governance policy, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Supersession Activation Lifecycle Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.activate` so a supersession replacement can only activate over an already active proposal, then marks the replaced proposal `Superseded` and emits the `ProposalSuperseded` audit event at activation time.

@@ -261,9 +261,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         public
     {
         bytes32 proposalId = _submitProposal("protected-status");
-        Phase13GovernanceTypes_20260521.ProposalStatus protectedStatus = statusSeed % 2 == 0
-            ? Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked
-            : Phase13GovernanceTypes_20260521.ProposalStatus.Active;
+        uint8 protectedStatusKind = uint8(bound(uint256(statusSeed), 0, 2));
+        Phase13GovernanceTypes_20260521.ProposalStatus protectedStatus;
+        if (protectedStatusKind == 0) {
+            protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked;
+        } else if (protectedStatusKind == 1) {
+            protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Active;
+        } else {
+            protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Superseded;
+        }
 
         Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
         uint64 beforeTimelockEndsAt;

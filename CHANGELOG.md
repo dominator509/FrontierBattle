@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Superseded Status Bypass Guard
+
+- Protected `Superseded` from direct Phase 13 governance proposal status writes, matching the dedicated lifecycle treatment already required for `Timelocked` and `Active`.
+- Extended Foundry fuzz coverage and Phase 13/21 validation markers so direct protected-status bypass attempts cover `Timelocked`, `Active`, and `Superseded`.
+
 ## 2026-06-19 - Phase 13 Supersession Activation Lifecycle Guards
 
 - Required supersession replacements to activate only over active proposals, then mark the replaced proposal `Superseded` and emit `ProposalSuperseded` at activation time.

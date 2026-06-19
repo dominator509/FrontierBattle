@@ -1011,6 +1011,7 @@ for term in [
     'ProposalNotApproved',
     'ProposalNotTimelocked',
     'ProtectedLifecycleStatus',
+    'ProposalStatus.Superseded',
 ]:
     assert term in phase13_governance_registry, f'Phase 13 governance registry hardening missing term: {term}'
 
@@ -1024,6 +1025,8 @@ for term in [
     'testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock',
     'testFuzzPhase13ActivationRequiresTimelockExpiry',
     'testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions',
+    'protectedStatusKind',
+    'protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Superseded',
     'testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay',
     'testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation',
     'UniverseAccess.NotGovernance.selector',
