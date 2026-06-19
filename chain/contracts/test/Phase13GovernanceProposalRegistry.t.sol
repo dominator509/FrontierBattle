@@ -340,19 +340,62 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(uint256(afterStatus), uint256(beforeStatus));
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
 
+        bytes32 validAppealProposalId = _submitProposal("valid-appeal-source-guard");
         registry.markStatus(
-            proposalId,
+            validAppealProposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
             keccak256("rejected-before-appeal")
         );
         registry.markStatus(
-            proposalId,
+            validAppealProposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
             keccak256("valid-appeal-evidence")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) = _statusAndTimelock(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) =
+            _statusAndTimelock(validAppealProposalId);
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+    }
+
+    function testFuzzPhase13RejectionRequiresReviewOrVotingSource(uint8 sourceStatusSeed) public {
+        bytes32 proposalId;
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus;
+        (proposalId, sourceStatus) = _blockedRejectionSource(sourceStatusSeed);
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectableFromStatus.selector,
+                sourceStatus
+            )
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("invalid-rejection-source")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13RejectionRecordsReasonedReviewTransition(uint8 sourceStatusSeed) public {
+        bytes32 proposalId = _submitProposal("valid-rejection-source");
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
+            _rejectableSourceStatus(sourceStatusSeed);
+        _setReviewStatus(proposalId, sourceStatus);
+
+        registry.markStatus(proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, keccak256("valid-rejection-evidence"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus, uint64 timelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(rejectedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected));
+        assertEq(timelockEndsAt, 0);
     }
 
     function testFuzzPhase13PreApprovalLifecycleRequiresOrderedSource(uint8 transitionSeed) public {
@@ -686,6 +729,93 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
         if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
         return Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
+    }
+
+    function _rejectableSourceStatus(uint8 sourceStatusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    {
+        uint8 sourceStatusKind = sourceStatusSeed % 4;
+        if (sourceStatusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Submitted;
+        if (sourceStatusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Validated;
+        if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+    }
+
+    function _blockedRejectionSource(uint8 sourceStatusSeed)
+        internal
+        returns (bytes32 proposalId, Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    {
+        uint8 sourceStatusKind = sourceStatusSeed % 8;
+        if (sourceStatusKind == 0) {
+            proposalId = _submitProposal("rejection-blocked-approved");
+            _approveProposal(proposalId, "blocked-rejection-approved");
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Approved);
+        }
+        if (sourceStatusKind == 1) {
+            proposalId = _submitProposal("rejection-blocked-appealed");
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+                keccak256("blocked-rejection-appealed-rejected-first")
+            );
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+                keccak256("blocked-rejection-appealed")
+            );
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Appealed);
+        }
+        if (sourceStatusKind == 2) {
+            proposalId = _submitProposal("rejection-blocked-timelocked");
+            _approveProposal(proposalId, "blocked-rejection-timelocked");
+            uint64 timelockEndsAt = uint64(block.timestamp) + 1 days;
+            registry.scheduleTimelock(proposalId, timelockEndsAt);
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked);
+        }
+        if (sourceStatusKind == 3) {
+            proposalId = _submitProposal("rejection-blocked-active");
+            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-active");
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Active);
+        }
+        if (sourceStatusKind == 4) {
+            proposalId = _submitProposal("rejection-blocked-paused");
+            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-paused-active");
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Paused,
+                keccak256("blocked-rejection-paused")
+            );
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Paused);
+        }
+        if (sourceStatusKind == 5) {
+            proposalId = _submitProposal("rejection-blocked-deprecated");
+            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-deprecated-active");
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated,
+                keccak256("blocked-rejection-deprecated")
+            );
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Deprecated);
+        }
+        if (sourceStatusKind == 6) {
+            proposalId = _submitProposal("rejection-blocked-migrated");
+            _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-migrated-active");
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Migrated,
+                keccak256("blocked-rejection-migrated")
+            );
+            return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Migrated);
+        }
+
+        proposalId = _submitProposal("rejection-blocked-superseded-original");
+        _approveScheduleAndActivate(proposalId, 1 days, "blocked-rejection-superseded-original-active");
+        bytes32 replacementProposalId =
+            _submitSupersessionProposal("rejection-blocked-superseded-replacement", proposalId);
+        _approveScheduleAndActivate(replacementProposalId, 1 days, "blocked-rejection-superseded-replacement-active");
+        return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Superseded);
     }
 
     function _preApprovalTargetStatus(uint8 statusSeed)

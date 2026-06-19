@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Rejection Source Guards
+
+- Restricted Phase 13 governance proposal rejection to pre-canonical review states: `Submitted`, `Validated`, `Review`, and `Voting`.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving post-consensus/canonical rejection attempts do not mutate proposal state while reasoned review-state rejection succeeds.
+
 ## 2026-06-19 - Phase 13 Pre-Approval Lifecycle Guards
 
 - Required Phase 13 governance proposal pre-approval state changes to progress `Submitted -> Validated -> Review -> Voting` with nonzero evidence hashes.

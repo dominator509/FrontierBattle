@@ -40,6 +40,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus
     );
     error ProposalNotVotingForApproval(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error ProposalNotRejectableFromStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProposalNotRejectedForAppeal(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProposalNotActiveForCanonRetirement(
         Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
@@ -132,6 +133,15 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
                 && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Voting
         ) {
             revert ProposalNotVotingForApproval(oldStatus);
+        }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+                && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+                && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Review
+                && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+        ) {
+            revert ProposalNotRejectableFromStatus(oldStatus);
         }
         if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
