@@ -72,6 +72,7 @@ export interface Phase21ExternalEvidenceChecklistReport {
   warnings: string[];
   checks: string[];
   checklistHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase21ExternalEvidenceOperatorChecklist(text: string): Phase21ExternalEvidenceOperatorChecklist {
@@ -80,6 +81,13 @@ export function parsePhase21ExternalEvidenceOperatorChecklist(text: string): Pha
     throw new Error("external_evidence_operator_checklist_json_not_object");
   }
   return parsed;
+}
+
+export function computePhase21ExternalEvidenceChecklistReportHash(
+  report: Phase21ExternalEvidenceChecklistReport | Omit<Phase21ExternalEvidenceChecklistReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21ExternalEvidenceChecklistReport;
+  return stableHash(payload);
 }
 
 export function evaluatePhase21ExternalEvidenceOperatorChecklist(
@@ -125,7 +133,7 @@ export function evaluatePhase21ExternalEvidenceOperatorChecklist(
   if (sectionReports.some((report) => report.blockers.length > 0)) blockers.push("checklist_section_blockers_present");
   else checks.push("checklist_sections_validated");
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.external_evidence_operator_checklist_check.v1",
     authority: "non_canonical_external_evidence_operator_checklist_validator",
     canonicalAuthority: false,
@@ -144,7 +152,7 @@ export function evaluatePhase21ExternalEvidenceOperatorChecklist(
     warnings,
     checks,
     checklistHash: stableHash(checklist),
-  };
+  });
 }
 
 export async function runPhase21ExternalEvidenceOperatorChecklistCli(
@@ -173,7 +181,7 @@ export async function runPhase21ExternalEvidenceOperatorChecklistCli(
     }
     return report;
   } catch (error) {
-    const report: Phase21ExternalEvidenceChecklistReport = {
+    const report = finalizeReport({
       schemaVersion: "phase21.external_evidence_operator_checklist_check.v1",
       authority: "non_canonical_external_evidence_operator_checklist_validator",
       canonicalAuthority: false,
@@ -190,13 +198,22 @@ export async function runPhase21ExternalEvidenceOperatorChecklistCli(
       blockers: [`external_evidence_operator_checklist_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 21 external evidence checklist failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+function finalizeReport(
+  report: Omit<Phase21ExternalEvidenceChecklistReport, "reportHash">,
+): Phase21ExternalEvidenceChecklistReport {
+  return {
+    ...report,
+    reportHash: computePhase21ExternalEvidenceChecklistReportHash(report),
+  };
 }
 
 function evaluateSection(section: Phase21ExternalEvidenceSection): Phase21ExternalEvidenceSectionReport {

@@ -399,6 +399,7 @@ import {
   isPhase21ProductionEvidenceCanonicalAuthority,
 } from "../tools/release/phase20_release_gate_checker_20260521";
 import {
+  computePhase21ExternalEvidenceChecklistReportHash,
   evaluatePhase21ExternalEvidenceOperatorChecklist,
   parsePhase21ExternalEvidenceOperatorChecklist,
   PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH,
@@ -21195,9 +21196,17 @@ export_path="../../../../build/exports/production/index.html"
       missingSectionIds: [],
       duplicateSectionIds: [],
     });
-    expect(report.coveredSectionIds.sort()).toEqual([...PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS].sort());
+    expect([...report.coveredSectionIds].sort()).toEqual([...PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS].sort());
     expect(report.checks).toContain("checklist_sections_validated");
     expect(report.checklistHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ExternalEvidenceChecklistReportHash(report));
+    expect(
+      computePhase21ExternalEvidenceChecklistReportHash({
+        ...report,
+        checks: report.checks.filter((check) => check !== "checklist_sections_validated"),
+      }),
+    ).not.toBe(report.reportHash);
     for (const sectionReport of report.sectionReports) {
       expect(sectionReport.blockers).toEqual([]);
       expect(sectionReport.commandCount).toBeGreaterThan(0);
@@ -21219,6 +21228,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(missingSectionReport.status).toBe("blocked");
     expect(missingSectionReport.blockers).toContain("checklist_missing_required_sections");
     expect(missingSectionReport.missingSectionIds).toContain("signed_platform_exports");
+    expect(missingSectionReport.reportHash).toBe(computePhase21ExternalEvidenceChecklistReportHash(missingSectionReport));
 
     const unsafeAuthorityReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
       ...checklist,
@@ -21230,6 +21240,9 @@ export_path="../../../../build/exports/production/index.html"
     expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_release_approval_authority");
     expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_production_complete");
     expect(unsafeAuthorityReport.blockers).toContain("global_rule_no_fabricated_evidence_missing");
+    expect(unsafeAuthorityReport.reportHash).toBe(
+      computePhase21ExternalEvidenceChecklistReportHash(unsafeAuthorityReport),
+    );
 
     const vagueSectionReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
       ...checklist,

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 External Evidence Checklist Report Self-Hash Binding
+- Added a deterministic `reportHash` to external-evidence checklist validator reports covering passed, blocked, and failed operator handoffs.
+- Exported an external-evidence checklist report hash helper and extended Vitest plus Phase 21 static validation so valid and blocked reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for managed-secret provisioning, production RPC/database targets, hosted services, funded settlement execution, signed exports, audits, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 Promotion Pipeline Self-Hash Binding
 - Added a deterministic `pipelineHash` to Godot promotion pipeline reports covering the combined manifest, signed-artifact, public-verification, browser-smoke, and platform-promotion handoff.
 - Exported a promotion pipeline hash helper and extended Vitest plus Phase 21 static validation so blocked and ready pipeline reports self-hash correctly and tampered checks change the hash.

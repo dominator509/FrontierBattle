@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 21 External Evidence Checklist Report Self-Hash Binding
+
+- Added `reportHash` to `tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts` validator reports and exported `computePhase21ExternalEvidenceChecklistReportHash` so passed, blocked, and failed external-evidence checklist handoffs are deterministic and tamper-evident.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so valid reports prove their self-hash, blocked reports preserve the same binding, and tampered report checks produce a different hash.
+- Remaining evidence gap after this pass: actual managed-secret provisioning, production RPC/database targets, hosted validator/indexer/monitoring proof, funded settlement execution, signed/platform-approved exports, external audits, and legal/security/privacy/platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 Promotion Pipeline Self-Hash Binding
 
 - Added `pipelineHash` to `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` reports and exported `computePhase21GodotPromotionPipelineHash` so the combined manifest/signing/verification/browser-smoke/platform-promotion handoff is deterministic and tamper-evident.

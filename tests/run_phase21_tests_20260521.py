@@ -703,6 +703,8 @@ external_evidence_tool = (ROOT / 'tools/production-evidence/phase21_external_evi
 for term in [
     'phase21.external_evidence_operator_checklist_check.v1',
     'non_canonical_external_evidence_operator_checklist_validator',
+    'computePhase21ExternalEvidenceChecklistReportHash',
+    'reportHash',
     'checklist_missing_required_sections',
     'checklist_claims_production_complete',
     'section_command_missing_rtk_prefix',
