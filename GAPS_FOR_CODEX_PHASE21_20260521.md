@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 21 Promotion Pipeline Self-Hash Binding
+
+- Added `pipelineHash` to `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` reports and exported `computePhase21GodotPromotionPipelineHash` so the combined manifest/signing/verification/browser-smoke/platform-promotion handoff is deterministic and tamper-evident.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so both blocked preflight reports and ready platform-review pipeline reports prove their self-hash, and tampered pipeline checks produce a different hash.
+- Remaining evidence gap after this pass: real signed/notarized platform exports, production signing-key custody, external public-verification publication proof, real-device/browser matrix smoke, platform/store approval, release approval, and legal/security/privacy approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 Web Export Evidence Self-Hash Binding
 
 - Exported `computePhase21GodotWebExportEvidenceBundleHash` from `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so Web export evidence bundle hashes can be recomputed from the unsigned bundle payload.

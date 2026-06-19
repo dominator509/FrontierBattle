@@ -1126,6 +1126,8 @@ for term in [
 promotion_pipeline = (ROOT / 'tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.godot_promotion_pipeline.v1',
+    'computePhase21GodotPromotionPipelineHash',
+    'pipelineHash',
     '--security-evidence-package',
     'PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON',
     'security_evidence_package_path_missing',

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 Promotion Pipeline Self-Hash Binding
+- Added a deterministic `pipelineHash` to Godot promotion pipeline reports covering the combined manifest, signed-artifact, public-verification, browser-smoke, and platform-promotion handoff.
+- Exported a promotion pipeline hash helper and extended Vitest plus Phase 21 static validation so blocked and ready pipeline reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real signed/notarized exports, production signing-key custody, public verification publication, real-device/browser matrix smoke, platform/store approval, release approval, and legal/security/privacy approval.
+
 ## 2026-06-19 - Phase 21 Web Export Evidence Self-Hash Binding
 - Tightened platform export evidence so supplied Web evidence bundle hashes are recomputed before the Web evidence report is accepted.
 - Exported a Web evidence bundle hash helper and extended Vitest plus Phase 21 static validation so stale or forged Web evidence bundle hashes block platform export evidence.

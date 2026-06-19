@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -63,6 +64,7 @@ export interface Phase21GodotPromotionPipelineReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  pipelineHash: string;
 }
 
 export interface Phase21GodotPromotionPipelineIo {
@@ -114,6 +116,13 @@ const USAGE = [
 
 const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const CHANNELS: Phase21ReleaseChannel[] = ["dev", "internal", "alpha", "beta", "release-candidate", "production"];
+
+export function computePhase21GodotPromotionPipelineHash(
+  report: Phase21GodotPromotionPipelineReport | Omit<Phase21GodotPromotionPipelineReport, "pipelineHash">,
+): string {
+  const { pipelineHash: _pipelineHash, ...payload } = report as Phase21GodotPromotionPipelineReport;
+  return stableHash(payload);
+}
 
 export async function runPhase21GodotPromotionPipelineCli(
   args: readonly string[],
@@ -371,7 +380,7 @@ function baseReport(
     platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
   } = {},
 ): Phase21GodotPromotionPipelineReport {
-  return {
+  const reportWithoutHash: Omit<Phase21GodotPromotionPipelineReport, "pipelineHash"> = {
     schemaVersion: "phase21.godot_promotion_pipeline.v1",
     authority: "non_canonical_godot_promotion_pipeline",
     canonicalAuthority: false,
@@ -394,6 +403,10 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  };
+  return {
+    ...reportWithoutHash,
+    pipelineHash: computePhase21GodotPromotionPipelineHash(reportWithoutHash),
   };
 }
 
@@ -473,6 +486,22 @@ function prefixBlockers(stage: string, blockers: readonly string[]): string[] {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

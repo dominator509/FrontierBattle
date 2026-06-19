@@ -453,6 +453,7 @@ import {
 } from "../tools/release/phase21_godot_platform_promotion_evidence_cli_20260605";
 import {
   buildPhase21GodotPromotionPipelineReport,
+  computePhase21GodotPromotionPipelineHash,
   runPhase21GodotPromotionPipelineCli,
 } from "../tools/release/phase21_godot_promotion_pipeline_cli_20260605";
 import {
@@ -20898,6 +20899,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("security_evidence_package_path_missing");
     expect(report.blockers).toContain("signature_metadata_path_missing");
     expect(report.blockers).toContain("platform_promotion_report_output_missing");
+    expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
     expect(reads).toBe(0);
   });
 
@@ -21080,9 +21082,18 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.platformPromotion?.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(browserSmoke.status).toBe("passed");
+      expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
+      expect(
+        computePhase21GodotPromotionPipelineHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "godot_promotion_pipeline_ready_for_platform_review"),
+        }),
+      ).not.toBe(report.pipelineHash);
       const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
       expect(promotion.status).toBe("ready_for_platform_review");
       expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
+      expect(persisted).toContain(report.pipelineHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
