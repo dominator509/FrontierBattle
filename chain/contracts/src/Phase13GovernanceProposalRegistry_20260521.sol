@@ -35,6 +35,8 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     );
     error ProposalNotApproved();
     error ProposalNotTimelocked();
+    error ProposalNotRejectedForAppeal(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error EmptyStatusReasonHash(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProtectedLifecycleStatus(Phase13GovernanceTypes_20260521.ProposalStatus status);
 
     modifier onlyExisting(bytes32 proposalId) {
@@ -100,6 +102,20 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
             revert ProtectedLifecycleStatus(newStatus);
         }
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
+                && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+        ) {
+            revert ProposalNotRejectedForAppeal(oldStatus);
+        }
+        if (
+            (
+                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
+            ) && reasonHash == bytes32(0)
+        ) {
+            revert EmptyStatusReasonHash(newStatus);
+        }
         proposals[proposalId].status = newStatus;
         emit ProposalStatusChanged(proposalId, oldStatus, newStatus, reasonHash);
     }

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Appeal Reason And Source Guards
+
+- Required `Rejected` and `Appealed` Phase 13 governance proposal status changes to carry nonzero reason/evidence hashes.
+- Required appeal status transitions to start from `Rejected`, with Foundry fuzz coverage and Phase 13/21 validation markers proving invalid appeal attempts do not mutate proposal state.
+
 ## 2026-06-19 - Phase 13 Initial Status Regression Guards
 
 - Protected `Draft` and `Submitted` from direct Phase 13 governance proposal status writes so local/off-chain draft state and the initial submit state cannot be reapplied through `markStatus`.

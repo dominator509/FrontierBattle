@@ -1011,8 +1011,12 @@ for term in [
     'ProposalNotApproved',
     'ProposalNotTimelocked',
     'ProtectedLifecycleStatus',
+    'ProposalNotRejectedForAppeal',
+    'EmptyStatusReasonHash',
     'ProposalStatus.Draft',
     'ProposalStatus.Submitted',
+    'ProposalStatus.Rejected',
+    'ProposalStatus.Appealed',
     'ProposalStatus.Superseded',
 ]:
     assert term in phase13_governance_registry, f'Phase 13 governance registry hardening missing term: {term}'
@@ -1027,6 +1031,8 @@ for term in [
     'testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock',
     'testFuzzPhase13ActivationRequiresTimelockExpiry',
     'testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions',
+    'testFuzzPhase13RejectedAndAppealedRequireReasonHash',
+    'testFuzzPhase13AppealRequiresRejectedProposal',
     'protectedStatusKind',
     'protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Draft',
     'protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Submitted',
@@ -1052,6 +1058,9 @@ for term in [
     'TimelockNotFuture.selector',
     'ProposalNotApproved.selector',
     'ProtectedLifecycleStatus.selector',
+    'ProposalNotRejectedForAppeal.selector',
+    'EmptyStatusReasonHash.selector',
+    'keccak256("valid-appeal-evidence")',
 ]:
     assert term in phase13_governance_registry_tests, f'Phase 13 governance registry hardening test missing term: {term}'
 

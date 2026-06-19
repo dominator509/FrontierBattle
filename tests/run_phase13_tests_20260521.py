@@ -336,8 +336,12 @@ for phrase in [
     "ProposalNotApproved",
     "ProposalNotTimelocked",
     "ProtectedLifecycleStatus",
+    "ProposalNotRejectedForAppeal",
+    "EmptyStatusReasonHash",
     "ProposalStatus.Draft",
     "ProposalStatus.Submitted",
+    "ProposalStatus.Rejected",
+    "ProposalStatus.Appealed",
     "ProposalStatus.Superseded",
 ]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
@@ -353,6 +357,8 @@ for phrase in [
     "testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock",
     "testFuzzPhase13ActivationRequiresTimelockExpiry",
     "testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions",
+    "testFuzzPhase13RejectedAndAppealedRequireReasonHash",
+    "testFuzzPhase13AppealRequiresRejectedProposal",
     "protectedStatusKind",
     "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Draft",
     "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Submitted",
@@ -378,6 +384,9 @@ for phrase in [
     "TimelockNotFuture.selector",
     "ProposalNotApproved.selector",
     "ProtectedLifecycleStatus.selector",
+    "ProposalNotRejectedForAppeal.selector",
+    "EmptyStatusReasonHash.selector",
+    'keccak256("valid-appeal-evidence")',
 ]:
     assert phrase in contract_tests, f"Phase 13 governance registry test missing: {phrase}"
 

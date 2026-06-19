@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Appeal Reason And Source Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Appealed` can only follow a `Rejected` proposal, and both `Rejected` and `Appealed` require a nonzero reason/evidence hash.
+- Added Foundry fuzz coverage and Phase 13/21 validators proving empty rejection/appeal reason hashes and invalid appeal source statuses revert without mutating proposal status or timelock data, while the valid rejected-to-appealed path succeeds.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real reviewer identity, appeal policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Initial Status Regression Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Draft` and `Submitted` are protected from direct governance status writes; `Draft` remains local/off-chain and `Submitted` remains the `submitProposal` entry state.

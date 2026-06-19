@@ -293,6 +293,82 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
+    function testFuzzPhase13RejectedAndAppealedRequireReasonHash(uint8 statusSeed) public {
+        bytes32 proposalId = _submitProposal("rejection-reason-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus guardedStatus = statusSeed % 2 == 0
+            ? Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
+            : Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
+
+        if (guardedStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed) {
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+                keccak256("rejected-before-empty-appeal")
+            );
+        }
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.EmptyStatusReasonHash.selector,
+                guardedStatus
+            )
+        );
+        registry.markStatus(proposalId, guardedStatus, bytes32(0));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13AppealRequiresRejectedProposal(uint8 sourceStatusSeed) public {
+        bytes32 proposalId = _submitProposal("appeal-source-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
+            _appealSourceStatus(sourceStatusSeed);
+        if (sourceStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Submitted) {
+            registry.markStatus(proposalId, sourceStatus, keccak256("appeal-source-status"));
+        }
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppeal.selector,
+                sourceStatus
+            )
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("invalid-appeal-source")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("rejected-before-appeal")
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("valid-appeal-evidence")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) = _statusAndTimelock(proposalId);
+        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+    }
+
     function testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay(uint64 offsetSeed) public {
         bytes32 proposalId = _submitProposal("timelock-schedule-guard");
         uint64 blockedTimelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(offsetSeed), 1, 30 days));
@@ -402,6 +478,19 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.scheduleTimelock(proposalId, timelockEndsAt);
         vm.warp(timelockEndsAt);
         registry.activate(proposalId);
+    }
+
+    function _appealSourceStatus(uint8 sourceStatusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    {
+        uint8 sourceStatusKind = sourceStatusSeed % 5;
+        if (sourceStatusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Submitted;
+        if (sourceStatusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Validated;
+        if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
+        if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Approved;
     }
 
     function _statusAndTimelock(bytes32 proposalId)
