@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Initial Status Regression Guards
+
+- Protected `Draft` and `Submitted` from direct Phase 13 governance proposal status writes so local/off-chain draft state and the initial submit state cannot be reapplied through `markStatus`.
+- Extended Foundry fuzz coverage and Phase 13/21 validation markers so protected-status bypass attempts cover `Draft`, `Submitted`, `Timelocked`, `Active`, and `Superseded`.
+
 ## 2026-06-19 - Phase 13 Superseded Status Bypass Guard
 
 - Protected `Superseded` from direct Phase 13 governance proposal status writes, matching the dedicated lifecycle treatment already required for `Timelocked` and `Active`.

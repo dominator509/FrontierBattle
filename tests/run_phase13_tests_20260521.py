@@ -336,6 +336,8 @@ for phrase in [
     "ProposalNotApproved",
     "ProposalNotTimelocked",
     "ProtectedLifecycleStatus",
+    "ProposalStatus.Draft",
+    "ProposalStatus.Submitted",
     "ProposalStatus.Superseded",
 ]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
@@ -352,6 +354,8 @@ for phrase in [
     "testFuzzPhase13ActivationRequiresTimelockExpiry",
     "testFuzzPhase13ProtectedLifecycleStatusesRequireDedicatedFunctions",
     "protectedStatusKind",
+    "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Draft",
+    "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Submitted",
     "protectedStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Superseded",
     "testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay",
     "testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation",

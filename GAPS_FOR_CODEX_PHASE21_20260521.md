@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Initial Status Regression Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Draft` and `Submitted` are protected from direct governance status writes; `Draft` remains local/off-chain and `Submitted` remains the `submitProposal` entry state.
+- Extended Foundry fuzz coverage and Phase 13/21 validators so direct protected-status writes now cover `Draft`, `Submitted`, `Timelocked`, `Active`, and `Superseded` without mutating proposal state or timelock data.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Audited Governor/Timelock design, final governance policy, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Superseded Status Bypass Guard
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Superseded` is protected alongside `Timelocked` and `Active`, preventing governance from bypassing the dedicated supersession activation lifecycle.
