@@ -212,6 +212,8 @@ for term in [
     'catalog_missing_required_keys',
     'catalog_empty_entries_present',
     'catalog_required_surfaces_covered',
+    'computePhase21RepoLocalizationCatalogReportHash',
+    'reportHash',
 ]:
     assert term in localization_tool, f'localization validator missing term: {term}'
 
@@ -236,6 +238,8 @@ for term in [
     'bundle_policy_allows_client_settlement',
     'locale_missing_required_keys',
     'locale_catalogs_validated',
+    'computePhase21RepoLocaleBundleReportHash',
+    'reportHash',
 ]:
     assert term in locale_bundle_tool, f'locale bundle validator missing term: {term}'
 

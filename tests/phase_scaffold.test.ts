@@ -653,6 +653,7 @@ import {
   runPhase17EditorFixtureLibraryCli,
 } from "../tools/editor/phase17_editor_fixture_library_20260606";
 import {
+  computePhase21RepoLocalizationCatalogReportHash,
   evaluatePhase21RepoLocalizationCatalog,
   parsePhase21RepoLocalizationCatalog,
   collectPhase21RepoLocalizationRequiredKeys,
@@ -661,6 +662,7 @@ import {
   runPhase21RepoLocalizationCatalogCli,
 } from "../tools/localization/phase21_repo_localization_catalog_20260606";
 import {
+  computePhase21RepoLocaleBundleReportHash,
   evaluatePhase21RepoLocaleBundle,
   parsePhase21RepoLocaleBundle,
   PHASE21_REPO_LOCALE_BUNDLE_PATH,
@@ -2768,7 +2770,7 @@ describe("Phase scaffold authority boundaries", () => {
         "phase21.gameplay_flow.action.review_telemetry_admin",
       ]),
     );
-    expect(report.coveredSurfaceIds.sort()).toEqual(
+    expect([...report.coveredSurfaceIds].sort()).toEqual(
       PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
     );
     expect(report.coveredSurfaceIds).toEqual(
@@ -2780,6 +2782,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(report));
     expect(report.discoveredExtraKeys.length).toBeGreaterThanOrEqual(report.requiredKeyCount);
     expect(report.checks).toContain("catalog_discovered_keys_fully_covered");
     for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
@@ -2810,6 +2813,13 @@ describe("Phase scaffold authority boundaries", () => {
     delete missing.entries["phase21.gameplay_flow.title"];
     const missingReport = evaluatePhase21RepoLocalizationCatalog(missing);
     expect(missingReport.status).toBe("blocked");
+    expect(missingReport.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(missingReport));
+    expect(
+      computePhase21RepoLocalizationCatalogReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_phase21_localization_catalog_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
     expect(missingReport.blockers).toContain("catalog_missing_required_keys");
     expect(missingReport.missingKeys).toContain("phase21.gameplay_flow.title");
 
@@ -2819,6 +2829,7 @@ describe("Phase scaffold authority boundaries", () => {
     };
     const emptyReport = evaluatePhase21RepoLocalizationCatalog(empty);
     expect(emptyReport.status).toBe("blocked");
+    expect(emptyReport.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(emptyReport));
     expect(emptyReport.blockers).toContain("catalog_empty_entries_present");
     expect(emptyReport.emptyKeys).toContain("phase10.combat.result");
   });
@@ -2831,8 +2842,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(report));
     expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
     expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 repo locale bundle coverage", async () => {
@@ -2849,12 +2862,13 @@ describe("Phase scaffold authority boundaries", () => {
       missingRequiredLocales: [],
       duplicateCatalogLocales: [],
     });
-    expect(report.requiredLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
-    expect(report.catalogLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect([...report.requiredLocales].sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect([...report.catalogLocales].sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
     expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
     expect(report.checks).toContain("locale_catalogs_validated");
     expect(report.checks).toContain("bundle_base_catalog_complete");
     expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(report));
     for (const localeReport of report.localeReports) {
       expect(localeReport.blockers).toEqual([]);
       expect(localeReport.missingKeys).toEqual([]);
@@ -2870,6 +2884,13 @@ describe("Phase scaffold authority boundaries", () => {
       catalogRefs: bundle.catalogRefs.filter((ref) => ref.locale !== "fr_FR"),
     });
     expect(missingLocaleReport.status).toBe("blocked");
+    expect(missingLocaleReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(missingLocaleReport));
+    expect(
+      computePhase21RepoLocaleBundleReportHash({
+        ...missingLocaleReport,
+        blockers: [...missingLocaleReport.blockers, "tampered_phase21_locale_bundle_claim"],
+      }),
+    ).not.toBe(missingLocaleReport.reportHash);
     expect(missingLocaleReport.blockers).toContain("bundle_missing_required_locales");
     expect(missingLocaleReport.missingRequiredLocales).toContain("fr_FR");
 
@@ -2878,6 +2899,7 @@ describe("Phase scaffold authority boundaries", () => {
       fallbackPolicy: { ...bundle.fallbackPolicy, clientCanSettleLocale: true },
     });
     expect(unsafePolicyReport.status).toBe("blocked");
+    expect(unsafePolicyReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(unsafePolicyReport));
     expect(unsafePolicyReport.blockers).toContain("bundle_policy_allows_client_settlement");
 
     const baseCatalogText = readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8");
@@ -2894,6 +2916,7 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(missingKeyReport.status).toBe("blocked");
+    expect(missingKeyReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(missingKeyReport));
     expect(missingKeyReport.blockers).toContain("locale_catalogs_invalid");
     expect(missingKeyReport.missingRequiredKeysByLocale.en_US).toContain("phase21.origin.halls.title");
   });
@@ -2906,9 +2929,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(report));
     expect(output.join("")).toContain("phase21.repo_locale_bundle_check.v1");
     expect(output.join("")).toContain("phase21_repo_locale_bundle_20260606");
     expect(output.join("")).toContain("fr_FR");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 device accessibility matrix coverage", () => {

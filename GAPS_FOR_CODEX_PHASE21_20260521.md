@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Localization Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 21 repo localization catalog and locale bundle validator reports for passed, blocked, and failed local paths.
+- Extended Vitest and Phase 21 static validation so localization catalog/bundle reports prove their self-hash and tampered blockers produce different hashes while preserving existing catalog and bundle hashes.
+- Remaining evidence gap after this pass: professional localization review, locale QA on real platform builds, screen-reader/certification review, platform/store approval, signed exports, and legal/privacy/security approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 11 RPG Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 11 progression edge, RPG balance, species readiness, PvP anti-farm XP, and economy/title settlement validator reports for passed, blocked, and failed local paths.

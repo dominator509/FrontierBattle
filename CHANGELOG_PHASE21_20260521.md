@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Localization Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 repo localization catalog and locale bundle validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked localization reports prove their self-hash and tampered blockers produce different hashes while preserving existing catalog/bundle hashes.
+- Preserved external evidence boundaries for professional localization review, locale QA on real platform builds, screen-reader/certification review, platform/store approval, signed exports, and legal/privacy/security approvals.
+
 ## 2026-06-19 - Phase 11 RPG Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 11 progression edge, RPG balance, species readiness, PvP anti-farm XP, and economy/title settlement validator reports.
 - Extended Vitest and Phase 21 static validation so passed and blocked Phase 11 RPG/economy reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/profile/case/handoff hashes.

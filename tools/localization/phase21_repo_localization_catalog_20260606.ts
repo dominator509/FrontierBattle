@@ -121,6 +121,7 @@ export interface Phase21RepoLocalizationCatalogReport {
   warnings: string[];
   checks: string[];
   catalogHash?: string;
+  reportHash: string;
 }
 
 export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequiredSurface[] = [
@@ -432,7 +433,7 @@ export function evaluatePhase21RepoLocalizationCatalog(
   }
 
   const status = blockers.length === 0 ? "passed" : "blocked";
-  return {
+  return finalizePhase21RepoLocalizationCatalogReport({
     schemaVersion: "phase21.repo_localization_catalog_check.v1",
     authority: "non_canonical_repo_localization_catalog_validator",
     canonicalAuthority: false,
@@ -457,6 +458,25 @@ export function evaluatePhase21RepoLocalizationCatalog(
     warnings,
     checks,
     catalogHash: stableHash(catalog),
+  });
+}
+
+export function computePhase21RepoLocalizationCatalogReportHash(
+  report:
+    | Phase21RepoLocalizationCatalogReport
+    | Omit<Phase21RepoLocalizationCatalogReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21RepoLocalizationCatalogReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21RepoLocalizationCatalogReport(
+  report: Omit<Phase21RepoLocalizationCatalogReport, "reportHash">,
+): Phase21RepoLocalizationCatalogReport {
+  return {
+    ...report,
+    reportHash: computePhase21RepoLocalizationCatalogReportHash(report),
   };
 }
 
@@ -485,7 +505,7 @@ export async function runPhase21RepoLocalizationCatalogCli(
     return report;
   } catch (error) {
     const discoveredExtraKeys = collectPhase21RepoLocalizationRequiredKeys(PHASE21_LOCALIZATION_REPO_CONTENT_FILES);
-    const report: Phase21RepoLocalizationCatalogReport = {
+    const report = finalizePhase21RepoLocalizationCatalogReport({
       schemaVersion: "phase21.repo_localization_catalog_check.v1",
       authority: "non_canonical_repo_localization_catalog_validator",
       canonicalAuthority: false,
@@ -506,7 +526,7 @@ export async function runPhase21RepoLocalizationCatalogCli(
       blockers: [`localization_catalog_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
