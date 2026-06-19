@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Admin Dashboard Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 18 local telemetry admin dashboard reports for ready, blocked, and failed local paths.
+- Extended Vitest plus Phase 18/21 static validation so admin dashboard reports prove their self-hash and tampered blockers produce different hashes while preserving existing dashboard, symbol artifact, source-map, privacy queue, raw-message suppression, and non-production authority checks.
+- Remaining evidence gap after this pass: hosted production admin UI, deployed telemetry ingest/storage, production identity/role provider, real symbol upload and symbolication, live privacy request transaction log, retention job execution, legal/privacy/security approval, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 18 crash symbol evidence and crash family matrix validator reports for passed, blocked, and failed local paths.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 18 Admin Dashboard Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 local telemetry admin dashboard reports.
+- Extended Vitest plus Phase 18/21 static validation so ready and blocked admin dashboard reports prove their self-hash and tampered blockers produce different hashes while preserving existing dashboard, symbol, privacy queue, raw-message suppression, and non-production authority checks.
+- Preserved external boundaries for hosted production admin UI, deployed telemetry ingest/storage, production identity/role provider, real symbol upload and symbolication, live privacy request transaction log, retention execution, legal/privacy/security approval, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 18 Telemetry Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 18 crash symbol evidence and crash family matrix validator reports.
 - Extended Vitest and Phase 21 static validation so passed and blocked telemetry reports prove their self-hash and tampered blockers produce different hashes while preserving existing telemetry context, symbol/source-map, bundle, case, and matrix hashes.

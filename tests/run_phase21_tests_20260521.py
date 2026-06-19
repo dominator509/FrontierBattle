@@ -2216,6 +2216,8 @@ for term in [
     'admin_dashboard_report_raw_messages_suppressed',
     'hosted_production_admin_ui',
     'real_symbol_upload_and_symbolication',
+    'computePhase18AdminDashboardCliReportHash',
+    'reportHash',
 ]:
     assert term in admin_dashboard_cli, f'Phase 18 admin dashboard CLI missing term: {term}'
 

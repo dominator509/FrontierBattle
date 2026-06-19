@@ -111,6 +111,8 @@ for marker in [
     "admin_dashboard_report_raw_messages_suppressed",
     "hosted_production_admin_ui",
     "real_symbol_upload_and_symbolication",
+    "computePhase18AdminDashboardCliReportHash",
+    "reportHash",
 ]:
     assert marker in admin_dashboard_cli, f"telemetry admin dashboard CLI missing marker {marker}"
 

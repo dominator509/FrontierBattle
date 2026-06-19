@@ -280,6 +280,7 @@ import {
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import {
   buildPhase18AdminDashboardCliReport,
+  computePhase18AdminDashboardCliReportHash,
   parsePhase18AdminDashboardFixture,
   runPhase18AdminDashboardCli,
   type Phase18AdminDashboardFixture,
@@ -16204,6 +16205,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("admin_dashboard_symbol_artifacts_ready");
     expect(report.dashboardHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
     expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
     expect(report.externalEvidenceRequired).toContain("real_symbol_upload_and_symbolication");
   });
@@ -16228,7 +16230,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18AdminDashboardCliReport(tampered);
 
     expect(report.status).toBe("blocked");
-    expect(report.reportHash).toBeUndefined();
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
+    expect(
+      computePhase18AdminDashboardCliReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.dashboardView.symbolCoverage.ready).toBe(false);
     expect(report.dashboardView.symbolCoverage.invalidArtifacts).toContain(
       "0.0.0-phase21:windows-dev:artifact_hash_mismatch",
@@ -16268,7 +16276,7 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18AdminDashboardCliReport(unsafe);
 
     expect(report.status).toBe("blocked");
-    expect(report.reportHash).toBeUndefined();
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
     expect(report.rawMessagesVisible).toBe(false);
     expect(report.blockers).toContain("admin_dashboard_public_role_forbidden");
     expect(report.blockers).toContain("admin_dashboard_raw_messages_forbidden");
@@ -16298,8 +16306,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_admin_review");
+      expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
       expect(persisted).toContain("phase18.admin_dashboard_report.v1");
       expect(persisted).toContain("non_canonical_local_telemetry_admin_dashboard_report");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("rawMessagesVisible");
       expect(persisted).not.toContain("Network desync during reconnect");
       expect(persisted).not.toContain("\"message\"");
