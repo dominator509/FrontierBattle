@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 21 Godot Export Readiness Report Self-Hash Binding
+
+- Added deterministic `reportHash` binding to `tools/release/phase21_godot_export_readiness_20260525.ts` reports and exported `computePhase21GodotExportReadinessReportHash` so Godot export readiness evidence is tamper-evident.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so passed and failed Godot export readiness reports prove their self-hash and tampered checks produce a different hash.
+- Remaining evidence gap after this pass: actual signed/platform exports, production signing credentials, notarization/store review, real device/browser smoke, final release approval, and legal/security/privacy/platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 Signed Artifact Evidence Gate Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding to `tools/release/phase21_signed_artifact_evidence_gate_20260526.ts` readiness reports and exported `computePhase21SignedArtifactEvidenceReportHash` so signed-artifact review evidence is tamper-evident.

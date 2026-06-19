@@ -411,6 +411,7 @@ import {
 } from "../tools/production-evidence/phase21_external_evidence_operator_checklist_20260606";
 import {
   collectPhase21GodotProjectFiles,
+  computePhase21GodotExportReadinessReportHash,
   evaluatePhase21GodotExportReadiness,
   isPhase21GodotExportReadinessCanonicalAuthority,
 } from "../tools/release/phase21_godot_export_readiness_20260525";
@@ -17779,6 +17780,13 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       blockers: [],
     });
+    expect(report.reportHash).toBe(computePhase21GodotExportReadinessReportHash(report));
+    expect(
+      computePhase21GodotExportReadinessReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_export_readiness_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual([
       "godot_export_presets_parsed",
       "godot_export_expected_platforms_present",
@@ -17816,6 +17824,7 @@ keystore/release_password="not-empty"
     });
 
     expect(report.status).toBe("failed");
+    expect(report.reportHash).toBe(computePhase21GodotExportReadinessReportHash(report));
     expect(report.blockers).toContain("missing_export_platform:iOS");
     expect(report.blockers).toContain("missing_export_platform:Web");
     expect(report.blockers).toContain("export_profile_must_not_be_runnable:android_production_signed");

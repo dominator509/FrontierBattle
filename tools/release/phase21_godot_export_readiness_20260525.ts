@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
@@ -38,6 +39,7 @@ export interface Phase21GodotExportProfile {
 export interface Phase21GodotExportReadinessReport {
   schemaVersion: "phase21.godot_export_readiness.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "passed" | "failed";
   checks: string[];
   warnings: string[];
@@ -53,6 +55,14 @@ interface ParsedPreset {
 
 export function isPhase21GodotExportReadinessCanonicalAuthority(): boolean {
   return false;
+}
+
+export function computePhase21GodotExportReadinessReportHash(
+  report: Phase21GodotExportReadinessReport | Omit<Phase21GodotExportReadinessReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21GodotExportReadinessReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function collectPhase21GodotProjectFiles(rootPath: string): Phase21GodotProjectFile[] {
@@ -135,7 +145,7 @@ export function evaluatePhase21GodotExportReadiness(input: {
 
   if (profiles.length === EXPECTED_PLATFORMS.length) checks.push("godot_export_profile_count_matches_checklists");
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.godot_export_readiness.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "passed" : "failed",
@@ -143,7 +153,7 @@ export function evaluatePhase21GodotExportReadiness(input: {
     warnings,
     blockers,
     profiles,
-  };
+  });
 }
 
 function toProfile(preset: ParsedPreset): Phase21GodotExportProfile {
@@ -228,4 +238,27 @@ function isEmptyOrDisabledValue(value: string): boolean {
 
 function normalizePath(path: string): string {
   return path.replace(/\\/g, "/");
+}
+
+function finalizeReport(report: Omit<Phase21GodotExportReadinessReport, "reportHash">): Phase21GodotExportReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportReadinessReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

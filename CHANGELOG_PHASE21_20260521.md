@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 Godot Export Readiness Report Self-Hash Binding
+- Added deterministic `reportHash` binding to Godot export readiness reports.
+- Exported a Godot export readiness report hash helper and extended Vitest plus Phase 21 static validation so passed and failed reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for actual signed/platform exports, production signing credentials, notarization/store review, real device/browser smoke, final release approval, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 Signed Artifact Evidence Gate Report Self-Hash Binding
 - Added deterministic `reportHash` binding to signed-artifact evidence readiness reports.
 - Exported a signed-artifact evidence report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
