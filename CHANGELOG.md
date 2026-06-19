@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 21 Platform Export Execution Report Self-Hash Binding
+- Added deterministic `reportHash` binding to platform export execution readiness reports.
+- Exported a platform export execution report hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external boundaries for actual signed/platform exports, production signing credentials, notarization/store review, real device/browser smoke, release approval, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 Godot Export Readiness Report Self-Hash Binding
 - Added deterministic `reportHash` binding to Godot export readiness reports.
 - Exported a Godot export readiness report hash helper and added Vitest plus Phase 21 static coverage proving passed and failed reports self-hash correctly and tampered checks change the hash.

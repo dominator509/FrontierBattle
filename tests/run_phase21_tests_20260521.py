@@ -1072,6 +1072,17 @@ for term in [
 ]:
     assert term in godot_export_readiness_tool, f'Phase 21 Godot export readiness gate missing self-hash term: {term}'
 
+platform_export_execution_tool = (ROOT / 'tools/release/phase21_platform_export_execution_gate_20260526.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.platform_export_execution.v1',
+    'non_canonical_platform_export_execution_gate',
+    'reportHash',
+    'computePhase21PlatformExportExecutionReportHash',
+    'platform_exports_ready_for_review',
+    'platform_export_execution_gate_is_not_store_or_release_approval',
+]:
+    assert term in platform_export_execution_tool, f'Phase 21 platform export execution gate missing self-hash term: {term}'
+
 release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in release_export_manifest, 'Phase 21 release export manifest must require lowercase SHA-256 evidence'
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;' not in release_export_manifest, 'Phase 21 release export manifest must not accept uppercase SHA-256 evidence'

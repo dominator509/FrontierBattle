@@ -416,6 +416,7 @@ import {
   isPhase21GodotExportReadinessCanonicalAuthority,
 } from "../tools/release/phase21_godot_export_readiness_20260525";
 import {
+  computePhase21PlatformExportExecutionReportHash,
   evaluatePhase21PlatformExportExecutionReadiness,
   isPhase21PlatformExportExecutionCanonicalAuthority,
   type Phase21PlatformExportArtifact,
@@ -1130,16 +1131,27 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
     })),
     supportingArtifacts: [],
     webBundleStaticSmoke: [],
-    platformReview: {
-      schemaVersion: "phase21.platform_export_execution.v1",
-      authority: "non_canonical_platform_export_execution_gate",
-      status: "blocked",
-      checks: [],
-      blockers: [],
-      warnings: [],
-      requiredTargets: ["android", "ios", "windows", "macos", "linux", "web"],
-      canonicalAuthority: false,
-    },
+    platformReview: evaluatePhase21PlatformExportExecutionReadiness({
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactPath:
+          target === "web" ? "build/exports/web/index.html" : `build/exports/${target}/frontierbattle-${target}.artifact`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 2048 + index,
+        unsignedDevProfile: true,
+        executedExport: true,
+        smokeTestPassed: true,
+        signingEvidencePresent: false,
+        notarizationEvidencePresent: false,
+        platformPolicyReviewPresent: false,
+        secretsBundled: false,
+      })),
+      exportTemplatesInstalled: true,
+      releaseManifestUpdated: false,
+      artifactHashesRecorded: true,
+      deterministicReplaySmokePassed: true,
+      telemetryRedactionSmokePassed: true,
+    }),
     checks: [],
     blockers: [],
     warnings: [],
@@ -17879,6 +17891,7 @@ keystore/release_password="not-empty"
       status: "blocked",
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase21PlatformExportExecutionReportHash(report));
     expect(report.blockers).toContain("export_not_executed:android");
     expect(report.blockers).toContain("export_smoke_test_missing:android");
     expect(report.blockers).toContain("export_artifact_size_invalid:android");
@@ -17894,6 +17907,12 @@ keystore/release_password="not-empty"
     expect(report.blockers).toContain("platform_export_hashes_missing");
     expect(report.blockers).toContain("deterministic_replay_export_smoke_missing");
     expect(report.blockers).toContain("telemetry_redaction_export_smoke_missing");
+    expect(
+      computePhase21PlatformExportExecutionReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "export_not_executed:android"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 21 platform export execution only as export-review evidence", () => {
@@ -17922,6 +17941,7 @@ keystore/release_password="not-empty"
     });
 
     expect(report.status).toBe("ready_for_export_review");
+    expect(report.reportHash).toBe(computePhase21PlatformExportExecutionReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
     expect(report.requiredTargets).toEqual(targets);
