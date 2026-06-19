@@ -7,9 +7,10 @@ import {
   type Phase21SignedArtifactEvidenceInput,
   type Phase21SignedArtifactTarget,
 } from "./phase21_signed_artifact_evidence_gate_20260526";
-import type {
-  Phase21ReleaseExportManifest,
-  Phase21ReleaseExportTarget,
+import {
+  computePhase21ReleaseExportManifestHash,
+  type Phase21ReleaseExportManifest,
+  type Phase21ReleaseExportTarget,
 } from "./phase21_release_export_signing_20260531";
 
 export interface Phase21SignedArtifactSignatureMetadata {
@@ -118,6 +119,9 @@ export async function buildPhase21SignedArtifactEvidenceFromManifestReport(
     const manifest = parseManifest(manifestText);
     const metadata = parseMetadata(metadataText);
     const releaseManifestSha256 = sha256Text(manifestText);
+    const expectedManifestHash = computePhase21ReleaseExportManifestHash(manifest);
+    if (manifest.manifestHash !== expectedManifestHash) blockers.push("release_manifest_hash_mismatch");
+    else checks.push("release_manifest_hash_verified");
     const evidence = buildEvidenceFromManifest(manifest, metadata, releaseManifestSha256, blockers, checks);
     const readiness = evaluatePhase21SignedArtifactEvidenceReadiness(evidence);
     blockers.push(...readiness.blockers);

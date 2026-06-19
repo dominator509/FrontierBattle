@@ -1061,6 +1061,9 @@ for term in [
 
 signed_artifacts_from_manifest = (ROOT / 'tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605.ts').read_text(encoding='utf-8')
 for term in [
+    'computePhase21ReleaseExportManifestHash',
+    'release_manifest_hash_mismatch',
+    'release_manifest_hash_verified',
     'releaseEvidenceArtifacts: (manifest.releaseEvidenceArtifacts ?? [])',
     'non_canonical_signed_artifact_evidence_generator',
 ]:
