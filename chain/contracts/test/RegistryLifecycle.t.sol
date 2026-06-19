@@ -49,6 +49,39 @@ contract RegistryLifecycleTest is Test {
         assertTrue(universe.paused());
     }
 
+    function testFuzzInvalidAccessControlMutationDoesNotMutateAuthority(uint8 invalidMutationKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidMutationKind), 0, 4));
+        address beforeGovernance = universe.governance();
+        address beforeGuardian = universe.guardian();
+        bool beforePaused = universe.paused();
+
+        if (invalidKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            universe.transferGovernance(NEXT_GOVERNANCE);
+        } else if (invalidKind == 1) {
+            vm.expectRevert(UniverseAccess.ZeroAddress.selector);
+            universe.transferGovernance(address(0));
+        } else if (invalidKind == 2) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            universe.setGuardian(address(0x51AFE));
+        } else if (invalidKind == 3) {
+            vm.expectRevert(UniverseAccess.ZeroAddress.selector);
+            universe.setGuardian(address(0));
+        } else {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGuardianOrGovernance.selector);
+            universe.setPaused(true);
+        }
+
+        assertEq(universe.governance(), beforeGovernance);
+        assertEq(universe.guardian(), beforeGuardian);
+        assertEq(universe.paused(), beforePaused);
+    }
+
     function testGuardianPauseBlocksRegistryTitleAndProposalWrites() public {
         vm.prank(GUARDIAN);
         universe.setPaused(true);

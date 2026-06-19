@@ -1110,6 +1110,19 @@ for term in [
 
 registry_lifecycle_tests = (ROOT / 'chain/contracts/test/RegistryLifecycle.t.sol').read_text(encoding='utf-8')
 for term in [
+    'testFuzzInvalidAccessControlMutationDoesNotMutateAuthority',
+    'transferGovernance',
+    'setGuardian',
+    'setPaused',
+    'ZeroAddress',
+    'NotGuardianOrGovernance',
+    'assertEq(universe.governance(), beforeGovernance)',
+    'assertEq(universe.guardian(), beforeGuardian)',
+    'assertEq(universe.paused(), beforePaused)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle access-control atomicity test missing term: {term}'
+
+for term in [
     'testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState',
     'NotTitleOwner',
     'NotTransferable',
