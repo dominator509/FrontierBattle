@@ -79,6 +79,7 @@ export interface Phase18RetentionJobReport {
   blockers: string[];
   warnings: string[];
   externalEvidenceRequired: string[];
+  reportHash: string;
   retentionJobHash?: string;
 }
 
@@ -102,6 +103,14 @@ export function parsePhase18RetentionJobFixture(text: string): Phase18RetentionJ
   const parsed = JSON.parse(text) as Phase18RetentionJobFixture;
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("retention_job_fixture_not_object");
   return parsed;
+}
+
+export function computePhase18RetentionJobReportHash(
+  report: Phase18RetentionJobReport | Omit<Phase18RetentionJobReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18RetentionJobReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function buildPhase18RetentionJobReport(
@@ -218,10 +227,10 @@ export function buildPhase18RetentionJobReport(
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
 
-  return {
+  return finalizeReport({
     ...withoutHash,
     retentionJobHash: uniqueBlockers.length === 0 ? stableHash(withoutHash) : undefined,
-  };
+  });
 }
 
 export async function runPhase18RetentionJobCli(
@@ -315,7 +324,7 @@ function buildTombstone(action: Phase18RetentionJobAction, deletedAtUnix: number
 }
 
 function failedReport(fixturePath: string, message: string): Phase18RetentionJobReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase18.retention_job_report.v1",
     authority: "non_canonical_local_telemetry_retention_job",
     canonicalAuthority: false,
@@ -342,6 +351,13 @@ function failedReport(fixturePath: string, message: string): Phase18RetentionJob
     blockers: [`retention_job_failed:${message}`],
     warnings: [],
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
+  });
+}
+
+function finalizeReport(report: Omit<Phase18RetentionJobReport, "reportHash">): Phase18RetentionJobReport {
+  return {
+    ...report,
+    reportHash: computePhase18RetentionJobReportHash(report),
   };
 }
 

@@ -317,6 +317,7 @@ import {
 } from "../telemetry/backend/phase18_privacy_request_operation_cli_20260608";
 import {
   buildPhase18RetentionJobReport,
+  computePhase18RetentionJobReportHash,
   parsePhase18RetentionJobFixture,
   runPhase18RetentionJobCli,
   type Phase18RetentionJobFixture,
@@ -324,11 +325,13 @@ import {
 import {
   buildPhase18ScreenshotPermissionReport,
   computePhase18ScreenshotAttachmentMetadataHash,
+  computePhase18ScreenshotPermissionReportHash,
   parsePhase18ScreenshotPermissionFixture,
   runPhase18ScreenshotPermissionCli,
   type Phase18ScreenshotPermissionFixture,
 } from "../telemetry/backend/phase18_screenshot_permission_cli_20260608";
 import {
+  computePhase18TelemetryRestoreDrillReportHash,
   evaluatePhase18TelemetryRestoreDrill,
   parsePhase18TelemetryRestoreFixture,
   runPhase18TelemetryRestoreDrillCli,
@@ -16620,6 +16623,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("retention_job_grouped_expiration_candidates_built");
     expect(report.checks).toContain("retention_job_tombstones_built");
     expect(report.checks).toContain("retention_job_no_live_storage_mutation");
+    expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
     expect(report.retentionJobHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("live_retention_job_execution_log");
     expect(report.externalEvidenceRequired).toContain("production_scheduler_worker_identity");
@@ -16653,7 +16657,14 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18RetentionJobReport(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
     expect(report.retentionJobHash).toBeUndefined();
+    expect(
+      computePhase18RetentionJobReportHash({
+        ...report,
+        blockers: [...report.blockers, "retention_job_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("retention_job_policy_missing_retention_job");
     expect(report.blockers).toContain("retention_job_policy_allows_production_deletion");
     expect(report.blockers).toContain("retention_job_policy_allows_live_storage_mutation");
@@ -16682,8 +16693,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_retention_review");
+      expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
       expect(persisted).toContain("phase18.retention_job_report.v1");
       expect(persisted).toContain("non_canonical_local_telemetry_retention_job");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("retention_job_tombstones_built");
       expect(persisted).not.toContain("Old raw report");
       expect(persisted).not.toContain("\"message\"");
@@ -16728,6 +16741,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("screenshot_permission_no_live_capture");
     expect(report.checks).toContain("screenshot_permission_no_raw_image_storage");
     expect(report.checks).toContain("screenshot_permission_privacy_triage_bound");
+    expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
     expect(report.screenshotPermissionHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("real_platform_screenshot_permission_api");
     expect(JSON.stringify(report)).not.toContain("imageBytes");
@@ -16764,7 +16778,14 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18ScreenshotPermissionReport(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
     expect(report.screenshotPermissionHash).toBeUndefined();
+    expect(
+      computePhase18ScreenshotPermissionReportHash({
+        ...report,
+        blockers: [...report.blockers, "screenshot_permission_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("screenshot_permission_explicit_consent_not_required");
     expect(report.blockers).toContain("screenshot_permission_platform_permission_not_required");
     expect(report.blockers).toContain("screenshot_permission_policy_allows_live_capture");
@@ -16815,8 +16836,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_screenshot_permission_review");
+      expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
       expect(persisted).toContain("phase18.screenshot_permission_report.v1");
       expect(persisted).toContain("non_canonical_local_screenshot_permission_evidence");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("screenshot_permission_metadata_only_report");
       expect(persisted).not.toContain("imageBytesPresent");
       expect(persisted).not.toContain("\"message\"");
@@ -16857,6 +16880,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(report));
     expect(report.checks).toContain("telemetry_restore_context_manifest_hashes_verified");
     expect(report.checks).toContain("telemetry_restore_records_accepted");
     expect(report.checks).toContain("telemetry_restore_developer_export_rebuilt");
@@ -16874,7 +16898,9 @@ describe("Phase scaffold authority boundaries", () => {
       });
       const rendered = await readFile(outPath, "utf8");
       expect(cliReport.status).toBe("passed");
+      expect(cliReport.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(cliReport));
       expect(rendered).toContain("phase18.telemetry_restore_drill_report.v1");
+      expect(rendered).toContain("reportHash");
       expect(rendered).toContain("telemetry_restore_privacy_queue_rebuilt");
       expect(rendered).not.toContain("Restored reconnect desync report");
     } finally {
@@ -16907,11 +16933,18 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase18TelemetryRestoreDrill(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(report));
     expect(report.blockers).toContain("telemetry_restore_privacy_request_queue_missing");
     expect(report.blockers).toContain("telemetry_restore_duplicate_report_ids");
     expect(report.blockers).toContain("telemetry_restore_sensitive_marker_detected:[REDACTED_SECRET_MARKER]");
     expect(report.blockers).toContain("telemetry_restore_privacy_queue_not_rebuilt");
     expect(report.restoreDrillHash).toBeUndefined();
+    expect(
+      computePhase18TelemetryRestoreDrillReportHash({
+        ...report,
+        blockers: [...report.blockers, "telemetry_restore_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(JSON.stringify(report)).not.toContain(unsafeMarker);
 
     const contextHashDrift = evaluatePhase18TelemetryRestoreDrill({

@@ -2266,6 +2266,8 @@ for term in [
     'retention_job_grouped_expiration_candidates_built',
     'retention_job_tombstones_built',
     'production_telemetry_store_required_for_live_retention_execution',
+    'computePhase18RetentionJobReportHash',
+    'reportHash',
 ]:
     assert term in retention_job_cli, f'Phase 18 retention job CLI missing term: {term}'
 
@@ -2290,6 +2292,8 @@ for term in [
     'computePhase18ScreenshotAttachmentMetadataHash',
     'attachment_content_hash_mismatch',
     'real_platform_screenshot_permission_api_required_for_release',
+    'computePhase18ScreenshotPermissionReportHash',
+    'reportHash',
 ]:
     assert term in screenshot_permission_cli, f'Phase 18 screenshot permission CLI missing term: {term}'
 
@@ -2322,6 +2326,8 @@ for term in [
     'telemetry_restore_record_context_hash',
     'telemetry_restore_sensitive_marker_detected',
     'production_telemetry_store_required_for_live_restore',
+    'computePhase18TelemetryRestoreDrillReportHash',
+    'reportHash',
 ]:
     assert term in restore_drill_cli, f'Phase 18 telemetry restore drill missing term: {term}'
 

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 18 Retention/Screenshot/Restore Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 retention job, screenshot permission, and telemetry restore drill reports.
+- Extended Vitest plus Phase 18/21 static validation so ready/passed and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving success-only retention, screenshot permission, restore drill, attachment metadata, no-live-capture, no-live-delete, restore, and privacy queue hashes/checks.
+- Preserved external evidence boundaries for deployed telemetry store, real retention scheduler execution, platform screenshot permission APIs, production attachment redaction review, live restore logs, production backup/restore approval, legal/security/privacy approval, hosted admin UI, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 18 Privacy Request Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 18 privacy request readiness and privacy request operation reports.
 - Extended Vitest plus Phase 18/21 static validation so ready and blocked privacy request reports prove their self-hash and tampered blockers produce different hashes while preserving existing success-only request/operation hashes, context-hash, redaction, no-live-operation, export, and deletion tombstone checks.

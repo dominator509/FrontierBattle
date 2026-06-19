@@ -104,6 +104,7 @@ export interface Phase18ScreenshotPermissionReport {
   blockers: string[];
   warnings: string[];
   externalEvidenceRequired: string[];
+  reportHash: string;
   screenshotPermissionHash?: string;
 }
 
@@ -128,6 +129,14 @@ export function computePhase18ScreenshotAttachmentMetadataHash(
 ): string {
   const { contentHash: _contentHash, ...unsignedAttachment } = attachment;
   return stableHash(unsignedAttachment);
+}
+
+export function computePhase18ScreenshotPermissionReportHash(
+  report: Phase18ScreenshotPermissionReport | Omit<Phase18ScreenshotPermissionReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18ScreenshotPermissionReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function parsePhase18ScreenshotPermissionFixture(text: string): Phase18ScreenshotPermissionFixture {
@@ -219,10 +228,10 @@ export function buildPhase18ScreenshotPermissionReport(
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
 
-  return {
+  return finalizeReport({
     ...withoutHash,
     screenshotPermissionHash: uniqueBlockers.length === 0 ? stableHash(withoutHash) : undefined,
-  };
+  });
 }
 
 export async function runPhase18ScreenshotPermissionCli(
@@ -428,7 +437,7 @@ function assertExpectedIds(
 }
 
 function failedReport(fixturePath: string, message: string): Phase18ScreenshotPermissionReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase18.screenshot_permission_report.v1",
     authority: "non_canonical_local_screenshot_permission_evidence",
     canonicalAuthority: false,
@@ -448,6 +457,13 @@ function failedReport(fixturePath: string, message: string): Phase18ScreenshotPe
     blockers: [`screenshot_permission_failed:${message}`],
     warnings: [],
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
+  });
+}
+
+function finalizeReport(report: Omit<Phase18ScreenshotPermissionReport, "reportHash">): Phase18ScreenshotPermissionReport {
+  return {
+    ...report,
+    reportHash: computePhase18ScreenshotPermissionReportHash(report),
   };
 }
 

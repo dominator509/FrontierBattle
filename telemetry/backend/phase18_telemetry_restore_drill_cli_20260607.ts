@@ -52,6 +52,7 @@ export interface Phase18TelemetryRestoreDrillReport {
   developerExportEntryCount: number;
   restoredReportIds: string[];
   privacyRequestTicketIds: string[];
+  reportHash: string;
   restoreDrillHash?: string;
   checks: string[];
   blockers: string[];
@@ -62,6 +63,14 @@ export function parsePhase18TelemetryRestoreFixture(text: string): Phase18Teleme
   const parsed = JSON.parse(text) as Phase18TelemetryRestoreFixture;
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("telemetry_restore_json_not_object");
   return parsed;
+}
+
+export function computePhase18TelemetryRestoreDrillReportHash(
+  report: Phase18TelemetryRestoreDrillReport | Omit<Phase18TelemetryRestoreDrillReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18TelemetryRestoreDrillReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase18TelemetryRestoreDrill(
@@ -156,7 +165,8 @@ export function evaluatePhase18TelemetryRestoreDrill(
   const uniqueBlockers = [...new Set(blockers)].sort();
   const uniqueChecks = [...new Set(checks)].sort();
   const uniqueWarnings = [...new Set(warnings)].sort();
-  return {
+  const sortedPrivacyRequestTicketIds = privacyRequestTicketIds.sort();
+  return finalizeReport({
     schemaVersion: "phase18.telemetry_restore_drill_report.v1",
     authority: "non_canonical_telemetry_restore_drill",
     canonicalAuthority: false,
@@ -169,15 +179,15 @@ export function evaluatePhase18TelemetryRestoreDrill(
     privacyRequestCount: (fixture.privacyRequests ?? []).length,
     developerExportEntryCount,
     restoredReportIds,
-    privacyRequestTicketIds: privacyRequestTicketIds.sort(),
+    privacyRequestTicketIds: sortedPrivacyRequestTicketIds,
     restoreDrillHash:
       uniqueBlockers.length === 0
-        ? stableHash({ restoredReportIds, privacyRequestTicketIds: privacyRequestTicketIds.sort(), developerExportEntryCount })
+        ? stableHash({ restoredReportIds, privacyRequestTicketIds: sortedPrivacyRequestTicketIds, developerExportEntryCount })
         : undefined,
     checks: uniqueChecks,
     blockers: uniqueBlockers,
     warnings: uniqueWarnings,
-  };
+  });
 }
 
 export async function runPhase18TelemetryRestoreDrillCli(
@@ -205,7 +215,7 @@ export async function runPhase18TelemetryRestoreDrillCli(
     if (report.status !== "passed") stderr(`Phase 18 telemetry restore drill ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase18TelemetryRestoreDrillReport = {
+    const report = finalizeReport({
       schemaVersion: "phase18.telemetry_restore_drill_report.v1",
       authority: "non_canonical_telemetry_restore_drill",
       canonicalAuthority: false,
@@ -222,7 +232,7 @@ export async function runPhase18TelemetryRestoreDrillCli(
       checks: [],
       blockers: [`telemetry_restore_drill_failed:${messageFromError(error)}`],
       warnings: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -251,6 +261,15 @@ function parseArgs(argv: string[]): { fixturePath?: string; outPath?: string; pr
     }
   }
   return parsed;
+}
+
+function finalizeReport(
+  report: Omit<Phase18TelemetryRestoreDrillReport, "reportHash">,
+): Phase18TelemetryRestoreDrillReport {
+  return {
+    ...report,
+    reportHash: computePhase18TelemetryRestoreDrillReportHash(report),
+  };
 }
 
 function stableHash(value: unknown): string {

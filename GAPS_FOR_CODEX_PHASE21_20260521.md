@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Retention/Screenshot/Restore Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 18 retention job, screenshot permission, and telemetry restore drill reports for ready/passed, blocked, and failed local paths.
+- Extended Vitest plus Phase 18/21 static validation so retention, screenshot permission, and restore drill reports prove their self-hash and tampered blockers produce different hashes while preserving existing success-only `retentionJobHash`, `screenshotPermissionHash`, `restoreDrillHash`, attachment metadata hashes, no-live-capture, no-live-delete, restore, and privacy queue checks.
+- Remaining evidence gap after this pass: deployed telemetry store, real retention scheduler execution, real platform screenshot permission APIs, production attachment redaction review, live restore logs, production backup/restore approval, legal/security/privacy approval, hosted admin UI, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Privacy Request Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 18 privacy request readiness and privacy request operation reports for ready, blocked, and failed local paths.

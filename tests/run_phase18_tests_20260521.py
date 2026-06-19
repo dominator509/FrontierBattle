@@ -134,6 +134,8 @@ for marker in [
     "retention_job_grouped_expiration_candidates_built",
     "retention_job_tombstones_built",
     "production_telemetry_store_required_for_live_retention_execution",
+    "computePhase18RetentionJobReportHash",
+    "reportHash",
 ]:
     assert marker in retention_job_cli, f"telemetry retention job CLI missing marker {marker}"
 
@@ -158,6 +160,8 @@ for marker in [
     "computePhase18ScreenshotAttachmentMetadataHash",
     "attachment_content_hash_mismatch",
     "real_platform_screenshot_permission_api_required_for_release",
+    "computePhase18ScreenshotPermissionReportHash",
+    "reportHash",
 ]:
     assert marker in screenshot_permission_cli, f"telemetry screenshot permission CLI missing marker {marker}"
 
@@ -310,6 +314,8 @@ for marker in [
     "telemetry_restore_record_context_hash",
     "telemetry_restore_sensitive_marker_detected",
     "production_telemetry_store_required_for_live_restore",
+    "computePhase18TelemetryRestoreDrillReportHash",
+    "reportHash",
 ]:
     assert marker in restore_drill, f"telemetry restore drill missing marker {marker}"
 
