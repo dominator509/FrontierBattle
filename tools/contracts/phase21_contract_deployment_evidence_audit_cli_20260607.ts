@@ -1,7 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import type { Phase21BaseSepoliaDeploymentArtifact } from "./phase21_base_sepolia_deployment_artifact_20260531";
+import {
+  computePhase21BaseSepoliaDeploymentArtifactHash,
+  type Phase21BaseSepoliaDeploymentArtifact,
+} from "./phase21_base_sepolia_deployment_artifact_20260531";
 import type { Phase21BaseSepoliaPostDeployReport } from "./phase21_base_sepolia_post_deploy_check_20260531";
 import type { Phase21BaseSepoliaSourceVerificationReport } from "./phase21_base_sepolia_source_verification_cli_20260531";
 
@@ -123,6 +126,12 @@ export function evaluatePhase21ContractDeploymentEvidenceAudit(
   else blockers.push("post_deploy_report_not_passed");
   if (sourceVerification.status === "verified") checks.push("source_verification_report_verified");
   else blockers.push("source_verification_report_not_verified");
+
+  if (artifact.artifactHash === computePhase21BaseSepoliaDeploymentArtifactHash(artifact)) {
+    checks.push("deployment_artifact_hash_verified");
+  } else {
+    blockers.push("deployment_artifact_hash_mismatch");
+  }
 
   if (artifact.chainId === BASE_SEPOLIA_CHAIN_ID && postDeploy.chainId === BASE_SEPOLIA_CHAIN_ID && sourceVerification.chainId === BASE_SEPOLIA_CHAIN_ID) {
     checks.push("base_sepolia_chain_id_consistent");

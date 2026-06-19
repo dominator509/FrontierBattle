@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-18 Phase 21 Deployment Artifact Self-Hash Binding
+
+- Tightened `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts` so contract deployment evidence audits recompute the Base Sepolia deployment artifact payload hash before trusting report-level `deploymentArtifactHash` bindings.
+- Exported `computePhase21BaseSepoliaDeploymentArtifactHash` from `tools/contracts/phase21_base_sepolia_deployment_artifact_20260531.ts` and extended `tests/phase_scaffold.test.ts` plus `tests/run_phase21_tests_20260521.py` so forged artifact hashes block audits even when post-deploy and source-verification reports are updated to match the forged value.
+- Remaining evidence gap after this pass: formal external audit, production key custody, real mainnet/release approval, governance/timelock review, formal gas review, and any future production deployment promotion remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-18 Phase 21 Platform Promotion Manifest Hash Binding
 
 - Tightened `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` so platform promotion evidence recomputes the release manifest payload hash before treating manifest/export/signature/public-verification evidence as locally bound.

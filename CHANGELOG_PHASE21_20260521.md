@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-18 - Phase 21 Deployment Artifact Self-Hash Binding
+- Tightened contract deployment evidence audits so the Base Sepolia deployment artifact self-hash is recomputed before post-deploy and source-verification report hash bindings are trusted.
+- Exported the deployment artifact hash helper and extended Vitest plus Phase 21 static validation so forged artifact hashes block audits even when downstream reports are updated to match the forged value.
+- Preserved external evidence boundaries for formal audit, production key custody, mainnet/release approval, governance/timelock review, formal gas review, and production deployment promotion.
+
 ## 2026-06-18 - Phase 21 Platform Promotion Manifest Hash Binding
 - Tightened Godot platform promotion evidence so release manifest payload hashes are recomputed before manifest, export, signature, and public-verification evidence is reported as locally bound.
 - Extended Vitest plus Phase 21 static validation so otherwise valid promotion evidence blocks when the embedded release `manifestHash` is stale or forged.

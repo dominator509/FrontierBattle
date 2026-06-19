@@ -819,6 +819,8 @@ contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_d
 for term in [
     'phase21.contract_deployment_evidence_audit.v1',
     'non_canonical_contract_deployment_evidence_audit',
+    'computePhase21BaseSepoliaDeploymentArtifactHash',
+    'deployment_artifact_hash_verified',
     'deployment_artifact_hash_bound_to_reports',
     'base_sepolia_chain_id_consistent',
     'all_contracts_source_verified',

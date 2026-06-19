@@ -338,6 +338,7 @@ import {
 } from "../tools/contracts/phase21_contract_gas_review_package_cli_20260601";
 import {
   buildPhase21BaseSepoliaDeploymentArtifact,
+  computePhase21BaseSepoliaDeploymentArtifactHash,
   runPhase21BaseSepoliaDeploymentArtifactCli,
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
@@ -21856,6 +21857,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(audit.checks).toEqual(
       expect.arrayContaining([
         "deployment_artifact_hash_bound_to_reports",
+        "deployment_artifact_hash_verified",
         "all_contracts_source_verified",
         "all_contracts_observed_post_deploy",
         "reports_do_not_claim_canonical_authority",
@@ -21864,6 +21866,62 @@ export_path="../../../../build/exports/production/index.html"
     );
     expect(audit.warnings).toContain("contract_deployment_evidence_audit_is_base_sepolia_testnet_evidence_only");
     expect(JSON.stringify(audit)).not.toContain("basescan-secret");
+  });
+
+  it("blocks Phase 21 contract deployment evidence audits when deployment artifact self-hash is stale", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "4".repeat(64),
+      buildRef: "phase21-contract-evidence-audit-stale-artifact-hash",
+      generatedAtIso: "2026-06-07T00:00:00.000Z",
+    });
+    const forgedArtifact = {
+      ...artifact,
+      artifactHash: "sha256:" + "0".repeat(64),
+    };
+    const postDeploy = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://base-sepolia.example/rpc",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+    const sourceVerification = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async (_command, args) => ({ stdout: `Pass - Verified ${args[1]}\n`, stderr: "" }),
+    });
+    const forgedPostDeploy = { ...postDeploy, deploymentArtifactHash: forgedArtifact.artifactHash };
+    const forgedSourceVerification = {
+      ...sourceVerification,
+      deploymentArtifactHash: forgedArtifact.artifactHash,
+    };
+
+    const audit = evaluatePhase21ContractDeploymentEvidenceAudit({
+      deploymentArtifact: forgedArtifact,
+      postDeployReport: forgedPostDeploy,
+      sourceVerificationReport: forgedSourceVerification,
+    });
+
+    expect(computePhase21BaseSepoliaDeploymentArtifactHash(forgedArtifact)).toBe(artifact.artifactHash);
+    expect(audit.status).toBe("failed");
+    expect(audit.auditHash).toBeUndefined();
+    expect(audit.blockers).toContain("deployment_artifact_hash_mismatch");
+    expect(audit.checks).not.toContain("deployment_artifact_hash_verified");
   });
 
   it("blocks Phase 21 contract deployment evidence audits when report hashes or wiring drift", async () => {

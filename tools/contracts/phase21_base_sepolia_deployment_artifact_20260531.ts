@@ -153,8 +153,15 @@ export function buildPhase21BaseSepoliaDeploymentArtifact(
   };
   return {
     ...artifactWithoutHash,
-    artifactHash: sha256Hash(artifactWithoutHash),
+    artifactHash: computePhase21BaseSepoliaDeploymentArtifactHash(artifactWithoutHash),
   };
+}
+
+export function computePhase21BaseSepoliaDeploymentArtifactHash(
+  artifact: Phase21BaseSepoliaDeploymentArtifact | Omit<Phase21BaseSepoliaDeploymentArtifact, "artifactHash">,
+): string {
+  const { artifactHash: _artifactHash, ...payload } = artifact as Phase21BaseSepoliaDeploymentArtifact;
+  return sha256Hash(payload);
 }
 
 function buildSourceVerificationPlan(
