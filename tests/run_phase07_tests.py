@@ -114,6 +114,17 @@ for term in [
     assert term in settlement_tests, f"SettlementRegistry tests missing invalid-delta atomicity term {term}"
 
 for term in [
+    "testFuzzBalanceDeltaUnderflowDoesNotMutateSettlementState",
+    "BalanceDeltaUnderflow",
+    "attemptedDebit",
+    "assertFalse(settlements.settlementExists(badSettlementId))",
+    "assertFalse(settlements.sessionSettled(badInput.sessionId))",
+    "assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)",
+    "_assertSettlementRecordUnchanged",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing underflow atomicity term {term}"
+
+for term in [
     "testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState",
     "NotSettlementOperatorOrGovernance",
     "NotTransferable",

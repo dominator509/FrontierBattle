@@ -579,6 +579,63 @@ contract SettlementRegistryTest is Test {
         settlements.getSettlement(badSettlementId);
     }
 
+    function testFuzzBalanceDeltaUnderflowDoesNotMutateSettlementState(
+        uint96 startingCreditRaw,
+        uint96 debitOverageRaw
+    )
+        public
+    {
+        uint256 startingCredit = bound(uint256(startingCreditRaw), 1, 1_000_000);
+        uint256 debitOverage = bound(uint256(debitOverageRaw), 1, 1_000_000);
+        uint256 attemptedDebit = startingCredit + debitOverage;
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 startingCreditAmount = int256(startingCredit);
+        bytes32 recordedSettlementId = _recordValidatorSettlement(
+            _singleCreditDelta(ALICE, startingCreditAmount, "atomic-underflow-starting-credit"),
+            new uint256[](1),
+            "atomic-underflow-starting-credit"
+        );
+        CanonicalTypes.SettlementRecord memory beforeRecord =
+            settlements.getSettlement(recordedSettlementId);
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 attemptedDebitAmount = int256(attemptedDebit);
+        CanonicalTypes.BalanceDelta[] memory badDeltas =
+            _singleCreditDelta(ALICE, -attemptedDebitAmount, "atomic-underflow-debit");
+        SettlementRegistry.SettlementInput memory badInput =
+            _input(keccak256("unreachable-underflow-root"), "atomic-underflow");
+        badInput.sessionId =
+            keccak256(abi.encode("atomic-underflow-session", startingCredit, attemptedDebit));
+        bytes32 badSettlementId = settlements.computeSettlementId(badInput);
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                SettlementRegistry.BalanceDeltaUnderflow.selector,
+                ALICE,
+                CREDIT_ASSET,
+                startingCredit,
+                attemptedDebit
+            )
+        );
+        settlements.recordSettlement(badInput, badDeltas);
+
+        assertTrue(settlements.settlementExists(recordedSettlementId));
+        assertTrue(settlements.sessionSettled(beforeRecord.sessionId));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, ALICE));
+        assertTrue(settlements.isSettlementParticipant(recordedSettlementId, BOB));
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(recordedSettlementId));
+        assertFalse(settlements.settlementExists(badSettlementId));
+        assertFalse(settlements.sessionSettled(badInput.sessionId));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE));
+        assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 0);
+    }
+
     function testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState(
         uint96 startingCreditRaw,
         uint8 invalidDeltaKind
