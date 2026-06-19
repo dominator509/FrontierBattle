@@ -156,6 +156,34 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     reviewCategory: "proposal_status",
   },
   {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    functionName: "submitProposal",
+    expectedModifiers: ["whenNotPaused"],
+    reviewCategory: "phase13_proposal_submission",
+  },
+  {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    functionName: "markStatus",
+    expectedModifiers: ["onlyGovernance"],
+    reviewCategory: "phase13_proposal_status",
+  },
+  {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    functionName: "scheduleTimelock",
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    reviewCategory: "phase13_proposal_timelock",
+  },
+  {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    functionName: "activate",
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    reviewCategory: "phase13_proposal_activation",
+  },
+  {
     contractName: "SettlementRegistry",
     sourcePath: "SettlementRegistry.sol",
     functionName: "setValidator",
@@ -206,7 +234,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
   },
 ] as const;
 
-const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "transferTitle"]);
+const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "submitProposal", "transferTitle"]);
 const PRIVILEGED_MODIFIERS = [
   "onlyGovernance",
   "onlyGuardianOrGovernance",

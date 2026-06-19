@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Governance Executor And Timelock Hardening
+
+- Hardened the Phase 13 governance proposal registry scaffold with shared bootstrap governance/guardian access control, pause guards, and timelock-expiry enforcement before activation.
+- Added Foundry fuzz coverage, Phase 13/21 validation markers, and Phase 21 access-control review coverage while keeping audited Governor/Timelock design, external audit, production key custody, on-chain activation, signed exports, and release approval external.
+
 ## 2026-06-19 - Proposal Paused-Create Invariant Coverage
 
 - Extended the governance proposal invariant handler with a paused-create adversary path so successful proposal creation while paused is treated as unauthorized mutation.

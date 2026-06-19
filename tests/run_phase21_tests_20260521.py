@@ -980,6 +980,9 @@ for term in [
     'ready_for_external_access_control_review',
     'onlyValidatorOrGovernance',
     'onlySettlementOperatorOrGovernance',
+    'Phase13GovernanceProposalRegistry_20260521',
+    'phase13_proposal_timelock',
+    'phase13_proposal_activation',
     'delegated_guard_call_present',
     'no_unexpected_unguarded_mutation_surfaces_detected',
     'contract_access_control_review_is_not_external_audit',
@@ -987,6 +990,27 @@ for term in [
     'independent_security_audit_required_for_mainnet',
 ]:
     assert term in contract_access_control_review, f'contract access-control review missing term: {term}'
+
+phase13_governance_registry = (ROOT / 'chain/contracts/src/Phase13GovernanceProposalRegistry_20260521.sol').read_text(encoding='utf-8')
+for term in [
+    'is UniverseAccess',
+    'onlyGovernance',
+    'whenNotPaused',
+    'TimelockNotExpired',
+    'ProposalNotTimelocked',
+]:
+    assert term in phase13_governance_registry, f'Phase 13 governance registry hardening missing term: {term}'
+
+phase13_governance_registry_tests = (ROOT / 'chain/contracts/test/Phase13GovernanceProposalRegistry.t.sol').read_text(encoding='utf-8')
+for term in [
+    'testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock',
+    'testFuzzPhase13ActivationRequiresTimelockExpiry',
+    'testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation',
+    'UniverseAccess.NotGovernance.selector',
+    'UniverseAccess.Paused.selector',
+    'TimelockNotExpired.selector',
+]:
+    assert term in phase13_governance_registry_tests, f'Phase 13 governance registry hardening test missing term: {term}'
 
 registry_invariant = (ROOT / 'chain/contracts/test/RegistryInvariant.t.sol').read_text(encoding='utf-8')
 for term in [

@@ -2,10 +2,11 @@
 pragma solidity ^0.8.24;
 
 import "./Phase13GovernanceTypes_20260521.sol";
+import "./UniverseAccess.sol";
 
 /// @notice Phase 13 bootstrap scaffold only. Not audited. Not production-ready.
-/// @dev This is intentionally minimal and does not implement final Governor/Timelock behavior.
-contract Phase13GovernanceProposalRegistry_20260521 {
+/// @dev This uses the shared bootstrap governance/guardian control. Production still requires audited Governor/Timelock replacement.
+contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     using Phase13GovernanceTypes_20260521 for Phase13GovernanceTypes_20260521.ProposalRecord;
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
@@ -17,10 +18,16 @@ contract Phase13GovernanceProposalRegistry_20260521 {
     event ProposalActivated(bytes32 indexed proposalId, bytes32 contentPackageHash);
     event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
 
+    error TimelockNotScheduled();
+    error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
+    error ProposalNotTimelocked();
+
     modifier onlyExisting(bytes32 proposalId) {
         require(exists[proposalId], "PHASE13_PROPOSAL_NOT_FOUND");
         _;
     }
+
+    constructor(address initialGovernance, address initialGuardian) UniverseAccess(initialGovernance, initialGuardian) {}
 
     function submitProposal(
         bytes32 proposalId,
@@ -31,7 +38,7 @@ contract Phase13GovernanceProposalRegistry_20260521 {
         bytes32 rolloutPlanHash,
         bytes32 rollbackPlanHash,
         bytes32 supersedesProposalId
-    ) external {
+    ) external whenNotPaused {
         require(!exists[proposalId], "PHASE13_DUPLICATE_PROPOSAL");
         require(contentPackageHash != bytes32(0), "PHASE13_EMPTY_CONTENT_HASH");
         proposals[proposalId] = Phase13GovernanceTypes_20260521.ProposalRecord({
@@ -54,15 +61,22 @@ contract Phase13GovernanceProposalRegistry_20260521 {
         emit ProposalSubmitted(proposalId, msg.sender, kind, contentPackageHash);
     }
 
-    function markStatus(bytes32 proposalId, Phase13GovernanceTypes_20260521.ProposalStatus newStatus, bytes32 reasonHash) external onlyExisting(proposalId) {
-        // Placeholder access control. Production version must restrict status changes to governance/timelock/authorized roles.
+    function markStatus(
+        bytes32 proposalId,
+        Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
+        bytes32 reasonHash
+    ) external onlyGovernance onlyExisting(proposalId) {
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = newStatus;
         emit ProposalStatusChanged(proposalId, oldStatus, newStatus, reasonHash);
     }
 
-    function scheduleTimelock(bytes32 proposalId, uint64 timelockEndsAt) external onlyExisting(proposalId) {
-        // Placeholder access control. Production version must restrict to governance executor.
+    function scheduleTimelock(bytes32 proposalId, uint64 timelockEndsAt)
+        external
+        onlyGovernance
+        whenNotPaused
+        onlyExisting(proposalId)
+    {
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked;
         proposals[proposalId].timelockEndsAt = timelockEndsAt;
@@ -70,8 +84,15 @@ contract Phase13GovernanceProposalRegistry_20260521 {
         emit ProposalTimelockScheduled(proposalId, timelockEndsAt);
     }
 
-    function activate(bytes32 proposalId) external onlyExisting(proposalId) {
-        // Placeholder access control and time check. Production version must enforce timelock expiry and canon registry integration.
+    function activate(bytes32 proposalId) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
+        if (proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked) {
+            revert ProposalNotTimelocked();
+        }
+        uint64 timelockEndsAt = proposals[proposalId].timelockEndsAt;
+        if (timelockEndsAt == 0) revert TimelockNotScheduled();
+        // forge-lint: disable-next-line(block-timestamp)
+        if (block.timestamp < timelockEndsAt) revert TimelockNotExpired(uint64(block.timestamp), timelockEndsAt);
+
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         proposals[proposalId].status = Phase13GovernanceTypes_20260521.ProposalStatus.Active;
         emit ProposalStatusChanged(proposalId, oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus.Active, bytes32(0));

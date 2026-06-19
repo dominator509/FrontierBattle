@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from "forge-std/Test.sol";
+import {Phase13GovernanceProposalRegistry_20260521} from "../src/Phase13GovernanceProposalRegistry_20260521.sol";
+import {Phase13GovernanceTypes_20260521} from "../src/Phase13GovernanceTypes_20260521.sol";
+import {UniverseAccess} from "../src/UniverseAccess.sol";
+
+contract Phase13GovernanceProposalRegistryTest is Test {
+    address internal constant GUARDIAN = address(0xA11CE);
+    address internal constant ALICE = address(0xBEEF);
+
+    Phase13GovernanceProposalRegistry_20260521 internal registry;
+
+    function setUp() public {
+        registry = new Phase13GovernanceProposalRegistry_20260521(address(this), GUARDIAN);
+    }
+
+    function testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock(uint8 unauthorizedMutationKind)
+        public
+    {
+        bytes32 proposalId = _submitProposal("executor-guard");
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        uint8 mutationKind = uint8(bound(uint256(unauthorizedMutationKind), 0, 2));
+        if (mutationKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+                keccak256("unauthorized-status")
+            );
+        } else if (mutationKind == 1) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.scheduleTimelock(proposalId, uint64(block.timestamp + 2 days));
+        } else {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.activate(proposalId);
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13ActivationRequiresTimelockExpiry(uint64 delaySeed) public {
+        bytes32 proposalId = _submitProposal("timelock-expiry");
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelocked.selector);
+        registry.activate(proposalId);
+
+        uint64 delay = uint64(bound(uint256(delaySeed), 1, 30 days));
+        uint64 timelockEndsAt = uint64(block.timestamp) + delay;
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.TimelockNotExpired.selector,
+                uint64(block.timestamp),
+                timelockEndsAt
+            )
+        );
+        registry.activate(proposalId);
+
+        vm.warp(timelockEndsAt);
+        registry.activate(proposalId);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 storedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active));
+        assertEq(storedTimelockEndsAt, timelockEndsAt);
+    }
+
+    function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {
+        bytes32 proposalId = _submitProposal("paused-guard");
+        uint64 timelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
+
+        vm.prank(GUARDIAN);
+        registry.setPaused(true);
+
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        registry.submitProposal(
+            keccak256("paused-submit"),
+            Phase13GovernanceTypes_20260521.ProposalKind.GuiContentPack,
+            keccak256("paused-content"),
+            keccak256("paused-validation"),
+            keccak256("paused-risk"),
+            keccak256("paused-rollout"),
+            keccak256("paused-rollback"),
+            bytes32(0)
+        );
+
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        registry.activate(proposalId);
+
+        assertFalse(registry.exists(keccak256("paused-submit")));
+        (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 storedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+        assertEq(storedTimelockEndsAt, 0);
+    }
+
+    function _submitProposal(string memory salt) internal returns (bytes32 proposalId) {
+        proposalId = keccak256(bytes(salt));
+        vm.prank(ALICE);
+        registry.submitProposal(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.RegionExpansion,
+            keccak256(abi.encodePacked(salt, ":content")),
+            keccak256(abi.encodePacked(salt, ":validation")),
+            keccak256(abi.encodePacked(salt, ":risk")),
+            keccak256(abi.encodePacked(salt, ":rollout")),
+            keccak256(abi.encodePacked(salt, ":rollback")),
+            bytes32(0)
+        );
+    }
+
+    function _statusAndTimelock(bytes32 proposalId)
+        internal
+        view
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 timelockEndsAt)
+    {
+        (,, status,,,,,,,,,, timelockEndsAt,) = registry.proposals(proposalId);
+    }
+}

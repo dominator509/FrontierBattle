@@ -311,9 +311,31 @@ for phrase in [
 ]:
     assert phrase in governance_runtime, f"Phase 13 governance runtime missing: {phrase}"
 
-# Contract scaffolds must disclaim production authority and emit events
+# Contract scaffolds must disclaim production authority, emit events, and enforce bootstrap executor/timelock guards
 contract = (ROOT / f"chain/contracts/src/Phase13GovernanceProposalRegistry_{VER}.sol").read_text(encoding="utf-8")
-for phrase in ["Not audited", "Not production-ready", "ProposalSubmitted", "ProposalActivated", "Placeholder access control"]:
+for phrase in [
+    "Not audited",
+    "Not production-ready",
+    "ProposalSubmitted",
+    "ProposalActivated",
+    "is UniverseAccess",
+    "onlyGovernance",
+    "whenNotPaused",
+    "TimelockNotExpired",
+    "ProposalNotTimelocked",
+]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
+
+contract_tests = (ROOT / "chain/contracts/test/Phase13GovernanceProposalRegistry.t.sol").read_text(encoding="utf-8")
+for phrase in [
+    "Phase13GovernanceProposalRegistryTest",
+    "testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock",
+    "testFuzzPhase13ActivationRequiresTimelockExpiry",
+    "testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation",
+    "UniverseAccess.NotGovernance.selector",
+    "UniverseAccess.Paused.selector",
+    "TimelockNotExpired.selector",
+]:
+    assert phrase in contract_tests, f"Phase 13 governance registry test missing: {phrase}"
 
 print("Phase 13 validation passed: 13 check groups passed.")
