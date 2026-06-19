@@ -76,6 +76,8 @@ for phrase in [
     "asset_pack_claims_canonical_authority",
     "asset_pack_fetch_failed",
     "local-cas://sha256/",
+    "computePhase14VisualAssetPackFetchReportHash",
+    "reportHash",
 ]:
     assert phrase in asset_fetcher, f"Phase 14 visual asset pack fetcher missing: {phrase}"
 

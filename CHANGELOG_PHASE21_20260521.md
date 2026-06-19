@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Asset Fetch Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 12 world asset fetch and Phase 14 visual asset pack fetch reports.
+- Extended Vitest plus Phase 12/14/21 static validation so ready and blocked asset-fetch reports prove their self-hash and tampered blockers produce different hashes while preserving content-addressed SHA-256 verification, mirror/local-CAS fallback, redacted local paths, no-canon/no-settlement authority, byte-budget, and review-boundary checks.
+- Preserved external evidence boundaries for production content-addressed storage/CDN deployment, final art approval, platform/device visual QA, live streaming performance evidence, world activation/location settlement, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 15 Transport Evidence Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 15 transport simulation and transport replay-storage handoff reports.
 - Extended Vitest plus Phase 15/21 static validation so passed/ready and blocked transport reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix, handoff, source-report, command-log, transcript, replay-evidence, archive-item, signature, reconnect, packet-loss, desync-repair, and non-canonical authority checks.

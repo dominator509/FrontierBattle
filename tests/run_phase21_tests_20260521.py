@@ -607,6 +607,8 @@ for term in [
     'asset_pack_claims_canonical_authority',
     'asset_pack_fetch_failed',
     'local-cas://sha256/',
+    'computePhase14VisualAssetPackFetchReportHash',
+    'reportHash',
 ]:
     assert term in phase14_visual_asset_fetcher, f'Phase 14 visual asset fetcher missing term: {term}'
 
@@ -1796,6 +1798,8 @@ for term in [
     'policy_allows_client_canon_from_fetch',
     'policy_allows_client_location_settlement_from_fetch',
     'world_asset_fetch_is_local_or_operator_rehearsal_not_deployed_cdn_evidence',
+    'computePhase12WorldAssetFetchReportHash',
+    'reportHash',
 ]:
     assert term in world_asset_fetcher, f'Phase 12 world asset fetcher missing term: {term}'
 

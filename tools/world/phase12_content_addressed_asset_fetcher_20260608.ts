@@ -79,7 +79,7 @@ export interface Phase12WorldAssetFetchReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
-  reportHash?: string;
+  reportHash: string;
 }
 
 interface Phase12WorldAssetFetchInput {
@@ -93,6 +93,14 @@ interface Phase12FetchOptions {
   localCasDirectory?: string;
   fetchBytes?: (url: string) => Promise<Uint8Array>;
   readBytes?: (path: string) => Promise<Uint8Array>;
+}
+
+export function computePhase12WorldAssetFetchReportHash(
+  report: Phase12WorldAssetFetchReport | Omit<Phase12WorldAssetFetchReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase12WorldAssetFetchReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export async function runPhase12ContentAddressedAssetFetchCli(
@@ -116,7 +124,7 @@ export async function runPhase12ContentAddressedAssetFetchCli(
   try {
     const preflightBlockers = preflight(input);
     if (preflightBlockers.length > 0) {
-      const report = baseReport(input, undefined, [], preflightBlockers, []);
+      const report = finalizeReport(baseReport(input, undefined, [], preflightBlockers, []));
       await renderReport(report, input, writeText, stdout);
       stderr(`Phase 12 world asset fetch blocked: ${preflightBlockers.join(", ")}\n`);
       return report;
@@ -129,19 +137,19 @@ export async function runPhase12ContentAddressedAssetFetchCli(
       fetchBytes: io.fetchBytes,
     });
     const report = baseReport(input, manifest, evaluation.fetchedPackages, evaluation.blockers, evaluation.checks);
-    report.reportHash = stableHash({ ...report, reportHash: undefined });
-    await renderReport(report, input, writeText, stdout);
-    if (report.status !== "ready_for_world_streaming_review") {
-      stderr(`Phase 12 world asset fetch ${report.status}: ${report.blockers.join(", ")}\n`);
+    const finalizedReport = finalizeReport(report);
+    await renderReport(finalizedReport, input, writeText, stdout);
+    if (finalizedReport.status !== "ready_for_world_streaming_review") {
+      stderr(`Phase 12 world asset fetch ${finalizedReport.status}: ${finalizedReport.blockers.join(", ")}\n`);
     }
-    return report;
+    return finalizedReport;
   } catch (error) {
     const report = baseReport(input, undefined, [], [`world_asset_fetch_failed:${messageFromError(error)}`], []);
     report.status = "failed";
-    report.reportHash = stableHash({ ...report, reportHash: undefined });
-    await renderReport(report, input, writeText, stdout);
+    const finalizedReport = finalizeReport(report);
+    await renderReport(finalizedReport, input, writeText, stdout);
     stderr(`Phase 12 world asset fetch failed: ${messageFromError(error)}\n`);
-    return report;
+    return finalizedReport;
   }
 }
 
@@ -281,7 +289,7 @@ function baseReport(
   fetchedPackages: Phase12FetchedWorldAssetPackage[],
   blockers: string[],
   checks: string[],
-): Phase12WorldAssetFetchReport {
+): Omit<Phase12WorldAssetFetchReport, "reportHash"> {
   const packages = manifest?.assetPackages ?? [];
   const coveredKinds = packages.map((item) => item.kind).filter(Boolean).sort();
   const missingKinds = PHASE12_REQUIRED_WORLD_ASSET_KINDS.filter((kind) => !coveredKinds.includes(kind));
@@ -305,6 +313,13 @@ function baseReport(
       "canonical_world_activation_location_settlement_and_platform_performance_remain_external",
     ],
     checks,
+  };
+}
+
+function finalizeReport(report: Omit<Phase12WorldAssetFetchReport, "reportHash">): Phase12WorldAssetFetchReport {
+  return {
+    ...report,
+    reportHash: computePhase12WorldAssetFetchReportHash(report),
   };
 }
 

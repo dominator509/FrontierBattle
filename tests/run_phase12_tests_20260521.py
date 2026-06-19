@@ -287,6 +287,8 @@ for marker in [
     "policy_allows_client_canon_from_fetch",
     "policy_allows_client_location_settlement_from_fetch",
     "world_asset_fetch_is_local_or_operator_rehearsal_not_deployed_cdn_evidence",
+    "computePhase12WorldAssetFetchReportHash",
+    "reportHash",
 ]:
     assert marker in world_asset_fetcher, f"Phase 12 world asset fetcher missing marker: {marker}"
 

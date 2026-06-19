@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Asset Fetch Evidence Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 12 content-addressed world asset fetch and Phase 14 visual asset pack fetch reports for ready, blocked, and failed local paths.
+- Extended Vitest plus Phase 12/14/21 static validation so asset-fetch reports prove their self-hash and tampered blockers produce different hashes while preserving existing content-addressed SHA-256 verification, mirror/local-CAS fallback, redacted local path, no-canon/no-settlement authority, byte budget, and review-boundary checks.
+- Remaining evidence gap after this pass: production content-addressed storage/CDN deployment, final art approval, platform/device visual QA, live streaming performance evidence, production world activation/location settlement, platform review, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 15 Transport Evidence Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 15 transport simulation and transport replay-storage handoff reports for passed/ready, blocked, and failed local paths.

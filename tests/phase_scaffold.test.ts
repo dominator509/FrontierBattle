@@ -113,6 +113,7 @@ import {
   validatePhase12TitleLocationCallPackages,
 } from "../tools/world/phase12_title_location_handoff_package_20260608";
 import {
+  computePhase12WorldAssetFetchReportHash,
   evaluatePhase12ContentAddressedAssetManifest,
   fetchPhase12WorldAssetPackage,
   parsePhase12ContentAddressedAssetManifest,
@@ -609,6 +610,7 @@ import {
   phase08Sha256,
 } from "../indexer/content/phase08_content_addressed_package_fetcher_20260526";
 import {
+  computePhase14VisualAssetPackFetchReportHash,
   fetchPhase14VisualAssetPack,
   runPhase14VisualAssetPackFetchCli,
 } from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
@@ -4606,7 +4608,15 @@ describe("Phase scaffold authority boundaries", () => {
         ]),
       );
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase12WorldAssetFetchReportHash(report));
+      expect(
+        computePhase12WorldAssetFetchReportHash({
+          ...report,
+          blockers: ["phase12_world_asset_extra_blocker"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase12.content_addressed_asset_fetch.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain(tempDir.replaceAll("\\", "\\\\"));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -5465,8 +5475,16 @@ describe("Phase scaffold authority boundaries", () => {
         "dev_warning_frames_phase14",
       ]);
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase14VisualAssetPackFetchReportHash(report));
+      expect(
+        computePhase14VisualAssetPackFetchReportHash({
+          ...report,
+          blockers: ["visual_asset_extra_blocker"],
+        }),
+      ).not.toBe(report.reportHash);
       const persisted = await readFile(outPath, "utf8");
       expect(persisted).toContain("phase14.visual_asset_pack_fetch.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain(localCasDir);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -5511,6 +5529,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("unsafe_visual_pack:asset_pack_claims_canonical_authority");
       expect(report.blockers.some((blocker) => blocker.startsWith("tampered_visual_pack:asset_pack_fetch_failed:"))).toBe(true);
       expect(report.fetchedPackCount).toBe(0);
+      expect(report.reportHash).toBe(computePhase14VisualAssetPackFetchReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
