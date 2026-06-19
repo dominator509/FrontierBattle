@@ -773,6 +773,45 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
     }
 
+    function testFuzzPhase13ConsensusTallyIsSingleAssignment() public {
+        bytes32 proposalId = _submitProposal("single-assignment-consensus-tally");
+        _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
+
+        bytes32 firstTallyHash = keccak256("single-assignment-consensus-tally:first");
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, firstTallyHash);
+
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), firstTallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 30);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyAlreadyRecorded.selector,
+                firstTallyHash
+            )
+        );
+        registry.recordConsensusTally(
+            proposalId,
+            200,
+            180,
+            10,
+            10,
+            keccak256("single-assignment-consensus-tally:replacement")
+        );
+
+        assertEq(registry.proposalConsensusTallyHash(proposalId), firstTallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 30);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
+    }
+
     function testFuzzPhase13ApprovalRequiresPassedConsensusTally() public {
         bytes32 proposalId = _submitProposal("approval-consensus-tally-guard");
         _advanceToVoting(proposalId);

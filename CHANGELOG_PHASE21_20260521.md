@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Consensus Tally Single Assignment
+
+- Rejected second Phase 13 consensus-tally writes once a passing tally has been recorded for a proposal.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving replacement tally hashes/weights cannot overwrite the first passed tally.
+
 ## 2026-06-19 - Phase 13 Review Attestation Deduplication
 
 - Rejected duplicate Phase 13 review-attestation hashes per proposal so duplicate evidence cannot satisfy the bootstrap minimum review count.

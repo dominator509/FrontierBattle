@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Consensus Tally Single Assignment
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.recordConsensusTally` so a passed consensus tally becomes single-assignment evidence for the proposal instead of allowing later tally-hash/weight replacement while the proposal remains in `Voting`.
+- Added `ConsensusTallyAlreadyRecorded`, with Foundry coverage and Phase 13/21 validators proving a second passing tally reverts without mutating the stored tally hash, eligible weight, participation weight, yes/no weight, or abstain weight.
+- Remaining evidence gap after this pass: this hardens local bootstrap vote-tally immutability only. Real eligible-governance-weight calculation, voter identity/deduplication, delegation, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attestation Deduplication
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation` so duplicate review-attestation hashes are rejected per proposal instead of incrementing the local review count.

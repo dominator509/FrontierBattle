@@ -62,6 +62,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ConsensusParticipationExceedsEligible(uint256 participationWeight, uint256 eligibleWeight);
     error ConsensusParticipationBelowQuorum(uint256 participationWeight, uint256 requiredParticipationWeight);
     error ConsensusApprovalBelowThreshold(uint256 yesWeight, uint256 decisionWeight, uint256 requiredYesWeight);
+    error ConsensusTallyAlreadyRecorded(bytes32 currentTallyHash);
     error ConsensusTallyNotPassed();
     error EmptyProposalId();
     error EmptyContentPackageHash();
@@ -135,6 +136,9 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         uint64 currentTimestamp = uint64(block.timestamp);
         uint64 votingEndsAt = proposals[proposalId].votingEndsAt;
         if (currentTimestamp < votingEndsAt) revert ConsensusTallyBeforeVotingClosed(currentTimestamp, votingEndsAt);
+        if (proposalConsensusTallyPassed[proposalId]) {
+            revert ConsensusTallyAlreadyRecorded(proposalConsensusTallyHash[proposalId]);
+        }
         if (eligibleWeight == 0) revert ConsensusEligibleWeightZero();
 
         uint256 participationWeight = yesWeight + noWeight + abstainWeight;
