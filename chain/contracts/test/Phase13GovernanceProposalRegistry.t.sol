@@ -355,6 +355,56 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
     }
 
+    function testFuzzPhase13PreApprovalLifecycleRequiresOrderedSource(uint8 transitionSeed) public {
+        bytes32 proposalId = _submitProposal("pre-approval-source-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus invalidSourceStatus;
+        Phase13GovernanceTypes_20260521.ProposalStatus targetStatus;
+        (invalidSourceStatus, targetStatus) = _invalidPreApprovalTransition(transitionSeed);
+        _setReviewStatus(proposalId, invalidSourceStatus);
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.InvalidPreApprovalLifecycleTransition.selector,
+                targetStatus,
+                invalidSourceStatus
+            )
+        );
+        registry.markStatus(proposalId, targetStatus, keccak256("invalid-pre-approval-source"));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13PreApprovalLifecycleRequiresReasonHash(uint8 targetStatusSeed) public {
+        bytes32 proposalId = _submitProposal("pre-approval-reason-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus targetStatus =
+            _preApprovalTargetStatus(targetStatusSeed);
+        _setPreApprovalSourceForTarget(proposalId, targetStatus);
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.EmptyStatusReasonHash.selector,
+                targetStatus
+            )
+        );
+        registry.markStatus(proposalId, targetStatus, bytes32(0));
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
     function testFuzzPhase13ApprovalRequiresVotingProposal(uint8 sourceStatusSeed) public {
         bytes32 proposalId = _submitProposal("approval-source-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
@@ -587,20 +637,28 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     }
 
     function _advanceToVoting(bytes32 proposalId) internal {
+        _advanceToReview(proposalId);
         registry.markStatus(
             proposalId,
-            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
-            keccak256("validated-before-voting")
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            keccak256("voting-before-approval")
         );
+    }
+
+    function _advanceToReview(bytes32 proposalId) internal {
+        _advanceToValidated(proposalId);
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Review,
             keccak256("review-before-voting")
         );
+    }
+
+    function _advanceToValidated(bytes32 proposalId) internal {
         registry.markStatus(
             proposalId,
-            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
-            keccak256("voting-before-approval")
+            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
+            keccak256("validated-before-voting")
         );
     }
 
@@ -628,6 +686,62 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
         if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
         return Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
+    }
+
+    function _preApprovalTargetStatus(uint8 statusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus targetStatus)
+    {
+        uint8 statusKind = statusSeed % 3;
+        if (statusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Validated;
+        if (statusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+    }
+
+    function _invalidPreApprovalTransition(uint8 transitionSeed)
+        internal
+        pure
+        returns (
+            Phase13GovernanceTypes_20260521.ProposalStatus invalidSourceStatus,
+            Phase13GovernanceTypes_20260521.ProposalStatus targetStatus
+        )
+    {
+        uint8 transitionKind = transitionSeed % 6;
+        if (transitionKind == 0) {
+            return (
+                Phase13GovernanceTypes_20260521.ProposalStatus.Review,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+            );
+        }
+        if (transitionKind == 1) {
+            return (
+                Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+            );
+        }
+        if (transitionKind == 2) {
+            return (
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Review
+            );
+        }
+        if (transitionKind == 3) {
+            return (
+                Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Review
+            );
+        }
+        if (transitionKind == 4) {
+            return (
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+            );
+        }
+        return (
+            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+        );
     }
 
     function _canonRetirementStatus(uint8 statusSeed)
@@ -660,6 +774,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         internal
     {
         if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Submitted) return;
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Validated) {
+            _advanceToValidated(proposalId);
+            return;
+        }
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
+            _advanceToReview(proposalId);
+            return;
+        }
+        if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
+            _advanceToVoting(proposalId);
+            return;
+        }
         if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved) {
             _approveProposal(proposalId, "approved-source-status");
             return;
@@ -672,6 +798,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             );
         }
         registry.markStatus(proposalId, sourceStatus, keccak256("canon-retirement-source-status"));
+    }
+
+    function _setPreApprovalSourceForTarget(
+        bytes32 proposalId,
+        Phase13GovernanceTypes_20260521.ProposalStatus targetStatus
+    ) internal {
+        if (targetStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Validated) return;
+        if (targetStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
+            _advanceToValidated(proposalId);
+            return;
+        }
+        _advanceToReview(proposalId);
     }
 
     function _statusAndTimelock(bytes32 proposalId)

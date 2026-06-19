@@ -35,6 +35,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     );
     error ProposalNotApproved();
     error ProposalNotTimelocked();
+    error InvalidPreApprovalLifecycleTransition(
+        Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
+        Phase13GovernanceTypes_20260521.ProposalStatus oldStatus
+    );
     error ProposalNotVotingForApproval(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProposalNotRejectedForAppeal(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error ProposalNotActiveForCanonRetirement(
@@ -108,6 +112,22 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         }
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus = proposals[proposalId].status;
         if (
+            (
+                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+                    && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+            )
+                || (
+                    newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Review
+                        && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+                )
+                || (
+                    newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                        && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Review
+                )
+        ) {
+            revert InvalidPreApprovalLifecycleTransition(newStatus, oldStatus);
+        }
+        if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved
                 && oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Voting
         ) {
@@ -130,7 +150,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         }
         if (
             (
-                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved
+                newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Validated
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Review
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                    || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved
                     || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected
                     || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
                     || newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Paused

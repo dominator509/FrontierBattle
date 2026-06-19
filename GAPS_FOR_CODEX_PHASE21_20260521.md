@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Pre-Approval Lifecycle Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so pre-approval review flow must progress `Submitted -> Validated -> Review -> Voting`, preventing governance from skipping validation, curator review, or voting setup states.
+- Required nonzero evidence hashes for `Validated`, `Review`, and `Voting` transitions, with Foundry fuzz coverage and Phase 13/21 validators proving out-of-order pre-approval transitions and empty evidence hashes do not mutate proposal status or timelock data.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real validator/curator/voter identity, quorum/threshold calculation, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Approval Voting Source Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Approved` can only follow `Voting`, preserving the governance spec's validation/review/consensus approval sequence instead of allowing direct submitted/review/rejected approval.

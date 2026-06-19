@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Pre-Approval Lifecycle Guards
+
+- Required Phase 13 governance proposal pre-approval state changes to progress `Submitted -> Validated -> Review -> Voting` with nonzero evidence hashes.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving out-of-order pre-approval transitions and empty evidence hashes do not mutate proposal state.
+
 ## 2026-06-19 - Phase 13 Approval Voting Source Guards
 
 - Required Phase 13 governance proposal approval to start from `Voting` and carry a nonzero approval evidence hash.
