@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Contract Evidence Review Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts` and `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` while preserving success-only `auditHash` and `reviewHash` compatibility.
+- Extended Vitest and Phase 21 static validation so passed and blocked deployment/access-control review reports prove their self-hash and tampered checks/blockers produce different hashes.
+- Remaining evidence gap after this pass: full external audit, formal governance/timelock/access-control review signoff, completed gas review evidence, real Base Sepolia execution/source verification/post-deploy proof, production key custody, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Settlement Atomicity Fuzz/Invariant Coverage
 
 - Added `testFuzzFinalBalanceRootMismatchDoesNotMutateSettlementState` to `chain/contracts/test/SettlementRegistry.t.sol` so malformed final-balance roots prove they do not persist settlement records, session flags, participant flags, or tentative economy balance changes.

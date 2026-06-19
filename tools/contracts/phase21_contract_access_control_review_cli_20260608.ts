@@ -246,6 +246,7 @@ export interface Phase21ContractAccessControlReviewReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
   reviewHash?: string;
 }
 
@@ -353,7 +354,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  const base: Phase21ContractAccessControlReviewReport = {
+  const base: Omit<Phase21ContractAccessControlReviewReport, "reportHash" | "reviewHash"> = {
     schemaVersion: "phase21.contract_access_control_review.v1",
     authority: "non_canonical_contract_access_control_review",
     canonicalAuthority: false,
@@ -372,7 +373,28 @@ export async function buildPhase21ContractAccessControlReviewReport(
     blockers: uniqueBlockers,
     warnings,
   };
-  return uniqueBlockers.length === 0 ? { ...base, reviewHash: stableHash(base) } : base;
+  return finalizePhase21ContractAccessControlReviewReport(
+    uniqueBlockers.length === 0 ? { ...base, reviewHash: stableHash(base) } : base,
+  );
+}
+
+export function computePhase21ContractAccessControlReviewReportHash(
+  report:
+    | Phase21ContractAccessControlReviewReport
+    | Omit<Phase21ContractAccessControlReviewReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21ContractAccessControlReviewReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21ContractAccessControlReviewReport(
+  report: Omit<Phase21ContractAccessControlReviewReport, "reportHash">,
+): Phase21ContractAccessControlReviewReport {
+  return {
+    ...report,
+    reportHash: computePhase21ContractAccessControlReviewReportHash(report),
+  };
 }
 
 function evaluateAccessCase(

@@ -821,6 +821,8 @@ contract_deployment_evidence_audit = (ROOT / 'tools/contracts/phase21_contract_d
 for term in [
     'phase21.contract_deployment_evidence_audit.v1',
     'non_canonical_contract_deployment_evidence_audit',
+    'reportHash',
+    'computePhase21ContractDeploymentEvidenceAuditReportHash',
     'computePhase21BaseSepoliaDeploymentArtifactHash',
     'deployment_artifact_hash_verified',
     'deployment_artifact_hash_bound_to_reports',
@@ -837,6 +839,8 @@ contract_access_control_review = (ROOT / 'tools/contracts/phase21_contract_acces
 for term in [
     'phase21.contract_access_control_review.v1',
     'non_canonical_contract_access_control_review',
+    'reportHash',
+    'computePhase21ContractAccessControlReviewReportHash',
     'ready_for_external_access_control_review',
     'onlyValidatorOrGovernance',
     'onlySettlementOperatorOrGovernance',

@@ -359,11 +359,13 @@ import {
   runPhase21BaseSepoliaSourceVerificationCli,
 } from "../tools/contracts/phase21_base_sepolia_source_verification_cli_20260531";
 import {
+  computePhase21ContractDeploymentEvidenceAuditReportHash,
   evaluatePhase21ContractDeploymentEvidenceAudit,
   runPhase21ContractDeploymentEvidenceAuditCli,
 } from "../tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607";
 import {
   buildPhase21ContractAccessControlReviewReport,
+  computePhase21ContractAccessControlReviewReportHash,
   runPhase21ContractAccessControlReviewCli,
 } from "../tools/contracts/phase21_contract_access_control_review_cli_20260608";
 import {
@@ -22234,6 +22236,7 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
     });
     expect(audit.auditHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
     expect(audit.checks).toEqual(
       expect.arrayContaining([
         "deployment_artifact_hash_bound_to_reports",
@@ -22300,6 +22303,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(computePhase21BaseSepoliaDeploymentArtifactHash(forgedArtifact)).toBe(artifact.artifactHash);
     expect(audit.status).toBe("failed");
     expect(audit.auditHash).toBeUndefined();
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
     expect(audit.blockers).toContain("deployment_artifact_hash_mismatch");
     expect(audit.checks).not.toContain("deployment_artifact_hash_verified");
   });
@@ -22355,6 +22359,13 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(audit.status).toBe("failed");
     expect(audit.auditHash).toBeUndefined();
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
+    expect(
+      computePhase21ContractDeploymentEvidenceAuditReportHash({
+        ...audit,
+        blockers: [...audit.blockers, "tampered_contract_deployment_evidence_audit_claim"],
+      }),
+    ).not.toBe(audit.reportHash);
     expect(audit.blockers).toEqual(
       expect.arrayContaining([
         "deployment_artifact_hash_mismatch",
@@ -22430,7 +22441,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(report));
       expect(persisted).toContain("phase21.contract_deployment_evidence_audit.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval");
       expect(persisted).not.toContain("basescan-secret");
     } finally {
@@ -22458,6 +22471,13 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
     });
     expect(report.reviewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+    expect(
+      computePhase21ContractAccessControlReviewReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_contract_access_control_review_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual(
       expect.arrayContaining([
         "contract_access_control_matrix_loaded",
@@ -22513,6 +22533,7 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.reviewHash).toBeUndefined();
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
     expect(report.failedCaseCount).toBe(1);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -22539,7 +22560,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_external_access_control_review");
+      expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
       expect(persisted).toContain("phase21.contract_access_control_review.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("contract_access_control_review_is_not_external_audit");
       expect(persisted).not.toContain("DEPLOYER_PRIVATE_KEY");
     } finally {

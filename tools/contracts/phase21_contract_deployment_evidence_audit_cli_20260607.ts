@@ -32,6 +32,7 @@ export interface Phase21ContractDeploymentEvidenceAuditReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
   auditHash?: string;
 }
 
@@ -215,7 +216,7 @@ export function evaluatePhase21ContractDeploymentEvidenceAudit(
 
   const uniqueBlockers = [...new Set(blockers)].sort();
   const uniqueChecks = [...new Set(checks)].sort();
-  const baseReport: Omit<Phase21ContractDeploymentEvidenceAuditReport, "auditHash"> = {
+  const baseReport: Omit<Phase21ContractDeploymentEvidenceAuditReport, "reportHash" | "auditHash"> = {
     schemaVersion: "phase21.contract_deployment_evidence_audit.v1",
     authority: "non_canonical_contract_deployment_evidence_audit",
     canonicalAuthority: false,
@@ -237,7 +238,28 @@ export function evaluatePhase21ContractDeploymentEvidenceAudit(
       "contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval",
     ],
   };
-  return uniqueBlockers.length === 0 ? { ...baseReport, auditHash: sha256Hash(baseReport) } : baseReport;
+  return finalizePhase21ContractDeploymentEvidenceAuditReport(
+    uniqueBlockers.length === 0 ? { ...baseReport, auditHash: sha256Hash(baseReport) } : baseReport,
+  );
+}
+
+export function computePhase21ContractDeploymentEvidenceAuditReportHash(
+  report:
+    | Phase21ContractDeploymentEvidenceAuditReport
+    | Omit<Phase21ContractDeploymentEvidenceAuditReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21ContractDeploymentEvidenceAuditReport>;
+  delete payload.reportHash;
+  return sha256Hash(payload);
+}
+
+function finalizePhase21ContractDeploymentEvidenceAuditReport(
+  report: Omit<Phase21ContractDeploymentEvidenceAuditReport, "reportHash">,
+): Phase21ContractDeploymentEvidenceAuditReport {
+  return {
+    ...report,
+    reportHash: computePhase21ContractDeploymentEvidenceAuditReportHash(report),
+  };
 }
 
 function expectedContractMap(artifact: Phase21BaseSepoliaDeploymentArtifact): Map<string, string> {
@@ -266,7 +288,20 @@ function jsonHasRawSecretMaterial(value: unknown): boolean {
 }
 
 function sha256Hash(value: unknown): string {
-  return `sha256:${createHash("sha256").update(JSON.stringify(value)).digest("hex")}`;
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, item]) => item !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {
