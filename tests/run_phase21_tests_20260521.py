@@ -1178,6 +1178,8 @@ for term in [
     'release_manifest_hash_verified',
     'releaseEvidenceArtifacts: (manifest.releaseEvidenceArtifacts ?? [])',
     'non_canonical_signed_artifact_evidence_generator',
+    'reportHash',
+    'computePhase21SignedArtifactEvidenceFromManifestReportHash',
 ]:
     assert term in signed_artifacts_from_manifest, f'Phase 21 signed artifact generator missing release evidence term: {term}'
 

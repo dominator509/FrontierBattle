@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Signed Artifact Generator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21SignedArtifactEvidenceFromManifestReportHash` for the Phase 21 signed-artifact evidence generator report.
+- Extended Vitest plus Phase 21 static validation so missing-input, ready, stale-manifest, and signature-metadata drift paths prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving release-manifest and Phase 19 release-evidence bindings.
+- Preserved external evidence boundaries for signing-key custody, generated signatures, signed/notarized artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
 ## 2026-06-19 - Public Verification Bundle Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported `computePhase21PublicVerificationBundleReportHash` for Phase 21 public verification bundle reports.
 - Extended Vitest plus Phase 21 static validation so ready and blocked public-verification bundle reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving signed-artifact and Phase 19 release-evidence bindings.

@@ -525,6 +525,7 @@ import {
 } from "../tools/release/phase21_signed_artifact_evidence_cli_20260605";
 import {
   buildPhase21SignedArtifactEvidenceFromManifestReport,
+  computePhase21SignedArtifactEvidenceFromManifestReportHash,
   runPhase21SignedArtifactEvidenceFromManifestCli,
 } from "../tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605";
 import {
@@ -20363,6 +20364,7 @@ export_path="../../../../build/exports/production/index.html"
       "evidence_output_missing",
     ]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -20454,6 +20456,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_signature_review");
       expect(report.artifactCount).toBe(8);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
+      expect(
+        computePhase21SignedArtifactEvidenceFromManifestReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_signed_artifact_generation_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.releaseManifestSha256).toBe(releaseManifestHash);
       expect(report.checks).toContain("signed_artifact_evidence_assembled_from_release_manifest");
       expect(report.checks).toContain("signed_artifact_evidence_written");
@@ -20468,6 +20478,7 @@ export_path="../../../../build/exports/production/index.html"
         canonPackageHash,
       );
       expect(persisted).toContain("phase21.signed_artifact_evidence_from_manifest.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -20546,6 +20557,7 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("release_manifest_hash_mismatch");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
     expect(report.releaseManifestSha256).toBe(releaseManifestHash);
     expect(report.checks).not.toContain("signed_artifact_evidence_written");
     expect(writes).toBe(0);
@@ -20630,6 +20642,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signature_metadata_hash_mismatch:web");
     expect(report.blockers).toContain("signature_metadata_hash_mismatch:release_manifest");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
     expect(writes).toBe(0);
   });
 

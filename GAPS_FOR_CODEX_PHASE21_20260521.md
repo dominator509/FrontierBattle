@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Signed Artifact Generator Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported `computePhase21SignedArtifactEvidenceFromManifestReportHash` for the Phase 21 signed-artifact evidence generator report.
+- Extended Vitest plus Phase 21 static validation so missing-input, ready, stale-manifest, and signature-metadata drift paths prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving release-manifest and Phase 19 release-evidence bindings.
+- Remaining evidence gap after this pass: real signing-key custody, externally generated signatures, signed/notarized platform artifacts, public verification hosting/proof, platform/store approval, external audit/legal/security/privacy approval, and final release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Public Verification Bundle Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported `computePhase21PublicVerificationBundleReportHash` for Phase 21 public verification bundle reports.
