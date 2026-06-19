@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 18 Telemetry Ingest Store
+
+- Added a non-canonical local telemetry ingest-store CLI with JSONL persistence, existing-record hash verification, all-or-nothing privacy/hash rejection, bounded storage pruning, and deterministic `reportHash` / `ingestRecordHash` evidence.
+- Wired `telemetry:ingest-store`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry, privacy approval, hosted admin UI, live retention, and symbolication as external evidence gaps.
+
 ## 2026-06-19 - Runtime, Telemetry, And Meta Validator Report Self-Hash Binding
 - Added deterministic `reportHash` binding and exported recomputation helpers for Phase 08 indexer runtime config, Phase 08 indexer service startup, Phase 18 telemetry payload hash verification, Phase 18 privacy triage, Phase 21 gap reconciliation validation, and Phase 21 trinity retrofit validation reports.
 - Extended Vitest plus Phase 08/18/21 static validation so blocked/ready runtime paths, sanitized/blocked telemetry triage, optional telemetry payload hashes, meta-validator outputs, and tampered evidence paths prove their self-hashes; no exported TypeScript `*Report` interfaces remain without `reportHash`.

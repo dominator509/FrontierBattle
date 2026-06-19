@@ -91,6 +91,7 @@ required = [
     'telemetry/backend/phase18_admin_dashboard_cli_20260608.ts',
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
+    'telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
     'telemetry/backend/phase18_retention_job_cli_20260608.ts',
@@ -2508,6 +2509,23 @@ for term in [
     'source_map_hash_mismatch',
 ]:
     assert term in admin_dashboard_model, f'Phase 18 admin dashboard model missing term: {term}'
+
+telemetry_ingest_store = (ROOT / 'telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_ingest_store_report.v1',
+    'phase18.telemetry_ingest_store_record.v1',
+    'non_canonical_local_telemetry_ingest_store',
+    'LOCAL_TELEMETRY_INGEST_STORE_RECORD_NOT_PRODUCTION_STORAGE',
+    'telemetry_ingest_reports_accepted_by_privacy_gate',
+    'telemetry_ingest_store_bounded_storage_enforced',
+    'telemetry_ingest_report_rejected',
+    'production_telemetry_upload_requires_deployed_privacy_approval',
+    'deployed_telemetry_store',
+    'computePhase18TelemetryIngestStoreRecordHash',
+    'computePhase18TelemetryIngestStoreReportHash',
+    'reportHash',
+]:
+    assert term in telemetry_ingest_store, f'Phase 18 telemetry ingest store missing term: {term}'
 
 admin_dashboard_fixture = (ROOT / 'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

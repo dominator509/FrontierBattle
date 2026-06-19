@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Ingest Store
+
+- Added `telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts` and the `telemetry:ingest-store` npm script. The CLI accepts `--report <json>`, `--store <jsonl>` or `PHASE18_TELEMETRY_STORE_PATH`, optional `--out`, `--pretty`, `--max-records`, and `--max-bytes`.
+- The store reuses the Phase 18 ingest privacy/hash gate before writing anything, rejects unsafe or tampered reports all-or-nothing, appends accepted records as JSONL, verifies existing record hashes, enforces deterministic bounded local retention, and emits `reportHash` plus per-record `ingestRecordHash` values.
+- Added focused Vitest coverage for successful persistence, unsafe/tampered rejection without opening or mutating storage, bounded pruning, CLI env fallback, and missing-store fail-before-read behavior.
+- Extended Phase 18 and Phase 21 validators so release gates require the ingest-store file, authority markers, bounded-storage markers, external-evidence markers, and deterministic report/record hash functions.
+- Remaining evidence gap: this is non-canonical local operator plumbing only. It does not deploy telemetry infrastructure, approve privacy/legal/security posture, upload real symbols, run live retention jobs, host a production admin UI, or execute deletion/export against production records.
+
 ## Latest Local Implementation Delta - 2026-06-19 Runtime, Telemetry, And Meta Validator Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding and exported recomputation helpers for Phase 08 indexer runtime config, Phase 08 indexer service startup, Phase 18 telemetry payload hash verification, Phase 18 privacy triage, Phase 21 gap reconciliation validation, and Phase 21 trinity retrofit validation reports.

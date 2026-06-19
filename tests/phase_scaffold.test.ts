@@ -284,6 +284,12 @@ import {
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
+  computePhase18TelemetryIngestStoreRecordHash,
+  computePhase18TelemetryIngestStoreReportHash,
+  persistPhase18TelemetryIngestReports,
+  runPhase18TelemetryIngestStoreCli,
+} from "../telemetry/backend/phase18_telemetry_ingest_store_cli_20260619";
+import {
   computePhase18TelemetryPrivacyTriageReportHash,
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
@@ -16879,6 +16885,229 @@ describe("Phase scaffold authority boundaries", () => {
       accepted: false,
       errors: ["telemetry_report_hash_mismatch"],
     });
+  });
+
+  it("persists Phase 18 telemetry ingest store reports into a bounded local JSONL file", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-store-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetryA: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+      };
+      const telemetryB: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Replay drift after reconnect with redacted diagnostics.",
+        context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+      };
+      const reports = [
+        { ...telemetryA, reportHash: computePhase18TelemetryReportHash(telemetryA) },
+        { ...telemetryB, reportHash: computePhase18TelemetryReportHash(telemetryB) },
+      ];
+
+      const report = await persistPhase18TelemetryIngestReports({
+        reports,
+        storePath,
+        receivedAtUnix: 1_780_000_000,
+        maxRecords: 10,
+        maxBytes: 20_000,
+      });
+      const persisted = await readFile(storePath, "utf8");
+      const records = persisted
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line));
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_ingest_store_report.v1",
+        authority: "non_canonical_local_telemetry_ingest_store",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "persisted",
+        inputReportCount: 2,
+        acceptedReportCount: 2,
+        rejectedReportCount: 0,
+        appendedRecordCount: 2,
+        prunedRecordCount: 0,
+        retainedRecordCount: 2,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(report.ingestStoreHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_ingest_reports_accepted_by_privacy_gate",
+          "telemetry_ingest_store_bounded_storage_enforced",
+          "telemetry_ingest_store_record_hashes_bound",
+          "telemetry_ingest_store_written",
+        ]),
+      );
+      expect(records).toHaveLength(2);
+      expect(records[0].ingestRecordHash).toBe(computePhase18TelemetryIngestStoreRecordHash(records[0]));
+      expect(persisted).not.toContain("private_key");
+      expect(persisted).not.toContain("auth token");
+      expect(persisted).not.toContain("bearer ");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 18 telemetry ingest store writes for unsafe or tampered reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-blocked-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const safeTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false, build_channel: "dev" },
+      };
+      const blocked = await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...safeTelemetry, severity: "fatal", reportHash: computePhase18TelemetryReportHash(safeTelemetry) },
+          {
+            schema_version: "phase18_20260521",
+            classification: "ENGINE_CRASH",
+            severity: "fatal",
+            message: "unsafe auth token included",
+            context: { on_chain: false },
+          },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_000_001,
+      });
+
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.appendedRecordCount).toBe(0);
+      expect(blocked.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(blocked));
+      expect(blocked.blockers).toEqual(
+        expect.arrayContaining([
+          "telemetry_ingest_report_rejected:telemetry_report_hash_mismatch",
+          "telemetry_ingest_report_rejected:sensitive marker detected: auth token",
+        ]),
+      );
+      await expect(stat(storePath)).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("prunes Phase 18 telemetry ingest store records to deterministic local bounds", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-bounds-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      for (const index of [1, 2, 3]) {
+        const telemetry: Phase18TelemetryReport = {
+          schema_version: "phase18_20260521",
+          classification: `ENGINE_CRASH_${index}`,
+          severity: "warning",
+          message: `Bounded local store report ${index}.`,
+          context: { on_chain: false, index },
+        };
+        await persistPhase18TelemetryIngestReports({
+          reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+          storePath,
+          receivedAtUnix: 1_780_000_000 + index,
+          maxRecords: 2,
+          maxBytes: 20_000,
+        });
+      }
+
+      const persisted = await readFile(storePath, "utf8");
+      const records = persisted
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line));
+
+      expect(records).toHaveLength(2);
+      expect(records.map((record) => record.classification)).toEqual(["ENGINE_CRASH_2", "ENGINE_CRASH_3"]);
+      expect(records.every((record) => record.ingestRecordHash === computePhase18TelemetryIngestStoreRecordHash(record))).toBe(
+        true,
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the Phase 18 telemetry ingest store CLI with env store fallback and redacted reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-cli-"));
+    try {
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Replay drift after reconnect with redacted diagnostics.",
+        context: { on_chain: false, build_channel: "dev" },
+      };
+      const reportPath = join(tempDir, "telemetry.json");
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const outPath = join(tempDir, "ingest-report.json");
+      await writeFile(reportPath, JSON.stringify({ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }), "utf8");
+
+      const report = await runPhase18TelemetryIngestStoreCli(
+        ["--report", reportPath, "--out", outPath, "--pretty", "--max-records", "5"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: { PHASE18_TELEMETRY_STORE_PATH: storePath },
+        },
+      );
+      const renderedReport = await readFile(outPath, "utf8");
+      const renderedStore = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("persisted");
+      expect(report.storePath).toBe(storePath);
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(renderedReport).toContain("phase18.telemetry_ingest_store_report.v1");
+      expect(renderedReport).toContain("reportHash");
+      expect(renderedReport).toContain("deployed_telemetry_store");
+      expect(renderedStore).toContain("LOCAL_TELEMETRY_INGEST_STORE_RECORD_NOT_PRODUCTION_STORAGE");
+      expect(renderedReport).not.toContain("private_key");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails the Phase 18 telemetry ingest store CLI before opening storage when store path is missing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-missing-store-"));
+    try {
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false },
+      };
+      const reportPath = join(tempDir, "telemetry.json");
+      await writeFile(reportPath, JSON.stringify({ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }), "utf8");
+      let readCount = 0;
+
+      const report = await runPhase18TelemetryIngestStoreCli(["--report", reportPath], {
+        readText: async (path) => {
+          readCount += 1;
+          return readFile(path, "utf8");
+        },
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("telemetry_ingest_store_failed:telemetry_ingest_store_path_missing");
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(readCount).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {

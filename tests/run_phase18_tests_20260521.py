@@ -34,6 +34,7 @@ backend = [
     "telemetry/backend/phase18_admin_dashboard_model_20260521.ts",
     "telemetry/backend/phase18_crash_grouping_service_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
+    "telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
     "telemetry/backend/phase18_admin_dashboard_cli_20260608.ts",
@@ -85,6 +86,23 @@ for marker in ["private_key", "seed phrase", "mnemonic", "bearer"]:
     assert marker in ingest, f"telemetry ingest missing redaction marker {marker}"
 for marker in ["reporthash", "computephase18telemetryreporthash", "telemetry_report_hash_mismatch"]:
     assert marker in ingest, f"telemetry ingest missing report hash marker {marker}"
+
+ingest_store = (ROOT / "telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_ingest_store_report.v1",
+    "phase18.telemetry_ingest_store_record.v1",
+    "non_canonical_local_telemetry_ingest_store",
+    "LOCAL_TELEMETRY_INGEST_STORE_RECORD_NOT_PRODUCTION_STORAGE",
+    "telemetry_ingest_reports_accepted_by_privacy_gate",
+    "telemetry_ingest_store_bounded_storage_enforced",
+    "telemetry_ingest_report_rejected",
+    "production_telemetry_upload_requires_deployed_privacy_approval",
+    "deployed_telemetry_store",
+    "computePhase18TelemetryIngestStoreRecordHash",
+    "computePhase18TelemetryIngestStoreReportHash",
+    "reportHash",
+]:
+    assert marker in ingest_store, f"telemetry ingest store CLI missing marker {marker}"
 redactor = (ROOT / f"engine/telemetry-runtime/phase18_telemetry_redactor_{DATE}.gd").read_text(encoding="utf-8").lower()
 for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
     assert marker in redactor, f"telemetry redactor missing marker {marker}"
