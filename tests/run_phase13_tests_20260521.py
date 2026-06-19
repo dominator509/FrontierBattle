@@ -127,6 +127,8 @@ cli = (ROOT / "tools/proposal-builder/phase13_governance_proposal_cli_20260606.t
 for phrase in [
     "phase13.governance_proposal_cli.v1",
     "non_canonical_governance_proposal_operator_cli",
+    "computePhase13GovernanceProposalCliReportHash",
+    "reportHash",
     "canonicalAuthority: false",
     "--package-out",
 ]:
@@ -136,6 +138,8 @@ proposal_custody_cli = (ROOT / "tools/proposal-builder/phase13_governance_propos
 for phrase in [
     "phase13.governance_proposal_custody.v1",
     "non_canonical_governance_proposal_custody_rehearsal",
+    "computePhase13GovernanceProposalCustodyReportHash",
+    "reportHash",
     "phase13_governance_proposal_package_hash",
     "governance_proposal_signature_verified",
     "governance_proposal_cas_upload_fetch_verified",
@@ -191,6 +195,8 @@ for phrase in [
     "non_canonical_governance_policy_matrix_validator",
     "matrix_missing_required_policy_cases",
     "computePhase13GovernancePolicyCaseHash",
+    "computePhase13GovernancePolicyMatrixReportHash",
+    "reportHash",
     "case_hash_mismatch",
     "policy_allows_client_governance_policy_mutation",
     "governance_consensus_preview_cases_verified",
@@ -219,6 +225,8 @@ for phrase in [
     "non_canonical_proposal_moderation_rehearsal_validator",
     "matrix_missing_required_moderation_cases",
     "computePhase13ProposalModerationCaseHash",
+    "computePhase13ProposalModerationMatrixReportHash",
+    "reportHash",
     "case_hash_mismatch",
     "policy_allows_client_production_moderation",
     "unsafe_executable_payload",

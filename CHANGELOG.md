@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Governance Proposal Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance proposal CLI, proposal custody, governance policy matrix, and proposal moderation matrix reports.
+- Extended Vitest plus Phase 13/21 static validation so ready/passed, blocked, failed, persisted-output, duplicate-detected, and tampered governance proposal/policy/moderation evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation, non-production-moderation authority boundaries.
+- Preserved external boundaries for live governance submission, production signer custody, production CAS/storage, Governor/Timelock review, audit, moderation/legal/IP approval, on-chain activation/indexer confirmation, signed/platform-approved exports, and release approvals.
+
 ## 2026-06-19 - Manifest Trust And Native Icon Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 local manifest-trust bundle reports and Phase 14 native icon atlas validator reports.
 - Extended Vitest plus Phase 14/21 static validation so passed/ready, blocked, failed, CLI-output, and tampered manifest-trust/native-icon report paths prove their self-hashes while preserving local test-root, non-canonical, non-settlement, non-final-art authority boundaries.

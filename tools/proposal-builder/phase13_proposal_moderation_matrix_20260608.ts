@@ -109,6 +109,7 @@ export interface Phase13ProposalModerationMatrixReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   matrixHash?: string;
 }
 
@@ -205,7 +206,7 @@ export function evaluatePhase13ProposalModerationMatrix(
     checks.push("proposal_moderation_blocking_reasons_verified");
   }
 
-  return {
+  return finalizePhase13ProposalModerationMatrixReport({
     schemaVersion: "phase13.proposal_moderation_matrix_report.v1",
     authority: "non_canonical_proposal_moderation_rehearsal_validator",
     canonicalAuthority: false,
@@ -226,6 +227,23 @@ export function evaluatePhase13ProposalModerationMatrix(
     warnings,
     checks: Array.from(new Set(checks)),
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase13ProposalModerationMatrixReportHash(
+  report: Phase13ProposalModerationMatrixReport | Omit<Phase13ProposalModerationMatrixReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase13ProposalModerationMatrixReport(
+  report: Omit<Phase13ProposalModerationMatrixReport, "reportHash">,
+): Phase13ProposalModerationMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase13ProposalModerationMatrixReportHash(report),
   };
 }
 
@@ -255,7 +273,7 @@ export async function runPhase13ProposalModerationMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase13ProposalModerationMatrixReport = {
+    const report = finalizePhase13ProposalModerationMatrixReport({
       schemaVersion: "phase13.proposal_moderation_matrix_report.v1",
       authority: "non_canonical_proposal_moderation_rehearsal_validator",
       canonicalAuthority: false,
@@ -274,7 +292,7 @@ export async function runPhase13ProposalModerationMatrixCli(
       blockers: [`phase13_proposal_moderation_matrix_failed:${messageFromError(error)}`],
       warnings: ["proposal_moderation_matrix_is_local_rehearsal_not_production_moderation_or_legal_review"],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -12,8 +12,14 @@ import {
   validatePhase13ProposalSchema,
 } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
-import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
-import { runPhase13GovernanceProposalCustodyCli } from "../tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606";
+import {
+  computePhase13GovernanceProposalCliReportHash,
+  runPhase13GovernanceProposalCli,
+} from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
+import {
+  computePhase13GovernanceProposalCustodyReportHash,
+  runPhase13GovernanceProposalCustodyCli,
+} from "../tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606";
 import {
   evaluatePhase13GovernanceProposalBreadthMatrix,
   parsePhase13GovernanceProposalBreadthMatrix,
@@ -23,6 +29,7 @@ import {
 } from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
 import {
   computePhase13GovernancePolicyCaseHash,
+  computePhase13GovernancePolicyMatrixReportHash,
   evaluatePhase13GovernancePolicyMatrix,
   parsePhase13GovernancePolicyMatrix,
   PHASE13_GOVERNANCE_POLICY_MATRIX_PATH,
@@ -31,6 +38,7 @@ import {
 } from "../tools/proposal-builder/phase13_governance_policy_matrix_20260607";
 import {
   computePhase13ProposalModerationCaseHash,
+  computePhase13ProposalModerationMatrixReportHash,
   evaluatePhase13ProposalModerationMatrix,
   parsePhase13ProposalModerationMatrix,
   PHASE13_PROPOSAL_MODERATION_MATRIX_PATH,
@@ -1543,12 +1551,38 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(report.checks).toContain("governance_proposal_cli_preserves_non_canonical_boundary");
       expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(report));
+      expect(computePhase13GovernanceProposalCliReportHash({ ...report, status: "blocked" })).not.toBe(report.reportHash);
       expect(stderr).toEqual([]);
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_cli.v1");
       expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("self-hashes blocked and failed Phase 13 governance proposal CLI reports", async () => {
+    const blocked = await runPhase13GovernanceProposalCli([], {
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("proposal_path_missing");
+    expect(blocked.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(blocked));
+
+    const failed = await runPhase13GovernanceProposalCli(["--proposal", "missing-proposal.json"], {
+      readText: async () => {
+        throw new Error("proposal_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(failed.status).toBe("failed");
+    expect(failed.blockers).toContain("governance_proposal_cli_failed:proposal_read_failed");
+    expect(failed.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(failed));
   });
 
   it("runs Phase 13 governance proposal custody through signature verification, local CAS, and duplicate detection", async () => {
@@ -1603,6 +1637,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.casUri).toBe(`local-cas://phase13/governance-proposals/${report.packageHash}`);
       expect(report.casFetchHash).toBe(report.packageHash);
       expect(report.custodyEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
+      expect(computePhase13GovernanceProposalCustodyReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_custody.v1");
       expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
 
@@ -1622,6 +1663,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(duplicate.status).toBe("blocked");
       expect(duplicate.blockers).toContain("duplicate_proposal_id_detected");
       expect(duplicate.blockers).toContain("duplicate_package_hash_detected");
+      expect(duplicate.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(duplicate));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -1643,6 +1685,35 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(
       expect.arrayContaining(["proposal_path_missing", "signing_key_path_missing", "public_key_path_missing", "cas_dir_missing"]),
     );
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 governance proposal custody reports", async () => {
+    const report = await runPhase13GovernanceProposalCustodyCli(
+      [
+        "--proposal",
+        "proposal.json",
+        "--signing-key",
+        "key.pem",
+        "--public-key",
+        "key.pub.pem",
+        "--cas-dir",
+        "cas",
+      ],
+      {
+        readText: async () => {
+          throw new Error("custody_read_failed");
+        },
+        readBytes: async () => Buffer.from("not-used"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("governance_proposal_custody_failed:custody_read_failed");
+    expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
   });
 
   it("validates Phase 13 governance proposal breadth for every schema proposal type", () => {
@@ -1750,6 +1821,11 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
+    expect(computePhase13GovernancePolicyMatrixReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
     for (const policyCase of matrix.cases) {
       expect(policyCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(policyCase.caseHash).toBe(computePhase13GovernancePolicyCaseHash(policyCase));
@@ -1783,6 +1859,7 @@ describe("Phase scaffold authority boundaries", () => {
         "governance_policy_case:balance_patch_threshold_fail:on_chain_activation_boundary_missing",
       ]),
     );
+    expect(blocked.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(blocked));
   });
 
   it("runs the Phase 13 governance policy matrix CLI", async () => {
@@ -1797,6 +1874,22 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase13.governance_policy_matrix_check.v1");
     expect(output.join("")).toContain("phase13_governance_policy_matrix_20260607");
+    expect(output.join("")).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 governance policy matrix CLI reports", async () => {
+    const report = await runPhase13GovernancePolicyMatrixCli(["--matrix", "missing-policy.json"], {
+      readText: async () => {
+        throw new Error("policy_matrix_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase13_governance_policy_matrix_failed:policy_matrix_read_failed");
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
   });
 
   it("blocks Phase 13 governance policy matrices with mismatched case hashes", () => {
@@ -1812,6 +1905,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(mismatchedHashReport.blockers).toContain(
       "governance_policy_case:standard_region_quorum_fail:case_hash_mismatch",
     );
+    expect(mismatchedHashReport.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(mismatchedHashReport));
   });
 
   it("validates Phase 13 proposal moderation rejection and review coverage", () => {
@@ -1837,6 +1931,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredCaseIds).toEqual([...PHASE13_REQUIRED_MODERATION_CASES].sort());
     expect(report.coveredReviewCategories).toEqual([...PHASE13_REQUIRED_MODERATION_CATEGORIES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
+    expect(computePhase13ProposalModerationMatrixReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
     expect(report.cases.find((entry) => entry.caseId === "clean_region_lore_ready_for_review")?.decision).toBe(
       "ready_for_governance_review",
     );
@@ -1894,6 +1993,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toEqual(["unsafe_content_rating_blocked"]);
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
   });
 
   it("runs the Phase 13 proposal moderation matrix CLI", async () => {
@@ -1915,6 +2015,22 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("moderation-report.json")).toContain("phase13.proposal_moderation_matrix_report.v1");
     expect(writes.get("moderation-report.json")).toContain("unsafe_executable_payload");
     expect(writes.get("moderation-report.json")).toContain("\"productionModerationAuthority\": false");
+    expect(writes.get("moderation-report.json")).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 proposal moderation matrix CLI reports", async () => {
+    const report = await runPhase13ProposalModerationMatrixCli(["--matrix", "missing-moderation.json"], {
+      readText: async () => {
+        throw new Error("moderation_matrix_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase13_proposal_moderation_matrix_failed:moderation_matrix_read_failed");
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
   });
 
   it("blocks Phase 13 proposal moderation matrices with mismatched case hashes", () => {
@@ -1929,6 +2045,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(mismatchedHashReport.status).toBe("blocked");
     expect(mismatchedHashReport.blockers).toContain(
       "proposal_moderation_case:creator_script_payload_rejected:case_hash_mismatch",
+    );
+    expect(mismatchedHashReport.reportHash).toBe(
+      computePhase13ProposalModerationMatrixReportHash(mismatchedHashReport),
     );
   });
 
