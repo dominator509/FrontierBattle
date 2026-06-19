@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Manifest Trust And Native Icon Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 local manifest-trust bundle reports and Phase 14 native icon atlas validator reports.
+- Extended Vitest plus Phase 14/21 static validation so passed/ready, blocked, failed, CLI-output, and tampered manifest-trust/native-icon report paths prove their self-hashes while preserving local test-root, non-canonical, non-settlement, non-final-art authority boundaries.
+- Preserved external evidence boundaries for production GUI/visual trust roots, chain/indexer trust-root registration, final art/content approval, platform accessibility/certification review, signed/platform-approved exports, store approval, and legal/security/privacy approvals.
+
 ## 2026-06-19 - Phase 17 Creator Submission Pipeline Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator submission bundle reports and creator operator pipeline reports.
 - Extended Vitest plus Phase 17/21 static validation so ready, blocked, failed, signed, persisted-output, and tampered creator submission/operator evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation, non-marketplace local operator boundaries.

@@ -632,6 +632,8 @@ phase14_native_icon_tool = (ROOT / 'tools/visual/phase14_native_icon_atlas_cli_2
 for term in [
     'PHASE14_REQUIRED_ICON_CONCEPTS',
     'computePhase14NativeIconHash',
+    'computePhase14NativeIconAtlasReportHash',
+    'reportHash',
     'phase14.native_icon_atlas_check.v1',
     'non_canonical_native_icon_atlas_validator',
     'atlas_missing_required_icon_concepts',
@@ -968,6 +970,8 @@ manifest_trust_tool = (ROOT / 'tools/manifest-trust/phase21_manifest_trust_bundl
 for term in [
     'phase21.manifest_trust_bundle_report.v1',
     'non_canonical_manifest_trust_bundle_validator',
+    'computePhase21ManifestTrustBundleReportHash',
+    'reportHash',
     'trusted_record_payload_hash_mismatch',
     'trusted_record_signature_verified',
     'trusted_record_signature_verification_failed',

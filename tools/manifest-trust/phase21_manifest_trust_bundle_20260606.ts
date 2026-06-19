@@ -82,6 +82,7 @@ export interface Phase21ManifestTrustBundleReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   bundleHash?: string;
 }
 
@@ -131,7 +132,7 @@ export async function evaluatePhase21ManifestTrustBundle(
   if (entryReports.every((entry) => entry.ok)) checks.push("bundle_all_trusted_records_verified");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  return {
+  return finalizePhase21ManifestTrustBundleReport({
     schemaVersion: "phase21.manifest_trust_bundle_report.v1",
     authority: "non_canonical_manifest_trust_bundle_validator",
     canonicalAuthority: false,
@@ -146,6 +147,23 @@ export async function evaluatePhase21ManifestTrustBundle(
     warnings,
     checks,
     bundleHash: stableHash(bundle),
+  });
+}
+
+export function computePhase21ManifestTrustBundleReportHash(
+  report: Phase21ManifestTrustBundleReport | Omit<Phase21ManifestTrustBundleReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21ManifestTrustBundleReport(
+  report: Omit<Phase21ManifestTrustBundleReport, "reportHash">,
+): Phase21ManifestTrustBundleReport {
+  return {
+    ...report,
+    reportHash: computePhase21ManifestTrustBundleReportHash(report),
   };
 }
 
@@ -173,7 +191,7 @@ export async function runPhase21ManifestTrustBundleCli(
     if (report.status !== "passed") stderr(`Phase 21 manifest trust ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21ManifestTrustBundleReport = {
+    const report = finalizePhase21ManifestTrustBundleReport({
       schemaVersion: "phase21.manifest_trust_bundle_report.v1",
       authority: "non_canonical_manifest_trust_bundle_validator",
       canonicalAuthority: false,
@@ -187,7 +205,7 @@ export async function runPhase21ManifestTrustBundleCli(
       blockers: [`manifest_trust_bundle_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

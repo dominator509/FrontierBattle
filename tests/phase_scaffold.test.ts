@@ -264,6 +264,7 @@ import {
 import { Phase16HostDiscoveryService } from "../networking/hosting/phase16_host_discovery_service_20260521";
 import { assertHostBoundary } from "../networking/hosting/phase16_host_security_checks_20260521";
 import {
+  computePhase21ManifestTrustBundleReportHash,
   evaluatePhase21ManifestTrustBundle,
   parsePhase21ManifestTrustBundle,
   runPhase21ManifestTrustBundleCli,
@@ -651,6 +652,7 @@ import {
   runPhase14VisualAssetPackFetchCli,
 } from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
 import {
+  computePhase14NativeIconAtlasReportHash,
   computePhase14NativeIconHash,
   evaluatePhase14NativeIconAtlas,
   parsePhase14NativeIconAtlas,
@@ -3313,6 +3315,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("bundle_required_manifest_kinds_covered");
     expect(report.checks).toContain("bundle_all_trusted_records_verified");
     expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
+    expect(computePhase21ManifestTrustBundleReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
     for (const entry of report.entryReports) {
       expect(entry.ok).toBe(true);
       expect(entry.computedPayloadHash).toBe(entry.signedPayloadHash);
@@ -3352,6 +3359,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("bundle_missing_required_manifest_kinds");
     expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_payload_hash_mismatch");
     expect(blocked.missingManifestKinds).toEqual(["visual", "canon", "content"]);
+    expect(blocked.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(blocked.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(blocked));
   });
 
   it("blocks Phase 21 manifest trust records with tampered local signatures", async () => {
@@ -3374,6 +3383,7 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_signature_verification_failed");
+    expect(blocked.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(blocked));
   });
 
   it("runs the Phase 21 manifest trust bundle CLI", async () => {
@@ -3388,6 +3398,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(stdout).toContain("phase21.manifest_trust_bundle_report.v1");
     expect(stdout).toContain("phase09_gui_dev_manifest");
+    expect(stdout).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
+  });
+
+  it("self-hashes failed Phase 21 manifest trust bundle reports", async () => {
+    const report = await runPhase21ManifestTrustBundleCli(["--bundle", "missing-bundle.json"], {
+      readText: async () => {
+        throw new Error("bundle_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("manifest_trust_bundle_failed:bundle_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
   });
 
   it("validates Phase 11 progression edge matrix coverage", () => {
@@ -5734,6 +5761,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("native_icon_atlas_display_rules_verified");
     expect(report.checks).toContain("native_icon_atlas_not_final_art");
     expect(report.atlasHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
+    expect(computePhase14NativeIconAtlasReportHash({ ...report, status: "blocked" })).not.toBe(report.reportHash);
     expect(atlas.icons.every((icon) => icon.displayRule === "icon_plus_label_plus_tooltip_not_color_only")).toBe(true);
     expect(atlas.icons.every((icon) => icon.reviewStatus === "local_native_review_asset")).toBe(true);
     for (const icon of atlas.icons) {
@@ -5761,6 +5791,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("icon_registry_key_mismatch");
     expect(report.blockers).toContain("entry_display_rule_missing");
     expect(report.blockers).toContain("entry_review_status_not_local_native");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
 
     const mismatchedHashAtlas = structuredClone(atlas) as any;
     mismatchedHashAtlas.icons = mismatchedHashAtlas.icons.map((icon: { concept: string; iconHash: string }) =>
@@ -5769,6 +5801,7 @@ describe("Phase scaffold authority boundaries", () => {
     const mismatchedHashReport = evaluatePhase14NativeIconAtlas(mismatchedHashAtlas);
     expect(mismatchedHashReport.status).toBe("blocked");
     expect(mismatchedHashReport.blockers).toContain("icon:safe_zone:icon_hash_mismatch");
+    expect(mismatchedHashReport.reportHash).toBe(computePhase14NativeIconAtlasReportHash(mismatchedHashReport));
   });
 
   it("runs the Phase 14 native icon atlas CLI", async () => {
@@ -5783,6 +5816,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_visual_review");
     expect(stdout).toContain("phase14.native_icon_atlas_check.v1");
     expect(stdout).toContain("phase14_native_icon_atlas_20260608");
+    expect(stdout).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
+  });
+
+  it("self-hashes failed Phase 14 native icon atlas reports", async () => {
+    const report = await runPhase14NativeIconAtlasCli(["--atlas", "missing-atlas.json"], {
+      readText: async () => {
+        throw new Error("atlas_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("native_icon_atlas_failed:atlas_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
   });
 
   it("evaluates Phase 17 creator content as proposal-review evidence only", () => {

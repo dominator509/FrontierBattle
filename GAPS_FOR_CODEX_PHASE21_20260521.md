@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Manifest Trust And Native Icon Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 local manifest-trust bundle reports and Phase 14 native icon atlas validator reports.
+- Extended Vitest plus Phase 14/21 static validation so passed/ready, blocked, failed, CLI-output, and tampered manifest-trust/native-icon report paths prove their self-hashes while preserving local test-root, non-canonical, non-settlement, non-final-art authority boundaries.
+- Remaining evidence gap: production GUI/visual trust roots, chain/indexer trust-root registration, final externally approved art/content, platform accessibility/certification review, signed/platform-approved exports, store approval, and legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 17 Creator Submission Pipeline Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator submission bundle reports and Phase 17 creator operator pipeline reports.

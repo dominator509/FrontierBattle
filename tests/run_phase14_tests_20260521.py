@@ -115,6 +115,8 @@ native_icon_tool = (ROOT / "tools/visual/phase14_native_icon_atlas_cli_20260608.
 for phrase in [
     "PHASE14_REQUIRED_ICON_CONCEPTS",
     "computePhase14NativeIconHash",
+    "computePhase14NativeIconAtlasReportHash",
+    "reportHash",
     "phase14.native_icon_atlas_check.v1",
     "non_canonical_native_icon_atlas_validator",
     "atlas_missing_required_icon_concepts",
