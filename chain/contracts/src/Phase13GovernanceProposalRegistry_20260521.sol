@@ -74,6 +74,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error EmptyRolloutPlanHash();
     error EmptyRollbackPlanHash();
     error SelfSupersession();
+    error SupersessionKindRequired(Phase13GovernanceTypes_20260521.ProposalKind kind);
     error SupersededProposalNotFound(bytes32 supersedesProposalId);
     error SupersededProposalNotActive(
         bytes32 supersedesProposalId,
@@ -249,6 +250,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (rolloutPlanHash == bytes32(0)) revert EmptyRolloutPlanHash();
         if (rollbackPlanHash == bytes32(0)) revert EmptyRollbackPlanHash();
         if (supersedesProposalId == proposalId) revert SelfSupersession();
+        if (
+            supersedesProposalId != bytes32(0)
+                && kind != Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession
+        ) {
+            revert SupersessionKindRequired(kind);
+        }
         if (supersedesProposalId != bytes32(0) && !exists[supersedesProposalId]) {
             revert SupersededProposalNotFound(supersedesProposalId);
         }

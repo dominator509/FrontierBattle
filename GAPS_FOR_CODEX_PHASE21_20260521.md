@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Supersession Kind Guard
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.submitProposal` so a proposal that references `supersedesProposalId` must use `ProposalKind.DeprecationOrSupersession`, matching the governance spec's replacement/deprecation action family instead of allowing unrelated proposal kinds to carry replacement links.
+- Added `SupersessionKindRequired`, with Foundry coverage and Phase 13/21 validators proving invalid supersession-kind submissions revert without creating the replacement record or mutating the original proposal's supersession metadata.
+- Remaining evidence gap after this pass: this hardens local bootstrap supersession admission only. Real duplicate-content detection, reviewer identity policy, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Failed Tally Rejection Evidence
 
 - Added `Phase13GovernanceProposalRegistry_20260521.recordConsensusRejectionTally` so failed voting outcomes can be recorded as explicit local tally evidence when quorum or approval-threshold requirements are not met.

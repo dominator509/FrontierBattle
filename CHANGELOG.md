@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Supersession Kind Guard
+
+- Required proposals with `supersedesProposalId` to use the `DeprecationOrSupersession` proposal kind.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving invalid supersession-kind submissions do not create replacement records or mutate originals.
+
 ## 2026-06-19 - Phase 13 Failed Tally Rejection Evidence
 
 - Added failed consensus-tally recording for Phase 13 voting rejections, including quorum/approval-threshold failure evidence.

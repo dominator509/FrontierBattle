@@ -99,6 +99,37 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertFalse(registry.exists(proposalId));
     }
 
+    function testFuzzPhase13SupersessionReferenceRequiresSupersessionKind(uint8 proposalKindSeed)
+        public
+    {
+        bytes32 originalProposalId = _submitProposal("supersession-kind-original");
+        bytes32 replacementProposalId = keccak256("supersession-kind-invalid-replacement");
+        Phase13GovernanceTypes_20260521.ProposalKind invalidKind =
+            _nonSupersessionProposalKind(proposalKindSeed);
+
+        vm.prank(ALICE);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.SupersessionKindRequired.selector,
+                invalidKind
+            )
+        );
+        registry.submitProposal(
+            replacementProposalId,
+            invalidKind,
+            keccak256("supersession-kind-invalid:content"),
+            keccak256("supersession-kind-invalid:validation"),
+            keccak256("supersession-kind-invalid:risk"),
+            keccak256("supersession-kind-invalid:rollout"),
+            keccak256("supersession-kind-invalid:rollback"),
+            originalProposalId
+        );
+
+        assertFalse(registry.exists(replacementProposalId));
+        assertTrue(registry.exists(originalProposalId));
+        assertEq(_supersedes(originalProposalId), bytes32(0));
+    }
+
     function testFuzzPhase13SupersessionLinksExistingProposalWithoutMutatingOriginal(bytes32 replacementSalt)
         public
     {
@@ -1236,6 +1267,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256(abi.encodePacked(salt, ":rollback")),
             supersedesProposalId
         );
+    }
+
+    function _nonSupersessionProposalKind(uint8 proposalKindSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalKind proposalKind)
+    {
+        uint8 proposalKindIndex = proposalKindSeed % 15;
+        return Phase13GovernanceTypes_20260521.ProposalKind(proposalKindIndex);
     }
 
     function _approveScheduleAndActivate(bytes32 proposalId, uint64 delay, string memory reasonSalt) internal {
