@@ -1087,14 +1087,20 @@ for term in [
 
 signed_artifact_gate = (ROOT / 'tools/release/phase21_signed_artifact_evidence_gate_20260526.ts').read_text(encoding='utf-8')
 for term in [
+    'phase21.signed_artifact_evidence.v1',
+    'non_canonical_signed_artifact_evidence_gate',
     'Phase21SignedArtifactReleaseEvidenceRef',
     'releaseEvidenceArtifacts',
+    'reportHash',
+    'computePhase21SignedArtifactEvidenceReportHash',
     'release_evidence_artifacts_parsed',
     'release_evidence_hash_invalid',
     'release_evidence_path_invalid',
     'release_evidence_authority_invalid',
+    'signed_artifact_evidence_gate_is_not_signature_or_release_approval',
+    'signed_artifacts_ready_for_review',
 ]:
-    assert term in signed_artifact_gate, f'Phase 21 signed artifact gate missing release evidence term: {term}'
+    assert term in signed_artifact_gate, f'Phase 21 signed artifact gate missing release evidence/self-hash term: {term}'
 
 signed_artifacts_from_manifest = (ROOT / 'tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605.ts').read_text(encoding='utf-8')
 for term in [

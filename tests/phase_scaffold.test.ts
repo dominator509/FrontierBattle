@@ -480,6 +480,7 @@ import {
   runPhase21PublicVerificationBundleCli,
 } from "../tools/release/phase21_public_verification_bundle_cli_20260531";
 import {
+  computePhase21SignedArtifactEvidenceReportHash,
   evaluatePhase21SignedArtifactEvidenceReadiness,
   isPhase21SignedArtifactEvidenceCanonicalAuthority,
   type Phase21SignedArtifactEvidence,
@@ -19482,6 +19483,7 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       warnings: ["signed_artifact_evidence_gate_is_not_signature_or_release_approval"],
     });
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceReportHash(report));
     expect(report.blockers).toContain("signed_artifact_log_redaction_missing:android");
     expect(report.blockers).toContain("signed_artifact_manual_approval_missing:android");
     expect(report.blockers).toContain("signed_artifact_hash_invalid:release_manifest");
@@ -19531,6 +19533,13 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("ready_for_signature_review");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceReportHash(report));
+    expect(
+      computePhase21SignedArtifactEvidenceReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_signed_artifact_release_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredTargets).toEqual(targets);
     expect(report.checks).toEqual([
       "signed_artifact_required_targets_present",

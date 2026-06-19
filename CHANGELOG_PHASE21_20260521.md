@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 21 Signed Artifact Evidence Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to signed-artifact evidence readiness reports.
+- Exported a signed-artifact evidence report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real signed/notarized artifacts, production signing-key custody, protected signing environments, public verification publication, platform/store approval, release approval, and legal/security/privacy approvals.
+
 ## 2026-06-19 - Phase 21 Formal Gas Review Readiness Report Self-Hash Binding
 - Added deterministic `reportHash` binding to formal gas review readiness reports.
 - Exported a formal gas review readiness hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.

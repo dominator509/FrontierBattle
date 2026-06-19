@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_signed_artifact_evidence_gate";
 
 export type Phase21SignedArtifactTarget =
@@ -42,6 +44,7 @@ export interface Phase21SignedArtifactEvidenceInput {
 export interface Phase21SignedArtifactEvidenceReport {
   schemaVersion: "phase21.signed_artifact_evidence.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "ready_for_signature_review" | "blocked";
   checks: string[];
   blockers: string[];
@@ -68,6 +71,14 @@ const MANAGED_KEY_PATTERN = /^[A-Z][A-Z0-9_]{3,}$/;
 
 export function isPhase21SignedArtifactEvidenceCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase21SignedArtifactEvidenceReportHash(
+  report: Phase21SignedArtifactEvidenceReport | Omit<Phase21SignedArtifactEvidenceReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21SignedArtifactEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase21SignedArtifactEvidenceReadiness(
@@ -131,7 +142,7 @@ export function evaluatePhase21SignedArtifactEvidenceReadiness(
 
   if (blockers.length === 0) checks.push("signed_artifacts_ready_for_review");
 
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.signed_artifact_evidence.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_signature_review" : "blocked",
@@ -140,5 +151,28 @@ export function evaluatePhase21SignedArtifactEvidenceReadiness(
     warnings,
     requiredTargets: PHASE21_REQUIRED_SIGNED_ARTIFACT_TARGETS,
     canonicalAuthority: false,
+  });
+}
+
+function finalizeReport(report: Omit<Phase21SignedArtifactEvidenceReport, "reportHash">): Phase21SignedArtifactEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase21SignedArtifactEvidenceReportHash(report),
   };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }
