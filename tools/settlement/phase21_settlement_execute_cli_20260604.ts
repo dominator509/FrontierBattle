@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -30,6 +31,7 @@ export interface Phase21SettlementExecuteReport {
   schemaVersion: "phase21.settlement_execute_report.v1";
   authority: "non_canonical_settlement_operator_orchestration";
   canonicalAuthority: false;
+  reportHash: string;
   status:
     | "validation_blocked"
     | "broadcast_blocked"
@@ -339,7 +341,7 @@ function buildReport(input: {
   blockers?: readonly string[];
   warnings?: readonly string[];
 }): Phase21SettlementExecuteReport {
-  return {
+  return finalizePhase21SettlementExecuteReport({
     schemaVersion: "phase21.settlement_execute_report.v1",
     authority: "non_canonical_settlement_operator_orchestration",
     canonicalAuthority: false,
@@ -357,7 +359,38 @@ function buildReport(input: {
       "indexer_database_is_rebuildable_mirror_not_canonical_authority",
       ...(input.warnings ?? []),
     ],
+  });
+}
+
+function finalizePhase21SettlementExecuteReport(
+  report: Omit<Phase21SettlementExecuteReport, "reportHash">,
+): Phase21SettlementExecuteReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementExecuteReportHash(report),
   };
+}
+
+export function computePhase21SettlementExecuteReportHash(
+  report: Phase21SettlementExecuteReport | Omit<Phase21SettlementExecuteReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {

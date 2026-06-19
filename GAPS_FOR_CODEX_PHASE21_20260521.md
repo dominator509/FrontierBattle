@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Operator Orchestration Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement package CLI and settlement execute/orchestration operator reports.
+- Extended Vitest plus Phase 21 static validation so ready, blocked, persisted-output, confirmed, and tampered settlement package/orchestration report paths prove their self-hashes while preserving private-key redaction and non-canonical prebroadcast/indexer-mirror authority.
+- Remaining evidence gap: funded Base Sepolia settlement broadcast, delayed chain-log confirmation, production Postgres persistence, hosted validator/indexer operation, production monitoring, source verification, signed/platform-approved exports, and external audit/legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Persistence Operator Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement persistence and title persistence operator reports.

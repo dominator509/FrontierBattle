@@ -577,7 +577,10 @@ import {
   type Phase21OnChainSettlementPackage,
   type Phase21OnChainSettlementPackageInput,
 } from "../tools/settlement/phase21_on_chain_settlement_package_20260531";
-import { runPhase21SettlementPackageCli } from "../tools/settlement/phase21_settlement_package_cli_20260604";
+import {
+  computePhase21SettlementPackageCliReportHash,
+  runPhase21SettlementPackageCli,
+} from "../tools/settlement/phase21_settlement_package_cli_20260604";
 import {
   evaluatePhase21SettlementValidatorService,
   isPhase21SettlementValidatorServiceCanonicalAuthority,
@@ -585,7 +588,10 @@ import {
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
 import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
-import { runPhase21SettlementExecuteCli } from "../tools/settlement/phase21_settlement_execute_cli_20260604";
+import {
+  computePhase21SettlementExecuteReportHash,
+  runPhase21SettlementExecuteCli,
+} from "../tools/settlement/phase21_settlement_execute_cli_20260604";
 import {
   computePhase21SettlementPersistReportHash,
   runPhase21SettlementPersistCli,
@@ -13172,6 +13178,8 @@ describe("Phase scaffold authority boundaries", () => {
         readyForBroadcast: true,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPackageCliReportHash(report));
       expect(report.settlementPackage).toBeUndefined();
       expect(persistedPackage).toMatchObject({
         schemaVersion: "phase21.on_chain_settlement_package.v1",
@@ -13179,6 +13187,13 @@ describe("Phase scaffold authority boundaries", () => {
         settlementRegistryAddress: packageInput.settlementRegistryAddress.toLowerCase(),
       });
       expect(persistedReport.packageHash).toBe(persistedPackage.exports.settlementPackageHash);
+      expect(persistedReport.reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21SettlementPackageCliReportHash({
+          ...report,
+          blockers: ["tampered_settlement_package_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport.settlementPackage).toBeUndefined();
       expect(JSON.stringify(persistedReport)).not.toContain("private");
     } finally {
@@ -13214,6 +13229,15 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("settlement_registry_address");
       expect(report.blockers).toContain("settlement_participants_missing");
       expect(report.blockers).toContain("balance_deltas_missing");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPackageCliReportHash(report));
+      expect(
+        computePhase21SettlementPackageCliReportHash({
+          ...report,
+          status: "ready_for_validation",
+          blockers: [],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.settlementPackage?.readyForBroadcast).toBe(false);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -15730,6 +15754,15 @@ describe("Phase scaffold authority boundaries", () => {
         confirmationAttempts: 2,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
+      expect(persisted.reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21SettlementExecuteReportHash({
+          ...report,
+          warnings: [...report.warnings, "tampered_settlement_execute_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.broadcastReceipt?.commandArgsRedacted).toContain("<redacted-private-key>");
       expect(report.confirmation?.decodedLogCount).toBe(2);
       expect(report.confirmation?.indexerDiff.changedSettlements[0].settlementId).toBe(settlementId);
@@ -15783,6 +15816,14 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("validator_not_approved");
       expect(report.broadcastReceipt).toBeUndefined();
       expect(report.confirmationAttempts).toBe(0);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
+      expect(
+        computePhase21SettlementExecuteReportHash({
+          ...report,
+          blockers: [],
+        }),
+      ).not.toBe(report.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

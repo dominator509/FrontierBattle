@@ -2520,6 +2520,8 @@ for placeholder_hash in [
 
 settlement_package_tool = (ROOT / 'tools/settlement/phase21_on_chain_settlement_package_20260531.ts').read_text(encoding='utf-8')
 settlement_validator_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_service_20260531.ts').read_text(encoding='utf-8')
+settlement_package_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_package_cli_20260604.ts').read_text(encoding='utf-8')
+settlement_execute_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_execute_cli_20260604.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in settlement_package_tool, 'Phase 21 settlement package builder must require lowercase SHA-256 evidence'
 assert 'const SHA256_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;' not in settlement_package_tool, 'Phase 21 settlement package builder must not normalize uppercase SHA-256 evidence'
 for term in [
@@ -2531,6 +2533,20 @@ for term in [
 ]:
     assert term in settlement_validator_tool, f'Phase 21 settlement validator missing package hash guard term: {term}'
 assert 'computePhase21OnChainSettlementPackageHash' in settlement_package_tool, 'Phase 21 settlement package helper missing package hash recomputation'
+for term in [
+    'reportHash: string',
+    'computePhase21SettlementPackageCliReportHash',
+    'finalizePhase21SettlementPackageCliReport',
+    'canonicalizeJson',
+]:
+    assert term in settlement_package_cli_tool, f'Phase 21 settlement package CLI missing report self-hash term: {term}'
+for term in [
+    'reportHash: string',
+    'computePhase21SettlementExecuteReportHash',
+    'finalizePhase21SettlementExecuteReport',
+    'canonicalizeJson',
+]:
+    assert term in settlement_execute_cli_tool, f'Phase 21 settlement execute CLI missing report self-hash term: {term}'
 
 for term in [
     'phase15.transport_simulation_matrix.v1',
