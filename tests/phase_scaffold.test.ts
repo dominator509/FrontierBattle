@@ -128,6 +128,7 @@ import {
   runPhase12WorldRegionProposalIndexerCli,
 } from "../indexer/world-indexer/phase12_world_region_proposal_indexer_20260608";
 import {
+  computePhase11RpgBalanceMatrixReportHash,
   computePhase11RpgBalanceCaseHash,
   evaluatePhase11RpgBalanceMatrix,
   parsePhase11RpgBalanceMatrix,
@@ -136,6 +137,7 @@ import {
   runPhase11RpgBalanceMatrixCli,
 } from "../tools/rpg/phase11_rpg_balance_matrix_20260608";
 import {
+  computePhase11EconomyTitleSettlementMatrixReportHash,
   evaluatePhase11EconomyTitleSettlementMatrix,
   parsePhase11EconomyTitleSettlementMatrix,
   PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH,
@@ -147,6 +149,7 @@ import {
   runPhase11EconomyOperationHandoffCli,
 } from "../tools/rpg/phase11_economy_operation_handoff_cli_20260608";
 import {
+  computePhase11PvpAntiFarmXpMatrixReportHash,
   evaluatePhase11PvpAntiFarmXpMatrix,
   parsePhase11PvpAntiFarmXpMatrix,
   PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH,
@@ -154,6 +157,7 @@ import {
   runPhase11PvpAntiFarmXpMatrixCli,
 } from "../tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608";
 import {
+  computePhase11SpeciesReadinessReportHash,
   computePhase11SpeciesReadinessProfileHash,
   evaluatePhase11SpeciesReadinessManifest,
   isPhase11SpeciesReadinessProfileHash,
@@ -524,6 +528,7 @@ import {
 } from "../tools/world/phase21_world_streaming_stress_matrix_20260606";
 import {
   computePhase11BuildLegalityCaseFixtureHash,
+  computePhase11ProgressionEdgeMatrixReportHash,
   computePhase11XpEdgeCaseFixtureHash,
   evaluatePhase11ProgressionEdgeMatrix,
   parsePhase11ProgressionEdgeMatrix,
@@ -3167,6 +3172,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("build_legality_allowed_case_present");
     expect(report.checks).toContain("build_legality_blocked_case_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
     for (const edgeCase of matrix.xpEdgeCases) {
       expect(edgeCase.fixtureHash).toBe(computePhase11XpEdgeCaseFixtureHash(edgeCase));
     }
@@ -3206,6 +3212,13 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
+    expect(
+      computePhase11ProgressionEdgeMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_progression_edge_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("matrix_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_official_progression");
     expect(report.blockers).toContain("xp_formula_drift");
@@ -3248,6 +3261,7 @@ describe("Phase scaffold authority boundaries", () => {
         },
       );
       expect(cliReport.status).toBe("blocked");
+      expect(cliReport.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(cliReport));
       expect(await readFile(reportPath, "utf8")).toContain("policy_allows_official_progression");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -3262,8 +3276,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
     expect(output.join("")).toContain("phase11.progression_edge_matrix_check.v1");
     expect(output.join("")).toContain("phase11_progression_edge_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 RPG balance matrix tuning caps and cadence", () => {
@@ -3295,6 +3311,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.maxObservedAwardedXp).toBe(1200);
     expect(report.maxObservedReputationDelta).toBe(25);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
     expect(report.results.find((item) => item.caseId === "act_i_completion_midband_skill_point")).toMatchObject({
       awardedXp: 1200,
       afterLevel: 5,
@@ -3326,6 +3343,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11RpgBalanceMatrix(unsafe);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
+    expect(
+      computePhase11RpgBalanceMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_rpg_balance_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "policy_allows_official_progression",
@@ -3362,9 +3386,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 species readiness manifest coverage against canon species", () => {
@@ -3429,6 +3455,7 @@ describe("Phase scaffold authority boundaries", () => {
       passed: true,
     });
     expect(report.manifestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
   });
 
   it("blocks Phase 11 species readiness manifests with missing profiles or unsafe authority", () => {
@@ -3446,6 +3473,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11SpeciesReadinessManifest(unsafe, canonPackage);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
+    expect(
+      computePhase11SpeciesReadinessReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_species_readiness_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingSpeciesIds).toContain("android");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -3467,9 +3501,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.species_readiness_manifest_check.v1");
     expect(output.join("")).toContain("phase11_species_readiness_manifest_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 PvP anti-farm XP review coverage", () => {
@@ -3502,6 +3538,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
 
     const quarantine = report.caseReports.find((item) => item.caseId === "lootable_arena_repeated_pair_xp_quarantine");
     expect(quarantine).toMatchObject({
@@ -3544,6 +3581,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11PvpAntiFarmXpMatrix(unsafe);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
+    expect(
+      computePhase11PvpAntiFarmXpMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_pvp_anti_farm_xp_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingCaseIds).toContain("hostile_zone_restricted_trust_xp_hold");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -3569,9 +3613,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.pvp_anti_farm_xp_matrix_check.v1");
     expect(output.join("")).toContain("phase11_pvp_anti_farm_xp_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 economy title settlement matrix coverage", () => {
@@ -3603,6 +3649,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.caseReports.every((item) => isPhase21WorldSettlementHash(item.handoffHash))).toBe(true);
     expect(report.caseReports.every((item) => item.checks.includes("phase21_world_settlement_handoff_hash_verified"))).toBe(true);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
   });
 
   it("blocks Phase 11 economy title settlement matrices with unsafe client authority", () => {
@@ -3630,6 +3677,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11EconomyTitleSettlementMatrix(unsafeMatrix);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
+    expect(
+      computePhase11EconomyTitleSettlementMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_economy_title_settlement_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("matrix_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_client_economy_settlement");
     expect(report.blockers).toContain("policy_allows_client_crafting_outcome");
@@ -3650,8 +3704,10 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.status).toBe("passed");
     expect(report.caseCount).toBe(9);
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
     expect(output.join("")).toContain("phase11.economy_title_settlement_matrix_check.v1");
     expect(output.join("")).toContain("phase11_economy_title_settlement_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("builds Phase 11 economy operation handoff packages from a passed matrix report", () => {

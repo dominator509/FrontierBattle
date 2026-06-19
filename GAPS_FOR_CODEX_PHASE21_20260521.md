@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 11 RPG Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to Phase 11 progression edge, RPG balance, species readiness, PvP anti-farm XP, and economy/title settlement validator reports for passed, blocked, and failed local paths.
+- Extended Vitest and Phase 21 static validation so the Phase 11 RPG/economy reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/profile/case/handoff hashes.
+- Remaining evidence gap after this pass: production RPG/species balance approval, official XP/reward/reputation application, live validator/indexer progression review, real PvP telemetry/risk feeds, on-chain economy/title settlement, platform QA, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 12 World Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to Phase 12 region content breadth, procedural preview, coordinate registry hook, and title-location handoff package reports for passed/ready, blocked, and failed local validator paths.

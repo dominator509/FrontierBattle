@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 11 RPG Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 11 progression edge, RPG balance, species readiness, PvP anti-farm XP, and economy/title settlement validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked Phase 11 RPG/economy reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/profile/case/handoff hashes.
+- Preserved external boundaries for production RPG/species balance approval, official XP/reward/reputation application, live validator/indexer progression review, real PvP telemetry/risk feeds, on-chain economy/title settlement, platform QA, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 12 World Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 12 region content breadth, procedural preview, coordinate registry hook, and title-location handoff package reports.
 - Extended Vitest and Phase 21 static validation so passed/ready and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/output/package hashes.

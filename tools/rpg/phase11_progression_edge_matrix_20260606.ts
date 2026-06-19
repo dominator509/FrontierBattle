@@ -107,6 +107,7 @@ export interface Phase11ProgressionEdgeMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase11ProgressionEdgeMatrix(text: string): Phase11ProgressionEdgeMatrix {
@@ -204,7 +205,7 @@ export function evaluatePhase11ProgressionEdgeMatrix(
   if (buildResults.some((result) => !result.legal)) checks.push("build_legality_blocked_case_present");
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase11ProgressionEdgeMatrixReport({
     schemaVersion: "phase11.progression_edge_matrix_check.v1",
     authority: "non_canonical_rpg_progression_edge_validator",
     canonicalAuthority: false,
@@ -224,6 +225,25 @@ export function evaluatePhase11ProgressionEdgeMatrix(
     warnings,
     checks: [...new Set(checks)],
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase11ProgressionEdgeMatrixReportHash(
+  report:
+    | Phase11ProgressionEdgeMatrixReport
+    | Omit<Phase11ProgressionEdgeMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11ProgressionEdgeMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11ProgressionEdgeMatrixReport(
+  report: Omit<Phase11ProgressionEdgeMatrixReport, "reportHash">,
+): Phase11ProgressionEdgeMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase11ProgressionEdgeMatrixReportHash(report),
   };
 }
 
@@ -251,7 +271,7 @@ export async function runPhase11ProgressionEdgeMatrixCli(
     if (report.status !== "passed") stderr(`Phase 11 progression edge matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11ProgressionEdgeMatrixReport = {
+    const report = finalizePhase11ProgressionEdgeMatrixReport({
       schemaVersion: "phase11.progression_edge_matrix_check.v1",
       authority: "non_canonical_rpg_progression_edge_validator",
       canonicalAuthority: false,
@@ -269,7 +289,7 @@ export async function runPhase11ProgressionEdgeMatrixCli(
       blockers: [`progression_edge_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

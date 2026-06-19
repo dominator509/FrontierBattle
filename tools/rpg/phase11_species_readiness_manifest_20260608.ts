@@ -98,6 +98,7 @@ export interface Phase11SpeciesReadinessReport {
   warnings: string[];
   checks: string[];
   manifestHash?: string;
+  reportHash: string;
 }
 
 interface CanonSpeciesRecord {
@@ -194,7 +195,7 @@ export function evaluatePhase11SpeciesReadinessManifest(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase11SpeciesReadinessReport({
     schemaVersion: "phase11.species_readiness_manifest_check.v1",
     authority: "non_canonical_species_readiness_validator",
     canonicalAuthority: false,
@@ -215,6 +216,25 @@ export function evaluatePhase11SpeciesReadinessManifest(
     warnings,
     checks: [...new Set(checks)],
     manifestHash: stableHash(manifest),
+  });
+}
+
+export function computePhase11SpeciesReadinessReportHash(
+  report:
+    | Phase11SpeciesReadinessReport
+    | Omit<Phase11SpeciesReadinessReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11SpeciesReadinessReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11SpeciesReadinessReport(
+  report: Omit<Phase11SpeciesReadinessReport, "reportHash">,
+): Phase11SpeciesReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase11SpeciesReadinessReportHash(report),
   };
 }
 
@@ -252,7 +272,7 @@ export async function runPhase11SpeciesReadinessManifestCli(
     if (report.status !== "passed") stderr(`Phase 11 species readiness ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11SpeciesReadinessReport = {
+    const report = finalizePhase11SpeciesReadinessReport({
       schemaVersion: "phase11.species_readiness_manifest_check.v1",
       authority: "non_canonical_species_readiness_validator",
       canonicalAuthority: false,
@@ -271,7 +291,7 @@ export async function runPhase11SpeciesReadinessManifestCli(
       blockers: [`phase11_species_readiness_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

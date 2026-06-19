@@ -95,6 +95,7 @@ export interface Phase11EconomyTitleSettlementMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase11EconomyTitleSettlementMatrix(text: string): Phase11EconomyTitleSettlementMatrix {
@@ -165,7 +166,7 @@ export function evaluatePhase11EconomyTitleSettlementMatrix(
   }
 
   const uniqueBlockers = [...new Set([...blockers, ...caseReports.flatMap((report) => report.blockers)])];
-  return {
+  return finalizePhase11EconomyTitleSettlementMatrixReport({
     schemaVersion: "phase11.economy_title_settlement_matrix_check.v1",
     authority: "non_canonical_phase11_economy_title_settlement_validator",
     canonicalAuthority: false,
@@ -181,6 +182,25 @@ export function evaluatePhase11EconomyTitleSettlementMatrix(
     warnings,
     checks: [...new Set(checks)].sort(),
     matrixHash: stableHash({ matrixId: matrix.matrixId, cases: caseReports, warnings }),
+  });
+}
+
+export function computePhase11EconomyTitleSettlementMatrixReportHash(
+  report:
+    | Phase11EconomyTitleSettlementMatrixReport
+    | Omit<Phase11EconomyTitleSettlementMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11EconomyTitleSettlementMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11EconomyTitleSettlementMatrixReport(
+  report: Omit<Phase11EconomyTitleSettlementMatrixReport, "reportHash">,
+): Phase11EconomyTitleSettlementMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase11EconomyTitleSettlementMatrixReportHash(report),
   };
 }
 
@@ -207,7 +227,7 @@ export async function runPhase11EconomyTitleSettlementMatrixCli(
     if (report.status !== "passed") stderr(`Phase 11 economy title settlement ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11EconomyTitleSettlementMatrixReport = {
+    const report = finalizePhase11EconomyTitleSettlementMatrixReport({
       schemaVersion: "phase11.economy_title_settlement_matrix_check.v1",
       authority: "non_canonical_phase11_economy_title_settlement_validator",
       canonicalAuthority: false,
@@ -221,7 +241,7 @@ export async function runPhase11EconomyTitleSettlementMatrixCli(
       blockers: [`phase11_economy_title_settlement_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
