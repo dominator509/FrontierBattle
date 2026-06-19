@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Approval Voting Source Guards
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Approved` can only follow `Voting`, preserving the governance spec's validation/review/consensus approval sequence instead of allowing direct submitted/review/rejected approval.
+- Required nonzero approval evidence hashes, with Foundry fuzz coverage and Phase 13/21 validators proving invalid approval source states and empty approval evidence do not mutate proposal status or timelock data.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real quorum/threshold calculation, reviewer/voter identity, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Canon Retirement Guards
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Paused`, `Deprecated`, and `Migrated` can only be applied to already `Active` proposals, matching the governance spec's post-active canon lifecycle.

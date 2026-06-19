@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Approval Voting Source Guards
+
+- Required Phase 13 governance proposal approval to start from `Voting` and carry a nonzero approval evidence hash.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving invalid approval sources and empty approval evidence do not mutate proposal state.
+
 ## 2026-06-19 - Phase 13 Canon Retirement Guards
 
 - Required `Paused`, `Deprecated`, and `Migrated` Phase 13 governance proposal status changes to start from an `Active` proposal and carry nonzero reason/evidence hashes.
