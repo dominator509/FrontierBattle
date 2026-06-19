@@ -451,6 +451,8 @@ import {
 import {
   buildPhase21GodotExportedRuntimeDriftReport,
   buildPhase21GodotExportExecutionReport,
+  computePhase21GodotExportedRuntimeDriftReportHash,
+  computePhase21GodotExportExecutionReportHash,
   runPhase21GodotExportExecutionCli,
   type Phase21GodotExportExecutionCliReport,
   type Phase21GodotSupportingExportArtifact,
@@ -1036,7 +1038,7 @@ function buildPhase21GodotRuntimeSnapshotFixture(
 }
 
 function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarget[]) {
-  return {
+  const report: Omit<Phase21GodotExportExecutionCliReport, "reportHash"> = {
     schemaVersion: "phase21.godot_export_execution_cli.v1",
     authority: "non_canonical_godot_export_executor",
     canonicalAuthority: false,
@@ -1206,6 +1208,10 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
     checks: [],
     blockers: [],
     warnings: [],
+  };
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportExecutionReportHash(report),
   };
 }
 
@@ -18466,6 +18472,14 @@ keystore/release_password="not-empty"
         status: "passed",
         selectedTargets: ["web"],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
+      expect(
+        computePhase21GodotExportExecutionReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_godot_export_execution_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(commands).toHaveLength(3);
       expect(commands[0]?.args).toContain("--script");
       expect(commands[0]?.args).toContain("res://tests/PhaseScaffoldTestRunner.gd");
@@ -18674,6 +18688,14 @@ keystore/release_password="not-empty"
         blockers: [],
       });
       expect(report.dependencies).toHaveLength(3);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportedRuntimeDriftReportHash(report));
+      expect(
+        computePhase21GodotExportedRuntimeDriftReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_runtime_drift_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("godot_exported_runtime_dependencies_source_logic_clean");
       for (const dependency of report.dependencies) {
         expect(dependency).toMatchObject({
@@ -18688,6 +18710,7 @@ keystore/release_password="not-empty"
       }
       expect(persisted).toContain("phase21.godot_exported_runtime_drift.v1");
       expect(persisted).toContain("godot_exported_runtime_dependencies_source_logic_clean");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -18724,6 +18747,7 @@ keystore/release_password="not-empty"
         "godot_production_exported_runtime_dependency_source_logic_drift:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd:engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
       );
       expect(report.checks).not.toContain("godot_exported_runtime_dependencies_source_logic_clean");
+      expect(report.reportHash).toBe(computePhase21GodotExportedRuntimeDriftReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -18775,6 +18799,7 @@ keystore/release_password="not-empty"
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_splash_image"))).toBe(true);
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
       expect(report.supportingArtifacts).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -18833,6 +18858,7 @@ keystore/release_password="not-empty"
       expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_splash_image:index.png");
       expect(report.blockers).toContain("godot_web_bundle_unsafe_marker:localhost_endpoint");
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -18876,6 +18902,7 @@ keystore/release_password="not-empty"
       expect(report.preExportSmoke?.phaseScaffoldExitCode).toBe(1);
       expect(report.blockers).toContain("godot_phase_scaffold_pre_export_smoke_failed");
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(exportCommands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -18923,6 +18950,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.blockers).toContain("readiness:export_profile_must_not_be_runnable:web_production");
       expect(report.blockers).toContain("readiness:export_profile_not_marked_dev_unsigned:web_production");
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(commands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -18971,6 +18999,7 @@ export_path="../../../../build/exports/production/index.html"
         exportPresetPatchedForExecution: false,
       });
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(commands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -19035,6 +19064,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(serializedReport).not.toContain("ABCDE12345");
       expect(serializedReport).not.toContain("11111111-2222-3333-4444-555555555555");
       expect(serializedReport).not.toContain("Apple Development: Frontier Battle");
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -19079,8 +19109,11 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("passed");
       expect(report.artifacts[0]?.target).toBe("linux");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(persisted).toContain("phase21.godot_export_execution_cli.v1");
       expect(persisted).toContain("linux_desktop_dev_unsigned");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

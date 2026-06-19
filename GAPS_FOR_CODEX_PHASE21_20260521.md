@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Godot Export Execution Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot export execution reports and exported-runtime drift reports.
+- Extended Vitest plus Phase 21 static validation so passed, blocked, failed, persisted CLI, and runtime-drift paths prove their self-hash and tampered checks produce different hashes.
+- Remaining evidence gap after this pass: real signed/notarized exports, real device/browser/platform execution matrices, platform/store approval, public verification hosting/proof, external audit/legal/security/privacy approval, and final release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Godot Web Smoke And Promotion Pipeline Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot Web HTTP smoke reports, Godot Web browser smoke reports, and Godot promotion pipeline reports while preserving the existing `pipelineHash` compatibility field.

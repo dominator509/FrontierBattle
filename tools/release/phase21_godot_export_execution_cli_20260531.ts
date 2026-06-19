@@ -32,6 +32,7 @@ export interface Phase21GodotExportExecutionCliReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotExportCommandPlan {
@@ -172,6 +173,7 @@ export interface Phase21GodotExportedRuntimeDriftReport {
   blockers: string[];
   warnings: string[];
   status: "passed" | "blocked";
+  reportHash: string;
 }
 
 export interface Phase21GodotExportExecutionIo {
@@ -267,6 +269,23 @@ export function evaluatePhase21GodotRuntimeDependencyEvidence(
   if (blockers.length === 0) checks.push("godot_production_runtime_dependencies_required_set_bound");
   return { checks, blockers };
 }
+
+export function computePhase21GodotExportExecutionReportHash(
+  report: Phase21GodotExportExecutionCliReport | Omit<Phase21GodotExportExecutionCliReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+export function computePhase21GodotExportedRuntimeDriftReportHash(
+  report: Phase21GodotExportedRuntimeDriftReport | Omit<Phase21GodotExportedRuntimeDriftReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
 const USAGE = [
   "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--ios-team-id <team>] [--ios-provisioning-profile-uuid <uuid>] [--ios-codesign-identity <identity>] [--out <report.json>] [--pretty]",
   "",
@@ -352,7 +371,7 @@ export async function buildPhase21GodotExportExecutionReport(
       deterministicReplaySmokePassed: false,
       telemetryRedactionSmokePassed: false,
     });
-    return {
+    return finalizePhase21GodotExportExecutionReport({
       schemaVersion: "phase21.godot_export_execution_cli.v1",
       authority: "non_canonical_godot_export_executor",
       canonicalAuthority: false,
@@ -370,7 +389,7 @@ export async function buildPhase21GodotExportExecutionReport(
       checks,
       blockers,
       warnings,
-    };
+    });
   }
 
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
@@ -390,7 +409,7 @@ export async function buildPhase21GodotExportExecutionReport(
       deterministicReplaySmokePassed: false,
       telemetryRedactionSmokePassed: false,
     });
-    return {
+    return finalizePhase21GodotExportExecutionReport({
       schemaVersion: "phase21.godot_export_execution_cli.v1",
       authority: "non_canonical_godot_export_executor",
       canonicalAuthority: false,
@@ -408,7 +427,7 @@ export async function buildPhase21GodotExportExecutionReport(
       checks,
       blockers,
       warnings,
-    };
+    });
   }
   const originalExportPresetsText = exportPresetsText;
   let exportPresetsPatched = false;
@@ -487,7 +506,7 @@ export async function buildPhase21GodotExportExecutionReport(
   });
   warnings.push(...platformReview.warnings.map((warning) => `platform_review:${warning}`));
 
-  return {
+  return finalizePhase21GodotExportExecutionReport({
     schemaVersion: "phase21.godot_export_execution_cli.v1",
     authority: "non_canonical_godot_export_executor",
     canonicalAuthority: false,
@@ -505,6 +524,15 @@ export async function buildPhase21GodotExportExecutionReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizePhase21GodotExportExecutionReport(
+  report: Omit<Phase21GodotExportExecutionCliReport, "reportHash">,
+): Phase21GodotExportExecutionCliReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportExecutionReportHash(report),
   };
 }
 
@@ -897,7 +925,7 @@ export async function buildPhase21GodotExportedRuntimeDriftReport(
     }),
   );
   if (blockers.length === 0) checks.push("godot_exported_runtime_dependencies_source_logic_clean");
-  return {
+  return finalizePhase21GodotExportedRuntimeDriftReport({
     schemaVersion: "phase21.godot_exported_runtime_drift.v1",
     authority: "non_canonical_godot_exported_runtime_drift",
     canonicalAuthority: false,
@@ -908,6 +936,15 @@ export async function buildPhase21GodotExportedRuntimeDriftReport(
     blockers,
     warnings,
     status: blockers.length === 0 ? "passed" : "blocked",
+  });
+}
+
+function finalizePhase21GodotExportedRuntimeDriftReport(
+  report: Omit<Phase21GodotExportedRuntimeDriftReport, "reportHash">,
+): Phase21GodotExportedRuntimeDriftReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportedRuntimeDriftReportHash(report),
   };
 }
 

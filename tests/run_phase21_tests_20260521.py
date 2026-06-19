@@ -1119,6 +1119,18 @@ for term in [
 ]:
     assert term in godot_export_readiness_tool, f'Phase 21 Godot export readiness gate missing self-hash term: {term}'
 
+godot_export_execution_tool = (ROOT / 'tools/release/phase21_godot_export_execution_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_export_execution_cli.v1',
+    'phase21.godot_exported_runtime_drift.v1',
+    'reportHash',
+    'computePhase21GodotExportExecutionReportHash',
+    'computePhase21GodotExportedRuntimeDriftReportHash',
+    'godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist',
+    'exported_runtime_drift_is_local_package_integrity_evidence_not_platform_approval',
+]:
+    assert term in godot_export_execution_tool, f'Phase 21 Godot export execution CLI missing self-hash term: {term}'
+
 platform_export_execution_tool = (ROOT / 'tools/release/phase21_platform_export_execution_gate_20260526.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.platform_export_execution.v1',
