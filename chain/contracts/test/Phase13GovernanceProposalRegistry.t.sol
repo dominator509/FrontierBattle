@@ -515,6 +515,32 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
     }
 
+    function testFuzzPhase13ReviewAttestationDeduplicatesEvidenceHash() public {
+        bytes32 proposalId = _submitProposal("review-attestation-dedup-guard");
+        _advanceToReview(proposalId);
+        bytes32 attestationHash = keccak256("duplicate-review-attestation");
+
+        registry.recordReviewAttestation(proposalId, attestationHash);
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, attestationHash));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.DuplicateReviewAttestationHash.selector,
+                attestationHash
+            )
+        );
+        registry.recordReviewAttestation(proposalId, attestationHash);
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+
+        bytes32 otherProposalId = _submitProposal("review-attestation-dedup-other-proposal");
+        _advanceToReview(otherProposalId);
+        registry.recordReviewAttestation(otherProposalId, attestationHash);
+        assertTrue(registry.proposalReviewAttestationHashUsed(otherProposalId, attestationHash));
+        assertEq(registry.proposalReviewAttestationCount(otherProposalId), 1);
+    }
+
     function testFuzzPhase13VotingRequiresMinimumReviewAttestations(uint8 attestationSeed) public {
         bytes32 proposalId = _submitProposal("review-attestation-voting-guard");
         _advanceToReview(proposalId);

@@ -21,6 +21,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     mapping(bytes32 => bool) public exists;
     mapping(bytes32 => uint64) public proposalAppealOpensAt;
     mapping(bytes32 => uint64) public proposalReviewAttestationCount;
+    mapping(bytes32 => mapping(bytes32 => bool)) public proposalReviewAttestationHashUsed;
     mapping(bytes32 => bytes32) public proposalConsensusTallyHash;
     mapping(bytes32 => uint256) public proposalConsensusEligibleWeight;
     mapping(bytes32 => uint256) public proposalConsensusParticipationWeight;
@@ -51,6 +52,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
     error EmptyReviewAttestationHash();
+    error DuplicateReviewAttestationHash(bytes32 attestationHash);
     error ProposalNotInReviewForAttestation(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error InsufficientReviewAttestations(uint64 attestationCount, uint64 requiredAttestationCount);
     error EmptyConsensusTallyHash();
@@ -107,7 +109,11 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
             revert ProposalNotInReviewForAttestation(status);
         }
+        if (proposalReviewAttestationHashUsed[proposalId][attestationHash]) {
+            revert DuplicateReviewAttestationHash(attestationHash);
+        }
 
+        proposalReviewAttestationHashUsed[proposalId][attestationHash] = true;
         proposalReviewAttestationCount[proposalId] += 1;
         emit ProposalReviewAttested(proposalId, proposalReviewAttestationCount[proposalId], attestationHash);
     }

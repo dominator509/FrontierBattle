@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Review Attestation Deduplication
+
+- Rejected duplicate Phase 13 review-attestation hashes per proposal so duplicate evidence cannot satisfy the bootstrap minimum review count.
+- Added Foundry coverage plus Phase 13/21 static validation markers for hash-use tracking, duplicate rejection, unchanged count, and separate-proposal reuse.
+
 ## 2026-06-19 - Phase 13 Consensus Tally Gate
 
 - Required Phase 13 proposal approval to have a recorded local consensus tally that meets the placeholder 10% quorum and 60% yes threshold.

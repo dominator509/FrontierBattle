@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attestation Deduplication
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation` so duplicate review-attestation hashes are rejected per proposal instead of incrementing the local review count.
+- Added `proposalReviewAttestationHashUsed` and `DuplicateReviewAttestationHash`, with Foundry coverage and Phase 13/21 validators proving duplicates do not drift the attestation count while the same evidence hash can still be used for a separate proposal record.
+- Remaining evidence gap after this pass: this hardens local bootstrap evidence deduplication only. Real reviewer identity, reviewer uniqueness, attestation authorization policy, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Consensus Tally Gate
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521` so `Approved` proposals require a prior passed local consensus tally instead of relying only on a closed voting window and reason hash.
