@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_contract_gas_budget_gate";
 
 export interface Phase21ContractGasBudget {
@@ -57,6 +59,7 @@ export interface Phase21FormalGasReviewEvidence {
 export interface Phase21FormalGasReviewReadinessReport {
   schemaVersion: "phase21.contract.formal_gas_review_readiness.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "ready_for_release_review" | "blocked";
   checks: string[];
   warnings: string[];
@@ -68,6 +71,14 @@ export interface Phase21FormalGasReviewReadinessReport {
 
 export function isPhase21ContractGasBudgetCanonicalAuthority(): boolean {
   return false;
+}
+
+export function computePhase21FormalGasReviewReadinessReportHash(
+  report: Phase21FormalGasReviewReadinessReport | Omit<Phase21FormalGasReviewReadinessReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21FormalGasReviewReadinessReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function parseFoundryGasSnapshot(snapshotText: string): Map<string, number> {
@@ -280,7 +291,7 @@ export function evaluatePhase21FormalGasReviewReadiness(input: {
     blockers.push("independent_audit_incomplete");
   }
 
-  return {
+  return finalizeFormalGasReviewReadinessReport({
     schemaVersion: "phase21.contract.formal_gas_review_readiness.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_release_review" : "blocked",
@@ -290,9 +301,34 @@ export function evaluatePhase21FormalGasReviewReadiness(input: {
     reviewedBudgetCount: reviewedBudgetIds.size,
     scaffoldMeasurementCount: measuredBudgetIds.size,
     canonicalAuthority: false,
-  };
+  });
 }
 
 function positiveNumber(value: number | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function finalizeFormalGasReviewReadinessReport(
+  report: Omit<Phase21FormalGasReviewReadinessReport, "reportHash">,
+): Phase21FormalGasReviewReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase21FormalGasReviewReadinessReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

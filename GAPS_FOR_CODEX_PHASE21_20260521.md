@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 21 Formal Gas Review Readiness Report Self-Hash Binding
+
+- Added deterministic `reportHash` binding to `tools/contracts/phase21_contract_gas_budget_gate_20260524.ts` formal gas review readiness reports and exported `computePhase21FormalGasReviewReadinessReportHash` so gas review handoff evidence is tamper-evident.
+- Extended `tests/phase_scaffold.test.ts` and `tests/run_phase21_tests_20260521.py` so blocked and ready formal gas review reports prove their self-hash and tampered checks produce a different hash.
+- Remaining evidence gap after this pass: real external gas review, independent audit completion, deployment/core-write gas reports, governance/timelock/storage reapproval, release approval, and legal/security/privacy/platform approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 21 External Scan Audit Gate Report Self-Hash Binding
 
 - Added deterministic `reportHash` binding to `tools/security/phase21_external_scan_audit_gate_20260526.ts` readiness reports and exported `computePhase21ExternalScanAuditReportHash` so external scan/audit rehearsal evidence is tamper-evident.

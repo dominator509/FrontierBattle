@@ -1050,6 +1050,17 @@ for term in [
 ]:
     assert term in external_scan_audit_gate_tool, f'Phase 21 external scan/audit gate missing self-hash term: {term}'
 
+contract_gas_budget_gate_tool = (ROOT / 'tools/contracts/phase21_contract_gas_budget_gate_20260524.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.contract.formal_gas_review_readiness.v1',
+    'non_canonical_contract_gas_budget_gate',
+    'reportHash',
+    'computePhase21FormalGasReviewReadinessReportHash',
+    'formal_gas_review_readiness_gate_is_not_audit_approval',
+    'ready_for_release_review',
+]:
+    assert term in contract_gas_budget_gate_tool, f'Phase 21 formal gas review gate missing self-hash term: {term}'
+
 release_export_manifest = (ROOT / 'tools/release/phase21_release_export_signing_20260531.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in release_export_manifest, 'Phase 21 release export manifest must require lowercase SHA-256 evidence'
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;' not in release_export_manifest, 'Phase 21 release export manifest must not accept uppercase SHA-256 evidence'

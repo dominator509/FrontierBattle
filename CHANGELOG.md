@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 21 Formal Gas Review Readiness Report Self-Hash Binding
+- Added deterministic `reportHash` binding to formal gas review readiness reports.
+- Exported a formal gas review readiness hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external boundaries for real external gas review, independent audit completion, deployment/core-write gas reports, governance/timelock/storage reapproval, release approval, and legal/security/privacy/platform approvals.
+
 ## 2026-06-19 - Phase 21 External Scan Audit Gate Report Self-Hash Binding
 - Added deterministic `reportHash` binding to external scan/audit rehearsal readiness reports.
 - Exported an external scan/audit report hash helper and added Vitest plus Phase 21 static coverage proving blocked and ready reports self-hash correctly and tampered checks change the hash.

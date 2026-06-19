@@ -326,6 +326,7 @@ import {
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
+  computePhase21FormalGasReviewReadinessReportHash,
   evaluatePhase21ContractGasBudgets,
   evaluatePhase21FormalGasReviewReadiness,
   isPhase21ContractGasBudgetCanonicalAuthority,
@@ -17059,6 +17060,7 @@ describe("Phase scaffold authority boundaries", () => {
       reviewedBudgetCount: 0,
       scaffoldMeasurementCount: 10,
     });
+    expect(report.reportHash).toBe(computePhase21FormalGasReviewReadinessReportHash(report));
     expect(report.checks).toEqual(["scaffold_gas_budget_gate_passed"]);
     expect(report.warnings).toEqual(["formal_gas_review_readiness_gate_is_not_audit_approval"]);
     expect(report.blockers).toEqual(
@@ -17113,6 +17115,13 @@ describe("Phase scaffold authority boundaries", () => {
       scaffoldMeasurementCount: 10,
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase21FormalGasReviewReadinessReportHash(report));
+    expect(
+      computePhase21FormalGasReviewReadinessReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_formal_gas_review_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual([
       "scaffold_gas_budget_gate_passed",
       "base_sepolia_fee_assumption_present",
