@@ -296,6 +296,11 @@ import {
   type Phase18TelemetryStorePrivacyOperationRequest,
 } from "../telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619";
 import {
+  applyPhase18TelemetryStoreRetentionOperation,
+  computePhase18TelemetryStoreRetentionOperationReportHash,
+  runPhase18TelemetryStoreRetentionOperationCli,
+} from "../telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619";
+import {
   computePhase18TelemetryPrivacyTriageReportHash,
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
@@ -17299,6 +17304,131 @@ describe("Phase scaffold authority boundaries", () => {
       "telemetry_store_privacy_operation_failed:telemetry_store_privacy_operation_store_path_missing",
     );
     expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+    expect(readCount).toBe(0);
+  });
+
+  it("applies Phase 18 telemetry store retention as a local JSONL mutation with tombstones", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-retention-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const generatedAtUnix = 1_780_200_000;
+      const oldTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Old retained-only summary diagnostic.",
+        context: { on_chain: false, report_id: "retention-old-a", submitter_hash: "userhash:old-subject" },
+      };
+      const recentTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Recent diagnostic remains raw.",
+        context: { on_chain: false, report_id: "retention-recent-b", submitter_hash: "userhash:recent-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...oldTelemetry, reportHash: computePhase18TelemetryReportHash(oldTelemetry) }],
+        storePath,
+        receivedAtUnix: 1_777_000_000,
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...recentTelemetry, reportHash: computePhase18TelemetryReportHash(recentTelemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await applyPhase18TelemetryStoreRetentionOperation({ storePath, generatedAtUnix });
+      const retainedStore = await readFile(storePath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_retention_operation.v1",
+        authority: "non_canonical_local_telemetry_store_retention_operation",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_retention_applied",
+        storeRecordCountBefore: 2,
+        storeRecordCountAfter: 1,
+        rawPurgeCandidateCount: 1,
+        rawTombstoneCount: 1,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+      expect(report.retentionOperationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.storeHashAfter).not.toBe(report.storeHashBefore);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_retention_records_loaded",
+          "telemetry_store_retention_record_hashes_verified",
+          "telemetry_store_retention_records_accepted_by_privacy_gate",
+          "telemetry_store_retention_raw_purge_candidates_built",
+          "telemetry_store_retention_tombstones_built",
+          "telemetry_store_retention_local_store_mutated",
+        ]),
+      );
+      expect(report.retentionTombstones[0]).toMatchObject({
+        targetKind: "raw_report",
+        reportId: "retention-old-a",
+        reason: "retention_policy_raw_report_expired",
+      });
+      expect(retainedStore).not.toContain("retention-old-a");
+      expect(retainedStore).toContain("retention-recent-b");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps Phase 18 telemetry store retention deterministic when no raw records are expired", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-retention-clean-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Fresh diagnostic remains raw.",
+        context: { on_chain: false, report_id: "retention-fresh-a", submitter_hash: "userhash:fresh-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const before = await readFile(storePath, "utf8");
+
+      const report = await applyPhase18TelemetryStoreRetentionOperation({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+      });
+      const after = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("local_retention_applied");
+      expect(report.rawPurgeCandidateCount).toBe(0);
+      expect(report.rawTombstoneCount).toBe(0);
+      expect(report.storeRecordCountAfter).toBe(1);
+      expect(report.storeHashAfter).toBe(report.storeHashBefore);
+      expect(report.checks).toContain("telemetry_store_retention_no_expired_records");
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+      expect(after).toBe(before);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store retention before reads when required operator inputs are missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStoreRetentionOperationCli(["--generated-at", "1780200000"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("telemetry_store_retention_failed:telemetry_store_retention_store_path_missing");
+    expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
     expect(readCount).toBe(0);
   });
 

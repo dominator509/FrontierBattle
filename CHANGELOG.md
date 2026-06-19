@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 18 Telemetry Store Retention Operation
+
+- Added a non-canonical local telemetry store retention operation CLI that reads verified ingest JSONL, applies the Phase 18 raw-report retention cutoff, removes expired local records, emits retention actions/tombstones, and binds deterministic `reportHash` / `retentionOperationHash` evidence.
+- Wired `telemetry:store-retention-operation`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production scheduler identity, backup-before-delete proof, legal/privacy/security approval, live retention logs, and hosted admin UI as external evidence gaps.
+
 ## 2026-06-19 - Phase 18 Telemetry Store Privacy Operation
 
 - Added a non-canonical local telemetry store privacy operation CLI that reads verified ingest JSONL, exports redacted subject records, applies local deletion requests with tombstones, and emits deterministic `reportHash` / `operationHash` evidence.

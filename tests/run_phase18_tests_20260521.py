@@ -36,6 +36,7 @@ backend = [
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts",
+    "telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
     "telemetry/backend/phase18_admin_dashboard_cli_20260608.ts",
@@ -175,6 +176,21 @@ for marker in [
     "reportHash",
 ]:
     assert marker in retention_job_cli, f"telemetry retention job CLI missing marker {marker}"
+
+store_retention_operation = (ROOT / "telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_store_retention_operation.v1",
+    "non_canonical_local_telemetry_store_retention_operation",
+    "telemetry_store_retention_records_loaded",
+    "telemetry_store_retention_raw_purge_candidates_built",
+    "telemetry_store_retention_tombstones_built",
+    "telemetry_store_retention_local_store_mutated",
+    "live_retention_job_execution_log",
+    "production_backup_before_retention_delete",
+    "computePhase18TelemetryStoreRetentionOperationReportHash",
+    "reportHash",
+]:
+    assert marker in store_retention_operation, f"telemetry store retention operation CLI missing marker {marker}"
 
 retention_job_fixture = (ROOT / "content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json").read_text(encoding="utf-8")
 for marker in [

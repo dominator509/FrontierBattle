@@ -93,6 +93,7 @@ required = [
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts',
     'telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts',
+    'telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
     'telemetry/backend/phase18_retention_job_cli_20260608.ts',
@@ -2581,6 +2582,21 @@ for term in [
     'reportHash',
 ]:
     assert term in retention_job_cli, f'Phase 18 retention job CLI missing term: {term}'
+
+telemetry_store_retention_operation = (ROOT / 'telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_store_retention_operation.v1',
+    'non_canonical_local_telemetry_store_retention_operation',
+    'telemetry_store_retention_records_loaded',
+    'telemetry_store_retention_raw_purge_candidates_built',
+    'telemetry_store_retention_tombstones_built',
+    'telemetry_store_retention_local_store_mutated',
+    'live_retention_job_execution_log',
+    'production_backup_before_retention_delete',
+    'computePhase18TelemetryStoreRetentionOperationReportHash',
+    'reportHash',
+]:
+    assert term in telemetry_store_retention_operation, f'Phase 18 telemetry store retention operation missing term: {term}'
 
 retention_job_fixture = (ROOT / 'content/telemetry-fixtures/phase18_retention_job_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [
