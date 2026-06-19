@@ -290,6 +290,12 @@ import {
   runPhase18TelemetryIngestStoreCli,
 } from "../telemetry/backend/phase18_telemetry_ingest_store_cli_20260619";
 import {
+  applyPhase18TelemetryStorePrivacyOperation,
+  computePhase18TelemetryStorePrivacyOperationReportHash,
+  runPhase18TelemetryStorePrivacyOperationCli,
+  type Phase18TelemetryStorePrivacyOperationRequest,
+} from "../telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619";
+import {
   computePhase18TelemetryPrivacyTriageReportHash,
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
@@ -1009,6 +1015,33 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
   crashSymbolHandlingConfigured: true,
   retentionJobConfigured: true,
 };
+
+function buildTelemetryStorePrivacyRequest(
+  requestId: string,
+  requestType: "deletion" | "export",
+  subjectHash: string,
+): Phase18TelemetryStorePrivacyOperationRequest {
+  return {
+    schemaVersion: "phase18.telemetry_store_privacy_request.v1",
+    authority: "LOCAL_TELEMETRY_STORE_PRIVACY_REQUEST_NOT_PRODUCTION_OPERATION",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    productionTelemetryAuthority: false,
+    generatedAtUnix: 1_780_200_000,
+    request: {
+      requestId,
+      requestType,
+      subjectHash,
+      requestedAtUnix: 1_780_199_900,
+    },
+    policy: {
+      performsLiveDeletion: false,
+      performsLiveExport: false,
+      mutatesLocalStoreOnly: true,
+      requiresAcceptedTelemetry: true,
+    },
+  };
+}
 
 function buildPhase17BoundValidationReport(
   contentPack: Phase17EditorContentPack,
@@ -17108,6 +17141,165 @@ describe("Phase scaffold authority boundaries", () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("exports Phase 18 telemetry store privacy records without mutating local JSONL storage", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-privacy-export-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const request = buildTelemetryStorePrivacyRequest("privacy-store-export-1", "export", "userhash:store-subject");
+      const subjectTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Reconnect drift with redacted diagnostics.",
+        context: {
+          on_chain: false,
+          report_id: "store-report-a",
+          submitter_hash: "userhash:store-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+          chain_network: "base-sepolia",
+          last_zone_id: "zone-origin-preview",
+          top_failing_module: "phase15_transport",
+        },
+      };
+      const otherTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Other user's local diagnostic.",
+        context: { on_chain: false, report_id: "store-report-b", submitter_hash: "userhash:other-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...subjectTelemetry, reportHash: computePhase18TelemetryReportHash(subjectTelemetry) },
+          { ...otherTelemetry, reportHash: computePhase18TelemetryReportHash(otherTelemetry) },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const before = await readFile(storePath, "utf8");
+
+      const report = await applyPhase18TelemetryStorePrivacyOperation({
+        request,
+        storePath,
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+      });
+      const after = await readFile(storePath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_privacy_operation.v1",
+        authority: "non_canonical_local_telemetry_store_privacy_operation",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_operation_applied",
+        requestId: "privacy-store-export-1",
+        requestType: "export",
+        matchedRecordCount: 1,
+        exportedEntryCount: 1,
+        deletionTombstoneCount: 0,
+        storeRecordCountBefore: 2,
+        storeRecordCountAfter: 2,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+      expect(report.operationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_privacy_records_loaded",
+          "telemetry_store_privacy_record_hashes_verified",
+          "telemetry_store_privacy_records_accepted_by_privacy_gate",
+          "telemetry_store_privacy_subject_records_matched",
+          "telemetry_store_privacy_export_entries_built",
+          "telemetry_store_privacy_local_store_retained_for_export",
+        ]),
+      );
+      expect(report.exportedEntries[0]).toMatchObject({
+        reportId: "store-report-a",
+        messageRedacted: "[REDACTED_MESSAGE_BODY]",
+      });
+      expect(JSON.stringify(report.exportedEntries)).not.toContain("Reconnect drift");
+      expect(after).toBe(before);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("applies Phase 18 telemetry store privacy deletion as a local JSONL mutation with tombstones", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-privacy-delete-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const request = buildTelemetryStorePrivacyRequest("privacy-store-delete-1", "deletion", "userhash:delete-subject");
+      const deleteTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Delete subject diagnostic.",
+        context: { on_chain: false, report_id: "delete-report-a", submitter_hash: "userhash:delete-subject" },
+      };
+      const retainedTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Retained subject diagnostic.",
+        context: { on_chain: false, report_id: "retain-report-b", submitter_hash: "userhash:retained-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...deleteTelemetry, reportHash: computePhase18TelemetryReportHash(deleteTelemetry) },
+          { ...retainedTelemetry, reportHash: computePhase18TelemetryReportHash(retainedTelemetry) },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_100_100,
+      });
+
+      const report = await applyPhase18TelemetryStorePrivacyOperation({ request, storePath });
+      const retainedStore = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("local_operation_applied");
+      expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+      expect(report.matchedRecordCount).toBe(1);
+      expect(report.deletionTombstoneCount).toBe(1);
+      expect(report.storeRecordCountAfter).toBe(1);
+      expect(report.storeHashAfter).not.toBe(report.storeHashBefore);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_privacy_deletion_tombstones_built",
+          "telemetry_store_privacy_local_store_mutated_for_deletion",
+        ]),
+      );
+      expect(report.deletionTombstones[0]).toMatchObject({
+        reportId: "delete-report-a",
+        subjectHash: "userhash:delete-subject",
+        reason: "user_privacy_request",
+      });
+      expect(retainedStore).not.toContain("delete-report-a");
+      expect(retainedStore).toContain("retain-report-b");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store privacy operation before request reads when store path is missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStorePrivacyOperationCli(["--request", "missing-request.json"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain(
+      "telemetry_store_privacy_operation_failed:telemetry_store_privacy_operation_store_path_missing",
+    );
+    expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+    expect(readCount).toBe(0);
   });
 
   it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {

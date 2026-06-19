@@ -35,6 +35,7 @@ backend = [
     "telemetry/backend/phase18_crash_grouping_service_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_api_20260521.ts",
     "telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts",
+    "telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts",
     "telemetry/backend/phase18_telemetry_retention_policy_20260521.ts",
     "telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525.ts",
     "telemetry/backend/phase18_admin_dashboard_cli_20260608.ts",
@@ -103,6 +104,22 @@ for marker in [
     "reportHash",
 ]:
     assert marker in ingest_store, f"telemetry ingest store CLI missing marker {marker}"
+
+store_privacy_operation = (ROOT / "telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts").read_text(encoding="utf-8")
+for marker in [
+    "phase18.telemetry_store_privacy_operation.v1",
+    "phase18.telemetry_store_privacy_request.v1",
+    "non_canonical_local_telemetry_store_privacy_operation",
+    "LOCAL_TELEMETRY_STORE_PRIVACY_REQUEST_NOT_PRODUCTION_OPERATION",
+    "telemetry_store_privacy_records_loaded",
+    "telemetry_store_privacy_export_entries_built",
+    "telemetry_store_privacy_deletion_tombstones_built",
+    "telemetry_store_privacy_local_store_mutated_for_deletion",
+    "live_deletion_or_export_transaction_log",
+    "computePhase18TelemetryStorePrivacyOperationReportHash",
+    "reportHash",
+]:
+    assert marker in store_privacy_operation, f"telemetry store privacy operation CLI missing marker {marker}"
 redactor = (ROOT / f"engine/telemetry-runtime/phase18_telemetry_redactor_{DATE}.gd").read_text(encoding="utf-8").lower()
 for marker in ["private_key", "seed phrase", "mnemonic", "authorization"]:
     assert marker in redactor, f"telemetry redactor missing marker {marker}"

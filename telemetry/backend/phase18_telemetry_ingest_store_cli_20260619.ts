@@ -117,6 +117,14 @@ export function computePhase18TelemetryIngestStoreReportHash(
   return stableHash(payload);
 }
 
+export function parsePhase18TelemetryIngestStoreRecords(text: string): Phase18TelemetryIngestStoreRecord[] {
+  return parseStoreRecords(text);
+}
+
+export function renderPhase18TelemetryIngestStoreRecords(records: Phase18TelemetryIngestStoreRecord[]): string {
+  return renderStoreRecords(records);
+}
+
 export async function persistPhase18TelemetryIngestReports(
   options: Phase18TelemetryIngestStoreOptions,
 ): Promise<Phase18TelemetryIngestStoreReport> {

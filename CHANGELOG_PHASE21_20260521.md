@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 18 Telemetry Store Privacy Operation
+
+- Added a non-canonical local telemetry store privacy operation CLI that reads verified ingest JSONL, exports redacted subject records, applies local deletion requests with tombstones, and emits deterministic `reportHash` / `operationHash` evidence.
+- Wired `telemetry:store-privacy-operation`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production identity/authentication, legal/privacy approval, live deletion/export transaction logs, retention jobs, and hosted admin UI as external evidence gaps.
+
 ## 2026-06-19 - Phase 18 Telemetry Ingest Store
 
 - Added a non-canonical local telemetry ingest-store CLI with JSONL persistence, existing-record hash verification, all-or-nothing privacy/hash rejection, bounded storage pruning, and deterministic `reportHash` / `ingestRecordHash` evidence.

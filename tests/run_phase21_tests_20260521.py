@@ -92,6 +92,7 @@ required = [
     'telemetry/backend/phase18_crash_symbol_evidence_cli_20260606.ts',
     'telemetry/backend/phase18_crash_family_matrix_cli_20260606.ts',
     'telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts',
+    'telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts',
     'telemetry/backend/phase18_privacy_request_cli_20260606.ts',
     'telemetry/backend/phase18_privacy_request_operation_cli_20260608.ts',
     'telemetry/backend/phase18_retention_job_cli_20260608.ts',
@@ -2526,6 +2527,22 @@ for term in [
     'reportHash',
 ]:
     assert term in telemetry_ingest_store, f'Phase 18 telemetry ingest store missing term: {term}'
+
+telemetry_store_privacy_operation = (ROOT / 'telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts').read_text(encoding='utf-8')
+for term in [
+    'phase18.telemetry_store_privacy_operation.v1',
+    'phase18.telemetry_store_privacy_request.v1',
+    'non_canonical_local_telemetry_store_privacy_operation',
+    'LOCAL_TELEMETRY_STORE_PRIVACY_REQUEST_NOT_PRODUCTION_OPERATION',
+    'telemetry_store_privacy_records_loaded',
+    'telemetry_store_privacy_export_entries_built',
+    'telemetry_store_privacy_deletion_tombstones_built',
+    'telemetry_store_privacy_local_store_mutated_for_deletion',
+    'live_deletion_or_export_transaction_log',
+    'computePhase18TelemetryStorePrivacyOperationReportHash',
+    'reportHash',
+]:
+    assert term in telemetry_store_privacy_operation, f'Phase 18 telemetry store privacy operation missing term: {term}'
 
 admin_dashboard_fixture = (ROOT / 'content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json').read_text(encoding='utf-8')
 for term in [

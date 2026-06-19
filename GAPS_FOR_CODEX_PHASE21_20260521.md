@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Store Privacy Operation
+
+- Added `telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619.ts` and the `telemetry:store-privacy-operation` npm script. The CLI accepts `--request <json>`, `--store <jsonl>` or `PHASE18_TELEMETRY_STORE_PATH` / `TELEMETRY_STORE_PATH`, optional `--out`, `--export-out`, `--tombstone-out`, and `--pretty`.
+- The operation reads the verified local Phase 18 telemetry ingest JSONL store, revalidates accepted telemetry without mutating live infrastructure, exports redacted subject entries for export requests, and removes matching local JSONL records plus deterministic tombstones for deletion requests.
+- Added focused Vitest coverage for export without store mutation, deletion with local JSONL mutation and tombstones, deterministic `reportHash` / `operationHash`, and missing-store fail-before-request-read behavior.
+- Extended Phase 18 and Phase 21 validators so release gates require the store privacy operation file, non-canonical authority markers, export/deletion/tombstone markers, live transaction-log external-evidence marker, and deterministic report hash function.
+- Remaining evidence gap: this is non-canonical local operator plumbing only. It does not deploy telemetry storage, prove production identity/authentication, satisfy legal/privacy/security approval, create live deletion/export transaction logs, run live retention jobs, or host a production admin UI.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 18 Telemetry Ingest Store
 
 - Added `telemetry/backend/phase18_telemetry_ingest_store_cli_20260619.ts` and the `telemetry:ingest-store` npm script. The CLI accepts `--report <json>`, `--store <jsonl>` or `PHASE18_TELEMETRY_STORE_PATH`, optional `--out`, `--pretty`, `--max-records`, and `--max-bytes`.
