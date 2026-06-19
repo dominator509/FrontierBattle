@@ -48,6 +48,42 @@ contract SettlementRegistryTest is Test {
         titles = new TitleRegistry(address(this), GUARDIAN, address(settlements));
     }
 
+    function testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState(uint8 invalidMutationKind)
+        public
+    {
+        uint8 invalidKind = uint8(bound(uint256(invalidMutationKind), 0, 4));
+        bool beforeValidatorApproved = settlements.validators(VALIDATOR);
+        bool beforeUnapprovedValidatorApproved = settlements.validators(UNAPPROVED_VALIDATOR);
+        address beforeSettlementOperator = titles.settlementOperator();
+
+        if (invalidKind == 0) {
+            vm.prank(BOB);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            settlements.setValidator(UNAPPROVED_VALIDATOR, true);
+        } else if (invalidKind == 1) {
+            vm.expectRevert(UniverseAccess.ZeroAddress.selector);
+            settlements.setValidator(address(0), true);
+        } else if (invalidKind == 2) {
+            vm.prank(BOB);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            titles.setSettlementOperator(BOB);
+        } else if (invalidKind == 3) {
+            vm.expectRevert(UniverseAccess.ZeroAddress.selector);
+            titles.setSettlementOperator(address(0));
+        } else {
+            vm.prank(BOB);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            settlements.setValidator(VALIDATOR, false);
+        }
+
+        assertEq(settlements.validators(VALIDATOR), beforeValidatorApproved);
+        assertEq(
+            settlements.validators(UNAPPROVED_VALIDATOR),
+            beforeUnapprovedValidatorApproved
+        );
+        assertEq(titles.settlementOperator(), beforeSettlementOperator);
+    }
+
     function testValidatorRecordsSettlementAndAppliesFinalBalances() public {
         CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](2);
         deltas[0] = CanonicalTypes.BalanceDelta({

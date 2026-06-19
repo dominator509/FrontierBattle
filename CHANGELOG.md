@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Settlement Authority Setter Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unauthorized or zero-address `SettlementRegistry.setValidator` and `TitleRegistry.setSettlementOperator` attempts revert without mutating validator approval state or the title settlement-operator binding.
+- Extended Phase 07/21 validation markers for the new settlement-authority setter atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Access-Control Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving unauthorized or zero-address `UniverseAccess.transferGovernance`, `setGuardian`, and `setPaused` attempts revert without mutating governance, guardian, or paused authority state.

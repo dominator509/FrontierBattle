@@ -1087,6 +1087,18 @@ for term in [
     assert term in settlement_tests, f'SettlementRegistry pause atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState',
+    'setValidator',
+    'setSettlementOperator',
+    'validators(VALIDATOR)',
+    'validators(UNAPPROVED_VALIDATOR)',
+    'settlementOperator()',
+    'NotGovernance',
+    'ZeroAddress',
+]:
+    assert term in settlement_tests, f'SettlementRegistry settlement-authority atomicity test missing term: {term}'
+
+for term in [
     'testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState',
     'NotSettlementOperatorOrGovernance',
     'NotTransferable',

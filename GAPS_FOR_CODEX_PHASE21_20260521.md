@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Settlement Authority Setter Atomicity Fuzz Coverage
+
+- Added `testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState` to `chain/contracts/test/SettlementRegistry.t.sol` so unauthorized or zero-address `SettlementRegistry.setValidator` and `TitleRegistry.setSettlementOperator` attempts prove they do not mutate validator approval state or the title settlement-operator binding.
+- Extended Phase 07 and Phase 21 static validators so release gates require the settlement-authority setter atomicity fuzz test and its covered `NotGovernance` / `ZeroAddress` selectors plus unchanged validator/operator assertions.
+- Remaining evidence gap after this pass: this broadens local Foundry property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Access-Control Atomicity Fuzz Coverage
 
 - Added `testFuzzInvalidAccessControlMutationDoesNotMutateAuthority` to `chain/contracts/test/RegistryLifecycle.t.sol` so unauthorized or zero-address `UniverseAccess.transferGovernance`, `setGuardian`, and `setPaused` attempts prove they do not mutate governance, guardian, or paused authority state.
