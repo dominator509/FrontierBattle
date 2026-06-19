@@ -138,6 +138,51 @@ contract RegistryLifecycleTest is Test {
         universe.setCanonStatus(recordId, CanonicalTypes.CanonStatus.Active, 1);
     }
 
+    function testFuzzInvalidCanonMutationDoesNotMutateRecords(uint8 invalidMutationKind) public {
+        bytes32 previousId = _registerUniverseRoot("canon-previous");
+        bytes32 replacementId = _registerUniverseRoot("canon-replacement");
+        CanonicalTypes.CanonRecord memory previousBefore = universe.getCanonRecord(previousId);
+        CanonicalTypes.CanonRecord memory replacementBefore = universe.getCanonRecord(replacementId);
+        bytes32 missingId = _missingRecordId(
+            keccak256(abi.encodePacked("missing-canon", invalidMutationKind)),
+            previousId,
+            replacementId
+        );
+
+        uint8 mutationKind = uint8(bound(invalidMutationKind, 0, 5));
+        if (mutationKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            universe.setCanonStatus(previousId, CanonicalTypes.CanonStatus.Active, 20260531);
+        } else if (mutationKind == 1) {
+            vm.expectRevert(
+                abi.encodeWithSelector(CanonManifestRegistry.RecordNotFound.selector, missingId)
+            );
+            universe.setCanonStatus(missingId, CanonicalTypes.CanonStatus.Active, 20260531);
+        } else if (mutationKind == 2) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            universe.supersedeCanonRecord(previousId, replacementId);
+        } else if (mutationKind == 3) {
+            vm.expectRevert(
+                abi.encodeWithSelector(CanonManifestRegistry.RecordNotFound.selector, missingId)
+            );
+            universe.supersedeCanonRecord(missingId, replacementId);
+        } else if (mutationKind == 4) {
+            vm.expectRevert(
+                abi.encodeWithSelector(CanonManifestRegistry.RecordNotFound.selector, missingId)
+            );
+            universe.supersedeCanonRecord(previousId, missingId);
+        } else {
+            vm.expectRevert(CanonManifestRegistry.InvalidSupersession.selector);
+            universe.supersedeCanonRecord(previousId, previousId);
+        }
+
+        _assertCanonRecordUnchanged(previousBefore, universe.getCanonRecord(previousId));
+        _assertCanonRecordUnchanged(replacementBefore, universe.getCanonRecord(replacementId));
+        assertFalse(universe.recordExists(missingId));
+    }
+
     function testTypedDefinitionRegistrationsPreserveKindAndScope() public {
         bytes32 scopeId = keccak256("world-scope");
 
@@ -662,6 +707,46 @@ contract RegistryLifecycleTest is Test {
 
     function _nonZeroHash(bytes32 value, string memory label) internal pure returns (bytes32) {
         return value == bytes32(0) ? keccak256(abi.encodePacked(label)) : value;
+    }
+
+    function _missingRecordId(
+        bytes32 seed,
+        bytes32 firstRegisteredId,
+        bytes32 secondRegisteredId
+    )
+        internal
+        pure
+        returns (bytes32)
+    {
+        bytes32 candidate = seed;
+        if (candidate == firstRegisteredId || candidate == secondRegisteredId) {
+            candidate = keccak256(abi.encodePacked(seed, "alternate"));
+        }
+        if (candidate == firstRegisteredId || candidate == secondRegisteredId) {
+            candidate = keccak256(abi.encodePacked(seed, "fallback"));
+        }
+        return candidate;
+    }
+
+    function _assertCanonRecordUnchanged(
+        CanonicalTypes.CanonRecord memory expected,
+        CanonicalTypes.CanonRecord memory actual
+    )
+        internal
+        pure
+    {
+        assertEq(actual.recordId, expected.recordId);
+        assertEq(uint256(actual.kind), uint256(expected.kind));
+        assertEq(actual.parentId, expected.parentId);
+        assertEq(actual.manifestHash, expected.manifestHash);
+        assertEq(actual.contentUri, expected.contentUri);
+        assertEq(actual.schemaVersion, expected.schemaVersion);
+        assertEq(actual.rulesetVersion, expected.rulesetVersion);
+        assertEq(uint256(actual.status), uint256(expected.status));
+        assertEq(actual.supersedes, expected.supersedes);
+        assertEq(actual.creator, expected.creator);
+        assertEq(actual.createdAt, expected.createdAt);
+        assertEq(actual.activatedAt, expected.activatedAt);
     }
 
     function _usableVoter(address voter) internal view returns (address) {
