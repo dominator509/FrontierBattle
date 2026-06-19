@@ -8,6 +8,7 @@ import {
 import type { Phase21PlatformExportArtifact, Phase21PlatformExportTarget } from "./phase21_platform_export_execution_gate_20260526";
 import {
   computePhase21GodotWebExportEvidenceBundleHash,
+  computePhase21GodotWebExportEvidenceBundleReportHash,
   type Phase21GodotWebExportEvidenceBundleReport,
 } from "./phase21_godot_web_export_evidence_bundle_cli_20260608";
 
@@ -37,6 +38,7 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   warnings: string[];
   externalEvidenceRequired: string[];
   evidenceBundleHash: string;
+  reportHash: string;
 }
 
 export interface Phase21GodotPlatformExportEvidenceArtifact {
@@ -212,6 +214,28 @@ export function isPhase21GodotPlatformExportEvidenceBundleCanonicalAuthority(): 
   return false;
 }
 
+export function computePhase21GodotPlatformExportEvidenceBundleHash(
+  report:
+    | Phase21GodotPlatformExportEvidenceBundleReport
+    | Omit<Phase21GodotPlatformExportEvidenceBundleReport, "evidenceBundleHash" | "reportHash">,
+): string {
+  const {
+    evidenceBundleHash: _evidenceBundleHash,
+    reportHash: _reportHash,
+    ...payload
+  } = report as Phase21GodotPlatformExportEvidenceBundleReport;
+  return sha256Text(stableJson(payload));
+}
+
+export function computePhase21GodotPlatformExportEvidenceBundleReportHash(
+  report:
+    | Phase21GodotPlatformExportEvidenceBundleReport
+    | Omit<Phase21GodotPlatformExportEvidenceBundleReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21GodotPlatformExportEvidenceBundleReport;
+  return sha256Text(stableJson(payload));
+}
+
 function validateExportReport(report: Phase21GodotExportExecutionCliReport, checks: string[], blockers: string[]): void {
   if (report.schemaVersion !== "phase21.godot_export_execution_cli.v1") blockers.push("godot_export_report_schema_invalid");
   else checks.push("godot_export_report_schema_valid");
@@ -294,6 +318,12 @@ function validateWebEvidenceReport(
   } else {
     checks.push("godot_web_evidence_bundle_hash_bound", "godot_web_evidence_bundle_hash_verified");
   }
+  if (!report.reportHash || !SHA256_PATTERN.test(report.reportHash)) blockers.push("godot_web_evidence_report_hash_missing");
+  else if (report.reportHash !== computePhase21GodotWebExportEvidenceBundleReportHash(report)) {
+    blockers.push("godot_web_evidence_report_hash_mismatch");
+  } else {
+    checks.push("godot_web_evidence_report_hash_bound", "godot_web_evidence_report_hash_verified");
+  }
 }
 
 function finalizeReport(
@@ -330,9 +360,14 @@ function finalizeReport(
     warnings: input.warnings,
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
-  return {
+  const evidenceBundleHash = computePhase21GodotPlatformExportEvidenceBundleHash(withoutHash);
+  const withEvidenceBundleHash = {
     ...withoutHash,
-    evidenceBundleHash: sha256Text(stableJson(withoutHash)),
+    evidenceBundleHash,
+  };
+  return {
+    ...withEvidenceBundleHash,
+    reportHash: computePhase21GodotPlatformExportEvidenceBundleReportHash(withEvidenceBundleHash),
   };
 }
 

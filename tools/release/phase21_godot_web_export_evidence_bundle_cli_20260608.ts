@@ -40,6 +40,7 @@ export interface Phase21GodotWebExportEvidenceBundleReport {
   warnings: string[];
   externalEvidenceRequired: string[];
   evidenceBundleHash: string;
+  reportHash: string;
 }
 
 export interface Phase21GodotWebExportEvidenceArtifact {
@@ -282,9 +283,22 @@ export function isPhase21GodotWebExportEvidenceBundleCanonicalAuthority(): false
 }
 
 export function computePhase21GodotWebExportEvidenceBundleHash(
-  report: Phase21GodotWebExportEvidenceBundleReport | Omit<Phase21GodotWebExportEvidenceBundleReport, "evidenceBundleHash">,
+  report:
+    | Phase21GodotWebExportEvidenceBundleReport
+    | Omit<Phase21GodotWebExportEvidenceBundleReport, "evidenceBundleHash" | "reportHash">,
 ): string {
-  const { evidenceBundleHash: _evidenceBundleHash, ...payload } = report as Phase21GodotWebExportEvidenceBundleReport;
+  const {
+    evidenceBundleHash: _evidenceBundleHash,
+    reportHash: _reportHash,
+    ...payload
+  } = report as Phase21GodotWebExportEvidenceBundleReport;
+  return sha256Text(stableJson(payload));
+}
+
+export function computePhase21GodotWebExportEvidenceBundleReportHash(
+  report: Phase21GodotWebExportEvidenceBundleReport | Omit<Phase21GodotWebExportEvidenceBundleReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21GodotWebExportEvidenceBundleReport;
   return sha256Text(stableJson(payload));
 }
 
@@ -382,7 +396,18 @@ function bindSmokeProbe(
 }
 
 function finalizeReport(
-  input: Omit<Phase21GodotWebExportEvidenceBundleReport, "schemaVersion" | "authority" | "canonicalAuthority" | "settlementAuthority" | "releaseApprovalAuthority" | "status" | "externalEvidenceRequired" | "evidenceBundleHash">,
+  input: Omit<
+    Phase21GodotWebExportEvidenceBundleReport,
+    | "schemaVersion"
+    | "authority"
+    | "canonicalAuthority"
+    | "settlementAuthority"
+    | "releaseApprovalAuthority"
+    | "status"
+    | "externalEvidenceRequired"
+    | "evidenceBundleHash"
+    | "reportHash"
+  >,
 ): Phase21GodotWebExportEvidenceBundleReport {
   const status: Phase21GodotWebExportEvidenceBundleReport["status"] =
     input.blockers.length === 0 ? "ready_for_web_export_review" : "blocked";
@@ -396,9 +421,14 @@ function finalizeReport(
     ...input,
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
-  return {
+  const evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(withoutHash);
+  const withEvidenceBundleHash = {
     ...withoutHash,
-    evidenceBundleHash: computePhase21GodotWebExportEvidenceBundleHash(withoutHash),
+    evidenceBundleHash,
+  };
+  return {
+    ...withEvidenceBundleHash,
+    reportHash: computePhase21GodotWebExportEvidenceBundleReportHash(withEvidenceBundleHash),
   };
 }
 

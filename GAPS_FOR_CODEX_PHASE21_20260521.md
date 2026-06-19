@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Godot Export Evidence Bundle Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 21 Godot Web export evidence bundle reports and Phase 21 Godot platform export evidence bundle reports.
+- Extended platform export evidence validation so supplied Web evidence reports must prove both the existing unsigned `evidenceBundleHash` and the finalized `reportHash`, blocking stale or forged Web report payloads before platform export review.
+- Extended Vitest plus Phase 20/21 static validation so Web and platform export evidence reports prove their self-hash and tampered checks/report payloads produce different hashes while preserving no-canon/no-settlement/no-release-approval authority.
+- Remaining evidence gap after this pass: actual signed/notarized platform exports, production signing-key custody, real browser/device matrix smoke, platform/store review, iOS Apple credentials, production release approval, legal/security/privacy approval, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Asset Fetch Evidence Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 12 content-addressed world asset fetch and Phase 14 visual asset pack fetch reports for ready, blocked, and failed local paths.

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Godot Export Evidence Bundle Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 21 Godot Web export evidence bundle and platform export evidence bundle reports.
+- Extended platform export evidence validation so nested Web evidence must prove both `evidenceBundleHash` and finalized `reportHash`, blocking stale or forged Web evidence payloads before platform export review.
+- Extended Vitest plus Phase 20/21 static validation so Web and platform export evidence reports prove their self-hash and tampered checks/report payloads produce different hashes while preserving no-canon/no-settlement/no-release-approval authority.
+- Preserved external boundaries for signed/notarized platform exports, production signing-key custody, real browser/device matrix smoke, platform/store review, iOS Apple credentials, release approval, and legal/security/privacy approvals.
+
 ## 2026-06-19 - Asset Fetch Evidence Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 12 world asset fetch and Phase 14 visual asset pack fetch reports.
 - Extended Vitest plus Phase 12/14/21 static validation so ready and blocked asset-fetch reports prove their self-hash and tampered blockers produce different hashes while preserving content-addressed SHA-256 verification, mirror/local-CAS fallback, redacted local paths, no-canon/no-settlement authority, byte-budget, and review-boundary checks.
