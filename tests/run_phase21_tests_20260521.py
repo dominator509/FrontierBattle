@@ -1268,6 +1268,8 @@ for term in [
     'matrix_policy_allows_official_progression',
     'fixture_hash_mismatch',
     'settlement_required_before_official_reward',
+    'reportHash',
+    'computePhase21GameplayBreadthMatrixReportHash',
 ]:
     assert term in gameplay_tool, f'gameplay breadth validator missing term: {term}'
 
@@ -1599,6 +1601,8 @@ for term in [
     'matrix_policy_allows_official_rewards',
     'scenario_hash_mismatch',
     'settlement_reward_boundary_missing',
+    'reportHash',
+    'computePhase21PlaytestBalanceMatrixReportHash',
 ]:
     assert term in playtest_balance_tool, f'playtest balance validator missing term: {term}'
 
@@ -1647,6 +1651,8 @@ for term in [
     'anchor_projection_missing',
     'procedural_preview_warning_missing',
     'memory_exceeds_${budgetId}',
+    'reportHash',
+    'computePhase21WorldStreamingStressReportHash',
 ]:
     assert term in world_stress_tool, f'world streaming stress validator missing term: {term}'
 

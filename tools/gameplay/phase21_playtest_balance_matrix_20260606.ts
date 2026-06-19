@@ -90,6 +90,7 @@ export interface Phase21PlaytestBalanceMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function computePhase21PlaytestScenarioHash(scenario: Phase21PlaytestBalanceScenario): string {
@@ -201,7 +202,7 @@ export function evaluatePhase21PlaytestBalanceMatrix(
 
   if (requiredOriginFamilies.length < 18) warnings.push("matrix_origin_family_list_smaller_than_canon_species_count");
 
-  return {
+  return finalizePhase21PlaytestBalanceMatrixReport({
     schemaVersion: "phase21.playtest_balance_matrix_check.v1",
     authority: "non_canonical_playtest_balance_validator",
     canonicalAuthority: false,
@@ -224,6 +225,25 @@ export function evaluatePhase21PlaytestBalanceMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase21PlaytestBalanceMatrixReportHash(
+  report:
+    | Phase21PlaytestBalanceMatrixReport
+    | Omit<Phase21PlaytestBalanceMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21PlaytestBalanceMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21PlaytestBalanceMatrixReport(
+  report: Omit<Phase21PlaytestBalanceMatrixReport, "reportHash">,
+): Phase21PlaytestBalanceMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase21PlaytestBalanceMatrixReportHash(report),
   };
 }
 
@@ -251,7 +271,7 @@ export async function runPhase21PlaytestBalanceMatrixCli(
     if (report.status !== "passed") stderr(`Phase 21 playtest balance ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21PlaytestBalanceMatrixReport = {
+    const report = finalizePhase21PlaytestBalanceMatrixReport({
       schemaVersion: "phase21.playtest_balance_matrix_check.v1",
       authority: "non_canonical_playtest_balance_validator",
       canonicalAuthority: false,
@@ -272,7 +292,7 @@ export async function runPhase21PlaytestBalanceMatrixCli(
       blockers: [`playtest_balance_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -510,6 +510,7 @@ import {
 import {
   computePhase21WorldStressCaseHash,
   computePhase21WorldStressGeneratorInputHash,
+  computePhase21WorldStreamingStressReportHash,
   evaluatePhase21WorldStreamingStressMatrix,
   parsePhase21WorldStreamingStressMatrix,
   PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS,
@@ -658,6 +659,7 @@ import {
 } from "../tools/localization/phase21_repo_locale_bundle_20260606";
 import {
   computePhase21GameplayCombatFixtureHash,
+  computePhase21GameplayBreadthMatrixReportHash,
   computePhase21GameplayRpgLegalityFixtureHash,
   evaluatePhase21GameplayBreadthMatrix,
   parsePhase21GameplayBreadthMatrix,
@@ -667,6 +669,7 @@ import {
   runPhase21GameplayBreadthMatrixCli,
 } from "../tools/gameplay/phase21_gameplay_breadth_matrix_20260606";
 import {
+  computePhase21PlaytestBalanceMatrixReportHash,
   computePhase21PlaytestScenarioHash,
   evaluatePhase21PlaytestBalanceMatrix,
   parsePhase21PlaytestBalanceMatrix,
@@ -3793,9 +3796,10 @@ describe("Phase scaffold authority boundaries", () => {
       missingRpgLegalityCaseIds: [],
       duplicateCaseIds: [],
     });
-    expect(report.coveredCombatCaseIds.sort()).toEqual([...PHASE21_REQUIRED_COMBAT_CASES].sort());
-    expect(report.coveredRpgLegalityCaseIds.sort()).toEqual([...PHASE21_REQUIRED_RPG_LEGALITY_CASES].sort());
+    expect([...report.coveredCombatCaseIds].sort()).toEqual([...PHASE21_REQUIRED_COMBAT_CASES].sort());
+    expect([...report.coveredRpgLegalityCaseIds].sort()).toEqual([...PHASE21_REQUIRED_RPG_LEGALITY_CASES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(report));
     for (const combatCase of matrix.combatCases) {
       expect(combatCase.riskFlags).toContain("no_settlement");
       expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
@@ -3819,6 +3823,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingReport.status).toBe("blocked");
     expect(missingReport.blockers).toContain("matrix_missing_required_combat_cases");
     expect(missingReport.missingCombatCaseIds).toContain("nonlethal_resolution");
+    expect(missingReport.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(missingReport));
+    expect(
+      computePhase21GameplayBreadthMatrixReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_gameplay_breadth_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
 
     const unsafeProgression = {
       ...matrix,
@@ -3861,8 +3872,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.gameplay_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase21_gameplay_breadth_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 playtest balance matrix coverage", () => {
@@ -3888,6 +3901,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.nonlethalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minNonlethalScenarioCount);
     expect(report.worldTraversalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minWorldTraversalScenarioCount);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(report));
     for (const scenario of matrix.scenarios) {
       expect(scenario.validatorReviewRequired).toBe(true);
       expect(scenario.indexerProgressionReviewRequired).toBe(true);
@@ -3905,6 +3919,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingOriginReport.status).toBe("blocked");
     expect(missingOriginReport.blockers).toContain("matrix_missing_origin_family_coverage");
     expect(missingOriginReport.missingOriginFamilies).toContain("android_synthetic");
+    expect(missingOriginReport.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(missingOriginReport));
+    expect(
+      computePhase21PlaytestBalanceMatrixReportHash({
+        ...missingOriginReport,
+        blockers: [...missingOriginReport.blockers, "tampered_playtest_balance_claim"],
+      }),
+    ).not.toBe(missingOriginReport.reportHash);
 
     const overBudgetReport = evaluatePhase21PlaytestBalanceMatrix({
       ...matrix,
@@ -3945,8 +3966,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.playtest_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase21_playtest_balance_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 origin start tutorials for every Act I origin start", () => {
@@ -4728,9 +4751,10 @@ describe("Phase scaffold authority boundaries", () => {
       missingPlatformBudgetIds: [],
       duplicateCaseIds: [],
     });
-    expect(report.coveredStressCaseIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_STRESS_CASES].sort());
-    expect(report.coveredPlatformBudgetIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS].sort());
+    expect([...report.coveredStressCaseIds].sort()).toEqual([...PHASE21_REQUIRED_WORLD_STRESS_CASES].sort());
+    expect([...report.coveredPlatformBudgetIds].sort()).toEqual([...PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21WorldStreamingStressReportHash(report));
     for (const stressCase of matrix.stressCases) {
       expect(stressCase.warnings).toContain("client_cache_not_canonical");
       expect(stressCase.warnings).toContain("procedural_preview_requires_canon_approval");
@@ -4757,6 +4781,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingReport.status).toBe("blocked");
     expect(missingReport.blockers).toContain("matrix_missing_required_stress_cases");
     expect(missingReport.missingStressCaseIds).toContain("web_export_streaming_cap");
+    expect(missingReport.reportHash).toBe(computePhase21WorldStreamingStressReportHash(missingReport));
+    expect(
+      computePhase21WorldStreamingStressReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_world_streaming_stress_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
 
     const unsafeAuthority = {
       ...matrix,
@@ -4820,8 +4851,10 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21WorldStreamingStressReportHash(report));
     expect(output.join("")).toContain("phase21.world_streaming_stress_matrix_check.v1");
     expect(output.join("")).toContain("phase21_world_streaming_stress_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("wires Phase 08 fixture chain events through persistence into client sync", async () => {

@@ -126,6 +126,7 @@ export interface Phase21WorldStreamingStressReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase21WorldStreamingStressMatrix(text: string): Phase21WorldStreamingStressMatrix {
@@ -228,7 +229,7 @@ export function evaluatePhase21WorldStreamingStressMatrix(
 
   if (stressCases.length > PHASE21_REQUIRED_WORLD_STRESS_CASES.length) warnings.push("matrix_contains_extra_stress_cases");
 
-  return {
+  return finalizePhase21WorldStreamingStressReport({
     schemaVersion: "phase21.world_streaming_stress_matrix_check.v1",
     authority: "non_canonical_world_streaming_stress_validator",
     canonicalAuthority: false,
@@ -247,6 +248,25 @@ export function evaluatePhase21WorldStreamingStressMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase21WorldStreamingStressReportHash(
+  report:
+    | Phase21WorldStreamingStressReport
+    | Omit<Phase21WorldStreamingStressReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21WorldStreamingStressReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21WorldStreamingStressReport(
+  report: Omit<Phase21WorldStreamingStressReport, "reportHash">,
+): Phase21WorldStreamingStressReport {
+  return {
+    ...report,
+    reportHash: computePhase21WorldStreamingStressReportHash(report),
   };
 }
 
@@ -274,7 +294,7 @@ export async function runPhase21WorldStreamingStressMatrixCli(
     if (report.status !== "passed") stderr(`Phase 21 world streaming stress ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21WorldStreamingStressReport = {
+    const report = finalizePhase21WorldStreamingStressReport({
       schemaVersion: "phase21.world_streaming_stress_matrix_check.v1",
       authority: "non_canonical_world_streaming_stress_validator",
       canonicalAuthority: false,
@@ -291,7 +311,7 @@ export async function runPhase21WorldStreamingStressMatrixCli(
       blockers: [`world_streaming_stress_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

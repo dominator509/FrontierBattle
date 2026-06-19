@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Gameplay/World Matrix Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 gameplay breadth, playtest balance, and world streaming stress validator reports.
+- Extended Vitest and Phase 21 static validation so passed/blocked reports prove their self-hash and tampered blockers produce different hashes.
+- Preserved external boundaries for production balance approval, playtest telemetry, platform/device stress proof, hosted validators/indexers, canonical settlement, signed exports, and approvals.
+
 ## 2026-06-19 - Device Accessibility Report Self-Hash Binding
 - Added deterministic always-present `reportHash` binding to Phase 21 device accessibility matrix validator reports.
 - Extended Vitest and Phase 21 static validation so passed/blocked accessibility reports prove their self-hash and tampered blockers produce different hashes.

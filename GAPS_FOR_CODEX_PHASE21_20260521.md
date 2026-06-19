@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Gameplay/World Matrix Report Self-Hash Binding
+
+- Added deterministic always-present `reportHash` binding to `tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts`, `tools/gameplay/phase21_playtest_balance_matrix_20260606.ts`, and `tools/world/phase21_world_streaming_stress_matrix_20260606.ts` for passed, blocked, and failed local validator reports.
+- Extended Vitest and Phase 21 static validation so gameplay breadth, playtest balance, and world streaming stress reports prove their self-hash and tampered blockers produce different hashes.
+- Remaining evidence gap after this pass: production combat/RPG/world balance approval, real playtest telemetry, platform/device streaming stress evidence, hosted validator/indexer services, canonical progression/location settlement, signed exports, and external approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Device Accessibility Report Self-Hash Binding
 
 - Added deterministic always-present `reportHash` binding to `tools/accessibility/phase21_device_accessibility_matrix_20260606.ts` for passed, blocked, and failed local device-accessibility matrix reports.
