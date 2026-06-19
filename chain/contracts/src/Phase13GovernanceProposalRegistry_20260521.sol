@@ -10,9 +10,11 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     using Phase13GovernanceTypes_20260521 for Phase13GovernanceTypes_20260521.ProposalRecord;
 
     uint64 public constant BOOTSTRAP_VOTING_PERIOD = 7 days;
+    uint64 public constant BOOTSTRAP_APPEAL_DELAY = 72 hours;
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
+    mapping(bytes32 => uint64) public proposalAppealOpensAt;
 
     event ProposalSubmitted(bytes32 indexed proposalId, address indexed proposer, Phase13GovernanceTypes_20260521.ProposalKind kind, bytes32 contentPackageHash);
     event ProposalStatusChanged(bytes32 indexed proposalId, Phase13GovernanceTypes_20260521.ProposalStatus oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus newStatus, bytes32 reasonHash);
@@ -24,6 +26,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
     error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
     error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
+    error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
     error EmptyProposalId();
     error EmptyContentPackageHash();
     error EmptyValidationReportHash();
@@ -188,10 +191,20 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         ) {
             revert VotingPeriodNotClosed(uint64(block.timestamp), proposals[proposalId].votingEndsAt);
         }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
+                // forge-lint: disable-next-line(block-timestamp)
+                && block.timestamp < proposalAppealOpensAt[proposalId]
+        ) {
+            revert AppealDelayNotElapsed(uint64(block.timestamp), proposalAppealOpensAt[proposalId]);
+        }
         proposals[proposalId].status = newStatus;
         if (newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
             proposals[proposalId].votingStartsAt = uint64(block.timestamp);
             proposals[proposalId].votingEndsAt = uint64(block.timestamp) + BOOTSTRAP_VOTING_PERIOD;
+        }
+        if (newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected) {
+            proposalAppealOpensAt[proposalId] = uint64(block.timestamp) + BOOTSTRAP_APPEAL_DELAY;
         }
         emit ProposalStatusChanged(proposalId, oldStatus, newStatus, reasonHash);
     }

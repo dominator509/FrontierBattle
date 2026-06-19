@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Appeal Delay Enforcement
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Rejected` records `proposalAppealOpensAt` using the Phase 13 placeholder 72-hour bootstrap appeal delay.
+- Added local bootstrap enforcement so `Appealed` cannot be recorded before the appeal delay elapses, while preserving the existing rejected-only appeal source guard and nonzero evidence requirement.
+- Added Foundry fuzz coverage and Phase 13/21 validators proving rejection records the appeal-open timestamp, early appeals revert without mutating proposal status/timelock data, and delayed appeals succeed.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real appeal policy, reviewer/voter identity, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Voting Window Enforcement
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so entering `Voting` records `votingStartsAt` and `votingEndsAt` using the Phase 13 placeholder 7-day bootstrap voting period.

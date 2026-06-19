@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Appeal Delay Enforcement
+
+- Recorded a bootstrap appeal-open timestamp when Phase 13 proposals are rejected and enforced the placeholder 72-hour delay before appeal can be applied.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for early appeal rejection, delayed appeal success, and appeal-open timestamp binding.
+
 ## 2026-06-19 - Phase 13 Voting Window Enforcement
 
 - Recorded bootstrap voting start/end timestamps when Phase 13 proposals enter `Voting` and enforced the placeholder 7-day window before approval or voting-stage rejection decisions can be applied.

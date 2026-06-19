@@ -346,6 +346,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
             keccak256("rejected-before-appeal")
         );
+        _warpToAppealOpen(validAppealProposalId);
         registry.markStatus(
             validAppealProposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -355,6 +356,52 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) =
             _statusAndTimelock(validAppealProposalId);
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+    }
+
+    function testFuzzPhase13AppealRecordsAndRequiresPlaceholderDelay(uint64 rejectionTimeSeed) public {
+        uint64 rejectionTime = uint64(bound(uint256(rejectionTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_APPEAL_DELAY()));
+        vm.warp(rejectionTime);
+        bytes32 proposalId = _submitProposal("appeal-delay-guard");
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("appeal-delay-rejection")
+        );
+
+        uint64 appealOpensAt = registry.proposalAppealOpensAt(proposalId);
+        assertEq(appealOpensAt, rejectionTime + registry.BOOTSTRAP_APPEAL_DELAY());
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.AppealDelayNotElapsed.selector,
+                uint64(block.timestamp),
+                appealOpensAt
+            )
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("early-appeal-evidence")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus, uint64 afterEarlyTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterEarlyStatus), uint256(beforeStatus));
+        assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
+
+        vm.warp(appealOpensAt);
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("delayed-appeal-evidence")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus, uint64 finalTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+        assertEq(finalTimelockEndsAt, 0);
     }
 
     function testFuzzPhase13RejectionRequiresReviewOrVotingSource(uint8 sourceStatusSeed) public {
@@ -815,6 +862,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
                 keccak256("blocked-rejection-appealed-rejected-first")
             );
+            _warpToAppealOpen(proposalId);
             registry.markStatus(
                 proposalId,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -981,6 +1029,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
                 keccak256("rejected-before-source-appeal")
             );
+            _warpToAppealOpen(proposalId);
         }
         registry.markStatus(proposalId, sourceStatus, keccak256("canon-retirement-source-status"));
     }
@@ -1000,6 +1049,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     function _warpToVotingClose(bytes32 proposalId) internal {
         (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
         vm.warp(votingEndsAt);
+    }
+
+    function _warpToAppealOpen(bytes32 proposalId) internal {
+        vm.warp(registry.proposalAppealOpensAt(proposalId));
     }
 
     function _statusAndTimelock(bytes32 proposalId)
