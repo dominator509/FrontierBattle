@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attestation Threshold
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521` so governance must record at least two nonzero local review-attestation hashes while a proposal is in `Review` before moving it to `Voting`, matching the Phase 13 placeholder minimum review-attestation parameter.
+- Added `recordReviewAttestation`, `proposalReviewAttestationCount`, `ProposalReviewAttested`, and guard errors for empty attestation evidence, wrong proposal status, and insufficient attestations before voting.
+- Added Foundry fuzz coverage and Phase 13/21 validators proving unauthorized/paused/wrong-status/empty attestation attempts fail without count drift, insufficient attestations block voting without status/timelock mutation, and sufficient attestations allow the normal voting-window path.
+- Remaining evidence gap after this pass: this hardens local bootstrap lifecycle controls only. Real reviewer identity, attestation deduplication, quorum/threshold calculation, audited Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Appeal Delay Enforcement
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.markStatus` so `Rejected` records `proposalAppealOpensAt` using the Phase 13 placeholder 72-hour bootstrap appeal delay.

@@ -11,22 +11,28 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
 
     uint64 public constant BOOTSTRAP_VOTING_PERIOD = 7 days;
     uint64 public constant BOOTSTRAP_APPEAL_DELAY = 72 hours;
+    uint64 public constant BOOTSTRAP_MIN_REVIEW_ATTESTATIONS = 2;
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
     mapping(bytes32 => uint64) public proposalAppealOpensAt;
+    mapping(bytes32 => uint64) public proposalReviewAttestationCount;
 
     event ProposalSubmitted(bytes32 indexed proposalId, address indexed proposer, Phase13GovernanceTypes_20260521.ProposalKind kind, bytes32 contentPackageHash);
     event ProposalStatusChanged(bytes32 indexed proposalId, Phase13GovernanceTypes_20260521.ProposalStatus oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus newStatus, bytes32 reasonHash);
     event ProposalTimelockScheduled(bytes32 indexed proposalId, uint64 timelockEndsAt);
     event ProposalActivated(bytes32 indexed proposalId, bytes32 contentPackageHash);
     event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
+    event ProposalReviewAttested(bytes32 indexed proposalId, uint64 attestationCount, bytes32 attestationHash);
 
     error TimelockNotScheduled();
     error TimelockNotExpired(uint64 currentTimestamp, uint64 timelockEndsAt);
     error TimelockNotFuture(uint256 currentTimestamp, uint64 timelockEndsAt);
     error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
+    error EmptyReviewAttestationHash();
+    error ProposalNotInReviewForAttestation(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error InsufficientReviewAttestations(uint64 attestationCount, uint64 requiredAttestationCount);
     error EmptyProposalId();
     error EmptyContentPackageHash();
     error EmptyValidationReportHash();
@@ -61,6 +67,22 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     }
 
     constructor(address initialGovernance, address initialGuardian) UniverseAccess(initialGovernance, initialGuardian) {}
+
+    function recordReviewAttestation(bytes32 proposalId, bytes32 attestationHash)
+        external
+        onlyGovernance
+        whenNotPaused
+        onlyExisting(proposalId)
+    {
+        if (attestationHash == bytes32(0)) revert EmptyReviewAttestationHash();
+        Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
+        if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
+            revert ProposalNotInReviewForAttestation(status);
+        }
+
+        proposalReviewAttestationCount[proposalId] += 1;
+        emit ProposalReviewAttested(proposalId, proposalReviewAttestationCount[proposalId], attestationHash);
+    }
 
     function submitProposal(
         bytes32 proposalId,
@@ -178,6 +200,15 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
             ) && reasonHash == bytes32(0)
         ) {
             revert EmptyStatusReasonHash(newStatus);
+        }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Voting
+                && proposalReviewAttestationCount[proposalId] < BOOTSTRAP_MIN_REVIEW_ATTESTATIONS
+        ) {
+            revert InsufficientReviewAttestations(
+                proposalReviewAttestationCount[proposalId],
+                BOOTSTRAP_MIN_REVIEW_ATTESTATIONS
+            );
         }
         if (
             (

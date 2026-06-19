@@ -209,11 +209,21 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             vm.expectRevert(UniverseAccess.NotGovernance.selector);
             registry.activate(proposalId);
         }
-
         (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
             _statusAndTimelock(proposalId);
         assertEq(uint256(afterStatus), uint256(beforeStatus));
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13ReviewAttestationRequiresExecutor() public {
+        bytes32 proposalId = _submitProposal("review-attestation-executor-guard");
+        _advanceToReview(proposalId);
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        registry.recordReviewAttestation(proposalId, keccak256("unauthorized-review-attestation"));
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
     }
 
     function testFuzzPhase13ActivationRequiresTimelockExpiry(uint64 delaySeed) public {
@@ -474,6 +484,78 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
+    function testFuzzPhase13ReviewAttestationRequiresReviewStatus(uint8 sourceStatusSeed) public {
+        bytes32 proposalId = _submitProposal("review-attestation-status-guard");
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
+            _reviewAttestationBlockedSourceStatus(sourceStatusSeed);
+        _setReviewStatus(proposalId, sourceStatus);
+        uint64 beforeAttestationCount = registry.proposalReviewAttestationCount(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotInReviewForAttestation.selector,
+                sourceStatus
+            )
+        );
+        registry.recordReviewAttestation(proposalId, keccak256("wrong-status-review-attestation"));
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), beforeAttestationCount);
+    }
+
+    function testFuzzPhase13ReviewAttestationRequiresEvidenceHash() public {
+        bytes32 proposalId = _submitProposal("review-attestation-evidence-guard");
+        _advanceToReview(proposalId);
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector);
+        registry.recordReviewAttestation(proposalId, bytes32(0));
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+    }
+
+    function testFuzzPhase13VotingRequiresMinimumReviewAttestations(uint8 attestationSeed) public {
+        bytes32 proposalId = _submitProposal("review-attestation-voting-guard");
+        _advanceToReview(proposalId);
+        uint8 attestationCount = uint8(bound(uint256(attestationSeed), 0, 1));
+        _recordReviewAttestations(proposalId, attestationCount, "insufficient-review-attestation");
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.InsufficientReviewAttestations.selector,
+                uint64(attestationCount),
+                registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS()
+            )
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            keccak256("voting-before-approval")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus, uint64 afterBlockedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterBlockedStatus), uint256(beforeStatus));
+        assertEq(afterBlockedTimelockEndsAt, beforeTimelockEndsAt);
+
+        _recordReviewAttestations(
+            proposalId,
+            registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS() - attestationCount,
+            "sufficient-review-attestation"
+        );
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            keccak256("voting-before-approval")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,,) = _statusAndVotingWindow(proposalId);
+        assertEq(uint256(votingStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS());
+    }
+
     function testFuzzPhase13PreApprovalLifecycleRequiresReasonHash(uint8 targetStatusSeed) public {
         bytes32 proposalId = _submitProposal("pre-approval-reason-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus targetStatus =
@@ -723,6 +805,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         vm.expectRevert(UniverseAccess.Paused.selector);
         registry.activate(proposalId);
 
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        registry.recordReviewAttestation(proposalId, keccak256("paused-review-attestation"));
+
         assertFalse(registry.exists(keccak256("paused-submit")));
         (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 storedTimelockEndsAt) =
             _statusAndTimelock(proposalId);
@@ -783,6 +868,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _advanceToVoting(bytes32 proposalId) internal {
         _advanceToReview(proposalId);
+        _recordReviewAttestations(proposalId, registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS(), "review-before-voting");
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
@@ -807,6 +893,12 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
+    function _recordReviewAttestations(bytes32 proposalId, uint64 attestationCount, string memory salt) internal {
+        for (uint64 attestationIndex = 0; attestationIndex < attestationCount; attestationIndex++) {
+            registry.recordReviewAttestation(proposalId, keccak256(abi.encodePacked(salt, attestationIndex)));
+        }
+    }
+
     function _appealSourceStatus(uint8 sourceStatusSeed)
         internal
         pure
@@ -818,6 +910,19 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Review;
         if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
         return Phase13GovernanceTypes_20260521.ProposalStatus.Approved;
+    }
+
+    function _reviewAttestationBlockedSourceStatus(uint8 sourceStatusSeed)
+        internal
+        pure
+        returns (Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    {
+        uint8 sourceStatusKind = sourceStatusSeed % 5;
+        if (sourceStatusKind == 0) return Phase13GovernanceTypes_20260521.ProposalStatus.Submitted;
+        if (sourceStatusKind == 1) return Phase13GovernanceTypes_20260521.ProposalStatus.Validated;
+        if (sourceStatusKind == 2) return Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+        if (sourceStatusKind == 3) return Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
+        return Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
     }
 
     function _approvalSourceStatus(uint8 sourceStatusSeed)

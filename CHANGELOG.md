@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-19 - Phase 13 Review Attestation Threshold
+
+- Added local Phase 13 review-attestation recording and required two nonzero review attestations before a proposal can move from `Review` to `Voting`.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for unauthorized, paused, wrong-status, empty-evidence, insufficient-count, and sufficient-count review-attestation paths.
+
 ## 2026-06-19 - Phase 13 Appeal Delay Enforcement
 
 - Recorded a bootstrap appeal-open timestamp when Phase 13 proposals are rejected and enforced the placeholder 72-hour delay before appeal can be applied.
