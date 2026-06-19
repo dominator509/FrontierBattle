@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Base Sepolia Wrapper Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Base Sepolia deploy, post-deploy observation, source-verification, and indexer-handoff reports.
+- Extended Vitest plus Phase 21 static validation so blocked, planned, failed, passed/verified/ready, persisted, and tampered Base Sepolia wrapper report paths prove their self-hashes.
+- Preserved external evidence boundaries for real funded Base Sepolia deployment/broadcast, real source verification, production RPC/database targets, hosted indexer deployment, formal governance/timelock/gas/audit review, production key custody, signed/platform-approved exports, and release approvals.
+
 ## 2026-06-19 - Godot Runtime Snapshot Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported `computePhase21GodotRuntimeSnapshotCliReportHash` for Phase 21 Godot runtime snapshot CLI reports.
 - Extended Vitest plus Phase 21 static validation so passed, failed, persisted, and tampered runtime snapshot report paths prove their self-hash.

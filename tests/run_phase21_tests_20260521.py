@@ -843,6 +843,46 @@ for term in [
 ]:
     assert term in contract_deployment_evidence_audit, f'contract deployment evidence audit missing term: {term}'
 
+base_sepolia_deploy_cli = (ROOT / 'tools/contracts/phase21_base_sepolia_deploy_cli_20260603.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.base_sepolia_deploy_cli.v1',
+    'guarded_base_sepolia_deployment_operator',
+    'reportHash',
+    'computePhase21BaseSepoliaDeployReportHash',
+    'deployment_report_is_not_source_verification_audit_or_mainnet_approval',
+]:
+    assert term in base_sepolia_deploy_cli, f'Base Sepolia deploy CLI missing report hash term: {term}'
+
+base_sepolia_post_deploy = (ROOT / 'tools/contracts/phase21_base_sepolia_post_deploy_check_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.base_sepolia_post_deploy_check.v1',
+    'non_canonical_chain_post_deploy_observation',
+    'reportHash',
+    'computePhase21BaseSepoliaPostDeployReportHash',
+    'post_deploy_check_is_not_source_verification_audit_or_finality_evidence',
+]:
+    assert term in base_sepolia_post_deploy, f'Base Sepolia post-deploy check missing report hash term: {term}'
+
+base_sepolia_source_verification = (ROOT / 'tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.base_sepolia_source_verification.v1',
+    'external_explorer_source_verification',
+    'reportHash',
+    'computePhase21BaseSepoliaSourceVerificationReportHash',
+    'source_verification_report_is_not_audit_or_mainnet_deployment_approval',
+]:
+    assert term in base_sepolia_source_verification, f'Base Sepolia source verification missing report hash term: {term}'
+
+base_sepolia_indexer_handoff = (ROOT / 'tools/contracts/phase21_base_sepolia_indexer_handoff_20260531.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.base_sepolia_indexer_handoff.v1',
+    'non_canonical_indexer_deployment_handoff',
+    'reportHash',
+    'computePhase21BaseSepoliaIndexerHandoffReportHash',
+    'indexer_handoff_is_not_deployed_service_or_chain_finality_evidence',
+]:
+    assert term in base_sepolia_indexer_handoff, f'Base Sepolia indexer handoff missing report hash term: {term}'
+
 contract_access_control_review = (ROOT / 'tools/contracts/phase21_contract_access_control_review_cli_20260608.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.contract_access_control_review.v1',

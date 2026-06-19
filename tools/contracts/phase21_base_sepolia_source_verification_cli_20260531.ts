@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -36,6 +37,7 @@ export interface Phase21BaseSepoliaSourceVerificationReport {
   blockers: string[];
   failures: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21BaseSepoliaSourceVerificationIo {
@@ -64,6 +66,16 @@ const USAGE = [
   "Environment fallback:",
   "  BASESCAN_API_KEY or ETHERSCAN_API_KEY",
 ].join("\n");
+
+export function computePhase21BaseSepoliaSourceVerificationReportHash(
+  report:
+    | Phase21BaseSepoliaSourceVerificationReport
+    | Omit<Phase21BaseSepoliaSourceVerificationReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
 
 export async function runPhase21BaseSepoliaSourceVerificationCli(
   args: readonly string[],
@@ -155,7 +167,7 @@ export async function buildPhase21BaseSepoliaSourceVerificationReport(
         ? "failed"
         : "verified";
 
-  return {
+  const report: Omit<Phase21BaseSepoliaSourceVerificationReport, "reportHash"> = {
     schemaVersion: "phase21.base_sepolia_source_verification.v1",
     authority: "external_explorer_source_verification",
     canonicalAuthority: false,
@@ -171,6 +183,10 @@ export async function buildPhase21BaseSepoliaSourceVerificationReport(
     blockers: dedupedBlockers,
     failures,
     warnings: ["source_verification_report_is_not_audit_or_mainnet_deployment_approval"],
+  };
+  return {
+    ...report,
+    reportHash: computePhase21BaseSepoliaSourceVerificationReportHash(report),
   };
 }
 
@@ -275,6 +291,22 @@ async function readJsonFile<T>(io: Phase21BaseSepoliaSourceVerificationIo, path:
   } catch (error) {
     throw new Error(`Failed to read ${label} JSON from ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
+}
+
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

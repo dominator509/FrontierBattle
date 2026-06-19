@@ -366,18 +366,22 @@ import {
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
   buildPhase21BaseSepoliaDeployReport,
+  computePhase21BaseSepoliaDeployReportHash,
   runPhase21BaseSepoliaDeployCli,
 } from "../tools/contracts/phase21_base_sepolia_deploy_cli_20260603";
 import {
   buildPhase21BaseSepoliaIndexerHandoffReport,
+  computePhase21BaseSepoliaIndexerHandoffReportHash,
   runPhase21BaseSepoliaIndexerHandoffCli,
 } from "../tools/contracts/phase21_base_sepolia_indexer_handoff_20260531";
 import {
   buildPhase21BaseSepoliaPostDeployReport,
+  computePhase21BaseSepoliaPostDeployReportHash,
   runPhase21BaseSepoliaPostDeployCheckCli,
 } from "../tools/contracts/phase21_base_sepolia_post_deploy_check_20260531";
 import {
   buildPhase21BaseSepoliaSourceVerificationReport,
+  computePhase21BaseSepoliaSourceVerificationReportHash,
   runPhase21BaseSepoliaSourceVerificationCli,
 } from "../tools/contracts/phase21_base_sepolia_source_verification_cli_20260531";
 import {
@@ -22199,6 +22203,7 @@ export_path="../../../../build/exports/production/index.html"
     });
     expect(report.commandPlan.commandArgsRedacted).toContain("<redacted-url>");
     expect(execCalls).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
   });
 
   it("runs Base Sepolia deployment broadcast plumbing and writes a ready deployment artifact", async () => {
@@ -22258,6 +22263,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("rpc_chain_id_verified:84532");
       expect(report.checks).toContain("forge_base_sepolia_deployment_broadcast_executed");
       expect(report.checks).toContain("deployment_artifact_written");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
+      expect(
+        computePhase21BaseSepoliaDeployReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_base_sepolia_deploy_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(execCalls).toHaveLength(2);
       expect(execCalls[0]?.command).toBe("cast");
       expect(execCalls[0]?.args).toEqual(["chain-id", "--rpc-url", "https://user:secret@base-sepolia.example/rpc?apikey=secret"]);
@@ -22271,6 +22284,7 @@ export_path="../../../../build/exports/production/index.html"
       ]);
       expect(execCalls[1]?.env[["DEPLOYER", "PRIVATE", "KEY"].join("_")]).toBe("0x" + "1".repeat(64));
       expect(persistedArtifact).toContain("ready_for_source_verification");
+      expect(persistedReport).toContain("reportHash");
       expect(persistedReport).toContain("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(persistedReport).not.toContain("user:secret");
       expect(persistedReport).not.toContain("1111111111111111111111111111111111111111111111111111111111111111");
@@ -22317,6 +22331,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("base_sepolia_rpc_url_configured");
       expect(report.checks).toContain("deployer_credential_configured");
       expect(report.status).toBe("planned");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
       expect(execCalls).toHaveLength(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -22348,6 +22363,7 @@ export_path="../../../../build/exports/production/index.html"
     });
     expect(report.blockers).toContain("rpc_chain_id_not_base_sepolia:8453");
     expect(report.blockers).not.toContain("forge_deployment_failed:1");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
   });
 
   it("captures Base Sepolia deployment block and transaction hash from Foundry broadcast output", async () => {
@@ -22408,6 +22424,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("deployment_transaction_hash_captured");
       expect(report.deploymentArtifact?.deploymentBlock).toBe(12_345_678);
       expect(report.deploymentArtifact?.deploymentTransactionHash).toBe(deploymentTxHash);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
       expect(persistedArtifact).toContain("\"status\": \"ready_for_source_verification\"");
       expect(persistedArtifact).toContain("\"deploymentBlock\": 12345678");
     } finally {
@@ -22475,6 +22492,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.commandPlan[0]).toMatchObject({ label: "chain-id", command: "cast" });
     expect(JSON.stringify(report.commandPlan)).not.toContain("secret");
     expect(calls.some((args) => args.includes("settlementOperator()(address)"))).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
+    expect(
+      computePhase21BaseSepoliaPostDeployReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_post_deploy_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia post-deploy checks before RPC execution when evidence is missing", async () => {
@@ -22504,6 +22529,7 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.observations).toEqual([]);
     expect(execCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
   });
 
   it("reports failed Base Sepolia post-deploy wiring mismatches without claiming source verification", async () => {
@@ -22543,6 +22569,7 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.checks).toEqual([]);
     expect(report.warnings).toContain("post_deploy_check_is_not_source_verification_audit_or_finality_evidence");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
   });
 
   it("runs the Base Sepolia post-deploy check CLI with redacted RPC output", async () => {
@@ -22590,7 +22617,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_post_deploy_check.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
     } finally {
@@ -22656,6 +22685,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(JSON.stringify(report)).not.toContain("basescan-secret");
     expect(JSON.stringify(report.results[0].commandArgsRedacted)).toContain("<redacted-etherscan-api-key>");
     expect(report.warnings).toContain("source_verification_report_is_not_audit_or_mainnet_deployment_approval");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
+    expect(
+      computePhase21BaseSepoliaSourceVerificationReportHash({
+        ...report,
+        failures: [...report.failures, "tampered_source_verification_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia source verification before forge when artifact or API key evidence is missing", async () => {
@@ -22686,6 +22723,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.verifiedContractCount).toBe(0);
     expect(report.results.every((result) => result.executed === false && result.status === "blocked")).toBe(true);
     expect(execCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
   });
 
   it("plans Base Sepolia source verification without executing forge", async () => {
@@ -22707,6 +22745,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toEqual([]);
     expect(report.results.every((result) => result.status === "planned" && result.executed === false)).toBe(true);
     expect(JSON.stringify(report)).toContain("<redacted-etherscan-api-key>");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
   });
 
   it("runs the Base Sepolia source verification CLI with env API key redaction", async () => {
@@ -22737,7 +22776,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("verified");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_source_verification.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("<redacted-etherscan-api-key>");
       expect(persisted).not.toContain("basescan-secret");
     } finally {
@@ -23193,6 +23234,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.redactedRuntimeEnv.PHASE08_INDEXER_DATABASE_URL).toContain("<redacted>");
     expect(JSON.stringify(report.redactedRuntimeEnv)).not.toContain("secret");
     expect(report.warnings).toContain("indexer_handoff_is_not_deployed_service_or_chain_finality_evidence");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
+    expect(
+      computePhase21BaseSepoliaIndexerHandoffReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_indexer_handoff_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia indexer handoff until artifact and runtime endpoints are ready", () => {
@@ -23217,6 +23266,7 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.checks).toEqual([]);
     expect(report.runtimeConfigStatus).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
   });
 
   it("runs the Base Sepolia indexer handoff CLI with env fallbacks and redaction", async () => {
@@ -23251,7 +23301,9 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_runtime");
       expect(report.deploymentStartBlock).toBe(12_345_654);
       expect(report.logLookbackBlocks).toBe(24);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_indexer_handoff.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
