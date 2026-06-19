@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Unknown Registry Kind Guard Coverage
+
+- Hardened canonical manifest and title creation contracts so `ContentKind.Unknown` and `TitleKind.Unknown` sentinels cannot be persisted as official records.
+- Extended Foundry fuzz coverage plus Phase 07/21 validation markers for rejected unknown-kind definition/title creation while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
 ## 2026-06-19 - Settlement Authority Setter Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving unauthorized or zero-address `SettlementRegistry.setValidator` and `TitleRegistry.setSettlementOperator` attempts revert without mutating validator approval state or the title settlement-operator binding.

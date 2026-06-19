@@ -34,6 +34,7 @@ contract CanonManifestRegistry is UniverseAccess {
     );
 
     error EmptyManifestHash();
+    error InvalidContentKind();
     error RecordAlreadyExists(bytes32 recordId);
     error RecordNotFound(bytes32 recordId);
     error InvalidSupersession();
@@ -64,6 +65,7 @@ contract CanonManifestRegistry is UniverseAccess {
         bytes32 salt
     ) public onlyGovernance whenNotPaused returns (bytes32 recordId) {
         if (manifestHash == bytes32(0)) revert EmptyManifestHash();
+        if (kind == CanonicalTypes.ContentKind.Unknown) revert InvalidContentKind();
         address actualCreator = creator == address(0) ? msg.sender : creator;
         recordId = computeRecordId(kind, parentId, manifestHash, actualCreator, salt);
         if (recordExists[recordId]) revert RecordAlreadyExists(recordId);

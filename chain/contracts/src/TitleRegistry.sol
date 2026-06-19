@@ -36,6 +36,7 @@ contract TitleRegistry is UniverseAccess {
     error NotSettlementOperatorOrGovernance(address caller);
     error NotTransferable(bytes32 titleId);
     error EmptyManifestHash();
+    error InvalidTitleKind();
     error EmptySettlementId();
     constructor(
         address initialGovernance,
@@ -75,6 +76,7 @@ contract TitleRegistry is UniverseAccess {
     ) external onlyGovernance whenNotPaused returns (bytes32 titleId) {
         if (owner == address(0)) revert ZeroAddress();
         if (manifestHash == bytes32(0)) revert EmptyManifestHash();
+        if (kind == CanonicalTypes.TitleKind.Unknown) revert InvalidTitleKind();
         titleId = keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
         if (titleExists[titleId]) revert TitleAlreadyExists(titleId);
         titles[titleId] = CanonicalTypes.TitleRecord({

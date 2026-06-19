@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Unknown Registry Kind Guard Coverage
+
+- Hardened `CanonManifestRegistry.registerCanonRecord` and `TitleRegistry.createTitle` so `ContentKind.Unknown` and `TitleKind.Unknown` sentinel values cannot become canonical manifest records or title records.
+- Extended registry lifecycle fuzz coverage plus Phase 07/21 static validators so rejected unknown-kind definition/title registration attempts prove they do not create records.
+- Remaining evidence gap after this pass: this broadens local smart-contract guard/property coverage only. Formal governance/timelock review, completed external gas review, independent smart-contract audit, production key custody, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Settlement Authority Setter Atomicity Fuzz Coverage
 
 - Added `testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState` to `chain/contracts/test/SettlementRegistry.t.sol` so unauthorized or zero-address `SettlementRegistry.setValidator` and `TitleRegistry.setSettlementOperator` attempts prove they do not mutate validator approval state or the title settlement-operator binding.

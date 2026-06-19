@@ -190,8 +190,9 @@ for term in [
     "NotTransferable",
     "ZeroAddress",
     "Paused",
-    "assertEq(afterRecord.owner, beforeRecord.owner)",
-    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+    "_assertTitleRecordUnchanged(beforeRecord, afterRecord)",
+    "assertEq(actual.owner, expected.owner)",
+    "assertEq(actual.updatedAt, expected.updatedAt)",
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing direct title-transfer atomicity term {term}"
 
@@ -201,9 +202,10 @@ for term in [
     "setTitleLocation",
     "NotGovernance",
     "TitleNotFound",
-    "assertEq(afterRecord.locationId, beforeRecord.locationId)",
-    "assertEq(afterRecord.atRisk, beforeRecord.atRisk)",
-    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+    "_assertTitleRecordUnchanged(beforeRecord, afterRecord)",
+    "assertEq(actual.locationId, expected.locationId)",
+    "assertEq(actual.atRisk, expected.atRisk)",
+    "assertEq(actual.updatedAt, expected.updatedAt)",
     "assertFalse(titles.titleExists(targetTitleId))",
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-metadata atomicity term {term}"
@@ -213,9 +215,12 @@ for term in [
     "TitleAlreadyExists",
     "TitleNotFound",
     "EmptyManifestHash",
+    "InvalidTitleKind",
+    "TitleKind.Unknown",
     "assertFalse(titles.titleExists(expectedTitleId))",
-    "assertEq(afterRecord.owner, beforeRecord.owner)",
-    "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
+    "_assertTitleRecordUnchanged(beforeRecord, afterRecord)",
+    "assertEq(actual.owner, expected.owner)",
+    "assertEq(actual.updatedAt, expected.updatedAt)",
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-creation atomicity term {term}"
 
@@ -233,6 +238,8 @@ for term in [
     "testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords",
     "QuestDefinition",
     "EmptyManifestHash",
+    "InvalidContentKind",
+    "ContentKind.Unknown",
     "RecordAlreadyExists",
     "Paused",
     "assertFalse(definitions.recordExists(expectedDefinitionId))",

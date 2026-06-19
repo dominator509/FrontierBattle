@@ -261,7 +261,7 @@ contract RegistryLifecycleTest is Test {
     function testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords(uint8 invalidDefinitionKind)
         public
     {
-        uint8 invalidKind = uint8(bound(uint256(invalidDefinitionKind), 0, 3));
+        uint8 invalidKind = uint8(bound(uint256(invalidDefinitionKind), 0, 4));
         CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind.QuestDefinition;
         bytes32 scopeId = keccak256("definition-atomic-scope");
         bytes32 manifestHash = keccak256("definition-atomic-manifest");
@@ -301,6 +301,17 @@ contract RegistryLifecycleTest is Test {
             definitions.setPaused(true);
 
             vm.expectRevert(UniverseAccess.Paused.selector);
+            definitions.registerDefinition(
+                kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+            );
+
+            assertFalse(definitions.recordExists(expectedDefinitionId));
+        } else if (invalidKind == 3) {
+            kind = CanonicalTypes.ContentKind.Unknown;
+            expectedDefinitionId =
+                definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt);
+
+            vm.expectRevert(CanonManifestRegistry.InvalidContentKind.selector);
             definitions.registerDefinition(
                 kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
             );
@@ -409,17 +420,7 @@ contract RegistryLifecycleTest is Test {
 
         CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
         assertTrue(titles.titleExists(titleId));
-        assertEq(afterRecord.titleId, beforeRecord.titleId);
-        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
-        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
-        assertEq(afterRecord.locationId, beforeRecord.locationId);
-        assertEq(afterRecord.owner, beforeRecord.owner);
-        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
-        assertEq(afterRecord.transferable, beforeRecord.transferable);
-        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
-        assertEq(afterRecord.active, beforeRecord.active);
-        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
-        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+        _assertTitleRecordUnchanged(beforeRecord, afterRecord);
         if (targetTitleId != titleId) {
             assertFalse(titles.titleExists(targetTitleId));
         }
@@ -464,17 +465,7 @@ contract RegistryLifecycleTest is Test {
 
         CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
         assertTrue(titles.titleExists(titleId));
-        assertEq(afterRecord.titleId, beforeRecord.titleId);
-        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
-        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
-        assertEq(afterRecord.locationId, beforeRecord.locationId);
-        assertEq(afterRecord.owner, beforeRecord.owner);
-        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
-        assertEq(afterRecord.transferable, beforeRecord.transferable);
-        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
-        assertEq(afterRecord.active, beforeRecord.active);
-        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
-        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+        _assertTitleRecordUnchanged(beforeRecord, afterRecord);
     }
 
     function testTitleCreationRejectsZeroOwnerEmptyManifestAndDuplicate() public {
@@ -508,7 +499,7 @@ contract RegistryLifecycleTest is Test {
     function testFuzzInvalidTitleCreationDoesNotMutateTitleExistence(uint8 invalidCreateKind)
         public
     {
-        uint8 invalidKind = uint8(bound(uint256(invalidCreateKind), 0, 3));
+        uint8 invalidKind = uint8(bound(uint256(invalidCreateKind), 0, 4));
         CanonicalTypes.TitleKind kind = CanonicalTypes.TitleKind.LandDeed;
         bytes32 definitionId = keccak256("creation-atomic-definition");
         bytes32 locationId = keccak256("creation-atomic-location");
@@ -535,21 +526,14 @@ contract RegistryLifecycleTest is Test {
             titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
 
             CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(expectedTitleId);
-            assertEq(afterRecord.titleId, beforeRecord.titleId);
-            assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
-            assertEq(afterRecord.definitionId, beforeRecord.definitionId);
-            assertEq(afterRecord.locationId, beforeRecord.locationId);
-            assertEq(afterRecord.owner, beforeRecord.owner);
-            assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
-            assertEq(afterRecord.transferable, beforeRecord.transferable);
-            assertEq(afterRecord.atRisk, beforeRecord.atRisk);
-            assertEq(afterRecord.active, beforeRecord.active);
-            assertEq(afterRecord.createdAt, beforeRecord.createdAt);
-            assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
+            _assertTitleRecordUnchanged(beforeRecord, afterRecord);
             return;
-        } else {
+        } else if (invalidKind == 3) {
             titles.setPaused(true);
             expectedRevert = abi.encodeWithSelector(UniverseAccess.Paused.selector);
+        } else {
+            kind = CanonicalTypes.TitleKind.Unknown;
+            expectedRevert = abi.encodeWithSelector(TitleRegistry.InvalidTitleKind.selector);
         }
 
         expectedTitleId = keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
@@ -1048,6 +1032,26 @@ contract RegistryLifecycleTest is Test {
         assertEq(actual.creator, expected.creator);
         assertEq(actual.createdAt, expected.createdAt);
         assertEq(actual.activatedAt, expected.activatedAt);
+    }
+
+    function _assertTitleRecordUnchanged(
+        CanonicalTypes.TitleRecord memory expected,
+        CanonicalTypes.TitleRecord memory actual
+    )
+        internal
+        pure
+    {
+        assertEq(actual.titleId, expected.titleId);
+        assertEq(uint256(actual.kind), uint256(expected.kind));
+        assertEq(actual.definitionId, expected.definitionId);
+        assertEq(actual.locationId, expected.locationId);
+        assertEq(actual.owner, expected.owner);
+        assertEq(actual.manifestHash, expected.manifestHash);
+        assertEq(actual.transferable, expected.transferable);
+        assertEq(actual.atRisk, expected.atRisk);
+        assertEq(actual.active, expected.active);
+        assertEq(actual.createdAt, expected.createdAt);
+        assertEq(actual.updatedAt, expected.updatedAt);
     }
 
     function _assertProposalRecordUnchanged(

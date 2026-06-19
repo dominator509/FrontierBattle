@@ -19264,7 +19264,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
     expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-      gasUsed: 13_178_923,
+      gasUsed: 13_213_417,
       maxGas: 15_000_000,
       category: "deployment",
     });
@@ -19505,7 +19505,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
       expect(report.measurementSummary.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-        gasUsed: 13_178_923,
+        gasUsed: 13_213_417,
         maxGas: 15_000_000,
       });
       expect(persisted).toContain("phase21.contract.gas_review_package.v1");
