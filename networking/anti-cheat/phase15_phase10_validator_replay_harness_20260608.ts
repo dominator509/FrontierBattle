@@ -92,6 +92,7 @@ export interface Phase15Phase10ValidatorReplayCaseReport {
 export interface Phase15Phase10ValidatorReplayReport {
   schemaVersion: "phase15.phase10_validator_replay_report.v1";
   authority: "non_canonical_phase10_validator_replay_harness";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   status: "passed" | "blocked" | "failed";
@@ -106,8 +107,14 @@ export interface Phase15Phase10ValidatorReplayReport {
   checks: string[];
   cases: Phase15Phase10ValidatorReplayCaseReport[];
   fixtureHash?: string;
-  reportHash?: string;
   externalEvidenceRequired: string[];
+}
+
+export function computePhase15Phase10ValidatorReplayReportHash(
+  report: Phase15Phase10ValidatorReplayReport,
+): string {
+  const { reportHash: _ignored, ...payload } = report;
+  return stableHash(payload);
 }
 
 export function parsePhase15Phase10ValidatorReplayFixture(text: string): Phase15Phase10ValidatorReplayFixture {
@@ -169,9 +176,10 @@ export function evaluatePhase15Phase10ValidatorReplayFixture(
   }
 
   const uniqueBlockers = [...new Set(blockers)].sort();
-  const reportWithoutHash = {
+  return finalizePhase15Phase10ValidatorReplayReport({
     schemaVersion: "phase15.phase10_validator_replay_report.v1" as const,
     authority: "non_canonical_phase10_validator_replay_harness" as const,
+    reportHash: "",
     canonicalAuthority: false as const,
     settlementAuthority: false as const,
     status: uniqueBlockers.length === 0 ? ("passed" as const) : ("blocked" as const),
@@ -187,12 +195,7 @@ export function evaluatePhase15Phase10ValidatorReplayFixture(
     cases: caseReports,
     fixtureHash: stableHash(fixture),
     externalEvidenceRequired: [...new Set(fixture.externalEvidenceRequired ?? [])].sort(),
-  };
-
-  return {
-    ...reportWithoutHash,
-    reportHash: stableHash(reportWithoutHash),
-  };
+  });
 }
 
 export async function runPhase15Phase10ValidatorReplayHarnessCli(
@@ -221,9 +224,10 @@ export async function runPhase15Phase10ValidatorReplayHarnessCli(
     }
     return report;
   } catch (error) {
-    const report: Phase15Phase10ValidatorReplayReport = {
+    const report = finalizePhase15Phase10ValidatorReplayReport({
       schemaVersion: "phase15.phase10_validator_replay_report.v1",
       authority: "non_canonical_phase10_validator_replay_harness",
+      reportHash: "",
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "failed",
@@ -237,13 +241,22 @@ export async function runPhase15Phase10ValidatorReplayHarnessCli(
       checks: [],
       cases: [],
       externalEvidenceRequired: ["deployed_validator_replay_service_required_for_production"],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 15 Phase 10 validator replay failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+function finalizePhase15Phase10ValidatorReplayReport(
+  report: Phase15Phase10ValidatorReplayReport,
+): Phase15Phase10ValidatorReplayReport {
+  return {
+    ...report,
+    reportHash: computePhase15Phase10ValidatorReplayReportHash(report),
+  };
 }
 
 function evaluateReplayCase(

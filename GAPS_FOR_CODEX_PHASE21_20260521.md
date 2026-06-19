@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 15 Auth/Replay Evidence Report Self-Hash Binding
+
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 15 wallet-auth challenge reports and Phase 15 Phase 10 validator replay harness reports.
+- Extended Vitest plus Phase 15/21 static validation so passed, blocked, failed, persisted-output, and tampered wallet-auth/replay evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production-auth/validator authority boundaries.
+- Remaining evidence gap: deployed relay auth middleware, production identity/nonce storage, wallet/account signature custody, hosted validator replay service, durable replay storage, live PvP transport telemetry, anti-fraud/risk feeds, settlement execution, platform review, signed exports, and external legal/security/privacy approvals remain external.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 16 Hosting Evidence Report Self-Hash Binding
 
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 16 host abuse/reputation matrix reports and Phase 16 host discovery handoff reports.

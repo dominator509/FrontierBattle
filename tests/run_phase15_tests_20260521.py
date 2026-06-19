@@ -186,6 +186,8 @@ for case_id in [
 wallet_auth_tool = (ROOT / "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.wallet_auth_challenge_report.v1",
+    "computePhase15WalletAuthChallengeReportHash",
+    "reportHash",
     "non_canonical_wallet_auth_challenge_rehearsal",
     "cast",
     "wallet",
@@ -332,6 +334,8 @@ for term in [
     "non_canonical_phase10_validator_replay_harness",
     "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
     "computePhase15Phase10ValidatorReplayCaseHash",
+    "computePhase15Phase10ValidatorReplayReportHash",
+    "reportHash",
     "case_hash_mismatch",
     "phase10_combat_commands_replayed_into_phase15",
     "phase15_replay_enforcement_executed",

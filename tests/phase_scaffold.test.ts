@@ -201,6 +201,7 @@ import {
   runPhase15ReplayOperatorReviewCli,
 } from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import {
+  computePhase15Phase10ValidatorReplayReportHash,
   computePhase15Phase10ValidatorReplayCaseHash,
   evaluatePhase15Phase10ValidatorReplayFixture,
   parsePhase15Phase10ValidatorReplayFixture,
@@ -227,6 +228,7 @@ import {
   runPhase15TransportReplayStorageHandoffCli,
 } from "../networking/transport/phase15_transport_replay_storage_handoff_cli_20260608";
 import {
+  computePhase15WalletAuthChallengeReportHash,
   evaluatePhase15WalletAuthChallengeMatrix,
   parsePhase15WalletAuthChallengeMatrix,
   PHASE15_REQUIRED_WALLET_AUTH_CASES,
@@ -11814,6 +11816,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases.map((entry) => entry.settlementGate)).toEqual(["validator_review", "validator_review", "quarantine"]);
     expect(report.cases.every((entry) => entry.commandLogHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.enforcementDecision.clientSettlementAllowed === false)).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
+    expect(
+      computePhase15Phase10ValidatorReplayReportHash({
+        ...report,
+        coveredCommandFamilies: [...report.coveredCommandFamilies, "tampered_family"],
+      }),
+    ).not.toBe(report.reportHash);
     for (const replayCase of fixture.cases) {
       expect(replayCase.caseHash).toBe(computePhase15Phase10ValidatorReplayCaseHash(replayCase));
     }
@@ -11842,6 +11852,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("required_phase10_command_families_missing");
     expect(report.blockers).toContain("external_validator_replay_evidence_boundary_missing");
     expect(report.settlementAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
   });
 
   it("blocks Phase 15 Phase 10 validator replay fixtures when authored case hashes drift", () => {
@@ -11858,6 +11869,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
     expect(report.blockers).toContain("case_blocked:phase10_status_and_nonlethal_replay");
     expect(report.cases.find((entry) => entry.caseId === "phase10_status_and_nonlethal_replay")?.blockers).toContain(
       "case_hash_mismatch",
@@ -11886,8 +11898,20 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.status).toBe("passed");
       expect(persisted).toContain("phase15.phase10_validator_replay_report.v1");
       expect(persisted).toContain("phase15_phase10_validator_replay_fixture_20260608");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
+
+      const failedReport = await runPhase15Phase10ValidatorReplayHarnessCli(["--fixture", "missing.json"], {
+        readText: async () => {
+          throw new Error("fixture_missing");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(failedReport.status).toBe("failed");
+      expect(failedReport.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(failedReport));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -12519,6 +12543,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredCaseIds).toEqual([...PHASE15_REQUIRED_WALLET_AUTH_CASES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(report));
+    expect(
+      computePhase15WalletAuthChallengeReportHash({
+        ...report,
+        acceptedChallengeIds: [...report.acceptedChallengeIds, "tampered_challenge"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.cases.find((entry) => entry.challengeId === "dev_wallet_valid_session_challenge")).toMatchObject({
       verified: true,
       acceptedForSessionHandoff: true,
@@ -12594,6 +12625,7 @@ describe("Phase scaffold authority boundaries", () => {
       "expired_challenge_rejected",
       "client_authority_claim_rejected",
     ]);
+    expect(report.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(report));
   });
 
   it("runs Phase 15 wallet auth challenge CLI with persisted output", async () => {
@@ -12625,8 +12657,20 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("wallet-auth-report.json")).toContain("phase15.wallet_auth_challenge_report.v1");
+    expect(JSON.parse(writes.get("wallet-auth-report.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("wallet-auth-report.json")).toContain("non_canonical_wallet_auth_challenge_rehearsal");
     expect(writes.get("wallet-auth-report.json")).toContain("productionAuthAuthority");
+
+    const failedReport = await runPhase15WalletAuthChallengeCli(["--matrix", "missing.json"], {
+      readText: async () => {
+        throw new Error("wallet_matrix_missing");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(failedReport.status).toBe("failed");
+    expect(failedReport.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(failedReport));
   });
 
   it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {

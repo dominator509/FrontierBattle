@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 15 Auth/Replay Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 15 wallet-auth challenge reports and Phase 15 Phase 10 validator replay harness reports.
+- Extended Vitest plus Phase 15/21 static validation so passed, blocked, failed, persisted-output, and tampered auth/replay evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production authority boundaries.
+- Preserved external evidence boundaries for deployed relay auth middleware, production identity/nonce storage, hosted validator replay service, durable replay storage, live risk feeds, settlement execution, platform review, signed exports, and approvals.
+
 ## 2026-06-19 - Phase 16 Hosting Evidence Report Self-Hash Binding
 - Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 16 host abuse/reputation matrix reports and host discovery handoff reports.
 - Extended Vitest plus Phase 16/21 static validation so passed, blocked, failed, persisted-output, and tampered hosting evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production authority boundaries.
