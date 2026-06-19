@@ -653,12 +653,132 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
 
         vm.warp(votingEndsAt);
+        if (targetStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Approved) {
+            _recordPassingConsensusTally(proposalId, "closed-voting-decision-tally");
+        }
         registry.markStatus(proposalId, targetStatus, keccak256("closed-voting-decision"));
 
         (Phase13GovernanceTypes_20260521.ProposalStatus finalStatus, uint64 finalTimelockEndsAt) =
             _statusAndTimelock(proposalId);
         assertEq(uint256(finalStatus), uint256(targetStatus));
         assertEq(finalTimelockEndsAt, 0);
+    }
+
+    function testFuzzPhase13ConsensusTallyRequiresVotingClosedAndPassing(uint8 invalidTallySeed) public {
+        bytes32 proposalId = _submitProposal("consensus-tally-guard");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        uint8 invalidTallyKind = uint8(bound(uint256(invalidTallySeed), 0, 7));
+        bytes32 beforeTallyHash = registry.proposalConsensusTallyHash(proposalId);
+
+        if (invalidTallyKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("unauthorized-consensus-tally"));
+        } else if (invalidTallyKind == 1) {
+            bytes32 submittedProposalId = _submitProposal("consensus-tally-wrong-status");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus.selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordConsensusTally(submittedProposalId, 100, 60, 30, 10, keccak256("wrong-status-tally"));
+            assertEq(registry.proposalConsensusTallyHash(submittedProposalId), bytes32(0));
+        } else if (invalidTallyKind == 2) {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector);
+            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, bytes32(0));
+        } else if (invalidTallyKind == 3) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusTallyBeforeVotingClosed.selector,
+                    uint64(block.timestamp),
+                    votingEndsAt
+                )
+            );
+            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("early-consensus-tally"));
+        } else {
+            vm.warp(votingEndsAt);
+            if (invalidTallyKind == 4) {
+                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector);
+                registry.recordConsensusTally(proposalId, 0, 0, 0, 0, keccak256("zero-eligible-consensus-tally"));
+            } else if (invalidTallyKind == 5) {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible.selector,
+                        uint256(101),
+                        uint256(100)
+                    )
+                );
+                registry.recordConsensusTally(proposalId, 100, 60, 30, 11, keccak256("excess-consensus-tally"));
+            } else if (invalidTallyKind == 6) {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationBelowQuorum.selector,
+                        uint256(9),
+                        uint256(10)
+                    )
+                );
+                registry.recordConsensusTally(proposalId, 100, 5, 4, 0, keccak256("below-quorum-consensus-tally"));
+            } else {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusApprovalBelowThreshold.selector,
+                        uint256(59),
+                        uint256(100),
+                        uint256(60)
+                    )
+                );
+                registry.recordConsensusTally(proposalId, 100, 59, 41, 0, keccak256("below-threshold-consensus-tally"));
+            }
+        }
+
+        assertEq(registry.proposalConsensusTallyHash(proposalId), beforeTallyHash);
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+
+        vm.warp(votingEndsAt);
+        _recordPassingConsensusTally(proposalId, "valid-consensus-tally");
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), keccak256("valid-consensus-tally"));
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 30);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
+    }
+
+    function testFuzzPhase13ApprovalRequiresPassedConsensusTally() public {
+        bytes32 proposalId = _submitProposal("approval-consensus-tally-guard");
+        _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
+
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
+        uint64 beforeTimelockEndsAt;
+        (beforeStatus, beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusTallyNotPassed.selector);
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approval-without-consensus-tally")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus, uint64 afterBlockedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterBlockedStatus), uint256(beforeStatus));
+        assertEq(afterBlockedTimelockEndsAt, beforeTimelockEndsAt);
+
+        _recordPassingConsensusTally(proposalId, "approval-consensus-tally");
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            keccak256("approval-after-consensus-tally")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus, uint64 approvedTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(approvedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        assertEq(approvedTimelockEndsAt, 0);
     }
 
     function testFuzzPhase13ApprovalRequiresReasonHash() public {
@@ -885,6 +1005,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     function _approveProposal(bytes32 proposalId, string memory reasonSalt) internal {
         _advanceToVoting(proposalId);
         _warpToVotingClose(proposalId);
+        _recordPassingConsensusTally(proposalId, string.concat(reasonSalt, ":consensus-tally"));
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
@@ -923,6 +1044,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         for (uint64 attestationIndex = 0; attestationIndex < attestationCount; attestationIndex++) {
             registry.recordReviewAttestation(proposalId, keccak256(abi.encodePacked(salt, attestationIndex)));
         }
+    }
+
+    function _recordPassingConsensusTally(bytes32 proposalId, string memory salt) internal {
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256(bytes(salt)));
     }
 
     function _appealSourceStatus(uint8 sourceStatusSeed)

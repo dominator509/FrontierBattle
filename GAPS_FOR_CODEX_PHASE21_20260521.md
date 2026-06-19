@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Consensus Tally Gate
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521` so `Approved` proposals require a prior passed local consensus tally instead of relying only on a closed voting window and reason hash.
+- Added placeholder Phase 13 quorum/threshold constants, `recordConsensusTally`, local tally storage, `ProposalConsensusTallyRecorded`, and guards for empty tally evidence, wrong lifecycle status, early tally recording, zero eligible weight, over-participation, below-quorum participation, below-threshold approval, and approval without a passed tally.
+- Added Foundry fuzz coverage and Phase 13/21 validators proving invalid tally attempts do not persist tally state, passing tallies preserve deterministic weight fields, and approval remains blocked until the quorum/60% yes threshold gate is satisfied.
+- Remaining evidence gap after this pass: this hardens local bootstrap consensus controls only. Real eligible-governance-weight calculation, voter identity/deduplication, delegation, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Timelock Delay Floor
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.scheduleTimelock` so approved proposals must use at least the Phase 13 placeholder 48-hour bootstrap timelock delay, not merely any future timestamp.

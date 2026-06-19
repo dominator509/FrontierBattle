@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Consensus Tally Gate
+
+- Required Phase 13 proposal approval to have a recorded local consensus tally that meets the placeholder 10% quorum and 60% yes threshold.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for invalid tally evidence, early/wrong-status tally recording, quorum/threshold failures, and approval blocking before a passed tally exists.
+
 ## 2026-06-19 - Phase 13 Timelock Delay Floor
 
 - Required Phase 13 approved proposals to schedule timelocks at least 48 hours in the future using `BOOTSTRAP_MIN_TIMELOCK_DELAY`.
