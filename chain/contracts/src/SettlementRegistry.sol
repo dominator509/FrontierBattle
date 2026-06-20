@@ -46,6 +46,7 @@ contract SettlementRegistry is UniverseAccess {
     error BalanceDeltaAssetMissing();
     error BalanceDeltaReasonMissing();
     error ZeroBalanceDelta();
+    error BalanceDeltaParticipantMissing(address account);
     error BalanceDeltaUnderflow(address account, bytes32 assetId, uint256 balance, uint256 debit);
     error FinalBalanceRootMismatch(bytes32 expected, bytes32 actual);
 
@@ -233,6 +234,9 @@ contract SettlementRegistry is UniverseAccess {
             if (delta.assetId == bytes32(0)) revert BalanceDeltaAssetMissing();
             if (delta.reasonHash == bytes32(0)) revert BalanceDeltaReasonMissing();
             if (delta.amount == 0) revert ZeroBalanceDelta();
+            if (!settlementParticipants[settlementId][delta.account]) {
+                revert BalanceDeltaParticipantMissing(delta.account);
+            }
 
             uint256 currentBalance = balances[delta.account][delta.assetId];
             uint256 nextBalance;

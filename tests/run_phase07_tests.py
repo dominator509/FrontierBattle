@@ -160,7 +160,10 @@ for term in [
     "BalanceDeltaAssetMissing",
     "BalanceDeltaReasonMissing",
     "ZeroBalanceDelta",
+    "BalanceDeltaParticipantMissing",
+    "UNAPPROVED_VALIDATOR",
     "assertFalse(settlements.isSettlementParticipant(badSettlementId, ALICE))",
+    "assertEq(settlements.balanceOf(UNAPPROVED_VALIDATOR, CREDIT_ASSET), 0)",
 ]:
     assert term in settlement_tests, f"SettlementRegistry tests missing invalid-delta atomicity term {term}"
 

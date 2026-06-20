@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Balance-Delta Participant Guard
+
+- Hardened `SettlementRegistry.recordSettlement` so every economy balance delta account must already be in the recorded settlement participant set before balances or final-balance roots mutate.
+- Extended `testFuzzInvalidBalanceDeltaDoesNotMutateSettlementState` to cover non-participant delta accounts alongside zero-account, missing-asset, missing-reason, and zero-amount delta guards, proving failed attempts do not persist records, session flags, participant flags, or stray balances.
+- Extended Phase 07 and Phase 21 static validators so release checks require the `BalanceDeltaParticipantMissing` guard and non-participant balance non-mutation marker.
+- Remaining evidence gap: local contract guard and fuzz/static coverage only; hosted validators, live anti-fraud feeds, external audit, production key custody, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement-Backed Title Transfer Contract Guard
 
 - Hardened `TitleRegistry.settleTitleTransfer` so settlement-backed title ownership changes now verify the configured settlement operator is a contract, the referenced settlement exists through the settlement registry interface, the settlement kind is `TitleTransfer`, and both the previous and next title owners are settlement participants before ownership mutates.

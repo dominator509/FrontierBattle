@@ -1103,7 +1103,8 @@ contract SettlementRegistryTest is Test {
 
         CanonicalTypes.BalanceDelta[] memory invalidDeltas = new CanonicalTypes.BalanceDelta[](1);
         bytes4 expectedSelector;
-        uint8 invalidKind = uint8(bound(uint256(invalidDeltaKind), 0, 3));
+        bytes memory expectedRevertData;
+        uint8 invalidKind = uint8(bound(uint256(invalidDeltaKind), 0, 4));
         if (invalidKind == 0) {
             invalidDeltas[0] = CanonicalTypes.BalanceDelta({
                 account: address(0),
@@ -1128,7 +1129,7 @@ contract SettlementRegistryTest is Test {
                 reasonHash: bytes32(0)
             });
             expectedSelector = SettlementRegistry.BalanceDeltaReasonMissing.selector;
-        } else {
+        } else if (invalidKind == 3) {
             invalidDeltas[0] = CanonicalTypes.BalanceDelta({
                 account: ALICE,
                 assetId: CREDIT_ASSET,
@@ -1136,6 +1137,16 @@ contract SettlementRegistryTest is Test {
                 reasonHash: keccak256("zero-delta")
             });
             expectedSelector = SettlementRegistry.ZeroBalanceDelta.selector;
+        } else {
+            invalidDeltas[0] = CanonicalTypes.BalanceDelta({
+                account: UNAPPROVED_VALIDATOR,
+                assetId: CREDIT_ASSET,
+                amount: 1,
+                reasonHash: keccak256("non-participant-delta")
+            });
+            expectedSelector = SettlementRegistry.BalanceDeltaParticipantMissing.selector;
+            expectedRevertData =
+                abi.encodeWithSelector(SettlementRegistry.BalanceDeltaParticipantMissing.selector, UNAPPROVED_VALIDATOR);
         }
 
         SettlementRegistry.SettlementInput memory badInput =
@@ -1145,7 +1156,11 @@ contract SettlementRegistryTest is Test {
         bytes32 badSettlementId = settlements.computeSettlementId(badInput);
 
         vm.prank(VALIDATOR);
-        vm.expectRevert(expectedSelector);
+        if (expectedRevertData.length == 0) {
+            vm.expectRevert(expectedSelector);
+        } else {
+            vm.expectRevert(expectedRevertData);
+        }
         settlements.recordSettlement(badInput, invalidDeltas);
 
         assertFalse(settlements.settlementExists(badSettlementId));
@@ -1154,6 +1169,7 @@ contract SettlementRegistryTest is Test {
         assertFalse(settlements.isSettlementParticipant(badSettlementId, BOB));
         assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit);
         assertEq(settlements.balanceOf(address(0), CREDIT_ASSET), 0);
+        assertEq(settlements.balanceOf(UNAPPROVED_VALIDATOR, CREDIT_ASSET), 0);
     }
 
     function testTitleSettlementOperatorTransfersValidatedAtRiskTitles() public {

@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Balance-Delta Participant Guard
+
+- Hardened `SettlementRegistry.recordSettlement` so balance deltas can only mutate accounts declared as settlement participants.
+- Extended Foundry invalid-delta atomicity fuzz coverage for non-participant delta accounts and required the guard through Phase 07/21 static validators.
+- Preserved the external boundary: hosted validators, live anti-fraud feeds, external audit, production key custody, live settlement execution, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement-Backed Title Transfer Contract Guard
 
 - Hardened `TitleRegistry.settleTitleTransfer` so settlement-backed ownership moves must validate a real `TitleTransfer` settlement record and participant link before title owner mutation.
