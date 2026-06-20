@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 15 Relay Transcript Handoff CLI
+
+- Added `npm run network:relay-transcript` to bind matched matchmaking admission reports to relay command transcripts with deterministic command-log/report hashes.
+- Added Vitest and Phase 15/21 static validation for matched, blocked-admission, and out-of-sequence relay command paths while preserving non-canonical relay authority.
+
 ## 2026-06-20 - Phase 15 Matchmaking Admission Hardening
 
 - Replaced the scaffold matchmaking helper with non-canonical admission reporting over wallet auth, risk confirmations, relay readiness, replay storage, validator replay, latency, region, and capability checks.

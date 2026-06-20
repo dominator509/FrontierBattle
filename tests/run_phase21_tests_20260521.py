@@ -115,6 +115,7 @@ required = [
     'networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts',
     'networking/matchmaking/phase15_matchmaking_service_20260521.ts',
     'networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts',
+    'networking/relay/phase15_command_relay_transcript_cli_20260620.ts',
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
@@ -3464,6 +3465,28 @@ for term in [
     'matchmaking_admission_cli_failed',
 ]:
     assert term in matchmaking_cli or term in package_json, f'Phase 15 matchmaking admission CLI missing term: {term}'
+
+relay_transcript_cli = (ROOT / 'networking/relay/phase15_command_relay_transcript_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'network:relay-transcript',
+    'phase15.relay_transcript_report.v1',
+    'non_canonical_relay_transcript_rehearsal',
+    'runPhase15RelayTranscriptCli',
+    'computePhase15RelayTranscriptReportHash',
+    'computePhase15RelayTranscriptCommandLogHash',
+    'matchmaking_admission_hash_mismatch',
+    'matchmaking_admission_not_matched',
+    'source_report_claims_production_relay_authority',
+    'relay_command_rejected',
+    'out_of_sequence',
+    'deployed_relay_required_for_production',
+    'validator_replay_service_required_for_production',
+    'settlement_execution_remains_external',
+    'productionRelayAuthority: false',
+    'settlementAuthority: false',
+    'reportHash',
+]:
+    assert term in relay_transcript_cli or term in package_json, f'Phase 15 relay transcript CLI missing term: {term}'
 
 godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
 for term in [

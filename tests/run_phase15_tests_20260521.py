@@ -331,6 +331,28 @@ for term in [
     "reportHash",
 ]:
     assert term in transport_replay_handoff, f"transport replay storage handoff missing term: {term}"
+relay_transcript_cli = (ROOT / "networking/relay/phase15_command_relay_transcript_cli_20260620.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.relay_transcript_report.v1",
+    "non_canonical_relay_transcript_rehearsal",
+    "runPhase15RelayTranscriptCli",
+    "computePhase15RelayTranscriptReportHash",
+    "computePhase15RelayTranscriptCommandLogHash",
+    "matchmaking_admission_hash_mismatch",
+    "matchmaking_admission_not_matched",
+    "source_report_claims_production_relay_authority",
+    "relay_command_rejected",
+    "out_of_sequence",
+    "deployed_relay_required_for_production",
+    "validator_replay_service_required_for_production",
+    "settlement_execution_remains_external",
+    "productionRelayAuthority: false",
+    "settlementAuthority: false",
+    "reportHash",
+]:
+    assert term in relay_transcript_cli, f"relay transcript CLI missing term: {term}"
+package_json = (ROOT / "package.json").read_text(encoding="utf-8")
+assert "network:relay-transcript" in package_json, "package.json missing relay transcript script"
 godot_websocket_transport = (ROOT / "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd").read_text(encoding="utf-8")
 for term in [
     "phase15.godot_websocket_transport_adapter.v1",

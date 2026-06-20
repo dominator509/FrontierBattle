@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Transcript Handoff CLI
+
+- Added `networking/relay/phase15_command_relay_transcript_cli_20260620.ts` plus `npm run network:relay-transcript` so operators can bind a matched matchmaking admission report to relay command JSON, run the commands through the Phase 15 relay ordering/previous-hash guards, and persist a deterministic `phase15.relay_transcript_report.v1`.
+- The report records accepted/rejected command summaries, `commandLogHash`, admission-report hash verification, selected relay candidate binding, and explicit `productionRelayAuthority: false` / `settlementAuthority: false` boundaries.
+- Extended Vitest plus Phase 15/21 static validation so blocked admission reports, missing command inputs, stale/tampered matchmaking report hashes, and out-of-sequence relay commands fail before replay/validator/settlement handoff.
+- Remaining evidence gap after this pass: this is local relay transcript rehearsal only. Deployed relay endpoints, production relay auth middleware, live validator replay services, production anti-cheat operation, settlement execution, and live high-risk session testing remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 15 Matchmaking Admission Hardening
 
 - Replaced the scaffold-only Phase 15 matchmaking helper with a deterministic non-canonical admission report that preserves the old session/risk/ruleset compatibility helper while enforcing wallet-auth acceptance, risk confirmations, blocked-wallet rejection, latency/region budgets, relay capacity/readiness, replay-storage readiness, validator-replay readiness, and required relay capabilities.
