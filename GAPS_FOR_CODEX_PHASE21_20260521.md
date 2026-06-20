@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Delta Access-Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `_applyBalanceDeltas` is now a first-class reviewed settlement economy mutation helper.
+- The local access-control review now requires zero-account, missing-asset, missing-reason, zero-amount, non-participant account, underflow, balance-write, and final-balance-root body guards on the internal balance-delta application path.
+- Added Vitest coverage proving the review blocks if the participant or underflow guards drift, and extended Phase 07/21 static validation so release checks require the new review category and guard markers.
+- Remaining evidence gap: local Solidity source-review coverage only; formal external audit, governance/timelock review, production validator custody, live settlement execution, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Balance-Delta Participant Guard
 
 - Hardened `SettlementRegistry.recordSettlement` so every economy balance delta account must already be in the recorded settlement participant set before balances or final-balance roots mutate.

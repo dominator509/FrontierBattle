@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Delta Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to treat `_applyBalanceDeltas` as a reviewed settlement economy mutation helper.
+- Required source-reviewed body guards for invalid delta fields, non-participant delta accounts, debit underflow, balance writes, and final-balance-root updates, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, governance/timelock review, production validator custody, live settlement execution, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Balance-Delta Participant Guard
 
 - Hardened `SettlementRegistry.recordSettlement` so balance deltas can only mutate accounts declared as settlement participants.

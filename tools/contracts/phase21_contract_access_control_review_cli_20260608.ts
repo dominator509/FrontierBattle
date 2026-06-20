@@ -379,6 +379,23 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     reviewCategory: "settlement_write",
   },
   {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    functionName: "_applyBalanceDeltas",
+    expectedModifiers: [],
+    expectedBodyGuards: [
+      "delta.account == address(0)",
+      "delta.assetId == bytes32(0)",
+      "delta.reasonHash == bytes32(0)",
+      "delta.amount == 0",
+      "!settlementParticipants[settlementId][delta.account]",
+      "debit > currentBalance",
+      "balances[delta.account][delta.assetId] = nextBalance",
+      "computeNextBalanceRoot",
+    ],
+    reviewCategory: "settlement_economy_delta_application",
+  },
+  {
     contractName: "TitleRegistry",
     sourcePath: "TitleRegistry.sol",
     functionName: "setSettlementOperator",

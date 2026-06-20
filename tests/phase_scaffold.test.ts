@@ -26196,8 +26196,8 @@ export_path="../../../../build/exports/production/index.html"
       auditAuthority: false,
       releaseApprovalAuthority: false,
       status: "ready_for_external_access_control_review",
-      reviewedCaseCount: 38,
-      passedCaseCount: 38,
+      reviewedCaseCount: 39,
+      passedCaseCount: 39,
       failedCaseCount: 0,
       unguardedMutationWarnings: [],
       unreviewedMutationWarnings: [],
@@ -26370,6 +26370,33 @@ export_path="../../../../build/exports/production/index.html"
             "body_guard_present:if_settlementExists_settlementId",
             "body_guard_present:if_sessionSettled_input_sessionId",
             "body_guard_present:computedFinalBalanceRoot_!_input_finalBalanceRoot",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "_applyBalanceDeltas",
+          expectedModifiers: [],
+          expectedBodyGuards: [
+            "delta.account == address(0)",
+            "delta.assetId == bytes32(0)",
+            "delta.reasonHash == bytes32(0)",
+            "delta.amount == 0",
+            "!settlementParticipants[settlementId][delta.account]",
+            "debit > currentBalance",
+            "balances[delta.account][delta.assetId] = nextBalance",
+            "computeNextBalanceRoot",
+          ],
+          observedModifiers: [],
+          checks: expect.arrayContaining([
+            "body_guard_present:delta_account_address_0",
+            "body_guard_present:delta_assetId_bytes32_0",
+            "body_guard_present:delta_reasonHash_bytes32_0",
+            "body_guard_present:delta_amount_0",
+            "body_guard_present:!settlementParticipants_settlementId_delta_account",
+            "body_guard_present:debit_currentBalance",
+            "body_guard_present:balances_delta_account_delta_assetId_nextBalance",
+            "body_guard_present:computeNextBalanceRoot",
           ]),
           status: "passed",
         }),
@@ -26926,6 +26953,31 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "SettlementRegistry.recordSettlement:body_guard_missing:if_sessionSettled_input_sessionId",
         "SettlementRegistry.recordSettlement:body_guard_missing:computedFinalBalanceRoot_!_input_finalBalanceRoot",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement balance-delta guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (!settlementParticipants[settlementId][delta.account]) {", "if (settlementParticipants[settlementId][delta.account]) {")
+            .replace("if (debit > currentBalance) {", "if (currentBalance > debit) {");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry._applyBalanceDeltas:body_guard_missing:!settlementParticipants_settlementId_delta_account",
+        "SettlementRegistry._applyBalanceDeltas:body_guard_missing:debit_currentBalance",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
