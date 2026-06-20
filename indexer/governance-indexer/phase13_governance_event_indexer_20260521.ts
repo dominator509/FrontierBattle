@@ -23,6 +23,16 @@ export const PHASE13_PROPOSAL_ACTIVATED_TOPIC0 =
   "0x8aa0738ce505c5e0be944ca5f5d2a867c1c069bf658cd705094dd1c795dc08ec";
 export const PHASE13_PROPOSAL_SUPERSEDED_TOPIC0 =
   "0x313f340e70ae0375e644a68933849ecbe5dafed569f38b88e961aaefe9e5e47c";
+export const PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0 =
+  "0xc41f02e0a3c2bfe92895868dea90a3d860898771b25c5c045244de97beb40828";
+export const PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0 =
+  "0x18ea2dabeb2eabb1cb85f18aec5a703ef2ffb23f66fc70e074c0c55175d7fdc6";
+export const PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0 =
+  "0xa48265ac31d3d6864e541a0149c7bb7b12beb8f71117866e0614eaa8869812b4";
+export const PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0 =
+  "0x52e9ed062a061bb15213704b0ba18427e7ea8a9d12e1f846b2b65c1dae6b73bb";
+export const PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0 =
+  "0xf7a01ab8334366f311bb5a11fff59a5e0c3b5fb54bc44cad6609a156e078026d";
 
 export type GovernanceEventName =
   | "ProposalCreated"
@@ -31,7 +41,12 @@ export type GovernanceEventName =
   | "ProposalSubmitted"
   | "ProposalTimelockScheduled"
   | "ProposalActivated"
-  | "ProposalSuperseded";
+  | "ProposalSuperseded"
+  | "ProposalAppealEvidenceRecorded"
+  | "ProposalReviewAttested"
+  | "ProposalConsensusTallyRecorded"
+  | "ProposalConsensusVoterEvidenceRecorded"
+  | "ProposalActivationReadinessRecorded";
 
 export interface GovernanceEventRecord {
   event_name: GovernanceEventName;
@@ -107,6 +122,27 @@ export interface Phase13IndexedGovernanceProposal {
   supersedesProposalId?: string;
   supersededByProposalId?: string;
   reasonHash?: string;
+  appealContentPackageHash?: string;
+  appealEvidenceHash?: string;
+  reviewAttestationCount?: number;
+  reviewAttestationKindCount?: number;
+  lastReviewAttester?: string;
+  lastReviewKind?: number;
+  lastReviewContentPackageHash?: string;
+  lastReviewAttestationHash?: string;
+  consensusEligibleWeight?: string;
+  consensusParticipationWeight?: string;
+  consensusYesWeight?: string;
+  consensusNoWeight?: string;
+  consensusAbstainWeight?: string;
+  consensusTallyHash?: string;
+  consensusTallyPassed?: boolean;
+  consensusEligibleVoterRootHash?: string;
+  consensusVoteWeightRootHash?: string;
+  consensusDelegationRootHash?: string;
+  activationReadinessContentPackageHash?: string;
+  activationSchemaSupportHash?: string;
+  activationIndexerClientSyncHash?: string;
   sourceBlockNumber: number;
   sourceLogIndex: number;
   sourceTransactionHash: string;
@@ -147,6 +183,16 @@ export class Phase13GovernanceEventStore implements ChainEventSink {
       this.acceptProposalActivated(event);
     } else if (eventName === "ProposalSuperseded") {
       this.acceptProposalSuperseded(event);
+    } else if (eventName === "ProposalAppealEvidenceRecorded") {
+      this.acceptProposalAppealEvidenceRecorded(event);
+    } else if (eventName === "ProposalReviewAttested") {
+      this.acceptProposalReviewAttested(event);
+    } else if (eventName === "ProposalConsensusTallyRecorded") {
+      this.acceptProposalConsensusTallyRecorded(event);
+    } else if (eventName === "ProposalConsensusVoterEvidenceRecorded") {
+      this.acceptProposalConsensusVoterEvidenceRecorded(event);
+    } else if (eventName === "ProposalActivationReadinessRecorded") {
+      this.acceptProposalActivationReadinessRecorded(event);
     } else {
       throw new Error(`Unsupported Phase 13 governance event: ${eventName}`);
     }
@@ -290,6 +336,82 @@ export class Phase13GovernanceEventStore implements ChainEventSink {
     proposal.lastEventName = "ProposalSuperseded";
   }
 
+  private acceptProposalAppealEvidenceRecorded(event: ChainEventEnvelope): void {
+    const proposal = this.requireProposal(normalizeBytes32(event.recordId), "ProposalAppealEvidenceRecorded");
+    proposal.appealContentPackageHash = requireBytes32(event.payload.appealContentPackageHash, "appealContentPackageHash");
+    proposal.appealEvidenceHash = requireBytes32(event.payload.appealEvidenceHash, "appealEvidenceHash");
+    this.touchProposalFromEvent(proposal, event, "ProposalAppealEvidenceRecorded");
+  }
+
+  private acceptProposalReviewAttested(event: ChainEventEnvelope): void {
+    const proposal = this.requireProposal(normalizeBytes32(event.recordId), "ProposalReviewAttested");
+    proposal.reviewAttestationCount = requireSafeNumber(event.payload.attestationCount, "attestationCount");
+    proposal.reviewAttestationKindCount = Math.max(
+      proposal.reviewAttestationKindCount ?? 0,
+      proposal.reviewAttestationCount,
+    );
+    proposal.lastReviewAttester = requireAddress(event.payload.reviewer, "reviewer");
+    proposal.lastReviewKind = requireSafeNumber(event.payload.reviewKind, "reviewKind");
+    proposal.lastReviewContentPackageHash = requireBytes32(
+      event.payload.reviewedContentPackageHash,
+      "reviewedContentPackageHash",
+    );
+    proposal.lastReviewAttestationHash = requireBytes32(event.payload.attestationHash, "attestationHash");
+    this.touchProposalFromEvent(proposal, event, "ProposalReviewAttested");
+  }
+
+  private acceptProposalConsensusTallyRecorded(event: ChainEventEnvelope): void {
+    const proposal = this.requireProposal(normalizeBytes32(event.recordId), "ProposalConsensusTallyRecorded");
+    const yesWeight = requireBigIntString(event.payload.yesWeight, "yesWeight");
+    const noWeight = requireBigIntString(event.payload.noWeight, "noWeight");
+    const abstainWeight = requireBigIntString(event.payload.abstainWeight, "abstainWeight");
+    proposal.consensusEligibleWeight = requireBigIntString(event.payload.eligibleWeight, "eligibleWeight");
+    proposal.consensusYesWeight = yesWeight;
+    proposal.consensusNoWeight = noWeight;
+    proposal.consensusAbstainWeight = abstainWeight;
+    proposal.consensusParticipationWeight = (BigInt(yesWeight) + BigInt(noWeight) + BigInt(abstainWeight)).toString();
+    proposal.consensusTallyHash = requireBytes32(event.payload.tallyHash, "tallyHash");
+    proposal.consensusTallyPassed =
+      typeof event.payload.tallyPassed === "boolean" ? event.payload.tallyPassed : undefined;
+    this.touchProposalFromEvent(proposal, event, "ProposalConsensusTallyRecorded");
+  }
+
+  private acceptProposalConsensusVoterEvidenceRecorded(event: ChainEventEnvelope): void {
+    const proposal = this.requireProposal(normalizeBytes32(event.recordId), "ProposalConsensusVoterEvidenceRecorded");
+    proposal.consensusEligibleVoterRootHash = requireBytes32(
+      event.payload.eligibleVoterRootHash,
+      "eligibleVoterRootHash",
+    );
+    proposal.consensusVoteWeightRootHash = requireBytes32(event.payload.voteWeightRootHash, "voteWeightRootHash");
+    proposal.consensusDelegationRootHash = requireBytes32(event.payload.delegationRootHash, "delegationRootHash");
+    this.touchProposalFromEvent(proposal, event, "ProposalConsensusVoterEvidenceRecorded");
+  }
+
+  private acceptProposalActivationReadinessRecorded(event: ChainEventEnvelope): void {
+    const proposal = this.requireProposal(normalizeBytes32(event.recordId), "ProposalActivationReadinessRecorded");
+    proposal.activationReadinessContentPackageHash = requireBytes32(
+      event.payload.contentPackageHash,
+      "contentPackageHash",
+    );
+    proposal.activationSchemaSupportHash = requireBytes32(event.payload.schemaSupportHash, "schemaSupportHash");
+    proposal.activationIndexerClientSyncHash = requireBytes32(
+      event.payload.indexerClientSyncHash,
+      "indexerClientSyncHash",
+    );
+    this.touchProposalFromEvent(proposal, event, "ProposalActivationReadinessRecorded");
+  }
+
+  private touchProposalFromEvent(
+    proposal: Phase13IndexedGovernanceProposal,
+    event: ChainEventEnvelope,
+    eventName: GovernanceEventName,
+  ): void {
+    proposal.sourceBlockNumber = event.blockNumber;
+    proposal.sourceLogIndex = event.logIndex;
+    proposal.sourceTransactionHash = normalizeHex(event.transactionHash);
+    proposal.lastEventName = eventName;
+  }
+
   private requireProposal(proposalId: string, eventName: GovernanceEventName): Phase13IndexedGovernanceProposal {
     const proposal = this.proposals.get(proposalId);
     if (!proposal) throw new Error(`${eventName} references unknown governance proposal: ${proposalId}`);
@@ -324,6 +446,19 @@ export function decodePhase13GovernanceRegistryLog(
   if (topic0 === PHASE13_PROPOSAL_TIMELOCK_SCHEDULED_TOPIC0) return decodePhase13ProposalTimelockScheduled(log, context);
   if (topic0 === PHASE13_PROPOSAL_ACTIVATED_TOPIC0) return decodePhase13ProposalActivated(log, context);
   if (topic0 === PHASE13_PROPOSAL_SUPERSEDED_TOPIC0) return decodePhase13ProposalSuperseded(log, context);
+  if (topic0 === PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0) {
+    return decodePhase13ProposalAppealEvidenceRecorded(log, context);
+  }
+  if (topic0 === PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0) return decodePhase13ProposalReviewAttested(log, context);
+  if (topic0 === PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0) {
+    return decodePhase13ProposalConsensusTallyRecorded(log, context);
+  }
+  if (topic0 === PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0) {
+    return decodePhase13ProposalConsensusVoterEvidenceRecorded(log, context);
+  }
+  if (topic0 === PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0) {
+    return decodePhase13ProposalActivationReadinessRecorded(log, context);
+  }
   return undefined;
 }
 
@@ -430,6 +565,80 @@ function decodePhase13ProposalSuperseded(log: Phase08JsonRpcLog, context: Phase0
   });
 }
 
+function decodePhase13ProposalAppealEvidenceRecorded(
+  log: Phase08JsonRpcLog,
+  context: Phase08JsonRpcLogDecodeContext,
+): ChainEventEnvelope {
+  requireTopicCount(log, 2, "ProposalAppealEvidenceRecorded");
+  const proposalId = normalizeBytes32(log.topics[1]);
+  return governanceEnvelope(log, context, "ProposalAppealEvidenceRecorded", proposalId, undefined, {
+    eventName: "ProposalAppealEvidenceRecorded",
+    appealContentPackageHash: readDataWord(log.data, 0),
+    appealEvidenceHash: readDataWord(log.data, 1),
+  });
+}
+
+function decodePhase13ProposalReviewAttested(
+  log: Phase08JsonRpcLog,
+  context: Phase08JsonRpcLogDecodeContext,
+): ChainEventEnvelope {
+  requireTopicCount(log, 4, "ProposalReviewAttested");
+  const proposalId = normalizeBytes32(log.topics[1]);
+  const reviewer = normalizeAddress(`0x${strip0x(log.topics[2]).slice(24)}`);
+  return governanceEnvelope(log, context, "ProposalReviewAttested", proposalId, undefined, {
+    eventName: "ProposalReviewAttested",
+    reviewer,
+    reviewKind: Number(BigInt(normalizeHex(log.topics[3]))),
+    reviewedContentPackageHash: readDataWord(log.data, 0),
+    attestationCount: readDataWordBigInt(log.data, 1).toString(),
+    attestationHash: readDataWord(log.data, 2),
+  });
+}
+
+function decodePhase13ProposalConsensusTallyRecorded(
+  log: Phase08JsonRpcLog,
+  context: Phase08JsonRpcLogDecodeContext,
+): ChainEventEnvelope {
+  requireTopicCount(log, 2, "ProposalConsensusTallyRecorded");
+  const proposalId = normalizeBytes32(log.topics[1]);
+  return governanceEnvelope(log, context, "ProposalConsensusTallyRecorded", proposalId, undefined, {
+    eventName: "ProposalConsensusTallyRecorded",
+    eligibleWeight: readDataWordBigInt(log.data, 0).toString(),
+    yesWeight: readDataWordBigInt(log.data, 1).toString(),
+    noWeight: readDataWordBigInt(log.data, 2).toString(),
+    abstainWeight: readDataWordBigInt(log.data, 3).toString(),
+    tallyHash: readDataWord(log.data, 4),
+  });
+}
+
+function decodePhase13ProposalConsensusVoterEvidenceRecorded(
+  log: Phase08JsonRpcLog,
+  context: Phase08JsonRpcLogDecodeContext,
+): ChainEventEnvelope {
+  requireTopicCount(log, 2, "ProposalConsensusVoterEvidenceRecorded");
+  const proposalId = normalizeBytes32(log.topics[1]);
+  return governanceEnvelope(log, context, "ProposalConsensusVoterEvidenceRecorded", proposalId, undefined, {
+    eventName: "ProposalConsensusVoterEvidenceRecorded",
+    eligibleVoterRootHash: readDataWord(log.data, 0),
+    voteWeightRootHash: readDataWord(log.data, 1),
+    delegationRootHash: readDataWord(log.data, 2),
+  });
+}
+
+function decodePhase13ProposalActivationReadinessRecorded(
+  log: Phase08JsonRpcLog,
+  context: Phase08JsonRpcLogDecodeContext,
+): ChainEventEnvelope {
+  requireTopicCount(log, 2, "ProposalActivationReadinessRecorded");
+  const proposalId = normalizeBytes32(log.topics[1]);
+  return governanceEnvelope(log, context, "ProposalActivationReadinessRecorded", proposalId, undefined, {
+    eventName: "ProposalActivationReadinessRecorded",
+    contentPackageHash: readDataWord(log.data, 0),
+    schemaSupportHash: readDataWord(log.data, 1),
+    indexerClientSyncHash: readDataWord(log.data, 2),
+  });
+}
+
 function governanceEnvelope(
   log: Phase08JsonRpcLog,
   context: Phase08JsonRpcLogDecodeContext,
@@ -461,7 +670,12 @@ function requireGovernanceEventName(value: unknown): GovernanceEventName {
     value === "ProposalSubmitted" ||
     value === "ProposalTimelockScheduled" ||
     value === "ProposalActivated" ||
-    value === "ProposalSuperseded"
+    value === "ProposalSuperseded" ||
+    value === "ProposalAppealEvidenceRecorded" ||
+    value === "ProposalReviewAttested" ||
+    value === "ProposalConsensusTallyRecorded" ||
+    value === "ProposalConsensusVoterEvidenceRecorded" ||
+    value === "ProposalActivationReadinessRecorded"
   ) {
     return value;
   }

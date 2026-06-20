@@ -52,7 +52,12 @@ import {
   GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
   GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
   isPhase13GovernanceIndexerCanonicalAuthority,
+  PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0,
   PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+  PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0,
   Phase13GovernanceEventStore,
   type Phase13GovernanceIndexerDiff,
 } from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
@@ -2206,6 +2211,90 @@ describe("Phase scaffold authority boundaries", () => {
         reasonHash: "0x" + "d".repeat(64),
       },
     });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 103,
+      transactionHash: "0x" + "4".repeat(64),
+      logIndex: 4,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalReviewAttested",
+        reviewer: "0x4444444444444444444444444444444444444444",
+        reviewKind: 2,
+        reviewedContentPackageHash: "0x" + "5".repeat(64),
+        attestationCount: "2",
+        attestationHash: "0x" + "6".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 104,
+      transactionHash: "0x" + "7".repeat(64),
+      logIndex: 5,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalConsensusVoterEvidenceRecorded",
+        eligibleVoterRootHash: "0x" + "8".repeat(64),
+        voteWeightRootHash: "0x" + "9".repeat(64),
+        delegationRootHash: "0x" + "a".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 105,
+      transactionHash: "0x" + "8".repeat(64),
+      logIndex: 6,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalConsensusTallyRecorded",
+        eligibleWeight: "100",
+        yesWeight: "60",
+        noWeight: "30",
+        abstainWeight: "10",
+        tallyHash: "0x" + "b".repeat(64),
+        tallyPassed: true,
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 106,
+      transactionHash: "0x" + "9".repeat(64),
+      logIndex: 7,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalAppealEvidenceRecorded",
+        appealContentPackageHash: "0x" + "c".repeat(64),
+        appealEvidenceHash: "0x" + "d".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 107,
+      transactionHash: "0x" + "a".repeat(64),
+      logIndex: 8,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalActivationReadinessRecorded",
+        contentPackageHash: "0x" + "e".repeat(64),
+        schemaSupportHash: "0x" + "f".repeat(64),
+        indexerClientSyncHash: "0x" + "1".repeat(64),
+      },
+    });
 
     expect(store.getProposal(proposalId)).toMatchObject({
       proposalId,
@@ -2216,8 +2305,26 @@ describe("Phase scaffold authority boundaries", () => {
       yesVotes: "7",
       noVotes: "0",
       voteCount: 1,
+      reviewAttestationCount: 2,
+      lastReviewAttester: "0x4444444444444444444444444444444444444444",
+      lastReviewKind: 2,
+      consensusEligibleVoterRootHash: "0x" + "8".repeat(64),
+      consensusVoteWeightRootHash: "0x" + "9".repeat(64),
+      consensusDelegationRootHash: "0x" + "a".repeat(64),
+      consensusEligibleWeight: "100",
+      consensusParticipationWeight: "100",
+      consensusYesWeight: "60",
+      consensusNoWeight: "30",
+      consensusAbstainWeight: "10",
+      consensusTallyHash: "0x" + "b".repeat(64),
+      consensusTallyPassed: true,
+      appealContentPackageHash: "0x" + "c".repeat(64),
+      appealEvidenceHash: "0x" + "d".repeat(64),
+      activationReadinessContentPackageHash: "0x" + "e".repeat(64),
+      activationSchemaSupportHash: "0x" + "f".repeat(64),
+      activationIndexerClientSyncHash: "0x" + "1".repeat(64),
       canonicalAuthority: false,
-      lastEventName: "ProposalStatusChanged",
+      lastEventName: "ProposalActivationReadinessRecorded",
     });
     expect(store.getVotes(proposalId)).toHaveLength(1);
     const diff = store.createDiff("phase13-governance-empty", 84532);
@@ -2255,7 +2362,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.transactions).toHaveLength(1);
     expect(runner.transactions[0][1].text).toContain("INSERT INTO phase13_governance_proposals");
     expect(runner.transactions[0][2].text).toContain("INSERT INTO phase13_governance_votes");
+    expect(runner.transactions[0][1].text).toContain("consensus_eligible_voter_root_hash");
+    expect(runner.transactions[0][1].text).toContain("activation_indexer_client_sync_hash");
     expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].proposalId);
+    expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].consensusEligibleVoterRootHash);
+    expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].activationIndexerClientSyncHash);
     expect(runner.transactions[0][2].values).toContain(diff.changedVotes[0].vote.voter);
   });
 
@@ -2769,6 +2880,61 @@ describe("Phase scaffold authority boundaries", () => {
       },
       { chainId: 84532 },
     );
+    const review = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x68",
+        transactionHash: "0x" + "e".repeat(64),
+        logIndex: "0x5",
+        topics: [PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0, proposalId, abiAddress(proposer), abiUint(2)],
+        data: abiWords(["0x" + "1".repeat(64), abiUint(2), "0x" + "2".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const voterEvidence = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x69",
+        transactionHash: "0x" + "f".repeat(64),
+        logIndex: "0x6",
+        topics: [PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "3".repeat(64), "0x" + "4".repeat(64), "0x" + "5".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const tally = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6a",
+        transactionHash: "0x" + "1".repeat(64),
+        logIndex: "0x7",
+        topics: [PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0, proposalId],
+        data: abiWords([abiUint(100), abiUint(60), abiUint(30), abiUint(10), "0x" + "6".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const appealEvidence = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6b",
+        transactionHash: "0x" + "2".repeat(64),
+        logIndex: "0x8",
+        topics: [PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "7".repeat(64), "0x" + "8".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const activationReadiness = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6c",
+        transactionHash: "0x" + "3".repeat(64),
+        logIndex: "0x9",
+        topics: [PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "9".repeat(64), "0x" + "a".repeat(64), "0x" + "b".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
     expect(vote?.payload).toMatchObject({ eventName: "ProposalVoteCast", supportVote: true, weight: "9" });
     expect(status?.payload).toMatchObject({
       eventName: "ProposalStatusChanged",
@@ -2776,6 +2942,39 @@ describe("Phase scaffold authority boundaries", () => {
       nextStatus: "APPROVED",
     });
     expect(activated).toMatchObject({ kind: "GOVERNANCE_PROPOSAL_APPROVED" });
+    expect(review?.payload).toMatchObject({
+      eventName: "ProposalReviewAttested",
+      reviewer: proposer,
+      reviewKind: 2,
+      attestationCount: "2",
+      attestationHash: "0x" + "2".repeat(64),
+    });
+    expect(voterEvidence?.payload).toMatchObject({
+      eventName: "ProposalConsensusVoterEvidenceRecorded",
+      eligibleVoterRootHash: "0x" + "3".repeat(64),
+      voteWeightRootHash: "0x" + "4".repeat(64),
+      delegationRootHash: "0x" + "5".repeat(64),
+    });
+    expect(tally?.payload).toMatchObject({
+      eventName: "ProposalConsensusTallyRecorded",
+      eligibleWeight: "100",
+      yesWeight: "60",
+      noWeight: "30",
+      abstainWeight: "10",
+      tallyHash: "0x" + "6".repeat(64),
+    });
+    expect(tally?.payload).not.toHaveProperty("tallyPassed");
+    expect(appealEvidence?.payload).toMatchObject({
+      eventName: "ProposalAppealEvidenceRecorded",
+      appealContentPackageHash: "0x" + "7".repeat(64),
+      appealEvidenceHash: "0x" + "8".repeat(64),
+    });
+    expect(activationReadiness?.payload).toMatchObject({
+      eventName: "ProposalActivationReadinessRecorded",
+      contentPackageHash: "0x" + "9".repeat(64),
+      schemaSupportHash: "0x" + "a".repeat(64),
+      indexerClientSyncHash: "0x" + "b".repeat(64),
+    });
 
     const store = new Phase13GovernanceEventStore();
     await expect(store.acceptVerifiedEvent(vote!)).rejects.toThrow("unknown governance proposal");
@@ -16449,6 +16648,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_proposals");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_votes");
     expect(migrationSql).toContain("non_canonical_governance_indexer_mirror");
+    expect(migrationSql).toContain("consensus_eligible_voter_root_hash");
+    expect(migrationSql).toContain("activation_indexer_client_sync_hash");
+    expect(migrationSql).toContain("ProposalConsensusVoterEvidenceRecorded");
+    expect(migrationSql).toContain("ProposalActivationReadinessRecorded");
     expect(migrationSql).toContain("phase13_governance_proposals_status_idx");
     expect(migrationSql).toContain("phase13_governance_votes_proposal_idx");
   });
@@ -27234,6 +27437,27 @@ function buildReadyPhase13GovernanceIndexerDiff() {
         votingEndsAt: 200,
         timelockEndsAt: 300,
         reasonHash: "0x" + "5".repeat(64),
+        appealContentPackageHash: "0x" + "a".repeat(64),
+        appealEvidenceHash: "0x" + "b".repeat(64),
+        reviewAttestationCount: 2,
+        reviewAttestationKindCount: 2,
+        lastReviewAttester: "0x" + "a".repeat(40),
+        lastReviewKind: 2,
+        lastReviewContentPackageHash: "0x" + "c".repeat(64),
+        lastReviewAttestationHash: "0x" + "d".repeat(64),
+        consensusEligibleWeight: "100",
+        consensusParticipationWeight: "80",
+        consensusYesWeight: "60",
+        consensusNoWeight: "20",
+        consensusAbstainWeight: "0",
+        consensusTallyHash: "0x" + "e".repeat(64),
+        consensusTallyPassed: true,
+        consensusEligibleVoterRootHash: "0x" + "f".repeat(64),
+        consensusVoteWeightRootHash: "0x" + "a".repeat(64),
+        consensusDelegationRootHash: "0x" + "b".repeat(64),
+        activationReadinessContentPackageHash: "0x" + "c".repeat(64),
+        activationSchemaSupportHash: "0x" + "d".repeat(64),
+        activationIndexerClientSyncHash: "0x" + "e".repeat(64),
         sourceBlockNumber: 301,
         sourceLogIndex: 2,
         sourceTransactionHash: "0x" + "6".repeat(64),

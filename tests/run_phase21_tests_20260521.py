@@ -438,6 +438,20 @@ for term in [
     'Phase13GovernanceEventStore',
     'ProposalVoteCast',
     'ProposalActivated',
+    'ProposalAppealEvidenceRecorded',
+    'ProposalReviewAttested',
+    'ProposalConsensusTallyRecorded',
+    'ProposalConsensusVoterEvidenceRecorded',
+    'ProposalActivationReadinessRecorded',
+    'PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0',
+    'PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0',
+    'decodePhase13ProposalConsensusVoterEvidenceRecorded',
+    'decodePhase13ProposalActivationReadinessRecorded',
+    'consensusEligibleVoterRootHash',
+    'activationIndexerClientSyncHash',
     'governance_indexer_is_rebuildable_not_canonical',
     'governance_indexer_cannot_activate_or_approve_canon',
     'isPhase13GovernanceIndexerCanonicalAuthority',
@@ -452,6 +466,10 @@ for term in [
     'upsert_phase13_governance_vote',
     'INSERT INTO phase13_governance_proposals',
     'INSERT INTO phase13_governance_votes',
+    'consensus_eligible_voter_root_hash',
+    'activation_indexer_client_sync_hash',
+    'proposal.consensusEligibleVoterRootHash',
+    'proposal.activationIndexerClientSyncHash',
     'activationAuthority !== false',
 ]:
     assert term in phase13_governance_writer, f'Phase 13 governance Postgres writer missing term: {term}'
@@ -487,6 +505,9 @@ for term in [
     'Phase13PostgresGovernanceReadModel',
     'Phase13LiveGovernancePostgresSink',
     'PHASE13_GOVERNANCE_REGISTRY_ADDRESSES',
+    'PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0',
+    'optionalString',
 ]:
     assert term in phase08_http_runtime, f'Phase 13 governance runtime API wiring missing term: {term}'
 
@@ -808,6 +829,10 @@ for term in [
     'governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority',
     'GOVERNANCE_PROPOSAL_CREATED_TOPIC0',
     'PHASE13_PROPOSAL_ACTIVATED_TOPIC0',
+    'PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0',
+    'PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0',
+    'PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0',
     'activationAuthority: false',
 ]:
     assert term in governance_rebuild_tool, f'Phase 13 governance rebuild CLI missing term: {term}'

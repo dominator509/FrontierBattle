@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Governance Evidence Event Mirror
+
+- Extended Phase 13 governance event decoding, live/rebuild topic filters, Postgres persistence, and runtime read models for review, appeal, consensus tally, voter/delegation, and activation-readiness evidence events.
+- Added Vitest and Phase 13/21 static validation coverage for the non-canonical governance evidence mirror path.
+
 ## 2026-06-20 - Phase 13 Consensus Voter Evidence Atomicity Coverage
 
 - Added Foundry fuzz coverage proving invalid consensus voter-evidence attempts do not mutate voter-root hashes, aggregate tally fields, pass flags, or proposal lifecycle state.

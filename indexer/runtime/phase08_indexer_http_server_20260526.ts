@@ -100,7 +100,12 @@ import {
   GOVERNANCE_PROPOSAL_CREATED_TOPIC0,
   GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
   GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
+  PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0,
   PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+  PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0,
   PHASE13_PROPOSAL_STATUS_CHANGED_TOPIC0,
   PHASE13_PROPOSAL_SUBMITTED_TOPIC0,
   PHASE13_PROPOSAL_SUPERSEDED_TOPIC0,
@@ -207,6 +212,11 @@ export async function startPhase08IndexerHttpServer(
       PHASE13_PROPOSAL_TIMELOCK_SCHEDULED_TOPIC0,
       PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
       PHASE13_PROPOSAL_SUPERSEDED_TOPIC0,
+      PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0,
+      PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0,
+      PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0,
+      PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0,
+      PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0,
     ],
     decodeLog: decodePhase13GovernanceRegistryLog,
   });
@@ -837,6 +847,27 @@ class Phase13PostgresGovernanceReadModel implements Phase13GovernanceReadProvide
                supersedes_proposal_id,
                superseded_by_proposal_id,
                reason_hash,
+               appeal_content_package_hash,
+               appeal_evidence_hash,
+               review_attestation_count,
+               review_attestation_kind_count,
+               last_review_attester,
+               last_review_kind,
+               last_review_content_package_hash,
+               last_review_attestation_hash,
+               consensus_eligible_weight,
+               consensus_participation_weight,
+               consensus_yes_weight,
+               consensus_no_weight,
+               consensus_abstain_weight,
+               consensus_tally_hash,
+               consensus_tally_passed,
+               consensus_eligible_voter_root_hash,
+               consensus_vote_weight_root_hash,
+               consensus_delegation_root_hash,
+               activation_readiness_content_package_hash,
+               activation_schema_support_hash,
+               activation_indexer_client_sync_hash,
                source_block_number,
                source_log_index,
                source_transaction_hash,
@@ -865,6 +896,27 @@ class Phase13PostgresGovernanceReadModel implements Phase13GovernanceReadProvide
       supersedesProposalId: row.supersedes_proposal_id ?? undefined,
       supersededByProposalId: row.superseded_by_proposal_id ?? undefined,
       reasonHash: row.reason_hash ?? undefined,
+      appealContentPackageHash: row.appeal_content_package_hash ?? undefined,
+      appealEvidenceHash: row.appeal_evidence_hash ?? undefined,
+      reviewAttestationCount: optionalNumber(row.review_attestation_count),
+      reviewAttestationKindCount: optionalNumber(row.review_attestation_kind_count),
+      lastReviewAttester: row.last_review_attester ?? undefined,
+      lastReviewKind: optionalNumber(row.last_review_kind),
+      lastReviewContentPackageHash: row.last_review_content_package_hash ?? undefined,
+      lastReviewAttestationHash: row.last_review_attestation_hash ?? undefined,
+      consensusEligibleWeight: optionalString(row.consensus_eligible_weight),
+      consensusParticipationWeight: optionalString(row.consensus_participation_weight),
+      consensusYesWeight: optionalString(row.consensus_yes_weight),
+      consensusNoWeight: optionalString(row.consensus_no_weight),
+      consensusAbstainWeight: optionalString(row.consensus_abstain_weight),
+      consensusTallyHash: row.consensus_tally_hash ?? undefined,
+      consensusTallyPassed: row.consensus_tally_passed ?? undefined,
+      consensusEligibleVoterRootHash: row.consensus_eligible_voter_root_hash ?? undefined,
+      consensusVoteWeightRootHash: row.consensus_vote_weight_root_hash ?? undefined,
+      consensusDelegationRootHash: row.consensus_delegation_root_hash ?? undefined,
+      activationReadinessContentPackageHash: row.activation_readiness_content_package_hash ?? undefined,
+      activationSchemaSupportHash: row.activation_schema_support_hash ?? undefined,
+      activationIndexerClientSyncHash: row.activation_indexer_client_sync_hash ?? undefined,
       sourceBlockNumber: Number(row.source_block_number),
       sourceLogIndex: row.source_log_index,
       sourceTransactionHash: row.source_transaction_hash,
@@ -1088,6 +1140,27 @@ interface GovernanceProposalRow extends QueryResultRow {
   supersedes_proposal_id: string | null;
   superseded_by_proposal_id: string | null;
   reason_hash: string | null;
+  appeal_content_package_hash: string | null;
+  appeal_evidence_hash: string | null;
+  review_attestation_count: string | number | null;
+  review_attestation_kind_count: string | number | null;
+  last_review_attester: string | null;
+  last_review_kind: string | number | null;
+  last_review_content_package_hash: string | null;
+  last_review_attestation_hash: string | null;
+  consensus_eligible_weight: string | number | bigint | null;
+  consensus_participation_weight: string | number | bigint | null;
+  consensus_yes_weight: string | number | bigint | null;
+  consensus_no_weight: string | number | bigint | null;
+  consensus_abstain_weight: string | number | bigint | null;
+  consensus_tally_hash: string | null;
+  consensus_tally_passed: boolean | null;
+  consensus_eligible_voter_root_hash: string | null;
+  consensus_vote_weight_root_hash: string | null;
+  consensus_delegation_root_hash: string | null;
+  activation_readiness_content_package_hash: string | null;
+  activation_schema_support_hash: string | null;
+  activation_indexer_client_sync_hash: string | null;
   source_block_number: string;
   source_log_index: number;
   source_transaction_hash: string;
@@ -1219,6 +1292,10 @@ function optionalNumber(value: string | number | null): number | undefined {
   if (value === null) return undefined;
   const parsed = typeof value === "number" ? value : Number(value);
   return Number.isSafeInteger(parsed) ? parsed : undefined;
+}
+
+function optionalString(value: string | number | bigint | null): string | undefined {
+  return value === null ? undefined : String(value);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

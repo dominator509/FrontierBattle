@@ -165,6 +165,27 @@ CREATE TABLE IF NOT EXISTS phase13_governance_proposals (
   supersedes_proposal_id char(66) CHECK (supersedes_proposal_id IS NULL OR supersedes_proposal_id ~ '^0x[0-9a-f]{64}$'),
   superseded_by_proposal_id char(66) CHECK (superseded_by_proposal_id IS NULL OR superseded_by_proposal_id ~ '^0x[0-9a-f]{64}$'),
   reason_hash char(66) CHECK (reason_hash IS NULL OR reason_hash ~ '^0x[0-9a-f]{64}$'),
+  appeal_content_package_hash char(66) CHECK (appeal_content_package_hash IS NULL OR appeal_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  appeal_evidence_hash char(66) CHECK (appeal_evidence_hash IS NULL OR appeal_evidence_hash ~ '^0x[0-9a-f]{64}$'),
+  review_attestation_count integer CHECK (review_attestation_count IS NULL OR review_attestation_count >= 0),
+  review_attestation_kind_count integer CHECK (review_attestation_kind_count IS NULL OR review_attestation_kind_count >= 0),
+  last_review_attester char(42) CHECK (last_review_attester IS NULL OR last_review_attester ~ '^0x[0-9a-f]{40}$'),
+  last_review_kind integer CHECK (last_review_kind IS NULL OR last_review_kind >= 0),
+  last_review_content_package_hash char(66) CHECK (last_review_content_package_hash IS NULL OR last_review_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  last_review_attestation_hash char(66) CHECK (last_review_attestation_hash IS NULL OR last_review_attestation_hash ~ '^0x[0-9a-f]{64}$'),
+  consensus_eligible_weight numeric(78, 0) CHECK (consensus_eligible_weight IS NULL OR consensus_eligible_weight >= 0),
+  consensus_participation_weight numeric(78, 0) CHECK (consensus_participation_weight IS NULL OR consensus_participation_weight >= 0),
+  consensus_yes_weight numeric(78, 0) CHECK (consensus_yes_weight IS NULL OR consensus_yes_weight >= 0),
+  consensus_no_weight numeric(78, 0) CHECK (consensus_no_weight IS NULL OR consensus_no_weight >= 0),
+  consensus_abstain_weight numeric(78, 0) CHECK (consensus_abstain_weight IS NULL OR consensus_abstain_weight >= 0),
+  consensus_tally_hash char(66) CHECK (consensus_tally_hash IS NULL OR consensus_tally_hash ~ '^0x[0-9a-f]{64}$'),
+  consensus_tally_passed boolean,
+  consensus_eligible_voter_root_hash char(66) CHECK (consensus_eligible_voter_root_hash IS NULL OR consensus_eligible_voter_root_hash ~ '^0x[0-9a-f]{64}$'),
+  consensus_vote_weight_root_hash char(66) CHECK (consensus_vote_weight_root_hash IS NULL OR consensus_vote_weight_root_hash ~ '^0x[0-9a-f]{64}$'),
+  consensus_delegation_root_hash char(66) CHECK (consensus_delegation_root_hash IS NULL OR consensus_delegation_root_hash ~ '^0x[0-9a-f]{64}$'),
+  activation_readiness_content_package_hash char(66) CHECK (activation_readiness_content_package_hash IS NULL OR activation_readiness_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  activation_schema_support_hash char(66) CHECK (activation_schema_support_hash IS NULL OR activation_schema_support_hash ~ '^0x[0-9a-f]{64}$'),
+  activation_indexer_client_sync_hash char(66) CHECK (activation_indexer_client_sync_hash IS NULL OR activation_indexer_client_sync_hash ~ '^0x[0-9a-f]{64}$'),
   source_block_number bigint NOT NULL CHECK (source_block_number >= 0),
   source_log_index integer NOT NULL CHECK (source_log_index >= 0),
   source_transaction_hash char(66) NOT NULL CHECK (source_transaction_hash ~ '^0x[0-9a-f]{64}$'),
@@ -176,12 +197,61 @@ CREATE TABLE IF NOT EXISTS phase13_governance_proposals (
       'ProposalSubmitted',
       'ProposalTimelockScheduled',
       'ProposalActivated',
-      'ProposalSuperseded'
+      'ProposalSuperseded',
+      'ProposalAppealEvidenceRecorded',
+      'ProposalReviewAttested',
+      'ProposalConsensusTallyRecorded',
+      'ProposalConsensusVoterEvidenceRecorded',
+      'ProposalActivationReadinessRecorded'
     )
   ),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (chain_id, proposal_id)
 );
+
+ALTER TABLE phase13_governance_proposals
+  ADD COLUMN IF NOT EXISTS appeal_content_package_hash char(66) CHECK (appeal_content_package_hash IS NULL OR appeal_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS appeal_evidence_hash char(66) CHECK (appeal_evidence_hash IS NULL OR appeal_evidence_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS review_attestation_count integer CHECK (review_attestation_count IS NULL OR review_attestation_count >= 0),
+  ADD COLUMN IF NOT EXISTS review_attestation_kind_count integer CHECK (review_attestation_kind_count IS NULL OR review_attestation_kind_count >= 0),
+  ADD COLUMN IF NOT EXISTS last_review_attester char(42) CHECK (last_review_attester IS NULL OR last_review_attester ~ '^0x[0-9a-f]{40}$'),
+  ADD COLUMN IF NOT EXISTS last_review_kind integer CHECK (last_review_kind IS NULL OR last_review_kind >= 0),
+  ADD COLUMN IF NOT EXISTS last_review_content_package_hash char(66) CHECK (last_review_content_package_hash IS NULL OR last_review_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS last_review_attestation_hash char(66) CHECK (last_review_attestation_hash IS NULL OR last_review_attestation_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS consensus_eligible_weight numeric(78, 0) CHECK (consensus_eligible_weight IS NULL OR consensus_eligible_weight >= 0),
+  ADD COLUMN IF NOT EXISTS consensus_participation_weight numeric(78, 0) CHECK (consensus_participation_weight IS NULL OR consensus_participation_weight >= 0),
+  ADD COLUMN IF NOT EXISTS consensus_yes_weight numeric(78, 0) CHECK (consensus_yes_weight IS NULL OR consensus_yes_weight >= 0),
+  ADD COLUMN IF NOT EXISTS consensus_no_weight numeric(78, 0) CHECK (consensus_no_weight IS NULL OR consensus_no_weight >= 0),
+  ADD COLUMN IF NOT EXISTS consensus_abstain_weight numeric(78, 0) CHECK (consensus_abstain_weight IS NULL OR consensus_abstain_weight >= 0),
+  ADD COLUMN IF NOT EXISTS consensus_tally_hash char(66) CHECK (consensus_tally_hash IS NULL OR consensus_tally_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS consensus_tally_passed boolean,
+  ADD COLUMN IF NOT EXISTS consensus_eligible_voter_root_hash char(66) CHECK (consensus_eligible_voter_root_hash IS NULL OR consensus_eligible_voter_root_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS consensus_vote_weight_root_hash char(66) CHECK (consensus_vote_weight_root_hash IS NULL OR consensus_vote_weight_root_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS consensus_delegation_root_hash char(66) CHECK (consensus_delegation_root_hash IS NULL OR consensus_delegation_root_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS activation_readiness_content_package_hash char(66) CHECK (activation_readiness_content_package_hash IS NULL OR activation_readiness_content_package_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS activation_schema_support_hash char(66) CHECK (activation_schema_support_hash IS NULL OR activation_schema_support_hash ~ '^0x[0-9a-f]{64}$'),
+  ADD COLUMN IF NOT EXISTS activation_indexer_client_sync_hash char(66) CHECK (activation_indexer_client_sync_hash IS NULL OR activation_indexer_client_sync_hash ~ '^0x[0-9a-f]{64}$');
+
+ALTER TABLE phase13_governance_proposals
+  DROP CONSTRAINT IF EXISTS phase13_governance_proposals_last_event_name_check;
+
+ALTER TABLE phase13_governance_proposals
+  ADD CONSTRAINT phase13_governance_proposals_last_event_name_check CHECK (
+    last_event_name IN (
+      'ProposalCreated',
+      'ProposalVoteCast',
+      'ProposalStatusChanged',
+      'ProposalSubmitted',
+      'ProposalTimelockScheduled',
+      'ProposalActivated',
+      'ProposalSuperseded',
+      'ProposalAppealEvidenceRecorded',
+      'ProposalReviewAttested',
+      'ProposalConsensusTallyRecorded',
+      'ProposalConsensusVoterEvidenceRecorded',
+      'ProposalActivationReadinessRecorded'
+    )
+  );
 
 CREATE INDEX IF NOT EXISTS phase13_governance_proposals_status_idx
 ON phase13_governance_proposals (chain_id, status);

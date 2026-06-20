@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence Event Mirror
+
+- Extended the Phase 13 governance event indexer to decode and mirror proposal review attestations, appeal evidence, aggregate consensus tallies, consensus voter/delegation evidence, and activation-readiness evidence emitted by `Phase13GovernanceProposalRegistry_20260521`.
+- Added those event topics to the live indexer runtime and governance rebuild CLI topic allowlists, then persisted the new evidence fields through the Phase 13 Postgres governance writer, migration, and runtime read model.
+- Extended Vitest plus Phase 13/21 static validation so the non-canonical mirror proves decode/store/persist coverage for the new governance evidence fields.
+- Remaining evidence gap after this pass: this hardens local rebuildable governance mirror plumbing only. Deployed indexer execution, production DB migration rollout, real voter/reviewer identity proofing, mature Governor/Timelock, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Consensus Voter Evidence Atomicity Coverage
 
 - Added Foundry fuzz coverage proving invalid Phase 13 consensus voter-evidence attempts do not mutate voter-root hashes, aggregate tally fields, tally pass flags, or proposal lifecycle state.
