@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Review Content Hash Binding
+
+- Required Phase 13 review attestations to include the proposal's exact `contentPackageHash`.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving mismatched review-content hashes revert without counting the attestation, reviewer, or review domain.
+
 ## 2026-06-19 - Phase 13 Review Domain Diversity
 
 - Added local bootstrap review-domain IDs for validator, security, balance, lore, and moderation attestations.

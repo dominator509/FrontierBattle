@@ -257,6 +257,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("review-attestation-executor-guard");
         _advanceToReview(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.prank(ALICE);
         vm.expectRevert(UniverseAccess.NotGovernance.selector);
@@ -264,6 +265,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             REVIEWER_A,
             securityKind,
+            contentPackageHash,
             keccak256("unauthorized-review-attestation")
         );
 
@@ -536,6 +538,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _setReviewStatus(proposalId, sourceStatus);
         uint64 beforeAttestationCount = registry.proposalReviewAttestationCount(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -547,6 +550,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             REVIEWER_A,
             securityKind,
+            contentPackageHash,
             keccak256("wrong-status-review-attestation")
         );
 
@@ -557,11 +561,55 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("review-attestation-evidence-guard");
         _advanceToReview(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector);
-        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, bytes32(0));
+        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, contentPackageHash, bytes32(0));
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+    }
+
+    function testFuzzPhase13ReviewAttestationRequiresMatchingContentPackageHash() public {
+        bytes32 proposalId = _submitProposal("review-attestation-content-hash-guard");
+        _advanceToReview(proposalId);
+        uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 wrongContentPackageHash = keccak256("wrong-reviewed-content-package");
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch.selector,
+                wrongContentPackageHash,
+                contentPackageHash
+            )
+        );
+        registry.recordReviewAttestation(
+            proposalId,
+            REVIEWER_A,
+            securityKind,
+            wrongContentPackageHash,
+            keccak256("content-mismatch-attestation")
+        );
+
+        assertFalse(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("content-mismatch-attestation")));
+        assertFalse(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertFalse(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
+
+        registry.recordReviewAttestation(
+            proposalId,
+            REVIEWER_A,
+            securityKind,
+            contentPackageHash,
+            keccak256("content-matched-attestation")
+        );
+
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("content-matched-attestation")));
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 1);
     }
 
     function testFuzzPhase13ReviewAttesterApprovalRequiresGovernanceAndReviewer() public {
@@ -585,12 +633,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("review-attestation-reviewer-guard");
         _advanceToReview(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttester.selector);
         registry.recordReviewAttestation(
             proposalId,
             address(0),
             securityKind,
+            contentPackageHash,
             keccak256("missing-reviewer-attestation")
         );
 
@@ -602,6 +652,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _advanceToReview(proposalId);
         address unapprovedReviewer = address(0xC0FFEE + 3);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -613,6 +664,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             unapprovedReviewer,
             securityKind,
+            contentPackageHash,
             keccak256("unapproved-reviewer-attestation")
         );
 
@@ -623,6 +675,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             unapprovedReviewer,
             securityKind,
+            contentPackageHash,
             keccak256("approved-reviewer-attestation")
         );
 
@@ -636,8 +689,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 attestationHash = keccak256("duplicate-review-attestation");
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
         uint8 balanceKind = registry.REVIEW_KIND_BALANCE();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
-        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, attestationHash);
+        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, contentPackageHash, attestationHash);
         assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, attestationHash));
         assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
         assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
@@ -650,16 +704,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 attestationHash
             )
         );
-        registry.recordReviewAttestation(proposalId, REVIEWER_B, balanceKind, attestationHash);
+        registry.recordReviewAttestation(proposalId, REVIEWER_B, balanceKind, contentPackageHash, attestationHash);
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
 
         bytes32 otherProposalId = _submitProposal("review-attestation-dedup-other-proposal");
         _advanceToReview(otherProposalId);
+        bytes32 otherContentPackageHash = _contentPackageHash(otherProposalId);
         registry.recordReviewAttestation(
             otherProposalId,
             REVIEWER_A,
             securityKind,
+            otherContentPackageHash,
             attestationHash
         );
         assertTrue(registry.proposalReviewAttestationHashUsed(otherProposalId, attestationHash));
@@ -674,11 +730,13 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _advanceToReview(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
         uint8 balanceKind = registry.REVIEW_KIND_BALANCE();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         registry.recordReviewAttestation(
             proposalId,
             REVIEWER_A,
             securityKind,
+            contentPackageHash,
             keccak256("reviewer-first-attestation")
         );
         assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
@@ -694,6 +752,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             REVIEWER_A,
             balanceKind,
+            contentPackageHash,
             keccak256("reviewer-second-attestation")
         );
 
@@ -704,6 +763,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("review-attestation-kind-guard");
         _advanceToReview(proposalId);
         uint8 invalidKind = invalidKindSeed % 2 == 0 ? 0 : registry.REVIEW_KIND_MODERATION() + 1;
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -715,6 +775,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             REVIEWER_A,
             invalidKind,
+            contentPackageHash,
             keccak256("invalid-review-kind-attestation")
         );
 
@@ -726,11 +787,13 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 proposalId = _submitProposal("review-attestation-kind-dedup-guard");
         _advanceToReview(proposalId);
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
         registry.recordReviewAttestation(
             proposalId,
             REVIEWER_A,
             securityKind,
+            contentPackageHash,
             keccak256("kind-first-attestation")
         );
         assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
@@ -746,6 +809,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             proposalId,
             REVIEWER_B,
             securityKind,
+            contentPackageHash,
             keccak256("kind-second-attestation")
         );
 
@@ -1407,11 +1471,13 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(proposalId);
 
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
         vm.expectRevert(UniverseAccess.Paused.selector);
         registry.recordReviewAttestation(
             proposalId,
             REVIEWER_A,
             securityKind,
+            contentPackageHash,
             keccak256("paused-review-attestation")
         );
 
@@ -1512,6 +1578,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _recordReviewAttestations(bytes32 proposalId, uint64 attestationCount, string memory salt) internal {
         uint64 existingAttestationCount = registry.proposalReviewAttestationCount(proposalId);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
         for (uint64 attestationIndex = 0; attestationIndex < attestationCount; attestationIndex++) {
             address reviewer = _reviewAttesterForIndex(existingAttestationCount + attestationIndex);
             registry.setBootstrapReviewAttester(reviewer, true);
@@ -1519,9 +1586,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 proposalId,
                 reviewer,
                 _reviewKindForIndex(existingAttestationCount + attestationIndex),
+                contentPackageHash,
                 keccak256(abi.encodePacked(salt, attestationIndex))
             );
         }
+    }
+
+    function _contentPackageHash(bytes32 proposalId) internal view returns (bytes32 contentPackageHash) {
+        (,,,, contentPackageHash,,,,,,,,,) = registry.proposals(proposalId);
     }
 
     function _reviewAttesterForIndex(uint64 attestationIndex) internal pure returns (address) {

@@ -48,6 +48,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         bytes32 indexed proposalId,
         address indexed reviewer,
         uint8 indexed reviewKind,
+        bytes32 reviewedContentPackageHash,
         uint64 attestationCount,
         bytes32 attestationHash
     );
@@ -69,6 +70,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
     error EmptyReviewAttester();
     error EmptyReviewAttestationHash();
+    error ReviewAttestationContentPackageMismatch(bytes32 reviewedContentPackageHash, bytes32 proposalContentPackageHash);
     error InvalidReviewAttestationKind(uint8 reviewKind);
     error DuplicateReviewAttestationHash(bytes32 attestationHash);
     error DuplicateReviewAttester(address reviewer);
@@ -130,16 +132,21 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         emit BootstrapReviewAttesterSet(reviewer, approved);
     }
 
-    function recordReviewAttestation(bytes32 proposalId, address reviewer, uint8 reviewKind, bytes32 attestationHash)
-        external
-        onlyGovernance
-        whenNotPaused
-        onlyExisting(proposalId)
-    {
+    function recordReviewAttestation(
+        bytes32 proposalId,
+        address reviewer,
+        uint8 reviewKind,
+        bytes32 reviewedContentPackageHash,
+        bytes32 attestationHash
+    ) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
         if (reviewer == address(0)) revert EmptyReviewAttester();
         if (!bootstrapReviewAttesterApproved[reviewer]) revert ReviewAttesterNotApproved(reviewer);
         if (!_isValidReviewKind(reviewKind)) revert InvalidReviewAttestationKind(reviewKind);
         if (attestationHash == bytes32(0)) revert EmptyReviewAttestationHash();
+        bytes32 proposalContentPackageHash = proposals[proposalId].contentPackageHash;
+        if (reviewedContentPackageHash != proposalContentPackageHash) {
+            revert ReviewAttestationContentPackageMismatch(reviewedContentPackageHash, proposalContentPackageHash);
+        }
         Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
         if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
             revert ProposalNotInReviewForAttestation(status);
@@ -163,6 +170,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
             proposalId,
             reviewer,
             reviewKind,
+            reviewedContentPackageHash,
             proposalReviewAttestationCount[proposalId],
             attestationHash
         );

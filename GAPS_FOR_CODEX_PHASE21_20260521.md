@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Content Hash Binding
+
+- Hardened `Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation` so every local bootstrap review attestation must name the proposal's exact `contentPackageHash`, preventing review evidence for one package from being counted against a different proposal payload.
+- Added `ReviewAttestationContentPackageMismatch` and emitted `reviewedContentPackageHash` in `ProposalReviewAttested`, with Foundry coverage and Phase 13/21 validators proving mismatched package hashes fail without inflating attestation, reviewer, or review-domain counts while the matching hash succeeds.
+- Remaining evidence gap after this pass: this hardens local bootstrap review/content binding only. Real review report custody, reviewer credentialing, identity proofing, complete report-to-package signatures, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Domain Diversity
 
 - Added local bootstrap review-domain IDs for automated validator, security, balance, lore, and moderation review attestations in `Phase13GovernanceProposalRegistry_20260521`.
