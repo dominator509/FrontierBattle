@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Platform Promotion Export Evidence Binding
+
+- Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` so platform-promotion evidence now requires `--platform-export-evidence-report` / `GODOT_PLATFORM_EXPORT_EVIDENCE_JSON` before reporting the platform-review handoff ready.
+- The promotion validator now loads the platform export evidence bundle, verifies its report hash and evidence bundle hash, binds platform artifact path/hash/size data back to the Godot export report and release manifest, and preserves `platformEvidenceWebBrowserMatrixSmokeHash` from the upstream browser-matrix evidence chain.
+- Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` so the one-shot pipeline can consume a browser-matrix report, generate Web export evidence, generate platform export evidence, and pass that platform evidence into platform promotion.
+- Added Vitest coverage plus Phase 21 static validation so missing, blocked, stale, or artifact-mismatched platform export evidence blocks platform promotion review instead of allowing the manifest/signing/public-verification chain to bypass the platform bundle.
+- Remaining evidence gap: this closes local promotion-to-platform-evidence binding only; signed/notarized artifacts, real device/browser lab execution, store/platform approvals, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Platform Export Browser Matrix Binding
 
 - Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so platform export evidence for Web targets now requires the Web evidence bundle to carry verified browser-matrix smoke binding.

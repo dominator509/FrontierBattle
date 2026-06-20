@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Platform Promotion Export Evidence Binding
+
+- Extended the Phase 21 Godot platform-promotion evidence CLI to require a platform export evidence bundle before platform-review handoff.
+- Verified the platform export evidence report hash, bundle hash, artifact path/hash/size binding, release-manifest binding, and browser-matrix smoke hash in the promotion report.
+- Extended the one-shot Godot promotion pipeline to consume browser-matrix evidence, generate Web export evidence, generate platform export evidence, and pass that platform evidence into promotion.
+- Added Vitest and Phase 21 static validation so missing, blocked, stale, or mismatched platform export evidence blocks promotion.
+- Preserved the external boundary: signing/notarization, real device/browser lab execution, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Platform Export Browser Matrix Binding
 
 - Extended the Phase 21 Godot platform export evidence bundle so Web targets require verified Web browser-matrix evidence.
