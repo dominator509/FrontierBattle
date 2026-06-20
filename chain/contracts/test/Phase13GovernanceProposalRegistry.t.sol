@@ -55,6 +55,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     );
     event ProposalActivated(bytes32 indexed proposalId, bytes32 contentPackageHash);
     event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
+    event BootstrapReviewAttesterSet(address indexed reviewer, bool approved);
 
     Phase13GovernanceProposalRegistry_20260521 internal registry;
 
@@ -1398,6 +1399,60 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         assertTrue(registry.proposalReviewAttesterUsed(proposalId, unapprovedReviewer));
         assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+    }
+
+    function testFuzzPhase13ReviewAttesterApprovalEmitsRevokesAndBlocksEvidence() public {
+        address reviewer = address(0xC0FFEE + 4);
+        bytes32 proposalId = _submitProposal("review-attester-revocation-events");
+        _advanceToReview(proposalId);
+        uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit BootstrapReviewAttesterSet(reviewer, true);
+        registry.setBootstrapReviewAttester(reviewer, true);
+        assertTrue(registry.bootstrapReviewAttesterApproved(reviewer));
+
+        bytes32 firstAttestationHash = keccak256("review-attester-revocation-first");
+        vm.expectEmit(true, true, true, true, address(registry));
+        emit ProposalReviewAttested(
+            proposalId, reviewer, securityKind, contentPackageHash, 1, firstAttestationHash
+        );
+        registry.recordReviewAttestation(
+            proposalId, reviewer, securityKind, contentPackageHash, firstAttestationHash
+        );
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, reviewer));
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, firstAttestationHash));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit BootstrapReviewAttesterSet(reviewer, false);
+        registry.setBootstrapReviewAttester(reviewer, false);
+        assertFalse(registry.bootstrapReviewAttesterApproved(reviewer));
+
+        bytes32 revokedProposalId = _submitProposal("review-attester-revoked-proposal");
+        _advanceToReview(revokedProposalId);
+        bytes32 revokedContentPackageHash = _contentPackageHash(revokedProposalId);
+        bytes32 revokedAttestationHash = keccak256("review-attester-revoked-attestation");
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ReviewAttesterNotApproved.selector,
+                reviewer
+            )
+        );
+        registry.recordReviewAttestation(
+            revokedProposalId,
+            reviewer,
+            securityKind,
+            revokedContentPackageHash,
+            revokedAttestationHash
+        );
+
+        assertFalse(registry.proposalReviewAttesterUsed(revokedProposalId, reviewer));
+        assertFalse(
+            registry.proposalReviewAttestationHashUsed(revokedProposalId, revokedAttestationHash)
+        );
+        assertEq(registry.proposalReviewAttestationCount(revokedProposalId), 0);
     }
 
     function testFuzzPhase13ReviewAttestationDeduplicatesEvidenceHash() public {

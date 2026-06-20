@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Attester Revocation Property Coverage
+
+- Added Foundry coverage proving Phase 13 bootstrap review-attester approval and revocation emit expected events, persist allowlist state, allow approved review evidence, and block revoked reviewers from writing review attestations without mutating revoked-proposal evidence counters or attester/hash flags.
+- Extended Phase 13 and Phase 21 static validation so release checks require the review-attester revocation test, approval/revocation event markers, revoked attestation marker, and non-mutated revoked-proposal attester assertion.
+- Remaining evidence gap after this pass: this is local bootstrap review-attester custody/property coverage only. Production reviewer identity proof, governance key custody, audited review policy, deployed governance proof, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Canonical Retirement Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 canonical retirement from an active proposal emits the expected status-change event and preserves activated proposal evidence, consensus tally hash, activation readiness hashes, timelock, content package hash, no-supersession linkage, and no appeal window.
