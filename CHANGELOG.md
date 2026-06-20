@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Packaged Canon Mirror Bootstrap Evidence
+
+- Added a packaged Godot dev canon manifest/package mirror under `apps/godot-client/project/assets/canon/`.
+- Extended the Phase 21 canon mirror loader, bootstrap smoke, export evidence, and scaffold/static validation to verify packaged-resource hashes and repo package parity.
+- Preserved the external boundary: durable production content storage/CDN mirrors, live chain registration, signed canon-package approval, platform review, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Exported WebSocket Transport Runtime Evidence
 
 - Mirrored the Phase 15 Godot WebSocket transport adapter into the exported runtime package.

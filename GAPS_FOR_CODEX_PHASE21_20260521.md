@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Packaged Canon Mirror Bootstrap Evidence
+
+- Added a packaged Godot dev canon mirror under `apps/godot-client/project/assets/canon/` so the exported client package can carry the Phase 06 dev seed manifest/package as local non-canonical content instead of depending only on repo-relative files.
+- Extended `Phase21CanonPackageMirrorLoader.gd` with `project_resource` mirror verification and packaged-resource hash checks while preserving canonical, settlement, and release-approval authority boundaries.
+- Wired the packaged canon mirror into the main Godot bootstrap route smoke and export evidence so local headless/bootstrap/export checks prove the packaged manifest/package hash match, source parity with the repo package, and non-canonical authority.
+- Remaining evidence gap: this is local packaged dev content and bootstrap evidence only; durable production content storage/CDN mirrors, live chain registration, deployed client update channels, signed canon-package approval, platform review, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Exported WebSocket Transport Runtime Evidence
 
 - Mirrored `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` into `apps/godot-client/project/src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd` so the Godot export package carries the same local WebSocket transport adapter that the engine runtime and headless checks already validate.

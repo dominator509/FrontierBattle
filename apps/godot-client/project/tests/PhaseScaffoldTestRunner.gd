@@ -1352,6 +1352,22 @@ func _test_phase21_canon_package_mirror_loading() -> void:
 	_expect(snapshot.get("checks", []).has("loaded_canon_package_species_present"), "phase21 canon mirror loader validates loaded species")
 	_expect(snapshot.get("warnings", []).has("deployed_http_ipfs_arweave_cdn_mirrors_require_external_endpoint_evidence"), "phase21 canon mirror loader preserves deployed mirror boundary")
 	_expect(str(snapshot.get("mirror_loading_hash", "")).begins_with("sha256:"), "phase21 canon mirror loader emits deterministic hash")
+	var resource_snapshot: Dictionary = loader.mirror_loading_snapshot_from_resource(
+		"res://assets/canon/dev_seed_manifest_phase06.json",
+		[
+			{
+				"mirror_id": "packaged_dev_seed_package",
+				"kind": "project_resource",
+				"resource_path": "res://assets/canon/dev_seed_universe_package.json",
+				"canonical_authority": false,
+				"settlement_authority": false
+			}
+		]
+	)
+	_expect(resource_snapshot.get("status") == "passed", "phase21 canon mirror loader verifies packaged project resource")
+	_expect(int(resource_snapshot.get("verified_project_resource_mirror_count", 0)) == 1, "phase21 canon mirror loader records packaged resource mirror")
+	_expect(resource_snapshot.get("checks", []).has("project_resource_mirror_hash_verified:packaged_dev_seed_package"), "phase21 canon mirror loader hashes packaged resource mirror")
+	_expect(resource_snapshot.get("release_approval_authority") == false, "phase21 packaged canon mirror does not claim release approval")
 	var unsafe_mirrors := [
 		{
 			"mirror_id": "unsafe_authority_mirror",
@@ -1526,6 +1542,11 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("platform_input_modes_ok") == true, "phase21 boot route smoke carries platform input-mode pass")
 	_expect(smoke.get("production_content_manifest_ok") == true, "phase21 boot route smoke carries production content manifest pass")
 	_expect(smoke.get("production_content_asset_exists") == true, "phase21 boot route smoke carries production content asset proof")
+	_expect(smoke.get("packaged_canon_mirror_export_ready") == true, "phase21 boot route smoke carries packaged canon mirror readiness")
+	_expect(smoke.get("packaged_canon_mirror_status") == "passed", "phase21 boot route smoke verifies packaged canon mirror")
+	_expect(smoke.get("packaged_canon_mirror_non_canonical") == true, "phase21 boot route smoke keeps packaged canon mirror non-canonical")
+	_expect(smoke.get("packaged_canon_mirror_non_settlement") == true, "phase21 boot route smoke keeps packaged canon mirror non-settlement")
+	_expect(int(smoke.get("packaged_canon_verified_resource_count", 0)) == 1, "phase21 boot route smoke carries verified packaged canon resource count")
 	_expect(smoke.get("indexer_readiness_handoff_non_canonical") == true, "phase21 boot route smoke carries non-canonical indexer handoff proof")
 	_expect(smoke.get("indexer_http_responses_non_canonical") == true, "phase21 boot route smoke carries non-canonical HTTP response proof")
 	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 8, "phase21 boot route smoke carries required indexer endpoint count")
@@ -1537,9 +1558,12 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(str(smoke.get("production_navigation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production navigation hash")
 	_expect(str(smoke.get("production_scene_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production scene hash")
 	_expect(str(smoke.get("production_content_manifest_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production content manifest hash")
+	_expect(str(smoke.get("packaged_canon_mirror_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits packaged canon mirror hash")
 	_expect(str(smoke.get("indexer_readiness_handoff_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer handoff hash")
 	_expect(str(smoke.get("indexer_http_response_validation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer HTTP validation hash")
 	_expect(smoke.get("production_content_asset_path") == "res://assets/phase21_frontier_panel.svg", "phase21 boot route smoke carries production content asset path")
+	_expect(smoke.get("packaged_canon_manifest_path") == "res://assets/canon/dev_seed_manifest_phase06.json", "phase21 boot route smoke carries packaged canon manifest path")
+	_expect(smoke.get("packaged_canon_package_path") == "res://assets/canon/dev_seed_universe_package.json", "phase21 boot route smoke carries packaged canon package path")
 	_expect(str(smoke.get("settlement_variant_matrix_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits settlement variant matrix hash")
 	_expect(str(smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits layout hash")
 	_expect(str(smoke.get("platform_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits platform hash")
@@ -1550,6 +1574,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("checks", []).has("phase21_scrollable_mobile_desktop_web_layout_export_ready"), "phase21 boot route smoke checks scrollable platform layout readiness")
 	_expect(smoke.get("checks", []).has("phase21_platform_safe_area_input_matrix_export_ready"), "phase21 boot route smoke checks platform safe-area input matrix")
 	_expect(smoke.get("checks", []).has("phase21_production_content_manifest_export_ready"), "phase21 boot route smoke checks production content manifest export readiness")
+	_expect(smoke.get("checks", []).has("phase21_packaged_canon_mirror_export_ready"), "phase21 boot route smoke checks packaged canon mirror export readiness")
 	_expect(smoke.get("checks", []).has("phase21_indexer_readiness_handoff_export_ready"), "phase21 boot route smoke checks indexer handoff export readiness")
 	_expect(smoke.get("blockers", []).is_empty(), "phase21 boot route smoke has no local blockers")
 	bootstrap.free()

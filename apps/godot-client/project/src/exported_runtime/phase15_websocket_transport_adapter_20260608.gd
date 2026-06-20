@@ -1,5 +1,5 @@
 extends RefCounted
-class_name Phase15WebSocketTransportAdapter20260608
+class_name Phase15WebSocketTransportAdapterExported20260608
 
 const SCHEMA_VERSION := "phase15.godot_websocket_transport_adapter.v1"
 const AUTHORITY := "GODOT_WEBSOCKET_TRANSPORT_ADAPTER_NOT_DEPLOYED_RELAY"

@@ -1126,6 +1126,7 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
   await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
   await mkdir(join(projectPath, "src", "exported_runtime"), { recursive: true });
   await mkdir(join(projectPath, "assets"), { recursive: true });
+  await mkdir(join(projectPath, "assets", "canon"), { recursive: true });
   const repoRoot = join(projectPath, "..", "..", "..");
   await mkdir(join(repoRoot, "engine", "rpg-runtime"), { recursive: true });
   await mkdir(join(repoRoot, "engine", "network-runtime"), { recursive: true });
@@ -1168,6 +1169,16 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
   await writeFile(
     join(projectPath, "assets", "phase21_frontier_panel.svg"),
     readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "assets", "canon", "dev_seed_manifest_phase06.json"),
+    readFileSync("apps/godot-client/project/assets/canon/dev_seed_manifest_phase06.json", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "assets", "canon", "dev_seed_universe_package.json"),
+    readFileSync("apps/godot-client/project/assets/canon/dev_seed_universe_package.json", "utf8"),
     "utf8",
   );
   for (const { fileName, sourcePath } of [
@@ -1281,6 +1292,13 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
       originCanonPackagePresent: true,
       originCanonPackageSha256: "sha256:" + "7".repeat(64),
+      packagedCanonManifestPath: "res://assets/canon/dev_seed_manifest_phase06.json",
+      packagedCanonManifestPresent: true,
+      packagedCanonManifestSha256: "sha256:" + "7".repeat(64),
+      packagedCanonPackagePath: "res://assets/canon/dev_seed_universe_package.json",
+      packagedCanonPackagePresent: true,
+      packagedCanonPackageSha256: "sha256:" + "7".repeat(64),
+      packagedCanonManifestPackageSha256: "7".repeat(64),
       originResolverHash: "sha256:" + "8".repeat(64),
       startingAreaContentHash: "sha256:" + "9".repeat(64),
       actIQuestHash: "sha256:" + "a".repeat(64),
@@ -21524,6 +21542,10 @@ keystore/release_password="not-empty"
         contentAssetPresent: true,
         originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
         originCanonPackagePresent: true,
+        packagedCanonManifestPath: "res://assets/canon/dev_seed_manifest_phase06.json",
+        packagedCanonManifestPresent: true,
+        packagedCanonPackagePath: "res://assets/canon/dev_seed_universe_package.json",
+        packagedCanonPackagePresent: true,
       });
       expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(4);
       expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(4);
@@ -21531,6 +21553,13 @@ keystore/release_password="not-empty"
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.originCanonPackageSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.packagedCanonManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.packagedCanonPackageSha256).toBe(
+        report.productionSceneEvidence?.originCanonPackageSha256,
+      );
+      expect(report.productionSceneEvidence?.packagedCanonManifestPackageSha256).toBe(
+        report.productionSceneEvidence?.packagedCanonPackageSha256?.replace(/^sha256:/, ""),
+      );
       expect(report.productionSceneEvidence?.originResolverHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.startingAreaContentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.actIQuestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -21571,6 +21600,11 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
       expect(report.checks).toContain("godot_production_content_asset_hashed");
       expect(report.checks).toContain("godot_origin_canon_package_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_manifest_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_manifest_package_path_bound");
+      expect(report.checks).toContain("godot_packaged_canon_package_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_package_hash_matches_manifest");
+      expect(report.checks).toContain("godot_packaged_canon_package_matches_repo_source");
       expect(report.checks).toContain("godot_origin_starting_area_maps_bound");
       expect(report.checks).toContain("godot_origin_act_i_quests_bound");
       expect(report.checks).toContain("godot_origin_start_tutorial_scripts_bound");

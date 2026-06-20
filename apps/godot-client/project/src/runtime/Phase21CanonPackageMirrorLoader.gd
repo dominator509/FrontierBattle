@@ -6,13 +6,20 @@ const DeterministicStateHasher = preload("res://src/simulation/DeterministicStat
 var _hasher := DeterministicStateHasher.new()
 
 func mirror_loading_snapshot(manifest_repo_path: String, mirror_records: Array) -> Dictionary:
+	var manifest := _read_json_repo_path(manifest_repo_path)
+	return _mirror_loading_snapshot(manifest, manifest_repo_path, mirror_records)
+
+func mirror_loading_snapshot_from_resource(manifest_resource_path: String, mirror_records: Array) -> Dictionary:
+	var manifest := _read_json_resource_path(manifest_resource_path)
+	return _mirror_loading_snapshot(manifest, manifest_resource_path, mirror_records)
+
+func _mirror_loading_snapshot(manifest: Dictionary, manifest_path: String, mirror_records: Array) -> Dictionary:
 	var blockers: Array[String] = []
 	var warnings: Array[String] = [
 		"canon_package_mirror_loading_is_local_client_evidence_not_canon_or_release_approval",
 		"deployed_http_ipfs_arweave_cdn_mirrors_require_external_endpoint_evidence"
 	]
 	var checks: Array[String] = []
-	var manifest := _read_json_repo_path(manifest_repo_path)
 	if manifest.is_empty():
 		blockers.append("canon_manifest_unreadable")
 	else:
@@ -50,12 +57,13 @@ func mirror_loading_snapshot(manifest_repo_path: String, mirror_records: Array) 
 		"canonical_authority": false,
 		"settlement_authority": false,
 		"release_approval_authority": false,
-		"manifest_repo_path": manifest_repo_path,
+		"manifest_path": manifest_path,
 		"manifest_id": str(manifest.get("manifest_id", "")),
 		"package_path": expected_package_path,
 		"expected_package_sha256": "sha256:" + expected_hash if _is_sha256_hex(expected_hash) else expected_hash,
 		"mirror_count": mirror_records.size(),
 		"verified_local_mirror_count": _verified_local_count(mirror_results),
+		"verified_project_resource_mirror_count": _verified_project_resource_count(mirror_results),
 		"planned_external_mirror_count": _planned_external_count(mirror_results),
 		"mirror_results": _strip_packages(mirror_results),
 		"checks": _dedupe(checks),
@@ -105,6 +113,29 @@ func _load_mirror(mirror: Dictionary, expected_hash: String) -> Dictionary:
 		result.status = "loaded"
 		result.checks.append("local_file_mirror_hash_verified:" + mirror_id)
 		return result
+	if mirror_kind == "project_resource":
+		var resource_path := str(mirror.get("resource_path", ""))
+		if not resource_path.begins_with("res://") or resource_path.contains(".."):
+			result.blockers.append("project_resource_mirror_path_invalid:" + mirror_id)
+			return result
+		var bytes := FileAccess.get_file_as_bytes(resource_path)
+		if bytes.is_empty():
+			result.blockers.append("project_resource_mirror_unreadable:" + mirror_id)
+			return result
+		var actual_hash: String = _sha256_bytes(bytes)
+		result.package_sha256 = "sha256:" + actual_hash
+		if expected_hash != "" and actual_hash != expected_hash:
+			result.blockers.append("project_resource_mirror_hash_mismatch:" + mirror_id)
+			return result
+		var text := bytes.get_string_from_utf8()
+		var parsed = JSON.parse_string(text)
+		if not parsed is Dictionary:
+			result.blockers.append("project_resource_mirror_package_json_invalid:" + mirror_id)
+			return result
+		result.package = parsed
+		result.status = "loaded"
+		result.checks.append("project_resource_mirror_hash_verified:" + mirror_id)
+		return result
 	if ["http", "https", "ipfs", "arweave", "s3_compatible"].has(mirror_kind):
 		result.status = "planned_external_fetch"
 		result.warnings.append("external_mirror_fetch_requires_deployed_endpoint:" + mirror_id)
@@ -137,6 +168,15 @@ func _read_json_repo_path(relative_path: String) -> Dictionary:
 		return parsed
 	return {}
 
+func _read_json_resource_path(resource_path: String) -> Dictionary:
+	if not resource_path.begins_with("res://") or resource_path.contains(".."):
+		return {}
+	var text := FileAccess.get_file_as_string(resource_path)
+	var parsed = JSON.parse_string(text)
+	if parsed is Dictionary:
+		return parsed
+	return {}
+
 func _repo_path(relative_path: String) -> String:
 	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()
 
@@ -144,6 +184,13 @@ func _verified_local_count(results: Array) -> int:
 	var count := 0
 	for result in results:
 		if result is Dictionary and result.get("status") == "loaded":
+			count += 1
+	return count
+
+func _verified_project_resource_count(results: Array) -> int:
+	var count := 0
+	for result in results:
+		if result is Dictionary and result.get("status") == "loaded" and result.get("kind") == "project_resource":
 			count += 1
 	return count
 

@@ -20,6 +20,7 @@ const Phase14VisualDebugOverlay = preload("res://src/visual/phase14_visual_debug
 const Phase14ProductionUiSurfaces = preload("res://src/visual/phase14_production_ui_surfaces_20260606.gd")
 const Phase17CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 const Phase21GameplayFlowView = preload("res://src/runtime/phase21_gameplay_flow_view_20260605.gd")
+const Phase21CanonPackageMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
@@ -31,6 +32,7 @@ var visual_debug_overlay: Phase14VisualDebugOverlay
 var phase14_production_ui_surfaces: Phase14ProductionUiSurfaces
 var creator_proposal_view: Phase17CreatorProposalView
 var phase21_gameplay_flow_view: Phase21GameplayFlowView
+var phase21_canon_package_mirror_loader: Phase21CanonPackageMirrorLoader
 var phase21_boot_route_smoke: Dictionary = {}
 var engine_logger: Node
 var engine_config: Node
@@ -93,11 +95,12 @@ func _ready() -> void:
     phase21_gameplay_flow_view.name = "Phase21GameplayFlowView"
     phase21_gameplay_flow_view.visible = false
     add_child(phase21_gameplay_flow_view)
+    phase21_canon_package_mirror_loader = Phase21CanonPackageMirrorLoader.new()
 
     game_state_manager.initialize(runtime_context)
     game_state_manager.transition_to(0)
     phase21_boot_route_smoke = build_phase21_boot_route_smoke()
-    engine_logger.info("Bootstrap complete. Awaiting canon sync implementation in later phases.")
+    engine_logger.info("Bootstrap complete. Packaged canon mirror checked; deployed canon sync remains external evidence.")
 
 func build_phase21_boot_route_smoke() -> Dictionary:
     if not is_instance_valid(phase21_gameplay_flow_view):
@@ -119,6 +122,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var origin_pipeline: Dictionary = flow_summary.get("origin_production_pipeline", {})
     var settlement_variant_handoffs: Dictionary = flow_summary.get("settlement_variant_handoffs", {})
     var indexer_readiness_handoff: Dictionary = flow_summary.get("indexer_readiness_handoff", {})
+    var packaged_canon_mirror: Dictionary = _phase21_packaged_canon_mirror_snapshot()
     var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
     var project_text := FileAccess.get_file_as_string("res://project.godot")
     var export_includes_all_resources: bool = export_presets_text.contains("export_filter=\"all_resources\"")
@@ -129,6 +133,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var scrollable_layout_export_ready: bool = _all_layout_profiles_scrollable(layout_smoke.get("profiles", []))
     var platform_matrix_export_ready: bool = platform_smoke.get("profile_count", 0) >= 4 and platform_smoke.get("all_profiles_ok") == true and platform_smoke.get("all_input_modes_ok") == true and platform_smoke.get("all_safe_areas_ok") == true
     var production_content_export_ready: bool = production_content_manifest.get("ok") == true and production_content_manifest.get("asset_exists") == true
+    var packaged_canon_mirror_export_ready: bool = packaged_canon_mirror.get("status") == "passed" and int(packaged_canon_mirror.get("verified_project_resource_mirror_count", 0)) >= 1 and packaged_canon_mirror.get("canonical_authority") == false and packaged_canon_mirror.get("settlement_authority") == false
     var indexer_handoff_export_ready: bool = indexer_readiness_handoff.get("all_required_endpoints_prepared") == true and indexer_readiness_handoff.get("all_responses_non_canonical") == true and indexer_readiness_handoff.get("http_responses_non_canonical") == true and indexer_readiness_handoff.get("canonical_authority") == false and indexer_readiness_handoff.get("settlement_authority") == false
     var origin_pipeline_export_ready: bool = origin_pipeline.get("all_origin_content_ok") == true and int(origin_pipeline.get("starting_area_count", 0)) >= 17 and int(origin_pipeline.get("act_i_quest_count", 0)) >= 16 and int(origin_pipeline.get("local_law_count", 0)) >= 16 and int(origin_pipeline.get("convergence_variant_count", 0)) >= 16 and int(origin_pipeline.get("origin_start_renderer_count", 0)) >= 16 and int(origin_pipeline.get("origin_start_presentation_count", 0)) >= 16
     var checks := [
@@ -142,6 +147,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "phase21_scrollable_mobile_desktop_web_layout_export_ready" if scrollable_layout_export_ready else "phase21_scrollable_mobile_desktop_web_layout_export_missing",
         "phase21_platform_safe_area_input_matrix_export_ready" if platform_matrix_export_ready else "phase21_platform_safe_area_input_matrix_export_missing",
         "phase21_production_content_manifest_export_ready" if production_content_export_ready else "phase21_production_content_manifest_export_missing",
+        "phase21_packaged_canon_mirror_export_ready" if packaged_canon_mirror_export_ready else "phase21_packaged_canon_mirror_export_missing",
         "phase21_origin_pipeline_export_ready" if origin_pipeline_export_ready else "phase21_origin_pipeline_export_missing",
         "phase21_indexer_readiness_handoff_export_ready" if indexer_handoff_export_ready else "phase21_indexer_readiness_handoff_export_missing",
         "godot_export_all_resources_filter_detected" if export_includes_all_resources else "godot_export_all_resources_filter_missing",
@@ -168,6 +174,8 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         blockers.append("phase21_platform_matrix_not_export_ready")
     if not production_content_export_ready:
         blockers.append("phase21_production_content_manifest_not_export_ready")
+    if not packaged_canon_mirror_export_ready:
+        blockers.append("phase21_packaged_canon_mirror_not_export_ready")
     if not origin_pipeline_export_ready:
         blockers.append("phase21_origin_pipeline_not_export_ready")
     if not indexer_handoff_export_ready:
@@ -192,6 +200,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_navigation_hash": production_navigation.get("navigation_hash", ""),
         "production_scene_hash": production_scene_state.get("scene_hash", ""),
         "production_content_manifest_hash": production_content_manifest.get("manifest_hash", ""),
+        "packaged_canon_mirror_hash": packaged_canon_mirror.get("mirror_loading_hash", ""),
         "origin_pipeline_hash": origin_pipeline.get("origin_pipeline_hash", ""),
         "origin_resolver_hash": origin_pipeline.get("origin_creation", {}).get("origin_creation_hash", ""),
         "starting_area_content_hashes": origin_pipeline.get("starting_area_hashes", []),
@@ -204,6 +213,12 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "indexer_readiness_handoff_hash": indexer_readiness_handoff.get("handoff_hash", ""),
         "indexer_http_response_validation_hash": indexer_readiness_handoff.get("http_response_validation_hash", ""),
         "production_content_asset_path": production_content_manifest.get("asset_path", ""),
+        "packaged_canon_manifest_path": packaged_canon_mirror.get("manifest_path", ""),
+        "packaged_canon_package_path": "res://assets/canon/dev_seed_universe_package.json",
+        "packaged_canon_mirror_status": packaged_canon_mirror.get("status", ""),
+        "packaged_canon_mirror_non_canonical": packaged_canon_mirror.get("canonical_authority") == false,
+        "packaged_canon_mirror_non_settlement": packaged_canon_mirror.get("settlement_authority") == false,
+        "packaged_canon_verified_resource_count": packaged_canon_mirror.get("verified_project_resource_mirror_count", 0),
         "settlement_variant_matrix_hash": settlement_variant_handoffs.get("matrix_hash", ""),
         "layout_hash": layout_smoke.get("layout_hash", ""),
         "platform_hash": platform_smoke.get("platform_hash", ""),
@@ -211,6 +226,7 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "production_scene_section_count": production_scene_state.get("section_count", 0),
         "production_content_manifest_ok": production_content_manifest.get("ok", false),
         "production_content_asset_exists": production_content_manifest.get("asset_exists", false),
+        "packaged_canon_mirror_export_ready": packaged_canon_mirror_export_ready,
         "origin_pipeline_ok": origin_pipeline.get("all_origin_content_ok", false),
         "origin_starting_area_count": origin_pipeline.get("starting_area_count", 0),
         "origin_act_i_quest_count": origin_pipeline.get("act_i_quest_count", 0),
@@ -236,6 +252,22 @@ func phase21_boot_route_smoke_snapshot() -> Dictionary:
     if phase21_boot_route_smoke.is_empty():
         phase21_boot_route_smoke = build_phase21_boot_route_smoke()
     return phase21_boot_route_smoke.duplicate(true)
+
+func _phase21_packaged_canon_mirror_snapshot() -> Dictionary:
+    if not is_instance_valid(phase21_canon_package_mirror_loader):
+        phase21_canon_package_mirror_loader = Phase21CanonPackageMirrorLoader.new()
+    return phase21_canon_package_mirror_loader.mirror_loading_snapshot_from_resource(
+        "res://assets/canon/dev_seed_manifest_phase06.json",
+        [
+            {
+                "mirror_id": "packaged_dev_seed_package",
+                "kind": "project_resource",
+                "resource_path": "res://assets/canon/dev_seed_universe_package.json",
+                "canonical_authority": false,
+                "settlement_authority": false
+            }
+        ]
+    )
 
 func _all_layout_profiles_scrollable(profiles: Array) -> bool:
     if profiles.size() == 0:
