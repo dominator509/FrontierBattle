@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Supersession Activation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 supersession activation event emission and persisted replacement/original proposal state.
+- Extended Phase 13/21 static validation for the new supersession activation evidence and linkage markers.
+
 ## 2026-06-20 - Phase 13 Failed Consensus Appeal Event/State Property Coverage
 
 - Added Foundry fuzz coverage for failed Phase 13 consensus appeal lifecycle event emission and persisted rejection/appeal evidence.

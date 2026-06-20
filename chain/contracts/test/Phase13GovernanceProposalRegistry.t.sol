@@ -455,6 +455,105 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(logs[3].topics[2], replacementProposalId);
     }
 
+    function testFuzzPhase13SupersessionActivationEmitsAndPersistsReplacementEvidence(
+        uint64 originalDelaySeed,
+        uint64 replacementDelaySeed
+    )
+        public
+    {
+        uint64 originalDelay = uint64(
+            bound(uint256(originalDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days)
+        );
+        uint64 replacementDelay = uint64(
+            bound(uint256(replacementDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days)
+        );
+
+        bytes32 originalProposalId = _submitProposal("supersession-event-original");
+        _approveScheduleAndActivate(
+            originalProposalId, originalDelay, "supersession-event-original-active"
+        );
+        (Phase13GovernanceTypes_20260521.ProposalStatus activeOriginalStatus,) =
+            _statusAndTimelock(originalProposalId);
+        assertEq(
+            uint256(activeOriginalStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active)
+        );
+
+        bytes32 replacementProposalId =
+            _submitSupersessionProposal("supersession-event-replacement", originalProposalId);
+        bytes32 replacementContentPackageHash = _contentPackageHash(replacementProposalId);
+        _approveProposal(replacementProposalId, "supersession-event-replacement-approved");
+
+        uint64 replacementTimelockEndsAt = uint64(block.timestamp) + replacementDelay;
+        registry.scheduleTimelock(replacementProposalId, replacementTimelockEndsAt);
+
+        bytes32 schemaSupportHash = keccak256("supersession-event-schema-support");
+        bytes32 indexerClientSyncHash = keccak256("supersession-event-indexer-client-sync");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivationReadinessRecorded(
+            replacementProposalId,
+            replacementContentPackageHash,
+            schemaSupportHash,
+            indexerClientSyncHash
+        );
+        registry.recordActivationReadiness(
+            replacementProposalId,
+            replacementContentPackageHash,
+            schemaSupportHash,
+            indexerClientSyncHash
+        );
+
+        vm.warp(replacementTimelockEndsAt);
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Active,
+            bytes32(0)
+        );
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivated(replacementProposalId, replacementContentPackageHash);
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            originalProposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Active,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Superseded,
+            replacementProposalId
+        );
+        vm.expectEmit(true, true, false, false, address(registry));
+        emit ProposalSuperseded(originalProposalId, replacementProposalId);
+        registry.activate(replacementProposalId);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) =
+            _statusAndTimelock(originalProposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus,
+            uint64 storedReplacementTimelockEndsAt
+        ) = _statusAndTimelock(replacementProposalId);
+        assertEq(
+            uint256(originalStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded)
+        );
+        assertEq(
+            uint256(replacementStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active)
+        );
+        assertEq(storedReplacementTimelockEndsAt, replacementTimelockEndsAt);
+        assertEq(_supersedes(replacementProposalId), originalProposalId);
+        assertTrue(registry.proposalActivationReadinessRecorded(replacementProposalId));
+        assertEq(
+            registry.proposalActivationReadinessContentHash(replacementProposalId),
+            replacementContentPackageHash
+        );
+        assertEq(
+            registry.proposalActivationSchemaSupportHash(replacementProposalId), schemaSupportHash
+        );
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(replacementProposalId),
+            indexerClientSyncHash
+        );
+    }
+
     function testFuzzPhase13GovernanceLifecycleRequiresExecutorAndTimelock(uint8 unauthorizedMutationKind)
         public
     {
