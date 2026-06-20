@@ -26228,6 +26228,75 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.cases).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
+          contractName: "UniverseAccess",
+          functionName: "transferGovernance",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["newGovernance == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:newGovernance_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          functionName: "setGuardian",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["newGuardian == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:newGuardian_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "registerCanonRecord",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "manifestHash == bytes32(0)",
+            "kind == CanonicalTypes.ContentKind.Unknown",
+            "if (recordExists[recordId])",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:kind_CanonicalTypes_ContentKind_Unknown",
+            "body_guard_present:if_recordExists_recordId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "setCanonStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["if (!recordExists[recordId])"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:if_!recordExists_recordId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "supersedeCanonRecord",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: [
+            "if (!recordExists[previousRecordId])",
+            "if (!recordExists[replacementRecordId])",
+            "previousRecordId == replacementRecordId",
+          ],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining([
+            "body_guard_present:if_!recordExists_previousRecordId",
+            "body_guard_present:if_!recordExists_replacementRecordId",
+            "body_guard_present:previousRecordId_replacementRecordId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "DefinitionRegistry",
+          functionName: "registerDefinition",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedDelegatedGuard: "registerCanonRecord",
+          checks: expect.arrayContaining(["delegated_guard_call_present:registerCanonRecord"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
           contractName: "GovernanceProposalRegistry",
           functionName: "createProposal",
           expectedModifiers: ["whenNotPaused"],
@@ -26420,6 +26489,35 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reviewHash).toBeUndefined();
     expect(report.failedCaseCount).toBe(1);
     expect(report.blockers).toContain("TitleRegistry.transferTitle:body_guard_missing:msg_sender_!_title_owner");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when universe/canon guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("if (newGuardian == address(0)) revert ZeroAddress();", "");
+        }
+        if (path.endsWith("CanonManifestRegistry.sol")) {
+          return text
+            .replace("if (manifestHash == bytes32(0)) revert EmptyManifestHash();", "")
+            .replace("if (!recordExists[replacementRecordId]) revert RecordNotFound(replacementRecordId);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(3);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "UniverseAccess.setGuardian:body_guard_missing:newGuardian_address_0",
+        "CanonManifestRegistry.registerCanonRecord:body_guard_missing:manifestHash_bytes32_0",
+        "CanonManifestRegistry.supersedeCanonRecord:body_guard_missing:if_!recordExists_replacementRecordId",
+      ]),
+    );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 

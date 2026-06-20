@@ -59,6 +59,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "UniverseAccess.sol",
     functionName: "transferGovernance",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["newGovernance == address(0)"],
     reviewCategory: "governance_rotation",
   },
   {
@@ -66,6 +67,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "UniverseAccess.sol",
     functionName: "setGuardian",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["newGuardian == address(0)"],
     reviewCategory: "guardian_rotation",
   },
   {
@@ -80,6 +82,11 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "CanonManifestRegistry.sol",
     functionName: "registerCanonRecord",
     expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    expectedBodyGuards: [
+      "manifestHash == bytes32(0)",
+      "kind == CanonicalTypes.ContentKind.Unknown",
+      "if (recordExists[recordId])",
+    ],
     reviewCategory: "canon_write",
   },
   {
@@ -87,6 +94,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "CanonManifestRegistry.sol",
     functionName: "setCanonStatus",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["if (!recordExists[recordId])"],
     reviewCategory: "canon_status",
   },
   {
@@ -94,6 +102,11 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "CanonManifestRegistry.sol",
     functionName: "supersedeCanonRecord",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: [
+      "if (!recordExists[previousRecordId])",
+      "if (!recordExists[replacementRecordId])",
+      "previousRecordId == replacementRecordId",
+    ],
     reviewCategory: "canon_supersession",
   },
   {
@@ -101,6 +114,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "DefinitionRegistry.sol",
     functionName: "registerDefinition",
     expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    expectedDelegatedGuard: "registerCanonRecord",
     reviewCategory: "definition_write",
   },
   {
