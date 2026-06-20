@@ -201,6 +201,22 @@ for term in [
 ]:
     assert term in wallet_auth_tool, f"wallet auth challenge tool missing {term}"
 
+matchmaking_tool = (ROOT / "networking/matchmaking/phase15_matchmaking_service_20260521.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.matchmaking_admission_report.v1",
+    "non_canonical_matchmaking_admission_rehearsal",
+    "computePhase15MatchmakingAdmissionReportHash",
+    "wallet_auth_required_for_matchmaking",
+    "risk_confirmation_missing",
+    "relay_candidate_selected",
+    "replay_storage_ready_for_matchmaking",
+    "validator_replay_ready_for_matchmaking",
+    "client_authority_claimed_for_matchmaking",
+    "deployed_relay_matchmaking_required_for_production",
+    "productionRelayAuthority: false",
+]:
+    assert term in matchmaking_tool, f"matchmaking admission tool missing {term}"
+
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
     assert warning in risk_gate, f"risk gate missing warning: {warning}"

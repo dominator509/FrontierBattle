@@ -3434,6 +3434,22 @@ for term in [
 ]:
     assert term in wallet_auth_tool, f'Phase 15 wallet auth challenge tool missing term: {term}'
 
+matchmaking_tool = (ROOT / 'networking/matchmaking/phase15_matchmaking_service_20260521.ts').read_text(encoding='utf-8')
+for term in [
+    'phase15.matchmaking_admission_report.v1',
+    'non_canonical_matchmaking_admission_rehearsal',
+    'computePhase15MatchmakingAdmissionReportHash',
+    'wallet_auth_required_for_matchmaking',
+    'risk_confirmation_missing',
+    'relay_candidate_selected',
+    'replay_storage_ready_for_matchmaking',
+    'validator_replay_ready_for_matchmaking',
+    'client_authority_claimed_for_matchmaking',
+    'deployed_relay_matchmaking_required_for_production',
+    'productionRelayAuthority: false',
+]:
+    assert term in matchmaking_tool, f'Phase 15 matchmaking admission tool missing term: {term}'
+
 godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
 for term in [
     'phase15.godot_websocket_transport_adapter.v1',

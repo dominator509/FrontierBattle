@@ -249,6 +249,11 @@ import {
   runPhase15WalletAuthChallengeCli,
 } from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
 import {
+  computePhase15MatchmakingAdmissionReportHash,
+  evaluatePhase15MatchmakingAdmission,
+  isMatchCompatible,
+} from "../networking/matchmaking/phase15_matchmaking_service_20260521";
+import {
   computePhase16HostBuildHash,
   computePhase16HostContentMirrorHash,
   computePhase16HostSessionCommandLogHash,
@@ -13375,6 +13380,140 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(failedReport.status).toBe("failed");
     expect(failedReport.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(failedReport));
+  });
+
+  it("admits Phase 15 matchmaking only through wallet-authenticated relay-ready candidates", () => {
+    const request = {
+      session_type: "lootable_arena",
+      risk_tier: "high_review_required",
+      ruleset_hash: "sha256:" + "1".repeat(64),
+      player_wallet: "0x00000000000000000000000000000000000000aa",
+      wallet_auth_accepted: true,
+      risk_confirmations: ["lootable_match", "at_risk_inventory"],
+      preferred_regions: ["local-sim-us-west"],
+    };
+    const rejectedCandidate = {
+      candidate_id: "relay-east-late",
+      session_type: "lootable_arena",
+      risk_tier: "high_review_required",
+      ruleset_hash: request.ruleset_hash,
+      region: "local-sim-us-east",
+      latency_ms: 260,
+      open_slots: 2,
+      relay_ready: true,
+      replay_storage_ready: true,
+      validator_replay_ready: true,
+      capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+    };
+    const acceptedCandidate = {
+      ...rejectedCandidate,
+      candidate_id: "relay-west-ready",
+      region: "local-sim-us-west",
+      latency_ms: 80,
+    };
+
+    expect(isMatchCompatible(acceptedCandidate, request)).toBe(true);
+    const report = evaluatePhase15MatchmakingAdmission(request, [rejectedCandidate, acceptedCandidate]);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.matchmaking_admission_report.v1",
+      authority: "non_canonical_matchmaking_admission_rehearsal",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionRelayAuthority: false,
+      status: "matched",
+      selectedCandidateId: "relay-west-ready",
+      compatibleCandidateIds: ["relay-west-ready"],
+      blockers: [],
+    });
+    expect(report.rejectedCandidates).toContainEqual({
+      candidateId: "relay-east-late",
+      compatible: false,
+      reasonCodes: ["region_not_preferred", "latency_budget_exceeded"],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "wallet_auth_verified_for_matchmaking",
+        "risk_confirmations_complete_for_matchmaking",
+        "relay_candidate_compatibility_verified",
+        "replay_storage_ready_for_matchmaking",
+        "validator_replay_ready_for_matchmaking",
+        "relay_candidate_selected",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "matchmaking_admission_is_local_rehearsal_not_deployed_relay",
+        "deployed_relay_matchmaking_required_for_production",
+        "validator_replay_service_required_for_production",
+      ]),
+    );
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+  });
+
+  it("blocks Phase 15 matchmaking admission with missing auth, risk confirmations, or relay evidence", () => {
+    const report = evaluatePhase15MatchmakingAdmission(
+      {
+        session_type: "lootable_arena",
+        risk_tier: "high_review_required",
+        ruleset_hash: "sha256:" + "2".repeat(64),
+        player_wallet: "0x00000000000000000000000000000000000000bb",
+        wallet_auth_accepted: false,
+        risk_confirmations: ["lootable_match"],
+        preferred_regions: ["local-sim-us-west"],
+        client_authority_claim: true,
+      },
+      [
+        {
+          candidate_id: "relay-not-ready",
+          session_type: "lootable_arena",
+          risk_tier: "high_review_required",
+          ruleset_hash: "sha256:" + "2".repeat(64),
+          region: "local-sim-us-west",
+          latency_ms: 90,
+          open_slots: 0,
+          relay_ready: false,
+          replay_storage_ready: false,
+          validator_replay_ready: false,
+          capabilities: ["command_relay"],
+        },
+      ],
+      {
+        require_wallet_auth: true,
+        max_latency_ms: 180,
+        required_capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+        required_confirmations_by_risk_tier: {
+          high_review_required: ["lootable_match", "at_risk_inventory"],
+        },
+        blocked_wallets: ["0x00000000000000000000000000000000000000bb"],
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.selectedCandidateId).toBeUndefined();
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "client_authority_claimed_for_matchmaking",
+        "wallet_auth_required_for_matchmaking",
+        "wallet_blocked_from_matchmaking",
+        "risk_confirmation_missing:at_risk_inventory",
+      ]),
+    );
+    expect(report.rejectedCandidates[0]).toMatchObject({
+      candidateId: "relay-not-ready",
+      compatible: false,
+      reasonCodes: expect.arrayContaining([
+        "relay_capacity_unavailable",
+        "relay_not_ready",
+        "replay_storage_not_ready",
+        "validator_replay_not_ready",
+        "relay_capability_missing:reconnect",
+        "relay_capability_missing:replay_storage",
+        "relay_capability_missing:validator_replay_handoff",
+      ]),
+    });
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
   });
 
   it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {

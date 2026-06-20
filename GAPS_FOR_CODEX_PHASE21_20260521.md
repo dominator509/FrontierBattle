@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 15 Matchmaking Admission Hardening
+
+- Replaced the scaffold-only Phase 15 matchmaking helper with a deterministic non-canonical admission report that preserves the old session/risk/ruleset compatibility helper while enforcing wallet-auth acceptance, risk confirmations, blocked-wallet rejection, latency/region budgets, relay capacity/readiness, replay-storage readiness, validator-replay readiness, and required relay capabilities.
+- Added `phase15.matchmaking_admission_report.v1`, `computePhase15MatchmakingAdmissionReportHash`, local selected-candidate evidence, candidate rejection reason codes, and explicit `productionRelayAuthority: false` / `settlementAuthority: false` boundaries.
+- Extended Vitest plus Phase 15/21 static validation so client authority claims, missing wallet auth, missing high-risk confirmations, blocked wallets, and incomplete relay candidates fail locally before any relay/session handoff.
+- Remaining evidence gap after this pass: this is local matchmaking admission rehearsal only. Deployed relay/matchmaking services, production auth middleware, live validator replay services, production anti-cheat operation, settlement execution, and live high-risk session testing remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence API Smoke Verification
 
 - Tightened Phase 21 indexer compose-smoke and monitor expected-governance probes so a matched proposal ID is no longer enough; the probes now require representative mirrored review, appeal, consensus-tally, voter/delegation, and activation-readiness evidence fields.
