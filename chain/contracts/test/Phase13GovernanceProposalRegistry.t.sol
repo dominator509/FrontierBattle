@@ -778,6 +778,111 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
+    function testFuzzInvalidStatusTransitionDoesNotMutateLifecycleSideEffects(uint8 transitionSeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("lifecycle-side-effect-atomicity");
+        uint8 transitionKind = uint8(bound(uint256(transitionSeed), 0, 5));
+        Phase13GovernanceTypes_20260521.ProposalStatus targetStatus;
+
+        if (transitionKind == 0) {
+            targetStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked;
+        } else if (transitionKind == 1) {
+            Phase13GovernanceTypes_20260521.ProposalStatus invalidSourceStatus;
+            (invalidSourceStatus, targetStatus) = _invalidPreApprovalTransition(transitionSeed);
+            _setReviewStatus(proposalId, invalidSourceStatus);
+        } else if (transitionKind == 2) {
+            targetStatus = _preApprovalTargetStatus(transitionSeed);
+            _setPreApprovalSourceForTarget(proposalId, targetStatus);
+        } else if (transitionKind == 3) {
+            targetStatus = Phase13GovernanceTypes_20260521.ProposalStatus.Voting;
+            _advanceToReview(proposalId);
+        } else {
+            targetStatus = transitionKind == 4
+                ? Phase13GovernanceTypes_20260521.ProposalStatus.Approved
+                : Phase13GovernanceTypes_20260521.ProposalStatus.Rejected;
+            _advanceToVoting(proposalId);
+        }
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus,
+            uint64 beforeVotingStartsAt,
+            uint64 beforeVotingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 beforeTimelockEndsAt) = _statusAndTimelock(proposalId);
+        uint64 beforeAppealOpensAt = registry.proposalAppealOpensAt(proposalId);
+
+        if (transitionKind == 0) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProtectedLifecycleStatus.selector,
+                    targetStatus
+                )
+            );
+            registry.markStatus(proposalId, targetStatus, keccak256("protected-side-effect-block"));
+        } else if (transitionKind == 1) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.InvalidPreApprovalLifecycleTransition
+                        .selector,
+                    targetStatus,
+                    beforeStatus
+                )
+            );
+            registry.markStatus(proposalId, targetStatus, keccak256("invalid-side-effect-source"));
+        } else if (transitionKind == 2) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.EmptyStatusReasonHash.selector,
+                    targetStatus
+                )
+            );
+            registry.markStatus(proposalId, targetStatus, bytes32(0));
+        } else if (transitionKind == 3) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.InsufficientReviewAttestations
+                    .selector,
+                    uint64(0),
+                    registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS()
+                )
+            );
+            registry.markStatus(
+                proposalId, targetStatus, keccak256("insufficient-side-effect-review")
+            );
+        } else if (transitionKind == 4) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.VotingPeriodNotClosed.selector,
+                    uint64(block.timestamp),
+                    beforeVotingEndsAt
+                )
+            );
+            registry.markStatus(proposalId, targetStatus, keccak256("early-side-effect-vote"));
+        } else {
+            _warpToVotingClose(proposalId);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyRequiredForVotingRejection
+                    .selector
+            );
+            registry.markStatus(
+                proposalId, targetStatus, keccak256("missing-side-effect-rejection-tally")
+            );
+        }
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterStatus,
+            uint64 afterVotingStartsAt,
+            uint64 afterVotingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 afterTimelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterVotingStartsAt, beforeVotingStartsAt);
+        assertEq(afterVotingEndsAt, beforeVotingEndsAt);
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+        assertEq(registry.proposalAppealOpensAt(proposalId), beforeAppealOpensAt);
+    }
+
     function testFuzzPhase13ReviewAttestationRequiresReviewStatus(uint8 sourceStatusSeed) public {
         bytes32 proposalId = _submitProposal("review-attestation-status-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
