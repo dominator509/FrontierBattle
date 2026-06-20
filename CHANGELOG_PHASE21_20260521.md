@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Definition Registration Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage for `DefinitionRegistry.registerDefinition` event emission, deterministic definition ID return, persisted canon-record fields, approved status initialization, and timestamp/supersession initialization.
+- Extended Phase 07/21 static validation for the new positive definition-registration property markers.
+- Preserved the external boundary: production canon records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Title Creation Event/Persistence Property Coverage
 
 - Added Foundry fuzz coverage for governance title creation event emission, deterministic title ID return, persisted record fields, initial risk/active flags, and timestamp initialization.

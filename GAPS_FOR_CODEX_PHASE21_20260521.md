@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Definition Registration Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage proving `DefinitionRegistry.registerDefinition` emits both `CanonRecordRegistered` and `DefinitionRegistered`, returns the deterministic definition ID, persists canon record fields, initializes approved status/timestamps/supersession correctly, and keeps definition records under governance-only authority.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive definition-registration event/persistence property markers and canon-record field assertions.
+- Remaining evidence gap: local scaffold definition-registration property coverage only; production canon records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Title Creation Event/Persistence Property Coverage
 
 - Added Foundry fuzz coverage proving governance title creation emits `TitleCreated`, returns the deterministic title ID, persists every expected title field, initializes risk/active/timestamps correctly, and rejects any client authority over canonical ownership.

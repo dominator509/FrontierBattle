@@ -33,6 +33,21 @@ contract RegistryLifecycleTest is Test {
         address owner,
         bool transferable
     );
+    event CanonRecordRegistered(
+        bytes32 indexed recordId,
+        CanonicalTypes.ContentKind indexed kind,
+        bytes32 indexed parentId,
+        bytes32 manifestHash,
+        string contentUri,
+        uint64 schemaVersion,
+        uint64 rulesetVersion,
+        address creator
+    );
+    event DefinitionRegistered(
+        bytes32 indexed definitionId,
+        CanonicalTypes.ContentKind indexed kind,
+        bytes32 indexed scopeId
+    );
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
@@ -276,6 +291,59 @@ contract RegistryLifecycleTest is Test {
             scopeId,
             keccak256("law-manifest")
         );
+    }
+
+    function testFuzzDefinitionRegistrationEmitsAndPersistsCanonRecord(
+        uint8 contentKindSeed,
+        uint64 schemaVersion,
+        uint64 rulesetVersion
+    )
+        public
+    {
+        uint8 validKindValue = uint8(bound(uint256(contentKindSeed), 1, 30));
+        CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind(validKindValue);
+        bytes32 scopeId = keccak256(abi.encode("definition-property-scope", contentKindSeed));
+        bytes32 manifestHash = keccak256(abi.encode("definition-property-manifest", contentKindSeed));
+        string memory contentUri = "ipfs://definition-property";
+        bytes32 salt = keccak256(
+            abi.encode("definition-property-salt", contentKindSeed, schemaVersion, rulesetVersion)
+        );
+        address creator = address(this);
+        bytes32 expectedDefinitionId =
+            definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt);
+
+        vm.expectEmit(true, true, true, true, address(definitions));
+        emit CanonRecordRegistered(
+            expectedDefinitionId,
+            kind,
+            scopeId,
+            manifestHash,
+            contentUri,
+            schemaVersion,
+            rulesetVersion,
+            creator
+        );
+        vm.expectEmit(true, true, true, true, address(definitions));
+        emit DefinitionRegistered(expectedDefinitionId, kind, scopeId);
+        bytes32 definitionId = definitions.registerDefinition(
+            kind, scopeId, manifestHash, contentUri, schemaVersion, rulesetVersion, salt
+        );
+
+        CanonicalTypes.CanonRecord memory record = definitions.getCanonRecord(definitionId);
+        assertEq(definitionId, expectedDefinitionId);
+        assertTrue(definitions.recordExists(definitionId));
+        assertEq(record.recordId, expectedDefinitionId);
+        assertEq(uint256(record.kind), uint256(kind));
+        assertEq(record.parentId, scopeId);
+        assertEq(record.manifestHash, manifestHash);
+        assertEq(keccak256(bytes(record.contentUri)), keccak256(bytes(contentUri)));
+        assertEq(record.schemaVersion, schemaVersion);
+        assertEq(record.rulesetVersion, rulesetVersion);
+        assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+        assertEq(record.supersedes, bytes32(0));
+        assertEq(record.creator, creator);
+        assertEq(record.createdAt, uint64(block.timestamp));
+        assertEq(record.activatedAt, 0);
     }
 
     function testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords(uint8 invalidDefinitionKind)

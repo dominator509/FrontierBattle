@@ -1981,6 +1981,24 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle canon mutation atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzDefinitionRegistrationEmitsAndPersistsCanonRecord',
+    'CanonRecordRegistered',
+    'DefinitionRegistered',
+    'definitions.computeRecordId(kind, scopeId, manifestHash, creator, salt)',
+    'vm.expectEmit(true, true, true, true, address(definitions))',
+    'definitions.registerDefinition(',
+    'assertEq(definitionId, expectedDefinitionId)',
+    'assertTrue(definitions.recordExists(definitionId))',
+    'assertEq(record.parentId, scopeId)',
+    'assertEq(record.manifestHash, manifestHash)',
+    'assertEq(keccak256(bytes(record.contentUri)), keccak256(bytes(contentUri)))',
+    'assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved))',
+    'assertEq(record.creator, creator)',
+    'assertEq(record.activatedAt, 0)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle definition registration property test missing term: {term}'
+
+for term in [
     'testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords',
     'QuestDefinition',
     'EmptyManifestHash',
