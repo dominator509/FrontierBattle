@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Desktop Installer Smoke Evidence
+
+- Added a Phase 21 desktop installer-smoke CLI for Windows, macOS, and Linux Godot export package metadata.
+- Bound desktop artifact paths, hashes, byte sizes, executed-export flags, export-smoke flags, package kind, and metadata-only local install simulation into deterministic smoke/report hashes.
+- Added Vitest and Phase 21 static validation for passed desktop smoke, unsafe artifact blocking, CLI persistence, and external signing/notarization/real-OS-install approval boundaries.
+- Preserved the external boundary: signed installers, macOS notarization, real OS install/launch/uninstall smoke, distribution review, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Promotion Pipeline Web Smoke Generation
 
 - Extended the one-shot Godot promotion pipeline with Web HTTP smoke output flags/env fallbacks.

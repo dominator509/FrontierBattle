@@ -4782,6 +4782,22 @@ for term in [
 ]:
     assert term in platform_export_evidence, f'Phase 21 platform export evidence bundle missing term: {term}'
 
+desktop_installer_smoke = (ROOT / 'tools/release/phase21_desktop_installer_smoke_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.desktop_installer_smoke.v1',
+    'non_canonical_desktop_installer_smoke',
+    'computePhase21DesktopInstallerSmokeHash',
+    'computePhase21DesktopInstallerSmokeReportHash',
+    'metadata_only_no_os_install',
+    'desktop_installer_smoke_is_local_metadata_probe_not_os_install_notarization_or_platform_approval',
+    'real_os_install_launch_uninstall_smoke',
+    'signed_desktop_installers_real_os_smoke_and_distribution_approval_remain_external',
+]:
+    assert term in desktop_installer_smoke, f'Phase 21 desktop installer smoke missing term: {term}'
+
+package_json = (ROOT / 'package.json').read_text(encoding='utf-8')
+assert 'release:desktop-installer-smoke' in package_json, 'package.json missing desktop installer smoke script'
+
 canon_package_sign_cli = (ROOT / 'tools/release/phase21_canon_package_sign_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [
     'phase21.canon_package_sign_cli.v1',

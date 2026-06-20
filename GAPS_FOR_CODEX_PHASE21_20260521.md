@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Desktop Installer Smoke Evidence
+
+- Added `tools/release/phase21_desktop_installer_smoke_cli_20260620.ts` and `npm run release:desktop-installer-smoke` so executed Windows, macOS, and Linux Godot exports can emit deterministic local desktop package/installer-smoke evidence.
+- The report binds desktop export artifact paths, hashes, byte sizes, executed-export flags, export smoke flags, unsigned-dev profile markers, package kind, and local metadata-only install simulation into stable `smokeHash` and `reportHash` values.
+- Added Vitest coverage plus Phase 21 static validation for passed desktop package smoke, missing/unsafe desktop artifacts, CLI persistence, no canonical/settlement/release authority, and external OS install/signing/notarization/distribution approval boundaries.
+- Remaining evidence gap: this closes local desktop package metadata smoke only; signed installers, macOS notarization, real OS install/launch/uninstall smoke, distribution/store approvals, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Promotion Pipeline Web Smoke Generation
 
 - Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` with `--godot-web-smoke-out` / `GODOT_WEB_SMOKE_REPORT_OUT` so the one-shot Godot promotion pipeline can generate local Web HTTP smoke evidence before release-manifest assembly.

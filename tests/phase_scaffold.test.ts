@@ -545,6 +545,12 @@ import {
   type Phase21GodotRuntimeSnapshot,
 } from "../tools/release/phase21_godot_runtime_snapshot_cli_20260607";
 import {
+  buildPhase21DesktopInstallerSmokeReport,
+  computePhase21DesktopInstallerSmokeHash,
+  computePhase21DesktopInstallerSmokeReportHash,
+  runPhase21DesktopInstallerSmokeCli,
+} from "../tools/release/phase21_desktop_installer_smoke_cli_20260620";
+import {
   buildPhase21GodotWebExportSmokeReport,
   computePhase21GodotWebExportSmokeReportHash,
   runPhase21GodotWebExportSmokeCli,
@@ -23559,6 +23565,101 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_export_pre_export_smoke_has_blockers");
     expect(report.blockers).toContain("godot_web_evidence_report_required_for_web_target");
     expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
+  it("builds Phase 21 desktop installer smoke from executed Windows, macOS, and Linux exports", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "macos", "linux"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.desktop_installer_smoke.v1",
+      authority: "non_canonical_desktop_installer_smoke",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "passed",
+      selectedDesktopTargets: ["windows", "macos", "linux"],
+      coveredDesktopTargets: ["windows", "macos", "linux"],
+      missingDesktopTargets: [],
+      packageCount: 3,
+      blockers: [],
+    });
+    expect(report.checks).toContain("desktop_installer_selected_targets_covered");
+    expect(report.checks).toContain("desktop_installer_package_bound:windows");
+    expect(report.checks).toContain("desktop_installer_package_bound:macos");
+    expect(report.checks).toContain("desktop_installer_package_bound:linux");
+    expect(report.packages.map((entry) => entry.localInstallSimulation)).toEqual([
+      "metadata_only_no_os_install",
+      "metadata_only_no_os_install",
+      "metadata_only_no_os_install",
+    ]);
+    expect(report.externalEvidenceRequired).toContain("real_os_install_launch_uninstall_smoke");
+    expect(report.smokeHash).toBe(computePhase21DesktopInstallerSmokeHash(report));
+    expect(report.reportHash).toBe(computePhase21DesktopInstallerSmokeReportHash(report));
+    expect(
+      computePhase21DesktopInstallerSmokeReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_desktop_installer_smoke"],
+      }),
+    ).not.toBe(report.reportHash);
+  });
+
+  it("blocks Phase 21 desktop installer smoke when desktop artifacts are missing or unsafe", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "macos"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.artifacts = [
+      {
+        ...exportReport.artifacts.find((artifact) => artifact.target === "windows")!,
+        artifactPath: "tmp/frontierbattle.exe",
+        sha256: "bad-hash",
+        sizeBytes: 0,
+        executedExport: false,
+        smokeTestPassed: false,
+      },
+    ];
+
+    const report = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("desktop_installer_package_missing:macos");
+    expect(report.blockers).toContain("desktop_installer_package:windows:path_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:hash_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:size_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:export_not_executed");
+    expect(report.blockers).toContain("desktop_installer_package:windows:export_smoke_missing");
+    expect(report.reportHash).toBe(computePhase21DesktopInstallerSmokeReportHash(report));
+  });
+
+  it("runs the Phase 21 desktop installer smoke CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-desktop-installer-smoke-"));
+    try {
+      const exportReportPath = join(tempDir, "godot-export.json");
+      const outPath = join(tempDir, "desktop-installer-smoke.json");
+      const exportReport = buildPhase21GodotExportReportFixture(["windows", "linux"]) as Phase21GodotExportExecutionCliReport;
+      await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
+
+      const report = await runPhase21DesktopInstallerSmokeCli([
+        "--export-report",
+        exportReportPath,
+        "--out",
+        outPath,
+        "--pretty",
+      ]);
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.coveredDesktopTargets).toEqual(["windows", "linux"]);
+      expect(persisted).toContain("phase21.desktop_installer_smoke.v1");
+      expect(persisted).toContain("metadata_only_no_os_install");
+      expect(persisted).toContain("reportHash");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("runs the Phase 21 Godot platform export evidence CLI", async () => {
