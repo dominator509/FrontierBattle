@@ -512,6 +512,65 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
     }
 
+    function testFuzzInvalidAppealEvidenceDoesNotMutateAppealState(uint8 invalidEvidenceSeed) public {
+        bytes32 proposalId = _submitProposal("appeal-evidence-atomicity");
+        uint8 invalidEvidenceKind = uint8(bound(uint256(invalidEvidenceSeed), 0, 3));
+        if (invalidEvidenceKind != 1) {
+            registry.markStatus(
+                proposalId,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+                keccak256("appeal-atomicity-rejected")
+            );
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+
+        if (invalidEvidenceKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordAppealEvidence(
+                proposalId,
+                keccak256("atomic-unauthorized-appeal-content"),
+                keccak256("atomic-unauthorized-appeal-evidence")
+            );
+        } else if (invalidEvidenceKind == 1) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence.selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordAppealEvidence(
+                proposalId,
+                keccak256("atomic-wrong-status-appeal-content"),
+                keccak256("atomic-wrong-status-appeal-evidence")
+            );
+        } else if (invalidEvidenceKind == 2) {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector);
+            registry.recordAppealEvidence(
+                proposalId,
+                bytes32(0),
+                keccak256("atomic-empty-content-appeal-evidence")
+            );
+        } else {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealEvidenceHash.selector);
+            registry.recordAppealEvidence(
+                proposalId,
+                keccak256("atomic-empty-evidence-appeal-content"),
+                bytes32(0)
+            );
+        }
+
+        assertFalse(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealContentPackageHash(proposalId), bytes32(0));
+        assertEq(registry.proposalAppealEvidenceHash(proposalId), bytes32(0));
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
     function testFuzzPhase13AppealRecordsAndRequiresPlaceholderDelay(uint64 rejectionTimeSeed) public {
         uint64 rejectionTime = uint64(bound(uint256(rejectionTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_APPEAL_DELAY()));
         vm.warp(rejectionTime);
@@ -887,6 +946,74 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
         assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
+    }
+
+    function testFuzzInvalidReviewAttestationDoesNotMutateReviewState(uint8 invalidReviewSeed) public {
+        bytes32 proposalId = _submitProposal("review-attestation-atomicity");
+        _advanceToReview(proposalId);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 attestationHash = keccak256("atomic-review-attestation");
+        uint8 invalidReviewKind = uint8(bound(uint256(invalidReviewSeed), 0, 5));
+        address reviewer = REVIEWER_A;
+        uint8 reviewKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 reviewedContentPackageHash = contentPackageHash;
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+
+        if (invalidReviewKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        } else if (invalidReviewKind == 1) {
+            reviewer = address(0);
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttester.selector);
+        } else if (invalidReviewKind == 2) {
+            reviewer = address(0xF00D);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ReviewAttesterNotApproved.selector,
+                    reviewer
+                )
+            );
+        } else if (invalidReviewKind == 3) {
+            reviewKind = registry.REVIEW_KIND_MODERATION() + 1;
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.InvalidReviewAttestationKind.selector,
+                    reviewKind
+                )
+            );
+        } else if (invalidReviewKind == 4) {
+            attestationHash = bytes32(0);
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector);
+        } else {
+            reviewedContentPackageHash = keccak256("atomic-review-content-mismatch");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch.selector,
+                    reviewedContentPackageHash,
+                    contentPackageHash
+                )
+            );
+        }
+
+        registry.recordReviewAttestation(
+            proposalId,
+            reviewer,
+            reviewKind,
+            reviewedContentPackageHash,
+            attestationHash
+        );
+
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
+        assertFalse(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("atomic-review-attestation")));
+        assertFalse(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertFalse(registry.proposalReviewAttestationKindUsed(proposalId, registry.REVIEW_KIND_SECURITY()));
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
     function testFuzzPhase13ReviewAttestationDeduplicatesReviewKind() public {
@@ -1848,6 +1975,86 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
         assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash);
+    }
+
+    function testFuzzInvalidActivationReadinessDoesNotMutateReadinessState(uint8 invalidReadinessSeed) public {
+        bytes32 proposalId = _submitProposal("activation-readiness-atomicity");
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        uint8 invalidReadinessKind = uint8(bound(uint256(invalidReadinessSeed), 0, 4));
+        if (invalidReadinessKind != 1) {
+            _approveProposal(proposalId, "activation-readiness-atomic-approved");
+            registry.scheduleTimelock(
+                proposalId,
+                uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY()
+            );
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+
+        if (invalidReadinessKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordActivationReadiness(
+                proposalId,
+                contentPackageHash,
+                keccak256("atomic-unauthorized-schema-support"),
+                keccak256("atomic-unauthorized-indexer-client-sync")
+            );
+        } else if (invalidReadinessKind == 1) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness.selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordActivationReadiness(
+                proposalId,
+                contentPackageHash,
+                keccak256("atomic-wrong-status-schema-support"),
+                keccak256("atomic-wrong-status-indexer-client-sync")
+            );
+        } else if (invalidReadinessKind == 2) {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector);
+            registry.recordActivationReadiness(
+                proposalId,
+                contentPackageHash,
+                bytes32(0),
+                keccak256("atomic-empty-schema-indexer-client-sync")
+            );
+        } else if (invalidReadinessKind == 3) {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash.selector);
+            registry.recordActivationReadiness(
+                proposalId,
+                contentPackageHash,
+                keccak256("atomic-empty-indexer-schema-support"),
+                bytes32(0)
+            );
+        } else {
+            bytes32 wrongContentPackageHash = keccak256("atomic-wrong-readiness-content-package");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch.selector,
+                    wrongContentPackageHash,
+                    contentPackageHash
+                )
+            );
+            registry.recordActivationReadiness(
+                proposalId,
+                wrongContentPackageHash,
+                keccak256("atomic-wrong-content-schema-support"),
+                keccak256("atomic-wrong-content-indexer-client-sync")
+            );
+        }
+
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), bytes32(0));
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), bytes32(0));
+        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), bytes32(0));
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
     function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {

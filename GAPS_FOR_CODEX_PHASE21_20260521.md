@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Evidence Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid Phase 13 appeal evidence, review attestation, and activation-readiness attempts do not mutate recorded evidence flags, content/evidence hashes, review counters, or lifecycle/timelock state.
+- Extended Phase 13 and Phase 21 static validation so release checks require these evidence atomicity tests and zero-state assertions alongside the existing consensus voter-evidence atomicity coverage.
+- Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, audited Governor/Timelock design review, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Contract Access-Control Matrix Completeness Guard
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so the local contract access-control review now emits `unreviewedMutationWarnings` and blocks when a new external mutation surface is present in reviewed Solidity sources but absent from the required access-control matrix.

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Evidence Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 appeal evidence, review attestation, and activation-readiness atomicity.
+- Extended Phase 13/21 static validation for the new governance evidence zero-state assertions.
+
 ## 2026-06-20 - Contract Access-Control Matrix Completeness Guard
 
 - Hardened the contract access-control review to block new external mutation surfaces that are not represented in the required review matrix.
