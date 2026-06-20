@@ -16,13 +16,20 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     uint64 public constant BOOTSTRAP_BPS_DENOMINATOR = 10_000;
     uint64 public constant BOOTSTRAP_QUORUM_BPS = 1_000;
     uint64 public constant BOOTSTRAP_APPROVAL_THRESHOLD_BPS = 6_000;
+    uint8 public constant REVIEW_KIND_AUTOMATED_VALIDATOR = 1;
+    uint8 public constant REVIEW_KIND_SECURITY = 2;
+    uint8 public constant REVIEW_KIND_BALANCE = 3;
+    uint8 public constant REVIEW_KIND_LORE = 4;
+    uint8 public constant REVIEW_KIND_MODERATION = 5;
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
     mapping(bytes32 => uint64) public proposalAppealOpensAt;
     mapping(bytes32 => uint64) public proposalReviewAttestationCount;
+    mapping(bytes32 => uint64) public proposalReviewAttestationKindCount;
     mapping(bytes32 => mapping(bytes32 => bool)) public proposalReviewAttestationHashUsed;
     mapping(bytes32 => mapping(address => bool)) public proposalReviewAttesterUsed;
+    mapping(bytes32 => mapping(uint8 => bool)) public proposalReviewAttestationKindUsed;
     mapping(address => bool) public bootstrapReviewAttesterApproved;
     mapping(bytes32 => bytes32) public proposalConsensusTallyHash;
     mapping(bytes32 => uint256) public proposalConsensusEligibleWeight;
@@ -40,6 +47,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     event ProposalReviewAttested(
         bytes32 indexed proposalId,
         address indexed reviewer,
+        uint8 indexed reviewKind,
         uint64 attestationCount,
         bytes32 attestationHash
     );
@@ -61,8 +69,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
     error EmptyReviewAttester();
     error EmptyReviewAttestationHash();
+    error InvalidReviewAttestationKind(uint8 reviewKind);
     error DuplicateReviewAttestationHash(bytes32 attestationHash);
     error DuplicateReviewAttester(address reviewer);
+    error DuplicateReviewAttestationKind(uint8 reviewKind);
     error ReviewAttesterNotApproved(address reviewer);
     error ProposalNotInReviewForAttestation(Phase13GovernanceTypes_20260521.ProposalStatus status);
     error InsufficientReviewAttestations(uint64 attestationCount, uint64 requiredAttestationCount);
@@ -120,7 +130,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         emit BootstrapReviewAttesterSet(reviewer, approved);
     }
 
-    function recordReviewAttestation(bytes32 proposalId, address reviewer, bytes32 attestationHash)
+    function recordReviewAttestation(bytes32 proposalId, address reviewer, uint8 reviewKind, bytes32 attestationHash)
         external
         onlyGovernance
         whenNotPaused
@@ -128,6 +138,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     {
         if (reviewer == address(0)) revert EmptyReviewAttester();
         if (!bootstrapReviewAttesterApproved[reviewer]) revert ReviewAttesterNotApproved(reviewer);
+        if (!_isValidReviewKind(reviewKind)) revert InvalidReviewAttestationKind(reviewKind);
         if (attestationHash == bytes32(0)) revert EmptyReviewAttestationHash();
         Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
         if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
@@ -139,11 +150,22 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (proposalReviewAttesterUsed[proposalId][reviewer]) {
             revert DuplicateReviewAttester(reviewer);
         }
+        if (proposalReviewAttestationKindUsed[proposalId][reviewKind]) {
+            revert DuplicateReviewAttestationKind(reviewKind);
+        }
 
         proposalReviewAttestationHashUsed[proposalId][attestationHash] = true;
         proposalReviewAttesterUsed[proposalId][reviewer] = true;
+        proposalReviewAttestationKindUsed[proposalId][reviewKind] = true;
         proposalReviewAttestationCount[proposalId] += 1;
-        emit ProposalReviewAttested(proposalId, reviewer, proposalReviewAttestationCount[proposalId], attestationHash);
+        proposalReviewAttestationKindCount[proposalId] += 1;
+        emit ProposalReviewAttested(
+            proposalId,
+            reviewer,
+            reviewKind,
+            proposalReviewAttestationCount[proposalId],
+            attestationHash
+        );
     }
 
     function recordConsensusTally(
@@ -460,6 +482,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         proposals[proposalId].timelockEndsAt = timelockEndsAt;
         emit ProposalStatusChanged(proposalId, oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked, bytes32(0));
         emit ProposalTimelockScheduled(proposalId, timelockEndsAt);
+    }
+
+    function _isValidReviewKind(uint8 reviewKind) internal pure returns (bool) {
+        return reviewKind >= REVIEW_KIND_AUTOMATED_VALIDATOR && reviewKind <= REVIEW_KIND_MODERATION;
     }
 
     function activate(bytes32 proposalId) external onlyGovernance whenNotPaused onlyExisting(proposalId) {

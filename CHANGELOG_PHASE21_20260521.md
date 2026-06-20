@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-19 - Phase 13 Review Domain Diversity
+
+- Added local bootstrap review-domain IDs for validator, security, balance, lore, and moderation attestations.
+- Required review attestations to use valid, per-proposal unique review domains so two attestations from the same domain cannot satisfy the bootstrap review minimum.
+
 ## 2026-06-19 - Phase 13 Review Attester Allowlist
 
 - Added a local bootstrap allowlist for Phase 13 review attesters controlled by governance.

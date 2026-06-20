@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Domain Diversity
+
+- Added local bootstrap review-domain IDs for automated validator, security, balance, lore, and moderation review attestations in `Phase13GovernanceProposalRegistry_20260521`.
+- Hardened `recordReviewAttestation` so each review attestation must use a valid review domain and each proposal can only count a review domain once, preventing two approved reviewers in the same domain from satisfying the minimum review gate.
+- Added `proposalReviewAttestationKindCount`, `proposalReviewAttestationKindUsed`, `InvalidReviewAttestationKind`, and `DuplicateReviewAttestationKind`, with Foundry coverage and Phase 13/21 validators proving invalid and duplicate review domains fail without inflating review counts while distinct domains still satisfy the bootstrap minimum.
+- Remaining evidence gap after this pass: this hardens local bootstrap review-domain diversity only. Real curator role assignment, reviewer credentialing, identity proofing, full report coverage for every canonical requirement, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-19 Phase 13 Review Attester Allowlist
 
 - Added local bootstrap reviewer authorization to `Phase13GovernanceProposalRegistry_20260521`: governance can set `bootstrapReviewAttesterApproved`, and `recordReviewAttestation` rejects reviewers that are not approved.
