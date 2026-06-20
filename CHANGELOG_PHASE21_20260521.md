@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Lifecycle Access-Control Guard Review
+
+- Expanded the contract access-control source review to require Phase 13 proposal submission, status, timelock, and activation lifecycle body guards.
+- Added Vitest and Phase 21 static validation for tampered Phase 13 lifecycle guard drift.
+
 ## 2026-06-20 - Phase 21 Operator Metadata Access-Control Guard Review
 
 - Expanded the contract access-control source review to require proposal-status, validator/operator, and title-metadata body guards.

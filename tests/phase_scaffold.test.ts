@@ -26453,21 +26453,94 @@ export_path="../../../../build/exports/production/index.html"
           contractName: "Phase13GovernanceProposalRegistry_20260521",
           functionName: "submitProposal",
           expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "proposalId == bytes32(0)",
+            "contentPackageHash == bytes32(0)",
+            "validationReportHash == bytes32(0)",
+            "riskReportHash == bytes32(0)",
+            "rolloutPlanHash == bytes32(0)",
+            "rollbackPlanHash == bytes32(0)",
+            "contentPackageProposalId[contentPackageHash] != bytes32(0)",
+            "supersedesProposalId == proposalId",
+            "kind != Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession",
+            "!exists[supersedesProposalId]",
+            "require(!exists[proposalId], \"PHASE13_DUPLICATE_PROPOSAL\")",
+          ],
           observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposalId_bytes32_0",
+            "body_guard_present:contentPackageHash_bytes32_0",
+            "body_guard_present:contentPackageProposalId_contentPackageHash_!_bytes32_0",
+            "body_guard_present:require_!exists_proposalId_PHASE13_DUPLICATE_PROPOSAL",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "markStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: [
+            "newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Draft",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Submitted",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Validated",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Review",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Voting",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Rejected",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active",
+            "reasonHash == bytes32(0)",
+            "proposalReviewAttestationCount[proposalId] < BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            "block.timestamp < proposals[proposalId].votingEndsAt",
+            "block.timestamp < proposalAppealOpensAt[proposalId]",
+            "!proposalAppealEvidenceRecorded[proposalId]",
+            "proposalConsensusTallyPassed[proposalId]",
+            "proposalConsensusTallyHash[proposalId] == bytes32(0)",
+            "!proposalConsensusTallyPassed[proposalId]",
+          ],
+          observedModifiers: ["onlyGovernance", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:newStatus_Phase13GovernanceTypes_20260521_ProposalStatus_Draft",
+            "body_guard_present:proposalReviewAttestationCount_proposalId_BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            "body_guard_present:proposalConsensusTallyHash_proposalId_bytes32_0",
+            "body_guard_present:!proposalConsensusTallyPassed_proposalId",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
           contractName: "Phase13GovernanceProposalRegistry_20260521",
           functionName: "scheduleTimelock",
           expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Approved",
+            "timelockEndsAt <= currentTimestamp",
+            "timelockDelay < BOOTSTRAP_MIN_TIMELOCK_DELAY",
+          ],
           observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposals_proposalId_status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Approved",
+            "body_guard_present:timelockEndsAt_currentTimestamp",
+            "body_guard_present:timelockDelay_BOOTSTRAP_MIN_TIMELOCK_DELAY",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
           contractName: "Phase13GovernanceProposalRegistry_20260521",
           functionName: "activate",
           expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked",
+            "timelockEndsAt == 0",
+            "block.timestamp < timelockEndsAt",
+            "!proposalActivationReadinessRecorded[proposalId]",
+            "supersedesProposalId != bytes32(0)",
+            "supersededStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active",
+          ],
           observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposals_proposalId_status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Timelocked",
+            "body_guard_present:timelockEndsAt_0",
+            "body_guard_present:!proposalActivationReadinessRecorded_proposalId",
+            "body_guard_present:supersededStatus_!_Phase13GovernanceTypes_20260521_ProposalStatus_Active",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26641,6 +26714,38 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "GovernanceProposalRegistry.createProposal:body_guard_missing:votingStartsAt_votingEndsAt",
         "GovernanceProposalRegistry.castSignalVote:body_guard_missing:weight_0",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Phase 13 lifecycle guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text
+            .replace("if (contentPackageHash == bytes32(0)) revert EmptyContentPackageHash();", "")
+            .replace(
+              "                && proposalReviewAttestationCount[proposalId] < BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+              "                && proposalReviewAttestationCount[proposalId] <= BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            )
+            .replace("        if (timelockDelay < BOOTSTRAP_MIN_TIMELOCK_DELAY) {", "        if (timelockDelay <= BOOTSTRAP_MIN_TIMELOCK_DELAY) {")
+            .replace("        if (!proposalActivationReadinessRecorded[proposalId]) revert ActivationReadinessNotRecorded();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(4);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "Phase13GovernanceProposalRegistry_20260521.submitProposal:body_guard_missing:contentPackageHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.markStatus:body_guard_missing:proposalReviewAttestationCount_proposalId_BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+        "Phase13GovernanceProposalRegistry_20260521.scheduleTimelock:body_guard_missing:timelockDelay_BOOTSTRAP_MIN_TIMELOCK_DELAY",
+        "Phase13GovernanceProposalRegistry_20260521.activate:body_guard_missing:!proposalActivationReadinessRecorded_proposalId",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
