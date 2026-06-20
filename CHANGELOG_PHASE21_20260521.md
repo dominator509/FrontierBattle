@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Failed Consensus Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage for failed Phase 13 consensus appeal lifecycle event emission and persisted rejection/appeal evidence.
+- Extended Phase 13/21 static validation for the new failed-consensus appeal event/state property markers.
+
 ## 2026-06-20 - Phase 13 Successful Lifecycle Event/State Property Coverage
 
 - Added Foundry fuzz coverage for successful Phase 13 proposal lifecycle event emission and persisted evidence from review through activation.

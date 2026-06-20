@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Failed Consensus Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving a failed Phase 13 consensus path emits and persists voter/delegation evidence, failed consensus tally weights, rejection status, appeal-opening delay, appeal evidence, and final appealed status.
+- Extended Phase 13 and Phase 21 static validation so release checks require the failed-consensus appeal lifecycle test, appeal evidence event marker, failed tally marker, rejected tally-weight assertion, appeal evidence persistence assertion, and appealed-status assertion.
+- Remaining evidence gap after this pass: this is local bootstrap governance appeal/rejection property coverage only. Formal external audit, audited Governor/Timelock design review, production voter/reviewer identity proof, production appeal policy, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Successful Lifecycle Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving a successful Phase 13 proposal lifecycle emits and persists the expected status, review attestation, voter/delegation evidence, consensus tally, timelock, activation-readiness, and activation evidence from `Submitted` through `Active`.

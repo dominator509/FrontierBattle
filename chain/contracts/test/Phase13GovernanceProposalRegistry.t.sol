@@ -21,6 +21,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
         bytes32 reasonHash
     );
+    event ProposalAppealEvidenceRecorded(
+        bytes32 indexed proposalId,
+        bytes32 appealContentPackageHash,
+        bytes32 appealEvidenceHash
+    );
     event ProposalReviewAttested(
         bytes32 indexed proposalId,
         address indexed reviewer,
@@ -604,6 +609,98 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             _statusAndTimelock(proposalId);
         assertEq(uint256(afterStatus), uint256(beforeStatus));
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
+    function testFuzzPhase13FailedConsensusAppealLifecycleEmitsAndPersistsEvidence(
+        uint64 startTimeSeed
+    )
+        public
+    {
+        uint64 startTime = uint64(
+            bound(
+                uint256(startTimeSeed),
+                1,
+                type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD()
+                    - registry.BOOTSTRAP_APPEAL_DELAY()
+            )
+        );
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("failed-consensus-appeal-events");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+
+        bytes32 eligibleVoterRootHash = keccak256("failed-appeal-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("failed-appeal-vote-weights");
+        bytes32 delegationRootHash = keccak256("failed-appeal-delegations");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusVoterEvidenceRecorded(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+        registry.recordConsensusVoterEvidence(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+
+        bytes32 failedTallyHash = keccak256("failed-appeal-consensus-tally");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusTallyRecorded(proposalId, 100, 59, 41, 0, failedTallyHash);
+        registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, failedTallyHash);
+
+        bytes32 rejectionReason = keccak256("failed-appeal-rejected");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            rejectionReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, rejectionReason
+        );
+
+        uint64 appealOpensAt = registry.proposalAppealOpensAt(proposalId);
+        assertEq(appealOpensAt, votingEndsAt + registry.BOOTSTRAP_APPEAL_DELAY());
+        assertEq(registry.proposalConsensusTallyHash(proposalId), failedTallyHash);
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 59);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 41);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+
+        bytes32 appealContentPackageHash = keccak256("failed-appeal-content-package");
+        bytes32 appealEvidenceHash = keccak256("failed-appeal-evidence-report");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalAppealEvidenceRecorded(
+            proposalId, appealContentPackageHash, appealEvidenceHash
+        );
+        registry.recordAppealEvidence(proposalId, appealContentPackageHash, appealEvidenceHash);
+
+        assertTrue(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealContentPackageHash(proposalId), appealContentPackageHash);
+        assertEq(registry.proposalAppealEvidenceHash(proposalId), appealEvidenceHash);
+
+        vm.warp(appealOpensAt);
+        bytes32 appealReason = keccak256("failed-appeal-accepted");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            appealReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Appealed, appealReason
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus, uint64 timelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(appealedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed)
+        );
+        assertEq(timelockEndsAt, 0);
     }
 
     function testFuzzPhase13AppealRequiresRejectedProposal(uint8 sourceStatusSeed) public {
