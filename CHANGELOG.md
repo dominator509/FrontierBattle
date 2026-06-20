@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Governance Evidence Access-Control Guard Review
+
+- Expanded the contract access-control source review from 31 to 38 required cases by adding Phase 13 governance evidence mutation surfaces.
+- Added Vitest and Phase 21 static validation for tampered review, appeal, consensus, and activation-readiness guard drift.
+
 ## 2026-06-20 - Phase 13 Lifecycle Access-Control Guard Review
 
 - Expanded the contract access-control source review to require Phase 13 proposal submission, status, timelock, and activation lifecycle body guards.

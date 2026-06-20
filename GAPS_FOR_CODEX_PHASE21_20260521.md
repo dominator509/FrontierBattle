@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence Access-Control Guard Review
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so Phase 13 governance evidence writes now require source-reviewed guard coverage for review-attester allowlisting, appeal evidence, review attestations, consensus voter evidence, consensus pass/fail tallies, and activation-readiness evidence.
+- Added Vitest coverage proving the access-control review blocks tampered evidence guard drift across each newly covered Phase 13 governance evidence mutation surface.
+- Extended Phase 21 static validation so release checks require the new Phase 13 governance-evidence access-control categories, functions, and body-guard markers.
+- Remaining evidence gap after this pass: this is local Solidity source review coverage only. Formal external audit, audited Governor/Timelock design review, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Lifecycle Access-Control Guard Review
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `Phase13GovernanceProposalRegistry_20260521.submitProposal`, `markStatus`, `scheduleTimelock`, and `activate` now require source-reviewed body guards for empty proposal/evidence hashes, duplicate content-package submissions, supersession validity, protected lifecycle transitions, review/tally/appeal prerequisites, timelock delay, activation readiness, and active-only supersession.

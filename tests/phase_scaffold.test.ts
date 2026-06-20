@@ -26196,8 +26196,8 @@ export_path="../../../../build/exports/production/index.html"
       auditAuthority: false,
       releaseApprovalAuthority: false,
       status: "ready_for_external_access_control_review",
-      reviewedCaseCount: 31,
-      passedCaseCount: 31,
+      reviewedCaseCount: 38,
+      passedCaseCount: 38,
       failedCaseCount: 0,
       unguardedMutationWarnings: [],
       blockers: [],
@@ -26507,6 +26507,77 @@ export_path="../../../../build/exports/production/index.html"
         }),
         expect.objectContaining({
           contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "setBootstrapReviewAttester",
+          expectedModifiers: ["onlyGovernance"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:reviewer_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordAppealEvidence",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Rejected",
+            "body_guard_present:appealEvidenceHash_bytes32_0",
+            "body_guard_present:proposalAppealEvidenceRecorded_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordReviewAttestation",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:reviewer_address_0",
+            "body_guard_present:!bootstrapReviewAttesterApproved_reviewer",
+            "body_guard_present:!_isValidReviewKind_reviewKind",
+            "body_guard_present:proposalReviewAttestationHashUsed_proposalId_attestationHash",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusVoterEvidence",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Voting",
+            "body_guard_present:currentTimestamp_votingEndsAt",
+            "body_guard_present:delegationRootHash_bytes32_0",
+            "body_guard_present:proposalConsensusVoterEvidenceRecorded_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusTally",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:tallyHash_bytes32_0",
+            "body_guard_present:!proposalConsensusVoterEvidenceRecorded_proposalId",
+            "body_guard_present:participationWeight_requiredParticipationWeight",
+            "body_guard_present:yesWeight_requiredYesWeight",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusRejectionTally",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:tallyHash_bytes32_0",
+            "body_guard_present:participationWeight_eligibleWeight",
+            "body_guard_present:participationWeight_requiredParticipationWeight_yesWeight_requiredYesWeight",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
           functionName: "scheduleTimelock",
           expectedModifiers: ["onlyGovernance", "whenNotPaused"],
           expectedBodyGuards: [
@@ -26540,6 +26611,19 @@ export_path="../../../../build/exports/production/index.html"
             "body_guard_present:timelockEndsAt_0",
             "body_guard_present:!proposalActivationReadinessRecorded_proposalId",
             "body_guard_present:supersededStatus_!_Phase13GovernanceTypes_20260521_ProposalStatus_Active",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordActivationReadiness",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Timelocked",
+            "body_guard_present:schemaSupportHash_bytes32_0",
+            "body_guard_present:indexerClientSyncHash_bytes32_0",
+            "body_guard_present:readinessContentPackageHash_!_proposalContentPackageHash",
           ]),
           status: "passed",
         }),
@@ -26746,6 +26830,44 @@ export_path="../../../../build/exports/production/index.html"
         "Phase13GovernanceProposalRegistry_20260521.markStatus:body_guard_missing:proposalReviewAttestationCount_proposalId_BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
         "Phase13GovernanceProposalRegistry_20260521.scheduleTimelock:body_guard_missing:timelockDelay_BOOTSTRAP_MIN_TIMELOCK_DELAY",
         "Phase13GovernanceProposalRegistry_20260521.activate:body_guard_missing:!proposalActivationReadinessRecorded_proposalId",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Phase 13 evidence guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text
+            .replace("        if (reviewer == address(0)) revert EmptyReviewAttester();\n        bootstrapReviewAttesterApproved[reviewer] = approved;", "        bootstrapReviewAttesterApproved[reviewer] = approved;")
+            .replace("        if (appealEvidenceHash == bytes32(0)) revert EmptyAppealEvidenceHash();", "")
+            .replace("        if (!_isValidReviewKind(reviewKind)) revert InvalidReviewAttestationKind(reviewKind);", "")
+            .replace("        if (delegationRootHash == bytes32(0)) revert EmptyConsensusDelegationRootHash();", "")
+            .replace("        if (participationWeight < requiredParticipationWeight) {", "        if (participationWeight <= requiredParticipationWeight) {")
+            .replace(
+              "        if (participationWeight >= requiredParticipationWeight && yesWeight >= requiredYesWeight) {",
+              "        if (participationWeight > requiredParticipationWeight && yesWeight > requiredYesWeight) {",
+            )
+            .replace("        if (indexerClientSyncHash == bytes32(0)) revert EmptyActivationIndexerClientSyncHash();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(7);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "Phase13GovernanceProposalRegistry_20260521.setBootstrapReviewAttester:body_guard_missing:reviewer_address_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordAppealEvidence:body_guard_missing:appealEvidenceHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation:body_guard_missing:!_isValidReviewKind_reviewKind",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusVoterEvidence:body_guard_missing:delegationRootHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusTally:body_guard_missing:participationWeight_requiredParticipationWeight",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusRejectionTally:body_guard_missing:participationWeight_requiredParticipationWeight_yesWeight_requiredYesWeight",
+        "Phase13GovernanceProposalRegistry_20260521.recordActivationReadiness:body_guard_missing:indexerClientSyncHash_bytes32_0",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
