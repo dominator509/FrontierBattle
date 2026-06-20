@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Overloaded Mutation Surface Access-Review Completeness
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so duplicate mutating function names in the same Solidity source are reported as `duplicateMutationSurfaceWarnings` and block local access-control readiness.
+- The local access-control review now prevents a same-name overload from inheriting an already reviewed mutation surface such as `UniverseAccess.sol:setGuardian` without explicit review.
+- Added Vitest coverage proving an injected privileged `setGuardian(address,bytes32)` overload blocks via `duplicate_mutation_surface_names_detected` even though it is not otherwise unreviewed or unguarded, and extended Phase 07/21 static validation so release checks require the duplicate-surface markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Fallback/Receive Entrypoint Access-Review Completeness
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so Solidity `receive()` and `fallback()` entrypoints are scanned alongside named functions.

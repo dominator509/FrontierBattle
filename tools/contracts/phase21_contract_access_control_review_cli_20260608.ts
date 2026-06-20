@@ -707,6 +707,7 @@ export interface Phase21ContractAccessControlReviewReport {
   cases: Phase21ContractAccessControlCaseReport[];
   modifierCases: Phase21ContractAccessControlModifierCaseReport[];
   constructorCases: Phase21ContractAccessControlConstructorCaseReport[];
+  duplicateMutationSurfaceWarnings: string[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
   unreviewedModifierWarnings: string[];
@@ -859,6 +860,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
   const unguardedMutationWarnings: string[] = [];
   const unreviewedMutationWarnings: string[] = [];
   const unreviewedModifierWarnings: string[] = [];
+  const mutationSurfaceCounts = new Map<string, number>();
   const requiredMutationSurfaces = new Set(
     REQUIRED_ACCESS_CASES.map((item) => mutationSurfaceKey(item.sourcePath, item.functionName)),
   );
@@ -876,6 +878,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
       if (looksLikeReadOnlyFunction(fn.signature)) continue;
       if (looksLikePureUtility(fn.functionName, fn.signature, fn.body, stateVariableNames)) continue;
       const surfaceKey = mutationSurfaceKey(sourcePath, fn.functionName);
+      mutationSurfaceCounts.set(surfaceKey, (mutationSurfaceCounts.get(surfaceKey) ?? 0) + 1);
       const isRequiredMutationSurface = requiredMutationSurfaces.has(surfaceKey);
       if (
         !isRequiredMutationSurface
@@ -890,6 +893,9 @@ export async function buildPhase21ContractAccessControlReviewReport(
       unguardedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
     }
   }
+  const duplicateMutationSurfaceWarnings = [...mutationSurfaceCounts.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([surfaceKey]) => surfaceKey);
 
   blockers.push(...cases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.${item.functionName}:${blocker}`)));
   blockers.push(
@@ -912,6 +918,8 @@ export async function buildPhase21ContractAccessControlReviewReport(
   if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
   if (modifierCases.every((item) => item.status === "passed")) checks.push("all_required_modifier_guards_present");
   if (constructorCases.every((item) => item.status === "passed")) checks.push("all_required_constructor_guards_present");
+  if (duplicateMutationSurfaceWarnings.length === 0) checks.push("no_duplicate_mutating_function_names_detected");
+  else blockers.push("duplicate_mutation_surface_names_detected");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
   if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
@@ -945,6 +953,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     cases,
     modifierCases,
     constructorCases,
+    duplicateMutationSurfaceWarnings,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
     unreviewedModifierWarnings,

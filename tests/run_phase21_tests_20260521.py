@@ -1235,6 +1235,9 @@ for term in [
     'looksLikeInternalMutationHelper',
     'looksLikeInternalOrPrivate',
     'hasStateVariableWrite',
+    'duplicateMutationSurfaceWarnings',
+    'no_duplicate_mutating_function_names_detected',
+    'duplicate_mutation_surface_names_detected',
     'nextSettlementOperator == address(0)',
     'owner == address(0)',
     'kind == CanonicalTypes.TitleKind.Unknown',
@@ -1267,6 +1270,9 @@ for term in [
     'fallback() external payable',
     'UniverseAccess.sol:receive',
     'UniverseAccess.sol:fallback',
+    'setGuardian(address newGuardian, bytes32 reviewHash)',
+    'UniverseAccess.sol:setGuardian',
+    'duplicate_mutation_surface_names_detected',
 ]:
     assert term in phase_scaffold_tests, f'phase scaffold missing internal mutation access-review term: {term}'
 

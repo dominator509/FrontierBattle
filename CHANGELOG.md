@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Overloaded Mutation Surface Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to block duplicate mutating function names in the same Solidity source.
+- Added Vitest drift coverage proving a privileged same-name `setGuardian` overload cannot inherit an already reviewed access-control surface.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Fallback/Receive Entrypoint Access-Review Completeness
 
 - Hardened the Phase 21 contract access-control review to scan Solidity `receive()` and `fallback()` entrypoints alongside named functions.
