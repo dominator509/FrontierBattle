@@ -2,7 +2,7 @@
   "schema_version": "phase17_20260521",
   "content_pack_id": "dev-local-content-pack-phase17",
   "content_pack_version": "0.0.1-dev",
-  "creator_id": "dev_creator_identity_placeholder",
+  "creator_id": "dev_creator_identity_local_phase17_20260521",
   "content_mode": "local_playtest_mod",
   "required_engine_version": "godot_4",
   "required_protocol_version": "phase17_dev",

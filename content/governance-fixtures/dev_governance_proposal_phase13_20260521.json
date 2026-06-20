@@ -5,14 +5,14 @@
   "title": "Echo Vale Dev Region Expansion",
   "summary": "Development fixture for a non-canonical region expansion proposal that demonstrates validation, risk disclosure, rollout, and rollback metadata.",
   "proposer_wallet": "0x0000000000000000000000000000000000000000",
-  "proposer_reputation_ref": "dev-reputation-placeholder",
+  "proposer_reputation_ref": "dev_reputation_local_review_ref_phase13_20260521",
   "target_scope": {
     "universe": "abandonware_resurrection_universe_dev",
     "sector": "dev_sector",
     "world": "dev_world",
     "region": "echo_vale"
   },
-  "content_package_hash": "sha256:49c4a1b7f25dde9c12bb1fcd1b8ad0a1fe456f73557b371ae29dc421d34974e2",
+  "content_package_hash": "sha256:dfeea55315e92b514b7222ece029b15c98d8b2ed2de6f9f7a1682d44ff41e59c",
   "manifest_hashes": [
     "sha256:ae192abd3660074f016d8e7753c6680e2c79ae921a5a7d7f2f3190a9b91e7af9",
     "sha256:a61b332595b4ce97cb036f89f5c888734b0a28d6dfce9092cb2214b816a1ac38"

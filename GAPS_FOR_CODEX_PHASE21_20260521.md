@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Reviewed Dev Fixture Identity/Asset Cleanup
+
+- Replaced remaining literal placeholder identity and asset references in active Phase 06/09/12/13/16/17 dev fixtures with deterministic local reviewed IDs, including the canon package description, GUI icon asset refs, expansion creator ref, governance proposer reputation ref, hosting public/privacy/moderation refs, and creator/editor fixture IDs.
+- Updated the Phase 06 canon package hash and Phase 09 GUI manifest self-hash after fixture changes, then extended Phase 06/09/12/13/16/17 and Phase 21 static validators so release checks reject placeholder refs returning in those active fixture surfaces.
+- Remaining evidence gap: local reviewed dev fixture references only; real creator identities, host public keys, privacy/moderation contacts, proposer reputation services, production asset review, legal/privacy approval, and platform approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Validated Review Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 validated-to-review transition emits `ProposalStatusChanged` from `Validated` to `Review`, preserves content-package and validation/risk/rollout/rollback hashes, leaves review-attestation/voting/timelock/consensus/activation/appeal state unset, and changes the lifecycle record hash through the explicit review transition.

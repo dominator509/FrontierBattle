@@ -122,6 +122,8 @@ for placeholder_hash in [
     "sha256:" + "f" * 64,
 ]:
     assert placeholder_hash not in json.dumps(fixture), f"Phase 13 proposal fixture retains placeholder hash {placeholder_hash}"
+assert "placeholder" not in fixture.get("proposer_reputation_ref", "").lower(), "Phase 13 proposal fixture retains placeholder proposer reputation ref"
+assert fixture.get("proposer_reputation_ref") == "dev_reputation_local_review_ref_phase13_20260521"
 
 cli = (ROOT / "tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts").read_text(encoding="utf-8")
 for phrase in [

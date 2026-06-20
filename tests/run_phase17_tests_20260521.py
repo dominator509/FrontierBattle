@@ -237,6 +237,10 @@ for phrase in [
     "clientCanActivateCanon",
 ]:
     assert phrase in editor_fixture_library, f"editor fixture library missing {phrase}"
+editor_fixture_library_json = json.loads(editor_fixture_library)
+for project_fixture in editor_fixture_library_json.get("projectFixtures", []):
+    assert "placeholder" not in project_fixture.get("creatorId", "").lower(), "editor fixture library retains placeholder creatorId"
+    assert project_fixture.get("creatorId") == "dev_creator_identity_local_phase17_20260521"
 editor_fixture_tool = (ROOT / "tools/editor/phase17_editor_fixture_library_20260606.ts").read_text(encoding="utf-8")
 for phrase in [
     "phase17.editor_fixture_library_check.v1",
@@ -285,6 +289,8 @@ assert pack_fixture["canon_status"] == "local"
 assert pack_fixture["declares_no_canonical_effect"] is True
 assert any("NON-CANONICAL" in warning for warning in pack_fixture["warnings"])
 assert report_fixture["canonical_activation_allowed"] is False
+assert "placeholder" not in pack_fixture["creator_id"].lower(), "Phase 17 editor content pack fixture retains placeholder creator_id"
+assert pack_fixture["creator_id"] == "dev_creator_identity_local_phase17_20260521"
 for placeholder_hash in [
     "sha256:" + "7" * 64,
     "sha256:" + "8" * 64,

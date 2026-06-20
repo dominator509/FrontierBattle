@@ -26,6 +26,7 @@ package_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
 
 assert manifest["canon_status"] == "draft_local"
 assert manifest["package_sha256"] == package_hash
+assert "placeholder" not in package.get("description", "").lower()
 expected_species_ids = {
     "human_terran",
     "grey_alien",

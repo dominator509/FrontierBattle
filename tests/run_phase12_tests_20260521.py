@@ -54,6 +54,10 @@ spec = (ROOT / f"LARGE_WORLD_MAP_SYSTEM_PHASE12_{VER}.md").read_text(encoding="u
 for phrase in ["client cache is never canonical authority", "Encounter anchors do not mint loot or XP", "No legacy maps"]:
     assert phrase in spec, f"Large world spec missing authority/clean-room phrase: {phrase}"
 
+expansion_proposal = json.loads((ROOT / f"content/world-fixtures/dev_expansion_proposal_phase12_{VER}.json").read_text(encoding="utf-8"))
+assert "placeholder" not in expansion_proposal.get("creator", "").lower(), "Phase 12 expansion proposal creator still uses placeholder identity"
+assert expansion_proposal.get("creator") == "dev_creator_wallet_local_phase12_20260521"
+
 world_map_view = (ROOT / "apps/godot-client/project/src/world/phase12_world_map_view_20260527.gd").read_text(encoding="utf-8")
 for marker in [
     "verify_content_addressed_asset_package",

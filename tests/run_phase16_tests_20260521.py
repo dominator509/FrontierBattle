@@ -89,6 +89,11 @@ assert host_fixture["canonical_authority"] is False
 assert host_fixture["migration_supported"] is True
 assert "high_risk_with_review" in host_fixture["supported_risk_tiers"]
 assert checkpoint_fixture["evidence_only"] is True and checkpoint_fixture["settlement_requires_validation"] is True
+for field in ["host_public_key", "privacy_policy_ref", "moderation_contact_ref"]:
+    assert "placeholder" not in host_fixture[field].lower(), f"Phase 16 host fixture retains placeholder {field}"
+assert host_fixture["host_public_key"] == "dev_host_public_key_local_phase16_20260521"
+assert host_fixture["privacy_policy_ref"] == "dev_privacy_policy_local_phase16_20260521"
+assert host_fixture["moderation_contact_ref"] == "dev_moderation_contact_local_phase16_20260521"
 for stale_hash in [
     "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "sha256:2222222222222222222222222222222222222222222222222222222222222222",

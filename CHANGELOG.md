@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Reviewed Dev Fixture Identity/Asset Cleanup
+
+- Replaced active dev fixture placeholder identity/asset refs with deterministic local reviewed IDs across Phase 06, 09, 12, 13, 16, and 17 content fixtures.
+- Updated the Phase 06 canon package hash and Phase 09 GUI manifest self-hash, and extended phase validators plus Phase 21 validation to reject placeholder refs returning in those active fixture surfaces.
+- Preserved the external boundary: real creator identities, host public keys, privacy/moderation contacts, proposer reputation services, production asset review, legal/privacy approval, and platform approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Validated Review Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 validated-to-review event emission, validation evidence preservation, zero review-attestation/voting/timelock/consensus/activation/appeal side effects, appeal-window preservation, and lifecycle record-hash mutation.

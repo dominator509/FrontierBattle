@@ -311,6 +311,29 @@ for placeholder_hash in [
 ]:
     assert placeholder_hash not in phase13_proposal_fixture, f'Phase 13 proposal fixture retains placeholder hash {placeholder_hash}'
 
+phase21_reviewed_dev_fixture_refs = [
+    ('content/canon-packages/dev/dev_seed_universe_package.json', ['Original Phase 06 development canon package']),
+    ('content/gui-manifests/dev_gui_manifest_phase09_20260521.json', [
+        'cid://dev/native-icon-sync-phase09-20260521',
+        'cid://dev/native-icon-danger-phase09-20260521',
+        'cid://dev/native-icon-update-phase09-20260521',
+    ]),
+    ('content/world-fixtures/dev_expansion_proposal_phase12_20260521.json', ['dev_creator_wallet_local_phase12_20260521']),
+    ('content/governance-fixtures/dev_governance_proposal_phase13_20260521.json', ['dev_reputation_local_review_ref_phase13_20260521']),
+    ('content/hosting-fixtures/dev_host_node_manifest_phase16_20260521.json', [
+        'dev_host_public_key_local_phase16_20260521',
+        'dev_privacy_policy_local_phase16_20260521',
+        'dev_moderation_contact_local_phase16_20260521',
+    ]),
+    ('content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json', ['dev_creator_identity_local_phase17_20260521']),
+    ('content/mod-fixtures/phase17_editor_fixture_library_20260606.json', ['dev_creator_identity_local_phase17_20260521']),
+]
+for rel, required_refs in phase21_reviewed_dev_fixture_refs:
+    fixture_text = (ROOT / rel).read_text(encoding='utf-8')
+    assert 'placeholder' not in fixture_text.lower(), f'{rel} retains placeholder fixture identity or asset ref'
+    for required_ref in required_refs:
+        assert required_ref in fixture_text, f'{rel} missing reviewed dev fixture ref: {required_ref}'
+
 phase13_proposal_cli = (ROOT / 'tools/proposal-builder/phase13_governance_proposal_cli_20260606.ts').read_text(encoding='utf-8')
 for term in [
     'phase13.governance_proposal_cli.v1',

@@ -21,10 +21,10 @@
     {
       "projectId": "phase17-local-editor-project",
       "displayName": "Local Editor Fixture Project",
-      "creatorId": "dev_creator_identity_placeholder",
+      "creatorId": "dev_creator_identity_local_phase17_20260521",
       "expectedCanonStatus": "draft",
       "expectedWarning": "LOCAL_OR_DRAFT_CONTENT_HAS_NO_CANONICAL_EFFECT",
-      "fixtureHash": "sha256:ac23cad583ceba4569a5413dd93c9c60f13c424eea2763648f8f029e2bade7d5"
+      "fixtureHash": "sha256:7aa6e548518a4349732bdeceb078ace41c0da3f8647ad2a2e4b12c665fc604d1"
     }
   ],
   "mapDrafts": [
