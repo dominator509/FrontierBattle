@@ -170,6 +170,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         uint64 timelockEndsAt = uint64(block.timestamp)
             + uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         registry.scheduleTimelock(replacementProposalId, timelockEndsAt);
+        _recordActivationReadiness(replacementProposalId, "inactive-target-replacement-readiness");
         vm.warp(timelockEndsAt);
 
         vm.expectRevert(
@@ -203,6 +204,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             uint64(bound(uint256(replacementDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         uint64 replacementTimelockEndsAt = uint64(block.timestamp) + replacementDelay;
         registry.scheduleTimelock(replacementProposalId, replacementTimelockEndsAt);
+        _recordActivationReadiness(replacementProposalId, "active-target-replacement-readiness");
         vm.warp(replacementTimelockEndsAt);
 
         vm.recordLogs();
@@ -293,6 +295,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(proposalId);
 
         vm.warp(timelockEndsAt);
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ActivationReadinessNotRecorded.selector);
+        registry.activate(proposalId);
+
+        _recordActivationReadiness(proposalId, "timelock-expiry-readiness");
         registry.activate(proposalId);
 
         (Phase13GovernanceTypes_20260521.ProposalStatus status, uint64 storedTimelockEndsAt) =
@@ -1445,6 +1451,98 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(timelockAfterShortDelay, 0);
     }
 
+    function testFuzzPhase13ActivationReadinessRequiresTimelockedMatchingEvidence() public {
+        bytes32 proposalId = _submitProposal("activation-readiness-guard");
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+
+        vm.prank(ALICE);
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            keccak256("unauthorized-schema-support"),
+            keccak256("unauthorized-indexer-client-sync")
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness.selector,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+            )
+        );
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            keccak256("wrong-status-schema-support"),
+            keccak256("wrong-status-indexer-client-sync")
+        );
+
+        _approveProposal(proposalId, "activation-readiness-approved");
+        uint64 timelockEndsAt = uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector);
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            bytes32(0),
+            keccak256("empty-schema-indexer-client-sync")
+        );
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash.selector);
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            keccak256("empty-indexer-schema-support"),
+            bytes32(0)
+        );
+
+        bytes32 wrongContentPackageHash = keccak256("wrong-activation-readiness-content-package");
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch.selector,
+                wrongContentPackageHash,
+                contentPackageHash
+            )
+        );
+        registry.recordActivationReadiness(
+            proposalId,
+            wrongContentPackageHash,
+            keccak256("wrong-content-schema-support"),
+            keccak256("wrong-content-indexer-client-sync")
+        );
+
+        bytes32 schemaSupportHash = keccak256("activation-schema-support");
+        bytes32 indexerClientSyncHash = keccak256("activation-indexer-client-sync");
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            schemaSupportHash,
+            indexerClientSyncHash
+        );
+
+        assertTrue(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), contentPackageHash);
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
+        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessAlreadyRecorded.selector,
+                contentPackageHash
+            )
+        );
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            keccak256("replacement-schema-support"),
+            keccak256("replacement-indexer-client-sync")
+        );
+
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
+        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash);
+    }
+
     function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {
         bytes32 proposalId = _submitProposal("paused-guard");
         uint64 timelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
@@ -1479,6 +1577,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             securityKind,
             contentPackageHash,
             keccak256("paused-review-attestation")
+        );
+
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        registry.recordActivationReadiness(
+            proposalId,
+            contentPackageHash,
+            keccak256("paused-schema-support"),
+            keccak256("paused-indexer-client-sync")
         );
 
         assertFalse(registry.exists(keccak256("paused-submit")));
@@ -1534,6 +1640,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _approveProposal(proposalId, reasonSalt);
         uint64 timelockEndsAt = uint64(block.timestamp) + delay;
         registry.scheduleTimelock(proposalId, timelockEndsAt);
+        _recordActivationReadiness(proposalId, reasonSalt);
         vm.warp(timelockEndsAt);
         registry.activate(proposalId);
     }
@@ -1594,6 +1701,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _contentPackageHash(bytes32 proposalId) internal view returns (bytes32 contentPackageHash) {
         (,,,, contentPackageHash,,,,,,,,,) = registry.proposals(proposalId);
+    }
+
+    function _recordActivationReadiness(bytes32 proposalId, string memory salt) internal {
+        registry.recordActivationReadiness(
+            proposalId,
+            _contentPackageHash(proposalId),
+            keccak256(abi.encodePacked(salt, ":schema-support")),
+            keccak256(abi.encodePacked(salt, ":indexer-client-sync"))
+        );
     }
 
     function _reviewAttesterForIndex(uint64 attestationIndex) internal pure returns (address) {

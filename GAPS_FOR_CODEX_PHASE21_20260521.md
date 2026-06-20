@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Activation Readiness Guard
+
+- Added local bootstrap activation-readiness evidence to `Phase13GovernanceProposalRegistry_20260521`: governance must record the reviewed content package hash, required schema-support evidence hash, and indexer/client-sync evidence hash before a timelocked proposal can activate.
+- Added `ProposalActivationReadinessRecorded`, readiness storage, content-hash mismatch, empty-evidence, wrong-status, duplicate-readiness, and missing-readiness guards, with Foundry coverage and Phase 13/21 validators proving activation cannot proceed after timelock expiry until readiness evidence is recorded.
+- Remaining evidence gap after this pass: this hardens local bootstrap activation gating only. Real deployed schema support, deployed indexer/client sync proof, production canon registry activation, mature Governor/Timelock design, production key custody, on-chain governance activation, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Content Hash Binding
 
 - Hardened `Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation` so every local bootstrap review attestation must name the proposal's exact `contentPackageHash`, preventing review evidence for one package from being counted against a different proposal payload.

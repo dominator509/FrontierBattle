@@ -38,6 +38,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     mapping(bytes32 => uint256) public proposalConsensusNoWeight;
     mapping(bytes32 => uint256) public proposalConsensusAbstainWeight;
     mapping(bytes32 => bool) public proposalConsensusTallyPassed;
+    mapping(bytes32 => bytes32) public proposalActivationReadinessContentHash;
+    mapping(bytes32 => bytes32) public proposalActivationSchemaSupportHash;
+    mapping(bytes32 => bytes32) public proposalActivationIndexerClientSyncHash;
+    mapping(bytes32 => bool) public proposalActivationReadinessRecorded;
 
     event ProposalSubmitted(bytes32 indexed proposalId, address indexed proposer, Phase13GovernanceTypes_20260521.ProposalKind kind, bytes32 contentPackageHash);
     event ProposalStatusChanged(bytes32 indexed proposalId, Phase13GovernanceTypes_20260521.ProposalStatus oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus newStatus, bytes32 reasonHash);
@@ -60,6 +64,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         uint256 noWeight,
         uint256 abstainWeight,
         bytes32 tallyHash
+    );
+    event ProposalActivationReadinessRecorded(
+        bytes32 indexed proposalId,
+        bytes32 contentPackageHash,
+        bytes32 schemaSupportHash,
+        bytes32 indexerClientSyncHash
     );
 
     error TimelockNotScheduled();
@@ -90,6 +100,15 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ConsensusTallyPassedCannotReject(bytes32 tallyHash);
     error ConsensusTallyRequiredForVotingRejection();
     error ConsensusTallyNotPassed();
+    error EmptyActivationSchemaSupportHash();
+    error EmptyActivationIndexerClientSyncHash();
+    error ActivationReadinessContentPackageMismatch(
+        bytes32 readinessContentPackageHash,
+        bytes32 proposalContentPackageHash
+    );
+    error ActivationReadinessAlreadyRecorded(bytes32 contentPackageHash);
+    error ProposalNotTimelockedForActivationReadiness(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error ActivationReadinessNotRecorded();
     error EmptyProposalId();
     error EmptyContentPackageHash();
     error EmptyValidationReportHash();
@@ -492,6 +511,38 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         emit ProposalTimelockScheduled(proposalId, timelockEndsAt);
     }
 
+    function recordActivationReadiness(
+        bytes32 proposalId,
+        bytes32 readinessContentPackageHash,
+        bytes32 schemaSupportHash,
+        bytes32 indexerClientSyncHash
+    ) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
+        Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
+        if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked) {
+            revert ProposalNotTimelockedForActivationReadiness(status);
+        }
+        if (schemaSupportHash == bytes32(0)) revert EmptyActivationSchemaSupportHash();
+        if (indexerClientSyncHash == bytes32(0)) revert EmptyActivationIndexerClientSyncHash();
+        bytes32 proposalContentPackageHash = proposals[proposalId].contentPackageHash;
+        if (readinessContentPackageHash != proposalContentPackageHash) {
+            revert ActivationReadinessContentPackageMismatch(readinessContentPackageHash, proposalContentPackageHash);
+        }
+        if (proposalActivationReadinessRecorded[proposalId]) {
+            revert ActivationReadinessAlreadyRecorded(proposalActivationReadinessContentHash[proposalId]);
+        }
+
+        proposalActivationReadinessContentHash[proposalId] = readinessContentPackageHash;
+        proposalActivationSchemaSupportHash[proposalId] = schemaSupportHash;
+        proposalActivationIndexerClientSyncHash[proposalId] = indexerClientSyncHash;
+        proposalActivationReadinessRecorded[proposalId] = true;
+        emit ProposalActivationReadinessRecorded(
+            proposalId,
+            readinessContentPackageHash,
+            schemaSupportHash,
+            indexerClientSyncHash
+        );
+    }
+
     function _isValidReviewKind(uint8 reviewKind) internal pure returns (bool) {
         return reviewKind >= REVIEW_KIND_AUTOMATED_VALIDATOR && reviewKind <= REVIEW_KIND_MODERATION;
     }
@@ -504,6 +555,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (timelockEndsAt == 0) revert TimelockNotScheduled();
         // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < timelockEndsAt) revert TimelockNotExpired(uint64(block.timestamp), timelockEndsAt);
+        if (!proposalActivationReadinessRecorded[proposalId]) revert ActivationReadinessNotRecorded();
 
         Phase13GovernanceTypes_20260521.ProposalRecord storage proposal = proposals[proposalId];
         bytes32 supersedesProposalId = proposal.supersedesProposalId;

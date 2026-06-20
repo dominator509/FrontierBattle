@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Activation Readiness Guard
+
+- Required timelocked Phase 13 proposals to record local schema-support and indexer/client-sync readiness hashes before activation.
+- Added Foundry coverage plus Phase 13/21 static validation markers for missing readiness, wrong lifecycle status, content-hash mismatch, empty evidence hashes, and duplicate readiness rejection.
+
 ## 2026-06-20 - Phase 13 Review Content Hash Binding
 
 - Required Phase 13 review attestations to include the proposal's exact `contentPackageHash`.
