@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Fallback/Receive Entrypoint Access-Review Completeness
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so Solidity `receive()` and `fallback()` entrypoints are scanned alongside named functions.
+- The local access-control review now blocks unreviewed payable fallback/receive entrypoints that mutate contract state instead of letting them bypass the function-signature scanner.
+- Added Vitest coverage proving injected `receive()` and `fallback()` entrypoints in `UniverseAccess.sol` block as unreviewed and unguarded, and extended Phase 07/21 static validation so release checks require the entrypoint parser markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Constructor Authority Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so contract constructors are now first-class access-control review cases alongside mutation functions and modifiers.

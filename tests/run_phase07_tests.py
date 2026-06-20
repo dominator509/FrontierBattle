@@ -671,7 +671,9 @@ for term in [
     "if (settlementParticipants[settlementId][participant])",
     "settlementParticipants[settlementId][participant] = true",
     "INTERNAL_STATE_WRITE_MARKERS",
+    "extractFallbackAndReceiveSignatures",
     "extractStateVariableNames",
+    "findEntrypointBlock",
     "looksLikeInternalMutationHelper",
     "looksLikeInternalOrPrivate",
     "hasStateVariableWrite",
@@ -692,6 +694,10 @@ for term in [
     "_unsafeSetPause",
     "paused = status",
     "UniverseAccess.sol:_unsafeSetPause",
+    "receive() external payable",
+    "fallback() external payable",
+    "UniverseAccess.sol:receive",
+    "UniverseAccess.sol:fallback",
 ]:
     assert term in phase_scaffold_tests, f"phase scaffold missing internal mutation access-review term {term}"
 

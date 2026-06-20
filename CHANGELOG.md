@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Fallback/Receive Entrypoint Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to scan Solidity `receive()` and `fallback()` entrypoints alongside named functions.
+- Added Vitest drift coverage proving injected payable entrypoints that mutate state block as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Constructor Authority Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review to inspect constructor authority initialization as first-class review cases.

@@ -872,7 +872,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
         unreviewedModifierWarnings.push(`${sourcePath}:${modifierName}`);
       }
     }
-    for (const fn of extractFunctionSignatures(source)) {
+    for (const fn of [...extractFunctionSignatures(source), ...extractFallbackAndReceiveSignatures(source)]) {
       if (looksLikeReadOnlyFunction(fn.signature)) continue;
       if (looksLikePureUtility(fn.functionName, fn.signature, fn.body, stateVariableNames)) continue;
       const surfaceKey = mutationSurfaceKey(sourcePath, fn.functionName);
@@ -1150,6 +1150,27 @@ function extractFunctionSignatures(source: string): Array<{
   });
 }
 
+function extractFallbackAndReceiveSignatures(source: string): Array<{
+  functionName: "fallback" | "receive";
+  signature: string;
+  modifiers: string[];
+  body?: string;
+  delegatedGuardFunction?: string;
+}> {
+  const matches = source.matchAll(/\b(fallback|receive)\s*\([\s\S]*?\)\s*[^{;]*[\{;]/gm);
+  return [...matches].map((match) => {
+    const functionName = match[1] as "fallback" | "receive";
+    const body = findEntrypointBlock(source, functionName);
+    return {
+      functionName,
+      signature: match[0],
+      modifiers: extractModifiers(match[0]),
+      body,
+      delegatedGuardFunction: delegatedGuardFunctionForBody(body),
+    };
+  });
+}
+
 function extractModifierDeclarations(source: string): string[] {
   return [...new Set([...source.matchAll(/\bmodifier\s+([A-Za-z0-9_]+)\s*(?:\([^)]*\))?\s*\{/gm)].map((match) => match[1]))];
 }
@@ -1178,6 +1199,20 @@ function extractStateVariableNames(source: string): string[] {
 
 function findFunctionBlock(source: string, functionName: string): string | undefined {
   const start = source.search(new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\(`));
+  if (start < 0) return undefined;
+  const bodyStart = source.indexOf("{", start);
+  if (bodyStart < 0) return undefined;
+  let depth = 0;
+  for (let index = bodyStart; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") depth -= 1;
+    if (depth === 0) return source.slice(bodyStart, index + 1);
+  }
+  return undefined;
+}
+
+function findEntrypointBlock(source: string, functionName: "fallback" | "receive"): string | undefined {
+  const start = source.search(new RegExp(`\\b${functionName}\\s*\\(`));
   if (start < 0) return undefined;
   const bodyStart = source.indexOf("{", start);
   if (bodyStart < 0) return undefined;
