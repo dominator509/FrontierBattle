@@ -1859,6 +1859,7 @@ for term in [
     'adversaryDuplicateSettlementReplay',
     'duplicateSettlementReplayMutationSuccesses',
     'assertEq(handler.duplicateSettlementReplayMutationSuccesses(), 0)',
+    'SettlementTitleIntegrationInvariantHandler.adversaryDuplicateSettlementReplay.selector',
     'SettlementRegistryInvariantHandler.guardianSetPaused.selector',
     'SettlementRegistryInvariantHandler.guardianPausedSettlementRecordAttempt.selector',
     'assertEq(settlements.paused(), handler.expectedPaused())',

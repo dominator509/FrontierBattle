@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Replay Invariant Coverage
+
+- Expanded `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with exact duplicate settlement replay attempts inside the title/settlement integration invariant model.
+- Refactored cross-contract settlement tracking into a shared helper so normal records and replay setup update the same expected settlement, session, participant, validator, and economy mirrors.
+- Added zero-success invariant coverage proving duplicate cross-contract settlement replay attempts cannot mutate title-linked settlement records, session flags, participant flags, validator mirrors, or balances.
+- Extended Phase 07/21 static validation with a cross-contract selector marker for `SettlementTitleIntegrationInvariantHandler.adversaryDuplicateSettlementReplay`.
+- Remaining evidence gap: local cross-contract replay invariant/property coverage only; formal external audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Duplicate Settlement Replay Invariant Coverage
 
 - Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `SettlementRegistryInvariantHandler` now records valid settlements and immediately attempts identical duplicate settlement replay calls.

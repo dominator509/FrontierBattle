@@ -88,6 +88,7 @@ for term in [
     "adversaryDuplicateSettlementReplay",
     "duplicateSettlementReplayMutationSuccesses",
     "assertEq(handler.duplicateSettlementReplayMutationSuccesses(), 0)",
+    "SettlementTitleIntegrationInvariantHandler.adversaryDuplicateSettlementReplay.selector",
     "expectedSessionSettled",
     "GovernanceProposalRegistryInvariantHandler",
     "GovernanceProposalRegistryInvariantTest",

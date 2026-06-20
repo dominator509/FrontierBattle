@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Cross-Contract Replay Invariant Coverage
+
+- Expanded the title/settlement integration invariant harness with exact duplicate settlement replay attempts after valid local cross-contract settlement records.
+- Refactored integration settlement tracking into a shared helper so replay setup uses the same expected-state mirror as normal settlement records.
+- Added Phase 07/21 static validation requiring the cross-contract replay selector marker.
+- Preserved the external boundary: formal audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Duplicate Settlement Replay Invariant Coverage
 
 - Expanded the standalone Foundry settlement invariant harness with exact duplicate settlement replay attempts after valid local settlement records.

@@ -1887,6 +1887,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     address public expectedSettlementOperator;
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public duplicateSettlementReplayMutationSuccesses;
     uint256 public pausedSettlementRecordSuccesses;
     uint256 public pausedTitleMetadataMutationSuccesses;
     bool public expectedSettlementsPaused;
@@ -2081,6 +2082,21 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function adversaryDuplicateSettlementReplay(uint256 seed) external {
+        if (!_canRecordSettlement()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+
+        bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        _trackSettlement(settlementId, input, deltas, address(this));
+
+        try settlements.recordSettlement(input, deltas) {
+            duplicateSettlementReplayMutationSuccesses++;
+        } catch {}
+    }
+
     function adversarySettlementTransfer(uint256 titleSeed, uint256 ownerSeed) external {
         if (titleIds.length == 0 || settlementIds.length == 0) return;
 
@@ -2219,10 +2235,21 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         SettlementRegistry.SettlementInput memory input = _input(seed, validatorField, finalBalanceRoot);
 
         bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        address actualValidator = validatorField == address(0) ? caller : validatorField;
+        _trackSettlement(settlementId, input, deltas, actualValidator);
+    }
+
+    function _trackSettlement(
+        bytes32 settlementId,
+        SettlementRegistry.SettlementInput memory input,
+        CanonicalTypes.BalanceDelta[] memory deltas,
+        address actualValidator
+    )
+        internal
+    {
         CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
         settlementIds.push(settlementId);
 
-        address actualValidator = validatorField == address(0) ? caller : validatorField;
         expectedSettlementKind[settlementId] = input.kind;
         expectedSessionId[settlementId] = input.sessionId;
         expectedRulesetHash[settlementId] = input.rulesetHash;
@@ -2435,7 +2462,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](20);
+        bytes4[] memory selectors = new bytes4[](21);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
@@ -2456,6 +2483,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         selectors[17] = SettlementTitleIntegrationInvariantHandler.guardianSetTitlePaused.selector;
         selectors[18] = SettlementTitleIntegrationInvariantHandler.guardianPausedSettlementRecordAttempt.selector;
         selectors[19] = SettlementTitleIntegrationInvariantHandler.guardianPausedTitleMetadataWriteAttempt.selector;
+        selectors[20] = SettlementTitleIntegrationInvariantHandler.adversaryDuplicateSettlementReplay.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -2676,6 +2704,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         assertEq(settlements.paused(), handler.expectedSettlementsPaused());
         assertEq(titles.paused(), handler.expectedTitlesPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.duplicateSettlementReplayMutationSuccesses(), 0);
         assertEq(handler.pausedSettlementRecordSuccesses(), 0);
         assertEq(handler.pausedTitleMetadataMutationSuccesses(), 0);
     }
