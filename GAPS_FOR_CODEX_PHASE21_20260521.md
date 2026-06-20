@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Validator Status Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving `SettlementRegistry.setValidator` emits `ValidatorStatusChanged` for validator approval and revocation, preserves existing settlement/economy mirror state, rejects a revoked validator, and accepts a newly approved validator for subsequent settlement recording.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive validator-status event/state property markers and preserved settlement-record assertions.
+- Remaining evidence gap: local scaffold settlement-validator property coverage only; hosted validator services, production validator custody, live anti-fraud feeds, deployed contract proof, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Access-Control Authority Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving `UniverseAccess` governance transfer, guardian rotation, and guardian pause/unpause emit `GovernanceTransferred`, `GuardianUpdated`, and `PauseStatusChanged` while preserving unrelated authority state.

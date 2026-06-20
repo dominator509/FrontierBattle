@@ -42,6 +42,7 @@ contract SettlementRegistryTest is Test {
     SettlementRegistry internal settlements;
     TitleRegistry internal titles;
 
+    event ValidatorStatusChanged(address indexed validator, bool approved);
     event SettlementRecorded(
         bytes32 indexed settlementId,
         bytes32 indexed sessionId,
@@ -70,6 +71,72 @@ contract SettlementRegistryTest is Test {
         settlements = new SettlementRegistry(address(this), GUARDIAN);
         settlements.setValidator(VALIDATOR, true);
         titles = new TitleRegistry(address(this), GUARDIAN, address(settlements));
+    }
+
+    function testFuzzValidatorStatusEventsAndSettlementState(address nextValidator, uint96 creditRaw)
+        public
+    {
+        uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
+        address approvedValidator = _usableValidator(nextValidator);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 creditAmount = int256(credit);
+        CanonicalTypes.BalanceDelta[] memory deltas =
+            _singleCreditDelta(ALICE, creditAmount, "validator-status-initial");
+        SettlementRegistry.SettlementInput memory input =
+            _input(_finalBalanceRoot(deltas, new uint256[](1)), "validator-status-initial");
+        input.sessionId = keccak256(abi.encode("validator-status-initial-session", credit));
+
+        vm.prank(VALIDATOR);
+        bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        CanonicalTypes.SettlementRecord memory beforeRecord = settlements.getSettlement(settlementId);
+        assertTrue(settlements.validators(VALIDATOR));
+        assertFalse(settlements.validators(approvedValidator));
+
+        vm.expectEmit(true, false, false, true, address(settlements));
+        emit ValidatorStatusChanged(approvedValidator, true);
+        settlements.setValidator(approvedValidator, true);
+        assertTrue(settlements.validators(VALIDATOR));
+        assertTrue(settlements.validators(approvedValidator));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        assertTrue(settlements.settlementExists(settlementId));
+        assertTrue(settlements.sessionSettled(input.sessionId));
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(settlementId));
+
+        vm.expectEmit(true, false, false, true, address(settlements));
+        emit ValidatorStatusChanged(VALIDATOR, false);
+        settlements.setValidator(VALIDATOR, false);
+        assertFalse(settlements.validators(VALIDATOR));
+        assertTrue(settlements.validators(approvedValidator));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(settlementId));
+
+        CanonicalTypes.BalanceDelta[] memory revokedDeltas =
+            _singleCreditDelta(BOB, 1, "validator-status-revoked");
+        SettlementRegistry.SettlementInput memory revokedInput =
+            _input(_finalBalanceRoot(revokedDeltas, new uint256[](1)), "validator-status-revoked");
+        revokedInput.sessionId = keccak256(abi.encode("validator-status-revoked-session", credit));
+
+        vm.prank(VALIDATOR);
+        vm.expectRevert(
+            abi.encodeWithSelector(SettlementRegistry.NotValidatorOrGovernance.selector, VALIDATOR)
+        );
+        settlements.recordSettlement(revokedInput, revokedDeltas);
+
+        SettlementRegistry.SettlementInput memory approvedInput =
+            _input(_finalBalanceRoot(revokedDeltas, new uint256[](1)), "validator-status-approved");
+        approvedInput.sessionId = keccak256(abi.encode("validator-status-approved-session", credit));
+        approvedInput.validator = approvedValidator;
+
+        vm.prank(approvedValidator);
+        bytes32 approvedSettlementId = settlements.recordSettlement(approvedInput, revokedDeltas);
+        CanonicalTypes.SettlementRecord memory approvedRecord =
+            settlements.getSettlement(approvedSettlementId);
+        assertEq(approvedRecord.validator, approvedValidator);
+        assertTrue(settlements.settlementExists(approvedSettlementId));
+        assertTrue(settlements.sessionSettled(approvedInput.sessionId));
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 1);
+        _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(settlementId));
     }
 
     function testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState(uint8 invalidMutationKind)
@@ -1300,6 +1367,16 @@ contract SettlementRegistryTest is Test {
             amount: amount,
             reasonHash: keccak256(abi.encodePacked(reason))
         });
+    }
+
+    function _usableValidator(address candidate) internal view returns (address) {
+        if (
+            candidate == address(0) || candidate == address(this) || candidate == VALIDATOR
+                || candidate == UNAPPROVED_VALIDATOR
+        ) {
+            return address(0x5157A7E);
+        }
+        return candidate;
     }
 
     function _finalBalanceRoot(

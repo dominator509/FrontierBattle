@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Validator Status Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `SettlementRegistry.setValidator` approval/revocation event emission, preserved settlement/economy mirror state, revoked-validator rejection, and newly approved validator settlement authority.
+- Extended Phase 07/21 static validation for the new positive settlement-validator status property markers.
+- Preserved the external boundary: hosted validator services, production validator custody, live anti-fraud feeds, deployed contract proof, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Access-Control Authority Event/State Property Coverage
 
 - Added Foundry fuzz coverage for `UniverseAccess` governance transfer, guardian rotation, and pause/unpause event emission plus authority-state preservation.

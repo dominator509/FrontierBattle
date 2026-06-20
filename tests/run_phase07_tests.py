@@ -151,6 +151,21 @@ for term in [
     assert term in settlement_tests, f"SettlementRegistry tests missing settlement-authority atomicity term {term}"
 
 for term in [
+    "testFuzzValidatorStatusEventsAndSettlementState",
+    "ValidatorStatusChanged",
+    "settlements.setValidator(approvedValidator, true)",
+    "settlements.setValidator(VALIDATOR, false)",
+    "assertTrue(settlements.validators(approvedValidator))",
+    "assertFalse(settlements.validators(VALIDATOR))",
+    "NotValidatorOrGovernance.selector, VALIDATOR",
+    "vm.prank(approvedValidator)",
+    "approvedInput.validator = approvedValidator",
+    "assertEq(approvedRecord.validator, approvedValidator)",
+    "_assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(settlementId))",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing validator-status event/state property term {term}"
+
+for term in [
     "testFuzzTitleSettlementTransferEmitsAndPreservesIdentity",
     "TitleSettlementTransferred",
     '"title-settlement-event"',
