@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Duplicate Settlement Replay Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `SettlementRegistryInvariantHandler` now records valid settlements and immediately attempts identical duplicate settlement replay calls.
+- Added zero-success invariant coverage for `SettlementAlreadyExists` replay attempts so exact duplicate submissions cannot mutate settlement records, session flags, participant flags, validator mirrors, or economy balances.
+- Extended Phase 07/21 static validation so release checks require the duplicate-settlement replay selector and assertion.
+- Remaining evidence gap: local settlement replay invariant/property coverage only; formal external audit, production validator custody, live settlement execution, deployed contract proof, source verification, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Participant Invariant Coverage
 
 - Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `SettlementRegistryInvariantHandler` now fuzzes authorized settlement records with empty, duplicate, and zero-address participant sets.

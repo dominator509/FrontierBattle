@@ -1223,6 +1223,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
 
     uint256 public unauthorizedMutationSuccesses;
     uint256 public invalidParticipantMutationSuccesses;
+    uint256 public duplicateSettlementReplayMutationSuccesses;
     uint256 public pausedSettlementRecordSuccesses;
     bool public expectedPaused;
     uint256 internal nonce;
@@ -1317,6 +1318,21 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
             settlementIds.push(settlementId);
             unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryDuplicateSettlementReplay(uint256 seed) external {
+        if (!_canRecord()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+
+        bytes32 settlementId = settlements.recordSettlement(input, deltas);
+        _trackSettlement(settlementId, input, deltas, address(this));
+
+        try settlements.recordSettlement(input, deltas) {
+            duplicateSettlementReplayMutationSuccesses++;
         } catch {}
     }
 
@@ -1647,7 +1663,7 @@ contract SettlementRegistryInvariantTest is Test {
         settlements = new SettlementRegistry(address(handler), address(this));
         handler.bindRegistry(settlements);
 
-        bytes4[] memory selectors = new bytes4[](15);
+        bytes4[] memory selectors = new bytes4[](16);
         selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
         selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
         selectors[2] = SettlementRegistryInvariantHandler.recordGovernanceAttributedSettlement.selector;
@@ -1663,6 +1679,7 @@ contract SettlementRegistryInvariantTest is Test {
         selectors[12] = SettlementRegistryInvariantHandler.adversaryEmptyParticipantSettlement.selector;
         selectors[13] = SettlementRegistryInvariantHandler.adversaryDuplicateParticipantSettlement.selector;
         selectors[14] = SettlementRegistryInvariantHandler.adversaryZeroParticipantSettlement.selector;
+        selectors[15] = SettlementRegistryInvariantHandler.adversaryDuplicateSettlementReplay.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1805,6 +1822,7 @@ contract SettlementRegistryInvariantTest is Test {
         assertEq(settlements.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
         assertEq(handler.invalidParticipantMutationSuccesses(), 0);
+        assertEq(handler.duplicateSettlementReplayMutationSuccesses(), 0);
         assertEq(handler.pausedSettlementRecordSuccesses(), 0);
     }
 }

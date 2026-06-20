@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Duplicate Settlement Replay Invariant Coverage
+
+- Expanded the standalone Foundry settlement invariant harness with exact duplicate settlement replay attempts after valid local settlement records.
+- Added Phase 07/21 static validation markers requiring the duplicate-settlement replay selector and zero-success assertion.
+- Preserved the external boundary: formal audit, production validator custody, live settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Participant Invariant Coverage
 
 - Expanded the standalone Foundry settlement invariant harness with authorized settlement attempts using empty, duplicate, and zero-address participant sets.
