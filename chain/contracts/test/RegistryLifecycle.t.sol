@@ -43,6 +43,13 @@ contract RegistryLifecycleTest is Test {
         uint64 rulesetVersion,
         address creator
     );
+    event CanonRecordStatusChanged(
+        bytes32 indexed recordId,
+        CanonicalTypes.CanonStatus previousStatus,
+        CanonicalTypes.CanonStatus nextStatus,
+        uint64 activatedAt
+    );
+    event CanonRecordSuperseded(bytes32 indexed previousRecordId, bytes32 indexed replacementRecordId);
     event DefinitionRegistered(
         bytes32 indexed definitionId,
         CanonicalTypes.ContentKind indexed kind,
@@ -249,6 +256,131 @@ contract RegistryLifecycleTest is Test {
         _assertCanonRecordUnchanged(previousBefore, universe.getCanonRecord(previousId));
         _assertCanonRecordUnchanged(replacementBefore, universe.getCanonRecord(replacementId));
         assertFalse(universe.recordExists(missingId));
+    }
+
+    function testFuzzCanonLifecycleEmitsAndPreservesRecords(
+        uint8 contentKindSeed,
+        uint64 activatedAt
+    )
+        public
+    {
+        uint8 validKindValue = uint8(bound(uint256(contentKindSeed), 1, 30));
+        CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind(validKindValue);
+        bytes32 parentId = keccak256(abi.encode("canon-property-parent", contentKindSeed));
+        bytes32 previousManifestHash =
+            keccak256(abi.encode("canon-property-previous-manifest", contentKindSeed));
+        bytes32 replacementManifestHash =
+            keccak256(abi.encode("canon-property-replacement-manifest", contentKindSeed));
+        string memory previousUri = "ipfs://canon-property-previous";
+        string memory replacementUri = "ipfs://canon-property-replacement";
+        uint64 schemaVersion = 7;
+        uint64 rulesetVersion = 21;
+        address creator = ALICE;
+        bytes32 previousSalt = keccak256(abi.encode("canon-property-previous-salt", contentKindSeed));
+        bytes32 replacementSalt =
+            keccak256(abi.encode("canon-property-replacement-salt", contentKindSeed));
+        bytes32 previousId =
+            universe.computeRecordId(kind, parentId, previousManifestHash, creator, previousSalt);
+        bytes32 replacementId =
+            universe.computeRecordId(kind, parentId, replacementManifestHash, creator, replacementSalt);
+
+        vm.expectEmit(true, true, true, true, address(universe));
+        emit CanonRecordRegistered(
+            previousId,
+            kind,
+            parentId,
+            previousManifestHash,
+            previousUri,
+            schemaVersion,
+            rulesetVersion,
+            creator
+        );
+        bytes32 actualPreviousId = universe.registerCanonRecord(
+            kind,
+            parentId,
+            previousManifestHash,
+            previousUri,
+            schemaVersion,
+            rulesetVersion,
+            bytes32(0),
+            creator,
+            previousSalt
+        );
+        assertEq(actualPreviousId, previousId);
+
+        vm.expectEmit(true, true, true, true, address(universe));
+        emit CanonRecordRegistered(
+            replacementId,
+            kind,
+            parentId,
+            replacementManifestHash,
+            replacementUri,
+            schemaVersion,
+            rulesetVersion,
+            creator
+        );
+        bytes32 actualReplacementId = universe.registerCanonRecord(
+            kind,
+            parentId,
+            replacementManifestHash,
+            replacementUri,
+            schemaVersion,
+            rulesetVersion,
+            bytes32(0),
+            creator,
+            replacementSalt
+        );
+        assertEq(actualReplacementId, replacementId);
+
+        CanonicalTypes.CanonRecord memory previousBefore = universe.getCanonRecord(previousId);
+        CanonicalTypes.CanonRecord memory replacementBefore = universe.getCanonRecord(replacementId);
+
+        vm.expectEmit(true, false, false, true, address(universe));
+        emit CanonRecordStatusChanged(
+            previousId,
+            CanonicalTypes.CanonStatus.Approved,
+            CanonicalTypes.CanonStatus.Active,
+            activatedAt
+        );
+        universe.setCanonStatus(previousId, CanonicalTypes.CanonStatus.Active, activatedAt);
+
+        CanonicalTypes.CanonRecord memory activeRecord = universe.getCanonRecord(previousId);
+        assertEq(activeRecord.recordId, previousBefore.recordId);
+        assertEq(uint256(activeRecord.kind), uint256(previousBefore.kind));
+        assertEq(activeRecord.parentId, previousBefore.parentId);
+        assertEq(activeRecord.manifestHash, previousBefore.manifestHash);
+        assertEq(activeRecord.contentUri, previousBefore.contentUri);
+        assertEq(activeRecord.schemaVersion, previousBefore.schemaVersion);
+        assertEq(activeRecord.rulesetVersion, previousBefore.rulesetVersion);
+        assertEq(uint256(activeRecord.status), uint256(CanonicalTypes.CanonStatus.Active));
+        assertEq(activeRecord.supersedes, previousBefore.supersedes);
+        assertEq(activeRecord.creator, previousBefore.creator);
+        assertEq(activeRecord.createdAt, previousBefore.createdAt);
+        assertEq(activeRecord.activatedAt, activatedAt);
+        _assertCanonRecordUnchanged(replacementBefore, universe.getCanonRecord(replacementId));
+
+        vm.expectEmit(true, true, false, true, address(universe));
+        emit CanonRecordSuperseded(previousId, replacementId);
+        universe.supersedeCanonRecord(previousId, replacementId);
+
+        CanonicalTypes.CanonRecord memory supersededRecord = universe.getCanonRecord(previousId);
+        CanonicalTypes.CanonRecord memory replacementAfter = universe.getCanonRecord(replacementId);
+        assertEq(uint256(supersededRecord.status), uint256(CanonicalTypes.CanonStatus.Superseded));
+        assertEq(supersededRecord.activatedAt, activatedAt);
+        assertEq(supersededRecord.recordId, activeRecord.recordId);
+        assertEq(uint256(supersededRecord.kind), uint256(activeRecord.kind));
+        assertEq(supersededRecord.parentId, activeRecord.parentId);
+        assertEq(supersededRecord.manifestHash, activeRecord.manifestHash);
+        assertEq(supersededRecord.creator, activeRecord.creator);
+        assertEq(replacementAfter.supersedes, previousId);
+        assertEq(replacementAfter.recordId, replacementBefore.recordId);
+        assertEq(uint256(replacementAfter.kind), uint256(replacementBefore.kind));
+        assertEq(replacementAfter.parentId, replacementBefore.parentId);
+        assertEq(replacementAfter.manifestHash, replacementBefore.manifestHash);
+        assertEq(uint256(replacementAfter.status), uint256(replacementBefore.status));
+        assertEq(replacementAfter.creator, replacementBefore.creator);
+        assertEq(replacementAfter.createdAt, replacementBefore.createdAt);
+        assertEq(replacementAfter.activatedAt, replacementBefore.activatedAt);
     }
 
     function testTypedDefinitionRegistrationsPreserveKindAndScope() public {

@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Canon Lifecycle Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving canon record registration emits `CanonRecordRegistered`, activation emits `CanonRecordStatusChanged`, supersession emits `CanonRecordSuperseded`, and the previous/replacement records preserve identity, creator, content, timestamps, activation, and supersession linkage through the lifecycle.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive canon lifecycle event/state property markers and field-preservation assertions.
+- Remaining evidence gap: local scaffold canon lifecycle property coverage only; production canon records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Definition Registration Event/Persistence Property Coverage
 
 - Added Foundry fuzz coverage proving `DefinitionRegistry.registerDefinition` emits both `CanonRecordRegistered` and `DefinitionRegistered`, returns the deterministic definition ID, persists canon record fields, initializes approved status/timestamps/supersession correctly, and keeps definition records under governance-only authority.

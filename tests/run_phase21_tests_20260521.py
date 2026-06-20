@@ -1971,6 +1971,24 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle title-creation atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzCanonLifecycleEmitsAndPreservesRecords',
+    'CanonRecordRegistered',
+    'CanonRecordStatusChanged',
+    'CanonRecordSuperseded',
+    'universe.computeRecordId(kind, parentId, previousManifestHash, creator, previousSalt)',
+    'universe.registerCanonRecord(',
+    'universe.setCanonStatus(previousId, CanonicalTypes.CanonStatus.Active, activatedAt)',
+    'universe.supersedeCanonRecord(previousId, replacementId)',
+    'assertEq(uint256(activeRecord.status), uint256(CanonicalTypes.CanonStatus.Active))',
+    'assertEq(activeRecord.activatedAt, activatedAt)',
+    '_assertCanonRecordUnchanged(replacementBefore, universe.getCanonRecord(replacementId))',
+    'assertEq(uint256(supersededRecord.status), uint256(CanonicalTypes.CanonStatus.Superseded))',
+    'assertEq(replacementAfter.supersedes, previousId)',
+    'assertEq(replacementAfter.createdAt, replacementBefore.createdAt)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle canon lifecycle property test missing term: {term}'
+
+for term in [
     'testFuzzInvalidCanonMutationDoesNotMutateRecords',
     'RecordNotFound',
     'InvalidSupersession',
