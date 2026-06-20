@@ -42,6 +42,10 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     mapping(bytes32 => uint256) public proposalConsensusNoWeight;
     mapping(bytes32 => uint256) public proposalConsensusAbstainWeight;
     mapping(bytes32 => bool) public proposalConsensusTallyPassed;
+    mapping(bytes32 => bytes32) public proposalConsensusEligibleVoterRootHash;
+    mapping(bytes32 => bytes32) public proposalConsensusVoteWeightRootHash;
+    mapping(bytes32 => bytes32) public proposalConsensusDelegationRootHash;
+    mapping(bytes32 => bool) public proposalConsensusVoterEvidenceRecorded;
     mapping(bytes32 => bytes32) public proposalActivationReadinessContentHash;
     mapping(bytes32 => bytes32) public proposalActivationSchemaSupportHash;
     mapping(bytes32 => bytes32) public proposalActivationIndexerClientSyncHash;
@@ -73,6 +77,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         uint256 noWeight,
         uint256 abstainWeight,
         bytes32 tallyHash
+    );
+    event ProposalConsensusVoterEvidenceRecorded(
+        bytes32 indexed proposalId,
+        bytes32 eligibleVoterRootHash,
+        bytes32 voteWeightRootHash,
+        bytes32 delegationRootHash
     );
     event ProposalActivationReadinessRecorded(
         bytes32 indexed proposalId,
@@ -114,6 +124,13 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error ConsensusTallyPassedCannotReject(bytes32 tallyHash);
     error ConsensusTallyRequiredForVotingRejection();
     error ConsensusTallyNotPassed();
+    error EmptyConsensusEligibleVoterRootHash();
+    error EmptyConsensusVoteWeightRootHash();
+    error EmptyConsensusDelegationRootHash();
+    error ProposalNotVotingForVoterEvidence(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error ConsensusVoterEvidenceBeforeVotingClosed(uint64 currentTimestamp, uint64 votingEndsAt);
+    error ConsensusVoterEvidenceAlreadyRecorded(bytes32 eligibleVoterRootHash);
+    error ConsensusVoterEvidenceNotRecorded();
     error EmptyActivationSchemaSupportHash();
     error EmptyActivationIndexerClientSyncHash();
     error ActivationReadinessContentPackageMismatch(
@@ -231,6 +248,41 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         );
     }
 
+    function recordConsensusVoterEvidence(
+        bytes32 proposalId,
+        bytes32 eligibleVoterRootHash,
+        bytes32 voteWeightRootHash,
+        bytes32 delegationRootHash
+    ) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
+        Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
+        if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Voting) {
+            revert ProposalNotVotingForVoterEvidence(status);
+        }
+        // forge-lint: disable-next-line(block-timestamp)
+        uint64 currentTimestamp = uint64(block.timestamp);
+        uint64 votingEndsAt = proposals[proposalId].votingEndsAt;
+        if (currentTimestamp < votingEndsAt) {
+            revert ConsensusVoterEvidenceBeforeVotingClosed(currentTimestamp, votingEndsAt);
+        }
+        if (eligibleVoterRootHash == bytes32(0)) revert EmptyConsensusEligibleVoterRootHash();
+        if (voteWeightRootHash == bytes32(0)) revert EmptyConsensusVoteWeightRootHash();
+        if (delegationRootHash == bytes32(0)) revert EmptyConsensusDelegationRootHash();
+        if (proposalConsensusVoterEvidenceRecorded[proposalId]) {
+            revert ConsensusVoterEvidenceAlreadyRecorded(proposalConsensusEligibleVoterRootHash[proposalId]);
+        }
+
+        proposalConsensusEligibleVoterRootHash[proposalId] = eligibleVoterRootHash;
+        proposalConsensusVoteWeightRootHash[proposalId] = voteWeightRootHash;
+        proposalConsensusDelegationRootHash[proposalId] = delegationRootHash;
+        proposalConsensusVoterEvidenceRecorded[proposalId] = true;
+        emit ProposalConsensusVoterEvidenceRecorded(
+            proposalId,
+            eligibleVoterRootHash,
+            voteWeightRootHash,
+            delegationRootHash
+        );
+    }
+
     function recordConsensusTally(
         bytes32 proposalId,
         uint256 eligibleWeight,
@@ -251,6 +303,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (proposalConsensusTallyHash[proposalId] != bytes32(0)) {
             revert ConsensusTallyAlreadyRecorded(proposalConsensusTallyHash[proposalId]);
         }
+        if (!proposalConsensusVoterEvidenceRecorded[proposalId]) revert ConsensusVoterEvidenceNotRecorded();
         if (eligibleWeight == 0) revert ConsensusEligibleWeightZero();
 
         uint256 participationWeight = yesWeight + noWeight + abstainWeight;
@@ -308,6 +361,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (proposalConsensusTallyHash[proposalId] != bytes32(0)) {
             revert ConsensusTallyAlreadyRecorded(proposalConsensusTallyHash[proposalId]);
         }
+        if (!proposalConsensusVoterEvidenceRecorded[proposalId]) revert ConsensusVoterEvidenceNotRecorded();
         if (eligibleWeight == 0) revert ConsensusEligibleWeightZero();
 
         uint256 participationWeight = yesWeight + noWeight + abstainWeight;

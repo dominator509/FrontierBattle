@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Consensus Voter Evidence Guard
+
+- Added local bootstrap consensus voter-evidence records to `Phase13GovernanceProposalRegistry_20260521`: aggregate eligible-voter, vote-weight, and delegation root hashes must be recorded after the voting window closes before either passing or failing consensus tally evidence can be accepted.
+- Added `proposalConsensusEligibleVoterRootHash`, `proposalConsensusVoteWeightRootHash`, `proposalConsensusDelegationRootHash`, `proposalConsensusVoterEvidenceRecorded`, `ProposalConsensusVoterEvidenceRecorded`, and guards for wrong status, early evidence, empty roots, duplicate voter evidence, and missing voter evidence at tally time.
+- Remaining evidence gap after this pass: this hardens local aggregate voter/delegation evidence custody only. Real voter identity proofing, anti-Sybil enforcement, eligible-governance-weight calculation, delegation policy, mature Governor/Timelock design, production key custody, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Appeal Evidence Guard
 
 - Added local bootstrap appeal-evidence records to `Phase13GovernanceProposalRegistry_20260521`: rejected proposals must record a nonzero appeal content-package hash and appeal evidence hash before moving to `Appealed`.

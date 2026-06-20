@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Guard
+
+- Required Phase 13 consensus voter/delegation evidence roots before recording passing or failing aggregate consensus tallies.
+- Added Foundry coverage plus Phase 13/21 static validation markers for wrong-status, early, empty-root, duplicate-evidence, missing-evidence, and successful voter-evidence paths.
+
 ## 2026-06-20 - Phase 13 Appeal Evidence Guard
 
 - Required rejected Phase 13 proposals to record appeal content-package and appeal evidence hashes before entering `Appealed`.

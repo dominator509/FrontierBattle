@@ -1109,6 +1109,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("early-consensus-tally"));
         } else {
             vm.warp(votingEndsAt);
+            _recordConsensusVoterEvidence(proposalId, "invalid-consensus-tally-voter-evidence");
             if (invalidTallyKind == 4) {
                 vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector);
                 registry.recordConsensusTally(proposalId, 0, 0, 0, 0, keccak256("zero-eligible-consensus-tally"));
@@ -1163,6 +1164,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _warpToVotingClose(proposalId);
 
         bytes32 firstTallyHash = keccak256("single-assignment-consensus-tally:first");
+        _recordConsensusVoterEvidence(proposalId, "single-assignment-voter-evidence");
         registry.recordConsensusTally(proposalId, 100, 60, 30, 10, firstTallyHash);
 
         assertTrue(registry.proposalConsensusTallyPassed(proposalId));
@@ -1235,6 +1237,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector);
             registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, bytes32(0));
         } else if (rejectionTallyKind == 3) {
+            _recordConsensusVoterEvidence(proposalId, "failed-tally-zero-eligible-voter-evidence");
             vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector);
             registry.recordConsensusRejectionTally(
                 proposalId,
@@ -1245,6 +1248,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("failed-tally-zero-eligible")
             );
         } else if (rejectionTallyKind == 4) {
+            _recordConsensusVoterEvidence(proposalId, "failed-tally-over-participation-voter-evidence");
             vm.expectRevert(
                 abi.encodeWithSelector(
                     Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible.selector,
@@ -1261,6 +1265,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("failed-tally-over-participation")
             );
         } else {
+            _recordConsensusVoterEvidence(proposalId, "passing-tally-cannot-be-rejection-voter-evidence");
             vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassesApprovalThreshold.selector);
             registry.recordConsensusRejectionTally(
                 proposalId,
@@ -1291,6 +1296,104 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             )
         );
         registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("passed-after-failed-tally"));
+    }
+
+    function testFuzzPhase13ConsensusRequiresRecordedVoterEvidence(uint8 emptyEvidenceSeed) public {
+        bytes32 proposalId = _submitProposal("consensus-voter-evidence-guard");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        uint8 emptyEvidenceKind = uint8(bound(uint256(emptyEvidenceSeed), 0, 2));
+
+        bytes32 submittedProposalId = _submitProposal("consensus-voter-evidence-wrong-status");
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence.selector,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+            )
+        );
+        registry.recordConsensusVoterEvidence(
+            submittedProposalId,
+            keccak256("wrong-status-eligible-voters"),
+            keccak256("wrong-status-vote-weights"),
+            keccak256("wrong-status-delegations")
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed.selector,
+                uint64(block.timestamp),
+                votingEndsAt
+            )
+        );
+        registry.recordConsensusVoterEvidence(
+            proposalId,
+            keccak256("early-eligible-voters"),
+            keccak256("early-vote-weights"),
+            keccak256("early-delegations")
+        );
+
+        vm.warp(votingEndsAt);
+        bytes32 eligibleVoterRootHash = keccak256("appeal-evidence-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("appeal-evidence-vote-weights");
+        bytes32 delegationRootHash = keccak256("appeal-evidence-delegations");
+        bytes4 expectedSelector;
+        if (emptyEvidenceKind == 0) {
+            eligibleVoterRootHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash.selector;
+        } else if (emptyEvidenceKind == 1) {
+            voteWeightRootHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash.selector;
+        } else {
+            delegationRootHash = bytes32(0);
+            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash.selector;
+        }
+
+        vm.expectRevert(expectedSelector);
+        registry.recordConsensusVoterEvidence(
+            proposalId,
+            eligibleVoterRootHash,
+            voteWeightRootHash,
+            delegationRootHash
+        );
+        assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector);
+        registry.recordConsensusTally(
+            proposalId,
+            100,
+            60,
+            30,
+            10,
+            keccak256("tally-without-voter-evidence")
+        );
+
+        _recordConsensusVoterEvidence(proposalId, "consensus-voter-evidence-recorded");
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(
+            registry.proposalConsensusEligibleVoterRootHash(proposalId),
+            keccak256("consensus-voter-evidence-recorded:eligible-voters")
+        );
+        assertEq(
+            registry.proposalConsensusVoteWeightRootHash(proposalId),
+            keccak256("consensus-voter-evidence-recorded:vote-weights")
+        );
+        assertEq(
+            registry.proposalConsensusDelegationRootHash(proposalId),
+            keccak256("consensus-voter-evidence-recorded:delegations")
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceAlreadyRecorded.selector,
+                keccak256("consensus-voter-evidence-recorded:eligible-voters")
+            )
+        );
+        registry.recordConsensusVoterEvidence(
+            proposalId,
+            keccak256("duplicate-eligible-voters"),
+            keccak256("duplicate-vote-weights"),
+            keccak256("duplicate-delegations")
+        );
     }
 
     function testFuzzPhase13ApprovalRequiresPassedConsensusTally() public {
@@ -1369,6 +1472,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _warpToVotingClose(proposalId);
 
         bytes32 tallyHash = keccak256("passed-consensus-rejection-guard:tally");
+        _recordConsensusVoterEvidence(proposalId, "passed-consensus-rejection-voter-evidence");
         registry.recordConsensusTally(proposalId, 100, 60, 30, 10, tallyHash);
 
         (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
@@ -1826,11 +1930,23 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     }
 
     function _recordPassingConsensusTally(bytes32 proposalId, string memory salt) internal {
+        _recordConsensusVoterEvidence(proposalId, salt);
         registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256(bytes(salt)));
     }
 
     function _recordFailingConsensusTally(bytes32 proposalId, string memory salt) internal {
+        _recordConsensusVoterEvidence(proposalId, salt);
         registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, keccak256(bytes(salt)));
+    }
+
+    function _recordConsensusVoterEvidence(bytes32 proposalId, string memory salt) internal {
+        if (registry.proposalConsensusVoterEvidenceRecorded(proposalId)) return;
+        registry.recordConsensusVoterEvidence(
+            proposalId,
+            keccak256(abi.encodePacked(salt, ":eligible-voters")),
+            keccak256(abi.encodePacked(salt, ":vote-weights")),
+            keccak256(abi.encodePacked(salt, ":delegations"))
+        );
     }
 
     function _appealSourceStatus(uint8 sourceStatusSeed)
