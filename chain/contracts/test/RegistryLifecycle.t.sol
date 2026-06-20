@@ -458,42 +458,33 @@ contract RegistryLifecycleTest is Test {
     function testTypedDefinitionRegistrationsPreserveKindAndScope() public {
         bytes32 scopeId = keccak256("world-scope");
 
-        _assertDefinition(
-            definitions.registerSpeciesDefinition(
-                scopeId,
-                keccak256("species-manifest"),
-                "ipfs://species",
-                1,
-                1,
-                keccak256("species-salt")
-            ),
+        _registerTypedDefinitionAndAssert(
             CanonicalTypes.ContentKind.SpeciesDefinition,
             scopeId,
-            keccak256("species-manifest")
+            keccak256("species-manifest"),
+            "ipfs://species",
+            keccak256("species-salt")
         );
-        _assertDefinition(
-            definitions.registerClassDefinition(
-                scopeId, keccak256("class-manifest"), "ipfs://class", 1, 1, keccak256("class-salt")
-            ),
+        _registerTypedDefinitionAndAssert(
             CanonicalTypes.ContentKind.ClassDefinition,
             scopeId,
-            keccak256("class-manifest")
+            keccak256("class-manifest"),
+            "ipfs://class",
+            keccak256("class-salt")
         );
-        _assertDefinition(
-            definitions.registerItemDefinition(
-                scopeId, keccak256("item-manifest"), "ipfs://item", 1, 1, keccak256("item-salt")
-            ),
+        _registerTypedDefinitionAndAssert(
             CanonicalTypes.ContentKind.ItemDefinition,
             scopeId,
-            keccak256("item-manifest")
+            keccak256("item-manifest"),
+            "ipfs://item",
+            keccak256("item-salt")
         );
-        _assertDefinition(
-            definitions.registerLawRuleset(
-                scopeId, keccak256("law-manifest"), "ipfs://law", 1, 1, keccak256("law-salt")
-            ),
+        _registerTypedDefinitionAndAssert(
             CanonicalTypes.ContentKind.LawRuleset,
             scopeId,
-            keccak256("law-manifest")
+            keccak256("law-manifest"),
+            "ipfs://law",
+            keccak256("law-salt")
         );
     }
 
@@ -1517,6 +1508,62 @@ contract RegistryLifecycleTest is Test {
         assertEq(record.parentId, expectedScopeId);
         assertEq(record.manifestHash, expectedManifestHash);
         assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+    }
+
+    function _registerTypedDefinitionAndAssert(
+        CanonicalTypes.ContentKind kind,
+        bytes32 scopeId,
+        bytes32 manifestHash,
+        string memory contentUri,
+        bytes32 salt
+    )
+        internal
+    {
+        bytes32 expectedDefinitionId =
+            definitions.computeRecordId(kind, scopeId, manifestHash, address(this), salt);
+        vm.expectEmit(true, true, true, true, address(definitions));
+        emit CanonRecordRegistered(
+            expectedDefinitionId,
+            kind,
+            scopeId,
+            manifestHash,
+            contentUri,
+            1,
+            1,
+            address(this)
+        );
+        vm.expectEmit(true, true, true, true, address(definitions));
+        emit DefinitionRegistered(expectedDefinitionId, kind, scopeId);
+
+        bytes32 definitionId;
+        if (kind == CanonicalTypes.ContentKind.SpeciesDefinition) {
+            definitionId =
+                definitions.registerSpeciesDefinition(scopeId, manifestHash, contentUri, 1, 1, salt);
+        } else if (kind == CanonicalTypes.ContentKind.ClassDefinition) {
+            definitionId =
+                definitions.registerClassDefinition(scopeId, manifestHash, contentUri, 1, 1, salt);
+        } else if (kind == CanonicalTypes.ContentKind.ItemDefinition) {
+            definitionId =
+                definitions.registerItemDefinition(scopeId, manifestHash, contentUri, 1, 1, salt);
+        } else {
+            definitionId = definitions.registerLawRuleset(scopeId, manifestHash, contentUri, 1, 1, salt);
+        }
+
+        CanonicalTypes.CanonRecord memory record = definitions.getCanonRecord(definitionId);
+        assertEq(definitionId, expectedDefinitionId);
+        assertTrue(definitions.recordExists(definitionId));
+        assertEq(record.recordId, expectedDefinitionId);
+        assertEq(uint256(record.kind), uint256(kind));
+        assertEq(record.parentId, scopeId);
+        assertEq(record.manifestHash, manifestHash);
+        assertEq(keccak256(bytes(record.contentUri)), keccak256(bytes(contentUri)));
+        assertEq(record.schemaVersion, 1);
+        assertEq(record.rulesetVersion, 1);
+        assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+        assertEq(record.supersedes, bytes32(0));
+        assertEq(record.creator, address(this));
+        assertEq(record.createdAt, uint64(block.timestamp));
+        assertEq(record.activatedAt, 0);
     }
 
     function _assertCanonRecord(

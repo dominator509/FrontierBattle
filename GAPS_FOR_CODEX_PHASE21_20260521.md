@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Typed Definition Wrapper Event/Metadata Property Coverage
+
+- Added Foundry coverage proving typed definition helper registrations for species, class, item, and law rulesets emit `CanonRecordRegistered` plus `DefinitionRegistered`, return deterministic definition IDs, and persist kind/scope/manifest/content/schema/ruleset metadata with zero activation/supersession fields.
+- Extended Phase 07 and Phase 21 static validation so release checks require the typed definition wrapper event/metadata property markers and deterministic ID assertions.
+- Remaining evidence gap: local scaffold definition wrapper property coverage only; production canon definition records, content review, governance/timelock review, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Universe Hierarchy Registration Event/Metadata Property Coverage
 
 - Added Foundry fuzz coverage proving typed universe hierarchy registration emits `CanonRecordRegistered` for root/sector/world/region/zone records, returns deterministic record IDs, preserves typed parent links, and persists manifest/content/schema/ruleset metadata with zero activation/supersession fields.

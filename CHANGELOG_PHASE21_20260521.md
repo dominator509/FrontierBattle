@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Typed Definition Wrapper Event/Metadata Property Coverage
+
+- Added Foundry coverage for typed species/class/item/law definition helper event emission, deterministic definition IDs, and metadata persistence.
+- Extended Phase 07/21 static validation for the new typed definition wrapper event/metadata property markers.
+- Preserved the external boundary: production canon definitions, content review, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Universe Hierarchy Registration Event/Metadata Property Coverage
 
 - Added Foundry fuzz coverage for typed universe hierarchy registration event emission, deterministic root/sector/world/region/zone IDs, parent-link preservation, and manifest/content/schema/ruleset metadata persistence.

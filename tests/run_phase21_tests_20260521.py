@@ -2064,6 +2064,24 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle definition registration property test missing term: {term}'
 
 for term in [
+    'testTypedDefinitionRegistrationsPreserveKindAndScope',
+    '_registerTypedDefinitionAndAssert(',
+    'definitions.registerSpeciesDefinition(scopeId, manifestHash, contentUri, 1, 1, salt)',
+    'definitions.registerClassDefinition(scopeId, manifestHash, contentUri, 1, 1, salt)',
+    'definitions.registerItemDefinition(scopeId, manifestHash, contentUri, 1, 1, salt)',
+    'definitions.registerLawRuleset(scopeId, manifestHash, contentUri, 1, 1, salt)',
+    'definitions.computeRecordId(kind, scopeId, manifestHash, address(this), salt)',
+    'emit CanonRecordRegistered(',
+    'emit DefinitionRegistered(expectedDefinitionId, kind, scopeId)',
+    'assertEq(definitionId, expectedDefinitionId)',
+    'assertEq(keccak256(bytes(record.contentUri)), keccak256(bytes(contentUri)))',
+    'assertEq(record.schemaVersion, 1)',
+    'assertEq(record.rulesetVersion, 1)',
+    'assertEq(record.activatedAt, 0)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle typed definition wrapper event/metadata property test missing term: {term}'
+
+for term in [
     'testFuzzInvalidDefinitionRegistrationDoesNotMutateRecords',
     'QuestDefinition',
     'EmptyManifestHash',
