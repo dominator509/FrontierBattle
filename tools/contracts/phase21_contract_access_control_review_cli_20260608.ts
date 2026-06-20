@@ -13,6 +13,14 @@ interface RequiredAccessCase {
   reviewCategory: string;
 }
 
+interface RequiredModifierCase {
+  contractName: string;
+  sourcePath: string;
+  modifierName: string;
+  expectedBodyGuards: readonly string[];
+  reviewCategory: string;
+}
+
 const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
   {
     contractName: "UniverseRegistry",
@@ -468,6 +476,49 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
   },
 ] as const;
 
+const REQUIRED_MODIFIER_CASES: readonly RequiredModifierCase[] = [
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    modifierName: "onlyGovernance",
+    expectedBodyGuards: ["msg.sender != governance"],
+    reviewCategory: "governance_only_modifier",
+  },
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    modifierName: "onlyGuardianOrGovernance",
+    expectedBodyGuards: ["msg.sender != governance && msg.sender != guardian"],
+    reviewCategory: "guardian_or_governance_modifier",
+  },
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    modifierName: "whenNotPaused",
+    expectedBodyGuards: ["paused"],
+    reviewCategory: "pause_guard_modifier",
+  },
+  {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    modifierName: "onlyValidatorOrGovernance",
+    expectedBodyGuards: [
+      "msg.sender != governance && !validators[msg.sender]",
+      "validator == address(0) ? msg.sender : validator",
+      "actualValidator != governance && !validators[actualValidator]",
+      "msg.sender != governance && actualValidator != msg.sender",
+    ],
+    reviewCategory: "settlement_validator_or_governance_modifier",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    modifierName: "onlySettlementOperatorOrGovernance",
+    expectedBodyGuards: ["msg.sender != governance && msg.sender != settlementOperator"],
+    reviewCategory: "title_settlement_operator_or_governance_modifier",
+  },
+] as const;
+
 const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "submitProposal", "transferTitle"]);
 const PRIVILEGED_MODIFIERS = [
   "onlyGovernance",
@@ -491,6 +542,18 @@ export interface Phase21ContractAccessControlCaseReport {
   caseHash: string;
 }
 
+export interface Phase21ContractAccessControlModifierCaseReport {
+  contractName: string;
+  sourcePath: string;
+  modifierName: string;
+  reviewCategory: string;
+  expectedBodyGuards: string[];
+  status: "passed" | "failed";
+  checks: string[];
+  blockers: string[];
+  modifierCaseHash: string;
+}
+
 export interface Phase21ContractAccessControlReviewReport {
   schemaVersion: "phase21.contract_access_control_review.v1";
   authority: "non_canonical_contract_access_control_review";
@@ -503,8 +566,12 @@ export interface Phase21ContractAccessControlReviewReport {
   reviewedCaseCount: number;
   passedCaseCount: number;
   failedCaseCount: number;
+  reviewedModifierCaseCount: number;
+  passedModifierCaseCount: number;
+  failedModifierCaseCount: number;
   sourceFileHashes: Record<string, string>;
   cases: Phase21ContractAccessControlCaseReport[];
+  modifierCases: Phase21ContractAccessControlModifierCaseReport[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
   checks: string[];
@@ -599,6 +666,26 @@ export async function buildPhase21ContractAccessControlReviewReport(
     }
   }
 
+  const modifierCases: Phase21ContractAccessControlModifierCaseReport[] = [];
+  for (const item of REQUIRED_MODIFIER_CASES) {
+    try {
+      const source = await readSource(item.sourcePath);
+      modifierCases.push(evaluateModifierCase(item, source));
+    } catch (error) {
+      const failed = {
+        contractName: item.contractName,
+        sourcePath: item.sourcePath,
+        modifierName: item.modifierName,
+        reviewCategory: item.reviewCategory,
+        expectedBodyGuards: [...item.expectedBodyGuards],
+        status: "failed" as const,
+        checks: [],
+        blockers: [`source_read_failed:${messageFromError(error)}`],
+      };
+      modifierCases.push({ ...failed, modifierCaseHash: stableHash(failed) });
+    }
+  }
+
   const unguardedMutationWarnings: string[] = [];
   const unreviewedMutationWarnings: string[] = [];
   const requiredMutationSurfaces = new Set(
@@ -622,9 +709,15 @@ export async function buildPhase21ContractAccessControlReviewReport(
   }
 
   blockers.push(...cases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.${item.functionName}:${blocker}`)));
+  blockers.push(
+    ...modifierCases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.${item.modifierName}:${blocker}`)),
+  );
   if (cases.length !== REQUIRED_ACCESS_CASES.length) blockers.push("access_control_case_count_mismatch");
   else checks.push("all_required_access_control_cases_evaluated");
+  if (modifierCases.length !== REQUIRED_MODIFIER_CASES.length) blockers.push("access_control_modifier_case_count_mismatch");
+  else checks.push("all_required_access_control_modifier_cases_evaluated");
   if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
+  if (modifierCases.every((item) => item.status === "passed")) checks.push("all_required_modifier_guards_present");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
   if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
@@ -643,8 +736,12 @@ export async function buildPhase21ContractAccessControlReviewReport(
     reviewedCaseCount: cases.length,
     passedCaseCount: cases.filter((item) => item.status === "passed").length,
     failedCaseCount: cases.filter((item) => item.status === "failed").length,
+    reviewedModifierCaseCount: modifierCases.length,
+    passedModifierCaseCount: modifierCases.filter((item) => item.status === "passed").length,
+    failedModifierCaseCount: modifierCases.filter((item) => item.status === "failed").length,
     sourceFileHashes,
     cases,
+    modifierCases,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
     checks: Array.from(new Set(checks)),
@@ -718,6 +815,37 @@ function evaluateAccessCase(
   return { ...base, caseHash: stableHash(base) };
 }
 
+function evaluateModifierCase(
+  item: RequiredModifierCase,
+  source: string,
+): Phase21ContractAccessControlModifierCaseReport {
+  const blockers: string[] = [];
+  const checks: string[] = [];
+  const signature = findModifierSignature(source, item.modifierName);
+  const body = findModifierBlock(source, item.modifierName);
+
+  if (!signature) blockers.push("modifier_signature_missing");
+  else checks.push("modifier_signature_found");
+  for (const expectedGuard of item.expectedBodyGuards) {
+    if (body?.includes(expectedGuard)) checks.push(`modifier_body_guard_present:${normalizeGuardLabel(expectedGuard)}`);
+    else blockers.push(`modifier_body_guard_missing:${normalizeGuardLabel(expectedGuard)}`);
+  }
+  if (body?.includes("_;")) checks.push("modifier_continuation_present");
+  else blockers.push("modifier_continuation_missing");
+
+  const base = {
+    contractName: item.contractName,
+    sourcePath: item.sourcePath,
+    modifierName: item.modifierName,
+    reviewCategory: item.reviewCategory,
+    expectedBodyGuards: [...item.expectedBodyGuards],
+    status: blockers.length === 0 ? ("passed" as const) : ("failed" as const),
+    checks,
+    blockers,
+  };
+  return { ...base, modifierCaseHash: stableHash(base) };
+}
+
 function normalizeGuardLabel(value: string): string {
   return value.replace(/[^a-zA-Z0-9_!]+/g, "_").replace(/^_+|_+$/g, "");
 }
@@ -728,6 +856,11 @@ function mutationSurfaceKey(sourcePath: string, functionName: string): string {
 
 function findFunctionSignature(source: string, functionName: string): string | undefined {
   const pattern = new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\([\\s\\S]*?\\)\\s*[^{;]*[\\{;]`, "m");
+  return source.match(pattern)?.[0];
+}
+
+function findModifierSignature(source: string, modifierName: string): string | undefined {
+  const pattern = new RegExp(`modifier\\s+${escapeRegex(modifierName)}\\s*(?:\\([^)]*\\))?\\s*\\{`, "m");
   return source.match(pattern)?.[0];
 }
 
@@ -748,6 +881,20 @@ function extractFunctionSignatures(source: string): Array<{
 
 function findFunctionBlock(source: string, functionName: string): string | undefined {
   const start = source.search(new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\(`));
+  if (start < 0) return undefined;
+  const bodyStart = source.indexOf("{", start);
+  if (bodyStart < 0) return undefined;
+  let depth = 0;
+  for (let index = bodyStart; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") depth -= 1;
+    if (depth === 0) return source.slice(bodyStart, index + 1);
+  }
+  return undefined;
+}
+
+function findModifierBlock(source: string, modifierName: string): string | undefined {
+  const start = source.search(new RegExp(`modifier\\s+${escapeRegex(modifierName)}\\s*(?:\\([^)]*\\))?\\s*\\{`));
   if (start < 0) return undefined;
   const bodyStart = source.indexOf("{", start);
   if (bodyStart < 0) return undefined;

@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Modifier Body Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect modifier bodies for governance, guardian/pause, settlement validator, and title settlement-operator guards.
+- Required modifier continuation plus source-reviewed body guards, with Vitest drift coverage proving weakened modifier bodies block even when functions still name the modifiers.
+- Preserved the external boundary: formal external audit, governance/timelock review, production key custody, deployed contract proof, live settlement execution, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Participant Storage Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review to treat `_storeParticipants` as a reviewed settlement participant mutation helper.

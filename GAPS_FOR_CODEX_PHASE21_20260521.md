@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Modifier Body Access-Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so access-control modifier bodies are now first-class reviewed source cases alongside protected mutation functions.
+- The local access-control review now requires `onlyGovernance`, `onlyGuardianOrGovernance`, `whenNotPaused`, `onlyValidatorOrGovernance`, and `onlySettlementOperatorOrGovernance` body guards plus modifier continuation before reports can become `ready_for_external_access_control_review`.
+- Added Vitest coverage proving the review blocks if governance, validator, or settlement-operator modifier body guards drift even when functions still reference the modifier names, and extended Phase 07/21 static validation so release checks require the modifier-case markers.
+- Remaining evidence gap: local Solidity source-review coverage only; formal external audit, governance/timelock review, production key custody, deployed contract proof, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Participant Storage Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` again so `_storeParticipants` is a first-class reviewed settlement participant mutation helper.

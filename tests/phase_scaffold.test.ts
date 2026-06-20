@@ -26199,6 +26199,9 @@ export_path="../../../../build/exports/production/index.html"
       reviewedCaseCount: 40,
       passedCaseCount: 40,
       failedCaseCount: 0,
+      reviewedModifierCaseCount: 5,
+      passedModifierCaseCount: 5,
+      failedModifierCaseCount: 0,
       unguardedMutationWarnings: [],
       unreviewedMutationWarnings: [],
       blockers: [],
@@ -26215,7 +26218,9 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "contract_access_control_matrix_loaded",
         "all_required_access_control_cases_evaluated",
+        "all_required_access_control_modifier_cases_evaluated",
         "all_required_access_modifiers_present",
+        "all_required_modifier_guards_present",
         "no_unexpected_unguarded_mutation_surfaces_detected",
         "all_mutation_surfaces_explicitly_reviewed",
       ]),
@@ -26225,6 +26230,66 @@ export_path="../../../../build/exports/production/index.html"
         "contract_access_control_review_is_not_external_audit",
         "formal_governance_timelock_review_required_for_production",
         "independent_security_audit_required_for_mainnet",
+      ]),
+    );
+    expect(report.modifierCases).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "onlyGovernance",
+          expectedBodyGuards: ["msg.sender != governance"],
+          checks: expect.arrayContaining([
+            "modifier_signature_found",
+            "modifier_body_guard_present:msg_sender_!_governance",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "onlyGuardianOrGovernance",
+          expectedBodyGuards: ["msg.sender != governance && msg.sender != guardian"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_msg_sender_!_guardian",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "whenNotPaused",
+          expectedBodyGuards: ["paused"],
+          checks: expect.arrayContaining(["modifier_body_guard_present:paused", "modifier_continuation_present"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          modifierName: "onlyValidatorOrGovernance",
+          expectedBodyGuards: [
+            "msg.sender != governance && !validators[msg.sender]",
+            "validator == address(0) ? msg.sender : validator",
+            "actualValidator != governance && !validators[actualValidator]",
+            "msg.sender != governance && actualValidator != msg.sender",
+          ],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_!validators_msg_sender",
+            "modifier_body_guard_present:validator_address_0_msg_sender_validator",
+            "modifier_body_guard_present:actualValidator_!_governance_!validators_actualValidator",
+            "modifier_body_guard_present:msg_sender_!_governance_actualValidator_!_msg_sender",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          modifierName: "onlySettlementOperatorOrGovernance",
+          expectedBodyGuards: ["msg.sender != governance && msg.sender != settlementOperator"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_msg_sender_!_settlementOperator",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
       ]),
     );
     expect(report.cases).toEqual(
@@ -27023,6 +27088,43 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "SettlementRegistry._storeParticipants:body_guard_missing:participant_address_0",
         "SettlementRegistry._storeParticipants:body_guard_missing:if_settlementParticipants_settlementId_participant",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when modifier guard bodies drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("if (msg.sender != governance) revert NotGovernance();", "");
+        }
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            "if (actualValidator != governance && !validators[actualValidator]) {",
+            "if (!validators[actualValidator]) {",
+          );
+        }
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text.replace(
+            "if (msg.sender != governance && msg.sender != settlementOperator) {",
+            "if (msg.sender != settlementOperator) {",
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(3);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "UniverseAccess.onlyGovernance:modifier_body_guard_missing:msg_sender_!_governance",
+        "SettlementRegistry.onlyValidatorOrGovernance:modifier_body_guard_missing:actualValidator_!_governance_!validators_actualValidator",
+        "TitleRegistry.onlySettlementOperatorOrGovernance:modifier_body_guard_missing:msg_sender_!_governance_msg_sender_!_settlementOperator",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
