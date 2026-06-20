@@ -48,6 +48,7 @@ ts_files = [
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
     "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts",
+    "networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
@@ -202,6 +203,7 @@ for term in [
     assert term in wallet_auth_tool, f"wallet auth challenge tool missing {term}"
 
 matchmaking_tool = (ROOT / "networking/matchmaking/phase15_matchmaking_service_20260521.ts").read_text(encoding="utf-8")
+matchmaking_cli = (ROOT / "networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.matchmaking_admission_report.v1",
     "non_canonical_matchmaking_admission_rehearsal",
@@ -216,6 +218,17 @@ for term in [
     "productionRelayAuthority: false",
 ]:
     assert term in matchmaking_tool, f"matchmaking admission tool missing {term}"
+for term in [
+    "network:matchmaking-admission",
+    "phase15.matchmaking_admission_report.v1",
+    "--request",
+    "--candidates",
+    "--policy",
+    "matchmaking_request_path_missing",
+    "matchmaking_candidates_path_missing",
+    "matchmaking_admission_cli_failed",
+]:
+    assert term in matchmaking_cli or term in (ROOT / "package.json").read_text(encoding="utf-8"), f"matchmaking admission CLI missing {term}"
 
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:

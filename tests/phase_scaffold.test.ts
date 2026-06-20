@@ -249,6 +249,9 @@ import {
   runPhase15WalletAuthChallengeCli,
 } from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
 import {
+  runPhase15MatchmakingAdmissionCli,
+} from "../networking/matchmaking/phase15_matchmaking_admission_cli_20260620";
+import {
   computePhase15MatchmakingAdmissionReportHash,
   evaluatePhase15MatchmakingAdmission,
   isMatchCompatible,
@@ -13514,6 +13517,69 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     });
     expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+  });
+
+  it("runs the Phase 15 matchmaking admission CLI with persisted output", async () => {
+    const writes = new Map<string, string>();
+    const requestPath = "match-request.json";
+    const candidatesPath = "match-candidates.json";
+    const request = {
+      session_type: "co_op_pve",
+      risk_tier: "standard_review",
+      ruleset_hash: "sha256:" + "3".repeat(64),
+      player_wallet: "0x00000000000000000000000000000000000000cc",
+      wallet_auth_accepted: true,
+      risk_confirmations: [],
+      preferred_regions: ["local-sim-us-west"],
+    };
+    const candidates = [
+      {
+        candidate_id: "coop-relay-west",
+        session_type: "co_op_pve",
+        risk_tier: "standard_review",
+        ruleset_hash: request.ruleset_hash,
+        region: "local-sim-us-west",
+        latency_ms: 70,
+        open_slots: 3,
+        relay_ready: true,
+        replay_storage_ready: true,
+        validator_replay_ready: true,
+        capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+      },
+    ];
+
+    const report = await runPhase15MatchmakingAdmissionCli(
+      ["--request", requestPath, "--candidates", candidatesPath, "--out", "match-report.json", "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === requestPath) return JSON.stringify(request);
+          if (path === candidatesPath) return JSON.stringify({ candidates });
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("matched");
+    expect(report.selectedCandidateId).toBe("coop-relay-west");
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+    expect(JSON.parse(writes.get("match-report.json") ?? "{}").reportHash).toBe(report.reportHash);
+
+    const blocked = await runPhase15MatchmakingAdmissionCli([], {
+      readText: async () => {
+        throw new Error("should_not_read_without_paths");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual(["matchmaking_request_path_missing", "matchmaking_candidates_path_missing"]);
+    expect(blocked.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(blocked));
   });
 
   it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {

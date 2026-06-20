@@ -4,7 +4,8 @@
 
 - Replaced the scaffold-only Phase 15 matchmaking helper with a deterministic non-canonical admission report that preserves the old session/risk/ruleset compatibility helper while enforcing wallet-auth acceptance, risk confirmations, blocked-wallet rejection, latency/region budgets, relay capacity/readiness, replay-storage readiness, validator-replay readiness, and required relay capabilities.
 - Added `phase15.matchmaking_admission_report.v1`, `computePhase15MatchmakingAdmissionReportHash`, local selected-candidate evidence, candidate rejection reason codes, and explicit `productionRelayAuthority: false` / `settlementAuthority: false` boundaries.
-- Extended Vitest plus Phase 15/21 static validation so client authority claims, missing wallet auth, missing high-risk confirmations, blocked wallets, and incomplete relay candidates fail locally before any relay/session handoff.
+- Added `networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts` plus `npm run network:matchmaking-admission` so operators can evaluate request/candidate/policy JSON and persist a deterministic admission report before relay/session handoff.
+- Extended Vitest plus Phase 15/21 static validation so client authority claims, missing wallet auth, missing high-risk confirmations, blocked wallets, incomplete relay candidates, and missing CLI inputs fail locally before any relay/session handoff.
 - Remaining evidence gap after this pass: this is local matchmaking admission rehearsal only. Deployed relay/matchmaking services, production auth middleware, live validator replay services, production anti-cheat operation, settlement execution, and live high-risk session testing remain external evidence.
 
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence API Smoke Verification

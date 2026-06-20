@@ -3,7 +3,7 @@
 ## 2026-06-20 - Phase 15 Matchmaking Admission Hardening
 
 - Replaced the scaffold matchmaking helper with non-canonical admission reporting over wallet auth, risk confirmations, relay readiness, replay storage, validator replay, latency, region, and capability checks.
-- Added Vitest plus Phase 15/21 static validation for matched and blocked admission paths.
+- Added `npm run network:matchmaking-admission` plus Vitest and Phase 15/21 static validation for matched, blocked, and missing-input admission paths.
 
 ## 2026-06-20 - Phase 13 Governance Evidence API Smoke Verification
 

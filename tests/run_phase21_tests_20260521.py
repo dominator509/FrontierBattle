@@ -113,6 +113,8 @@ required = [
     'networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts',
     'content/network-fixtures/phase15_wallet_auth_challenge_20260608.json',
     'networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts',
+    'networking/matchmaking/phase15_matchmaking_service_20260521.ts',
+    'networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts',
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
@@ -3435,6 +3437,8 @@ for term in [
     assert term in wallet_auth_tool, f'Phase 15 wallet auth challenge tool missing term: {term}'
 
 matchmaking_tool = (ROOT / 'networking/matchmaking/phase15_matchmaking_service_20260521.ts').read_text(encoding='utf-8')
+matchmaking_cli = (ROOT / 'networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts').read_text(encoding='utf-8')
+package_json = (ROOT / 'package.json').read_text(encoding='utf-8')
 for term in [
     'phase15.matchmaking_admission_report.v1',
     'non_canonical_matchmaking_admission_rehearsal',
@@ -3449,6 +3453,17 @@ for term in [
     'productionRelayAuthority: false',
 ]:
     assert term in matchmaking_tool, f'Phase 15 matchmaking admission tool missing term: {term}'
+for term in [
+    'network:matchmaking-admission',
+    'phase15.matchmaking_admission_report.v1',
+    '--request',
+    '--candidates',
+    '--policy',
+    'matchmaking_request_path_missing',
+    'matchmaking_candidates_path_missing',
+    'matchmaking_admission_cli_failed',
+]:
+    assert term in matchmaking_cli or term in package_json, f'Phase 15 matchmaking admission CLI missing term: {term}'
 
 godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
 for term in [
