@@ -23,6 +23,8 @@ contract RegistryLifecycleTest is Test {
     GovernanceProposalRegistry internal proposals;
     SettlementRegistry internal settlements;
 
+    event TitleTransferred(bytes32 indexed titleId, address indexed previousOwner, address indexed newOwner);
+
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
         definitions = new DefinitionRegistry(address(this), GUARDIAN);
@@ -380,6 +382,40 @@ contract RegistryLifecycleTest is Test {
             abi.encodeWithSelector(TitleRegistry.NotTransferable.selector, lockedTitleId)
         );
         titles.transferTitle(lockedTitleId, ALICE);
+    }
+
+    function testFuzzDirectTitleTransferEmitsAndPreservesIdentity(uint8 ownerSeed) public {
+        address nextOwner = ownerSeed % 2 == 0 ? BOB : address(this);
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256("direct-transfer-definition"),
+            keccak256("direct-transfer-location"),
+            ALICE,
+            keccak256("direct-transfer-manifest"),
+            true,
+            keccak256(abi.encode("direct-transfer-salt", ownerSeed))
+        );
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        vm.warp(block.timestamp + 1);
+        vm.expectEmit(true, true, true, true, address(titles));
+        emit TitleTransferred(titleId, ALICE, nextOwner);
+        vm.prank(ALICE);
+        titles.transferTitle(titleId, nextOwner);
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, nextOwner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertGt(afterRecord.updatedAt, beforeRecord.updatedAt);
     }
 
     function testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState(uint8 invalidMutationKind)

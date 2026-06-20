@@ -197,6 +197,18 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing access-control atomicity term {term}"
 
 for term in [
+    "testFuzzDirectTitleTransferEmitsAndPreservesIdentity",
+    "TitleTransferred",
+    "vm.expectEmit(true, true, true, true, address(titles))",
+    "titles.transferTitle(titleId, nextOwner)",
+    "assertEq(afterRecord.owner, nextOwner)",
+    "assertEq(afterRecord.titleId, beforeRecord.titleId)",
+    "assertEq(afterRecord.manifestHash, beforeRecord.manifestHash)",
+    "assertGt(afterRecord.updatedAt, beforeRecord.updatedAt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing direct title-transfer property term {term}"
+
+for term in [
     "testFuzzInvalidDirectTitleTransferDoesNotMutateTitleState",
     "NotTitleOwner",
     "NotTransferable",
