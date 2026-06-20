@@ -978,6 +978,10 @@ for term in [
     'non_canonical_chain_post_deploy_observation',
     'reportHash',
     'computePhase21BaseSepoliaPostDeployReportHash',
+    'commandFailures?: string[]',
+    'safeCast',
+    'cast_failed',
+    'sanitizeFailureReason',
     'post_deploy_check_is_not_source_verification_audit_or_finality_evidence',
 ]:
     assert term in base_sepolia_post_deploy, f'Base Sepolia post-deploy check missing report hash term: {term}'

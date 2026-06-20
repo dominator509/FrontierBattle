@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Base Sepolia Post-Deploy Failure Reports
+
+- Hardened `tools/contracts/phase21_base_sepolia_post_deploy_check_20260531.ts` so failed `cast chain-id`, bytecode, authority, pause, or settlement-operator observations produce deterministic failed post-deploy reports instead of throwing raw operator errors.
+- Added redacted command-failure evidence on per-contract observations, preserving report hashes and preventing RPC URLs/secrets from leaking into post-deploy artifacts.
+- Extended Vitest plus Phase 21 static validation so RPC/cast failures remain covered by executable tests and marker checks.
+- Remaining evidence gap after this pass: this is local Base Sepolia post-deploy operator robustness only. Real Base Sepolia execution, successful post-deploy observations, source verification, audits, production key custody, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` evidence to `phase21.settlement_broadcast_receipt.v1` artifacts from `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`.

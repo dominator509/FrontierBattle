@@ -25564,6 +25564,45 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
   });
 
+  it("reports Base Sepolia post-deploy cast failures without throwing or leaking RPC secrets", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "e".repeat(64),
+      buildRef: "phase21-post-deploy-rpc-fail-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://user:secret@example.invalid/base-sepolia?apikey=secret",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") {
+          throw new Error("network error https://user:secret@example.invalid/base-sepolia?apikey=secret");
+        }
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.failures).toContain("UniverseRegistry:code:cast_failed:network_error_redacted-url");
+    expect(report.failures).toContain("UniverseRegistry:bytecode_missing");
+    expect(JSON.stringify(report)).not.toContain("secret");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
+  });
+
   it("runs the Base Sepolia post-deploy check CLI with redacted RPC output", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-post-deploy-check-"));
     try {
