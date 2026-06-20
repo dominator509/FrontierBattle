@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Validator Replay Operator Review Binding
+
+- Extended `tools/settlement/phase21_settlement_validator_service_20260531.ts` so prebroadcast settlement validation can consume a Phase 15 `phase15.replay_operator_review_queue.v1` report directly.
+- Added `--replay-operator-review` to `npm run settlement:validate` so operators can pass replay review queue evidence alongside settlement packages, validator policy, indexer diffs, and account/device/session risk policy decisions.
+- The validator now verifies the replay review report's non-canonical authority boundary, ready status, matching session binding, unsafe authority claims, quarantine actions, reject/escalation actions, item flags, and queue blockers before allowing broadcast approval.
+- Extended Vitest plus Phase 21 static validation so clean replay review permits prebroadcast approval, quarantine review blocks broadcast for operator review, and reject review rejects settlement validation.
+- Remaining evidence gap after this pass: this is local prebroadcast settlement-validator evidence only. Deployed validator replay services, production anti-cheat operation, live high-risk sessions, settlement execution, hosted services, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Replay Operator Review Ingestion
 
 - Extended `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so `npm run network:replay-review` can consume a `phase15.relay_replay_enforcement_report.v1` directly, or an object containing `relayReplayEnforcementReports` / `reports`, instead of requiring operators to manually extract embedded anti-cheat decisions.

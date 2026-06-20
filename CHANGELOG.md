@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Settlement Validator Replay Operator Review Binding
+
+- Added `--replay-operator-review` to `npm run settlement:validate` and wired Phase 15 replay operator review queues into Phase 21 prebroadcast settlement validation.
+- Added Vitest and Phase 21 static validation for clean, quarantine, and reject replay-review decisions while preserving non-canonical validator evidence boundaries.
+
 ## 2026-06-20 - Phase 15 Relay Replay Operator Review Ingestion
 
 - Extended `npm run network:replay-review` to accept relay replay enforcement reports directly after verifying report hash, readiness status, and non-canonical authority fields.

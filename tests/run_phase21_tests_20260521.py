@@ -3319,6 +3319,7 @@ for placeholder_hash in [
 
 settlement_package_tool = (ROOT / 'tools/settlement/phase21_on_chain_settlement_package_20260531.ts').read_text(encoding='utf-8')
 settlement_validator_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_service_20260531.ts').read_text(encoding='utf-8')
+settlement_validator_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_cli_20260531.ts').read_text(encoding='utf-8')
 settlement_package_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_package_cli_20260604.ts').read_text(encoding='utf-8')
 settlement_execute_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_execute_cli_20260604.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in settlement_package_tool, 'Phase 21 settlement package builder must require lowercase SHA-256 evidence'
@@ -3331,6 +3332,24 @@ for term in [
     'settlement_package_hash_invalid',
 ]:
     assert term in settlement_validator_tool, f'Phase 21 settlement validator missing package hash guard term: {term}'
+for term in [
+    'Phase15ReplayOperatorReviewQueueReport',
+    'phase15_replay_operator_review_checked',
+    'phase15_replay_operator_review_session_bound',
+    'replay_operator_review_not_ready',
+    'replay_operator_review_session_not_proven',
+    'replay_operator_review_blockers_invalid',
+    'replay_operator_review_queue_items_invalid',
+    'replay_operator_quarantine',
+    'replay_operator_rejects_settlement',
+]:
+    assert term in settlement_validator_tool, f'Phase 21 settlement validator missing replay operator review term: {term}'
+for term in [
+    '--replay-operator-review',
+    'replayOperatorReviewPath',
+    'Phase15ReplayOperatorReviewQueueReport',
+]:
+    assert term in settlement_validator_cli_tool, f'Phase 21 settlement validator CLI missing replay operator review term: {term}'
 assert 'computePhase21OnChainSettlementPackageHash' in settlement_package_tool, 'Phase 21 settlement package helper missing package hash recomputation'
 for term in [
     'reportHash: string',

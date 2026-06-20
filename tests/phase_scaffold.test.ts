@@ -16738,6 +16738,63 @@ describe("Phase scaffold authority boundaries", () => {
     );
   });
 
+  it("uses Phase 15 replay operator review queues during Phase 21 settlement validation", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const cleanReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean");
+    const quarantineReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "quarantine");
+    const rejectReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "reject");
+
+    const cleanDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: cleanReview,
+    });
+    expect(cleanDecision.status).toBe("approved_for_broadcast");
+    expect(cleanDecision.checks).toContain("phase15_replay_operator_review_checked");
+    expect(cleanDecision.checks).toContain("phase15_replay_operator_review_session_bound");
+    expect(cleanDecision.riskFlags).not.toContain(`replay_operator_quarantine:${settlementPackage.settlementInput.sessionId}`);
+
+    const quarantineDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: quarantineReview,
+    });
+    expect(quarantineDecision.status).toBe("quarantine_for_review");
+    expect(quarantineDecision.broadcastAllowed).toBe(false);
+    expect(quarantineDecision.riskFlags).toContain(`replay_operator_quarantine:${settlementPackage.settlementInput.sessionId}`);
+    expect(quarantineDecision.riskFlags).toContain("replay_operator:reward_quarantine_required");
+
+    const rejectDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: rejectReview,
+    });
+    expect(rejectDecision.status).toBe("rejected");
+    expect(rejectDecision.broadcastAllowed).toBe(false);
+    expect(rejectDecision.blockers).toContain(
+      `replay_operator_rejects_settlement:${settlementPackage.settlementInput.sessionId}`,
+    );
+
+    const malformedReview = {
+      ...cleanReview,
+      blockers: undefined,
+      queueItems: undefined,
+    } as unknown as typeof cleanReview;
+    const malformedDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: malformedReview,
+    });
+    expect(malformedDecision.status).toBe("rejected");
+    expect(malformedDecision.blockers).toContain("replay_operator_review_blockers_invalid");
+    expect(malformedDecision.blockers).toContain("replay_operator_review_queue_items_invalid");
+    expect(malformedDecision.riskFlags).toContain("replay_operator_review_session_not_proven");
+  });
+
   it("runs Phase 21 settlement validator as an operator CLI artifact writer", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-validator-"));
     try {
@@ -16746,11 +16803,13 @@ describe("Phase scaffold authority boundaries", () => {
       const policyPath = join(tempDir, "validator-policy.json");
       const diffPath = join(tempDir, "settlement-indexer-diff.json");
       const riskPath = join(tempDir, "risk-policy-decision.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
       const decisionPath = join(tempDir, "validator-decision.json");
       await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
       await writeFile(diffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
       await writeFile(riskPath, JSON.stringify(buildCleanPhase15RiskPolicyDecision(settlementPackage)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean")), "utf8");
 
       const stdout: string[] = [];
       const stderr: string[] = [];
@@ -16764,6 +16823,8 @@ describe("Phase scaffold authority boundaries", () => {
           diffPath,
           "--risk-policy-decision",
           riskPath,
+          "--replay-operator-review",
+          reviewPath,
           "--out",
           decisionPath,
           "--pretty",
@@ -16789,6 +16850,8 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(persistedDecision.checks).toContain("phase15_risk_policy_decision_checked");
       expect(persistedDecision.checks).toContain("phase15_risk_policy_session_bound");
+      expect(persistedDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(persistedDecision.checks).toContain("phase15_replay_operator_review_session_bound");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -28046,6 +28109,65 @@ function buildHighRiskPhase15RiskPolicyDecision(settlementPackage: Phase21OnChai
       ],
     },
   );
+}
+
+function buildPhase15ReplayOperatorReviewForSettlement(
+  settlementPackage: Phase21OnChainSettlementPackage,
+  kind: "clean" | "quarantine" | "reject",
+) {
+  const session = {
+    sessionId: settlementPackage.settlementInput.sessionId,
+    sessionType:
+      kind === "clean" ? ("lootable_arena" as const) : kind === "quarantine" ? ("hostile_zone_pvp" as const) : ("ranked_pvp" as const),
+    participants: ["alpha", "beta"],
+    canonManifestHash: "sha256:" + "a".repeat(64),
+    rulesetHash: "sha256:" + "b".repeat(64),
+    preStateHash: "sha256:" + "c".repeat(64),
+    reconnectGraceMs: 30_000,
+    requiredRiskConfirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+    createdAtMs: 1_000,
+  };
+  const runtime = new Phase15SessionRuntime(session);
+  const command = {
+    session_id: session.sessionId,
+    participant_id: "alpha",
+    character_id: "alpha-char",
+    sequence: 1,
+    command_type: "MOVE_UNIT",
+    payload: { from: { x: 0, y: 0 }, to: kind === "quarantine" ? { x: 9, y: 0 } : { x: 1, y: 0 } },
+    client_timestamp_ms: 1_100,
+    previous_hash: session.preStateHash,
+    risk_confirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+  };
+  expect(runtime.submitCommand(command, 1_130).accepted).toBe(true);
+  const evidence = runtime.assembleReplayEvidence({
+    alpha: "sha256:" + "d".repeat(64),
+    beta: "sha256:" + "d".repeat(64),
+  });
+  const replayEvidence =
+    kind === "reject"
+      ? {
+          ...evidence,
+          command_log_hash: "sha256:" + "0".repeat(64),
+        }
+      : evidence;
+  return buildPhase15ReplayOperatorReviewQueue({
+    decisions: [
+      enforcePhase15AntiCheatReplay({
+        session,
+        replayEvidence,
+        commandLog: runtime.commandLog(),
+        highValueRewardAttempt: true,
+        repeatedPairEvents: kind === "quarantine" ? 3 : 0,
+        rules: {
+          allowedCommandTypes: ["MOVE_UNIT"],
+          maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+          validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+        },
+      }),
+    ],
+    sourceLabel: `settlement-${kind}-replay-review`,
+  });
 }
 
 function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21SettlementIndexerDiff {
