@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Web Browser Matrix Smoke Evidence
+
+- Added a Phase 21 Godot Web browser matrix smoke CLI for running configured local desktop browser profiles against a passed Web export.
+- Reused the existing single-browser smoke path for each profile, then bound profile report hashes, page hashes, browser-family coverage, and deterministic matrix/report hashes into a non-canonical evidence report.
+- Extended Vitest and Phase 20/21 static validation for two-family matrix coverage, required-profile failure blocking, and real-device/platform approval boundary markers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Release Artifact Symbol Evidence Binding
 
 - Added a Phase 18 release-artifact symbol evidence CLI that derives local crash-symbol/source-map evidence from a passed Godot export execution report.

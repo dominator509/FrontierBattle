@@ -134,6 +134,20 @@ for term in [
 ]:
     assert term in web_export_evidence, f'Missing Web export evidence term: {term}'
 
+web_browser_matrix = (ROOT / 'tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts').read_text()
+for term in [
+    'phase21.godot_web_browser_matrix_smoke.v1',
+    'non_canonical_godot_web_browser_matrix_smoke',
+    'LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL',
+    'browser_matrix_two_browser_families_covered',
+    'browser_profile_report_hash_verified',
+    'real_device_browser_matrix_smoke',
+    'godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab',
+    'releaseApprovalAuthority: false',
+    'computePhase21GodotWebBrowserMatrixSmokeReportHash',
+]:
+    assert term in web_browser_matrix, f'Missing Web browser matrix smoke term: {term}'
+
 platform_export_evidence = (ROOT / 'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts').read_text()
 for term in [
     'phase21.godot_platform_export_evidence_bundle.v1',

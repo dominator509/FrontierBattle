@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Web Browser Matrix Smoke Evidence
+
+- Added `tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts` and `npm run release:godot-web-browser-matrix` so a passed Godot Web export can be exercised against multiple configured local desktop browser profiles through the existing single-browser smoke path.
+- The matrix report validates a local-only browser matrix config, runs each enabled profile, verifies each profile report hash, requires configured browser-family coverage, emits deterministic matrix/report hashes, and preserves non-canonical/non-settlement/non-release authority.
+- Extended Vitest plus Phase 20/21 static validation for successful two-family matrix coverage, failed required-profile blocking, browser-family coverage blocking, and the real-device/platform approval boundary.
+- Remaining evidence gap: this closes local desktop browser matrix smoke plumbing only; real device-lab browser smoke, mobile device execution, signed/notarized artifacts, store/platform review, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Release Artifact Symbol Evidence Binding
 
 - Added `telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620.ts` and `npm run telemetry:release-artifact-symbols` so local crash-symbol evidence can be derived from a passed Godot export execution report and bound to the actual export artifact path, SHA-256, size, execution flag, and smoke result.

@@ -29,6 +29,7 @@ required = [
     'engine/gui-runtime/phase09_platform_capability_detector_20260521.gd',
     'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
+    'tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts',
     'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
     'content/combat-fixtures/phase10_combat_balance_matrix_20260607.json',
@@ -2896,6 +2897,21 @@ for term in [
     'godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval',
 ]:
     assert term in godot_web_browser_smoke, f'Phase 21 Godot Web browser smoke missing report hash term: {term}'
+
+godot_web_browser_matrix = (ROOT / 'tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.godot_web_browser_matrix_smoke.v1',
+    'non_canonical_godot_web_browser_matrix_smoke',
+    'LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL',
+    'browser_matrix_config_not_release_approval',
+    'browser_matrix_two_browser_families_covered',
+    'browser_profile_report_hash_verified',
+    'real_device_browser_matrix_smoke',
+    'godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab',
+    'computePhase21GodotWebBrowserMatrixSmokeReportHash',
+    'reportHash',
+]:
+    assert term in godot_web_browser_matrix, f'Phase 21 Godot Web browser matrix missing term: {term}'
 
 gameplay_matrix = (ROOT / 'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
