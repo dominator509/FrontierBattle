@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Appeal Evidence Guard
+
+- Added local bootstrap appeal-evidence records to `Phase13GovernanceProposalRegistry_20260521`: rejected proposals must record a nonzero appeal content-package hash and appeal evidence hash before moving to `Appealed`.
+- Added `proposalAppealContentPackageHash`, `proposalAppealEvidenceHash`, `proposalAppealEvidenceRecorded`, `ProposalAppealEvidenceRecorded`, and guards for wrong status, empty appeal hashes, duplicate appeal evidence, and missing appeal evidence at delayed appeal time.
+- Remaining evidence gap after this pass: this hardens local appeal/rebuttal evidence custody only. Real appeal board policy, reviewer/voter identity, semantic revised-content review, moderation/legal/IP approval, mature Governor/Timelock design, production key custody, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Duplicate Content Proposal Guard
 
 - Added local bootstrap duplicate-content rejection to `Phase13GovernanceProposalRegistry_20260521`: the first proposal to submit a `contentPackageHash` owns that package hash, and later proposals reusing the same content package hash revert before a governance record is created.

@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Appeal Evidence Guard
+
+- Required rejected Phase 13 proposals to record appeal content-package and appeal evidence hashes before entering `Appealed`.
+- Added Foundry coverage plus Phase 13/21 static validation markers for wrong-status, empty-hash, duplicate-evidence, missing-evidence, and successful appeal-evidence paths.
+
 ## 2026-06-20 - Phase 13 Duplicate Content Proposal Guard
 
 - Rejected duplicate Phase 13 proposal submissions that reuse an already-submitted `contentPackageHash`.

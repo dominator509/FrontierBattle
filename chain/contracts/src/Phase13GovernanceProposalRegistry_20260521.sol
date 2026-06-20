@@ -26,6 +26,9 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     mapping(bytes32 => bool) public exists;
     mapping(bytes32 => bytes32) public contentPackageProposalId;
     mapping(bytes32 => uint64) public proposalAppealOpensAt;
+    mapping(bytes32 => bytes32) public proposalAppealContentPackageHash;
+    mapping(bytes32 => bytes32) public proposalAppealEvidenceHash;
+    mapping(bytes32 => bool) public proposalAppealEvidenceRecorded;
     mapping(bytes32 => uint64) public proposalReviewAttestationCount;
     mapping(bytes32 => uint64) public proposalReviewAttestationKindCount;
     mapping(bytes32 => mapping(bytes32 => bool)) public proposalReviewAttestationHashUsed;
@@ -46,6 +49,11 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
 
     event ProposalSubmitted(bytes32 indexed proposalId, address indexed proposer, Phase13GovernanceTypes_20260521.ProposalKind kind, bytes32 contentPackageHash);
     event ProposalStatusChanged(bytes32 indexed proposalId, Phase13GovernanceTypes_20260521.ProposalStatus oldStatus, Phase13GovernanceTypes_20260521.ProposalStatus newStatus, bytes32 reasonHash);
+    event ProposalAppealEvidenceRecorded(
+        bytes32 indexed proposalId,
+        bytes32 appealContentPackageHash,
+        bytes32 appealEvidenceHash
+    );
     event ProposalTimelockScheduled(bytes32 indexed proposalId, uint64 timelockEndsAt);
     event ProposalActivated(bytes32 indexed proposalId, bytes32 contentPackageHash);
     event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
@@ -79,6 +87,11 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error TimelockDelayTooShort(uint64 timelockDelay, uint64 requiredTimelockDelay);
     error VotingPeriodNotClosed(uint64 currentTimestamp, uint64 votingEndsAt);
     error AppealDelayNotElapsed(uint64 currentTimestamp, uint64 appealOpensAt);
+    error EmptyAppealContentPackageHash();
+    error EmptyAppealEvidenceHash();
+    error AppealEvidenceAlreadyRecorded(bytes32 appealEvidenceHash);
+    error ProposalNotRejectedForAppealEvidence(Phase13GovernanceTypes_20260521.ProposalStatus status);
+    error AppealEvidenceNotRecorded();
     error EmptyReviewAttester();
     error EmptyReviewAttestationHash();
     error ReviewAttestationContentPackageMismatch(bytes32 reviewedContentPackageHash, bytes32 proposalContentPackageHash);
@@ -151,6 +164,27 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (reviewer == address(0)) revert EmptyReviewAttester();
         bootstrapReviewAttesterApproved[reviewer] = approved;
         emit BootstrapReviewAttesterSet(reviewer, approved);
+    }
+
+    function recordAppealEvidence(
+        bytes32 proposalId,
+        bytes32 appealContentPackageHash,
+        bytes32 appealEvidenceHash
+    ) external onlyGovernance whenNotPaused onlyExisting(proposalId) {
+        Phase13GovernanceTypes_20260521.ProposalStatus status = proposals[proposalId].status;
+        if (status != Phase13GovernanceTypes_20260521.ProposalStatus.Rejected) {
+            revert ProposalNotRejectedForAppealEvidence(status);
+        }
+        if (appealContentPackageHash == bytes32(0)) revert EmptyAppealContentPackageHash();
+        if (appealEvidenceHash == bytes32(0)) revert EmptyAppealEvidenceHash();
+        if (proposalAppealEvidenceRecorded[proposalId]) {
+            revert AppealEvidenceAlreadyRecorded(proposalAppealEvidenceHash[proposalId]);
+        }
+
+        proposalAppealContentPackageHash[proposalId] = appealContentPackageHash;
+        proposalAppealEvidenceHash[proposalId] = appealEvidenceHash;
+        proposalAppealEvidenceRecorded[proposalId] = true;
+        emit ProposalAppealEvidenceRecorded(proposalId, appealContentPackageHash, appealEvidenceHash);
     }
 
     function recordReviewAttestation(
@@ -461,6 +495,12 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
                 && block.timestamp < proposalAppealOpensAt[proposalId]
         ) {
             revert AppealDelayNotElapsed(uint64(block.timestamp), proposalAppealOpensAt[proposalId]);
+        }
+        if (
+            newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Appealed
+                && !proposalAppealEvidenceRecorded[proposalId]
+        ) {
+            revert AppealEvidenceNotRecorded();
         }
         if (
             newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Rejected

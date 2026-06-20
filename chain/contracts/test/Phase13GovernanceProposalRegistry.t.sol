@@ -439,6 +439,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("rejected-before-appeal")
         );
         _warpToAppealOpen(validAppealProposalId);
+        _recordAppealEvidence(validAppealProposalId, "valid-appeal-source-guard");
         registry.markStatus(
             validAppealProposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -447,6 +448,67 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) =
             _statusAndTimelock(validAppealProposalId);
+        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+    }
+
+    function testFuzzPhase13AppealRequiresRecordedEvidence() public {
+        bytes32 proposalId = _submitProposal("appeal-evidence-guard");
+        bytes32 appealContentPackageHash = keccak256("appeal-evidence-content-package");
+        bytes32 appealEvidenceHash = keccak256("appeal-evidence-report");
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence.selector,
+                Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+            )
+        );
+        registry.recordAppealEvidence(proposalId, appealContentPackageHash, appealEvidenceHash);
+
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("appeal-evidence-rejection")
+        );
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector);
+        registry.recordAppealEvidence(proposalId, bytes32(0), appealEvidenceHash);
+
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealEvidenceHash.selector);
+        registry.recordAppealEvidence(proposalId, appealContentPackageHash, bytes32(0));
+
+        _warpToAppealOpen(proposalId);
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector);
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("appeal-without-recorded-evidence")
+        );
+
+        registry.recordAppealEvidence(proposalId, appealContentPackageHash, appealEvidenceHash);
+        assertTrue(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealContentPackageHash(proposalId), appealContentPackageHash);
+        assertEq(registry.proposalAppealEvidenceHash(proposalId), appealEvidenceHash);
+        assertEq(_contentPackageHash(proposalId), keccak256("appeal-evidence-guard:content"));
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.AppealEvidenceAlreadyRecorded.selector,
+                appealEvidenceHash
+            )
+        );
+        registry.recordAppealEvidence(
+            proposalId,
+            keccak256("replacement-appeal-content-package"),
+            keccak256("replacement-appeal-evidence")
+        );
+
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("appeal-with-recorded-evidence")
+        );
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) = _statusAndTimelock(proposalId);
         assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
     }
 
@@ -484,6 +546,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
 
         vm.warp(appealOpensAt);
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector);
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
+            keccak256("missing-delayed-appeal-evidence")
+        );
+
+        _recordAppealEvidence(proposalId, "appeal-delay-guard");
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -1832,6 +1902,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("blocked-rejection-appealed-rejected-first")
             );
             _warpToAppealOpen(proposalId);
+            _recordAppealEvidence(proposalId, "blocked-rejection-appealed");
             registry.markStatus(
                 proposalId,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -2023,6 +2094,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("rejected-before-source-appeal")
             );
             _warpToAppealOpen(proposalId);
+            _recordAppealEvidence(proposalId, "rejected-before-source-appeal");
         }
         registry.markStatus(proposalId, sourceStatus, keccak256("canon-retirement-source-status"));
     }
@@ -2046,6 +2118,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _warpToAppealOpen(bytes32 proposalId) internal {
         vm.warp(registry.proposalAppealOpensAt(proposalId));
+    }
+
+    function _recordAppealEvidence(bytes32 proposalId, string memory salt) internal {
+        registry.recordAppealEvidence(
+            proposalId,
+            keccak256(abi.encodePacked(salt, ":appeal-content")),
+            keccak256(abi.encodePacked(salt, ":appeal-evidence"))
+        );
     }
 
     function _statusAndTimelock(bytes32 proposalId)
