@@ -1396,6 +1396,109 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
+    function testFuzzInvalidConsensusVoterEvidenceDoesNotMutateConsensusState(uint8 invalidEvidenceSeed) public {
+        bytes32 proposalId = _submitProposal("consensus-voter-evidence-atomicity");
+        _advanceToVoting(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        uint8 invalidEvidenceKind = uint8(bound(uint256(invalidEvidenceSeed), 0, 5));
+
+        if (invalidEvidenceKind == 0) {
+            vm.warp(votingEndsAt);
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordConsensusVoterEvidence(
+                proposalId,
+                keccak256("atomic-unauthorized-eligible-voters"),
+                keccak256("atomic-unauthorized-vote-weights"),
+                keccak256("atomic-unauthorized-delegations")
+            );
+        } else if (invalidEvidenceKind == 1) {
+            bytes32 submittedProposalId = _submitProposal("consensus-voter-evidence-atomic-wrong-status");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence.selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordConsensusVoterEvidence(
+                submittedProposalId,
+                keccak256("atomic-wrong-status-eligible-voters"),
+                keccak256("atomic-wrong-status-vote-weights"),
+                keccak256("atomic-wrong-status-delegations")
+            );
+            assertFalse(registry.proposalConsensusVoterEvidenceRecorded(submittedProposalId));
+            assertEq(registry.proposalConsensusEligibleVoterRootHash(submittedProposalId), bytes32(0));
+        } else if (invalidEvidenceKind == 2) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed.selector,
+                    uint64(block.timestamp),
+                    votingEndsAt
+                )
+            );
+            registry.recordConsensusVoterEvidence(
+                proposalId,
+                keccak256("atomic-early-eligible-voters"),
+                keccak256("atomic-early-vote-weights"),
+                keccak256("atomic-early-delegations")
+            );
+        } else {
+            vm.warp(votingEndsAt);
+            bytes32 eligibleVoterRootHash = invalidEvidenceKind == 3
+                ? bytes32(0)
+                : keccak256("atomic-empty-eligible-voters");
+            bytes32 voteWeightRootHash = invalidEvidenceKind == 4
+                ? bytes32(0)
+                : keccak256("atomic-empty-vote-weights");
+            bytes32 delegationRootHash = invalidEvidenceKind == 5
+                ? bytes32(0)
+                : keccak256("atomic-empty-delegations");
+            if (invalidEvidenceKind == 3) {
+                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash.selector);
+            } else if (invalidEvidenceKind == 4) {
+                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash.selector);
+            } else {
+                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash.selector);
+            }
+            registry.recordConsensusVoterEvidence(
+                proposalId,
+                eligibleVoterRootHash,
+                voteWeightRootHash,
+                delegationRootHash
+            );
+        }
+
+        assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(registry.proposalConsensusEligibleVoterRootHash(proposalId), bytes32(0));
+        assertEq(registry.proposalConsensusVoteWeightRootHash(proposalId), bytes32(0));
+        assertEq(registry.proposalConsensusDelegationRootHash(proposalId), bytes32(0));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+
+        vm.warp(votingEndsAt);
+        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector);
+        registry.recordConsensusRejectionTally(
+            proposalId,
+            100,
+            59,
+            41,
+            0,
+            keccak256("atomic-tally-without-voter-evidence")
+        );
+        assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
+    }
+
     function testFuzzPhase13ApprovalRequiresPassedConsensusTally() public {
         bytes32 proposalId = _submitProposal("approval-consensus-tally-guard");
         _advanceToVoting(proposalId);

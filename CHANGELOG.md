@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Atomicity Coverage
+
+- Added Foundry fuzz coverage proving invalid consensus voter-evidence attempts do not mutate voter-root hashes, aggregate tally fields, pass flags, or proposal lifecycle state.
+- Extended Phase 13/21 static validation markers for the new atomicity coverage path.
+
 ## 2026-06-20 - Phase 13 Consensus Voter Evidence Guard
 
 - Required Phase 13 consensus voter/delegation evidence roots before recording passing or failing aggregate consensus tallies.
