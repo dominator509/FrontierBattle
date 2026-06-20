@@ -35,6 +35,8 @@ contract UniverseRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public usedAsReplacement;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedRegistrationSuccesses;
+    bool public expectedPaused;
     uint256 internal nonce;
 
     function bindRegistry(UniverseRegistry boundUniverse) external {
@@ -205,6 +207,58 @@ contract UniverseRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function guardianSetPaused(bool nextPaused) external {
+        if (address(universe) == address(0)) return;
+
+        VM.prank(universe.guardian());
+        universe.setPaused(nextPaused);
+        expectedPaused = nextPaused;
+    }
+
+    function guardianPausedRegistrationAttempt(uint256 seed) external {
+        if (address(universe) == address(0)) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(universe.guardian());
+            universe.setPaused(true);
+            expectedPaused = true;
+        }
+
+        try universe.registerUniverseRoot(
+            _manifest("paused-root", seed),
+            "ipfs://frontierbattle/invariant/paused-root",
+            _version(seed),
+            _version(seed >> 8),
+            _salt("paused-root", seed)
+        ) returns (
+            bytes32
+        ) {
+            pausedRegistrationSuccesses++;
+        } catch {}
+
+        if (roots.length > 0) {
+            try universe.registerSector(
+                roots[seed % roots.length],
+                _manifest("paused-sector", seed),
+                "ipfs://frontierbattle/invariant/paused-sector",
+                _version(seed),
+                _version(seed >> 8),
+                _salt("paused-sector", seed)
+            ) returns (
+                bytes32
+            ) {
+                pausedRegistrationSuccesses++;
+            } catch {}
+        }
+
+        if (!wasPaused) {
+            VM.prank(universe.guardian());
+            universe.setPaused(false);
+            expectedPaused = false;
+        }
+    }
+
     function recordCount() external view returns (uint256) {
         return records.length;
     }
@@ -264,7 +318,7 @@ contract UniverseRegistryInvariantHandler is InvariantAdversary {
     }
 
     function _canRegister() internal view returns (bool) {
-        return address(universe) != address(0) && records.length < MAX_RECORDS;
+        return !expectedPaused && address(universe) != address(0) && records.length < MAX_RECORDS;
     }
 
     function _manifest(string memory tag, uint256 seed) internal pure returns (bytes32) {
@@ -289,7 +343,7 @@ contract RegistryInvariantTest is Test {
         universe = new UniverseRegistry(address(handler), address(this));
         handler.bindRegistry(universe);
 
-        bytes4[] memory selectors = new bytes4[](11);
+        bytes4[] memory selectors = new bytes4[](13);
         selectors[0] = UniverseRegistryInvariantHandler.registerRoot.selector;
         selectors[1] = UniverseRegistryInvariantHandler.registerSector.selector;
         selectors[2] = UniverseRegistryInvariantHandler.registerWorld.selector;
@@ -301,6 +355,8 @@ contract RegistryInvariantTest is Test {
         selectors[8] = UniverseRegistryInvariantHandler.adversarySetStatus.selector;
         selectors[9] = UniverseRegistryInvariantHandler.adversarySupersede.selector;
         selectors[10] = UniverseRegistryInvariantHandler.adversaryPause.selector;
+        selectors[11] = UniverseRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[12] = UniverseRegistryInvariantHandler.guardianPausedRegistrationAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -349,8 +405,9 @@ contract RegistryInvariantTest is Test {
     function invariant_accessBootstrapAddressesStayBound() public view {
         assertEq(universe.governance(), address(handler));
         assertEq(universe.guardian(), address(this));
-        assertFalse(universe.paused());
+        assertEq(universe.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedRegistrationSuccesses(), 0);
     }
 }
 
@@ -368,6 +425,8 @@ contract DefinitionRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => uint64) public expectedActivatedAt;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedRegistrationSuccesses;
+    bool public expectedPaused;
     uint256 internal nonce;
 
     function bindRegistry(DefinitionRegistry boundDefinitions) external {
@@ -451,6 +510,45 @@ contract DefinitionRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function guardianSetPaused(bool nextPaused) external {
+        if (address(definitions) == address(0)) return;
+
+        VM.prank(definitions.guardian());
+        definitions.setPaused(nextPaused);
+        expectedPaused = nextPaused;
+    }
+
+    function guardianPausedRegistrationAttempt(uint256 seed) external {
+        if (address(definitions) == address(0)) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(definitions.guardian());
+            definitions.setPaused(true);
+            expectedPaused = true;
+        }
+
+        try definitions.registerDefinition(
+            CanonicalTypes.ContentKind.ItemDefinition,
+            _hash("paused-scope", seed),
+            _hash("paused-manifest", seed),
+            "ipfs://frontierbattle/invariant/paused-definition",
+            1,
+            1,
+            _salt(CanonicalTypes.ContentKind.ItemDefinition, seed)
+        ) returns (
+            bytes32
+        ) {
+            pausedRegistrationSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(definitions.guardian());
+            definitions.setPaused(false);
+            expectedPaused = false;
+        }
+    }
+
     function definitionCount() external view returns (uint256) {
         return definitionIds.length;
     }
@@ -461,6 +559,7 @@ contract DefinitionRegistryInvariantHandler is InvariantAdversary {
 
     function _register(CanonicalTypes.ContentKind kind, uint256 seed) internal {
         if (address(definitions) == address(0) || definitionIds.length >= MAX_DEFINITIONS) return;
+        if (expectedPaused) return;
 
         bytes32 scope = _hash("scope", seed);
         bytes32 manifest = _hash("manifest", seed);
@@ -496,7 +595,7 @@ contract DefinitionRegistryInvariantTest is Test {
         definitions = new DefinitionRegistry(address(handler), address(this));
         handler.bindRegistry(definitions);
 
-        bytes4[] memory selectors = new bytes4[](8);
+        bytes4[] memory selectors = new bytes4[](10);
         selectors[0] = DefinitionRegistryInvariantHandler.registerSpecies.selector;
         selectors[1] = DefinitionRegistryInvariantHandler.registerClass.selector;
         selectors[2] = DefinitionRegistryInvariantHandler.registerItem.selector;
@@ -505,6 +604,8 @@ contract DefinitionRegistryInvariantTest is Test {
         selectors[5] = DefinitionRegistryInvariantHandler.adversaryRegisterDefinition.selector;
         selectors[6] = DefinitionRegistryInvariantHandler.adversarySetStatus.selector;
         selectors[7] = DefinitionRegistryInvariantHandler.adversaryPause.selector;
+        selectors[8] = DefinitionRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[9] = DefinitionRegistryInvariantHandler.guardianPausedRegistrationAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -545,8 +646,9 @@ contract DefinitionRegistryInvariantTest is Test {
     function invariant_definitionAccessBootstrapAddressesStayBound() public view {
         assertEq(definitions.governance(), address(handler));
         assertEq(definitions.guardian(), address(this));
-        assertFalse(definitions.paused());
+        assertEq(definitions.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedRegistrationSuccesses(), 0);
     }
 }
 

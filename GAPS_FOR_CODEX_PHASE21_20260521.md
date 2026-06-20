@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Canon Definition Pause Invariant Coverage
+
+- Expanded the UniverseRegistry and DefinitionRegistry invariant handlers so each now models legitimate guardian pause/unpause state instead of only attacker pause attempts.
+- Added paused canon/definition registration attempts and invariant counters proving pause-gated registry writes cannot succeed while paused.
+- Extended Phase 21 static validation so release checks require canon/definition pause selectors, expected paused-state assertions, and paused registration invariant assertions.
+- Remaining evidence gap after this pass: this is local canon/definition invariant/property coverage only. Formal external audit, governance/timelock review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Cross-Contract Pause Invariant Coverage
 
 - Expanded the `SettlementTitleIntegrationInvariantHandler` so the combined SettlementRegistry/TitleRegistry invariant harness now models independent legitimate guardian pause/unpause state for both registries.

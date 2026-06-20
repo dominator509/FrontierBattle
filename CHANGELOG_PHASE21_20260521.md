@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Canon Definition Pause Invariant Coverage
+
+- Expanded UniverseRegistry and DefinitionRegistry invariant handlers with legitimate guardian pause models.
+- Added invariant coverage proving paused canon and definition registrations cannot succeed.
+
 ## 2026-06-20 - Phase 21 Cross-Contract Pause Invariant Coverage
 
 - Expanded the settlement/title integration invariant harness with independent guardian pause models.
