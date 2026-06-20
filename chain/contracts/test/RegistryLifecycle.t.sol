@@ -1379,43 +1379,39 @@ contract RegistryLifecycleTest is Test {
     )
         public
     {
-        bytes32 rootId = universe.registerUniverseRoot(
+        bytes32 rootId = _registerHierarchyRecord(
+            CanonicalTypes.ContentKind.UniverseRoot,
+            bytes32(0),
             _nonZeroHash(rootManifest, "root-manifest"),
             "ipfs://fuzz-root",
-            1,
-            1,
             keccak256(abi.encode(salt, "root"))
         );
-        bytes32 sectorId = universe.registerSector(
+        bytes32 sectorId = _registerHierarchyRecord(
+            CanonicalTypes.ContentKind.Sector,
             rootId,
             _nonZeroHash(sectorManifest, "sector-manifest"),
             "ipfs://fuzz-sector",
-            1,
-            1,
             keccak256(abi.encode(salt, "sector"))
         );
-        bytes32 worldId = universe.registerWorld(
+        bytes32 worldId = _registerHierarchyRecord(
+            CanonicalTypes.ContentKind.World,
             sectorId,
             _nonZeroHash(worldManifest, "world-manifest"),
             "ipfs://fuzz-world",
-            1,
-            1,
             keccak256(abi.encode(salt, "world"))
         );
-        bytes32 regionId = universe.registerRegion(
+        bytes32 regionId = _registerHierarchyRecord(
+            CanonicalTypes.ContentKind.Region,
             worldId,
             _nonZeroHash(regionManifest, "region-manifest"),
             "ipfs://fuzz-region",
-            1,
-            1,
             keccak256(abi.encode(salt, "region"))
         );
-        bytes32 zoneId = universe.registerZone(
+        bytes32 zoneId = _registerHierarchyRecord(
+            CanonicalTypes.ContentKind.Zone,
             regionId,
             _nonZeroHash(zoneManifest, "zone-manifest"),
             "ipfs://fuzz-zone",
-            1,
-            1,
             keccak256(abi.encode(salt, "zone"))
         );
 
@@ -1536,6 +1532,76 @@ contract RegistryLifecycleTest is Test {
         assertEq(record.parentId, expectedParentId);
         assertEq(record.creator, address(this));
         assertEq(uint256(record.status), uint256(CanonicalTypes.CanonStatus.Approved));
+    }
+
+    function _registerHierarchyRecord(
+        CanonicalTypes.ContentKind kind,
+        bytes32 parentId,
+        bytes32 manifestHash,
+        string memory contentUri,
+        bytes32 salt
+    )
+        internal
+        returns (bytes32 recordId)
+    {
+        bytes32 expectedRecordId =
+            universe.computeRecordId(kind, parentId, manifestHash, address(this), salt);
+        _expectCanonRecordRegistered(expectedRecordId, kind, parentId, manifestHash, contentUri);
+
+        if (kind == CanonicalTypes.ContentKind.UniverseRoot) {
+            recordId = universe.registerUniverseRoot(manifestHash, contentUri, 1, 1, salt);
+        } else if (kind == CanonicalTypes.ContentKind.Sector) {
+            recordId = universe.registerSector(parentId, manifestHash, contentUri, 1, 1, salt);
+        } else if (kind == CanonicalTypes.ContentKind.World) {
+            recordId = universe.registerWorld(parentId, manifestHash, contentUri, 1, 1, salt);
+        } else if (kind == CanonicalTypes.ContentKind.Region) {
+            recordId = universe.registerRegion(parentId, manifestHash, contentUri, 1, 1, salt);
+        } else {
+            recordId = universe.registerZone(parentId, manifestHash, contentUri, 1, 1, salt);
+        }
+
+        assertEq(recordId, expectedRecordId);
+        _assertCanonRecord(recordId, kind, parentId);
+        _assertCanonRecordMetadata(recordId, manifestHash, contentUri);
+    }
+
+    function _expectCanonRecordRegistered(
+        bytes32 recordId,
+        CanonicalTypes.ContentKind expectedKind,
+        bytes32 expectedParentId,
+        bytes32 expectedManifestHash,
+        string memory expectedContentUri
+    )
+        internal
+    {
+        vm.expectEmit(true, true, true, true, address(universe));
+        emit CanonRecordRegistered(
+            recordId,
+            expectedKind,
+            expectedParentId,
+            expectedManifestHash,
+            expectedContentUri,
+            1,
+            1,
+            address(this)
+        );
+    }
+
+    function _assertCanonRecordMetadata(
+        bytes32 recordId,
+        bytes32 expectedManifestHash,
+        string memory expectedContentUri
+    )
+        internal
+        view
+    {
+        CanonicalTypes.CanonRecord memory record = universe.getCanonRecord(recordId);
+        assertEq(record.manifestHash, expectedManifestHash);
+        assertEq(keccak256(bytes(record.contentUri)), keccak256(bytes(expectedContentUri)));
+        assertEq(record.schemaVersion, 1);
+        assertEq(record.rulesetVersion, 1);
+        assertEq(record.supersedes, bytes32(0));
+        assertEq(record.activatedAt, 0);
     }
 
     function _nonZeroHash(bytes32 value, string memory label) internal pure returns (bytes32) {

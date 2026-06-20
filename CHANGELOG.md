@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Universe Hierarchy Registration Event/Metadata Property Coverage
+
+- Added Foundry fuzz coverage for typed universe hierarchy registration event emission, deterministic root/sector/world/region/zone IDs, parent-link preservation, and manifest/content/schema/ruleset metadata persistence.
+- Extended Phase 07/21 static validation for the new positive universe hierarchy event/metadata property markers.
+- Preserved the external boundary: production canon records, formal governance/timelock review, production content approval, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Governance Proposal Status Event/State Property Coverage
 
 - Added Foundry fuzz coverage for bootstrap governance status-change event emission, requested status persistence, vote-total preservation, voter-marker preservation, and proposal identity/window field preservation.

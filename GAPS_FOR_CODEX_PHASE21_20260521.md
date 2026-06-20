@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Universe Hierarchy Registration Event/Metadata Property Coverage
+
+- Added Foundry fuzz coverage proving typed universe hierarchy registration emits `CanonRecordRegistered` for root/sector/world/region/zone records, returns deterministic record IDs, preserves typed parent links, and persists manifest/content/schema/ruleset metadata with zero activation/supersession fields.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive hierarchy registration event/metadata property markers and deterministic ID assertions.
+- Remaining evidence gap: local scaffold universe hierarchy property coverage only; production canon records, formal governance/timelock review, production content approval, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Governance Proposal Status Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving bootstrap governance status mutation emits `ProposalStatusChanged`, applies the requested status, preserves proposal identity, target, manifest, proposer, creation time, voting window, yes/no vote totals, and voter markers.

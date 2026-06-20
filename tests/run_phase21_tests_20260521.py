@@ -2077,6 +2077,23 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle definition registration atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzUniverseHierarchyRegistrationsPreserveTypedParents',
+    '_registerHierarchyRecord(',
+    'bytes32 expectedRecordId =',
+    'universe.computeRecordId(kind, parentId, manifestHash, address(this), salt)',
+    'emit CanonRecordRegistered(',
+    'assertEq(recordId, expectedRecordId)',
+    '_assertCanonRecord(recordId, kind, parentId)',
+    '_assertCanonRecordMetadata(recordId, manifestHash, contentUri)',
+    'universe.registerUniverseRoot(manifestHash, contentUri, 1, 1, salt)',
+    'universe.registerZone(parentId, manifestHash, contentUri, 1, 1, salt)',
+    'assertEq(record.schemaVersion, 1)',
+    'assertEq(record.rulesetVersion, 1)',
+    'assertEq(record.activatedAt, 0)',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle universe hierarchy event/metadata property test missing term: {term}'
+
+for term in [
     'testFuzzProposalCreationEmitsAndPersistsInitialState',
     'ProposalCreated',
     'proposals.createProposal(',
