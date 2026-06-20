@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Operator Rotation Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving `TitleRegistry.setSettlementOperator` emits `SettlementOperatorUpdated`, rotates settlement-title authority, rejects the previous settlement operator, accepts the new operator for settlement-backed title transfer, and preserves the referenced settlement/economy mirror record.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive settlement-operator event/state property markers plus title/settlement preservation assertions.
+- Remaining evidence gap: local scaffold settlement-operator property coverage only; hosted validator services, production title records, deployed settlement/title proof, production key custody, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Validator Status Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving `SettlementRegistry.setValidator` emits `ValidatorStatusChanged` for validator approval and revocation, preserves existing settlement/economy mirror state, rejects a revoked validator, and accepts a newly approved validator for subsequent settlement recording.

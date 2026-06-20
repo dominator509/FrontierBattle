@@ -1855,6 +1855,21 @@ for term in [
     assert term in settlement_tests, f'SettlementRegistry validator-status event/state property test missing term: {term}'
 
 for term in [
+    'testFuzzSettlementOperatorRotationEmitsAndPreservesRecords',
+    'SettlementOperatorUpdated',
+    'titles.setSettlementOperator(nextOperator)',
+    'assertEq(titles.settlementOperator(), nextOperator)',
+    'TitleRegistry.NotSettlementOperatorOrGovernance.selector',
+    'vm.prank(nextOperator)',
+    'TitleSettlementTransferred',
+    'assertEq(titleAfter.owner, nextOwner)',
+    'assertGt(titleAfter.updatedAt, titleBefore.updatedAt)',
+    '_assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId))',
+    '_assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId))',
+]:
+    assert term in settlement_tests, f'SettlementRegistry settlement-operator event/state property test missing term: {term}'
+
+for term in [
     'testFuzzTitleSettlementTransferEmitsAndPreservesIdentity',
     'TitleSettlementTransferred',
     '"title-settlement-event"',

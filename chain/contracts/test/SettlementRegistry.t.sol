@@ -66,6 +66,7 @@ contract SettlementRegistryTest is Test {
         address indexed newOwner,
         bytes32 settlementId
     );
+    event SettlementOperatorUpdated(address indexed previousOperator, address indexed newOperator);
 
     function setUp() public {
         settlements = new SettlementRegistry(address(this), GUARDIAN);
@@ -137,6 +138,80 @@ contract SettlementRegistryTest is Test {
         assertTrue(settlements.sessionSettled(approvedInput.sessionId));
         assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), 1);
         _assertSettlementRecordUnchanged(beforeRecord, settlements.getSettlement(settlementId));
+    }
+
+    function testFuzzSettlementOperatorRotationEmitsAndPreservesRecords(
+        address nextOperatorCandidate,
+        uint96 creditRaw,
+        uint8 ownerSeed
+    )
+        public
+    {
+        uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
+        address nextOperator = _usableSettlementOperator(nextOperatorCandidate);
+        address nextOwner = ownerSeed % 2 == 0 ? BOB : address(0xB0B);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 creditAmount = int256(credit);
+        CanonicalTypes.BalanceDelta[] memory deltas =
+            _singleCreditDelta(ALICE, creditAmount, "operator-event-state");
+        bytes32 settlementId =
+            _recordValidatorSettlement(deltas, new uint256[](1), "operator-event-state");
+        CanonicalTypes.SettlementRecord memory settlementBefore =
+            settlements.getSettlement(settlementId);
+
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.LandDeed,
+            keccak256("operator-event-definition"),
+            keccak256("operator-event-zone"),
+            ALICE,
+            keccak256("operator-event-manifest"),
+            false,
+            keccak256("operator-event-salt")
+        );
+        titles.setTitleRisk(titleId, true);
+        CanonicalTypes.TitleRecord memory titleBefore = titles.getTitle(titleId);
+        address initialOperator = titles.settlementOperator();
+        assertEq(initialOperator, address(settlements));
+
+        vm.expectEmit(true, true, false, true, address(titles));
+        emit SettlementOperatorUpdated(initialOperator, nextOperator);
+        titles.setSettlementOperator(nextOperator);
+        assertEq(titles.settlementOperator(), nextOperator);
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        _assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId));
+        _assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId));
+
+        vm.prank(initialOperator);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                TitleRegistry.NotSettlementOperatorOrGovernance.selector,
+                initialOperator
+            )
+        );
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+        _assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId));
+
+        vm.warp(block.timestamp + 1);
+        vm.prank(nextOperator);
+        vm.expectEmit(true, true, true, true, address(titles));
+        emit TitleSettlementTransferred(titleId, ALICE, nextOwner, settlementId);
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+
+        CanonicalTypes.TitleRecord memory titleAfter = titles.getTitle(titleId);
+        assertEq(titleAfter.owner, nextOwner);
+        assertEq(titleAfter.titleId, titleBefore.titleId);
+        assertEq(uint8(titleAfter.kind), uint8(titleBefore.kind));
+        assertEq(titleAfter.definitionId, titleBefore.definitionId);
+        assertEq(titleAfter.locationId, titleBefore.locationId);
+        assertEq(titleAfter.manifestHash, titleBefore.manifestHash);
+        assertEq(titleAfter.transferable, titleBefore.transferable);
+        assertEq(titleAfter.atRisk, titleBefore.atRisk);
+        assertEq(titleAfter.active, titleBefore.active);
+        assertEq(titleAfter.createdAt, titleBefore.createdAt);
+        assertGt(titleAfter.updatedAt, titleBefore.updatedAt);
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        _assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId));
     }
 
     function testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState(uint8 invalidMutationKind)
@@ -1379,6 +1454,16 @@ contract SettlementRegistryTest is Test {
         return candidate;
     }
 
+    function _usableSettlementOperator(address candidate) internal view returns (address) {
+        if (
+            candidate == address(0) || candidate == address(this)
+                || candidate == address(settlements)
+        ) {
+            return address(0x5E771E);
+        }
+        return candidate;
+    }
+
     function _finalBalanceRoot(
         CanonicalTypes.BalanceDelta[] memory deltas,
         uint256[] memory startingBalances
@@ -1442,5 +1527,25 @@ contract SettlementRegistryTest is Test {
         assertEq(afterRecord.recordedAt, beforeRecord.recordedAt);
         assertEq(afterRecord.participantCount, beforeRecord.participantCount);
         assertEq(afterRecord.balanceDeltaCount, beforeRecord.balanceDeltaCount);
+    }
+
+    function _assertTitleIdentityUnchanged(
+        CanonicalTypes.TitleRecord memory beforeRecord,
+        CanonicalTypes.TitleRecord memory afterRecord
+    )
+        internal
+        pure
+    {
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, beforeRecord.definitionId);
+        assertEq(afterRecord.locationId, beforeRecord.locationId);
+        assertEq(afterRecord.owner, beforeRecord.owner);
+        assertEq(afterRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(afterRecord.transferable, beforeRecord.transferable);
+        assertEq(afterRecord.atRisk, beforeRecord.atRisk);
+        assertEq(afterRecord.active, beforeRecord.active);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertEq(afterRecord.updatedAt, beforeRecord.updatedAt);
     }
 }

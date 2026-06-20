@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Settlement Operator Rotation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `TitleRegistry.setSettlementOperator` event emission, settlement-title authority rotation, previous-operator rejection, new-operator title transfer authority, and settlement/economy mirror preservation.
+- Extended Phase 07/21 static validation for the new positive settlement-operator event/state property markers.
+- Preserved the external boundary: hosted validator services, production title records, deployed settlement/title proof, production key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Validator Status Event/State Property Coverage
 
 - Added Foundry fuzz coverage for `SettlementRegistry.setValidator` approval/revocation event emission, preserved settlement/economy mirror state, revoked-validator rejection, and newly approved validator settlement authority.
