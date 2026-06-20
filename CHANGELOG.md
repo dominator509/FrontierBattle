@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Settlement Pause Invariant Coverage
+
+- Expanded the standalone SettlementRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving settlement/economy writes cannot succeed while paused.
+
 ## 2026-06-20 - Phase 21 Canon Definition Pause Invariant Coverage
 
 - Expanded UniverseRegistry and DefinitionRegistry invariant handlers with legitimate guardian pause models.

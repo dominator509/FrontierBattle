@@ -1049,6 +1049,8 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedSettlementRecordSuccesses;
+    bool public expectedPaused;
     uint256 internal nonce;
 
     function bindRegistry(SettlementRegistry boundSettlements) external {
@@ -1082,6 +1084,14 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
 
         VM.prank(validator);
         _recordSettlement(seed, validator, validator);
+    }
+
+    function guardianSetPaused(bool nextPaused) external {
+        if (address(settlements) == address(0)) return;
+
+        VM.prank(settlements.guardian());
+        settlements.setPaused(nextPaused);
+        expectedPaused = nextPaused;
     }
 
     function adversaryRecordSettlement(uint256 seed) external {
@@ -1148,6 +1158,32 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
             settlementIds.push(settlementId);
             unauthorizedMutationSuccesses++;
         } catch {}
+    }
+
+    function guardianPausedSettlementRecordAttempt(uint256 seed) external {
+        if (address(settlements) == address(0)) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(settlements.guardian());
+            settlements.setPaused(true);
+            expectedPaused = true;
+        }
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+
+        try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
+            settlementIds.push(settlementId);
+            pausedSettlementRecordSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(settlements.guardian());
+            settlements.setPaused(false);
+            expectedPaused = false;
+        }
     }
 
     function adversarySetValidator(uint256 validatorSeed) external {
@@ -1298,7 +1334,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     }
 
     function _canRecord() internal view returns (bool) {
-        return address(settlements) != address(0) && settlementIds.length < MAX_SETTLEMENTS;
+        return address(settlements) != address(0) && !expectedPaused && settlementIds.length < MAX_SETTLEMENTS;
     }
 
     function _kind(uint256 seed) internal pure returns (CanonicalTypes.SettlementKind) {
@@ -1388,17 +1424,19 @@ contract SettlementRegistryInvariantTest is Test {
         settlements = new SettlementRegistry(address(handler), address(this));
         handler.bindRegistry(settlements);
 
-        bytes4[] memory selectors = new bytes4[](10);
+        bytes4[] memory selectors = new bytes4[](12);
         selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
         selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
         selectors[2] = SettlementRegistryInvariantHandler.recordGovernanceAttributedSettlement.selector;
         selectors[3] = SettlementRegistryInvariantHandler.recordValidatorSettlement.selector;
-        selectors[4] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
-        selectors[5] = SettlementRegistryInvariantHandler.adversarySpoofApprovedValidatorSettlement.selector;
-        selectors[6] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
-        selectors[7] = SettlementRegistryInvariantHandler.adversaryFinalBalanceRootMismatch.selector;
-        selectors[8] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
-        selectors[9] = SettlementRegistryInvariantHandler.adversaryPause.selector;
+        selectors[4] = SettlementRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[5] = SettlementRegistryInvariantHandler.guardianPausedSettlementRecordAttempt.selector;
+        selectors[6] = SettlementRegistryInvariantHandler.adversaryRecordSettlement.selector;
+        selectors[7] = SettlementRegistryInvariantHandler.adversarySpoofApprovedValidatorSettlement.selector;
+        selectors[8] = SettlementRegistryInvariantHandler.adversaryDuplicateSession.selector;
+        selectors[9] = SettlementRegistryInvariantHandler.adversaryFinalBalanceRootMismatch.selector;
+        selectors[10] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
+        selectors[11] = SettlementRegistryInvariantHandler.adversaryPause.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1538,8 +1576,9 @@ contract SettlementRegistryInvariantTest is Test {
     function invariant_settlementAccessBootstrapAddressesStayBound() public view {
         assertEq(settlements.governance(), address(handler));
         assertEq(settlements.guardian(), address(this));
-        assertFalse(settlements.paused());
+        assertEq(settlements.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedSettlementRecordSuccesses(), 0);
     }
 }
 

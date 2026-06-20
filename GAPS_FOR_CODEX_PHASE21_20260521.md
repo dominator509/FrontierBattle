@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Pause Invariant Coverage
+
+- Expanded the standalone `SettlementRegistryInvariantHandler` so it now models legitimate guardian pause/unpause state instead of only attacker pause attempts.
+- Added paused settlement-record attempts and an invariant counter proving canonical settlement/economy writes cannot succeed while the registry is paused.
+- Extended Phase 21 static validation so release checks require standalone settlement pause selectors, expected paused-state assertions, and paused settlement-record invariant assertions.
+- Remaining evidence gap after this pass: this is local settlement invariant/property coverage only. Formal external audit, governance/timelock review, production key custody, deployed contract proof, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Canon Definition Pause Invariant Coverage
 
 - Expanded the UniverseRegistry and DefinitionRegistry invariant handlers so each now models legitimate guardian pause/unpause state instead of only attacker pause attempts.
