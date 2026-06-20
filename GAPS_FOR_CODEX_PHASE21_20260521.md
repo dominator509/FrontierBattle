@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Attestation Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 review attestation emits `ProposalReviewAttested`, persists reviewer/hash/kind evidence counters, preserves submitted content/review hashes, keeps proposal lifecycle/timelock/voting-window state stable in `Review`, and leaves consensus/activation/appeal state unset.
+- Extended Phase 13 and Phase 21 static validation so release checks require the review-attestation event/state property test, review marker, attestation evidence marker, emitted-event marker, review-status assertion, and proposal-record preservation assertion.
+- Remaining evidence gap: local bootstrap review-attestation property coverage only; production reviewer identity proofing, moderation/legal review policy, anti-Sybil reviewer governance, production governance key custody, audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Validation Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 validation emits `ProposalStatusChanged` from `Submitted` to `Validated`, preserves content-package and validation/risk/rollout/rollback evidence hashes, leaves voting/timelock/review/consensus/activation/appeal state unset, and changes the lifecycle record hash through the explicit validation transition.

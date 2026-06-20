@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Review Attestation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 review-attestation event emission, reviewer/hash/kind persistence, submitted evidence preservation, stable `Review` lifecycle state, and unset consensus/activation/appeal side effects.
+- Extended Phase 13/21 static validation for the new review-attestation event/state property markers.
+- Preserved the external boundary: production reviewer identity proofing, moderation/legal policy, anti-Sybil reviewer governance, key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Validation Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 validation event emission, submitted evidence preservation, unset voting/timelock/review/consensus/activation/appeal state, and lifecycle record-hash transition.

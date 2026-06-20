@@ -1582,6 +1582,66 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
     }
 
+    function testFuzzPhase13ReviewAttestationEmitsAndPersistsEvidence(uint64 startTimeSeed)
+        public
+    {
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max));
+        vm.warp(startTime);
+
+        string memory proposalSalt = "review-attestation-event-state";
+        bytes32 proposalId = _submitProposal(proposalSalt);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 validationReportHash = keccak256(abi.encodePacked(proposalSalt, ":validation"));
+        bytes32 riskReportHash = keccak256(abi.encodePacked(proposalSalt, ":risk"));
+        bytes32 rolloutPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollout"));
+        bytes32 rollbackPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollback"));
+        _advanceToReview(proposalId);
+        bytes32 recordHashBeforeReviewAttestation = _proposalRecordHash(proposalId);
+
+        uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        bytes32 attestationHash = keccak256("review-attestation-event-evidence");
+        vm.expectEmit(true, true, true, true, address(registry));
+        emit ProposalReviewAttested(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, 1, attestationHash
+        );
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, attestationHash
+        );
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus reviewStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 timelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(reviewStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Review)
+        );
+        assertEq(votingStartsAt, 0);
+        assertEq(votingEndsAt, 0);
+        assertEq(timelockEndsAt, 0);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        _assertSubmittedProposalReviewHashes(
+            proposalId,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash
+        );
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, attestationHash));
+        assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 1);
+        assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        _assertConsensusTallyUnset(proposalId);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertFalse(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+        assertEq(_proposalRecordHash(proposalId), recordHashBeforeReviewAttestation);
+    }
+
     function testFuzzPhase13ReviewAttesterApprovalEmitsRevokesAndBlocksEvidence() public {
         address reviewer = address(0xC0FFEE + 4);
         bytes32 proposalId = _submitProposal("review-attester-revocation-events");
