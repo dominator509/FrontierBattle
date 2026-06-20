@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 15 Relay Replay Operator Review Ingestion
+
+- Extended `npm run network:replay-review` to accept relay replay enforcement reports directly after verifying report hash, readiness status, and non-canonical authority fields.
+- Added Vitest and Phase 15/21 static validation for relay report ingestion and tampered report rejection.
+
 ## 2026-06-20 - Phase 15 Relay Replay Enforcement Handoff CLI
 
 - Added `npm run network:relay-replay-enforce` to bind passed relay transcripts to runtime command logs and existing anti-cheat replay enforcement decisions.

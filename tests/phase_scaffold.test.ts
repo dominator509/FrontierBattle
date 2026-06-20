@@ -12507,6 +12507,66 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("runs the Phase 15 replay operator review CLI from relay replay enforcement reports", async () => {
+    const decision = buildPhase15ReplayDecisionForOperatorReview("clean");
+    const relayReplayReportWithoutHash = {
+      schemaVersion: "phase15.relay_replay_enforcement_report.v1" as const,
+      authority: "non_canonical_relay_replay_enforcement_handoff" as const,
+      canonicalAuthority: false as const,
+      settlementAuthority: false as const,
+      validatorServiceAuthority: false as const,
+      status: "ready_for_operator_review" as const,
+      sourceRelayTranscriptHash: "sha256:" + "1".repeat(64),
+      sessionId: decision.sessionId,
+      commandCount: 1,
+      replayEvidenceHash: "sha256:" + "2".repeat(64),
+      commandLogHash: "sha256:" + "3".repeat(64),
+      decision,
+      checks: ["relay_replay_evidence_built", "anti_cheat_decision_hash_bound", "anti_cheat_replay_decision_built"],
+      blockers: [],
+      warnings: [
+        "relay_replay_enforcement_is_local_handoff_not_deployed_validator",
+        "deployed_validator_replay_service_required_for_production",
+        "production_anti_cheat_service_required_for_production",
+        "settlement_execution_remains_external",
+      ],
+    };
+    const relayReplayReport = {
+      ...relayReplayReportWithoutHash,
+      reportHash: computePhase15RelayReplayEnforcementReportHash(relayReplayReportWithoutHash),
+    };
+    const writes = new Map<string, string>();
+    const report = await runPhase15ReplayOperatorReviewCli(
+      ["--decisions", "relay-replay-report.json", "--source-label", "relay-replay-handoff", "--out", "review.json", "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === "relay-replay-report.json") return JSON.stringify(relayReplayReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("ready");
+    expect(report.decisionCount).toBe(1);
+    expect(report.queueItems[0]?.operatorAction).toBe("send_to_validator_review");
+    expect(report.checks).toContain("decision:0:audit_evidence_hash_verified");
+    expect(writes.get("review.json")).toContain("relay-replay-handoff");
+
+    await expect(
+      runPhase15ReplayOperatorReviewCli(["--decisions", "tampered-relay-report.json"], {
+        readText: async () => JSON.stringify({ ...relayReplayReport, reportHash: "sha256:" + "0".repeat(64) }),
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      }),
+    ).rejects.toThrow("relay_replay_enforcement_report:0:report_hash_mismatch");
+  });
+
   it("builds a Phase 15 Phase 10 validator replay report from combat commands", () => {
     const fixture = parsePhase15Phase10ValidatorReplayFixture(
       readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),

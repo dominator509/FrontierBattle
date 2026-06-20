@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Replay Operator Review Ingestion
+
+- Extended `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so `npm run network:replay-review` can consume a `phase15.relay_replay_enforcement_report.v1` directly, or an object containing `relayReplayEnforcementReports` / `reports`, instead of requiring operators to manually extract embedded anti-cheat decisions.
+- The parser now verifies relay replay report schema, non-canonical authority fields, ready-for-operator-review status, report hash integrity, and embedded decision presence before queueing validator/quarantine/reject operator review items.
+- Extended Vitest plus Phase 15/21 static validation so tampered relay replay report hashes are rejected before operator review queue creation.
+- Remaining evidence gap after this pass: this is local operator-review ingestion plumbing only. Deployed validator replay services, production anti-cheat operation, settlement execution, live high-risk sessions, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Replay Enforcement Handoff CLI
 
 - Added `networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts` plus `npm run network:relay-replay-enforce` so operators can bind a passed relay transcript, runtime session config, runtime command log, post-state hashes, and optional replay rules into the existing Phase 15 anti-cheat replay enforcer.
