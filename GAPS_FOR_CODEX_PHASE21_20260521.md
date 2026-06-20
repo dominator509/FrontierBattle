@@ -1,5 +1,19 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Platform Export Browser Matrix Binding
+
+- Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so platform export evidence for Web targets now requires the Web evidence bundle to carry verified browser-matrix smoke binding.
+- The platform bundle now preserves `webBrowserMatrixSmokeHash`, matrix profile counts, browser-family coverage, and profile report hashes, and blocks missing matrix smoke hashes, missing matrix summaries, unverified matrix report hashes, and insufficient browser-family coverage.
+- Added Vitest coverage and Phase 20/21 static validation proving ready platform evidence binds local Web browser matrix proof instead of accepting older single-browser-only Web evidence.
+- Remaining evidence gap: this closes local platform-to-Web-matrix evidence binding only; real device-lab browser smoke, mobile device execution, signed/notarized artifacts, store/platform review, legal/privacy/security approval, and production release approval remain external evidence.
+
+## Latest Local Implementation Delta - 2026-06-20 Settlement Title Transfer Invariant Model Fix
+
+- Tightened `chain/contracts/test/RegistryInvariant.t.sol` so cross-contract settlement/title invariants track the last settlement-backed recipient separately from the current title owner.
+- Fixed the invariant path where a valid settlement-backed title transfer followed by a later direct owner transfer could falsely require the latest owner to be a participant in the older settlement.
+- Verified the reproduced failing invariant seed for `invariant_crossContractTitleTransfersReferenceRecordedSettlements` and the full Foundry contract suite.
+- Remaining evidence gap: this improves local invariant/property proof only; external audit, production title records, live settlement execution, deployed contract proof, source verification, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Web Export Evidence Browser Matrix Binding
 
 - Extended `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so Web export evidence bundles can accept `--web-browser-matrix-report`, verify the Phase 21 browser matrix report hash/status/export binding, and carry matrix profile counts, browser-family coverage, profile report hashes, and `browserMatrixSmokeHash`.

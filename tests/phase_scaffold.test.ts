@@ -23350,10 +23350,22 @@ export_path="../../../../build/exports/production/index.html"
       webSmokeReportPath: "web-smoke.json",
       supportingArtifacts: [],
       smokeProbeCount: 9,
-      checks: [],
+      checks: [
+        "godot_web_browser_matrix_report_hash_verified",
+        "godot_web_browser_matrix_two_browser_families_bound",
+      ],
       blockers: [],
       warnings: [],
       externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+      browserMatrixSmokeHash: "sha256:" + "3".repeat(64),
+      browserMatrix: {
+        enabledProfileCount: 2,
+        requiredProfileCount: 2,
+        passedProfileCount: 2,
+        failedProfileCount: 0,
+        coveredBrowserFamilies: ["chromium", "firefox"],
+        profileReportHashes: ["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)],
+      },
       evidenceBundleHash: "sha256:" + "a".repeat(64),
       reportHash: "sha256:" + "b".repeat(64),
     };
@@ -23389,6 +23401,13 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
     expect(report.checks).toContain("godot_web_evidence_report_ready");
     expect(report.checks).toContain("godot_web_evidence_bundle_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_smoke_hash_bound");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
+    expect(report.webBrowserMatrixSmokeHash).toBe(webEvidenceReport.browserMatrixSmokeHash);
+    expect(report.webBrowserMatrixProfileCount).toBe(2);
+    expect(report.webBrowserMatrixFamilies).toEqual(["chromium", "firefox"]);
+    expect(report.webBrowserMatrixProfileReportHashes).toEqual(["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)]);
     expect(report.externalPlatformReviewBlockers).toContain("export_signing_evidence_missing:android");
     expect(report.externalPlatformReviewBlockers).toContain("export_artifact_missing:ios");
     expect(report.externalEvidenceRequired).toContain("ios_apple_developer_team_and_provisioning_assets");
@@ -23442,6 +23461,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("godot_web_evidence_bundle_hash_mismatch");
     expect(report.blockers).toContain("godot_web_evidence_report_hash_mismatch");
+    expect(report.blockers).toContain("godot_web_browser_matrix_smoke_hash_missing");
+    expect(report.blockers).toContain("godot_web_browser_matrix_summary_missing");
     expect(report.checks).not.toContain("godot_web_evidence_bundle_hash_verified");
     expect(report.checks).not.toContain("godot_web_evidence_report_hash_verified");
     expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
@@ -23500,10 +23521,22 @@ export_path="../../../../build/exports/production/index.html"
         webSmokeReportPath: join(tempDir, "web-smoke.json"),
         supportingArtifacts: [],
         smokeProbeCount: 9,
-        checks: [],
+        checks: [
+          "godot_web_browser_matrix_report_hash_verified",
+          "godot_web_browser_matrix_two_browser_families_bound",
+        ],
         blockers: [],
         warnings: [],
         externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+        browserMatrixSmokeHash: "sha256:" + "6".repeat(64),
+        browserMatrix: {
+          enabledProfileCount: 2,
+          requiredProfileCount: 2,
+          passedProfileCount: 2,
+          failedProfileCount: 0,
+          coveredBrowserFamilies: ["chromium", "firefox"],
+          profileReportHashes: ["sha256:" + "7".repeat(64), "sha256:" + "8".repeat(64)],
+        },
         evidenceBundleHash: "sha256:" + "b".repeat(64),
         reportHash: "sha256:" + "c".repeat(64),
       };
@@ -23525,9 +23558,11 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.checks).toContain("godot_web_evidence_bundle_hash_bound");
+      expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
       expect(report.coveredTargets).toEqual(["linux", "web"]);
       expect(persisted).toContain("phase21.godot_platform_export_evidence_bundle.v1");
       expect(persisted).toContain("non_canonical_godot_platform_export_evidence_bundle");
+      expect(persisted).toContain("webBrowserMatrixSmokeHash");
       expect(persisted).toContain("reportHash");
       expect(persisted).toContain("real_device_browser_matrix_smoke");
     } finally {

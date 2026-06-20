@@ -30,6 +30,10 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   artifactCount: number;
   artifactHash: string;
   webEvidenceBundleHash?: string;
+  webBrowserMatrixSmokeHash?: string;
+  webBrowserMatrixProfileCount?: number;
+  webBrowserMatrixFamilies?: string[];
+  webBrowserMatrixProfileReportHashes?: string[];
   unsignedDevProfiles: Phase21PlatformExportTarget[];
   externalPlatformReviewBlockers: string[];
   artifacts: Phase21GodotPlatformExportEvidenceArtifact[];
@@ -157,6 +161,10 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
   let missingProductionTargets: Phase21PlatformExportTarget[] = TARGETS;
   let artifacts: Phase21GodotPlatformExportEvidenceArtifact[] = [];
   let webEvidenceBundleHash: string | undefined;
+  let webBrowserMatrixSmokeHash: string | undefined;
+  let webBrowserMatrixProfileCount: number | undefined;
+  let webBrowserMatrixFamilies: string[] | undefined;
+  let webBrowserMatrixProfileReportHashes: string[] | undefined;
   const externalPlatformReviewBlockers: string[] = [];
 
   if (exportReport) {
@@ -182,6 +190,10 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     } else {
       validateWebEvidenceReport(webEvidenceReport, exportReportPath, checks, blockers);
       webEvidenceBundleHash = webEvidenceReport.evidenceBundleHash;
+      webBrowserMatrixSmokeHash = webEvidenceReport.browserMatrixSmokeHash;
+      webBrowserMatrixProfileCount = webEvidenceReport.browserMatrix?.enabledProfileCount;
+      webBrowserMatrixFamilies = webEvidenceReport.browserMatrix?.coveredBrowserFamilies;
+      webBrowserMatrixProfileReportHashes = webEvidenceReport.browserMatrix?.profileReportHashes;
     }
   } else if (webEvidenceReport) {
     blockers.push("godot_web_evidence_report_supplied_without_web_target");
@@ -201,6 +213,10 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     artifactCount: artifacts.length,
     artifactHash: hashArtifacts(artifacts),
     webEvidenceBundleHash,
+    webBrowserMatrixSmokeHash,
+    webBrowserMatrixProfileCount,
+    webBrowserMatrixFamilies,
+    webBrowserMatrixProfileReportHashes,
     unsignedDevProfiles: uniqueTargets(artifacts.filter((artifact) => artifact.unsignedDevProfile).map((artifact) => artifact.target)),
     externalPlatformReviewBlockers: [...new Set(externalPlatformReviewBlockers)].sort(),
     artifacts,
@@ -324,6 +340,38 @@ function validateWebEvidenceReport(
   } else {
     checks.push("godot_web_evidence_report_hash_bound", "godot_web_evidence_report_hash_verified");
   }
+  if (!report.browserMatrixSmokeHash || !SHA256_PATTERN.test(report.browserMatrixSmokeHash)) {
+    blockers.push("godot_web_browser_matrix_smoke_hash_missing");
+  } else {
+    checks.push("godot_web_browser_matrix_smoke_hash_bound");
+  }
+  if (!report.checks.includes("godot_web_browser_matrix_report_hash_verified")) {
+    blockers.push("godot_web_browser_matrix_report_hash_not_verified");
+  } else {
+    checks.push("godot_web_browser_matrix_report_hash_verified");
+  }
+  if (!report.checks.includes("godot_web_browser_matrix_two_browser_families_bound")) {
+    blockers.push("godot_web_browser_matrix_two_browser_families_not_verified");
+  }
+  const matrix = report.browserMatrix;
+  if (!matrix) {
+    blockers.push("godot_web_browser_matrix_summary_missing");
+    return;
+  }
+  if (matrix.passedProfileCount < matrix.requiredProfileCount) blockers.push("godot_web_browser_matrix_required_profiles_missing");
+  if (matrix.coveredBrowserFamilies.length < 2) blockers.push("godot_web_browser_matrix_two_browser_families_missing");
+  if (matrix.profileReportHashes.length < matrix.enabledProfileCount) blockers.push("godot_web_browser_matrix_profile_hashes_missing");
+  for (const profileHash of matrix.profileReportHashes) {
+    if (!SHA256_PATTERN.test(profileHash)) blockers.push("godot_web_browser_matrix_profile_hash_invalid");
+  }
+  if (
+    matrix.passedProfileCount >= matrix.requiredProfileCount
+    && matrix.coveredBrowserFamilies.length >= 2
+    && matrix.profileReportHashes.length >= matrix.enabledProfileCount
+    && matrix.profileReportHashes.every((profileHash) => SHA256_PATTERN.test(profileHash))
+  ) {
+    checks.push("godot_web_browser_matrix_summary_bound");
+  }
 }
 
 function finalizeReport(
@@ -352,6 +400,10 @@ function finalizeReport(
     artifactCount: input.artifactCount ?? 0,
     artifactHash: input.artifactHash ?? hashArtifacts([]),
     webEvidenceBundleHash: input.webEvidenceBundleHash,
+    webBrowserMatrixSmokeHash: input.webBrowserMatrixSmokeHash,
+    webBrowserMatrixProfileCount: input.webBrowserMatrixProfileCount,
+    webBrowserMatrixFamilies: input.webBrowserMatrixFamilies,
+    webBrowserMatrixProfileReportHashes: input.webBrowserMatrixProfileReportHashes,
     unsignedDevProfiles: input.unsignedDevProfiles ?? [],
     externalPlatformReviewBlockers: input.externalPlatformReviewBlockers ?? [],
     artifacts: input.artifacts ?? [],

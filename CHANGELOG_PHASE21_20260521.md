@@ -1,5 +1,19 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Platform Export Browser Matrix Binding
+
+- Extended the Phase 21 Godot platform export evidence bundle so Web targets require verified Web browser-matrix evidence.
+- Bound `webBrowserMatrixSmokeHash`, matrix profile counts, browser-family coverage, and profile report hashes into deterministic platform export evidence.
+- Added Vitest and Phase 20/21 static validation for successful matrix binding plus missing hash, missing summary, and unverified matrix blockers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Title Transfer Invariant Model Fix
+
+- Tightened the SettlementRegistry/TitleRegistry integration invariant model to track the last settlement-backed recipient separately from the current title owner.
+- Fixed a failing invariant path where a later direct title transfer after settlement could make historical settlement participant checks compare against the wrong owner.
+- Verified the reproduced failing invariant seed and the full Foundry contract suite.
+- Preserved the external boundary: external audit, deployed contract proof, live settlement execution, source verification, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Web Export Evidence Browser Matrix Binding
 
 - Extended the Phase 21 Godot Web export evidence bundle to accept and validate browser-matrix smoke reports.
