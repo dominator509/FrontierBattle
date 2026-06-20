@@ -15,6 +15,42 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     address internal constant REVIEWER_A = address(0xC0FFEE);
     address internal constant REVIEWER_B = address(0xC0FFEE + 1);
 
+    event ProposalStatusChanged(
+        bytes32 indexed proposalId,
+        Phase13GovernanceTypes_20260521.ProposalStatus oldStatus,
+        Phase13GovernanceTypes_20260521.ProposalStatus newStatus,
+        bytes32 reasonHash
+    );
+    event ProposalReviewAttested(
+        bytes32 indexed proposalId,
+        address indexed reviewer,
+        uint8 indexed reviewKind,
+        bytes32 reviewedContentPackageHash,
+        uint64 attestationCount,
+        bytes32 attestationHash
+    );
+    event ProposalConsensusTallyRecorded(
+        bytes32 indexed proposalId,
+        uint256 eligibleWeight,
+        uint256 yesWeight,
+        uint256 noWeight,
+        uint256 abstainWeight,
+        bytes32 tallyHash
+    );
+    event ProposalConsensusVoterEvidenceRecorded(
+        bytes32 indexed proposalId,
+        bytes32 eligibleVoterRootHash,
+        bytes32 voteWeightRootHash,
+        bytes32 delegationRootHash
+    );
+    event ProposalTimelockScheduled(bytes32 indexed proposalId, uint64 timelockEndsAt);
+    event ProposalActivationReadinessRecorded(
+        bytes32 indexed proposalId,
+        bytes32 contentPackageHash,
+        bytes32 schemaSupportHash,
+        bytes32 indexerClientSyncHash
+    );
+    event ProposalActivated(bytes32 indexed proposalId, bytes32 contentPackageHash);
     event ProposalSuperseded(bytes32 indexed oldProposalId, bytes32 indexed newProposalId);
 
     Phase13GovernanceProposalRegistry_20260521 internal registry;
@@ -1503,6 +1539,171 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
         assertEq(votingStartsAt, startTime);
         assertEq(votingEndsAt, startTime + registry.BOOTSTRAP_VOTING_PERIOD());
+    }
+
+    function testFuzzPhase13SuccessfulActivationLifecycleEmitsAndPersistsEvidence(
+        uint64 startTimeSeed,
+        uint64 delaySeed
+    )
+        public
+    {
+        uint64 startTime = uint64(
+            bound(
+                uint256(startTimeSeed),
+                1,
+                type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD() - 30 days
+            )
+        );
+        uint64 delay =
+            uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("successful-lifecycle-events");
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+
+        bytes32 validatedReason = keccak256("successful-lifecycle-validated");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Submitted,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
+            validatedReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Validated, validatedReason
+        );
+
+        bytes32 reviewReason = keccak256("successful-lifecycle-review");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Review,
+            reviewReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Review, reviewReason
+        );
+
+        uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        uint8 balanceKind = registry.REVIEW_KIND_BALANCE();
+        bytes32 securityAttestationHash = keccak256("successful-lifecycle-security-review");
+        bytes32 balanceAttestationHash = keccak256("successful-lifecycle-balance-review");
+        vm.expectEmit(true, true, true, true, address(registry));
+        emit ProposalReviewAttested(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, 1, securityAttestationHash
+        );
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, securityAttestationHash
+        );
+        vm.expectEmit(true, true, true, true, address(registry));
+        emit ProposalReviewAttested(
+            proposalId, REVIEWER_B, balanceKind, contentPackageHash, 2, balanceAttestationHash
+        );
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_B, balanceKind, contentPackageHash, balanceAttestationHash
+        );
+
+        bytes32 votingReason = keccak256("successful-lifecycle-voting");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Review,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            votingReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Voting, votingReason
+        );
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+
+        bytes32 eligibleVoterRootHash = keccak256("successful-lifecycle-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("successful-lifecycle-vote-weights");
+        bytes32 delegationRootHash = keccak256("successful-lifecycle-delegations");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusVoterEvidenceRecorded(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+        registry.recordConsensusVoterEvidence(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+
+        bytes32 tallyHash = keccak256("successful-lifecycle-consensus-tally");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusTallyRecorded(proposalId, 100, 60, 30, 10, tallyHash);
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, tallyHash);
+
+        bytes32 approvedReason = keccak256("successful-lifecycle-approved");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            approvedReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Approved, approvedReason
+        );
+
+        uint64 timelockEndsAt = uint64(block.timestamp) + delay;
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked,
+            bytes32(0)
+        );
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalTimelockScheduled(proposalId, timelockEndsAt);
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        bytes32 schemaSupportHash = keccak256("successful-lifecycle-schema-support");
+        bytes32 indexerClientSyncHash = keccak256("successful-lifecycle-indexer-client-sync");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivationReadinessRecorded(
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
+        );
+        registry.recordActivationReadiness(
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
+        );
+
+        vm.warp(timelockEndsAt);
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Active,
+            bytes32(0)
+        );
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivated(proposalId, contentPackageHash);
+        registry.activate(proposalId);
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            uint64 storedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(uint256(status), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active));
+        assertEq(storedTimelockEndsAt, timelockEndsAt);
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 2);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 2);
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, securityAttestationHash));
+        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, balanceAttestationHash));
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_B));
+        assertEq(registry.proposalConsensusEligibleVoterRootHash(proposalId), eligibleVoterRootHash);
+        assertEq(registry.proposalConsensusVoteWeightRootHash(proposalId), voteWeightRootHash);
+        assertEq(registry.proposalConsensusDelegationRootHash(proposalId), delegationRootHash);
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), contentPackageHash);
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash
+        );
+        assertTrue(registry.proposalActivationReadinessRecorded(proposalId));
     }
 
     function testFuzzPhase13VotingDecisionRequiresClosedWindow(uint8 decisionSeed) public {

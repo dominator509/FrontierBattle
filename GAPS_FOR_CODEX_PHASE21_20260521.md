@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Successful Lifecycle Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving a successful Phase 13 proposal lifecycle emits and persists the expected status, review attestation, voter/delegation evidence, consensus tally, timelock, activation-readiness, and activation evidence from `Submitted` through `Active`.
+- Extended Phase 13 and Phase 21 static validation so release checks require the successful lifecycle event/property test, consensus evidence marker, activation-readiness event marker, activation event marker, and persisted evidence assertions.
+- Remaining evidence gap after this pass: this is local bootstrap governance lifecycle property coverage only. Formal external audit, audited Governor/Timelock design review, production voter/reviewer identity proof, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Multi-Asset Root/Event Property Coverage
 
 - Added Foundry fuzz coverage proving ordered multi-asset settlement deltas apply in sequence across repeated account/asset entries, preserve the deterministic final-balance root, persist final account balances, emit each economy-balance event, and emit the final settlement record event with matching participant/delta counts.

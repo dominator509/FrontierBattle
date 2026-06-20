@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Successful Lifecycle Event/State Property Coverage
+
+- Added Foundry fuzz coverage for successful Phase 13 proposal lifecycle event emission and persisted evidence from review through activation.
+- Extended Phase 13/21 static validation for the new lifecycle event/state property markers.
+
 ## 2026-06-20 - Phase 21 Settlement Multi-Asset Root/Event Property Coverage
 
 - Added Foundry fuzz coverage for ordered multi-asset settlement delta application, final-balance root preservation, and economy/settlement event emission.
