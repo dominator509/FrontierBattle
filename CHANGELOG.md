@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Promotion Pipeline Web Smoke Generation
+
+- Extended the one-shot Godot promotion pipeline with Web HTTP smoke output flags/env fallbacks.
+- The pipeline can now generate local Web smoke evidence, persist the report, bind it into the release manifest, and carry it through Web export evidence, platform export evidence, and promotion.
+- Added Vitest and Phase 21 static validation for generated Web smoke stage wiring, supplied-report behavior, runtime blockers, and ambiguous smoke input rejection.
+- Preserved the external boundary: real device/browser lab execution, signing/notarization, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Promotion Pipeline Browser Matrix Generation
 
 - Extended the one-shot Godot promotion pipeline with browser-matrix config and output flags/env fallbacks.

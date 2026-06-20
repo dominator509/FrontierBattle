@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Promotion Pipeline Web Smoke Generation
+
+- Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` with `--godot-web-smoke-out` / `GODOT_WEB_SMOKE_REPORT_OUT` so the one-shot Godot promotion pipeline can generate local Web HTTP smoke evidence before release-manifest assembly.
+- The generated Web smoke report is written, exposed in pipeline output, bound into the release manifest, then carried through Web export evidence, platform export evidence, and platform promotion evidence.
+- Added Vitest coverage plus Phase 21 static validation for generated Web smoke stage wiring, report output, supplied-report behavior, runtime-missing blockers, and ambiguous supplied/generated smoke input rejection.
+- Remaining evidence gap: this closes local one-command Web HTTP smoke generation only; real device/browser lab execution, signed/notarized artifacts, store/platform approvals, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Promotion Pipeline Browser Matrix Generation
 
 - Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` with `--godot-web-browser-matrix-config` / `GODOT_WEB_BROWSER_MATRIX_CONFIG_JSON` and `--godot-web-browser-matrix-out` / `GODOT_WEB_BROWSER_MATRIX_REPORT_OUT`.

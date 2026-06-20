@@ -25208,10 +25208,89 @@ export_path="../../../../build/exports/production/index.html"
     expect(reads).toBe(0);
   });
 
+  it("blocks Godot promotion pipeline before reads when Web smoke input is ambiguous", async () => {
+    let reads = 0;
+    const report = await buildPhase21GodotPromotionPipelineReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeReportPath: "web-smoke-supplied.json",
+        godotWebSmokeOut: "web-smoke-generated.json",
+        settlementPackagePath: "settlement-package.json",
+        securityEvidencePackagePath: "phase19-security.json",
+        signatureMetadataPath: "signature-metadata.json",
+        releaseId: "frontierbattle-ambiguous-web-smoke",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "ef8c49e",
+        chainId: 84532,
+        settlementRegistry: "0x0000000000000000000000000000000000000001",
+        signedTargets: ["web"],
+        manifestOut: "release-manifest.json",
+        signedArtifactEvidenceOut: "signed-artifact-evidence.json",
+        verificationInstructionsOut: "VERIFY.md",
+        verificationBundleReportOut: "verification-report.json",
+        platformPromotionReportOut: "platform-promotion.json",
+      },
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.stage).toBe("preflight");
+    expect(report.blockers).toContain("godot_web_smoke_report_ambiguous");
+    expect(reads).toBe(0);
+  });
+
+  it("blocks Godot promotion pipeline Web smoke generation when HTTP probe runtime is unavailable", async () => {
+    let reads = 0;
+    const report = await buildPhase21GodotPromotionPipelineReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeOut: "web-smoke-generated.json",
+        settlementPackagePath: "settlement-package.json",
+        securityEvidencePackagePath: "phase19-security.json",
+        signatureMetadataPath: "signature-metadata.json",
+        releaseId: "frontierbattle-web-smoke-runtime-missing",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "ef8c49e",
+        chainId: 84532,
+        settlementRegistry: "0x0000000000000000000000000000000000000001",
+        signedTargets: ["web"],
+        manifestOut: "release-manifest.json",
+        signedArtifactEvidenceOut: "signed-artifact-evidence.json",
+        verificationInstructionsOut: "VERIFY.md",
+        verificationBundleReportOut: "verification-report.json",
+        platformPromotionReportOut: "platform-promotion.json",
+      },
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.stage).toBe("web_smoke");
+    expect(report.blockers).toContain("web_smoke:godot_web_smoke_runtime_missing");
+    expect(reads).toBe(0);
+  });
+
   it("runs the Godot promotion pipeline through manifest, signature evidence, validation, verification, and promotion reports", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
-    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const godotWebSmokeOut = join(tempDir, "godot-web-smoke.json");
     const godotWebBrowserSmokeOut = join(tempDir, "godot-web-browser-smoke.json");
     const godotWebBrowserMatrixConfigPath = join(tempDir, "godot-web-browser-matrix-config.json");
     const godotWebBrowserMatrixReportPath = join(tempDir, "godot-web-browser-matrix.json");
@@ -25230,8 +25309,10 @@ export_path="../../../../build/exports/production/index.html"
     const godotExport = buildPhase21GodotExportReportFixture(platformTargets) as Phase21GodotExportExecutionCliReport;
     const webArtifact = godotExport.artifacts.find((artifact) => artifact.target === "web");
     if (!webArtifact) throw new Error("web artifact fixture missing");
+    const webProbeBodyForPath = (path: string) => `phase21-web-smoke-fixture:${path}`;
+    const webProbeHashForPath = (path: string) => `sha256:${generateHash(webProbeBodyForPath(path))}`;
     webArtifact.artifactPath = "build/exports/web/index.html";
-    webArtifact.sha256 = "sha256:" + "a".repeat(64);
+    webArtifact.sha256 = webProbeHashForPath("/index.html");
     webArtifact.sizeBytes = 5470;
     godotExport.supportingArtifacts = [
       ["web_runtime_js", "index.js", "b", 315759],
@@ -25242,13 +25323,16 @@ export_path="../../../../build/exports/production/index.html"
       ["web_icon", "index.icon.png", "1", 3552],
       ["web_apple_touch_icon", "index.apple-touch-icon.png", "2", 10843],
       ["web_splash_image", "index.png", "3", 21443],
-    ].map(([role, fileName, hashChar, sizeBytes]) => ({
-      target: "web" as const,
-      role: role as Phase21GodotSupportingExportArtifact["role"],
-      artifactPath: `build/exports/web/${fileName}`,
-      sha256: `sha256:${String(hashChar).repeat(64)}`,
-      sizeBytes: Number(sizeBytes),
-    })) as Phase21GodotSupportingExportArtifact[];
+    ].map(([role, fileName, _hashChar, sizeBytes]) => {
+      const artifactPath = `build/exports/web/${fileName}`;
+      return {
+        target: "web" as const,
+        role: role as Phase21GodotSupportingExportArtifact["role"],
+        artifactPath,
+        sha256: webProbeHashForPath(`/${fileName}`),
+        sizeBytes: Number(sizeBytes),
+      };
+    }) as Phase21GodotSupportingExportArtifact[];
     const webBundleStaticSmoke: Phase21GodotWebBundleStaticSmokeEvidence = {
       schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
       authority: "non_canonical_godot_web_bundle_static_smoke",
@@ -25370,44 +25454,6 @@ export_path="../../../../build/exports/production/index.html"
         ],
       };
       await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
-      await writeFile(
-        godotWebSmokeReportPath,
-        JSON.stringify({
-          ...buildPhase21GodotWebSmokeReportFixture({
-            exportReportPath: godotExportReportPath,
-            localServer: {
-              url: "http://127.0.0.1:49221",
-              crossOriginOpenerPolicy: "same-origin",
-              crossOriginEmbedderPolicy: "require-corp",
-            },
-          }),
-          probes: [
-            { path: "/index.html", contentLength: webArtifact.sizeBytes, sha256: webArtifact.sha256 },
-            ...godotExport.supportingArtifacts.map((artifact) => ({
-              path: `/${artifact.artifactPath.split("/").at(-1)}`,
-              contentLength: artifact.sizeBytes,
-              sha256: artifact.sha256,
-            })),
-          ].map((probe) => ({
-            statusCode: 200,
-            contentType: probe.path.endsWith(".wasm")
-              ? "application/wasm"
-              : probe.path.endsWith(".png")
-                ? "image/png"
-                : probe.path.endsWith(".pck")
-                  ? "application/octet-stream"
-                  : probe.path.endsWith(".html")
-                    ? "text/html; charset=utf-8"
-                    : "application/javascript; charset=utf-8",
-            crossOriginOpenerPolicy: "same-origin",
-            crossOriginEmbedderPolicy: "require-corp",
-            passed: true,
-            blockers: [],
-            ...probe,
-          })),
-        }),
-        "utf8",
-      );
       await writeFile(godotWebBrowserMatrixConfigPath, JSON.stringify(browserMatrixConfig), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
@@ -25416,8 +25462,8 @@ export_path="../../../../build/exports/production/index.html"
         [
           "--godot-export-report",
           godotExportReportPath,
-          "--godot-web-smoke-report",
-          godotWebSmokeReportPath,
+          "--godot-web-smoke-out",
+          godotWebSmokeOut,
           "--godot-web-browser-executable",
           "C:/Program Files/Google/Chrome/Application/chrome.exe",
           "--godot-web-browser-smoke-out",
@@ -25472,6 +25518,39 @@ export_path="../../../../build/exports/production/index.html"
             url: "http://127.0.0.1:49221",
             close: async () => undefined,
           }),
+          requestBinary: async (url) => {
+            const pathname = new URL(url).pathname;
+            const artifact =
+              pathname === "/index.html"
+                ? webArtifact
+                : godotExport.supportingArtifacts.find((item) => item.artifactPath.endsWith(pathname.slice(1)));
+            if (!artifact) {
+              return {
+                statusCode: 404,
+                headers: { "content-type": "text/plain; charset=utf-8" },
+                body: Buffer.from("not found"),
+              };
+            }
+            const contentType = pathname.endsWith(".wasm")
+              ? "application/wasm"
+              : pathname.endsWith(".png")
+                ? "image/png"
+                : pathname.endsWith(".pck")
+                  ? "application/octet-stream"
+                  : pathname.endsWith(".html")
+                    ? "text/html; charset=utf-8"
+                    : "application/javascript; charset=utf-8";
+            return {
+              statusCode: 200,
+              headers: {
+                "content-type": contentType,
+                "content-length": String(artifact.sizeBytes),
+                "cross-origin-opener-policy": "same-origin",
+                "cross-origin-embedder-policy": "require-corp",
+              },
+              body: Buffer.from(webProbeBodyForPath(pathname)),
+            };
+          },
           runBrowserSmoke: async (input) => ({
             url: input.url,
             statusCode: 200,
@@ -25489,6 +25568,7 @@ export_path="../../../../build/exports/production/index.html"
         },
       );
       const persisted = await readFile(pipelineReportOut, "utf8");
+      const webSmoke = JSON.parse(await readFile(godotWebSmokeOut, "utf8")) as { status: string };
       const browserSmoke = JSON.parse(await readFile(godotWebBrowserSmokeOut, "utf8")) as { status: string };
       const browserMatrixReport = JSON.parse(
         await readFile(godotWebBrowserMatrixReportPath, "utf8"),
@@ -25498,6 +25578,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_platform_review");
       expect(report.stage).toBe("platform_promotion");
       expect(report.checks).toContain("release_manifest_stage_executed");
+      expect(report.checks).toContain("web_smoke_stage_executed");
+      expect(report.checks).toContain("web_smoke_report_written");
       expect(report.checks).toContain("signed_artifacts_stage_executed");
       expect(report.checks).toContain("signed_artifact_validation_stage_executed");
       expect(report.checks).toContain("verification_bundle_stage_executed");
@@ -25513,6 +25595,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_promotion_pipeline_ready_for_platform_review");
       expect(report.manifest?.status).toBe("ready_for_signature");
       expect(report.manifest?.checks).toContain("phase19_security_evidence_package_validated_for_release_manifest");
+      expect(report.webSmoke?.status).toBe("passed");
       expect(report.signedArtifacts?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
@@ -25528,6 +25611,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.platformPromotion?.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.platformPromotion?.platformEvidenceWebBrowserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
+      expect(webSmoke.status).toBe("passed");
       expect(browserSmoke.status).toBe("passed");
       expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
