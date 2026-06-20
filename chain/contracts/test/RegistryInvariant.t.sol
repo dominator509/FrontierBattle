@@ -1500,6 +1500,10 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     address public expectedSettlementOperator;
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedSettlementRecordSuccesses;
+    uint256 public pausedTitleMetadataMutationSuccesses;
+    bool public expectedSettlementsPaused;
+    bool public expectedTitlesPaused;
     uint256 internal nonce;
 
     function bindRegistries(SettlementRegistry boundSettlements, TitleRegistry boundTitles) external {
@@ -1526,6 +1530,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function createTitle(uint256 seed) external {
         if (address(titles) == address(0) || titleIds.length >= MAX_TITLES) return;
+        if (expectedTitlesPaused) return;
 
         CanonicalTypes.TitleKind kind = _titleKind(seed);
         bytes32 definitionId = _hash("cross-title-definition", seed);
@@ -1554,6 +1559,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function setRisk(uint256 titleSeed, bool atRisk) external {
         if (titleIds.length == 0) return;
+        if (expectedTitlesPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         titles.setTitleRisk(titleId, atRisk);
         expectedAtRisk[titleId] = atRisk;
@@ -1562,6 +1568,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function setLocation(uint256 titleSeed, uint256 locationSeed) external {
         if (titleIds.length == 0) return;
+        if (expectedTitlesPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         bytes32 locationId = _hash("cross-title-updated-location", locationSeed);
         titles.setTitleLocation(titleId, locationId);
@@ -1592,6 +1599,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function settleTitleTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed) external {
         if (titleIds.length == 0 || settlementIds.length == 0 || expectedSettlementOperator == address(0)) return;
+        if (expectedTitlesPaused) return;
 
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
@@ -1609,6 +1617,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
         if (titleIds.length == 0) return;
+        if (expectedTitlesPaused) return;
 
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId]) return;
@@ -1702,6 +1711,73 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function guardianSetSettlementPaused(bool nextPaused) external {
+        if (address(settlements) == address(0)) return;
+
+        VM.prank(settlements.guardian());
+        settlements.setPaused(nextPaused);
+        expectedSettlementsPaused = nextPaused;
+    }
+
+    function guardianSetTitlePaused(bool nextPaused) external {
+        if (address(titles) == address(0)) return;
+
+        VM.prank(titles.guardian());
+        titles.setPaused(nextPaused);
+        expectedTitlesPaused = nextPaused;
+    }
+
+    function guardianPausedSettlementRecordAttempt(uint256 seed) external {
+        if (address(settlements) == address(0)) return;
+
+        bool wasPaused = expectedSettlementsPaused;
+        if (!wasPaused) {
+            VM.prank(settlements.guardian());
+            settlements.setPaused(true);
+            expectedSettlementsPaused = true;
+        }
+
+        CanonicalTypes.BalanceDelta[] memory deltas = _buildDeltas(seed);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        try settlements.recordSettlement(input, deltas) returns (bytes32) {
+            pausedSettlementRecordSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(settlements.guardian());
+            settlements.setPaused(false);
+            expectedSettlementsPaused = false;
+        }
+    }
+
+    function guardianPausedTitleMetadataWriteAttempt(uint256 titleSeed, uint256 locationSeed, bool atRisk)
+        external
+    {
+        if (titleIds.length == 0) return;
+
+        bool wasPaused = expectedTitlesPaused;
+        if (!wasPaused) {
+            VM.prank(titles.guardian());
+            titles.setPaused(true);
+            expectedTitlesPaused = true;
+        }
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        try titles.setTitleRisk(titleId, atRisk) {
+            pausedTitleMetadataMutationSuccesses++;
+        } catch {}
+        try titles.setTitleLocation(titleId, _hash("cross-paused-location", locationSeed)) {
+            pausedTitleMetadataMutationSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(titles.guardian());
+            titles.setPaused(false);
+            expectedTitlesPaused = false;
+        }
+    }
+
     function titleCount() external view returns (uint256) {
         return titleIds.length;
     }
@@ -1719,7 +1795,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     }
 
     function _canRecordSettlement() internal view returns (bool) {
-        return address(settlements) != address(0) && settlementIds.length < MAX_SETTLEMENTS;
+        return !expectedSettlementsPaused && address(settlements) != address(0) && settlementIds.length < MAX_SETTLEMENTS;
     }
 
     function _recordSettlement(uint256 seed, address caller, address validatorField) internal {
@@ -1944,7 +2020,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](16);
+        bytes4[] memory selectors = new bytes4[](20);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
@@ -1961,6 +2037,10 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         selectors[13] = SettlementTitleIntegrationInvariantHandler.adversarySpoofApprovedValidatorSettlement.selector;
         selectors[14] = SettlementTitleIntegrationInvariantHandler.adversarySettlementTransfer.selector;
         selectors[15] = SettlementTitleIntegrationInvariantHandler.adversaryTransferTitle.selector;
+        selectors[16] = SettlementTitleIntegrationInvariantHandler.guardianSetSettlementPaused.selector;
+        selectors[17] = SettlementTitleIntegrationInvariantHandler.guardianSetTitlePaused.selector;
+        selectors[18] = SettlementTitleIntegrationInvariantHandler.guardianPausedSettlementRecordAttempt.selector;
+        selectors[19] = SettlementTitleIntegrationInvariantHandler.guardianPausedTitleMetadataWriteAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -2149,9 +2229,11 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         assertEq(titles.governance(), address(handler));
         assertEq(titles.guardian(), address(this));
         assertEq(titles.settlementOperator(), handler.expectedSettlementOperator());
-        assertFalse(settlements.paused());
-        assertFalse(titles.paused());
+        assertEq(settlements.paused(), handler.expectedSettlementsPaused());
+        assertEq(titles.paused(), handler.expectedTitlesPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedSettlementRecordSuccesses(), 0);
+        assertEq(handler.pausedTitleMetadataMutationSuccesses(), 0);
     }
 }
 

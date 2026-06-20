@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Cross-Contract Pause Invariant Coverage
+
+- Expanded the settlement/title integration invariant harness with independent guardian pause models.
+- Added cross-contract invariant coverage proving paused settlement recording and paused title metadata writes cannot succeed.
+
 ## 2026-06-20 - Phase 21 Title Pause Invariant Coverage
 
 - Expanded the TitleRegistry invariant harness with legitimate guardian pause/unpause modeling.
