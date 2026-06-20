@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Supersession Submission Link Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 supersession proposal submission event emission, replacement linkage, and original-record preservation.
+- Extended Phase 13/21 static validation for the new supersession submission/link property markers.
+
 ## 2026-06-20 - Phase 13 Submission Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 proposal submission event emission and persisted submitted-record state.

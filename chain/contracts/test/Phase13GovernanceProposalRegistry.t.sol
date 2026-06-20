@@ -157,7 +157,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
 
         assertTrue(registry.exists(proposalId));
-        _assertSubmittedProposalCore(proposalId, kind, ALICE, contentPackageHash, submittedAt);
+        _assertSubmittedProposalCore(
+            proposalId, kind, ALICE, contentPackageHash, submittedAt, bytes32(0)
+        );
         _assertSubmittedProposalReviewHashes(
             proposalId, validationReportHash, riskReportHash, rolloutPlanHash, rollbackPlanHash
         );
@@ -411,6 +413,63 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(
             uint256(originalStatus),
             uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted)
+        );
+    }
+
+    function testFuzzPhase13SupersessionSubmissionEmitsAndPersistsReplacementLink(uint64 submittedAtSeed)
+        public
+    {
+        uint64 submittedAt = uint64(bound(uint256(submittedAtSeed), 1, type(uint64).max));
+        vm.warp(submittedAt);
+
+        bytes32 originalProposalId = _submitProposal("supersession-event-link-original");
+        bytes32 originalRecordHash = _proposalRecordHash(originalProposalId);
+        bytes32 replacementProposalId = keccak256("supersession-event-link-replacement");
+        bytes32 replacementContentPackageHash = keccak256("supersession-event-link-content");
+        bytes32 replacementValidationReportHash = keccak256("supersession-event-link-validation");
+        bytes32 replacementRiskReportHash = keccak256("supersession-event-link-risk");
+        bytes32 replacementRolloutPlanHash = keccak256("supersession-event-link-rollout");
+        bytes32 replacementRollbackPlanHash = keccak256("supersession-event-link-rollback");
+
+        vm.expectEmit(true, true, false, true, address(registry));
+        emit ProposalSubmitted(
+            replacementProposalId,
+            ALICE,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            replacementContentPackageHash
+        );
+        vm.prank(ALICE);
+        registry.submitProposal(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            replacementContentPackageHash,
+            replacementValidationReportHash,
+            replacementRiskReportHash,
+            replacementRolloutPlanHash,
+            replacementRollbackPlanHash,
+            originalProposalId
+        );
+
+        assertTrue(registry.exists(replacementProposalId));
+        _assertSubmittedProposalCore(
+            replacementProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession,
+            ALICE,
+            replacementContentPackageHash,
+            submittedAt,
+            originalProposalId
+        );
+        _assertSubmittedProposalReviewHashes(
+            replacementProposalId,
+            replacementValidationReportHash,
+            replacementRiskReportHash,
+            replacementRolloutPlanHash,
+            replacementRollbackPlanHash
+        );
+        assertEq(_supersedes(replacementProposalId), originalProposalId);
+        assertEq(_proposalRecordHash(originalProposalId), originalRecordHash);
+        assertEq(
+            registry.contentPackageProposalId(replacementContentPackageHash), replacementProposalId
         );
     }
 
@@ -3556,7 +3615,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         Phase13GovernanceTypes_20260521.ProposalKind expectedKind,
         address expectedProposer,
         bytes32 expectedContentPackageHash,
-        uint64 expectedSubmittedAt
+        uint64 expectedSubmittedAt,
+        bytes32 expectedSupersedesProposalId
     )
         internal
         view
@@ -3585,7 +3645,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(votingStartsAt, 0);
         assertEq(votingEndsAt, 0);
         assertEq(timelockEndsAt, 0);
-        assertEq(supersedesProposalId, bytes32(0));
+        assertEq(supersedesProposalId, expectedSupersedesProposalId);
     }
 
     function _assertSubmittedProposalReviewHashes(
