@@ -15,6 +15,11 @@
 - Added Foundry fuzz coverage for invalid Phase 13 proposal submission atomicity.
 - Extended Phase 13/21 static validation for unset proposal-record and content-package reservation assertions.
 
+## 2026-06-20 - Phase 13 Duplicate Proposal ID Atomicity Coverage
+
+- Added Foundry coverage for duplicate Phase 13 proposal ID atomicity with new attempted content.
+- Extended Phase 13/21 static validation for proposal-record hash preservation and attempted content non-reservation.
+
 ## 2026-06-20 - Phase 13 Consensus Tally Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage for invalid Phase 13 pass/fail consensus tally atomicity.

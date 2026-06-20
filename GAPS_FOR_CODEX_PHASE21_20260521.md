@@ -18,6 +18,12 @@
 - Extended Phase 13 and Phase 21 static validation so release checks require the new submission atomicity test, unset proposal-record assertions, and duplicate-content owner preservation.
 - Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, proposer identity/reputation policy, mature Governor/Timelock design review, deployed governance proof, and mainnet approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Duplicate Proposal ID Atomicity Coverage
+
+- Added Foundry coverage proving duplicate Phase 13 proposal IDs with new content packages do not mutate the original proposal record or reserve the attempted content-package hash.
+- Extended Phase 13 and Phase 21 static validation so release checks require the duplicate-ID revert path, proposal-record hash preservation, and attempted content-package non-reservation assertions.
+- Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, proposer identity/reputation policy, mature Governor/Timelock design review, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Consensus Tally Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid Phase 13 passing and failing consensus tally attempts do not persist tally hashes, eligible/participation/yes/no/abstain weights, tally-passed flags, proposal status, or timelock fields.

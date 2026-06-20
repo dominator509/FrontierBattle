@@ -172,6 +172,35 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
     }
 
+    function testFuzzDuplicateProposalIdDoesNotMutateOriginalRecordOrReserveContent() public {
+        bytes32 proposalId = _submitProposal("duplicate-proposal-id-original");
+        bytes32 originalRecordHash = _proposalRecordHash(proposalId);
+        bytes32 originalContentPackageHash = _contentPackageHash(proposalId);
+        bytes32 attemptedContentPackageHash = keccak256("duplicate-proposal-id-attempt:content");
+
+        assertTrue(registry.exists(proposalId));
+        assertEq(registry.contentPackageProposalId(originalContentPackageHash), proposalId);
+        assertEq(registry.contentPackageProposalId(attemptedContentPackageHash), bytes32(0));
+
+        vm.prank(ALICE);
+        vm.expectRevert(bytes("PHASE13_DUPLICATE_PROPOSAL"));
+        registry.submitProposal(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.BalancePatch,
+            attemptedContentPackageHash,
+            keccak256("duplicate-proposal-id-attempt:validation"),
+            keccak256("duplicate-proposal-id-attempt:risk"),
+            keccak256("duplicate-proposal-id-attempt:rollout"),
+            keccak256("duplicate-proposal-id-attempt:rollback"),
+            bytes32(0)
+        );
+
+        assertTrue(registry.exists(proposalId));
+        assertEq(_proposalRecordHash(proposalId), originalRecordHash);
+        assertEq(registry.contentPackageProposalId(originalContentPackageHash), proposalId);
+        assertEq(registry.contentPackageProposalId(attemptedContentPackageHash), bytes32(0));
+    }
+
     function testFuzzPhase13SubmissionDeduplicatesContentPackageHash() public {
         bytes32 originalProposalId = _submitProposal("duplicate-content-original");
         bytes32 contentPackageHash = _contentPackageHash(originalProposalId);
@@ -3373,6 +3402,44 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(votingEndsAt, 0);
         assertEq(timelockEndsAt, 0);
         assertEq(supersedesProposalId, bytes32(0));
+    }
+
+    function _proposalRecordHash(bytes32 proposalId) internal view returns (bytes32) {
+        (
+            bytes32 storedProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind kind,
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            address proposer,
+            bytes32 contentPackageHash,
+            bytes32 validationReportHash,
+            bytes32 riskReportHash,
+            bytes32 rolloutPlanHash,
+            bytes32 rollbackPlanHash,
+            uint64 submittedAt,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt,
+            uint64 timelockEndsAt,
+            bytes32 supersedesProposalId
+        ) = registry.proposals(proposalId);
+
+        return keccak256(
+            abi.encode(
+                storedProposalId,
+                kind,
+                status,
+                proposer,
+                contentPackageHash,
+                validationReportHash,
+                riskReportHash,
+                rolloutPlanHash,
+                rollbackPlanHash,
+                submittedAt,
+                votingStartsAt,
+                votingEndsAt,
+                timelockEndsAt,
+                supersedesProposalId
+            )
+        );
     }
 
     function _supersedes(bytes32 proposalId) internal view returns (bytes32 supersedesProposalId) {
