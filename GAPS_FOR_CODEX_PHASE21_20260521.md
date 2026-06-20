@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Lifecycle Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid Phase 13 timelock scheduling and activation attempts do not mutate proposal status, timelock fields, activation readiness state, or superseded proposal lifecycle state.
+- Extended Phase 13 and Phase 21 static validation so release checks require the new timelock/activation atomicity tests and before/after lifecycle assertions.
+- Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, audited Governor/Timelock design review, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Evidence Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid Phase 13 appeal evidence, review attestation, and activation-readiness attempts do not mutate recorded evidence flags, content/evidence hashes, review counters, or lifecycle/timelock state.

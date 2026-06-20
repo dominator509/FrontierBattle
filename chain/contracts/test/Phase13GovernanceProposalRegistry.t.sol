@@ -3,7 +3,9 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Vm} from "forge-std/Vm.sol";
-import {Phase13GovernanceProposalRegistry_20260521} from "../src/Phase13GovernanceProposalRegistry_20260521.sol";
+import {
+    Phase13GovernanceProposalRegistry_20260521
+} from "../src/Phase13GovernanceProposalRegistry_20260521.sol";
 import {Phase13GovernanceTypes_20260521} from "../src/Phase13GovernanceTypes_20260521.sol";
 import {UniverseAccess} from "../src/UniverseAccess.sol";
 
@@ -40,19 +42,24 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyProposalId.selector;
         } else if (fieldKind == 1) {
             contentPackageHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyContentPackageHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyContentPackageHash.selector;
         } else if (fieldKind == 2) {
             validationReportHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyValidationReportHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyValidationReportHash.selector;
         } else if (fieldKind == 3) {
             riskReportHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRiskReportHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyRiskReportHash.selector;
         } else if (fieldKind == 4) {
             rolloutPlanHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRolloutPlanHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyRolloutPlanHash.selector;
         } else {
             rollbackPlanHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyRollbackPlanHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyRollbackPlanHash.selector;
         }
 
         vm.prank(ALICE);
@@ -106,7 +113,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     {
         uint8 fieldKind = uint8(bound(uint256(invalidSupersessionKind), 0, 1));
         bytes32 proposalId = keccak256("invalid-supersession");
-        bytes32 supersedesProposalId = fieldKind == 0 ? keccak256("missing-superseded-proposal") : proposalId;
+        bytes32 supersedesProposalId =
+            fieldKind == 0 ? keccak256("missing-superseded-proposal") : proposalId;
 
         vm.prank(ALICE);
         if (fieldKind == 0) {
@@ -168,7 +176,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         public
     {
         bytes32 originalProposalId = _submitProposal("supersession-original");
-        bytes32 replacementProposalId = keccak256(abi.encodePacked("supersession-replacement", replacementSalt));
+        bytes32 replacementProposalId =
+            keccak256(abi.encodePacked("supersession-replacement", replacementSalt));
         vm.assume(replacementProposalId != bytes32(0));
         vm.assume(replacementProposalId != originalProposalId);
 
@@ -188,13 +197,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(_supersedes(replacementProposalId), originalProposalId);
         assertEq(_supersedes(originalProposalId), bytes32(0));
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
-        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) =
+            _statusAndTimelock(originalProposalId);
+        assertEq(
+            uint256(originalStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted)
+        );
     }
 
     function testFuzzPhase13SupersessionActivationRequiresActiveTarget(uint64 delaySeed) public {
         bytes32 originalProposalId = _submitProposal("supersession-inactive-original");
-        bytes32 replacementProposalId = _submitSupersessionProposal("supersession-inactive-replacement", originalProposalId);
+        bytes32 replacementProposalId =
+            _submitSupersessionProposal("supersession-inactive-replacement", originalProposalId);
 
         _approveProposal(replacementProposalId, "approve-inactive-target-replacement");
         uint64 timelockEndsAt = uint64(block.timestamp)
@@ -212,26 +226,43 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
         registry.activate(replacementProposalId);
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
-        (Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus, uint64 replacementTimelockEndsAt) =
-            _statusAndTimelock(replacementProposalId);
-        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
-        assertEq(uint256(replacementStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked));
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) =
+            _statusAndTimelock(originalProposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus,
+            uint64 replacementTimelockEndsAt
+        ) = _statusAndTimelock(replacementProposalId);
+        assertEq(
+            uint256(originalStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted)
+        );
+        assertEq(
+            uint256(replacementStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked)
+        );
         assertEq(replacementTimelockEndsAt, timelockEndsAt);
     }
 
-    function testFuzzPhase13SupersessionActivationMarksOriginalSuperseded(uint64 originalDelaySeed, uint64 replacementDelaySeed)
+    function testFuzzPhase13SupersessionActivationMarksOriginalSuperseded(
+        uint64 originalDelaySeed,
+        uint64 replacementDelaySeed
+    )
         public
     {
         bytes32 originalProposalId = _submitProposal("supersession-active-original");
-        uint64 originalDelay =
-            uint64(bound(uint256(originalDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
-        _approveScheduleAndActivate(originalProposalId, originalDelay, "activate-original-for-supersession");
+        uint64 originalDelay = uint64(
+            bound(uint256(originalDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days)
+        );
+        _approveScheduleAndActivate(
+            originalProposalId, originalDelay, "activate-original-for-supersession"
+        );
 
-        bytes32 replacementProposalId = _submitSupersessionProposal("supersession-active-replacement", originalProposalId);
+        bytes32 replacementProposalId =
+            _submitSupersessionProposal("supersession-active-replacement", originalProposalId);
         _approveProposal(replacementProposalId, "approve-active-target-replacement");
-        uint64 replacementDelay =
-            uint64(bound(uint256(replacementDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        uint64 replacementDelay = uint64(
+            bound(uint256(replacementDelaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days)
+        );
         uint64 replacementTimelockEndsAt = uint64(block.timestamp) + replacementDelay;
         registry.scheduleTimelock(replacementProposalId, replacementTimelockEndsAt);
         _recordActivationReadiness(replacementProposalId, "active-target-replacement-readiness");
@@ -241,10 +272,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(replacementProposalId);
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) = _statusAndTimelock(originalProposalId);
-        (Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus,) = _statusAndTimelock(replacementProposalId);
-        assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded));
-        assertEq(uint256(replacementStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active));
+        (Phase13GovernanceTypes_20260521.ProposalStatus originalStatus,) =
+            _statusAndTimelock(originalProposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus replacementStatus,) =
+            _statusAndTimelock(replacementProposalId);
+        assertEq(
+            uint256(originalStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded)
+        );
+        assertEq(
+            uint256(replacementStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active)
+        );
         assertEq(_supersedes(replacementProposalId), originalProposalId);
         assertEq(logs.length, 4);
         assertEq(logs[3].topics[0], keccak256("ProposalSuperseded(bytes32,bytes32)"));
@@ -311,7 +350,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(proposalId);
 
         _approveProposal(proposalId, "approved-for-timelock");
-        uint64 delay = uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        uint64 delay =
+            uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
         uint64 timelockEndsAt = uint64(block.timestamp) + delay;
         registry.scheduleTimelock(proposalId, timelockEndsAt);
 
@@ -325,7 +365,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.activate(proposalId);
 
         vm.warp(timelockEndsAt);
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ActivationReadinessNotRecorded.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.ActivationReadinessNotRecorded.selector
+        );
         registry.activate(proposalId);
 
         _recordActivationReadiness(proposalId, "timelock-expiry-readiness");
@@ -448,7 +490,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) =
             _statusAndTimelock(validAppealProposalId);
-        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+        assertEq(
+            uint256(appealedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed)
+        );
     }
 
     function testFuzzPhase13AppealRequiresRecordedEvidence() public {
@@ -458,7 +503,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence.selector,
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence
+                .selector,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
             )
         );
@@ -470,14 +516,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("appeal-evidence-rejection")
         );
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector
+        );
         registry.recordAppealEvidence(proposalId, bytes32(0), appealEvidenceHash);
 
         vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealEvidenceHash.selector);
         registry.recordAppealEvidence(proposalId, appealContentPackageHash, bytes32(0));
 
         _warpToAppealOpen(proposalId);
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector
+        );
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -508,11 +558,17 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("appeal-with-recorded-evidence")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) = _statusAndTimelock(proposalId);
-        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,) =
+            _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(appealedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed)
+        );
     }
 
-    function testFuzzInvalidAppealEvidenceDoesNotMutateAppealState(uint8 invalidEvidenceSeed) public {
+    function testFuzzInvalidAppealEvidenceDoesNotMutateAppealState(uint8 invalidEvidenceSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("appeal-evidence-atomicity");
         uint8 invalidEvidenceKind = uint8(bound(uint256(invalidEvidenceSeed), 0, 3));
         if (invalidEvidenceKind != 1) {
@@ -537,7 +593,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         } else if (invalidEvidenceKind == 1) {
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotRejectedForAppealEvidence
+                        .selector,
                     Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
                 )
             );
@@ -547,18 +604,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("atomic-wrong-status-appeal-evidence")
             );
         } else if (invalidEvidenceKind == 2) {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyAppealContentPackageHash.selector
+            );
             registry.recordAppealEvidence(
-                proposalId,
-                bytes32(0),
-                keccak256("atomic-empty-content-appeal-evidence")
+                proposalId, bytes32(0), keccak256("atomic-empty-content-appeal-evidence")
             );
         } else {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyAppealEvidenceHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyAppealEvidenceHash.selector
+            );
             registry.recordAppealEvidence(
-                proposalId,
-                keccak256("atomic-empty-evidence-appeal-content"),
-                bytes32(0)
+                proposalId, keccak256("atomic-empty-evidence-appeal-content"), bytes32(0)
             );
         }
 
@@ -571,8 +628,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
-    function testFuzzPhase13AppealRecordsAndRequiresPlaceholderDelay(uint64 rejectionTimeSeed) public {
-        uint64 rejectionTime = uint64(bound(uint256(rejectionTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_APPEAL_DELAY()));
+    function testFuzzPhase13AppealRecordsAndRequiresPlaceholderDelay(uint64 rejectionTimeSeed)
+        public
+    {
+        uint64 rejectionTime = uint64(
+            bound(
+                uint256(rejectionTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_APPEAL_DELAY()
+            )
+        );
         vm.warp(rejectionTime);
         bytes32 proposalId = _submitProposal("appeal-delay-guard");
         registry.markStatus(
@@ -599,13 +662,17 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("early-appeal-evidence")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus, uint64 afterEarlyTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus,
+            uint64 afterEarlyTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterEarlyStatus), uint256(beforeStatus));
         assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
 
         vm.warp(appealOpensAt);
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.AppealEvidenceNotRecorded.selector
+        );
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Appealed,
@@ -619,9 +686,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("delayed-appeal-evidence")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus, uint64 finalTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(appealedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus appealedStatus,
+            uint64 finalTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(appealedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Appealed)
+        );
         assertEq(finalTimelockEndsAt, 0);
     }
 
@@ -652,7 +724,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
-    function testFuzzPhase13RejectionRecordsReasonedReviewTransition(uint8 sourceStatusSeed) public {
+    function testFuzzPhase13RejectionRecordsReasonedReviewTransition(uint8 sourceStatusSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("valid-rejection-source");
         Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
             _rejectableSourceStatus(sourceStatusSeed);
@@ -662,11 +736,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             _recordFailingConsensusTally(proposalId, "valid-voting-rejection-evidence-tally");
         }
 
-        registry.markStatus(proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, keccak256("valid-rejection-evidence"));
+        registry.markStatus(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            keccak256("valid-rejection-evidence")
+        );
 
         (Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus, uint64 timelockEndsAt) =
             _statusAndTimelock(proposalId);
-        assertEq(uint256(rejectedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected));
+        assertEq(
+            uint256(rejectedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected)
+        );
         assertEq(timelockEndsAt, 0);
     }
 
@@ -683,7 +764,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.InvalidPreApprovalLifecycleTransition.selector,
+                Phase13GovernanceProposalRegistry_20260521.InvalidPreApprovalLifecycleTransition
+                .selector,
                 targetStatus,
                 invalidSourceStatus
             )
@@ -707,7 +789,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ProposalNotInReviewForAttestation.selector,
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotInReviewForAttestation
+                .selector,
                 sourceStatus
             )
         );
@@ -728,8 +811,12 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         uint8 securityKind = registry.REVIEW_KIND_SECURITY();
         bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector);
-        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, contentPackageHash, bytes32(0));
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector
+        );
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, bytes32(0)
+        );
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
     }
@@ -743,7 +830,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch.selector,
+                Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch
+                .selector,
                 wrongContentPackageHash,
                 contentPackageHash
             )
@@ -756,7 +844,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("content-mismatch-attestation")
         );
 
-        assertFalse(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("content-mismatch-attestation")));
+        assertFalse(
+            registry.proposalReviewAttestationHashUsed(
+                proposalId, keccak256("content-mismatch-attestation")
+            )
+        );
         assertFalse(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
         assertFalse(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
@@ -770,7 +862,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("content-matched-attestation")
         );
 
-        assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("content-matched-attestation")));
+        assertTrue(
+            registry.proposalReviewAttestationHashUsed(
+                proposalId, keccak256("content-matched-attestation")
+            )
+        );
         assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
         assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
         assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
@@ -856,7 +952,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         uint8 balanceKind = registry.REVIEW_KIND_BALANCE();
         bytes32 contentPackageHash = _contentPackageHash(proposalId);
 
-        registry.recordReviewAttestation(proposalId, REVIEWER_A, securityKind, contentPackageHash, attestationHash);
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, attestationHash
+        );
         assertTrue(registry.proposalReviewAttestationHashUsed(proposalId, attestationHash));
         assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
         assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
@@ -869,7 +967,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 attestationHash
             )
         );
-        registry.recordReviewAttestation(proposalId, REVIEWER_B, balanceKind, contentPackageHash, attestationHash);
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_B, balanceKind, contentPackageHash, attestationHash
+        );
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 1);
 
@@ -877,11 +977,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         _advanceToReview(otherProposalId);
         bytes32 otherContentPackageHash = _contentPackageHash(otherProposalId);
         registry.recordReviewAttestation(
-            otherProposalId,
-            REVIEWER_A,
-            securityKind,
-            otherContentPackageHash,
-            attestationHash
+            otherProposalId, REVIEWER_A, securityKind, otherContentPackageHash, attestationHash
         );
         assertTrue(registry.proposalReviewAttestationHashUsed(otherProposalId, attestationHash));
         assertTrue(registry.proposalReviewAttesterUsed(otherProposalId, REVIEWER_A));
@@ -948,7 +1044,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
     }
 
-    function testFuzzInvalidReviewAttestationDoesNotMutateReviewState(uint8 invalidReviewSeed) public {
+    function testFuzzInvalidReviewAttestationDoesNotMutateReviewState(uint8 invalidReviewSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("review-attestation-atomicity");
         _advanceToReview(proposalId);
         bytes32 contentPackageHash = _contentPackageHash(proposalId);
@@ -979,18 +1077,22 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             reviewKind = registry.REVIEW_KIND_MODERATION() + 1;
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.InvalidReviewAttestationKind.selector,
+                    Phase13GovernanceProposalRegistry_20260521.InvalidReviewAttestationKind
+                    .selector,
                     reviewKind
                 )
             );
         } else if (invalidReviewKind == 4) {
             attestationHash = bytes32(0);
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyReviewAttestationHash.selector
+            );
         } else {
             reviewedContentPackageHash = keccak256("atomic-review-content-mismatch");
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ReviewAttestationContentPackageMismatch
+                        .selector,
                     reviewedContentPackageHash,
                     contentPackageHash
                 )
@@ -998,18 +1100,20 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
 
         registry.recordReviewAttestation(
-            proposalId,
-            reviewer,
-            reviewKind,
-            reviewedContentPackageHash,
-            attestationHash
+            proposalId, reviewer, reviewKind, reviewedContentPackageHash, attestationHash
         );
 
         assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
         assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
-        assertFalse(registry.proposalReviewAttestationHashUsed(proposalId, keccak256("atomic-review-attestation")));
+        assertFalse(
+            registry.proposalReviewAttestationHashUsed(
+                proposalId, keccak256("atomic-review-attestation")
+            )
+        );
         assertFalse(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
-        assertFalse(registry.proposalReviewAttestationKindUsed(proposalId, registry.REVIEW_KIND_SECURITY()));
+        assertFalse(
+            registry.proposalReviewAttestationKindUsed(proposalId, registry.REVIEW_KIND_SECURITY())
+        );
         (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
             _statusAndTimelock(proposalId);
         assertEq(uint256(afterStatus), uint256(beforeStatus));
@@ -1073,8 +1177,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("voting-before-approval")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus, uint64 afterBlockedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus,
+            uint64 afterBlockedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterBlockedStatus), uint256(beforeStatus));
         assertEq(afterBlockedTimelockEndsAt, beforeTimelockEndsAt);
 
@@ -1089,9 +1195,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("voting-before-approval")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,,) = _statusAndVotingWindow(proposalId);
-        assertEq(uint256(votingStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
-        assertEq(registry.proposalReviewAttestationCount(proposalId), registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS());
+        (Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,,) =
+            _statusAndVotingWindow(proposalId);
+        assertEq(
+            uint256(votingStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting)
+        );
+        assertEq(
+            registry.proposalReviewAttestationCount(proposalId),
+            registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS()
+        );
     }
 
     function testFuzzPhase13PreApprovalLifecycleRequiresReasonHash(uint8 targetStatusSeed) public {
@@ -1147,7 +1259,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     }
 
     function testFuzzPhase13VotingWindowRecordsPlaceholderPeriod(uint64 startTimeSeed) public {
-        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD()));
+        uint64 startTime = uint64(
+            bound(uint256(startTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD())
+        );
         vm.warp(startTime);
         bytes32 proposalId = _submitProposal("voting-window-record");
 
@@ -1182,8 +1296,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
         registry.markStatus(proposalId, targetStatus, keccak256("early-voting-decision"));
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus, uint64 afterEarlyTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterEarlyStatus,
+            uint64 afterEarlyTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterEarlyStatus), uint256(beforeStatus));
         assertEq(afterEarlyTimelockEndsAt, beforeTimelockEndsAt);
 
@@ -1201,7 +1317,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(finalTimelockEndsAt, 0);
     }
 
-    function testFuzzPhase13ConsensusTallyRequiresVotingClosedAndPassing(uint8 invalidTallySeed) public {
+    function testFuzzPhase13ConsensusTallyRequiresVotingClosedAndPassing(uint8 invalidTallySeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("consensus-tally-guard");
         _advanceToVoting(proposalId);
         (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
@@ -1211,63 +1329,86 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (invalidTallyKind == 0) {
             vm.prank(ALICE);
             vm.expectRevert(UniverseAccess.NotGovernance.selector);
-            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("unauthorized-consensus-tally"));
+            registry.recordConsensusTally(
+                proposalId, 100, 60, 30, 10, keccak256("unauthorized-consensus-tally")
+            );
         } else if (invalidTallyKind == 1) {
             bytes32 submittedProposalId = _submitProposal("consensus-tally-wrong-status");
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus
+                    .selector,
                     Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
                 )
             );
-            registry.recordConsensusTally(submittedProposalId, 100, 60, 30, 10, keccak256("wrong-status-tally"));
+            registry.recordConsensusTally(
+                submittedProposalId, 100, 60, 30, 10, keccak256("wrong-status-tally")
+            );
             assertEq(registry.proposalConsensusTallyHash(submittedProposalId), bytes32(0));
         } else if (invalidTallyKind == 2) {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector
+            );
             registry.recordConsensusTally(proposalId, 100, 60, 30, 10, bytes32(0));
         } else if (invalidTallyKind == 3) {
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ConsensusTallyBeforeVotingClosed.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusTallyBeforeVotingClosed
+                    .selector,
                     uint64(block.timestamp),
                     votingEndsAt
                 )
             );
-            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("early-consensus-tally"));
+            registry.recordConsensusTally(
+                proposalId, 100, 60, 30, 10, keccak256("early-consensus-tally")
+            );
         } else {
             vm.warp(votingEndsAt);
             _recordConsensusVoterEvidence(proposalId, "invalid-consensus-tally-voter-evidence");
             if (invalidTallyKind == 4) {
-                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector);
-                registry.recordConsensusTally(proposalId, 0, 0, 0, 0, keccak256("zero-eligible-consensus-tally"));
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector
+                );
+                registry.recordConsensusTally(
+                    proposalId, 0, 0, 0, 0, keccak256("zero-eligible-consensus-tally")
+                );
             } else if (invalidTallyKind == 5) {
                 vm.expectRevert(
                     abi.encodeWithSelector(
-                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible.selector,
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible
+                            .selector,
                         uint256(101),
                         uint256(100)
                     )
                 );
-                registry.recordConsensusTally(proposalId, 100, 60, 30, 11, keccak256("excess-consensus-tally"));
+                registry.recordConsensusTally(
+                    proposalId, 100, 60, 30, 11, keccak256("excess-consensus-tally")
+                );
             } else if (invalidTallyKind == 6) {
                 vm.expectRevert(
                     abi.encodeWithSelector(
-                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationBelowQuorum.selector,
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationBelowQuorum
+                            .selector,
                         uint256(9),
                         uint256(10)
                     )
                 );
-                registry.recordConsensusTally(proposalId, 100, 5, 4, 0, keccak256("below-quorum-consensus-tally"));
+                registry.recordConsensusTally(
+                    proposalId, 100, 5, 4, 0, keccak256("below-quorum-consensus-tally")
+                );
             } else {
                 vm.expectRevert(
                     abi.encodeWithSelector(
-                        Phase13GovernanceProposalRegistry_20260521.ConsensusApprovalBelowThreshold.selector,
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusApprovalBelowThreshold
+                        .selector,
                         uint256(59),
                         uint256(100),
                         uint256(60)
                     )
                 );
-                registry.recordConsensusTally(proposalId, 100, 59, 41, 0, keccak256("below-threshold-consensus-tally"));
+                registry.recordConsensusTally(
+                    proposalId, 100, 59, 41, 0, keccak256("below-threshold-consensus-tally")
+                );
             }
         }
 
@@ -1277,7 +1418,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         vm.warp(votingEndsAt);
         _recordPassingConsensusTally(proposalId, "valid-consensus-tally");
         assertTrue(registry.proposalConsensusTallyPassed(proposalId));
-        assertEq(registry.proposalConsensusTallyHash(proposalId), keccak256("valid-consensus-tally"));
+        assertEq(
+            registry.proposalConsensusTallyHash(proposalId), keccak256("valid-consensus-tally")
+        );
         assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
         assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
         assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
@@ -1309,12 +1452,7 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             )
         );
         registry.recordConsensusTally(
-            proposalId,
-            200,
-            180,
-            10,
-            10,
-            keccak256("single-assignment-consensus-tally:replacement")
+            proposalId, 200, 180, 10, 10, keccak256("single-assignment-consensus-tally:replacement")
         );
 
         assertEq(registry.proposalConsensusTallyHash(proposalId), firstTallyHash);
@@ -1325,7 +1463,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
     }
 
-    function testFuzzPhase13ConsensusRejectionTallyRequiresFailedOutcome(uint8 rejectionTallySeed) public {
+    function testFuzzPhase13ConsensusRejectionTallyRequiresFailedOutcome(uint8 rejectionTallySeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("failed-consensus-tally-guard");
         _advanceToVoting(proposalId);
         _warpToVotingClose(proposalId);
@@ -1335,72 +1475,60 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             vm.prank(ALICE);
             vm.expectRevert(UniverseAccess.NotGovernance.selector);
             registry.recordConsensusRejectionTally(
-                proposalId,
-                100,
-                59,
-                41,
-                0,
-                keccak256("unauthorized-failed-consensus-tally")
+                proposalId, 100, 59, 41, 0, keccak256("unauthorized-failed-consensus-tally")
             );
             assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
         } else if (rejectionTallyKind == 1) {
             bytes32 submittedProposalId = _submitProposal("failed-consensus-tally-wrong-status");
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus
+                    .selector,
                     Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
                 )
             );
             registry.recordConsensusRejectionTally(
-                submittedProposalId,
-                100,
-                59,
-                41,
-                0,
-                keccak256("failed-tally-wrong-status")
+                submittedProposalId, 100, 59, 41, 0, keccak256("failed-tally-wrong-status")
             );
             assertEq(registry.proposalConsensusTallyHash(submittedProposalId), bytes32(0));
         } else if (rejectionTallyKind == 2) {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector
+            );
             registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, bytes32(0));
         } else if (rejectionTallyKind == 3) {
             _recordConsensusVoterEvidence(proposalId, "failed-tally-zero-eligible-voter-evidence");
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector
+            );
             registry.recordConsensusRejectionTally(
-                proposalId,
-                0,
-                0,
-                0,
-                0,
-                keccak256("failed-tally-zero-eligible")
+                proposalId, 0, 0, 0, 0, keccak256("failed-tally-zero-eligible")
             );
         } else if (rejectionTallyKind == 4) {
-            _recordConsensusVoterEvidence(proposalId, "failed-tally-over-participation-voter-evidence");
+            _recordConsensusVoterEvidence(
+                proposalId, "failed-tally-over-participation-voter-evidence"
+            );
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible
+                        .selector,
                     uint256(101),
                     uint256(100)
                 )
             );
             registry.recordConsensusRejectionTally(
-                proposalId,
-                100,
-                59,
-                41,
-                1,
-                keccak256("failed-tally-over-participation")
+                proposalId, 100, 59, 41, 1, keccak256("failed-tally-over-participation")
             );
         } else {
-            _recordConsensusVoterEvidence(proposalId, "passing-tally-cannot-be-rejection-voter-evidence");
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassesApprovalThreshold.selector);
+            _recordConsensusVoterEvidence(
+                proposalId, "passing-tally-cannot-be-rejection-voter-evidence"
+            );
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassesApprovalThreshold
+                    .selector
+            );
             registry.recordConsensusRejectionTally(
-                proposalId,
-                100,
-                60,
-                30,
-                10,
-                keccak256("passing-tally-cannot-be-rejection")
+                proposalId, 100, 60, 30, 10, keccak256("passing-tally-cannot-be-rejection")
             );
         }
 
@@ -1409,7 +1537,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         _recordFailingConsensusTally(proposalId, "valid-failed-consensus-tally");
         assertFalse(registry.proposalConsensusTallyPassed(proposalId));
-        assertEq(registry.proposalConsensusTallyHash(proposalId), keccak256("valid-failed-consensus-tally"));
+        assertEq(
+            registry.proposalConsensusTallyHash(proposalId),
+            keccak256("valid-failed-consensus-tally")
+        );
         assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
         assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
         assertEq(registry.proposalConsensusYesWeight(proposalId), 59);
@@ -1422,7 +1553,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("valid-failed-consensus-tally")
             )
         );
-        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, keccak256("passed-after-failed-tally"));
+        registry.recordConsensusTally(
+            proposalId, 100, 60, 30, 10, keccak256("passed-after-failed-tally")
+        );
     }
 
     function testFuzzPhase13ConsensusRequiresRecordedVoterEvidence(uint8 emptyEvidenceSeed) public {
@@ -1434,7 +1567,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 submittedProposalId = _submitProposal("consensus-voter-evidence-wrong-status");
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence.selector,
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence
+                .selector,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
             )
         );
@@ -1447,7 +1581,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed.selector,
+                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed
+                    .selector,
                 uint64(block.timestamp),
                 votingEndsAt
             )
@@ -1466,32 +1601,29 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes4 expectedSelector;
         if (emptyEvidenceKind == 0) {
             eligibleVoterRootHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash.selector;
         } else if (emptyEvidenceKind == 1) {
             voteWeightRootHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash.selector;
         } else {
             delegationRootHash = bytes32(0);
-            expectedSelector = Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash.selector;
+            expectedSelector =
+            Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash.selector;
         }
 
         vm.expectRevert(expectedSelector);
         registry.recordConsensusVoterEvidence(
-            proposalId,
-            eligibleVoterRootHash,
-            voteWeightRootHash,
-            delegationRootHash
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
         );
         assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector
+        );
         registry.recordConsensusTally(
-            proposalId,
-            100,
-            60,
-            30,
-            10,
-            keccak256("tally-without-voter-evidence")
+            proposalId, 100, 60, 30, 10, keccak256("tally-without-voter-evidence")
         );
 
         _recordConsensusVoterEvidence(proposalId, "consensus-voter-evidence-recorded");
@@ -1511,7 +1643,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceAlreadyRecorded.selector,
+                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceAlreadyRecorded
+                .selector,
                 keccak256("consensus-voter-evidence-recorded:eligible-voters")
             )
         );
@@ -1523,7 +1656,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
-    function testFuzzInvalidConsensusVoterEvidenceDoesNotMutateConsensusState(uint8 invalidEvidenceSeed) public {
+    function testFuzzInvalidConsensusVoterEvidenceDoesNotMutateConsensusState(uint8 invalidEvidenceSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("consensus-voter-evidence-atomicity");
         _advanceToVoting(proposalId);
         (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
@@ -1542,10 +1677,12 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("atomic-unauthorized-delegations")
             );
         } else if (invalidEvidenceKind == 1) {
-            bytes32 submittedProposalId = _submitProposal("consensus-voter-evidence-atomic-wrong-status");
+            bytes32 submittedProposalId =
+                _submitProposal("consensus-voter-evidence-atomic-wrong-status");
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForVoterEvidence
+                    .selector,
                     Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
                 )
             );
@@ -1556,11 +1693,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("atomic-wrong-status-delegations")
             );
             assertFalse(registry.proposalConsensusVoterEvidenceRecorded(submittedProposalId));
-            assertEq(registry.proposalConsensusEligibleVoterRootHash(submittedProposalId), bytes32(0));
+            assertEq(
+                registry.proposalConsensusEligibleVoterRootHash(submittedProposalId), bytes32(0)
+            );
         } else if (invalidEvidenceKind == 2) {
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceBeforeVotingClosed
+                        .selector,
                     uint64(block.timestamp),
                     votingEndsAt
                 )
@@ -1573,27 +1713,30 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             );
         } else {
             vm.warp(votingEndsAt);
-            bytes32 eligibleVoterRootHash = invalidEvidenceKind == 3
-                ? bytes32(0)
-                : keccak256("atomic-empty-eligible-voters");
-            bytes32 voteWeightRootHash = invalidEvidenceKind == 4
-                ? bytes32(0)
-                : keccak256("atomic-empty-vote-weights");
-            bytes32 delegationRootHash = invalidEvidenceKind == 5
-                ? bytes32(0)
-                : keccak256("atomic-empty-delegations");
+            bytes32 eligibleVoterRootHash =
+                invalidEvidenceKind == 3 ? bytes32(0) : keccak256("atomic-empty-eligible-voters");
+            bytes32 voteWeightRootHash =
+                invalidEvidenceKind == 4 ? bytes32(0) : keccak256("atomic-empty-vote-weights");
+            bytes32 delegationRootHash =
+                invalidEvidenceKind == 5 ? bytes32(0) : keccak256("atomic-empty-delegations");
             if (invalidEvidenceKind == 3) {
-                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash.selector);
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.EmptyConsensusEligibleVoterRootHash
+                        .selector
+                );
             } else if (invalidEvidenceKind == 4) {
-                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash.selector);
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.EmptyConsensusVoteWeightRootHash
+                        .selector
+                );
             } else {
-                vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash.selector);
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.EmptyConsensusDelegationRootHash
+                        .selector
+                );
             }
             registry.recordConsensusVoterEvidence(
-                proposalId,
-                eligibleVoterRootHash,
-                voteWeightRootHash,
-                delegationRootHash
+                proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
             );
         }
 
@@ -1614,14 +1757,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
 
         vm.warp(votingEndsAt);
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded.selector
+        );
         registry.recordConsensusRejectionTally(
-            proposalId,
-            100,
-            59,
-            41,
-            0,
-            keccak256("atomic-tally-without-voter-evidence")
+            proposalId, 100, 59, 41, 0, keccak256("atomic-tally-without-voter-evidence")
         );
         assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
     }
@@ -1642,8 +1782,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("approval-without-consensus-tally")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus, uint64 afterBlockedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus,
+            uint64 afterBlockedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterBlockedStatus), uint256(beforeStatus));
         assertEq(afterBlockedTimelockEndsAt, beforeTimelockEndsAt);
 
@@ -1654,9 +1796,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("approval-after-consensus-tally")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus, uint64 approvedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(approvedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus,
+            uint64 approvedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(approvedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
         assertEq(approvedTimelockEndsAt, 0);
     }
 
@@ -1668,15 +1815,20 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
             _statusAndTimelock(proposalId);
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ConsensusTallyRequiredForVotingRejection.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.ConsensusTallyRequiredForVotingRejection
+                .selector
+        );
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
             keccak256("reject-without-failed-consensus-tally")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus, uint64 afterBlockedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterBlockedStatus,
+            uint64 afterBlockedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterBlockedStatus), uint256(beforeStatus));
         assertEq(afterBlockedTimelockEndsAt, beforeTimelockEndsAt);
         assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
@@ -1688,11 +1840,19 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("reject-after-failed-consensus-tally")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus, uint64 rejectedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(rejectedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus,
+            uint64 rejectedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(rejectedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected)
+        );
         assertEq(rejectedTimelockEndsAt, 0);
-        assertEq(registry.proposalConsensusTallyHash(proposalId), keccak256("required-failed-consensus-tally"));
+        assertEq(
+            registry.proposalConsensusTallyHash(proposalId),
+            keccak256("required-failed-consensus-tally")
+        );
         assertFalse(registry.proposalConsensusTallyPassed(proposalId));
     }
 
@@ -1707,11 +1867,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
             _statusAndTimelock(proposalId);
-        assertEq(uint256(beforeStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
+        assertEq(
+            uint256(beforeStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting)
+        );
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassedCannotReject.selector,
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassedCannotReject
+                .selector,
                 tallyHash
             )
         );
@@ -1721,8 +1884,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("reject-after-passed-consensus-tally")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus afterRejectStatus, uint64 afterRejectTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus afterRejectStatus,
+            uint64 afterRejectTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(afterRejectStatus), uint256(beforeStatus));
         assertEq(afterRejectTimelockEndsAt, beforeTimelockEndsAt);
         assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
@@ -1734,9 +1899,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("approve-after-rejected-contradiction-blocked")
         );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus, uint64 approvedTimelockEndsAt) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(approvedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus,
+            uint64 approvedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(approvedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
         assertEq(approvedTimelockEndsAt, 0);
     }
 
@@ -1755,7 +1925,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 Phase13GovernanceTypes_20260521.ProposalStatus.Approved
             )
         );
-        registry.markStatus(proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Approved, bytes32(0));
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Approved, bytes32(0)
+        );
 
         (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
             _statusAndTimelock(proposalId);
@@ -1766,7 +1938,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     function testFuzzPhase13CanonicalRetirementRequiresActiveProposal(
         uint8 sourceStatusSeed,
         uint8 retirementStatusSeed
-    ) public {
+    )
+        public
+    {
         bytes32 proposalId = _submitProposal("canon-retirement-source-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus =
             _canonRetirementSourceStatus(sourceStatusSeed);
@@ -1781,12 +1955,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ProposalNotActiveForCanonRetirement.selector,
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotActiveForCanonRetirement
+                .selector,
                 retirementStatus,
                 sourceStatus
             )
         );
-        registry.markStatus(proposalId, retirementStatus, keccak256("invalid-canon-retirement-source"));
+        registry.markStatus(
+            proposalId, retirementStatus, keccak256("invalid-canon-retirement-source")
+        );
 
         (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
             _statusAndTimelock(proposalId);
@@ -1794,14 +1971,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
-    function testFuzzPhase13CanonicalRetirementRequiresReasonHash(uint8 retirementStatusSeed) public {
+    function testFuzzPhase13CanonicalRetirementRequiresReasonHash(uint8 retirementStatusSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("canon-retirement-reason-guard");
         Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
             _canonRetirementStatus(retirementStatusSeed);
         _approveScheduleAndActivate(
-            proposalId,
-            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
-            "canon-retirement-activation"
+            proposalId, registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), "canon-retirement-activation"
         );
 
         Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus;
@@ -1822,34 +1999,44 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
-    function testFuzzPhase13CanonicalRetirementRecordsReasonedActiveTransition(uint8 retirementStatusSeed) public {
+    function testFuzzPhase13CanonicalRetirementRecordsReasonedActiveTransition(uint8 retirementStatusSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("canon-retirement-valid-transition");
         Phase13GovernanceTypes_20260521.ProposalStatus retirementStatus =
             _canonRetirementStatus(retirementStatusSeed);
         _approveScheduleAndActivate(
-            proposalId,
-            registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
-            "canon-retirement-valid-activation"
+            proposalId, registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), "canon-retirement-valid-activation"
         );
 
-        registry.markStatus(proposalId, retirementStatus, keccak256("valid-canon-retirement-evidence"));
+        registry.markStatus(
+            proposalId, retirementStatus, keccak256("valid-canon-retirement-evidence")
+        );
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterRetirement, uint64 timelockAfterRetirement) =
-            _statusAndTimelock(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusAfterRetirement,
+            uint64 timelockAfterRetirement
+        ) = _statusAndTimelock(proposalId);
         assertEq(uint256(statusAfterRetirement), uint256(retirementStatus));
         assertGt(timelockAfterRetirement, 0);
     }
 
     function testFuzzPhase13TimelockScheduleRequiresApprovedFutureDelay(uint64 offsetSeed) public {
         bytes32 proposalId = _submitProposal("timelock-schedule-guard");
-        uint64 blockedTimelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(offsetSeed), 1, 30 days));
+        uint64 blockedTimelockEndsAt =
+            uint64(block.timestamp) + uint64(bound(uint256(offsetSeed), 1, 30 days));
 
         vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ProposalNotApproved.selector);
         registry.scheduleTimelock(proposalId, blockedTimelockEndsAt);
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterUnapproved, uint64 timelockAfterUnapproved) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(statusAfterUnapproved), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusAfterUnapproved,
+            uint64 timelockAfterUnapproved
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(statusAfterUnapproved),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted)
+        );
         assertEq(timelockAfterUnapproved, 0);
 
         _approveProposal(proposalId, "approved-for-delay-check");
@@ -1864,9 +2051,14 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
         registry.scheduleTimelock(proposalId, currentTimestamp);
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterCurrentDelay, uint64 timelockAfterCurrentDelay) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(statusAfterCurrentDelay), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusAfterCurrentDelay,
+            uint64 timelockAfterCurrentDelay
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(statusAfterCurrentDelay),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
         assertEq(timelockAfterCurrentDelay, 0);
 
         uint64 shortDelay = registry.BOOTSTRAP_MIN_TIMELOCK_DELAY() - 1;
@@ -1879,10 +2071,65 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
         registry.scheduleTimelock(proposalId, currentTimestamp + shortDelay);
 
-        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterShortDelay, uint64 timelockAfterShortDelay) =
-            _statusAndTimelock(proposalId);
-        assertEq(uint256(statusAfterShortDelay), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved));
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusAfterShortDelay,
+            uint64 timelockAfterShortDelay
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(statusAfterShortDelay),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
         assertEq(timelockAfterShortDelay, 0);
+    }
+
+    function testFuzzInvalidTimelockScheduleDoesNotMutateLifecycleState(uint8 invalidScheduleSeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("timelock-schedule-atomicity");
+        uint8 invalidScheduleKind = uint8(bound(uint256(invalidScheduleSeed), 0, 3));
+
+        if (invalidScheduleKind != 1) {
+            _approveProposal(proposalId, "timelock-schedule-atomic-approved");
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        uint64 currentTimestamp = uint64(block.timestamp);
+        uint64 minimumTimelockDelay = registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
+
+        if (invalidScheduleKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.scheduleTimelock(proposalId, currentTimestamp + minimumTimelockDelay);
+        } else if (invalidScheduleKind == 1) {
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.ProposalNotApproved.selector);
+            registry.scheduleTimelock(proposalId, currentTimestamp + minimumTimelockDelay);
+        } else if (invalidScheduleKind == 2) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.TimelockNotFuture.selector,
+                    currentTimestamp,
+                    currentTimestamp
+                )
+            );
+            registry.scheduleTimelock(proposalId, currentTimestamp);
+        } else {
+            uint64 shortDelay = minimumTimelockDelay - 1;
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.TimelockDelayTooShort.selector,
+                    shortDelay,
+                    minimumTimelockDelay
+                )
+            );
+            registry.scheduleTimelock(proposalId, currentTimestamp + shortDelay);
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
     }
 
     function testFuzzPhase13ActivationReadinessRequiresTimelockedMatchingEvidence() public {
@@ -1900,7 +2147,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness.selector,
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness
+                    .selector,
                 Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
             )
         );
@@ -1915,7 +2163,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         uint64 timelockEndsAt = uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
         registry.scheduleTimelock(proposalId, timelockEndsAt);
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector
+        );
         registry.recordActivationReadiness(
             proposalId,
             contentPackageHash,
@@ -1923,18 +2173,18 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             keccak256("empty-schema-indexer-client-sync")
         );
 
-        vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash.selector);
+        vm.expectRevert(
+            Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash.selector
+        );
         registry.recordActivationReadiness(
-            proposalId,
-            contentPackageHash,
-            keccak256("empty-indexer-schema-support"),
-            bytes32(0)
+            proposalId, contentPackageHash, keccak256("empty-indexer-schema-support"), bytes32(0)
         );
 
         bytes32 wrongContentPackageHash = keccak256("wrong-activation-readiness-content-package");
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch.selector,
+                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch
+                    .selector,
                 wrongContentPackageHash,
                 contentPackageHash
             )
@@ -1949,20 +2199,20 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         bytes32 schemaSupportHash = keccak256("activation-schema-support");
         bytes32 indexerClientSyncHash = keccak256("activation-indexer-client-sync");
         registry.recordActivationReadiness(
-            proposalId,
-            contentPackageHash,
-            schemaSupportHash,
-            indexerClientSyncHash
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
         );
 
         assertTrue(registry.proposalActivationReadinessRecorded(proposalId));
         assertEq(registry.proposalActivationReadinessContentHash(proposalId), contentPackageHash);
         assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
-        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash);
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash
+        );
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessAlreadyRecorded.selector,
+                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessAlreadyRecorded
+                .selector,
                 contentPackageHash
             )
         );
@@ -1974,18 +2224,21 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
 
         assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
-        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash);
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash
+        );
     }
 
-    function testFuzzInvalidActivationReadinessDoesNotMutateReadinessState(uint8 invalidReadinessSeed) public {
+    function testFuzzInvalidActivationReadinessDoesNotMutateReadinessState(uint8 invalidReadinessSeed)
+        public
+    {
         bytes32 proposalId = _submitProposal("activation-readiness-atomicity");
         bytes32 contentPackageHash = _contentPackageHash(proposalId);
         uint8 invalidReadinessKind = uint8(bound(uint256(invalidReadinessSeed), 0, 4));
         if (invalidReadinessKind != 1) {
             _approveProposal(proposalId, "activation-readiness-atomic-approved");
             registry.scheduleTimelock(
-                proposalId,
-                uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY()
+                proposalId, uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY()
             );
         }
 
@@ -2004,7 +2257,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         } else if (invalidReadinessKind == 1) {
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelockedForActivationReadiness
+                        .selector,
                     Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
                 )
             );
@@ -2015,7 +2269,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("atomic-wrong-status-indexer-client-sync")
             );
         } else if (invalidReadinessKind == 2) {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyActivationSchemaSupportHash.selector
+            );
             registry.recordActivationReadiness(
                 proposalId,
                 contentPackageHash,
@@ -2023,7 +2279,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
                 keccak256("atomic-empty-schema-indexer-client-sync")
             );
         } else if (invalidReadinessKind == 3) {
-            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash.selector);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyActivationIndexerClientSyncHash
+                    .selector
+            );
             registry.recordActivationReadiness(
                 proposalId,
                 contentPackageHash,
@@ -2034,7 +2293,8 @@ contract Phase13GovernanceProposalRegistryTest is Test {
             bytes32 wrongContentPackageHash = keccak256("atomic-wrong-readiness-content-package");
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch.selector,
+                    Phase13GovernanceProposalRegistry_20260521.ActivationReadinessContentPackageMismatch
+                        .selector,
                     wrongContentPackageHash,
                     contentPackageHash
                 )
@@ -2057,9 +2317,100 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
+    function testFuzzInvalidActivationDoesNotMutateLifecycleState(uint8 invalidActivationSeed)
+        public
+    {
+        uint8 invalidActivationKind = uint8(bound(uint256(invalidActivationSeed), 0, 4));
+        bytes32 proposalId;
+        bytes32 supersededProposalId;
+
+        if (invalidActivationKind == 4) {
+            supersededProposalId = _submitProposal("activation-atomic-superseded-target");
+            proposalId = _submitSupersessionProposal(
+                "activation-atomic-supersession-replacement", supersededProposalId
+            );
+        } else {
+            proposalId = _submitProposal("activation-atomicity");
+        }
+
+        if (invalidActivationKind != 1) {
+            _approveProposal(proposalId, "activation-atomic-approved");
+            registry.scheduleTimelock(
+                proposalId, uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY()
+            );
+        }
+        if (invalidActivationKind == 0 || invalidActivationKind == 2 || invalidActivationKind == 4)
+        {
+            _recordActivationReadiness(proposalId, "activation-atomic-readiness");
+        }
+        if (invalidActivationKind == 0 || invalidActivationKind == 3 || invalidActivationKind == 4)
+        {
+            (, uint64 timelockEndsAt) = _statusAndTimelock(proposalId);
+            vm.warp(timelockEndsAt);
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        Phase13GovernanceTypes_20260521.ProposalStatus beforeSupersededStatus;
+        uint64 beforeSupersededTimelockEndsAt;
+        if (supersededProposalId != bytes32(0)) {
+            (beforeSupersededStatus, beforeSupersededTimelockEndsAt) =
+                _statusAndTimelock(supersededProposalId);
+        }
+
+        if (invalidActivationKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.activate(proposalId);
+        } else if (invalidActivationKind == 1) {
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ProposalNotTimelocked.selector
+            );
+            registry.activate(proposalId);
+        } else if (invalidActivationKind == 2) {
+            (, uint64 timelockEndsAt) = _statusAndTimelock(proposalId);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.TimelockNotExpired.selector,
+                    uint64(block.timestamp),
+                    timelockEndsAt
+                )
+            );
+            registry.activate(proposalId);
+        } else if (invalidActivationKind == 3) {
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ActivationReadinessNotRecorded.selector
+            );
+            registry.activate(proposalId);
+        } else {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.SupersededProposalNotActive.selector,
+                    supersededProposalId,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.activate(proposalId);
+        }
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+        if (supersededProposalId != bytes32(0)) {
+            (
+                Phase13GovernanceTypes_20260521.ProposalStatus afterSupersededStatus,
+                uint64 afterSupersededTimelockEndsAt
+            ) = _statusAndTimelock(supersededProposalId);
+            assertEq(uint256(afterSupersededStatus), uint256(beforeSupersededStatus));
+            assertEq(afterSupersededTimelockEndsAt, beforeSupersededTimelockEndsAt);
+        }
+    }
+
     function testFuzzPhase13PauseBlocksSubmissionTimelockAndActivation(uint64 delaySeed) public {
         bytes32 proposalId = _submitProposal("paused-guard");
-        uint64 timelockEndsAt = uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
+        uint64 timelockEndsAt =
+            uint64(block.timestamp) + uint64(bound(uint256(delaySeed), 1, 30 days));
 
         vm.prank(GUARDIAN);
         registry.setPaused(true);
@@ -2123,7 +2474,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
-    function _submitSupersessionProposal(string memory salt, bytes32 supersedesProposalId)
+    function _submitSupersessionProposal(
+        string memory salt,
+        bytes32 supersedesProposalId
+    )
         internal
         returns (bytes32 proposalId)
     {
@@ -2150,7 +2504,13 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         return Phase13GovernanceTypes_20260521.ProposalKind(proposalKindIndex);
     }
 
-    function _approveScheduleAndActivate(bytes32 proposalId, uint64 delay, string memory reasonSalt) internal {
+    function _approveScheduleAndActivate(
+        bytes32 proposalId,
+        uint64 delay,
+        string memory reasonSalt
+    )
+        internal
+    {
         _approveProposal(proposalId, reasonSalt);
         uint64 timelockEndsAt = uint64(block.timestamp) + delay;
         registry.scheduleTimelock(proposalId, timelockEndsAt);
@@ -2172,7 +2532,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
 
     function _advanceToVoting(bytes32 proposalId) internal {
         _advanceToReview(proposalId);
-        _recordReviewAttestations(proposalId, registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS(), "review-before-voting");
+        _recordReviewAttestations(
+            proposalId, registry.BOOTSTRAP_MIN_REVIEW_ATTESTATIONS(), "review-before-voting"
+        );
         registry.markStatus(
             proposalId,
             Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
@@ -2197,7 +2559,13 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
-    function _recordReviewAttestations(bytes32 proposalId, uint64 attestationCount, string memory salt) internal {
+    function _recordReviewAttestations(
+        bytes32 proposalId,
+        uint64 attestationCount,
+        string memory salt
+    )
+        internal
+    {
         uint64 existingAttestationCount = registry.proposalReviewAttestationCount(proposalId);
         bytes32 contentPackageHash = _contentPackageHash(proposalId);
         for (uint64 attestationIndex = 0; attestationIndex < attestationCount; attestationIndex++) {
@@ -2213,7 +2581,11 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         }
     }
 
-    function _contentPackageHash(bytes32 proposalId) internal view returns (bytes32 contentPackageHash) {
+    function _contentPackageHash(bytes32 proposalId)
+        internal
+        view
+        returns (bytes32 contentPackageHash)
+    {
         (,,,, contentPackageHash,,,,,,,,,) = registry.proposals(proposalId);
     }
 
@@ -2339,16 +2711,15 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         if (sourceStatusKind == 2) {
             proposalId = _submitProposal("rejection-blocked-timelocked");
             _approveProposal(proposalId, "blocked-rejection-timelocked");
-            uint64 timelockEndsAt = uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
+            uint64 timelockEndsAt =
+                uint64(block.timestamp) + registry.BOOTSTRAP_MIN_TIMELOCK_DELAY();
             registry.scheduleTimelock(proposalId, timelockEndsAt);
             return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked);
         }
         if (sourceStatusKind == 3) {
             proposalId = _submitProposal("rejection-blocked-active");
             _approveScheduleAndActivate(
-                proposalId,
-                registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(),
-                "blocked-rejection-active"
+                proposalId, registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), "blocked-rejection-active"
             );
             return (proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Active);
         }
@@ -2493,7 +2864,10 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         return Phase13GovernanceTypes_20260521.ProposalStatus.Appealed;
     }
 
-    function _setReviewStatus(bytes32 proposalId, Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus)
+    function _setReviewStatus(
+        bytes32 proposalId,
+        Phase13GovernanceTypes_20260521.ProposalStatus sourceStatus
+    )
         internal
     {
         if (sourceStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Submitted) return;
@@ -2528,7 +2902,9 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     function _setPreApprovalSourceForTarget(
         bytes32 proposalId,
         Phase13GovernanceTypes_20260521.ProposalStatus targetStatus
-    ) internal {
+    )
+        internal
+    {
         if (targetStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Validated) return;
         if (targetStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Review) {
             _advanceToValidated(proposalId);
