@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Timelock Scheduling Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 timelock scheduling event emission, persisted `Timelocked` state, content-package/voting-window preservation, record-hash transition, and unset activation-readiness/appeal state.
+- Extended Phase 13/21 static validation for the new timelock scheduling property markers.
+
 ## 2026-06-20 - Phase 13 Supersession Submission Link Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 supersession proposal submission event emission, replacement linkage, and original-record preservation.

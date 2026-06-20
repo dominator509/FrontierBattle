@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Timelock Scheduling Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 approved-proposal timelock scheduling emits the expected status-change and `ProposalTimelockScheduled` events, persists `Timelocked` status plus the scheduled timestamp, preserves the content-package index and voting window, changes the lifecycle record hash as expected, and leaves activation-readiness and appeal state unset.
+- Extended Phase 13 and Phase 21 static validation so release checks require the timelock-scheduling event/state property test, event marker, record-hash transition assertion, and unset activation-readiness assertion.
+- Remaining evidence gap after this pass: this is local bootstrap governance timelock property coverage only. Formal governance clock/timelock review, production key custody, deployed governance proof, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Supersession Submission Link Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 supersession proposal submission emits `ProposalSubmitted`, persists the replacement proposal record, stores the replacement-to-original supersession linkage, preserves the original proposal record hash, and indexes the replacement content package to the replacement proposal.

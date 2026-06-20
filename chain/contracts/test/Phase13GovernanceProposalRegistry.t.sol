@@ -3103,6 +3103,63 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(timelockAfterShortDelay, 0);
     }
 
+    function testFuzzPhase13TimelockScheduleEmitsAndPersistsApprovedState(uint64 delaySeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("timelock-schedule-event-state");
+        _approveProposal(proposalId, "timelock-schedule-event-state");
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        assertEq(
+            uint256(approvedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
+
+        uint64 timelockDelay =
+            uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        uint64 timelockEndsAt = uint64(block.timestamp) + timelockDelay;
+        bytes32 recordHashBeforeSchedule = _proposalRecordHash(proposalId);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked,
+            bytes32(0)
+        );
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalTimelockScheduled(proposalId, timelockEndsAt);
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus timelockedStatus,
+            uint64 storedTimelockEndsAt
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(timelockedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked)
+        );
+        assertEq(storedTimelockEndsAt, timelockEndsAt);
+        assertTrue(registry.exists(proposalId));
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        assertEq(_contentPackageHash(proposalId), contentPackageHash);
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeSchedule);
+
+        (,, uint64 storedVotingStartsAt, uint64 storedVotingEndsAt) =
+            _statusVotingAndTimelock(proposalId);
+        assertEq(storedVotingStartsAt, votingStartsAt);
+        assertEq(storedVotingEndsAt, votingEndsAt);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), bytes32(0));
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), bytes32(0));
+        assertEq(registry.proposalActivationIndexerClientSyncHash(proposalId), bytes32(0));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+    }
+
     function testFuzzInvalidTimelockScheduleDoesNotMutateLifecycleState(uint8 invalidScheduleSeed)
         public
     {
@@ -4031,6 +4088,20 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         )
     {
         (,, status,,,,,,,, votingStartsAt, votingEndsAt,,) = registry.proposals(proposalId);
+    }
+
+    function _statusVotingAndTimelock(bytes32 proposalId)
+        internal
+        view
+        returns (
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            uint64 timelockEndsAt,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        )
+    {
+        (,, status,,,,,,,, votingStartsAt, votingEndsAt, timelockEndsAt,) =
+            registry.proposals(proposalId);
     }
 
     function _assertConsensusTallyUnset(bytes32 proposalId) internal view {
