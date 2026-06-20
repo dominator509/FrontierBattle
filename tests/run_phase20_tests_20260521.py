@@ -32,6 +32,7 @@ required = [
     f'ops/deployment/phase20_backup_restore_runbook_{DATE}.md',
     f'tools/release/phase20_release_manifest_builder_{DATE}.ts',
     f'tools/release/phase20_release_gate_checker_{DATE}.ts',
+    'tools/production-evidence/phase21_production_evidence_cli_20260620.ts',
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     f'.github/workflows/phase20_ci_plan_{DATE}.yml',
@@ -121,6 +122,20 @@ for term in [
     'promotion_pipeline_evidence_present',
 ]:
     assert term in gate_checker, f'Missing release evidence self-hash term: {term}'
+production_evidence_tool = (ROOT / 'tools/production-evidence/phase21_production_evidence_cli_20260620.ts').read_text()
+for term in [
+    'runPhase21ProductionEvidenceCli',
+    'evaluatePhase21ProductionEvidenceReadiness',
+    'Phase21ProductionEvidenceInput',
+    '--manifest-trust-evidence-present',
+    '--platform-export-evidence-bundle-present',
+    '--platform-promotion-evidence-present',
+    '--promotion-pipeline-evidence-present',
+    'PHASE21_PLATFORM_LEGAL_SECURITY_PRIVACY_APPROVALS_PRESENT',
+    'ready_for_release_review',
+    'non-canonical Phase 21 production evidence report',
+]:
+    assert term in production_evidence_tool, f'Missing production evidence CLI term: {term}'
 manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()
 for field in ['releaseId', 'packageHashes', 'schemaVersions', 'contractAddresses', 'signature']:
     assert field in manifest_builder, f'Missing release manifest field: {field}'

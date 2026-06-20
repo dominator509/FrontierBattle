@@ -174,10 +174,12 @@
       "commands": [
         "rtk npm run test:external-audit",
         "rtk npm run test:production-evidence",
+        "rtk npm run evidence:production -- --input production-evidence/phase21/<date>/production-evidence-input.json --out production-evidence/phase21/<date>/production-evidence-report.json --pretty",
         "rtk npm run release:godot-platform-promotion -- --godot-export-report <godot-export-signed.json> --godot-web-smoke-report <godot-web-smoke.json> --godot-web-browser-smoke-report <godot-web-browser-smoke.json> --platform-export-evidence-report <godot-platform-evidence.json> --release-manifest <release-manifest.json> --signed-artifact-evidence <signed-artifact-evidence.json> --verification-bundle-report <public-verification-bundle.json> --out production-evidence/phase21/<date>/platform-promotion.json --pretty"
       ],
       "expectedArtifacts": [
         "external scan/audit readiness evidence",
+        "Phase 21 production evidence input JSON with explicit booleans",
         "Phase 21 production evidence report",
         "platform promotion evidence package",
         "legal/privacy/security/platform approval artifacts"

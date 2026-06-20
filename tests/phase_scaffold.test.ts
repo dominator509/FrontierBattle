@@ -517,6 +517,10 @@ import {
   runPhase21ExternalEvidenceOperatorChecklistCli,
 } from "../tools/production-evidence/phase21_external_evidence_operator_checklist_20260606";
 import {
+  buildPhase21ProductionEvidenceInputFromEnv,
+  runPhase21ProductionEvidenceCli,
+} from "../tools/production-evidence/phase21_production_evidence_cli_20260620";
+import {
   collectPhase21GodotProjectFiles,
   computePhase21GodotExportReadinessReportHash,
   evaluatePhase21GodotExportReadiness,
@@ -26349,6 +26353,125 @@ export_path="../../../../build/exports/production/index.html"
       "release_approvals_present",
       "platform_legal_security_privacy_approvals_present",
     ]);
+  });
+
+  it("runs the Phase 21 production evidence CLI as a blocked report by default", async () => {
+    const output: string[] = [];
+    const errors: string[] = [];
+    const report = await runPhase21ProductionEvidenceCli(["--pretty"], {
+      readText: async () => "{}",
+      writeText: async () => undefined,
+      stdout: (text) => output.push(text),
+      stderr: (text) => errors.push(text),
+      env: {},
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.checks).toEqual([]);
+    expect(report.blockers).toContain("git_remote_configured_missing");
+    expect(report.blockers).toContain("promotion_pipeline_evidence_present_missing");
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
+    expect(output.join("")).toContain("phase21.production_evidence.v1");
+    expect(errors.join("")).toContain("Phase 21 production evidence blocked");
+  });
+
+  it("runs the Phase 21 production evidence CLI from explicit ready JSON input", async () => {
+    const readyInput = buildPhase21ProductionEvidenceInputFromEnv({
+      PHASE21_GIT_REMOTE_CONFIGURED: "true",
+      PHASE21_REMOTE_CI_RUN_HISTORY_PRESENT: "true",
+      PHASE21_LIVE_RPC_CREDENTIALS_PRESENT: "true",
+      PHASE21_BASE_SEPOLIA_DEPLOYMENT_EXECUTED: "true",
+      PHASE21_SOURCE_VERIFICATION_COMPLETED: "true",
+      PHASE21_DEPLOYED_DATABASE_DRY_RUN_COMPLETED: "true",
+      PHASE21_HOSTED_SERVICE_DEPLOYMENT_PRESENT: "true",
+      PHASE21_DEPLOYED_MONITORING_ALERTING_PRESENT: "true",
+      PHASE21_PRODUCTION_DR_RESTORE_COMPLETED: "true",
+      PHASE21_FORMAL_GAS_REVIEW_COMPLETED: "true",
+      PHASE21_GOVERNANCE_TIMELOCK_REVIEW_COMPLETED: "true",
+      PHASE21_EXTERNAL_AUDIT_COMPLETED: "true",
+      PHASE21_SIGNING_SECRETS_MANAGED: "true",
+      PHASE21_SIGNED_ARTIFACTS_PRODUCED: "true",
+      PHASE21_PLATFORM_EXPORTS_EXECUTED: "true",
+      PHASE21_GODOT_WEB_EVIDENCE_BUNDLE_PRESENT: "true",
+      PHASE21_WEB_BROWSER_MATRIX_SMOKE_PRESENT: "true",
+      PHASE21_DESKTOP_INSTALLER_SMOKE_EVIDENCE_PRESENT: "true",
+      PHASE21_MOBILE_STORE_READINESS_EVIDENCE_PRESENT: "true",
+      PHASE21_MANIFEST_TRUST_EVIDENCE_PRESENT: "true",
+      PHASE21_PLATFORM_EXPORT_EVIDENCE_BUNDLE_PRESENT: "true",
+      PHASE21_PLATFORM_PROMOTION_EVIDENCE_PRESENT: "true",
+      PHASE21_PROMOTION_PIPELINE_EVIDENCE_PRESENT: "true",
+      PHASE21_RELEASE_APPROVALS_PRESENT: "true",
+      PHASE21_PLATFORM_LEGAL_SECURITY_PRIVACY_APPROVALS_PRESENT: "true",
+    });
+    const writes = new Map<string, string>();
+    const report = await runPhase21ProductionEvidenceCli(
+      ["--input", "ready-input.json", "--out", "ready-report.json", "--pretty"],
+      {
+        readText: async (path) => {
+          expect(path).toBe("ready-input.json");
+          return JSON.stringify(readyInput);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("ready_for_release_review");
+    expect(report.blockers).toEqual([]);
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
+    expect(writes.get("ready-report.json")).toContain("ready_for_release_review");
+  });
+
+  it("runs the Phase 21 production evidence CLI from env and direct flags", async () => {
+    const writes = new Map<string, string>();
+    const report = await runPhase21ProductionEvidenceCli(
+      [
+        "--git-remote-configured",
+        "--manifest-trust-evidence-present",
+        "--platform-promotion-evidence-present",
+        "--out",
+        "partial-report.json",
+      ],
+      {
+        readText: async () => "{}",
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          PHASE21_REMOTE_CI_RUN_HISTORY_PRESENT: "true",
+          PHASE21_PROMOTION_PIPELINE_EVIDENCE_PRESENT: "true",
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.checks).toEqual([
+      "git_remote_configured",
+      "remote_ci_run_history_present",
+      "manifest_trust_evidence_present",
+      "platform_promotion_evidence_present",
+      "promotion_pipeline_evidence_present",
+    ]);
+    expect(report.blockers).toContain("live_rpc_credentials_present_missing");
+    expect(writes.get("partial-report.json")).toContain("remote_ci_run_history_present");
+  });
+
+  it("rejects ambiguous Phase 21 production evidence CLI inputs", async () => {
+    await expect(
+      runPhase21ProductionEvidenceCli(["--input", "evidence.json", "--git-remote-configured"], {
+        readText: async () => "{}",
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      }),
+    ).rejects.toThrow("Do not combine --input with boolean evidence flags");
   });
 
   it("captures Base Sepolia registry deployment addresses for release and verification handoff", async () => {

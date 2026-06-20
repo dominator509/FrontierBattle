@@ -31,6 +31,7 @@
     "creator:submission-bundle": "tsx tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608.ts",
     "deploy:contracts:dry-run": "cd chain/contracts && forge script script/DeployPhase07Local.s.sol:DeployPhase07Local",
     "evidence:external-checklist": "tsx tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts",
+    "evidence:production": "tsx tools/production-evidence/phase21_production_evidence_cli_20260620.ts",
     "indexer:database-dry-run": "tsx tools/indexer/phase21_indexer_database_dry_run_cli_20260531.ts",
     "indexer:container-package": "tsx tools/indexer/phase21_indexer_container_package_cli_20260604.ts",
     "indexer:compose-smoke": "tsx tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts",

@@ -29,6 +29,7 @@ required = [
     'engine/gui-runtime/phase09_platform_capability_detector_20260521.gd',
     'production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json',
     'tools/production-evidence/phase21_external_evidence_operator_checklist_20260606.ts',
+    'tools/production-evidence/phase21_production_evidence_cli_20260620.ts',
     'tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts',
     'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json',
     'tools/combat/phase10_encounter_archetype_matrix_20260606.ts',
@@ -800,6 +801,8 @@ for term in [
     '--platform-export-evidence-report-out',
     '--godot-web-browser-matrix-out',
     'rtk npm run release:godot-platform-promotion',
+    'rtk npm run evidence:production',
+    'production-evidence-report.json',
     '--platform-export-evidence-report',
     '--verification-bundle-report',
     'block if',
@@ -818,6 +821,21 @@ for term in [
     'section_blocker_behavior_lacks_blocking_rule',
 ]:
     assert term in external_evidence_tool, f'external evidence checklist validator missing term: {term}'
+
+production_evidence_tool = (ROOT / 'tools/production-evidence/phase21_production_evidence_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'evidence:production',
+    'runPhase21ProductionEvidenceCli',
+    'buildPhase21ProductionEvidenceInputFromEnv',
+    'Phase21ProductionEvidenceInput',
+    '--godot-web-evidence-bundle-present',
+    '--platform-promotion-evidence-present',
+    '--promotion-pipeline-evidence-present',
+    'PHASE21_PROMOTION_PIPELINE_EVIDENCE_PRESENT',
+    'ready_for_release_review',
+    'Do not combine --input with boolean evidence flags',
+]:
+    assert term in production_evidence_tool, f'production evidence CLI missing term: {term}'
 
 phase21_indexer_adapter = (ROOT / 'apps/godot-client/project/src/adapters/Phase21IndexerApiAdapter.gd').read_text(encoding='utf-8')
 for term in [

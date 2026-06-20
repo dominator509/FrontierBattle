@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Production Evidence CLI
+
+- Added `npm run evidence:production` for generating Phase 21 production-evidence readiness reports from explicit JSON, env booleans, or direct CLI flags.
+- Persisted deterministic self-hashed reports while rejecting ambiguous mixed input sources.
+- Updated the external evidence operator checklist and tests to include the executable production-evidence report path.
+- Preserved the external boundary: real credentials, deployments, audits, approvals, signed exports, and release approval remain external evidence.
+
 ## 2026-06-20 - Production Evidence Platform Chain Granularity
 
 - Extended the Phase 21 production evidence readiness model with separate checks for Godot Web evidence, browser matrix smoke, desktop installer smoke, mobile store readiness, manifest trust, platform export evidence, platform promotion evidence, and promotion pipeline evidence.
