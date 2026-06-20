@@ -26286,9 +26286,40 @@ export_path="../../../../build/exports/production/index.html"
         }),
         expect.objectContaining({
           contractName: "TitleRegistry",
+          functionName: "createTitle",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "owner == address(0)",
+            "manifestHash == bytes32(0)",
+            "kind == CanonicalTypes.TitleKind.Unknown",
+            "if (titleExists[titleId])",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:owner_address_0",
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:kind_CanonicalTypes_TitleKind_Unknown",
+            "body_guard_present:if_titleExists_titleId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
           functionName: "settleTitleTransfer",
           expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "if (!titleExists[titleId])",
+            "newOwner == address(0)",
+            "settlementId == bytes32(0)",
+            "!title.transferable && !title.atRisk",
+          ],
           observedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:if_!titleExists_titleId",
+            "body_guard_present:newOwner_address_0",
+            "body_guard_present:settlementId_bytes32_0",
+            "body_guard_present:!title_transferable_!title_atRisk",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26389,6 +26420,31 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reviewHash).toBeUndefined();
     expect(report.failedCaseCount).toBe(1);
     expect(report.blockers).toContain("TitleRegistry.transferTitle:body_guard_missing:msg_sender_!_title_owner");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when title mint and settlement transfer guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text
+            .replace("if (manifestHash == bytes32(0)) revert EmptyManifestHash();", "")
+            .replace("if (!title.transferable && !title.atRisk) revert NotTransferable(titleId);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(2);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "TitleRegistry.createTitle:body_guard_missing:manifestHash_bytes32_0",
+        "TitleRegistry.settleTitleTransfer:body_guard_missing:!title_transferable_!title_atRisk",
+      ]),
+    );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 

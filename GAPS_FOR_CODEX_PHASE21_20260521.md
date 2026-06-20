@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Title Access-Control Guard Review
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `TitleRegistry.createTitle` and `settleTitleTransfer` now require source-reviewed body guards for zero owners, empty manifests, unknown title kinds, duplicate title IDs, missing title IDs, zero settlement IDs, and non-transferable/non-at-risk settlement transfer rejection.
+- Added Vitest coverage proving the access-control review passes against current Solidity sources and blocks tampered title mint/settlement-transfer guard drift before any external audit claim.
+- Extended Phase 21 static validation so release checks require these title body-guard markers in the local access-control review.
+- Remaining evidence gap after this pass: this is local Solidity source review coverage only. Formal external audit, governance/timelock review, production key custody, deployed title/settlement proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Access-Control Guard Review
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `SettlementRegistry.recordSettlement` now requires source-reviewed replay/finality guards for settlement input validation, duplicate settlement IDs, duplicate sessions, and final-balance-root mismatch rejection.

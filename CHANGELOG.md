@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Title Access-Control Guard Review
+
+- Expanded the contract access-control source review to require TitleRegistry mint and settlement-transfer body guards.
+- Added Vitest and Phase 21 static validation for tampered title guard drift.
+
 ## 2026-06-20 - Phase 21 Settlement Access-Control Guard Review
 
 - Expanded the contract access-control source review to require SettlementRegistry replay/finality body guards.

@@ -228,6 +228,12 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "TitleRegistry.sol",
     functionName: "createTitle",
     expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    expectedBodyGuards: [
+      "owner == address(0)",
+      "manifestHash == bytes32(0)",
+      "kind == CanonicalTypes.TitleKind.Unknown",
+      "if (titleExists[titleId])",
+    ],
     reviewCategory: "title_mint",
   },
   {
@@ -235,6 +241,12 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "TitleRegistry.sol",
     functionName: "settleTitleTransfer",
     expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+    expectedBodyGuards: [
+      "if (!titleExists[titleId])",
+      "newOwner == address(0)",
+      "settlementId == bytes32(0)",
+      "!title.transferable && !title.atRisk",
+    ],
     reviewCategory: "title_settlement_transfer",
   },
   {
