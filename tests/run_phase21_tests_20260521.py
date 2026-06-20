@@ -2091,6 +2091,22 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f'RegistryLifecycle proposal mutation atomicity test missing term: {term}'
 
+for term in [
+    'testFuzzProposalSignalVotesAccumulateWithoutSettlingStatus',
+    'ProposalVoteCast',
+    'vm.expectEmit(true, true, false, true, address(proposals))',
+    'emit ProposalVoteCast(proposalId, address(this), true, yesWeight)',
+    'emit ProposalVoteCast(proposalId, voter, false, noWeight)',
+    'CanonicalTypes.ProposalRecord memory beforeVote = proposals.getProposal(proposalId)',
+    'assertEq(proposal.targetRecordId, beforeVote.targetRecordId)',
+    'assertEq(proposal.manifestHash, beforeVote.manifestHash)',
+    'assertEq(proposal.proposer, beforeVote.proposer)',
+    'assertEq(proposal.votingStartsAt, beforeVote.votingStartsAt)',
+    'assertEq(proposal.votingEndsAt, beforeVote.votingEndsAt)',
+    'assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed))',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle proposal signal-vote event/state property test missing term: {term}'
+
 manifest_trust_bundle = (ROOT / 'content/manifest-trust/phase21_manifest_trust_bundle_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase21.manifest_trust_bundle.v1',

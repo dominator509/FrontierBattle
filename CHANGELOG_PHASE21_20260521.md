@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Governance Signal Vote Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance signal-vote event emission, yes/no vote accumulation, voter markers, and proposal identity/window/status preservation.
+- Extended Phase 07/21 static validation for the new positive governance signal-vote event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, voter identity/eligible-weight policy, anti-Sybil controls, production governance key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Operator Rotation Event/State Property Coverage
 
 - Added Foundry fuzz coverage for `TitleRegistry.setSettlementOperator` event emission, settlement-title authority rotation, previous-operator rejection, new-operator title transfer authority, and settlement/economy mirror preservation.

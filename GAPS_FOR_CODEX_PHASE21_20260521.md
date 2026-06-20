@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Governance Signal Vote Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving bootstrap governance signal votes emit `ProposalVoteCast` for yes/no voters, accumulate yes/no weights, persist voter markers, and preserve proposal identity, manifest, proposer, voting window, created timestamp, and `Proposed` status without settling canonical governance.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive governance signal-vote event/state property markers and proposal-field preservation assertions.
+- Remaining evidence gap: local scaffold signal-vote property coverage only; formal Governor/Timelock design review, production voter identity/eligible-weight policy, anti-Sybil controls, production governance key custody, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Operator Rotation Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving `TitleRegistry.setSettlementOperator` emits `SettlementOperatorUpdated`, rotates settlement-title authority, rejects the previous settlement operator, accepts the new operator for settlement-backed title transfer, and preserves the referenced settlement/economy mirror record.

@@ -399,6 +399,22 @@ for term in [
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal mutation atomicity term {term}"
 
+for term in [
+    "testFuzzProposalSignalVotesAccumulateWithoutSettlingStatus",
+    "ProposalVoteCast",
+    "vm.expectEmit(true, true, false, true, address(proposals))",
+    "emit ProposalVoteCast(proposalId, address(this), true, yesWeight)",
+    "emit ProposalVoteCast(proposalId, voter, false, noWeight)",
+    "CanonicalTypes.ProposalRecord memory beforeVote = proposals.getProposal(proposalId)",
+    "assertEq(proposal.targetRecordId, beforeVote.targetRecordId)",
+    "assertEq(proposal.manifestHash, beforeVote.manifestHash)",
+    "assertEq(proposal.proposer, beforeVote.proposer)",
+    "assertEq(proposal.votingStartsAt, beforeVote.votingStartsAt)",
+    "assertEq(proposal.votingEndsAt, beforeVote.votingEndsAt)",
+    "assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed))",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal signal-vote event/state property term {term}"
+
 deployment_evidence_audit = (ROOT / "tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.contract_deployment_evidence_audit.v1",

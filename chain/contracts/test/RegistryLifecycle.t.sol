@@ -58,6 +58,9 @@ contract RegistryLifecycleTest is Test {
         CanonicalTypes.ContentKind indexed kind,
         bytes32 indexed scopeId
     );
+    event ProposalVoteCast(
+        bytes32 indexed proposalId, address indexed voter, bool supportVote, uint256 weight
+    );
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
@@ -1330,12 +1333,25 @@ contract RegistryLifecycleTest is Test {
             uint64(block.timestamp + 1 days),
             keccak256(abi.encode(salt, "proposal-salt"))
         );
+        CanonicalTypes.ProposalRecord memory beforeVote = proposals.getProposal(proposalId);
 
+        vm.expectEmit(true, true, false, true, address(proposals));
+        emit ProposalVoteCast(proposalId, address(this), true, yesWeight);
         proposals.castSignalVote(proposalId, true, yesWeight);
+
+        vm.expectEmit(true, true, false, true, address(proposals));
+        emit ProposalVoteCast(proposalId, voter, false, noWeight);
         vm.prank(voter);
         proposals.castSignalVote(proposalId, false, noWeight);
 
         CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        assertEq(proposal.proposalId, beforeVote.proposalId);
+        assertEq(proposal.targetRecordId, beforeVote.targetRecordId);
+        assertEq(proposal.manifestHash, beforeVote.manifestHash);
+        assertEq(proposal.proposer, beforeVote.proposer);
+        assertEq(proposal.createdAt, beforeVote.createdAt);
+        assertEq(proposal.votingStartsAt, beforeVote.votingStartsAt);
+        assertEq(proposal.votingEndsAt, beforeVote.votingEndsAt);
         assertEq(proposal.yesVotes, uint256(yesWeight));
         assertEq(proposal.noVotes, uint256(noWeight));
         assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed));
