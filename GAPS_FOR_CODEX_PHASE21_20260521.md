@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Voting Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 failed-vote rejection emits `ProposalStatusChanged` from `Voting` to `Rejected` after failed consensus evidence, preserves voting-window, content-package, voter-root, delegation-root, and failed tally-weight evidence, leaves timelock and activation-readiness unset, opens the appeal window deterministically, and changes the lifecycle record hash through the explicit rejection transition.
+- Extended Phase 13 and Phase 21 static validation so release checks require the voting rejection event/state property test, rejection marker, failed-tally marker, rejected-reason marker, unset-timelock assertion, and lifecycle record-hash transition assertion.
+- Remaining evidence gap after this pass: this is local bootstrap voting-rejection property coverage only. Real voter identity proofing, anti-Sybil policy, eligible-weight calculation, appeal-board policy, mature Governor/Timelock design, production governance key custody, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Approval Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 approval emits `ProposalStatusChanged` from `Voting` to `Approved` only after passed consensus evidence, preserves voting-window, content-package, voter-root, delegation-root, and tally-weight evidence, leaves timelock, activation-readiness, and appeal state unset, and changes the lifecycle record hash through the explicit approval transition.

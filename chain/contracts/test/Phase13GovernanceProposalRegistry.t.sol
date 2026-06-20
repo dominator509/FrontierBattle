@@ -3025,6 +3025,87 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertFalse(registry.proposalConsensusTallyPassed(proposalId));
     }
 
+    function testFuzzPhase13VotingRejectionEmitsAndPreservesFailedConsensusEvidence(
+        uint64 startTimeSeed
+    ) public {
+        uint64 startTime = uint64(
+            bound(
+                uint256(startTimeSeed),
+                1,
+                type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD()
+                    - registry.BOOTSTRAP_APPEAL_DELAY()
+            )
+        );
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("voting-rejection-event-state");
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        _advanceToVoting(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        assertEq(
+            uint256(votingStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting)
+        );
+        vm.warp(votingEndsAt);
+
+        bytes32 eligibleVoterRootHash = keccak256("rejection-event-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("rejection-event-vote-weights");
+        bytes32 delegationRootHash = keccak256("rejection-event-delegations");
+        registry.recordConsensusVoterEvidence(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+        bytes32 tallyHash = keccak256("rejection-event-failed-tally");
+        registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, tallyHash);
+
+        bytes32 recordHashBeforeRejection = _proposalRecordHash(proposalId);
+        bytes32 rejectionReason = keccak256("rejection-event-rejected");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            rejectionReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, rejectionReason
+        );
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus,
+            uint64 rejectedVotingStartsAt,
+            uint64 rejectedVotingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 rejectedTimelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(rejectedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected)
+        );
+        assertEq(rejectedVotingStartsAt, votingStartsAt);
+        assertEq(rejectedVotingEndsAt, votingEndsAt);
+        assertEq(rejectedTimelockEndsAt, 0);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(registry.proposalConsensusEligibleVoterRootHash(proposalId), eligibleVoterRootHash);
+        assertEq(registry.proposalConsensusVoteWeightRootHash(proposalId), voteWeightRootHash);
+        assertEq(registry.proposalConsensusDelegationRootHash(proposalId), delegationRootHash);
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 59);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 41);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(
+            registry.proposalAppealOpensAt(proposalId),
+            votingEndsAt + registry.BOOTSTRAP_APPEAL_DELAY()
+        );
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeRejection);
+    }
+
     function testFuzzPhase13PassedConsensusTallyBlocksVotingRejection() public {
         bytes32 proposalId = _submitProposal("passed-consensus-rejection-guard");
         _advanceToVoting(proposalId);
