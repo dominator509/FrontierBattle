@@ -118,6 +118,7 @@ required = [
     'networking/relay/phase15_command_relay_transcript_cli_20260620.ts',
     'networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts',
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
+    'apps/godot-client/project/src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
     'networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts',
@@ -2721,6 +2722,8 @@ for term in [
     'reportHash',
     'computePhase21GodotExportExecutionReportHash',
     'computePhase21GodotExportedRuntimeDriftReportHash',
+    'res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd',
+    'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'godot_exports_are_dev_unsigned_until_signing_notarization_and_platform_review_exist',
     'exported_runtime_drift_is_local_package_integrity_evidence_not_platform_approval',
 ]:

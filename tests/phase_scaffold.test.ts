@@ -1183,6 +1183,10 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
       fileName: "phase15_settlement_pipeline_client_20260521.gd",
       sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
     },
+    {
+      fileName: "phase15_websocket_transport_adapter_20260608.gd",
+      sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
+    },
   ]) {
     const sourceText = readFileSync(sourcePath, "utf8");
     await writeFile(
@@ -1348,6 +1352,18 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
           sourceSha256: "sha256:" + "6".repeat(64),
           exportedComparableSha256: "sha256:" + "6".repeat(64),
           sourceComparableSha256: "sha256:" + "6".repeat(64),
+          sourceLogicMatchesExported: true,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
+        {
+          resourcePath: "res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+          sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
+          present: true,
+          sha256: "sha256:" + "7".repeat(64),
+          sourceSha256: "sha256:" + "7".repeat(64),
+          exportedComparableSha256: "sha256:" + "7".repeat(64),
+          sourceComparableSha256: "sha256:" + "7".repeat(64),
           sourceLogicMatchesExported: true,
           canonicalAuthority: false,
           settlementAuthority: false,
@@ -21510,7 +21526,7 @@ keystore/release_password="not-empty"
         originCanonPackagePresent: true,
       });
       expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(4);
-      expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
+      expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(4);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -21578,6 +21594,9 @@ keystore/release_password="not-empty"
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
       );
       expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+      );
+      expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
       );
       expect(report.checks).toContain(
@@ -21585,6 +21604,9 @@ keystore/release_password="not-empty"
       );
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
       );
       expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
@@ -21684,7 +21706,7 @@ keystore/release_password="not-empty"
         status: "passed",
         blockers: [],
       });
-      expect(report.dependencies).toHaveLength(3);
+      expect(report.dependencies).toHaveLength(4);
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.reportHash).toBe(computePhase21GodotExportedRuntimeDriftReportHash(report));
       expect(
@@ -21735,7 +21757,7 @@ keystore/release_password="not-empty"
       );
 
       expect(report.status).toBe("blocked");
-      expect(report.dependencies).toHaveLength(3);
+      expect(report.dependencies).toHaveLength(4);
       expect(report.dependencies.find((dependency) => dependency.resourcePath.includes("settlement_pipeline_client"))).toMatchObject({
         present: true,
         sourceLogicMatchesExported: false,

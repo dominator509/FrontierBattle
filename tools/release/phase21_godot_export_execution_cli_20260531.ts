@@ -224,6 +224,10 @@ export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
     resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
     sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
   },
+  {
+    resourcePath: "res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+    sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
+  },
 ] as const;
 
 export function evaluatePhase21GodotRuntimeDependencyEvidence(

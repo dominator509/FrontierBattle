@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Exported WebSocket Transport Runtime Evidence
+
+- Mirrored the Phase 15 Godot WebSocket transport adapter into the exported runtime package.
+- Added the adapter to Phase 21 Godot export dependency evidence so reports hash it and verify exported source-logic parity.
+- Extended Vitest and Phase 21 static validation for the exported-runtime artifact and drift coverage.
+- Preserved the external boundary: deployed relay/matchmaking, production auth, live validator replay, real high-risk session evidence, signed/platform-approved exports, and approvals remain outside local evidence.
+
 ## 2026-06-20 - Cross-Contract Participant Invariant Coverage
 
 - Expanded the title/settlement integration invariant harness with empty, duplicate, and zero-address participant settlement attempts.

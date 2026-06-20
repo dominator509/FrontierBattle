@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Exported WebSocket Transport Runtime Evidence
+
+- Mirrored `engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd` into `apps/godot-client/project/src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd` so the Godot export package carries the same local WebSocket transport adapter that the engine runtime and headless checks already validate.
+- Added the WebSocket adapter to Phase 21 Godot export execution exported-runtime dependency evidence so export reports hash the exported helper and verify its comparable source logic against `engine/network-runtime`.
+- Extended Vitest fixture coverage and Phase 21 static validation so the exported WebSocket transport mirror is required in the repo artifact list, production export evidence, and exported-runtime drift report.
+- Remaining evidence gap: local export/runtime transport integrity only; deployed relay/matchmaking, production auth, live validator replay, real high-risk session evidence, signed/platform-approved exports, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Participant Invariant Coverage
 
 - Expanded `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with empty, duplicate, and zero-address participant settlement attempts inside the title/settlement integration invariant model.
