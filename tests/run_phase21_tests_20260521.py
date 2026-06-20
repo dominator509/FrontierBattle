@@ -1157,6 +1157,7 @@ for term in [
     'if (!titleExists[titleId])',
     'settlementId == bytes32(0)',
     '!title.transferable && !title.atRisk',
+    '_validateSettlementBackedTransfer(settlementId, title.owner, newOwner)',
     'msg.sender != title.owner',
     '!title.transferable',
     'title_risk',
@@ -1168,6 +1169,19 @@ for term in [
     'independent_security_audit_required_for_mainnet',
 ]:
     assert term in contract_access_control_review, f'contract access-control review missing term: {term}'
+
+title_registry_source = (ROOT / 'chain/contracts/src/TitleRegistry.sol').read_text(encoding='utf-8')
+for term in [
+    '_validateSettlementBackedTransfer',
+    'ITitleSettlementRegistry',
+    'CanonicalTypes.SettlementKind.TitleTransfer',
+    'SettlementOperatorNotContract',
+    'SettlementNotTitleTransfer',
+    'SettlementParticipantMissing',
+    'isSettlementParticipant(settlementId, previousOwner)',
+    'isSettlementParticipant(settlementId, newOwner)',
+]:
+    assert term in title_registry_source, f'TitleRegistry settlement-backed transfer guard missing term: {term}'
 
 phase13_governance_registry = (ROOT / 'chain/contracts/src/Phase13GovernanceProposalRegistry_20260521.sol').read_text(encoding='utf-8')
 for term in [
@@ -1906,7 +1920,7 @@ for term in [
     'TitleSettlementTransferred',
     'assertEq(titleAfter.owner, nextOwner)',
     'assertGt(titleAfter.updatedAt, titleBefore.updatedAt)',
-    '_assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId))',
+    '_assertSettlementRecordUnchanged(settlementBefore, nextSettlements.getSettlement(settlementId))',
     '_assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId))',
 ]:
     assert term in settlement_tests, f'SettlementRegistry settlement-operator event/state property test missing term: {term}'
@@ -1927,6 +1941,8 @@ for term in [
     'NotTransferable',
     'ZeroAddress',
     'EmptySettlementId',
+    'SettlementNotTitleTransfer',
+    'SettlementParticipantMissing',
     'assertEq(afterRecord.owner, beforeRecord.owner)',
     'assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)',
 ]:

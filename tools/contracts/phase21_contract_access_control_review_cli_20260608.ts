@@ -409,6 +409,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
       "newOwner == address(0)",
       "settlementId == bytes32(0)",
       "!title.transferable && !title.atRisk",
+      "_validateSettlementBackedTransfer(settlementId, title.owner, newOwner)",
     ],
     reviewCategory: "title_settlement_transfer",
   },

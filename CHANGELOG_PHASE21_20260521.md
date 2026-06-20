@@ -1,5 +1,13 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement-Backed Title Transfer Contract Guard
+
+- Hardened `TitleRegistry.settleTitleTransfer` so settlement-backed ownership moves must validate a real `TitleTransfer` settlement record and participant link before title owner mutation.
+- Converted title-settlement Foundry tests and invariants to use recorded settlement records for valid paths, while invalid kind and missing-participant references now prove atomic non-mutation.
+- Extended the contract access-control review and Phase 07/21 static validators for the new settlement-backed title-transfer guards.
+- Refreshed the local Foundry gas snapshot and scaffold gas budget for the verified title-settlement path.
+- Preserved the external boundary: formal access-control review, external audit, production key custody, deployed title records, live settlement execution, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Title-Transfer Participant Link Invariant Coverage
 
 - Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements that include both previous and next title owners as settlement participants.

@@ -141,24 +141,28 @@ contract SettlementRegistryTest is Test {
     }
 
     function testFuzzSettlementOperatorRotationEmitsAndPreservesRecords(
-        address nextOperatorCandidate,
         uint96 creditRaw,
         uint8 ownerSeed
     )
         public
     {
         uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
-        address nextOperator = _usableSettlementOperator(nextOperatorCandidate);
         address nextOwner = ownerSeed % 2 == 0 ? BOB : address(0xB0B);
+        SettlementRegistry nextSettlements = new SettlementRegistry(address(this), GUARDIAN);
+        nextSettlements.setValidator(VALIDATOR, true);
+        address nextOperator = address(nextSettlements);
 
         // forge-lint: disable-next-line(unsafe-typecast)
         int256 creditAmount = int256(credit);
-        CanonicalTypes.BalanceDelta[] memory deltas =
-            _singleCreditDelta(ALICE, creditAmount, "operator-event-state");
-        bytes32 settlementId =
-            _recordValidatorSettlement(deltas, new uint256[](1), "operator-event-state");
+        bytes32 settlementId = _recordTitleTransferSettlement(
+            nextSettlements,
+            ALICE,
+            nextOwner,
+            creditAmount,
+            "operator-event-state"
+        );
         CanonicalTypes.SettlementRecord memory settlementBefore =
-            settlements.getSettlement(settlementId);
+            nextSettlements.getSettlement(settlementId);
 
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,
@@ -178,8 +182,8 @@ contract SettlementRegistryTest is Test {
         emit SettlementOperatorUpdated(initialOperator, nextOperator);
         titles.setSettlementOperator(nextOperator);
         assertEq(titles.settlementOperator(), nextOperator);
-        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
-        _assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId));
+        assertEq(nextSettlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        _assertSettlementRecordUnchanged(settlementBefore, nextSettlements.getSettlement(settlementId));
         _assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId));
 
         vm.prank(initialOperator);
@@ -210,8 +214,8 @@ contract SettlementRegistryTest is Test {
         assertEq(titleAfter.active, titleBefore.active);
         assertEq(titleAfter.createdAt, titleBefore.createdAt);
         assertGt(titleAfter.updatedAt, titleBefore.updatedAt);
-        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
-        _assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId));
+        assertEq(nextSettlements.balanceOf(ALICE, CREDIT_ASSET), credit);
+        _assertSettlementRecordUnchanged(settlementBefore, nextSettlements.getSettlement(settlementId));
     }
 
     function testFuzzInvalidSettlementAuthorityMutationDoesNotMutateState(uint8 invalidMutationKind)
@@ -1172,8 +1176,15 @@ contract SettlementRegistryTest is Test {
         titles.settleTitleTransfer(titleId, BOB, keccak256("settlement"));
 
         titles.setTitleRisk(titleId, true);
+        bytes32 settlementId = _recordTitleTransferSettlement(
+            settlements,
+            ALICE,
+            BOB,
+            1,
+            "validated-at-risk-title-transfer"
+        );
         vm.prank(address(settlements));
-        titles.settleTitleTransfer(titleId, BOB, keccak256("settlement"));
+        titles.settleTitleTransfer(titleId, BOB, settlementId);
         assertEq(titles.getTitle(titleId).owner, BOB);
     }
 
@@ -1188,10 +1199,13 @@ contract SettlementRegistryTest is Test {
 
         // forge-lint: disable-next-line(unsafe-typecast)
         int256 creditAmount = int256(credit);
-        CanonicalTypes.BalanceDelta[] memory deltas =
-            _singleCreditDelta(ALICE, creditAmount, "title-settlement-event");
-        bytes32 settlementId =
-            _recordValidatorSettlement(deltas, new uint256[](1), "title-settlement-event");
+        bytes32 settlementId = _recordTitleTransferSettlement(
+            settlements,
+            ALICE,
+            nextOwner,
+            creditAmount,
+            "title-settlement-event"
+        );
         CanonicalTypes.SettlementRecord memory settlementBefore =
             settlements.getSettlement(settlementId);
 
@@ -1240,11 +1254,8 @@ contract SettlementRegistryTest is Test {
         uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
         // forge-lint: disable-next-line(unsafe-typecast)
         int256 creditAmount = int256(credit);
-        bytes32 settlementId = _recordValidatorSettlement(
-            _singleCreditDelta(ALICE, creditAmount, "title-risk-gate"),
-            new uint256[](1),
-            "title-risk-gate"
-        );
+        bytes32 settlementId =
+            _recordTitleTransferSettlement(settlements, ALICE, BOB, creditAmount, "title-risk-gate");
 
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.ShopLicense,
@@ -1267,7 +1278,7 @@ contract SettlementRegistryTest is Test {
     function testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState(uint8 invalidTransferKind)
         public
     {
-        uint8 invalidKind = uint8(bound(uint256(invalidTransferKind), 0, 3));
+        uint8 invalidKind = uint8(bound(uint256(invalidTransferKind), 0, 5));
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.VehicleTitle,
             keccak256("atomic-title-definition"),
@@ -1296,9 +1307,30 @@ contract SettlementRegistryTest is Test {
         } else if (invalidKind == 2) {
             nextOwner = address(0);
             expectedRevert = abi.encodeWithSelector(UniverseAccess.ZeroAddress.selector);
-        } else {
+        } else if (invalidKind == 3) {
             settlementId = bytes32(0);
             expectedRevert = abi.encodeWithSelector(TitleRegistry.EmptySettlementId.selector);
+        } else if (invalidKind == 4) {
+            settlementId = _recordValidatorSettlement(
+                _singleCreditDelta(ALICE, 1, "atomic-title-non-title-settlement"),
+                new uint256[](1),
+                "atomic-title-non-title-settlement"
+            );
+            expectedRevert =
+                abi.encodeWithSelector(TitleRegistry.SettlementNotTitleTransfer.selector, settlementId);
+        } else {
+            settlementId = _recordTitleTransferSettlement(
+                settlements,
+                address(this),
+                nextOwner,
+                1,
+                "atomic-title-missing-previous-participant"
+            );
+            expectedRevert = abi.encodeWithSelector(
+                TitleRegistry.SettlementParticipantMissing.selector,
+                settlementId,
+                beforeRecord.owner
+            );
         }
 
         vm.warp(block.timestamp + 1);
@@ -1379,16 +1411,20 @@ contract SettlementRegistryTest is Test {
         vm.expectRevert(UniverseAccess.ZeroAddress.selector);
         titles.setSettlementOperator(address(0));
 
-        address nextOperator = address(0xD00D);
+        SettlementRegistry nextSettlements = new SettlementRegistry(address(this), GUARDIAN);
+        nextSettlements.setValidator(VALIDATOR, true);
+        address nextOperator = address(nextSettlements);
+        bytes32 rotatedSettlementId =
+            _recordTitleTransferSettlement(nextSettlements, ALICE, BOB, 1, "rotated-settlement");
         titles.setSettlementOperator(nextOperator);
         assertEq(titles.settlementOperator(), nextOperator);
 
         vm.prank(address(settlements));
         vm.expectRevert(abi.encodeWithSelector(TitleRegistry.NotSettlementOperatorOrGovernance.selector, address(settlements)));
-        titles.settleTitleTransfer(titleId, BOB, keccak256("rotated-settlement"));
+        titles.settleTitleTransfer(titleId, BOB, rotatedSettlementId);
 
         vm.prank(nextOperator);
-        titles.settleTitleTransfer(titleId, BOB, keccak256("rotated-settlement"));
+        titles.settleTitleTransfer(titleId, BOB, rotatedSettlementId);
         assertEq(titles.getTitle(titleId).owner, BOB);
 
         bytes32 governanceTitleId = titles.createTitle(
@@ -1401,7 +1437,9 @@ contract SettlementRegistryTest is Test {
             keccak256("governance-title-salt")
         );
         titles.setTitleRisk(governanceTitleId, true);
-        titles.settleTitleTransfer(governanceTitleId, ALICE, keccak256("governance-settlement"));
+        bytes32 governanceSettlementId =
+            _recordTitleTransferSettlement(nextSettlements, BOB, ALICE, 1, "governance-settlement");
+        titles.settleTitleTransfer(governanceTitleId, ALICE, governanceSettlementId);
         assertEq(titles.getTitle(governanceTitleId).owner, ALICE);
     }
 
@@ -1413,10 +1451,17 @@ contract SettlementRegistryTest is Test {
 
         // forge-lint: disable-next-line(unsafe-typecast)
         int256 creditAmount = int256(credit);
+        SettlementRegistry nextSettlements = new SettlementRegistry(address(this), GUARDIAN);
+        nextSettlements.setValidator(VALIDATOR, true);
         CanonicalTypes.BalanceDelta[] memory deltas =
             _singleCreditDelta(ALICE, creditAmount, "rotated-title-transfer");
-        bytes32 settlementId =
-            _recordValidatorSettlement(deltas, new uint256[](1), "rotated-title-transfer");
+        bytes32 settlementId = _recordTitleTransferSettlement(
+            nextSettlements,
+            ALICE,
+            nextOwner,
+            creditAmount,
+            "rotated-title-transfer"
+        );
 
         bytes32 titleId = titles.createTitle(
             CanonicalTypes.TitleKind.LandDeed,
@@ -1429,7 +1474,7 @@ contract SettlementRegistryTest is Test {
         );
         titles.setTitleRisk(titleId, true);
 
-        address nextOperator = address(0xD00D);
+        address nextOperator = address(nextSettlements);
         titles.setSettlementOperator(nextOperator);
 
         vm.prank(address(settlements));
@@ -1443,8 +1488,8 @@ contract SettlementRegistryTest is Test {
         vm.prank(nextOperator);
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
 
-        CanonicalTypes.SettlementRecord memory record = settlements.getSettlement(settlementId);
-        assertEq(record.finalBalanceRoot, _finalBalanceRoot(deltas, new uint256[](1)));
+        CanonicalTypes.SettlementRecord memory record = nextSettlements.getSettlement(settlementId);
+        assertEq(record.finalBalanceRoot, _finalBalanceRootFor(nextSettlements, deltas, new uint256[](1)));
         assertEq(titles.getTitle(titleId).owner, nextOwner);
     }
 
@@ -1580,22 +1625,24 @@ contract SettlementRegistryTest is Test {
         return candidate;
     }
 
-    function _usableSettlementOperator(address candidate) internal view returns (address) {
-        if (
-            candidate == address(0) || candidate == address(this)
-                || candidate == address(settlements)
-        ) {
-            return address(0x5E771E);
-        }
-        return candidate;
-    }
-
     function _finalBalanceRoot(
         CanonicalTypes.BalanceDelta[] memory deltas,
         uint256[] memory startingBalances
     )
         internal
         view
+        returns (bytes32 root)
+    {
+        return _finalBalanceRootFor(settlements, deltas, startingBalances);
+    }
+
+    function _finalBalanceRootFor(
+        SettlementRegistry registry,
+        CanonicalTypes.BalanceDelta[] memory deltas,
+        uint256[] memory startingBalances
+    )
+        internal
+        pure
         returns (bytes32 root)
     {
         for (uint256 index = 0; index < deltas.length; index++) {
@@ -1605,7 +1652,7 @@ contract SettlementRegistryTest is Test {
             } else {
                 finalBalance = startingBalances[index] - uint256(-deltas[index].amount);
             }
-            root = settlements.computeNextBalanceRoot(
+            root = registry.computeNextBalanceRoot(
                 root,
                 deltas[index].account,
                 deltas[index].assetId,
@@ -1628,6 +1675,30 @@ contract SettlementRegistryTest is Test {
 
         vm.prank(VALIDATOR);
         settlementId = settlements.recordSettlement(input, deltas);
+    }
+
+    function _recordTitleTransferSettlement(
+        SettlementRegistry registry,
+        address previousOwner,
+        address nextOwner,
+        int256 creditAmount,
+        string memory saltLabel
+    )
+        internal
+        returns (bytes32 settlementId)
+    {
+        CanonicalTypes.BalanceDelta[] memory deltas =
+            _singleCreditDelta(previousOwner, creditAmount, saltLabel);
+        SettlementRegistry.SettlementInput memory input =
+            _input(_finalBalanceRootFor(registry, deltas, new uint256[](1)), saltLabel);
+        input.kind = CanonicalTypes.SettlementKind.TitleTransfer;
+        input.sessionId = keccak256(abi.encodePacked(saltLabel, "-title-session"));
+        input.participants = new address[](2);
+        input.participants[0] = previousOwner;
+        input.participants[1] = nextOwner;
+
+        vm.prank(VALIDATOR);
+        settlementId = registry.recordSettlement(input, deltas);
     }
 
     function _assertSettlementRecordUnchanged(

@@ -15,6 +15,55 @@ abstract contract InvariantAdversary {
     address internal constant ATTACKER = address(0xBADC0DE);
 }
 
+contract MockTitleSettlementRegistry {
+    mapping(bytes32 => CanonicalTypes.SettlementRecord) internal settlements;
+    mapping(bytes32 => bool) public settlementExists;
+    mapping(bytes32 => mapping(address => bool)) internal participants;
+
+    function recordTitleTransferSettlement(bytes32 settlementId, address previousOwner, address nextOwner)
+        external
+    {
+        settlements[settlementId] = CanonicalTypes.SettlementRecord({
+            settlementId: settlementId,
+            kind: CanonicalTypes.SettlementKind.TitleTransfer,
+            sessionId: keccak256(abi.encode("mock-title-session", settlementId)),
+            rulesetHash: keccak256("mock-title-ruleset"),
+            preStateHash: keccak256("mock-title-pre-state"),
+            commandLogHash: keccak256("mock-title-command-log"),
+            replayHash: keccak256("mock-title-replay"),
+            resultHash: keccak256("mock-title-result"),
+            rewardRoot: keccak256("mock-title-reward"),
+            finalBalanceRoot: keccak256("mock-title-final-balance"),
+            validatorEvidenceHash: keccak256("mock-title-validator-evidence"),
+            validator: address(this),
+            evidenceUri: "ipfs://mock-title-settlement",
+            recordedAt: uint64(block.timestamp),
+            participantCount: previousOwner == nextOwner ? 1 : 2,
+            balanceDeltaCount: 1
+        });
+        settlementExists[settlementId] = true;
+        participants[settlementId][previousOwner] = true;
+        participants[settlementId][nextOwner] = true;
+    }
+
+    function getSettlement(bytes32 settlementId)
+        external
+        view
+        returns (CanonicalTypes.SettlementRecord memory)
+    {
+        require(settlementExists[settlementId], "mock settlement missing");
+        return settlements[settlementId];
+    }
+
+    function isSettlementParticipant(bytes32 settlementId, address participant)
+        external
+        view
+        returns (bool)
+    {
+        return participants[settlementId][participant];
+    }
+}
+
 contract UniverseRegistryInvariantHandler is InvariantAdversary {
     uint256 public constant MAX_RECORDS = 24;
 
@@ -656,12 +705,12 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     address internal constant OWNER_A = address(0xA11CE);
     address internal constant OWNER_B = address(0xB0B);
     address internal constant OWNER_C = address(0xCAFE);
-    address internal constant SETTLEMENT_OPERATOR_A = address(0x5E771E);
-    address internal constant SETTLEMENT_OPERATOR_B = address(0x5E771F);
 
     uint256 public constant MAX_TITLES = 24;
 
     TitleRegistry internal titles;
+    MockTitleSettlementRegistry internal settlementRegistryA;
+    MockTitleSettlementRegistry internal settlementRegistryB;
     bytes32[] internal titleIds;
 
     mapping(bytes32 => CanonicalTypes.TitleKind) public expectedKind;
@@ -684,6 +733,11 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     bool public expectedPaused;
     address public expectedSettlementOperator;
     uint256 internal nonce;
+
+    constructor() {
+        settlementRegistryA = new MockTitleSettlementRegistry();
+        settlementRegistryB = new MockTitleSettlementRegistry();
+    }
 
     function bindRegistry(TitleRegistry boundTitles) external {
         require(address(titles) == address(0), "registry already bound");
@@ -775,6 +829,11 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
         address nextOwner = _owner(ownerSeed);
         bytes32 settlementId = _hash("settlement-id", settlementSeed);
+        MockTitleSettlementRegistry(expectedSettlementOperator).recordTitleTransferSettlement(
+            settlementId,
+            expectedOwner[titleId],
+            nextOwner
+        );
 
         VM.prank(expectedSettlementOperator);
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
@@ -909,8 +968,8 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         return OWNER_C;
     }
 
-    function _settlementOperator(uint256 seed) internal pure returns (address) {
-        return seed % 2 == 0 ? SETTLEMENT_OPERATOR_A : SETTLEMENT_OPERATOR_B;
+    function _settlementOperator(uint256 seed) internal view returns (address) {
+        return seed % 2 == 0 ? address(settlementRegistryA) : address(settlementRegistryB);
     }
 
     function _hash(string memory tag, uint256 seed) internal pure returns (bytes32) {
@@ -1742,6 +1801,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     function settleTitleTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed) external {
         if (titleIds.length == 0 || settlementIds.length == 0 || expectedSettlementOperator == address(0)) return;
         if (expectedTitlesPaused) return;
+        if (expectedSettlementOperator != address(settlements)) return;
 
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
@@ -2101,8 +2161,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         return validators_[seed % validators_.length];
     }
 
-    function _operator(uint256 seed) internal pure returns (address) {
-        address[2] memory operators = [OPERATOR_A, OPERATOR_B];
+    function _operator(uint256 seed) internal view returns (address) {
+        address[3] memory operators = [address(settlements), OPERATOR_A, OPERATOR_B];
         return operators[seed % operators.length];
     }
 

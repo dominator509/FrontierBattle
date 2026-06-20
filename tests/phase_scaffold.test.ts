@@ -20417,7 +20417,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
     expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-      gasUsed: 13_223_851,
+      gasUsed: 13_575_378,
       maxGas: 15_000_000,
       category: "deployment",
     });
@@ -20658,7 +20658,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
       expect(report.measurementSummary.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-        gasUsed: 13_223_851,
+        gasUsed: 13_575_378,
         maxGas: 15_000_000,
       });
       expect(persisted).toContain("phase21.contract.gas_review_package.v1");
@@ -26410,6 +26410,7 @@ export_path="../../../../build/exports/production/index.html"
             "newOwner == address(0)",
             "settlementId == bytes32(0)",
             "!title.transferable && !title.atRisk",
+            "_validateSettlementBackedTransfer(settlementId, title.owner, newOwner)",
           ],
           observedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
           checks: expect.arrayContaining([
@@ -26417,6 +26418,7 @@ export_path="../../../../build/exports/production/index.html"
             "body_guard_present:newOwner_address_0",
             "body_guard_present:settlementId_bytes32_0",
             "body_guard_present:!title_transferable_!title_atRisk",
+            "body_guard_present:validateSettlementBackedTransfer_settlementId_title_owner_newOwner",
           ]),
           status: "passed",
         }),

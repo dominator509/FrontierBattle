@@ -1,5 +1,14 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement-Backed Title Transfer Contract Guard
+
+- Hardened `TitleRegistry.settleTitleTransfer` so settlement-backed title ownership changes now verify the configured settlement operator is a contract, the referenced settlement exists through the settlement registry interface, the settlement kind is `TitleTransfer`, and both the previous and next title owners are settlement participants before ownership mutates.
+- Updated Foundry coverage so positive title-settlement transfers, settlement-operator rotation, and governance fallback use recorded `TitleTransfer` settlements instead of synthetic hashes; invalid settlement kind and missing-participant references now prove title state remains unchanged.
+- Updated the standalone and composed invariant harnesses so legitimate settlement-title transfers are backed by settlement registry records while adversarial/synthetic operator attempts remain rejected.
+- Extended the contract access-control review and Phase 07/21 static validators so release checks require the settlement-backed transfer source guards and negative-property markers.
+- Refreshed the scaffold Foundry gas snapshot and local gas budget ceiling for the now-verified title-settlement path; formal gas review remains separate external evidence.
+- Remaining evidence gap: local contract hardening and property/invariant coverage only; formal access-control review, external audit, production key custody, deployed production title records, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Title-Transfer Participant Link Invariant Coverage
 
 - Extended the cross-contract settlement/title invariant again so settlement-backed title transfers must select a recorded `TitleTransfer` settlement whose participant set includes both the previous owner and the next owner.

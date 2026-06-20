@@ -39,7 +39,14 @@ for term in ["CanonRecordRegistered", "CanonRecordStatusChanged", "CanonRecordSu
 
 title_registry = (ROOT / "chain/contracts/src/TitleRegistry.sol").read_text(encoding="utf-8")
 assert "not a final ERC-721/ERC-1155 implementation" in title_registry
-for term in ["settlementOperator", "settleTitleTransfer", "TitleSettlementTransferred"]:
+for term in [
+    "settlementOperator",
+    "settleTitleTransfer",
+    "TitleSettlementTransferred",
+    "_validateSettlementBackedTransfer",
+    "SettlementNotTitleTransfer",
+    "SettlementParticipantMissing",
+]:
     assert term in title_registry, f"TitleRegistry missing settlement transfer term {term}"
 
 settlement_registry = (ROOT / "chain/contracts/src/SettlementRegistry.sol").read_text(encoding="utf-8")
@@ -217,7 +224,7 @@ for term in [
     "TitleSettlementTransferred",
     "assertEq(titleAfter.owner, nextOwner)",
     "assertGt(titleAfter.updatedAt, titleBefore.updatedAt)",
-    "_assertSettlementRecordUnchanged(settlementBefore, settlements.getSettlement(settlementId))",
+    "_assertSettlementRecordUnchanged(settlementBefore, nextSettlements.getSettlement(settlementId))",
     "_assertTitleIdentityUnchanged(titleBefore, titles.getTitle(titleId))",
 ]:
     assert term in settlement_tests, f"SettlementRegistry tests missing settlement-operator event/state property term {term}"
@@ -238,6 +245,8 @@ for term in [
     "NotTransferable",
     "ZeroAddress",
     "EmptySettlementId",
+    "SettlementNotTitleTransfer",
+    "SettlementParticipantMissing",
     "assertEq(afterRecord.owner, beforeRecord.owner)",
     "assertEq(afterRecord.updatedAt, beforeRecord.updatedAt)",
 ]:
