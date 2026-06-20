@@ -52,6 +52,8 @@ for term in [
     "SettlementRegistryInvariantTest",
     "invariant_settlementRecordsRemainSelfConsistent",
     "invariant_settlementBalancesMatchHandlerModel",
+    "_titleTransferSettlement",
+    "CanonicalTypes.SettlementKind.TitleTransfer",
     "adversaryDuplicateSession",
     "expectedSessionSettled",
     "GovernanceProposalRegistryInvariantHandler",

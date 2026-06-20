@@ -1690,6 +1690,8 @@ for term in [
     'SettlementRegistryInvariantTest',
     'invariant_settlementRecordsRemainSelfConsistent',
     'invariant_settlementBalancesMatchHandlerModel',
+    '_titleTransferSettlement',
+    'CanonicalTypes.SettlementKind.TitleTransfer',
     'UniverseRegistryInvariantHandler.guardianSetPaused.selector',
     'UniverseRegistryInvariantHandler.guardianPausedRegistrationAttempt.selector',
     'DefinitionRegistryInvariantHandler.guardianSetPaused.selector',

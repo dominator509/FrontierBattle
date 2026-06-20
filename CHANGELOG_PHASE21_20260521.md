@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Title-Transfer Settlement Kind Invariant Coverage
+
+- Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements.
+- Added invariant assertions that settlement-backed title ownership changes reference existing `CanonicalTypes.SettlementKind.TitleTransfer` records.
+- Extended Phase 07/21 static validation for the title-transfer settlement-kind invariant markers.
+- Preserved the external boundary: hosted validators, live settlement execution, deployed title records, external audit, production key custody, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Title And Proposal ID Input-Scoping Property Coverage
 
 - Added Foundry fuzz coverage for `createTitle` returned-ID determinism across title kind, definition ID, location ID, owner, manifest hash, and salt.

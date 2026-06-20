@@ -1746,7 +1746,8 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
 
         address nextOwner = _owner(ownerSeed);
-        bytes32 settlementId = settlementIds[settlementSeed % settlementIds.length];
+        (bool hasTitleTransferSettlement, bytes32 settlementId) = _titleTransferSettlement(settlementSeed);
+        if (!hasTitleTransferSettlement) return;
 
         VM.prank(expectedSettlementOperator);
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
@@ -1933,6 +1934,18 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     function settlementAt(uint256 index) external view returns (bytes32) {
         return settlementIds[index];
+    }
+
+    function _titleTransferSettlement(uint256 seed) internal view returns (bool, bytes32) {
+        uint256 totalSettlements = settlementIds.length;
+        uint256 start = seed % totalSettlements;
+        for (uint256 offset = 0; offset < totalSettlements; offset++) {
+            bytes32 settlementId = settlementIds[(start + offset) % totalSettlements];
+            if (expectedSettlementKind[settlementId] == CanonicalTypes.SettlementKind.TitleTransfer) {
+                return (true, settlementId);
+            }
+        }
+        return (false, bytes32(0));
     }
 
     function _canRecordSettlement() internal view returns (bool) {
@@ -2205,6 +2218,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             if (settlementId != bytes32(0)) {
                 assertTrue(settlements.settlementExists(settlementId));
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+                assertEq(uint256(settlement.kind), uint256(CanonicalTypes.SettlementKind.TitleTransfer));
                 assertTrue(settlement.participantCount > 0);
                 assertTrue(settlement.balanceDeltaCount > 0);
             }
@@ -2240,6 +2254,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
 
             if (settlementId != bytes32(0) && handler.lastOwnershipChangeWasSettlement(titleId)) {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
+                assertEq(uint256(settlement.kind), uint256(CanonicalTypes.SettlementKind.TitleTransfer));
                 assertGe(title.updatedAt, settlement.recordedAt);
             }
         }
