@@ -471,6 +471,7 @@ contract_tests = (ROOT / "chain/contracts/test/Phase13GovernanceProposalRegistry
 for phrase in [
     "Phase13GovernanceProposalRegistryTest",
     "testFuzzPhase13SubmissionRequiresProposalAndReviewHashes",
+    "testFuzzPhase13SubmissionEmitsAndPersistsProposalRecord",
     "testFuzzPhase13SubmissionDeduplicatesContentPackageHash",
     "testFuzzPhase13SupersessionRequiresExistingDifferentProposal",
     "testFuzzPhase13SupersessionReferenceRequiresSupersessionKind",
@@ -542,6 +543,10 @@ for phrase in [
     "SupersededProposalNotActive.selector",
     "ProposalSuperseded",
     '"submission-atomicity"',
+    '"submission-event-proposal"',
+    "emit ProposalSubmitted(proposalId, ALICE, kind, contentPackageHash)",
+    "assertEq(submittedAt, expectedSubmittedAt)",
+    "assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId)",
     '"submission-atomicity-duplicate-content"',
     '"submission-atomicity-missing-target"',
     "_assertProposalRecordUnset",

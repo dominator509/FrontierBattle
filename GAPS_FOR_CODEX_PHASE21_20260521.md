@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Submission Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 proposal submission emits `ProposalSubmitted` with proposer/kind/content binding and persists the submitted proposal record fields, submitted timestamp, zeroed lifecycle windows, empty supersession linkage, existence flag, and content-package ownership index.
+- Extended Phase 13 and Phase 21 static validation so release checks require the submission event/state property test, submission-event marker, emitted event marker, submitted timestamp assertion, and content-package ownership assertion.
+- Remaining evidence gap after this pass: this is local bootstrap governance submission property coverage only. Production proposer identity/reputation policy, governance key custody, deployed governance proof, formal audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Attester Revocation Property Coverage
 
 - Added Foundry coverage proving Phase 13 bootstrap review-attester approval and revocation emit expected events, persist allowlist state, allow approved review evidence, and block revoked reviewers from writing review attestations without mutating revoked-proposal evidence counters or attester/hash flags.

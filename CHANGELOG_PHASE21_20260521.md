@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Submission Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 proposal submission event emission and persisted submitted-record state.
+- Extended Phase 13/21 static validation for the new submission event/state property markers.
+
 ## 2026-06-20 - Phase 13 Review Attester Revocation Property Coverage
 
 - Added Foundry coverage for Phase 13 review-attester approval/revocation event emission and revoked-reviewer evidence blocking.

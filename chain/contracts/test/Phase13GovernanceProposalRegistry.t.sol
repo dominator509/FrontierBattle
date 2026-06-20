@@ -15,6 +15,12 @@ contract Phase13GovernanceProposalRegistryTest is Test {
     address internal constant REVIEWER_A = address(0xC0FFEE);
     address internal constant REVIEWER_B = address(0xC0FFEE + 1);
 
+    event ProposalSubmitted(
+        bytes32 indexed proposalId,
+        address indexed proposer,
+        Phase13GovernanceTypes_20260521.ProposalKind kind,
+        bytes32 contentPackageHash
+    );
     event ProposalStatusChanged(
         bytes32 indexed proposalId,
         Phase13GovernanceTypes_20260521.ProposalStatus oldStatus,
@@ -116,6 +122,46 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
 
         assertFalse(registry.exists(proposalId));
+    }
+
+    function testFuzzPhase13SubmissionEmitsAndPersistsProposalRecord(
+        uint8 proposalKindSeed,
+        uint64 submittedAtSeed
+    )
+        public
+    {
+        uint64 submittedAt = uint64(bound(uint256(submittedAtSeed), 1, type(uint64).max));
+        vm.warp(submittedAt);
+
+        bytes32 proposalId = keccak256("submission-event-proposal");
+        Phase13GovernanceTypes_20260521.ProposalKind kind =
+            Phase13GovernanceTypes_20260521.ProposalKind(uint8(bound(proposalKindSeed, 0, 15)));
+        bytes32 contentPackageHash = keccak256("submission-event-content");
+        bytes32 validationReportHash = keccak256("submission-event-validation");
+        bytes32 riskReportHash = keccak256("submission-event-risk");
+        bytes32 rolloutPlanHash = keccak256("submission-event-rollout");
+        bytes32 rollbackPlanHash = keccak256("submission-event-rollback");
+
+        vm.expectEmit(true, true, false, true, address(registry));
+        emit ProposalSubmitted(proposalId, ALICE, kind, contentPackageHash);
+        vm.prank(ALICE);
+        registry.submitProposal(
+            proposalId,
+            kind,
+            contentPackageHash,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash,
+            bytes32(0)
+        );
+
+        assertTrue(registry.exists(proposalId));
+        _assertSubmittedProposalCore(proposalId, kind, ALICE, contentPackageHash, submittedAt);
+        _assertSubmittedProposalReviewHashes(
+            proposalId, validationReportHash, riskReportHash, rolloutPlanHash, rollbackPlanHash
+        );
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
     }
 
     function testFuzzInvalidSubmissionDoesNotCreateProposalRecords(uint8 invalidSubmissionSeed)
@@ -3503,6 +3549,67 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         returns (bytes32 contentPackageHash)
     {
         (,,,, contentPackageHash,,,,,,,,,) = registry.proposals(proposalId);
+    }
+
+    function _assertSubmittedProposalCore(
+        bytes32 proposalId,
+        Phase13GovernanceTypes_20260521.ProposalKind expectedKind,
+        address expectedProposer,
+        bytes32 expectedContentPackageHash,
+        uint64 expectedSubmittedAt
+    )
+        internal
+        view
+    {
+        (
+            bytes32 storedProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind storedKind,
+            Phase13GovernanceTypes_20260521.ProposalStatus storedStatus,
+            address proposer,
+            bytes32 contentPackageHash,,,,,
+            uint64 submittedAt,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt,
+            uint64 timelockEndsAt,
+            bytes32 supersedesProposalId
+        ) = registry.proposals(proposalId);
+
+        assertEq(storedProposalId, proposalId);
+        assertEq(uint256(storedKind), uint256(expectedKind));
+        assertEq(
+            uint256(storedStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Submitted)
+        );
+        assertEq(proposer, expectedProposer);
+        assertEq(contentPackageHash, expectedContentPackageHash);
+        assertEq(submittedAt, expectedSubmittedAt);
+        assertEq(votingStartsAt, 0);
+        assertEq(votingEndsAt, 0);
+        assertEq(timelockEndsAt, 0);
+        assertEq(supersedesProposalId, bytes32(0));
+    }
+
+    function _assertSubmittedProposalReviewHashes(
+        bytes32 proposalId,
+        bytes32 expectedValidationReportHash,
+        bytes32 expectedRiskReportHash,
+        bytes32 expectedRolloutPlanHash,
+        bytes32 expectedRollbackPlanHash
+    )
+        internal
+        view
+    {
+        (
+            ,,,,,
+            bytes32 validationReportHash,
+            bytes32 riskReportHash,
+            bytes32 rolloutPlanHash,
+            bytes32 rollbackPlanHash,,,,,
+        ) = registry.proposals(proposalId);
+
+        assertEq(validationReportHash, expectedValidationReportHash);
+        assertEq(riskReportHash, expectedRiskReportHash);
+        assertEq(rolloutPlanHash, expectedRolloutPlanHash);
+        assertEq(rollbackPlanHash, expectedRollbackPlanHash);
     }
 
     function _recordActivationReadiness(bytes32 proposalId, string memory salt) internal {

@@ -1279,6 +1279,7 @@ for term in [
 phase13_governance_registry_tests = (ROOT / 'chain/contracts/test/Phase13GovernanceProposalRegistry.t.sol').read_text(encoding='utf-8')
 for term in [
     'testFuzzPhase13SubmissionRequiresProposalAndReviewHashes',
+    'testFuzzPhase13SubmissionEmitsAndPersistsProposalRecord',
     'testFuzzPhase13SubmissionDeduplicatesContentPackageHash',
     'testFuzzPhase13SupersessionRequiresExistingDifferentProposal',
     'testFuzzPhase13SupersessionReferenceRequiresSupersessionKind',
@@ -1350,6 +1351,10 @@ for term in [
     'SupersededProposalNotActive.selector',
     'ProposalSuperseded',
     '"submission-atomicity"',
+    '"submission-event-proposal"',
+    'emit ProposalSubmitted(proposalId, ALICE, kind, contentPackageHash)',
+    'assertEq(submittedAt, expectedSubmittedAt)',
+    'assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId)',
     '"submission-atomicity-duplicate-content"',
     '"submission-atomicity-missing-target"',
     '_assertProposalRecordUnset',
