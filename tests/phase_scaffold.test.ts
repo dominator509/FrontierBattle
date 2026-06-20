@@ -26202,8 +26202,35 @@ export_path="../../../../build/exports/production/index.html"
       reviewedModifierCaseCount: 5,
       passedModifierCaseCount: 5,
       failedModifierCaseCount: 0,
+      reviewedSourcePathCount: 10,
+      expectedSourcePaths: [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "Phase13GovernanceTypes_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+      ],
+      observedSourcePaths: [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "Phase13GovernanceTypes_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+      ],
       unguardedMutationWarnings: [],
       unreviewedMutationWarnings: [],
+      missingSourcePathWarnings: [],
+      unexpectedSourcePathWarnings: [],
       blockers: [],
     });
     expect(report.reviewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -26219,8 +26246,11 @@ export_path="../../../../build/exports/production/index.html"
         "contract_access_control_matrix_loaded",
         "all_required_access_control_cases_evaluated",
         "all_required_access_control_modifier_cases_evaluated",
+        "all_required_contract_sources_observed",
+        "all_required_contract_sources_hashed",
         "all_required_access_modifiers_present",
         "all_required_modifier_guards_present",
+        "no_unexpected_contract_sources_detected",
         "no_unexpected_unguarded_mutation_surfaces_detected",
         "all_mutation_surfaces_explicitly_reviewed",
       ]),
@@ -26292,6 +26322,8 @@ export_path="../../../../build/exports/production/index.html"
         }),
       ]),
     );
+    expect(report.sourceFileHashes["CanonicalTypes.sol"]).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.sourceFileHashes["Phase13GovernanceTypes_20260521.sol"]).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.cases).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -26801,6 +26833,33 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.unguardedMutationWarnings).toEqual([]);
     expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:setEmergencySettlementValidator");
     expect(report.blockers).toContain("unexpected_unreviewed_mutation_surfaces_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Solidity source inventory drifts", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: (path) => readFile(path, "utf8"),
+      listSourceFiles: async () => [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+        "EmergencyMintRegistry.sol",
+      ],
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.missingSourcePathWarnings).toEqual(["Phase13GovernanceTypes_20260521.sol"]);
+    expect(report.unexpectedSourcePathWarnings).toEqual(["EmergencyMintRegistry.sol"]);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining(["required_contract_sources_missing", "unexpected_contract_sources_detected"]),
+    );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 

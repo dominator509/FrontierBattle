@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Contract Source Inventory Access-Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so the local access-control review now carries an explicit expected Solidity source inventory.
+- The review hashes all required contract sources, including type-only files, reports observed source paths when directory listing is available, and blocks missing expected sources or unexpected `.sol` files before emitting `ready_for_external_access_control_review`.
+- Added Vitest coverage proving source-inventory drift blocks the review, and extended Phase 07/21 static validation so release checks require the inventory/hash markers.
+- Remaining evidence gap: local source-inventory review only; formal external audit, deployed source verification, production key custody, live contract execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Modifier Body Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so access-control modifier bodies are now first-class reviewed source cases alongside protected mutation functions.

@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Contract Source Inventory Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review with an explicit expected Solidity source inventory.
+- Required all expected contract sources, including type-only files, to be hashed and blocked missing or unexpected `.sol` sources when inventory listing is available.
+- Preserved the external boundary: formal external audit, deployed source verification, production key custody, live contract execution, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Modifier Body Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review to inspect modifier bodies for governance, guardian/pause, settlement validator, and title settlement-operator guards.

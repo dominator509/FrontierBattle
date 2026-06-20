@@ -1,8 +1,21 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_SOURCE_ROOT = "chain/contracts/src";
+const REQUIRED_CONTRACT_SOURCE_PATHS = [
+  "CanonicalTypes.sol",
+  "CanonManifestRegistry.sol",
+  "DefinitionRegistry.sol",
+  "GovernanceProposalRegistry.sol",
+  "Phase13GovernanceProposalRegistry_20260521.sol",
+  "Phase13GovernanceTypes_20260521.sol",
+  "SettlementRegistry.sol",
+  "TitleRegistry.sol",
+  "UniverseAccess.sol",
+  "UniverseRegistry.sol",
+] as const;
+
 interface RequiredAccessCase {
   contractName: string;
   sourcePath: string;
@@ -569,11 +582,16 @@ export interface Phase21ContractAccessControlReviewReport {
   reviewedModifierCaseCount: number;
   passedModifierCaseCount: number;
   failedModifierCaseCount: number;
+  reviewedSourcePathCount: number;
+  expectedSourcePaths: string[];
+  observedSourcePaths: string[];
   sourceFileHashes: Record<string, string>;
   cases: Phase21ContractAccessControlCaseReport[];
   modifierCases: Phase21ContractAccessControlModifierCaseReport[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
+  missingSourcePathWarnings: string[];
+  unexpectedSourcePathWarnings: string[];
   checks: string[];
   blockers: string[];
   warnings: string[];
@@ -583,6 +601,7 @@ export interface Phase21ContractAccessControlReviewReport {
 
 export interface Phase21ContractAccessControlReviewIo {
   readText(path: string): Promise<string>;
+  listSourceFiles?(sourceRoot: string): Promise<string[]>;
   writeText(path: string, text: string): Promise<void>;
   stdout(text: string): void;
   stderr(text: string): void;
@@ -617,7 +636,7 @@ export async function runPhase21ContractAccessControlReviewCli(
 
 export async function buildPhase21ContractAccessControlReviewReport(
   sourceRoot = DEFAULT_SOURCE_ROOT,
-  io: Pick<Phase21ContractAccessControlReviewIo, "readText"> = nodeIo,
+  io: Pick<Phase21ContractAccessControlReviewIo, "readText" | "listSourceFiles"> = nodeIo,
 ): Promise<Phase21ContractAccessControlReviewReport> {
   const sourceFileHashes: Record<string, string> = {};
   const sourceCache = new Map<string, string>();
@@ -641,6 +660,18 @@ export async function buildPhase21ContractAccessControlReviewReport(
     sourceCache.set(sourcePath, text);
     sourceFileHashes[sourcePath] = stableHash(text);
     return text;
+  }
+
+  const expectedSourcePaths: string[] = [...REQUIRED_CONTRACT_SOURCE_PATHS];
+  const observedSourcePaths = await listObservedSourcePaths(sourceRoot, io);
+  const missingSourcePathWarnings = expectedSourcePaths.filter((sourcePath) => !observedSourcePaths.includes(sourcePath));
+  const unexpectedSourcePathWarnings = observedSourcePaths.filter((sourcePath) => !expectedSourcePaths.includes(sourcePath));
+  for (const sourcePath of expectedSourcePaths) {
+    try {
+      await readSource(sourcePath);
+    } catch (error) {
+      blockers.push(`${sourcePath}:source_inventory_read_failed:${messageFromError(error)}`);
+    }
   }
 
   const cases: Phase21ContractAccessControlCaseReport[] = [];
@@ -716,6 +747,11 @@ export async function buildPhase21ContractAccessControlReviewReport(
   else checks.push("all_required_access_control_cases_evaluated");
   if (modifierCases.length !== REQUIRED_MODIFIER_CASES.length) blockers.push("access_control_modifier_case_count_mismatch");
   else checks.push("all_required_access_control_modifier_cases_evaluated");
+  if (missingSourcePathWarnings.length === 0) checks.push("all_required_contract_sources_observed");
+  else blockers.push("required_contract_sources_missing");
+  if (unexpectedSourcePathWarnings.length === 0) checks.push("no_unexpected_contract_sources_detected");
+  else blockers.push("unexpected_contract_sources_detected");
+  if (Object.keys(sourceFileHashes).length === REQUIRED_CONTRACT_SOURCE_PATHS.length) checks.push("all_required_contract_sources_hashed");
   if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
   if (modifierCases.every((item) => item.status === "passed")) checks.push("all_required_modifier_guards_present");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
@@ -739,11 +775,16 @@ export async function buildPhase21ContractAccessControlReviewReport(
     reviewedModifierCaseCount: modifierCases.length,
     passedModifierCaseCount: modifierCases.filter((item) => item.status === "passed").length,
     failedModifierCaseCount: modifierCases.filter((item) => item.status === "failed").length,
+    reviewedSourcePathCount: Object.keys(sourceFileHashes).length,
+    expectedSourcePaths,
+    observedSourcePaths,
     sourceFileHashes,
     cases,
     modifierCases,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
+    missingSourcePathWarnings,
+    unexpectedSourcePathWarnings,
     checks: Array.from(new Set(checks)),
     blockers: uniqueBlockers,
     warnings,
@@ -770,6 +811,21 @@ function finalizePhase21ContractAccessControlReviewReport(
     ...report,
     reportHash: computePhase21ContractAccessControlReviewReportHash(report),
   };
+}
+
+async function listObservedSourcePaths(
+  sourceRoot: string,
+  io: Pick<Phase21ContractAccessControlReviewIo, "listSourceFiles">,
+): Promise<string[]> {
+  if (!io.listSourceFiles) return [...REQUIRED_CONTRACT_SOURCE_PATHS];
+  const sourcePaths = await io.listSourceFiles(sourceRoot);
+  return Array.from(
+    new Set(
+      sourcePaths
+        .map((sourcePath) => sourcePath.replace(/\\/g, "/").split("/").pop() ?? sourcePath)
+        .filter((sourcePath) => sourcePath.endsWith(".sol")),
+    ),
+  ).sort();
 }
 
 function evaluateAccessCase(
@@ -980,6 +1036,7 @@ function messageFromError(error: unknown): string {
 
 const nodeIo: Phase21ContractAccessControlReviewIo = {
   readText: (path) => readFile(path, "utf8"),
+  listSourceFiles: async (sourceRoot) => readdir(sourceRoot),
   writeText: (path, text) => writeFile(path, text, "utf8"),
   stdout: (text) => process.stdout.write(text),
   stderr: (text) => process.stderr.write(text),
