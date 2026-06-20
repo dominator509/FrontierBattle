@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Release Artifact Symbol Evidence Binding
+
+- Added `telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620.ts` and `npm run telemetry:release-artifact-symbols` so local crash-symbol evidence can be derived from a passed Godot export execution report and bound to the actual export artifact path, SHA-256, size, execution flag, and smoke result.
+- The new report verifies the Godot export report self-hash, preserves non-canonical/non-settlement authority, generates compatible local crash-symbol/source-map evidence, validates it through the existing Phase 18 crash-symbol validator, and emits deterministic report/evidence hashes.
+- Extended Vitest plus Phase 18/21 static validation for passed binding, stale export-report hash rejection, wrong target coverage rejection, generated evidence output, and production upload warnings.
+- Remaining evidence gap: this closes local export-artifact-to-symbol-evidence binding only; real production symbol/source-map upload, provider-side symbolication, signed/platform-approved artifacts, deployed telemetry ingest/storage, hosted admin UI, legal/privacy/security approval, and store/platform review remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Packaged Canon Mirror Bootstrap Evidence
 
 - Added a packaged Godot dev canon mirror under `apps/godot-client/project/assets/canon/` so the exported client package can carry the Phase 06 dev seed manifest/package as local non-canonical content instead of depending only on repo-relative files.

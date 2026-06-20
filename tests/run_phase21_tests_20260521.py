@@ -3881,6 +3881,26 @@ for term in [
 ]:
     assert term in crash_symbol_evidence, f'Phase 18 crash symbol evidence missing term: {term}'
 
+release_artifact_symbol_evidence = (
+    ROOT / 'telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620.ts'
+).read_text(encoding='utf-8')
+for term in [
+    'phase18.release_artifact_symbol_evidence.v1',
+    'non_canonical_release_artifact_symbol_evidence_builder',
+    'computePhase21GodotExportExecutionReportHash',
+    'godot_export_report_hash_verified',
+    'godot_export_report_hash_mismatch',
+    'release_artifact_hash_bound',
+    'generated_crash_symbol_evidence_validated',
+    'production_source_map_upload_service_required',
+    'platform_signed_release_artifacts_remain_external',
+    'computePhase18ReleaseArtifactSymbolEvidenceReportHash',
+    'reportHash',
+]:
+    assert term in release_artifact_symbol_evidence, (
+        f'Phase 18 release artifact symbol evidence missing term: {term}'
+    )
+
 crash_family_matrix = (ROOT / 'content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json').read_text(encoding='utf-8')
 for term in [
     'phase18.crash_family_matrix.v1',

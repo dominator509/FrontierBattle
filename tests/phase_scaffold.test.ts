@@ -357,6 +357,11 @@ import {
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import {
+  buildPhase18ReleaseArtifactSymbolEvidenceReport,
+  computePhase18ReleaseArtifactSymbolEvidenceReportHash,
+  runPhase18ReleaseArtifactSymbolEvidenceCli,
+} from "../telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620";
+import {
   computePhase18CrashFamilyBundleHash,
   computePhase18CrashFamilyCaseHash,
   computePhase18CrashFamilyMatrixReportHash,
@@ -20196,6 +20201,146 @@ describe("Phase scaffold authority boundaries", () => {
     expect(bundleHashDrift.status).toBe("blocked");
     expect(bundleHashDrift.blockers).toContain("source_map_bundle_hash_mismatch:0.0.0-phase21|windows-dev");
     expect(bundleHashDrift.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(bundleHashDrift));
+  });
+
+  it("builds Phase 18 release artifact symbol evidence from a passed Godot export report", async () => {
+    const crashEvidencePath = "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
+    const crashEvidenceText = readFileSync(crashEvidencePath, "utf8");
+    const exportReportPath = "build/phase21-windows-godot-export.json";
+    const exportReport = buildPhase21GodotExportReportFixture(["windows"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "windows" },
+      {
+        readText: async (path) => {
+          if (path === crashEvidencePath) return crashEvidenceText;
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.release_artifact_symbol_evidence.v1",
+      authority: "non_canonical_release_artifact_symbol_evidence_builder",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_local_release_artifact_symbol_review",
+      requiredTargets: ["0.0.0-phase21|windows-dev"],
+      blockers: [],
+    });
+    expect(report.artifactBindings).toEqual([
+      expect.objectContaining({
+        target: "windows",
+        appVersion: "0.0.0-phase21",
+        platform: "windows-dev",
+        artifactPath: "build/exports/windows/frontierbattle-windows.artifact",
+        exportArtifactSha256: "sha256:" + "1".repeat(64),
+        executedExport: true,
+        smokeTestPassed: true,
+      }),
+    ]);
+    expect(report.checks).toContain("godot_export_report_hash_verified");
+    expect(report.checks).toContain("release_artifact_hash_bound:windows:0.0.0-phase21|windows-dev");
+    expect(report.checks).toContain("generated_crash_symbol_evidence_validated");
+    expect(report.warnings).toContain("production_symbol_upload_service_required");
+    expect(report.warnings).toContain("platform_signed_release_artifacts_remain_external");
+    expect(report.generatedEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.generatedEvidence?.symbolArtifacts[0]?.artifactHash).toBe(
+      computePhase18TelemetrySymbolArtifactHash(report.generatedEvidence!.symbolArtifacts[0]),
+    );
+    expect(report.generatedEvidence?.sourceMaps[0]?.bundleHash).toBe(
+      computePhase18CrashSymbolSourceMapBundleHash(report.generatedEvidence!.sourceMaps[0]),
+    );
+    expect(report.crashSymbolValidation?.status).toBe("ready_for_local_symbol_review");
+    expect(report.crashSymbolValidation?.reportHash).toBe(
+      computePhase18CrashSymbolEvidenceReportHash(report.crashSymbolValidation!),
+    );
+    expect(report.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(report));
+    expect(
+      computePhase18ReleaseArtifactSymbolEvidenceReportHash({
+        ...report,
+        artifactBindings: [
+          {
+            ...report.artifactBindings[0],
+            exportArtifactSha256: "sha256:" + "0".repeat(64),
+          },
+        ],
+      }),
+    ).not.toBe(report.reportHash);
+
+    let stdout = "";
+    let evidenceOut = "";
+    const cliReport = await runPhase18ReleaseArtifactSymbolEvidenceCli(
+      [
+        "--godot-export-report",
+        exportReportPath,
+        "--crash-evidence",
+        crashEvidencePath,
+        "--target",
+        "windows",
+        "--evidence-out",
+        "build/phase18-release-artifact-symbol-evidence.json",
+        "--pretty",
+      ],
+      {
+        readText: async (path) => {
+          if (path === crashEvidencePath) return crashEvidenceText;
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          expect(path).toBe("build/phase18-release-artifact-symbol-evidence.json");
+          evidenceOut = text;
+        },
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: () => undefined,
+      },
+    );
+    expect(cliReport.status).toBe("ready_for_local_release_artifact_symbol_review");
+    expect(cliReport.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(cliReport));
+    expect(stdout).toContain("phase18.release_artifact_symbol_evidence.v1");
+    expect(evidenceOut).toContain("phase18.crash_symbol_evidence_input.v1");
+  });
+
+  it("blocks Phase 18 release artifact symbol evidence when export proof is stale or target coverage is wrong", async () => {
+    const crashEvidencePath = "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
+    const crashEvidenceText = readFileSync(crashEvidencePath, "utf8");
+    const exportReportPath = "build/phase21-godot-export.json";
+    const exportReport = buildPhase21GodotExportReportFixture(["windows"]) as Phase21GodotExportExecutionCliReport;
+    const staleExportReport = {
+      ...exportReport,
+      artifacts: [
+        {
+          ...exportReport.artifacts[0],
+          sha256: "sha256:" + "0".repeat(64),
+        },
+      ],
+    };
+    const staleReport = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "windows" },
+      {
+        readText: async (path) => (path === crashEvidencePath ? crashEvidenceText : JSON.stringify(staleExportReport)),
+      },
+    );
+    expect(staleReport.status).toBe("blocked");
+    expect(staleReport.blockers).toContain("godot_export_report_hash_mismatch");
+    expect(staleReport.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(staleReport));
+
+    const wrongTarget = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "web" },
+      {
+        readText: async (path) => (path === crashEvidencePath ? crashEvidenceText : JSON.stringify(exportReport)),
+      },
+    );
+    expect(wrongTarget.status).toBe("blocked");
+    expect(wrongTarget.blockers).toContain(
+      "selected_export_target_does_not_cover_required_symbol_target:web:0.0.0-phase21|windows-dev",
+    );
+    expect(wrongTarget.blockers).toContain(
+      "generated_crash_symbol_evidence:symbol_artifact_missing:0.0.0-phase21|windows-dev",
+    );
   });
 
   it("validates Phase 18 crash family matrix coverage", () => {

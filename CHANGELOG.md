@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Release Artifact Symbol Evidence Binding
+
+- Added a Phase 18 release-artifact symbol evidence CLI that derives local crash-symbol/source-map evidence from a passed Godot export execution report.
+- Bound generated telemetry symbol evidence to actual export artifact path, SHA-256, size, execution, and smoke metadata while verifying the export report hash.
+- Extended Vitest and Phase 18/21 static validation for successful binding, stale export report rejection, target mismatch rejection, generated evidence output, and production-upload boundary warnings.
+- Preserved the external boundary: real symbol/source-map upload, provider symbolication, signed/platform-approved artifacts, hosted telemetry services, and legal/privacy/security approvals remain outside local evidence.
+
 ## 2026-06-20 - Packaged Canon Mirror Bootstrap Evidence
 
 - Added a packaged Godot dev canon manifest/package mirror under `apps/godot-client/project/assets/canon/`.

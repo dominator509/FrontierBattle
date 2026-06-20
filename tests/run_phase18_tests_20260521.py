@@ -301,6 +301,23 @@ for marker in [
 ]:
     assert marker in crash_symbol_evidence, f"telemetry crash symbol evidence missing marker {marker}"
 
+release_artifact_symbol_evidence = (
+    ROOT / "telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620.ts"
+).read_text(encoding="utf-8")
+for marker in [
+    "phase18.release_artifact_symbol_evidence.v1",
+    "non_canonical_release_artifact_symbol_evidence_builder",
+    "computePhase21GodotExportExecutionReportHash",
+    "godot_export_report_hash_mismatch",
+    "release_artifact_hash_bound",
+    "generated_crash_symbol_evidence_validated",
+    "production_symbol_upload_service_required",
+    "platform_signed_release_artifacts_remain_external",
+]:
+    assert marker in release_artifact_symbol_evidence, (
+        f"telemetry release artifact symbol evidence missing marker {marker}"
+    )
+
 crash_family_matrix = (ROOT / "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json").read_text(encoding="utf-8")
 for marker in [
     "phase18.crash_family_matrix.v1",
