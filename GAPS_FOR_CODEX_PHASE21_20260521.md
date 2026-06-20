@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Governance Proposal Creation Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving bootstrap governance proposal creation emits `ProposalCreated`, returns the deterministic proposal ID, persists target/manifest/proposer/voting-window fields, initializes zero vote weights and `Proposed` status, and leaves voter markers unset.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive governance proposal-creation event/state property markers and initial-state assertions.
+- Remaining evidence gap: local scaffold proposal-creation property coverage only; formal Governor/Timelock design review, production proposer identity/reputation policy, governance key custody, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Governance Signal Vote Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving bootstrap governance signal votes emit `ProposalVoteCast` for yes/no voters, accumulate yes/no weights, persist voter markers, and preserve proposal identity, manifest, proposer, voting window, created timestamp, and `Proposed` status without settling canonical governance.

@@ -385,6 +385,25 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing definition registration atomicity term {term}"
 
 for term in [
+    "testFuzzProposalCreationEmitsAndPersistsInitialState",
+    "ProposalCreated",
+    "proposals.createProposal(",
+    "keccak256(abi.encode(targetRecordId, manifestHash, proposer, salt))",
+    "vm.expectEmit(true, true, true, true, address(proposals))",
+    "emit ProposalCreated(",
+    "assertEq(proposalId, expectedProposalId)",
+    "assertTrue(proposals.proposalExists(proposalId))",
+    "assertFalse(proposals.hasVoted(proposalId, proposer))",
+    "assertEq(proposal.proposer, proposer)",
+    "assertEq(proposal.votingStartsAt, votingStartsAt)",
+    "assertEq(proposal.votingEndsAt, votingEndsAt)",
+    "assertEq(proposal.yesVotes, 0)",
+    "assertEq(proposal.noVotes, 0)",
+    "assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed))",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal creation event/state property term {term}"
+
+for term in [
     "testFuzzInvalidProposalMutationDoesNotMutateRecords",
     "ProposalAlreadyExists",
     "ProposalNotFound",

@@ -58,6 +58,14 @@ contract RegistryLifecycleTest is Test {
         CanonicalTypes.ContentKind indexed kind,
         bytes32 indexed scopeId
     );
+    event ProposalCreated(
+        bytes32 indexed proposalId,
+        bytes32 indexed targetRecordId,
+        bytes32 manifestHash,
+        address indexed proposer,
+        uint64 votingStartsAt,
+        uint64 votingEndsAt
+    );
     event ProposalVoteCast(
         bytes32 indexed proposalId, address indexed voter, bool supportVote, uint256 weight
     );
@@ -1232,6 +1240,60 @@ contract RegistryLifecycleTest is Test {
 
             assertFalse(proposals.proposalExists(expectedProposalId));
         }
+    }
+
+    function testFuzzProposalCreationEmitsAndPersistsInitialState(
+        address proposerSeed,
+        bytes32 targetSeed,
+        bytes32 manifestSeed,
+        bytes32 saltSeed,
+        uint32 votingDelayRaw,
+        uint32 votingDurationRaw
+    )
+        public
+    {
+        address proposer = _usableVoter(proposerSeed);
+        bytes32 targetRecordId = _nonZeroHash(targetSeed, "proposal-create-target");
+        bytes32 manifestHash = _nonZeroHash(manifestSeed, "proposal-create-manifest");
+        bytes32 salt = keccak256(abi.encode("proposal-create-salt", saltSeed));
+        uint256 votingDelay = bound(uint256(votingDelayRaw), 0, 30 days);
+        uint256 votingDuration = bound(uint256(votingDurationRaw), 1, 30 days);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 votingStartsAt = uint64(block.timestamp + votingDelay);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 votingEndsAt = uint64(uint256(votingStartsAt) + votingDuration);
+        bytes32 expectedProposalId =
+            keccak256(abi.encode(targetRecordId, manifestHash, proposer, salt));
+
+        vm.expectEmit(true, true, true, true, address(proposals));
+        emit ProposalCreated(
+            expectedProposalId,
+            targetRecordId,
+            manifestHash,
+            proposer,
+            votingStartsAt,
+            votingEndsAt
+        );
+        vm.prank(proposer);
+        bytes32 proposalId = proposals.createProposal(
+            targetRecordId, manifestHash, votingStartsAt, votingEndsAt, salt
+        );
+
+        assertEq(proposalId, expectedProposalId);
+        assertTrue(proposals.proposalExists(proposalId));
+        assertFalse(proposals.hasVoted(proposalId, proposer));
+
+        CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+        assertEq(proposal.proposalId, expectedProposalId);
+        assertEq(proposal.targetRecordId, targetRecordId);
+        assertEq(proposal.manifestHash, manifestHash);
+        assertEq(proposal.proposer, proposer);
+        assertEq(proposal.createdAt, uint64(block.timestamp));
+        assertEq(proposal.votingStartsAt, votingStartsAt);
+        assertEq(proposal.votingEndsAt, votingEndsAt);
+        assertEq(proposal.yesVotes, 0);
+        assertEq(proposal.noVotes, 0);
+        assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed));
     }
 
     function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(

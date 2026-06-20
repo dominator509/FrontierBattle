@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Governance Proposal Creation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance proposal creation event emission, deterministic proposal ID return, persisted target/manifest/proposer/voting-window fields, zeroed votes, unset voter marker, and initial `Proposed` status.
+- Extended Phase 07/21 static validation for the new positive governance proposal-creation event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, proposer identity/reputation policy, governance key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Governance Signal Vote Event/State Property Coverage
 
 - Added Foundry fuzz coverage for bootstrap governance signal-vote event emission, yes/no vote accumulation, voter markers, and proposal identity/window/status preservation.
