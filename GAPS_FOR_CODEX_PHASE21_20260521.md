@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Canonical Retirement Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 canonical retirement from an active proposal emits the expected status-change event and preserves activated proposal evidence, consensus tally hash, activation readiness hashes, timelock, content package hash, no-supersession linkage, and no appeal window.
+- Extended Phase 13 and Phase 21 static validation so release checks require the canonical-retirement event/property test, retirement reason marker, preserved activation-consensus marker, persisted schema-support assertion, and no-appeal-window assertion.
+- Remaining evidence gap after this pass: this is local bootstrap governance retirement property coverage only. Formal external audit, audited Governor/Timelock design review, production migration/deprecation policy, production key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Supersession Activation Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 supersession activation emits replacement activation-readiness, activation, original-superseded status, and `ProposalSuperseded` events while persisting replacement readiness hashes, active replacement status, original superseded status, timelock, and supersession linkage.

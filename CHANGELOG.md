@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Canonical Retirement Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 canonical retirement event emission and activated-evidence preservation.
+- Extended Phase 13/21 static validation for the new canonical retirement evidence-preservation markers.
+
 ## 2026-06-20 - Phase 13 Supersession Activation Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 supersession activation event emission and persisted replacement/original proposal state.
