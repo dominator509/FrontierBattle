@@ -2168,6 +2168,87 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(votingEndsAt, startTime + registry.BOOTSTRAP_VOTING_PERIOD());
     }
 
+    function testFuzzPhase13ReviewVotingEmitsAndPreservesReviewEvidence(uint64 startTimeSeed)
+        public
+    {
+        uint64 votingPeriod = registry.BOOTSTRAP_VOTING_PERIOD();
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - votingPeriod));
+        vm.warp(startTime);
+
+        string memory proposalSalt = "review-voting-event-state";
+        bytes32 proposalId = _submitProposal(proposalSalt);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 validationReportHash = keccak256(abi.encodePacked(proposalSalt, ":validation"));
+        bytes32 riskReportHash = keccak256(abi.encodePacked(proposalSalt, ":risk"));
+        bytes32 rolloutPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollout"));
+        bytes32 rollbackPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollback"));
+        _advanceToReview(proposalId);
+
+        uint8 securityKind = registry.REVIEW_KIND_SECURITY();
+        uint8 balanceKind = registry.REVIEW_KIND_BALANCE();
+        bytes32 securityAttestationHash = keccak256("review-voting-security-attestation");
+        bytes32 balanceAttestationHash = keccak256("review-voting-balance-attestation");
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_A, securityKind, contentPackageHash, securityAttestationHash
+        );
+        registry.recordReviewAttestation(
+            proposalId, REVIEWER_B, balanceKind, contentPackageHash, balanceAttestationHash
+        );
+
+        bytes32 recordHashBeforeVoting = _proposalRecordHash(proposalId);
+        bytes32 votingReason = keccak256("review-voting-event-voting");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Review,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            votingReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Voting, votingReason
+        );
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 timelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(votingStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting)
+        );
+        assertEq(votingStartsAt, startTime);
+        assertEq(votingEndsAt, startTime + votingPeriod);
+        assertEq(timelockEndsAt, 0);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        _assertSubmittedProposalReviewHashes(
+            proposalId,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash
+        );
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 2);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 2);
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_A));
+        assertTrue(registry.proposalReviewAttesterUsed(proposalId, REVIEWER_B));
+        assertTrue(
+            registry.proposalReviewAttestationHashUsed(proposalId, securityAttestationHash)
+        );
+        assertTrue(
+            registry.proposalReviewAttestationHashUsed(proposalId, balanceAttestationHash)
+        );
+        assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, securityKind));
+        assertTrue(registry.proposalReviewAttestationKindUsed(proposalId, balanceKind));
+        assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        _assertConsensusTallyUnset(proposalId);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertFalse(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeVoting);
+    }
+
     function testFuzzPhase13SuccessfulActivationLifecycleEmitsAndPersistsEvidence(
         uint64 startTimeSeed,
         uint64 delaySeed

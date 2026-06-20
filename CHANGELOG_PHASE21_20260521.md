@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Review Voting Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 review-to-voting event emission, voting timestamp persistence, review-attestation preservation, unset timelock/consensus/activation/appeal state, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new review-voting event/state property markers.
+- Preserved the external boundary: production reviewer identity proofing, eligible-voter policy, anti-Sybil voting policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Review Rejection Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 review-stage rejection event emission, review-attestation preservation, deterministic appeal-window opening, unset voting/timelock/consensus/activation/appeal-evidence state, and lifecycle record-hash mutation.
