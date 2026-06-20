@@ -250,6 +250,21 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-metadata atomicity term {term}"
 
 for term in [
+    "testFuzzTitleCreationEmitsAndPersistsRecord",
+    "TitleCreated",
+    "vm.expectEmit(true, true, true, true, address(titles))",
+    "keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt))",
+    "assertEq(titleId, expectedTitleId)",
+    "assertTrue(titles.titleExists(titleId))",
+    "assertEq(createdRecord.owner, owner)",
+    "assertEq(createdRecord.manifestHash, manifestHash)",
+    "assertFalse(createdRecord.atRisk)",
+    "assertTrue(createdRecord.active)",
+    "assertEq(createdRecord.updatedAt, createdRecord.createdAt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-creation property term {term}"
+
+for term in [
     "testFuzzInvalidTitleCreationDoesNotMutateTitleExistence",
     "TitleAlreadyExists",
     "TitleNotFound",

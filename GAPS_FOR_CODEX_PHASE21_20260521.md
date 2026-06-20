@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title Creation Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage proving governance title creation emits `TitleCreated`, returns the deterministic title ID, persists every expected title field, initializes risk/active/timestamps correctly, and rejects any client authority over canonical ownership.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive title-creation event/persistence property markers and field-preservation assertions.
+- Remaining evidence gap: local scaffold title-creation property coverage only; production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Title Metadata Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving governance title metadata writes emit `TitleRiskStatusChanged` and `TitleLocationUpdated`, preserve title identity/owner/manifest/transferable/active/createdAt fields, and advance timestamps only through the intended risk/location updates.

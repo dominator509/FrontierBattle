@@ -26,6 +26,13 @@ contract RegistryLifecycleTest is Test {
     event TitleTransferred(bytes32 indexed titleId, address indexed previousOwner, address indexed newOwner);
     event TitleRiskStatusChanged(bytes32 indexed titleId, bool atRisk);
     event TitleLocationUpdated(bytes32 indexed titleId, bytes32 indexed locationId);
+    event TitleCreated(
+        bytes32 indexed titleId,
+        CanonicalTypes.TitleKind indexed kind,
+        bytes32 indexed definitionId,
+        address owner,
+        bool transferable
+    );
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
@@ -592,6 +599,41 @@ contract RegistryLifecycleTest is Test {
         bytes32 titleId = _createTitle(ALICE, true, "duplicate-title");
         vm.expectRevert(abi.encodeWithSelector(TitleRegistry.TitleAlreadyExists.selector, titleId));
         _createTitle(ALICE, true, "duplicate-title");
+    }
+
+    function testFuzzTitleCreationEmitsAndPersistsRecord(uint8 titleKindSeed, bool transferable)
+        public
+    {
+        uint8 validKindValue = uint8(bound(uint256(titleKindSeed), 1, 8));
+        CanonicalTypes.TitleKind kind = CanonicalTypes.TitleKind(validKindValue);
+        bytes32 definitionId = keccak256(abi.encode("creation-property-definition", titleKindSeed));
+        bytes32 locationId = keccak256(abi.encode("creation-property-location", titleKindSeed));
+        address owner = titleKindSeed % 2 == 0 ? ALICE : BOB;
+        bytes32 manifestHash = keccak256(abi.encode("creation-property-manifest", titleKindSeed));
+        bytes32 salt = keccak256(abi.encode("creation-property-salt", titleKindSeed, transferable));
+        bytes32 expectedTitleId =
+            keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
+
+        vm.expectEmit(true, true, true, true, address(titles));
+        emit TitleCreated(expectedTitleId, kind, definitionId, owner, transferable);
+        bytes32 titleId = titles.createTitle(
+            kind, definitionId, locationId, owner, manifestHash, transferable, salt
+        );
+
+        CanonicalTypes.TitleRecord memory createdRecord = titles.getTitle(titleId);
+        assertEq(titleId, expectedTitleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(createdRecord.titleId, expectedTitleId);
+        assertEq(uint8(createdRecord.kind), uint8(kind));
+        assertEq(createdRecord.definitionId, definitionId);
+        assertEq(createdRecord.locationId, locationId);
+        assertEq(createdRecord.owner, owner);
+        assertEq(createdRecord.manifestHash, manifestHash);
+        assertEq(createdRecord.transferable, transferable);
+        assertFalse(createdRecord.atRisk);
+        assertTrue(createdRecord.active);
+        assertEq(createdRecord.createdAt, uint64(block.timestamp));
+        assertEq(createdRecord.updatedAt, createdRecord.createdAt);
     }
 
     function testFuzzInvalidTitleCreationDoesNotMutateTitleExistence(uint8 invalidCreateKind)

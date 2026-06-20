@@ -10,7 +10,7 @@ RegistryLifecycleTest:testProposalCreationRejectsEmptyManifestAndInvalidVotingWi
 RegistryLifecycleTest:testProposalLifecycleAndVoteGuards() (gas: 461118)
 RegistryLifecycleTest:testProposalVotingWindowUsesInclusiveSampledClock() (gas: 395144)
 RegistryLifecycleTest:testTitleCreationRejectsZeroOwnerEmptyManifestAndDuplicate() (gas: 212384)
-RegistryLifecycleTest:testTitleLifecycleAccessAndTransferRules() (gas: 411039)
+RegistryLifecycleTest:testTitleLifecycleAccessAndTransferRules() (gas: 411061)
 RegistryLifecycleTest:testTypedDefinitionRegistrationsPreserveKindAndScope() (gas: 795757)
 RegistryScaffoldTest:testGovernanceCanRegisterUniverseRoot() (gas: 185296)
 RegistryScaffoldTest:testNonGovernanceCannotRegisterUniverseRoot() (gas: 11482)

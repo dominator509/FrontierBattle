@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Title Creation Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage for governance title creation event emission, deterministic title ID return, persisted record fields, initial risk/active flags, and timestamp initialization.
+- Extended Phase 07/21 static validation for the new positive title-creation property markers.
+- Preserved the external boundary: production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Title Metadata Event/State Property Coverage
 
 - Added Foundry fuzz coverage for governance title risk/location metadata event emission, intended field mutation, identity/owner/manifest preservation, and timestamp advancement.
