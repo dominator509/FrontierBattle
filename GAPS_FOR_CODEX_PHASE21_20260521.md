@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Duplicate Content Proposal Guard
+
+- Added local bootstrap duplicate-content rejection to `Phase13GovernanceProposalRegistry_20260521`: the first proposal to submit a `contentPackageHash` owns that package hash, and later proposals reusing the same content package hash revert before a governance record is created.
+- Added `contentPackageProposalId` and `DuplicateContentPackageHash`, with Foundry coverage and Phase 13/21 validators proving duplicate content-package submissions do not create replacement records or mutate the first proposal's content ownership.
+- Remaining evidence gap after this pass: this hardens local exact package-hash deduplication only. Real semantic/similarity detection, canonical content-ID review, proposer identity/reputation/deposit policy, moderation/legal/IP review, mature Governor/Timelock design, production key custody, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Activation Readiness Guard
 
 - Added local bootstrap activation-readiness evidence to `Phase13GovernanceProposalRegistry_20260521`: governance must record the reviewed content package hash, required schema-support evidence hash, and indexer/client-sync evidence hash before a timelocked proposal can activate.

@@ -24,6 +24,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
 
     mapping(bytes32 => Phase13GovernanceTypes_20260521.ProposalRecord) public proposals;
     mapping(bytes32 => bool) public exists;
+    mapping(bytes32 => bytes32) public contentPackageProposalId;
     mapping(bytes32 => uint64) public proposalAppealOpensAt;
     mapping(bytes32 => uint64) public proposalReviewAttestationCount;
     mapping(bytes32 => uint64) public proposalReviewAttestationKindCount;
@@ -115,6 +116,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
     error EmptyRiskReportHash();
     error EmptyRolloutPlanHash();
     error EmptyRollbackPlanHash();
+    error DuplicateContentPackageHash(bytes32 contentPackageHash, bytes32 existingProposalId);
     error SelfSupersession();
     error SupersessionKindRequired(Phase13GovernanceTypes_20260521.ProposalKind kind);
     error SupersededProposalNotFound(bytes32 supersedesProposalId);
@@ -321,6 +323,9 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
         if (riskReportHash == bytes32(0)) revert EmptyRiskReportHash();
         if (rolloutPlanHash == bytes32(0)) revert EmptyRolloutPlanHash();
         if (rollbackPlanHash == bytes32(0)) revert EmptyRollbackPlanHash();
+        if (contentPackageProposalId[contentPackageHash] != bytes32(0)) {
+            revert DuplicateContentPackageHash(contentPackageHash, contentPackageProposalId[contentPackageHash]);
+        }
         if (supersedesProposalId == proposalId) revert SelfSupersession();
         if (
             supersedesProposalId != bytes32(0)
@@ -349,6 +354,7 @@ contract Phase13GovernanceProposalRegistry_20260521 is UniverseAccess {
             supersedesProposalId: supersedesProposalId
         });
         exists[proposalId] = true;
+        contentPackageProposalId[contentPackageHash] = proposalId;
         emit ProposalSubmitted(proposalId, msg.sender, kind, contentPackageHash);
     }
 

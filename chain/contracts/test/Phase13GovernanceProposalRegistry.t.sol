@@ -71,6 +71,36 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertFalse(registry.exists(proposalId));
     }
 
+    function testFuzzPhase13SubmissionDeduplicatesContentPackageHash() public {
+        bytes32 originalProposalId = _submitProposal("duplicate-content-original");
+        bytes32 contentPackageHash = _contentPackageHash(originalProposalId);
+        bytes32 duplicateProposalId = keccak256("duplicate-content-replay");
+
+        assertEq(registry.contentPackageProposalId(contentPackageHash), originalProposalId);
+
+        vm.prank(ALICE);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.DuplicateContentPackageHash.selector,
+                contentPackageHash,
+                originalProposalId
+            )
+        );
+        registry.submitProposal(
+            duplicateProposalId,
+            Phase13GovernanceTypes_20260521.ProposalKind.RegionExpansion,
+            contentPackageHash,
+            keccak256("duplicate-content-replay:validation"),
+            keccak256("duplicate-content-replay:risk"),
+            keccak256("duplicate-content-replay:rollout"),
+            keccak256("duplicate-content-replay:rollback"),
+            bytes32(0)
+        );
+
+        assertFalse(registry.exists(duplicateProposalId));
+        assertEq(registry.contentPackageProposalId(contentPackageHash), originalProposalId);
+    }
+
     function testFuzzPhase13SupersessionRequiresExistingDifferentProposal(uint8 invalidSupersessionKind)
         public
     {

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Duplicate Content Proposal Guard
+
+- Rejected duplicate Phase 13 proposal submissions that reuse an already-submitted `contentPackageHash`.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving duplicate package hashes do not create proposal records or replace the first proposal mapping.
+
 ## 2026-06-20 - Phase 13 Activation Readiness Guard
 
 - Required timelocked Phase 13 proposals to record local schema-support and indexer/client-sync readiness hashes before activation.

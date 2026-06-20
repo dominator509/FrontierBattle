@@ -1093,12 +1093,15 @@ for term in [
     'ProposalStatus.Deprecated',
     'ProposalStatus.Migrated',
     'ProposalStatus.Superseded',
+    'contentPackageProposalId',
+    'DuplicateContentPackageHash',
 ]:
     assert term in phase13_governance_registry, f'Phase 13 governance registry hardening missing term: {term}'
 
 phase13_governance_registry_tests = (ROOT / 'chain/contracts/test/Phase13GovernanceProposalRegistry.t.sol').read_text(encoding='utf-8')
 for term in [
     'testFuzzPhase13SubmissionRequiresProposalAndReviewHashes',
+    'testFuzzPhase13SubmissionDeduplicatesContentPackageHash',
     'testFuzzPhase13SupersessionRequiresExistingDifferentProposal',
     'testFuzzPhase13SupersessionReferenceRequiresSupersessionKind',
     'testFuzzPhase13SupersessionLinksExistingProposalWithoutMutatingOriginal',
@@ -1154,6 +1157,7 @@ for term in [
     'EmptyRiskReportHash.selector',
     'EmptyRolloutPlanHash.selector',
     'EmptyRollbackPlanHash.selector',
+    'DuplicateContentPackageHash.selector',
     'SelfSupersession.selector',
     'SupersessionKindRequired.selector',
     'SupersededProposalNotFound.selector',
@@ -1162,6 +1166,8 @@ for term in [
     '_nonSupersessionProposalKind',
     '"supersession-kind-invalid-replacement"',
     'assertEq(_supersedes(originalProposalId), bytes32(0))',
+    'assertEq(registry.contentPackageProposalId(contentPackageHash), originalProposalId)',
+    '"duplicate-content-replay"',
     'assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded))',
     'keccak256("ProposalSuperseded(bytes32,bytes32)")',
     'TimelockNotExpired.selector',

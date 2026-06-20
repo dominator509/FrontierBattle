@@ -418,6 +418,8 @@ for phrase in [
     "ProposalStatus.Deprecated",
     "ProposalStatus.Migrated",
     "ProposalStatus.Superseded",
+    "contentPackageProposalId",
+    "DuplicateContentPackageHash",
 ]:
     assert phrase in contract, f"Contract scaffold missing: {phrase}"
 
@@ -425,6 +427,7 @@ contract_tests = (ROOT / "chain/contracts/test/Phase13GovernanceProposalRegistry
 for phrase in [
     "Phase13GovernanceProposalRegistryTest",
     "testFuzzPhase13SubmissionRequiresProposalAndReviewHashes",
+    "testFuzzPhase13SubmissionDeduplicatesContentPackageHash",
     "testFuzzPhase13SupersessionRequiresExistingDifferentProposal",
     "testFuzzPhase13SupersessionReferenceRequiresSupersessionKind",
     "testFuzzPhase13SupersessionLinksExistingProposalWithoutMutatingOriginal",
@@ -480,6 +483,7 @@ for phrase in [
     "EmptyRiskReportHash.selector",
     "EmptyRolloutPlanHash.selector",
     "EmptyRollbackPlanHash.selector",
+    "DuplicateContentPackageHash.selector",
     "SelfSupersession.selector",
     "SupersessionKindRequired.selector",
     "SupersededProposalNotFound.selector",
@@ -488,6 +492,8 @@ for phrase in [
     "_nonSupersessionProposalKind",
     '"supersession-kind-invalid-replacement"',
     "assertEq(_supersedes(originalProposalId), bytes32(0))",
+    "assertEq(registry.contentPackageProposalId(contentPackageHash), originalProposalId)",
+    '"duplicate-content-replay"',
     "assertEq(uint256(originalStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Superseded))",
     'keccak256("ProposalSuperseded(bytes32,bytes32)")',
     "TimelockNotExpired.selector",
