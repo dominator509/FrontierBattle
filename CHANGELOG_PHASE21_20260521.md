@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Missing Proposal Invariant Coverage
+
+- Expanded the Foundry governance proposal invariant harness with missing-proposal vote and status-change attempts.
+- Added Phase 07/21 static validation markers requiring the missing-proposal selectors and zero-success assertion.
+- Preserved the external boundary: formal Governor/Timelock design review, production voter/proposer identity policy, production key custody, deployed governance proof, external audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Malformed Settlement Evidence Invariant Coverage
 
 - Expanded the standalone Foundry title invariant harness so legitimate settlement-operator calls are fuzzed with wrong-kind settlement records and missing-participant title-transfer records.

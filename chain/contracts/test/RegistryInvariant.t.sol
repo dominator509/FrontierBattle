@@ -2630,6 +2630,7 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => mapping(address => bool)) public expectedVoted;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public missingProposalMutationSuccesses;
     uint256 public pausedProposalCreateSuccesses;
     uint256 public pausedVoteSuccesses;
     bool public expectedPaused;
@@ -2871,6 +2872,38 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function voteMissingProposal(uint256 seed, uint256 voterSeed, bool supportVote, uint256 weight)
+        external
+    {
+        if (address(proposals) == address(0)) return;
+        bytes32 missingProposalId = _hash("missing-vote-proposal", seed);
+        if (proposals.proposalExists(missingProposalId)) return;
+
+        address voter = _trackedVoter(voterSeed);
+        uint256 nonzeroWeight = 1 + (weight % type(uint128).max);
+        VM.prank(voter);
+        try proposals.castSignalVote(missingProposalId, supportVote, nonzeroWeight) {
+            missingProposalMutationSuccesses++;
+        } catch {}
+    }
+
+    function setMissingProposalStatus(uint256 seed, uint256 statusSeed) external {
+        if (address(proposals) == address(0)) return;
+        bytes32 missingProposalId = _hash("missing-status-proposal", seed);
+        if (proposals.proposalExists(missingProposalId)) return;
+
+        CanonicalTypes.CanonStatus[4] memory statuses = [
+            CanonicalTypes.CanonStatus.Proposed,
+            CanonicalTypes.CanonStatus.Validated,
+            CanonicalTypes.CanonStatus.UnderReview,
+            CanonicalTypes.CanonStatus.Rejected
+        ];
+        CanonicalTypes.CanonStatus status = statuses[statusSeed % statuses.length];
+        try proposals.setProposalStatus(missingProposalId, status) {
+            missingProposalMutationSuccesses++;
+        } catch {}
+    }
+
     function setStatus(uint256 proposalSeed, uint256 statusSeed) external {
         if (proposalIds.length == 0) return;
 
@@ -2958,7 +2991,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](14);
+        bytes4[] memory selectors = new bytes4[](16);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
@@ -2974,6 +3007,8 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         selectors[11] = GovernanceProposalRegistryInvariantHandler.guardianSetPaused.selector;
         selectors[12] = GovernanceProposalRegistryInvariantHandler.guardianPausedProposalCreateAttempt.selector;
         selectors[13] = GovernanceProposalRegistryInvariantHandler.guardianPausedVoteAttempt.selector;
+        selectors[14] = GovernanceProposalRegistryInvariantHandler.voteMissingProposal.selector;
+        selectors[15] = GovernanceProposalRegistryInvariantHandler.setMissingProposalStatus.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -3053,6 +3088,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         assertEq(proposals.guardian(), address(this));
         assertEq(proposals.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.missingProposalMutationSuccesses(), 0);
         assertEq(handler.pausedProposalCreateSuccesses(), 0);
         assertEq(handler.pausedVoteSuccesses(), 0);
     }

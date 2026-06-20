@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Missing Proposal Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the `GovernanceProposalRegistryInvariantHandler` now fuzzes vote and status-change attempts against missing proposal IDs.
+- Added `voteMissingProposal` and `setMissingProposalStatus` selectors plus a zero-success invariant assertion so missing proposal records cannot gain vote flags, vote totals, status changes, or proposal existence through accidental mutation.
+- Extended Phase 07/21 static validation so release checks require the missing-proposal invariant selectors and assertion.
+- Remaining evidence gap: local bootstrap governance proposal invariant/property coverage only; formal Governor/Timelock design review, production voter/proposer identity policy, production key custody, deployed governance proof, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Malformed Settlement Evidence Invariant Coverage
 
 - Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `TitleRegistryInvariantHandler` now fuzzes legitimate settlement-operator calls backed by malformed settlement evidence.

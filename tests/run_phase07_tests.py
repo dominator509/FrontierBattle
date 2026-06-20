@@ -86,6 +86,10 @@ for term in [
     "adversaryCastDuplicateVote",
     "adversaryCastBeforeWindow",
     "adversaryCastAfterWindow",
+    "voteMissingProposal",
+    "setMissingProposalStatus",
+    "missingProposalMutationSuccesses",
+    "assertEq(handler.missingProposalMutationSuccesses(), 0)",
     "adversaryCreateWhilePaused",
     "proposals.setPaused(true)",
 ]:
