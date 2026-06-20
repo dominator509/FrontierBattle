@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Contract Access-Control Matrix Completeness Guard
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so the local contract access-control review now emits `unreviewedMutationWarnings` and blocks when a new external mutation surface is present in reviewed Solidity sources but absent from the required access-control matrix.
+- Added Vitest coverage proving a newly introduced privileged `SettlementRegistry` mutation function fails the review even if it has an authority modifier, preventing future matrix omissions from looking reviewed.
+- Extended Phase 21 static validation so release checks require the unreviewed-mutation warning field, completeness check, blocker, and mutation surface key helper.
+- Remaining evidence gap after this pass: this is local source-review completeness coverage only. Formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence Access-Control Guard Review
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so Phase 13 governance evidence writes now require source-reviewed guard coverage for review-attester allowlisting, appeal evidence, review attestations, consensus voter evidence, consensus pass/fail tallies, and activation-readiness evidence.

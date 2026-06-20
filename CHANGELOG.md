@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Contract Access-Control Matrix Completeness Guard
+
+- Hardened the contract access-control review to block new external mutation surfaces that are not represented in the required review matrix.
+- Added Vitest and Phase 21 static validation for unreviewed privileged mutation drift.
+
 ## 2026-06-20 - Phase 13 Governance Evidence Access-Control Guard Review
 
 - Expanded the contract access-control source review from 31 to 38 required cases by adding Phase 13 governance evidence mutation surfaces.

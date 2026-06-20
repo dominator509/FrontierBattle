@@ -26200,6 +26200,7 @@ export_path="../../../../build/exports/production/index.html"
       passedCaseCount: 38,
       failedCaseCount: 0,
       unguardedMutationWarnings: [],
+      unreviewedMutationWarnings: [],
       blockers: [],
     });
     expect(report.reviewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -26216,6 +26217,7 @@ export_path="../../../../build/exports/production/index.html"
         "all_required_access_control_cases_evaluated",
         "all_required_access_modifiers_present",
         "no_unexpected_unguarded_mutation_surfaces_detected",
+        "all_mutation_surfaces_explicitly_reviewed",
       ]),
     );
     expect(report.warnings).toEqual(
@@ -26660,6 +26662,35 @@ export_path="../../../../build/exports/production/index.html"
       ]),
     );
     expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:setValidator");
+  });
+
+  it("blocks Phase 21 contract access-control review when a new mutation surface is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function setEmergencySettlementValidator(address validator, bool approved) external onlyGovernance {
+        validators[validator] = approved;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:setEmergencySettlementValidator");
+    expect(report.blockers).toContain("unexpected_unreviewed_mutation_surfaces_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
   it("blocks Phase 21 contract access-control review when owner title transfer loses body guards", async () => {

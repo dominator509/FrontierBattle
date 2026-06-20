@@ -476,6 +476,7 @@ export interface Phase21ContractAccessControlReviewReport {
   sourceFileHashes: Record<string, string>;
   cases: Phase21ContractAccessControlCaseReport[];
   unguardedMutationWarnings: string[];
+  unreviewedMutationWarnings: string[];
   checks: string[];
   blockers: string[];
   warnings: string[];
@@ -569,13 +570,23 @@ export async function buildPhase21ContractAccessControlReviewReport(
   }
 
   const unguardedMutationWarnings: string[] = [];
+  const unreviewedMutationWarnings: string[] = [];
+  const requiredMutationSurfaces = new Set(
+    REQUIRED_ACCESS_CASES.map((item) => mutationSurfaceKey(item.sourcePath, item.functionName)),
+  );
   for (const [sourcePath, source] of sourceCache.entries()) {
     for (const fn of extractFunctionSignatures(source)) {
+      if (looksLikeReadOnlyFunction(fn.signature)) continue;
+      if (looksLikePureUtility(fn.functionName, fn.signature)) continue;
+      if (
+        !requiredMutationSurfaces.has(mutationSurfaceKey(sourcePath, fn.functionName))
+        && !ALLOWED_UNPRIVILEGED_WRITES.has(fn.functionName)
+      ) {
+        unreviewedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
+      }
       if (ALLOWED_UNPRIVILEGED_WRITES.has(fn.functionName)) continue;
       if (fn.delegatedGuardFunction) continue;
       if (fn.modifiers.some((modifier) => PRIVILEGED_MODIFIERS.includes(modifier))) continue;
-      if (looksLikeReadOnlyFunction(fn.signature)) continue;
-      if (looksLikePureUtility(fn.functionName, fn.signature)) continue;
       unguardedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
     }
   }
@@ -586,6 +597,8 @@ export async function buildPhase21ContractAccessControlReviewReport(
   if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
+  if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
+  else blockers.push("unexpected_unreviewed_mutation_surfaces_detected");
 
   const uniqueBlockers = Array.from(new Set(blockers));
   const base: Omit<Phase21ContractAccessControlReviewReport, "reportHash" | "reviewHash"> = {
@@ -603,6 +616,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     sourceFileHashes,
     cases,
     unguardedMutationWarnings,
+    unreviewedMutationWarnings,
     checks: Array.from(new Set(checks)),
     blockers: uniqueBlockers,
     warnings,
@@ -676,6 +690,10 @@ function evaluateAccessCase(
 
 function normalizeGuardLabel(value: string): string {
   return value.replace(/[^a-zA-Z0-9_!]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+function mutationSurfaceKey(sourcePath: string, functionName: string): string {
+  return `${sourcePath}:${functionName}`;
 }
 
 function findFunctionSignature(source: string, functionName: string): string | undefined {
