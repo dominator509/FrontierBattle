@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Settlement Broadcast Receipt Hash Guard
+
+- Added deterministic `reportHash` output to settlement broadcast receipts and made `settlement:confirm --broadcast-receipt` reject tampered, blocked, non-submitted, or non-executed receipt artifacts before RPC polling.
+- Added Vitest and Phase 21 static validation for broadcast receipt integrity at confirmation handoff.
+
 ## 2026-06-20 - Phase 21 Settlement Broadcast Decision Hash Guard
 
 - Exported the Phase 21 settlement validator decision hash helper and made `npm run settlement:broadcast` block tampered validator decision artifacts before `cast` execution.

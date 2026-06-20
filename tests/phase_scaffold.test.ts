@@ -657,7 +657,11 @@ import {
   isPhase21SettlementValidatorServiceCanonicalAuthority,
   type Phase21SettlementValidatorPolicy,
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
-import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
+import {
+  computePhase21SettlementBroadcastReceiptHash,
+  runPhase21SettlementBroadcastCli,
+  type Phase21SettlementBroadcastReceipt,
+} from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
 import {
   computePhase21SettlementExecuteReportHash,
@@ -17179,26 +17183,10 @@ describe("Phase scaffold authority boundaries", () => {
       const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
       const broadcastReceiptPath = join(tempDir, "broadcast-receipt.json");
       const confirmationPath = join(tempDir, "confirmation.json");
+      const broadcastReceipt = buildPhase21SubmittedBroadcastReceipt(settlementPackage, transactionHash);
       await writeFile(
         broadcastReceiptPath,
-        JSON.stringify({
-          schemaVersion: "phase21.settlement_broadcast_receipt.v1",
-          authority: "settlement_registry_transaction_execution",
-          canonicalAuthority: false,
-          mode: "base-sepolia",
-          chainId: settlementPackage.chainId,
-          settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
-          settlementPackageHash: settlementPackage.exports.settlementPackageHash,
-          validatorDecisionHash: "sha256:" + "1".repeat(64),
-          method: "recordSettlement",
-          command: "cast",
-          commandArgsRedacted: [],
-          executed: true,
-          status: "submitted",
-          stdout: `transactionHash ${transactionHash}`,
-          stderr: "",
-          blockers: [],
-        }),
+        JSON.stringify(broadcastReceipt),
         "utf8",
       );
       const execCalls: Array<{ command: string; args: readonly string[] }> = [];
@@ -17293,6 +17281,46 @@ describe("Phase scaffold authority boundaries", () => {
         ],
         canonicalAuthority: false,
       });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement confirmation for tampered broadcast receipts before RPC", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-confirm-tampered-receipt-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const transactionHash = "0x" + "f".repeat(64);
+      const broadcastReceiptPath = join(tempDir, "broadcast-receipt.json");
+      const receipt = buildPhase21SubmittedBroadcastReceipt(settlementPackage, transactionHash);
+      await writeFile(
+        broadcastReceiptPath,
+        JSON.stringify({
+          ...receipt,
+          status: "blocked",
+          blockers: ["operator_tampered_receipt"],
+        }),
+        "utf8",
+      );
+      let executed = false;
+
+      const confirmation = await runPhase21SettlementConfirmCli(["--broadcast-receipt", broadcastReceiptPath, "--rpc-url", "https://base-sepolia.example.invalid"], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        exec: async () => {
+          executed = true;
+          return { stdout: "{}", stderr: "" };
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+
+      expect(executed).toBe(false);
+      expect(confirmation.blockers).toContain("broadcast_receipt_hash_mismatch");
+      expect(confirmation.blockers).toContain("broadcast_receipt_not_submitted:blocked");
+      expect(confirmation.blockers).toContain("broadcast_receipt_blocked:operator_tampered_receipt");
+      expect(confirmation.receiptStatus).toBe("unknown");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -28144,6 +28172,34 @@ function buildReadyPhase21SettlementValidatorPolicy(
       ["0x" + "2".repeat(64)]: "100",
     },
     requireIndexedSessionUniqueness: true,
+  };
+}
+
+function buildPhase21SubmittedBroadcastReceipt(
+  settlementPackage: Phase21OnChainSettlementPackage,
+  transactionHash: string,
+): Phase21SettlementBroadcastReceipt {
+  const receipt = {
+    schemaVersion: "phase21.settlement_broadcast_receipt.v1" as const,
+    authority: "settlement_registry_transaction_execution" as const,
+    canonicalAuthority: false as const,
+    mode: "base-sepolia" as const,
+    chainId: settlementPackage.chainId,
+    settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
+    settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+    validatorDecisionHash: "sha256:" + "1".repeat(64),
+    method: "recordSettlement" as const,
+    command: "cast" as const,
+    commandArgsRedacted: [],
+    executed: true,
+    status: "submitted" as const,
+    stdout: `transactionHash ${transactionHash}`,
+    stderr: "",
+    blockers: [],
+  };
+  return {
+    ...receipt,
+    reportHash: computePhase21SettlementBroadcastReceiptHash(receipt),
   };
 }
 

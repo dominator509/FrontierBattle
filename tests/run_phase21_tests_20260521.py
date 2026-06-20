@@ -3321,6 +3321,7 @@ settlement_package_tool = (ROOT / 'tools/settlement/phase21_on_chain_settlement_
 settlement_validator_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_service_20260531.ts').read_text(encoding='utf-8')
 settlement_validator_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_validator_cli_20260531.ts').read_text(encoding='utf-8')
 settlement_broadcast_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_broadcast_cli_20260531.ts').read_text(encoding='utf-8')
+settlement_confirm_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_confirm_cli_20260531.ts').read_text(encoding='utf-8')
 settlement_package_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_package_cli_20260604.ts').read_text(encoding='utf-8')
 settlement_execute_cli_tool = (ROOT / 'tools/settlement/phase21_settlement_execute_cli_20260604.ts').read_text(encoding='utf-8')
 assert 'const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;' in settlement_package_tool, 'Phase 21 settlement package builder must require lowercase SHA-256 evidence'
@@ -3337,8 +3338,18 @@ for term in [
 for term in [
     'computePhase21SettlementValidatorDecisionHash',
     'validator_decision_attestation_hash_mismatch',
+    'reportHash: string',
+    'computePhase21SettlementBroadcastReceiptHash',
 ]:
     assert term in settlement_broadcast_cli_tool, f'Phase 21 settlement broadcast CLI missing validator decision hash guard term: {term}'
+for term in [
+    'computePhase21SettlementBroadcastReceiptHash',
+    'broadcast_receipt_hash_mismatch',
+    'broadcast_receipt_not_submitted',
+    'broadcast_receipt_not_executed',
+    'broadcast_receipt_blocked',
+]:
+    assert term in settlement_confirm_cli_tool, f'Phase 21 settlement confirm CLI missing broadcast receipt integrity term: {term}'
 for term in [
     'Phase15ReplayOperatorReviewQueueReport',
     'phase15_replay_operator_review_checked',

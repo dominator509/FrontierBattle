@@ -8,7 +8,10 @@ import {
   type Phase21SettlementIndexerDiff,
 } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
 import type { Phase08JsonRpcLog } from "../../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
-import type { Phase21SettlementBroadcastReceipt } from "./phase21_settlement_broadcast_cli_20260531";
+import {
+  computePhase21SettlementBroadcastReceiptHash,
+  type Phase21SettlementBroadcastReceipt,
+} from "./phase21_settlement_broadcast_cli_20260531";
 
 export interface Phase21SettlementConfirmationArtifact {
   schemaVersion: "phase21.settlement_confirmation.v1";
@@ -70,6 +73,7 @@ export async function runPhase21SettlementConfirmCli(
   const txHash = parsed.txHash ?? extractTransactionHash(broadcastReceipt);
   const rpcUrl = parsed.rpcUrl ?? io.env.BASE_SEPOLIA_RPC_URL ?? io.env.RPC_URL;
   const blockers: string[] = [];
+  if (broadcastReceipt) validateBroadcastReceiptForConfirmation(broadcastReceipt, blockers);
   if (!txHash) blockers.push("transaction_hash_missing");
   if (!rpcUrl) blockers.push("rpc_url_missing");
 
@@ -124,6 +128,21 @@ export async function runPhase21SettlementConfirmCli(
     io.stderr(`Phase 21 settlement confirmation blocked: ${artifact.blockers.join(", ")}\n`);
   }
   return artifact;
+}
+
+function validateBroadcastReceiptForConfirmation(
+  receipt: Phase21SettlementBroadcastReceipt,
+  blockers: string[],
+): void {
+  if (receipt.schemaVersion !== "phase21.settlement_broadcast_receipt.v1") blockers.push("broadcast_receipt_schema_invalid");
+  if (receipt.authority !== "settlement_registry_transaction_execution") blockers.push("broadcast_receipt_authority_invalid");
+  if (receipt.canonicalAuthority !== false) blockers.push("broadcast_receipt_claims_canonical_authority");
+  if (receipt.reportHash !== computePhase21SettlementBroadcastReceiptHash(receipt)) {
+    blockers.push("broadcast_receipt_hash_mismatch");
+  }
+  if (receipt.status !== "submitted") blockers.push(`broadcast_receipt_not_submitted:${receipt.status}`);
+  if (receipt.executed !== true) blockers.push("broadcast_receipt_not_executed");
+  for (const blocker of receipt.blockers ?? []) blockers.push(`broadcast_receipt_blocked:${blocker}`);
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {

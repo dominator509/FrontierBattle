@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Receipt Hash Guard
+
+- Added deterministic `reportHash` evidence to `phase21.settlement_broadcast_receipt.v1` artifacts from `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`.
+- Extended `tools/settlement/phase21_settlement_confirm_cli_20260531.ts` so `npm run settlement:confirm -- --broadcast-receipt ...` verifies broadcast receipt schema, authority, report hash, submitted/executed status, and receipt blockers before polling RPC.
+- Extended Vitest plus Phase 21 static validation so tampered or blocked broadcast receipt JSON cannot reach confirmation polling.
+- Remaining evidence gap after this pass: this is local confirmation-input integrity only. Live Base Sepolia/mainnet confirmation evidence, deployed validator custody, hosted services, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Decision Hash Guard
 
 - Exported `computePhase21SettlementValidatorDecisionHash` from `tools/settlement/phase21_settlement_validator_service_20260531.ts` and wired `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts` to recompute the validator decision attestation before any `cast call` or `cast send`.
