@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Settlement Provenance Invariant Coverage
+
+- Tightened `chain/contracts/test/RegistryInvariant.t.sol` so settlement-backed title ownership changes now bind the stored settlement ID to the handler's recorded settlement model fields.
+- The composed `SettlementTitleIntegrationInvariantTest` now checks the settlement kind, session ID, validator, recorded timestamp, final-balance root, session-settled flag, and participant model for both the previous and new title owners before accepting the settlement-backed title transfer provenance.
+- Extended Phase 07/21 static validation so release checks require the cross-contract provenance markers alongside the existing settlement/title invariant coverage.
+- Remaining evidence gap: local cross-contract invariant/property coverage only; formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Title Timestamp Invariant Coverage
 
 - Expanded `chain/contracts/test/RegistryInvariant.t.sol` with `invariant_titleTimestampsRemainMonotonicAndModelBound` for the `TitleRegistryInvariantTest` harness.

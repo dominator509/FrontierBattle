@@ -2352,6 +2352,19 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             if (settlementId != bytes32(0) && handler.lastOwnershipChangeWasSettlement(titleId)) {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertEq(uint256(settlement.kind), uint256(CanonicalTypes.SettlementKind.TitleTransfer));
+                assertEq(uint256(settlement.kind), uint256(handler.expectedSettlementKind(settlementId)));
+                assertEq(settlement.sessionId, handler.expectedSessionId(settlementId));
+                assertEq(settlement.validator, handler.expectedSettlementValidator(settlementId));
+                assertEq(settlement.recordedAt, handler.expectedRecordedAt(settlementId));
+                assertEq(settlement.finalBalanceRoot, handler.expectedFinalBalanceRoot(settlementId));
+                assertTrue(handler.expectedSessionSettled(settlement.sessionId));
+                assertTrue(
+                    handler.expectedParticipant(
+                        settlementId,
+                        handler.titleLastSettlementPreviousOwner(titleId)
+                    )
+                );
+                assertTrue(handler.expectedParticipant(settlementId, title.owner));
                 assertTrue(
                     settlements.isSettlementParticipant(
                         settlementId,

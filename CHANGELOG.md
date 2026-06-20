@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Cross-Contract Settlement Provenance Invariant Coverage
+
+- Tightened the composed Foundry settlement/title invariant so settlement-backed title transfers preserve exact settlement model provenance.
+- Added Phase 07/21 static validation markers for settlement kind, session, validator, recorded-at, final-balance root, session-settled, and participant-model checks.
+- Preserved the external boundary: formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Title Timestamp Invariant Coverage
 
 - Expanded the Foundry `TitleRegistryInvariantTest` harness with timestamp monotonicity and handler-model checks for generated title records.
