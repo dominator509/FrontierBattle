@@ -708,6 +708,7 @@ export interface Phase21ContractAccessControlReviewReport {
   modifierCases: Phase21ContractAccessControlModifierCaseReport[];
   constructorCases: Phase21ContractAccessControlConstructorCaseReport[];
   duplicateMutationSurfaceWarnings: string[];
+  lowLevelCallMutationWarnings: string[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
   unreviewedModifierWarnings: string[];
@@ -860,6 +861,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
   const unguardedMutationWarnings: string[] = [];
   const unreviewedMutationWarnings: string[] = [];
   const unreviewedModifierWarnings: string[] = [];
+  const lowLevelCallMutationWarnings: string[] = [];
   const mutationSurfaceCounts = new Map<string, number>();
   const requiredMutationSurfaces = new Set(
     REQUIRED_ACCESS_CASES.map((item) => mutationSurfaceKey(item.sourcePath, item.functionName)),
@@ -879,6 +881,9 @@ export async function buildPhase21ContractAccessControlReviewReport(
       if (looksLikePureUtility(fn.functionName, fn.signature, fn.body, stateVariableNames)) continue;
       const surfaceKey = mutationSurfaceKey(sourcePath, fn.functionName);
       mutationSurfaceCounts.set(surfaceKey, (mutationSurfaceCounts.get(surfaceKey) ?? 0) + 1);
+      if (containsLowLevelCallOrDestruction(fn.body)) {
+        lowLevelCallMutationWarnings.push(surfaceKey);
+      }
       const isRequiredMutationSurface = requiredMutationSurfaces.has(surfaceKey);
       if (
         !isRequiredMutationSurface
@@ -920,6 +925,8 @@ export async function buildPhase21ContractAccessControlReviewReport(
   if (constructorCases.every((item) => item.status === "passed")) checks.push("all_required_constructor_guards_present");
   if (duplicateMutationSurfaceWarnings.length === 0) checks.push("no_duplicate_mutating_function_names_detected");
   else blockers.push("duplicate_mutation_surface_names_detected");
+  if (lowLevelCallMutationWarnings.length === 0) checks.push("no_low_level_calls_in_mutation_surfaces_detected");
+  else blockers.push("low_level_call_in_mutation_surface_detected");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
   if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
@@ -954,6 +961,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     modifierCases,
     constructorCases,
     duplicateMutationSurfaceWarnings,
+    lowLevelCallMutationWarnings,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
     unreviewedModifierWarnings,
@@ -1285,6 +1293,11 @@ function looksLikeInternalMutationHelper(body: string | undefined, stateVariable
     INTERNAL_STATE_WRITE_MARKERS.some((marker) => body.includes(marker))
     && /(?:[A-Za-z0-9_\])]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+)\s*(?:=|\+=|-=|\+\+|--)|delete\s+[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+|[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+\.push\s*\(/.test(body);
   return markerStateWriteDetected || stateVariableNames.some((name) => hasStateVariableWrite(body, name));
+}
+
+function containsLowLevelCallOrDestruction(body: string | undefined): boolean {
+  if (!body) return false;
+  return /(?:\.\s*(?:call|delegatecall|staticcall)\s*(?:\{|\()|\bselfdestruct\s*\()/.test(body);
 }
 
 function hasStateVariableWrite(body: string, name: string): boolean {

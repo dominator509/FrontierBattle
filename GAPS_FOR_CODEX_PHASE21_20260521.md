@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Low-Level Call Mutation Access-Review Completeness
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so mutating Solidity surfaces containing low-level `call`, `delegatecall`, `staticcall`, or `selfdestruct` markers are reported as `lowLevelCallMutationWarnings` and block local access-control readiness.
+- The local access-control review now prevents an otherwise reviewed and guarded mutation surface from smuggling a low-level value/execution handoff into a contract body without explicit audit review.
+- Added Vitest coverage proving a tampered `UniverseAccess.sol:setGuardian` body with `payable(newGuardian).call{value: 1}` blocks via `low_level_call_in_mutation_surface_detected`, and extended Phase 07/21 static validation so release checks require the low-level-call markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Overloaded Mutation Surface Access-Review Completeness
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so duplicate mutating function names in the same Solidity source are reported as `duplicateMutationSurfaceWarnings` and block local access-control readiness.

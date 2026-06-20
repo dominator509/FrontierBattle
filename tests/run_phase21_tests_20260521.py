@@ -1236,8 +1236,11 @@ for term in [
     'looksLikeInternalOrPrivate',
     'hasStateVariableWrite',
     'duplicateMutationSurfaceWarnings',
+    'lowLevelCallMutationWarnings',
     'no_duplicate_mutating_function_names_detected',
     'duplicate_mutation_surface_names_detected',
+    'no_low_level_calls_in_mutation_surfaces_detected',
+    'low_level_call_in_mutation_surface_detected',
     'nextSettlementOperator == address(0)',
     'owner == address(0)',
     'kind == CanonicalTypes.TitleKind.Unknown',
@@ -1273,6 +1276,8 @@ for term in [
     'setGuardian(address newGuardian, bytes32 reviewHash)',
     'UniverseAccess.sol:setGuardian',
     'duplicate_mutation_surface_names_detected',
+    'payable(newGuardian).call{value: 1}',
+    'low_level_call_in_mutation_surface_detected',
 ]:
     assert term in phase_scaffold_tests, f'phase scaffold missing internal mutation access-review term: {term}'
 

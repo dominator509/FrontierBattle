@@ -27033,6 +27033,35 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
+  it("blocks Phase 21 contract access-control review when a reviewed mutation surface performs a low-level call", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            "guardian = newGuardian;",
+            `(bool ok, ) = payable(newGuardian).call{value: 1}("");
+        if (!ok) revert EmptyHash();
+        guardian = newGuardian;`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toEqual([]);
+    expect(report.duplicateMutationSurfaceWarnings).toEqual([]);
+    expect(report.lowLevelCallMutationWarnings).toContain("UniverseAccess.sol:setGuardian");
+    expect(report.blockers).toContain("low_level_call_in_mutation_surface_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
   it("blocks Phase 21 contract access-control review when an allowed public write name appears on the wrong contract", async () => {
     const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
       readText: async (path) => {
