@@ -795,6 +795,13 @@ for term in [
     'signed_platform_exports',
     'audits_legal_privacy_platform_approvals',
     'rtk npm run settlement:broadcast',
+    'rtk npm run release:godot-promotion-pipeline',
+    '--manifest-trust-out',
+    '--platform-export-evidence-report-out',
+    '--godot-web-browser-matrix-out',
+    'rtk npm run release:godot-platform-promotion',
+    '--platform-export-evidence-report',
+    '--verification-bundle-report',
     'block if',
 ]:
     assert term in external_evidence_checklist, f'external evidence checklist missing term: {term}'
@@ -2647,6 +2654,14 @@ for term in [
     'computePhase21ProductionEvidenceReportHash',
     'cicd_evidence_gate_is_not_release_approval',
     'production_evidence_gate_is_not_release_approval',
+    'godot_web_evidence_bundle_present',
+    'web_browser_matrix_smoke_present',
+    'desktop_installer_smoke_evidence_present',
+    'mobile_store_readiness_evidence_present',
+    'manifest_trust_evidence_present',
+    'platform_export_evidence_bundle_present',
+    'platform_promotion_evidence_present',
+    'promotion_pipeline_evidence_present',
 ]:
     assert term in release_gate_checker_tool, f'Phase 20/21 release evidence checker missing self-hash term: {term}'
 

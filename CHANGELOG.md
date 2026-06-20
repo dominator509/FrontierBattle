@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Production Evidence Platform Chain Granularity
+
+- Extended the Phase 21 production evidence readiness model with separate checks for Godot Web evidence, browser matrix smoke, desktop installer smoke, mobile store readiness, manifest trust, platform export evidence, platform promotion evidence, and promotion pipeline evidence.
+- Updated the external evidence operator checklist to use the current `release:godot-promotion-pipeline` command and current `release:godot-platform-promotion` flags.
+- Added Vitest and Phase 20/21 static validation for the new production evidence blockers/checks and operator-command syntax.
+- Preserved the external boundary: real signed artifacts, device/browser/OS smoke, deployed services, audits, platform/legal/security/privacy approvals, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Manifest Trust Platform Evidence Binding
 
 - Required passed Phase 21 manifest-trust bundle reports inside Godot platform export evidence.

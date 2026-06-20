@@ -164,6 +164,14 @@ export type Phase21ProductionEvidenceInput = {
   signingSecretsManaged: boolean;
   signedArtifactsProduced: boolean;
   platformExportsExecuted: boolean;
+  godotWebEvidenceBundlePresent: boolean;
+  webBrowserMatrixSmokePresent: boolean;
+  desktopInstallerSmokeEvidencePresent: boolean;
+  mobileStoreReadinessEvidencePresent: boolean;
+  manifestTrustEvidencePresent: boolean;
+  platformExportEvidenceBundlePresent: boolean;
+  platformPromotionEvidencePresent: boolean;
+  promotionPipelineEvidencePresent: boolean;
   releaseApprovalsPresent: boolean;
   platformLegalSecurityPrivacyApprovalsPresent: boolean;
 };
@@ -195,6 +203,14 @@ const PHASE21_PRODUCTION_EVIDENCE_CODES: Record<keyof Phase21ProductionEvidenceI
   signingSecretsManaged: 'signing_secrets_managed',
   signedArtifactsProduced: 'signed_artifacts_produced',
   platformExportsExecuted: 'platform_exports_executed',
+  godotWebEvidenceBundlePresent: 'godot_web_evidence_bundle_present',
+  webBrowserMatrixSmokePresent: 'web_browser_matrix_smoke_present',
+  desktopInstallerSmokeEvidencePresent: 'desktop_installer_smoke_evidence_present',
+  mobileStoreReadinessEvidencePresent: 'mobile_store_readiness_evidence_present',
+  manifestTrustEvidencePresent: 'manifest_trust_evidence_present',
+  platformExportEvidenceBundlePresent: 'platform_export_evidence_bundle_present',
+  platformPromotionEvidencePresent: 'platform_promotion_evidence_present',
+  promotionPipelineEvidencePresent: 'promotion_pipeline_evidence_present',
   releaseApprovalsPresent: 'release_approvals_present',
   platformLegalSecurityPrivacyApprovalsPresent: 'platform_legal_security_privacy_approvals_present',
 };

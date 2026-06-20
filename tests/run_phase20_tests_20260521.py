@@ -111,6 +111,14 @@ for term in [
     'computePhase21ProductionEvidenceReportHash',
     'cicd_evidence_gate_is_not_release_approval',
     'production_evidence_gate_is_not_release_approval',
+    'godot_web_evidence_bundle_present',
+    'web_browser_matrix_smoke_present',
+    'desktop_installer_smoke_evidence_present',
+    'mobile_store_readiness_evidence_present',
+    'manifest_trust_evidence_present',
+    'platform_export_evidence_bundle_present',
+    'platform_promotion_evidence_present',
+    'promotion_pipeline_evidence_present',
 ]:
     assert term in gate_checker, f'Missing release evidence self-hash term: {term}'
 manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()

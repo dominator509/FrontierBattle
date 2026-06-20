@@ -8,6 +8,14 @@
 - Added Vitest coverage plus Phase 21 static validation for platform binding, CLI persistence, pipeline-generated manifest trust, and promotion hash preservation.
 - Remaining evidence gap: this closes local signed-manifest trust binding only; production trust roots, chain/deployed trust registration, external audits, signed/platform-approved artifacts, store/platform approvals, legal/privacy/security approval, and production release approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Production Evidence Platform Chain Granularity
+
+- Extended `tools/release/phase20_release_gate_checker_20260521.ts` so Phase 21 production evidence readiness now tracks the local Godot Web evidence bundle, browser matrix smoke, desktop installer smoke, mobile store readiness, manifest trust, platform export evidence, platform promotion evidence, and promotion pipeline evidence as separate required artifacts.
+- Updated `production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json` so the signed-platform-export checklist uses the current `release:godot-promotion-pipeline` command with Web smoke, browser matrix, desktop/mobile readiness, manifest trust, Web/platform evidence, public verification, and platform promotion outputs.
+- Updated the audits/approvals checklist command to use the current `release:godot-platform-promotion` flags, including `--platform-export-evidence-report` and `--verification-bundle-report`.
+- Added Vitest coverage plus Phase 20/21 static validation for the new production evidence blockers/checks and current operator command syntax.
+- Remaining evidence gap: this closes local production-evidence granularity and operator-command drift only; actual signed artifacts, real device/browser/OS smoke, deployed services, audits, legal/privacy/security approval, platform approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Mobile Store Readiness Evidence Binding
 
 - Added `tools/release/phase21_mobile_store_readiness_cli_20260620.ts` and `npm run release:mobile-store-readiness` so Android/iOS Godot exports can emit deterministic local store-readiness evidence.
