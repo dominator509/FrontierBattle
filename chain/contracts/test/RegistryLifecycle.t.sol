@@ -90,6 +90,9 @@ contract RegistryLifecycleTest is Test {
             keccak256("paused-root"), "ipfs://root", 1, 1, keccak256("salt")
         );
 
+        bytes32 titleId = _createTitle(ALICE, true, "paused-metadata");
+        CanonicalTypes.TitleRecord memory titleBeforePause = titles.getTitle(titleId);
+
         vm.prank(GUARDIAN);
         titles.setPaused(true);
         vm.expectRevert(UniverseAccess.Paused.selector);
@@ -102,6 +105,12 @@ contract RegistryLifecycleTest is Test {
             true,
             keccak256("salt")
         );
+
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        titles.setTitleRisk(titleId, true);
+        vm.expectRevert(UniverseAccess.Paused.selector);
+        titles.setTitleLocation(titleId, keccak256("paused-location"));
+        _assertTitleRecordUnchanged(titleBeforePause, titles.getTitle(titleId));
 
         vm.prank(GUARDIAN);
         proposals.setPaused(true);

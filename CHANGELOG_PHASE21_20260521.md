@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Title Metadata Pause Enforcement
+
+- Added `whenNotPaused` enforcement to `TitleRegistry.setTitleRisk` and `setTitleLocation`.
+- Expanded Foundry, access-control review, gas snapshot, and Phase 21 static validation coverage for paused title metadata writes.
+
 ## 2026-06-20 - Phase 21 Base Sepolia Post-Deploy Failure Reports
 
 - Made the Base Sepolia post-deploy checker convert failed `cast` observations into redacted, deterministic failed reports instead of raw thrown operator errors.

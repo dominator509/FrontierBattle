@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Title Metadata Pause Enforcement
+
+- Hardened `chain/contracts/src/TitleRegistry.sol` so governance-only title metadata writes (`setTitleRisk`, `setTitleLocation`) are blocked by the guardian/governance pause path.
+- Expanded `testGuardianPauseBlocksRegistryTitleAndProposalWrites` so paused title metadata writes revert and leave the title record unchanged, and refreshed affected Foundry gas snapshots.
+- Updated the Phase 21 access-control review matrix plus static validation so title risk/location metadata writes require both `onlyGovernance` and `whenNotPaused`.
+- Remaining evidence gap after this pass: this is local contract lifecycle/access-control hardening only. Formal external audit, governance/timelock review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Base Sepolia Post-Deploy Failure Reports
 
 - Hardened `tools/contracts/phase21_base_sepolia_post_deploy_check_20260531.ts` so failed `cast chain-id`, bytecode, authority, pause, or settlement-operator observations produce deterministic failed post-deploy reports instead of throwing raw operator errors.

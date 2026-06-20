@@ -231,14 +231,14 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     contractName: "TitleRegistry",
     sourcePath: "TitleRegistry.sol",
     functionName: "setTitleRisk",
-    expectedModifiers: ["onlyGovernance"],
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
     reviewCategory: "title_risk",
   },
   {
     contractName: "TitleRegistry",
     sourcePath: "TitleRegistry.sol",
     functionName: "setTitleLocation",
-    expectedModifiers: ["onlyGovernance"],
+    expectedModifiers: ["onlyGovernance", "whenNotPaused"],
     reviewCategory: "title_location",
   },
 ] as const;

@@ -120,14 +120,14 @@ contract TitleRegistry is UniverseAccess {
         emit TitleSettlementTransferred(titleId, previous, newOwner, settlementId);
     }
 
-    function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance {
+    function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {
         if (!titleExists[titleId]) revert TitleNotFound(titleId);
         titles[titleId].atRisk = atRisk;
         titles[titleId].updatedAt = uint64(block.timestamp);
         emit TitleRiskStatusChanged(titleId, atRisk);
     }
 
-    function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance {
+    function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {
         if (!titleExists[titleId]) revert TitleNotFound(titleId);
         titles[titleId].locationId = locationId;
         titles[titleId].updatedAt = uint64(block.timestamp);

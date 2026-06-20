@@ -45,7 +45,7 @@
       "budgetId": "guardian_pause_access_controls",
       "snapshotName": "RegistryLifecycleTest:testGuardianPauseBlocksRegistryTitleAndProposalWrites()",
       "category": "access_control",
-      "maxGas": 75000,
+      "maxGas": 300000,
       "productionBlocker": "formal_gas_review_required_before_mainnet"
     },
     {
