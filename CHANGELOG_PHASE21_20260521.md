@@ -10,6 +10,11 @@
 - Redacted successful and failed `forge verify-contract` output before source-verification report persistence.
 - Added Vitest and Phase 21 static validation proving failed verification reports preserve hashes without leaking API keys or raw verification URLs.
 
+## 2026-06-20 - Phase 21 Contract Deployment Evidence Report Hash Audit
+
+- Made the contract deployment evidence audit recompute post-deploy and source-verification report hashes before passing local Base Sepolia evidence.
+- Added Vitest and Phase 21 static validation for tampered downstream report rejection.
+
 ## 2026-06-20 - Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` output to settlement broadcast receipts and made `settlement:confirm --broadcast-receipt` reject tampered, blocked, non-submitted, or non-executed receipt artifacts before RPC polling.

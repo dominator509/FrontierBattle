@@ -5,8 +5,14 @@ import {
   computePhase21BaseSepoliaDeploymentArtifactHash,
   type Phase21BaseSepoliaDeploymentArtifact,
 } from "./phase21_base_sepolia_deployment_artifact_20260531";
-import type { Phase21BaseSepoliaPostDeployReport } from "./phase21_base_sepolia_post_deploy_check_20260531";
-import type { Phase21BaseSepoliaSourceVerificationReport } from "./phase21_base_sepolia_source_verification_cli_20260531";
+import {
+  computePhase21BaseSepoliaPostDeployReportHash,
+  type Phase21BaseSepoliaPostDeployReport,
+} from "./phase21_base_sepolia_post_deploy_check_20260531";
+import {
+  computePhase21BaseSepoliaSourceVerificationReportHash,
+  type Phase21BaseSepoliaSourceVerificationReport,
+} from "./phase21_base_sepolia_source_verification_cli_20260531";
 
 export interface Phase21ContractDeploymentEvidenceAuditInput {
   deploymentArtifact: Phase21BaseSepoliaDeploymentArtifact;
@@ -132,6 +138,16 @@ export function evaluatePhase21ContractDeploymentEvidenceAudit(
     checks.push("deployment_artifact_hash_verified");
   } else {
     blockers.push("deployment_artifact_hash_mismatch");
+  }
+  if (postDeploy.reportHash === computePhase21BaseSepoliaPostDeployReportHash(postDeploy)) {
+    checks.push("post_deploy_report_hash_verified");
+  } else {
+    blockers.push("post_deploy_report_hash_mismatch");
+  }
+  if (sourceVerification.reportHash === computePhase21BaseSepoliaSourceVerificationReportHash(sourceVerification)) {
+    checks.push("source_verification_report_hash_verified");
+  } else {
+    blockers.push("source_verification_report_hash_mismatch");
   }
 
   if (artifact.chainId === BASE_SEPOLIA_CHAIN_ID && postDeploy.chainId === BASE_SEPOLIA_CHAIN_ID && sourceVerification.chainId === BASE_SEPOLIA_CHAIN_ID) {

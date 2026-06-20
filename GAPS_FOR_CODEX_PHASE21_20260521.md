@@ -14,6 +14,13 @@
 - Extended Vitest plus Phase 21 static validation for failed source-verification redaction and report-hash stability.
 - Remaining evidence gap after this pass: this is local source-verification artifact safety only. Completed Base Sepolia explorer verification, real deployed contract evidence, formal audits, production key custody, and release approvals remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Contract Deployment Evidence Report Hash Audit
+
+- Hardened `tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607.ts` so Base Sepolia deployment evidence audits recompute and verify both post-deploy report hashes and source-verification report hashes before passing.
+- The audit now blocks stale or tampered downstream reports with `post_deploy_report_hash_mismatch` and `source_verification_report_hash_mismatch` instead of relying only on deployment-artifact hash binding.
+- Extended Vitest plus Phase 21 static validation for tampered report-hash rejection and successful report-hash verification markers.
+- Remaining evidence gap after this pass: this is local deployment-evidence integrity only. Real Base Sepolia execution, completed post-deploy/source-verification evidence, formal audits, production key custody, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` evidence to `phase21.settlement_broadcast_receipt.v1` artifacts from `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`.

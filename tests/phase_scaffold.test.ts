@@ -25915,6 +25915,8 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "deployment_artifact_hash_bound_to_reports",
         "deployment_artifact_hash_verified",
+        "post_deploy_report_hash_verified",
+        "source_verification_report_hash_verified",
         "all_contracts_source_verified",
         "all_contracts_observed_post_deploy",
         "reports_do_not_claim_canonical_authority",
@@ -25982,6 +25984,61 @@ export_path="../../../../build/exports/production/index.html"
     expect(audit.checks).not.toContain("deployment_artifact_hash_verified");
   });
 
+  it("blocks Phase 21 contract deployment evidence audits when post-deploy or source reports are tampered", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "3".repeat(64),
+      buildRef: "phase21-contract-evidence-audit-stale-report-hashes",
+      generatedAtIso: "2026-06-07T00:00:00.000Z",
+    });
+    const postDeploy = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://base-sepolia.example/rpc",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+    const sourceVerification = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async (_command, args) => ({ stdout: `Pass - Verified ${args[1]}\n`, stderr: "" }),
+    });
+
+    const audit = evaluatePhase21ContractDeploymentEvidenceAudit({
+      deploymentArtifact: artifact,
+      postDeployReport: {
+        ...postDeploy,
+        checks: [...postDeploy.checks, "tampered_post_deploy_claim"],
+      },
+      sourceVerificationReport: {
+        ...sourceVerification,
+        warnings: [...sourceVerification.warnings, "tampered_source_verification_claim"],
+      },
+    });
+
+    expect(audit.status).toBe("failed");
+    expect(audit.auditHash).toBeUndefined();
+    expect(audit.blockers).toContain("post_deploy_report_hash_mismatch");
+    expect(audit.blockers).toContain("source_verification_report_hash_mismatch");
+    expect(audit.checks).not.toContain("post_deploy_report_hash_verified");
+    expect(audit.checks).not.toContain("source_verification_report_hash_verified");
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
+  });
+
   it("blocks Phase 21 contract deployment evidence audits when report hashes or wiring drift", async () => {
     const deployment = buildReadyPhase21BaseSepoliaDeployment();
     const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
@@ -26044,6 +26101,7 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "deployment_artifact_hash_mismatch",
         "post_deploy_report_not_passed",
+        "source_verification_report_hash_mismatch",
         "SettlementRegistry:constructor_args_mismatch",
         "TitleRegistry:bytecode_not_observed",
       ]),
