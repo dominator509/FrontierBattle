@@ -26202,6 +26202,9 @@ export_path="../../../../build/exports/production/index.html"
       reviewedModifierCaseCount: 6,
       passedModifierCaseCount: 6,
       failedModifierCaseCount: 0,
+      reviewedConstructorCaseCount: 8,
+      passedConstructorCaseCount: 8,
+      failedConstructorCaseCount: 0,
       reviewedSourcePathCount: 10,
       expectedSourcePaths: [
         "CanonicalTypes.sol",
@@ -26247,10 +26250,12 @@ export_path="../../../../build/exports/production/index.html"
         "contract_access_control_matrix_loaded",
         "all_required_access_control_cases_evaluated",
         "all_required_access_control_modifier_cases_evaluated",
+        "all_required_access_control_constructor_cases_evaluated",
         "all_required_contract_sources_observed",
         "all_required_contract_sources_hashed",
         "all_required_access_modifiers_present",
         "all_required_modifier_guards_present",
+        "all_required_constructor_guards_present",
         "no_unexpected_contract_sources_detected",
         "no_unexpected_unguarded_mutation_surfaces_detected",
         "all_mutation_surfaces_explicitly_reviewed",
@@ -26329,6 +26334,41 @@ export_path="../../../../build/exports/production/index.html"
           checks: expect.arrayContaining([
             "modifier_body_guard_present:exists_proposalId",
             "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+      ]),
+    );
+    expect(report.constructorCases).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          reviewCategory: "bootstrap_authority_constructor",
+          expectedBodyGuards: [
+            "initialGovernance == address(0)",
+            "governance = initialGovernance",
+            "guardian = initialGuardian == address(0) ? initialGovernance : initialGuardian",
+          ],
+          checks: expect.arrayContaining([
+            "constructor_found",
+            "constructor_guard_present:initialGovernance_address_0",
+            "constructor_guard_present:governance_initialGovernance",
+            "constructor_guard_present:guardian_initialGuardian_address_0_initialGovernance_initialGuardian",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          reviewCategory: "title_registry_constructor_authority",
+          expectedBodyGuards: [
+            "UniverseAccess(initialGovernance, initialGuardian)",
+            "settlementOperator = initialSettlementOperator",
+            "if (initialSettlementOperator != address(0))",
+          ],
+          checks: expect.arrayContaining([
+            "constructor_guard_present:UniverseAccess_initialGovernance_initialGuardian",
+            "constructor_guard_present:settlementOperator_initialSettlementOperator",
+            "constructor_guard_present:if_initialSettlementOperator_!_address_0",
           ]),
           status: "passed",
         }),
@@ -27002,6 +27042,26 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.failedModifierCaseCount).toBe(0);
     expect(report.unreviewedModifierWarnings).toContain("UniverseAccess.sol:onlyEmergencyCouncil");
     expect(report.blockers).toContain("unexpected_unreviewed_modifier_surfaces_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when constructor authority guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("        if (initialGovernance == address(0)) revert ZeroAddress();\n", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(1);
+    expect(report.blockers).toContain("UniverseAccess.constructor:constructor_guard_missing:initialGovernance_address_0");
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Constructor Authority Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect constructor authority initialization as first-class review cases.
+- Added constructor case counts, constructor guard checks, and Vitest drift coverage proving a missing bootstrap governance zero-address guard blocks readiness.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Internal Scalar State-Write Access-Review Completeness
 
 - Hardened the Phase 21 contract access-control review to derive top-level Solidity state variables from each reviewed source file.

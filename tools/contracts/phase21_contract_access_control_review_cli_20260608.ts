@@ -34,6 +34,13 @@ interface RequiredModifierCase {
   reviewCategory: string;
 }
 
+interface RequiredConstructorCase {
+  contractName: string;
+  sourcePath: string;
+  expectedBodyGuards: readonly string[];
+  reviewCategory: string;
+}
+
 const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
   {
     contractName: "UniverseRegistry",
@@ -539,6 +546,65 @@ const REQUIRED_MODIFIER_CASES: readonly RequiredModifierCase[] = [
   },
 ] as const;
 
+const REQUIRED_CONSTRUCTOR_CASES: readonly RequiredConstructorCase[] = [
+  {
+    contractName: "UniverseAccess",
+    sourcePath: "UniverseAccess.sol",
+    expectedBodyGuards: [
+      "initialGovernance == address(0)",
+      "governance = initialGovernance",
+      "guardian = initialGuardian == address(0) ? initialGovernance : initialGuardian",
+    ],
+    reviewCategory: "bootstrap_authority_constructor",
+  },
+  {
+    contractName: "CanonManifestRegistry",
+    sourcePath: "CanonManifestRegistry.sol",
+    expectedBodyGuards: ["UniverseAccess(initialGovernance, initialGuardian)"],
+    reviewCategory: "canon_registry_constructor_authority",
+  },
+  {
+    contractName: "DefinitionRegistry",
+    sourcePath: "DefinitionRegistry.sol",
+    expectedBodyGuards: ["CanonManifestRegistry(initialGovernance, initialGuardian)"],
+    reviewCategory: "definition_registry_constructor_authority",
+  },
+  {
+    contractName: "GovernanceProposalRegistry",
+    sourcePath: "GovernanceProposalRegistry.sol",
+    expectedBodyGuards: ["UniverseAccess(initialGovernance, initialGuardian)"],
+    reviewCategory: "governance_proposal_constructor_authority",
+  },
+  {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    expectedBodyGuards: ["UniverseAccess(initialGovernance, initialGuardian)"],
+    reviewCategory: "phase13_governance_constructor_authority",
+  },
+  {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    expectedBodyGuards: ["UniverseAccess(initialGovernance, initialGuardian)"],
+    reviewCategory: "settlement_registry_constructor_authority",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
+    expectedBodyGuards: [
+      "UniverseAccess(initialGovernance, initialGuardian)",
+      "settlementOperator = initialSettlementOperator",
+      "if (initialSettlementOperator != address(0))",
+    ],
+    reviewCategory: "title_registry_constructor_authority",
+  },
+  {
+    contractName: "UniverseRegistry",
+    sourcePath: "UniverseRegistry.sol",
+    expectedBodyGuards: ["CanonManifestRegistry(initialGovernance, initialGuardian)"],
+    reviewCategory: "universe_registry_constructor_authority",
+  },
+] as const;
+
 const ALLOWED_UNPRIVILEGED_WRITE_SURFACES = new Set([
   "GovernanceProposalRegistry.sol:createProposal",
   "GovernanceProposalRegistry.sol:castSignalVote",
@@ -605,6 +671,17 @@ export interface Phase21ContractAccessControlModifierCaseReport {
   modifierCaseHash: string;
 }
 
+export interface Phase21ContractAccessControlConstructorCaseReport {
+  contractName: string;
+  sourcePath: string;
+  reviewCategory: string;
+  expectedBodyGuards: string[];
+  status: "passed" | "failed";
+  checks: string[];
+  blockers: string[];
+  constructorCaseHash: string;
+}
+
 export interface Phase21ContractAccessControlReviewReport {
   schemaVersion: "phase21.contract_access_control_review.v1";
   authority: "non_canonical_contract_access_control_review";
@@ -620,12 +697,16 @@ export interface Phase21ContractAccessControlReviewReport {
   reviewedModifierCaseCount: number;
   passedModifierCaseCount: number;
   failedModifierCaseCount: number;
+  reviewedConstructorCaseCount: number;
+  passedConstructorCaseCount: number;
+  failedConstructorCaseCount: number;
   reviewedSourcePathCount: number;
   expectedSourcePaths: string[];
   observedSourcePaths: string[];
   sourceFileHashes: Record<string, string>;
   cases: Phase21ContractAccessControlCaseReport[];
   modifierCases: Phase21ContractAccessControlModifierCaseReport[];
+  constructorCases: Phase21ContractAccessControlConstructorCaseReport[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
   unreviewedModifierWarnings: string[];
@@ -756,6 +837,25 @@ export async function buildPhase21ContractAccessControlReviewReport(
     }
   }
 
+  const constructorCases: Phase21ContractAccessControlConstructorCaseReport[] = [];
+  for (const item of REQUIRED_CONSTRUCTOR_CASES) {
+    try {
+      const source = await readSource(item.sourcePath);
+      constructorCases.push(evaluateConstructorCase(item, source));
+    } catch (error) {
+      const failed = {
+        contractName: item.contractName,
+        sourcePath: item.sourcePath,
+        reviewCategory: item.reviewCategory,
+        expectedBodyGuards: [...item.expectedBodyGuards],
+        status: "failed" as const,
+        checks: [],
+        blockers: [`source_read_failed:${messageFromError(error)}`],
+      };
+      constructorCases.push({ ...failed, constructorCaseHash: stableHash(failed) });
+    }
+  }
+
   const unguardedMutationWarnings: string[] = [];
   const unreviewedMutationWarnings: string[] = [];
   const unreviewedModifierWarnings: string[] = [];
@@ -795,10 +895,15 @@ export async function buildPhase21ContractAccessControlReviewReport(
   blockers.push(
     ...modifierCases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.${item.modifierName}:${blocker}`)),
   );
+  blockers.push(
+    ...constructorCases.flatMap((item) => item.blockers.map((blocker) => `${item.contractName}.constructor:${blocker}`)),
+  );
   if (cases.length !== REQUIRED_ACCESS_CASES.length) blockers.push("access_control_case_count_mismatch");
   else checks.push("all_required_access_control_cases_evaluated");
   if (modifierCases.length !== REQUIRED_MODIFIER_CASES.length) blockers.push("access_control_modifier_case_count_mismatch");
   else checks.push("all_required_access_control_modifier_cases_evaluated");
+  if (constructorCases.length !== REQUIRED_CONSTRUCTOR_CASES.length) blockers.push("access_control_constructor_case_count_mismatch");
+  else checks.push("all_required_access_control_constructor_cases_evaluated");
   if (missingSourcePathWarnings.length === 0) checks.push("all_required_contract_sources_observed");
   else blockers.push("required_contract_sources_missing");
   if (unexpectedSourcePathWarnings.length === 0) checks.push("no_unexpected_contract_sources_detected");
@@ -806,6 +911,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
   if (Object.keys(sourceFileHashes).length === REQUIRED_CONTRACT_SOURCE_PATHS.length) checks.push("all_required_contract_sources_hashed");
   if (cases.every((item) => item.status === "passed")) checks.push("all_required_access_modifiers_present");
   if (modifierCases.every((item) => item.status === "passed")) checks.push("all_required_modifier_guards_present");
+  if (constructorCases.every((item) => item.status === "passed")) checks.push("all_required_constructor_guards_present");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
   if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
@@ -829,12 +935,16 @@ export async function buildPhase21ContractAccessControlReviewReport(
     reviewedModifierCaseCount: modifierCases.length,
     passedModifierCaseCount: modifierCases.filter((item) => item.status === "passed").length,
     failedModifierCaseCount: modifierCases.filter((item) => item.status === "failed").length,
+    reviewedConstructorCaseCount: constructorCases.length,
+    passedConstructorCaseCount: constructorCases.filter((item) => item.status === "passed").length,
+    failedConstructorCaseCount: constructorCases.filter((item) => item.status === "failed").length,
     reviewedSourcePathCount: Object.keys(sourceFileHashes).length,
     expectedSourcePaths,
     observedSourcePaths,
     sourceFileHashes,
     cases,
     modifierCases,
+    constructorCases,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
     unreviewedModifierWarnings,
@@ -957,6 +1067,33 @@ function evaluateModifierCase(
   return { ...base, modifierCaseHash: stableHash(base) };
 }
 
+function evaluateConstructorCase(
+  item: RequiredConstructorCase,
+  source: string,
+): Phase21ContractAccessControlConstructorCaseReport {
+  const blockers: string[] = [];
+  const checks: string[] = [];
+  const constructorSource = findConstructorSource(source);
+
+  if (!constructorSource) blockers.push("constructor_missing");
+  else checks.push("constructor_found");
+  for (const expectedGuard of item.expectedBodyGuards) {
+    if (constructorSource?.includes(expectedGuard)) checks.push(`constructor_guard_present:${normalizeGuardLabel(expectedGuard)}`);
+    else blockers.push(`constructor_guard_missing:${normalizeGuardLabel(expectedGuard)}`);
+  }
+
+  const base = {
+    contractName: item.contractName,
+    sourcePath: item.sourcePath,
+    reviewCategory: item.reviewCategory,
+    expectedBodyGuards: [...item.expectedBodyGuards],
+    status: blockers.length === 0 ? ("passed" as const) : ("failed" as const),
+    checks,
+    blockers,
+  };
+  return { ...base, constructorCaseHash: stableHash(base) };
+}
+
 function normalizeGuardLabel(value: string): string {
   return value.replace(/[^a-zA-Z0-9_!]+/g, "_").replace(/^_+|_+$/g, "");
 }
@@ -977,6 +1114,20 @@ function findFunctionSignature(source: string, functionName: string): string | u
 function findModifierSignature(source: string, modifierName: string): string | undefined {
   const pattern = new RegExp(`modifier\\s+${escapeRegex(modifierName)}\\s*(?:\\([^)]*\\))?\\s*\\{`, "m");
   return source.match(pattern)?.[0];
+}
+
+function findConstructorSource(source: string): string | undefined {
+  const start = source.search(/\bconstructor\s*\(/);
+  if (start < 0) return undefined;
+  const bodyStart = source.indexOf("{", start);
+  if (bodyStart < 0) return undefined;
+  let depth = 0;
+  for (let index = bodyStart; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") depth -= 1;
+    if (depth === 0) return source.slice(start, index + 1);
+  }
+  return undefined;
 }
 
 function extractFunctionSignatures(source: string): Array<{
