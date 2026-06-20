@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Existence Modifier Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect the Phase 13 `onlyExisting` modifier body.
+- Required the `exists[proposalId]` guard and modifier continuation, with Vitest drift coverage proving weakened proposal-existence modifier bodies block local access-control readiness.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production governance key custody, deployed governance proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Contract Source Inventory Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review with an explicit expected Solidity source inventory.

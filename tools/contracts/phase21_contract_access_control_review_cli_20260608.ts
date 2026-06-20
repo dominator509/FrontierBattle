@@ -530,6 +530,13 @@ const REQUIRED_MODIFIER_CASES: readonly RequiredModifierCase[] = [
     expectedBodyGuards: ["msg.sender != governance && msg.sender != settlementOperator"],
     reviewCategory: "title_settlement_operator_or_governance_modifier",
   },
+  {
+    contractName: "Phase13GovernanceProposalRegistry_20260521",
+    sourcePath: "Phase13GovernanceProposalRegistry_20260521.sol",
+    modifierName: "onlyExisting",
+    expectedBodyGuards: ["exists[proposalId]"],
+    reviewCategory: "phase13_existing_proposal_modifier",
+  },
 ] as const;
 
 const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "submitProposal", "transferTitle"]);

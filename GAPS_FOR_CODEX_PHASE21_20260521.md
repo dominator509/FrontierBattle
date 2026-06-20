@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Existence Modifier Access-Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `Phase13GovernanceProposalRegistry_20260521.onlyExisting` is now a first-class reviewed modifier body.
+- The local access-control review now requires the `exists[proposalId]` proposal-presence guard and modifier continuation before Phase 13 governance evidence/status surfaces can be treated as locally reviewed.
+- Added Vitest coverage proving the review blocks if the proposal-existence modifier guard drifts, and extended Phase 07/21 static validation so release checks require the `onlyExisting` modifier markers.
+- Remaining evidence gap: local Solidity source-review coverage only; formal external audit, audited Governor/Timelock design review, production governance key custody, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Contract Source Inventory Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so the local access-control review now carries an explicit expected Solidity source inventory.

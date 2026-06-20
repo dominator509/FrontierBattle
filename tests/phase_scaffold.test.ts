@@ -26199,8 +26199,8 @@ export_path="../../../../build/exports/production/index.html"
       reviewedCaseCount: 40,
       passedCaseCount: 40,
       failedCaseCount: 0,
-      reviewedModifierCaseCount: 5,
-      passedModifierCaseCount: 5,
+      reviewedModifierCaseCount: 6,
+      passedModifierCaseCount: 6,
       failedModifierCaseCount: 0,
       reviewedSourcePathCount: 10,
       expectedSourcePaths: [
@@ -26316,6 +26316,16 @@ export_path="../../../../build/exports/production/index.html"
           expectedBodyGuards: ["msg.sender != governance && msg.sender != settlementOperator"],
           checks: expect.arrayContaining([
             "modifier_body_guard_present:msg_sender_!_governance_msg_sender_!_settlementOperator",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          modifierName: "onlyExisting",
+          expectedBodyGuards: ["exists[proposalId]"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:exists_proposalId",
             "modifier_continuation_present",
           ]),
           status: "passed",
@@ -27171,6 +27181,9 @@ export_path="../../../../build/exports/production/index.html"
             "if (msg.sender != settlementOperator) {",
           );
         }
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text.replace('        require(exists[proposalId], "PHASE13_PROPOSAL_NOT_FOUND");', "");
+        }
         return text;
       },
     });
@@ -27178,12 +27191,13 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.reviewHash).toBeUndefined();
     expect(report.failedCaseCount).toBe(0);
-    expect(report.failedModifierCaseCount).toBe(3);
+    expect(report.failedModifierCaseCount).toBe(4);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "UniverseAccess.onlyGovernance:modifier_body_guard_missing:msg_sender_!_governance",
         "SettlementRegistry.onlyValidatorOrGovernance:modifier_body_guard_missing:actualValidator_!_governance_!validators_actualValidator",
         "TitleRegistry.onlySettlementOperatorOrGovernance:modifier_body_guard_missing:msg_sender_!_governance_msg_sender_!_settlementOperator",
+        "Phase13GovernanceProposalRegistry_20260521.onlyExisting:modifier_body_guard_missing:exists_proposalId",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
