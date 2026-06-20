@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 appeal event emission, preserved failed consensus and appeal evidence, appeal-open timestamp preservation, no timelock/activation side effects, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new appeal event/state property markers.
+
 ## 2026-06-20 - Phase 13 Voting Rejection Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 voting rejection event emission, persisted failed consensus/voter evidence, voting-window preservation, deterministic appeal-window opening, no timelock/activation side effects, and lifecycle record-hash transition.

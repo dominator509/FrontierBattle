@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 appeal emits `ProposalStatusChanged` from `Rejected` to `Appealed` after the appeal delay and recorded appeal evidence, preserves content-package, voter-root, delegation-root, failed tally, and appeal evidence hashes, leaves timelock and activation-readiness unset, preserves the appeal-open timestamp, and changes the lifecycle record hash through the explicit appeal transition.
+- Extended Phase 13 and Phase 21 static validation so release checks require the appeal event/state property test, appeal marker, failed-tally marker, appealed-reason marker, appeal-open preservation assertion, and lifecycle record-hash transition assertion.
+- Remaining evidence gap after this pass: this is local bootstrap appeal property coverage only. Real appeal-board policy, reviewer/voter identity proofing, anti-Sybil policy, eligible-weight calculation, mature Governor/Timelock design, production governance key custody, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Voting Rejection Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 failed-vote rejection emits `ProposalStatusChanged` from `Voting` to `Rejected` after failed consensus evidence, preserves voting-window, content-package, voter-root, delegation-root, and failed tally-weight evidence, leaves timelock and activation-readiness unset, opens the appeal window deterministically, and changes the lifecycle record hash through the explicit rejection transition.
