@@ -15,6 +15,11 @@
 - Made the contract deployment evidence audit recompute post-deploy and source-verification report hashes before passing local Base Sepolia evidence.
 - Added Vitest and Phase 21 static validation for tampered downstream report rejection.
 
+## 2026-06-20 - Phase 21 Title Transfer Access-Control Review Coverage
+
+- Added `TitleRegistry.transferTitle` as an explicit Phase 21 contract access-control review case.
+- Added guard checks for pause, owner-only transfer, nonzero recipient, and transferable-title enforcement.
+
 ## 2026-06-20 - Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` output to settlement broadcast receipts and made `settlement:confirm --broadcast-receipt` reject tampered, blocked, non-submitted, or non-executed receipt artifacts before RPC polling.

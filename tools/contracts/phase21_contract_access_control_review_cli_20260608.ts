@@ -9,6 +9,7 @@ interface RequiredAccessCase {
   functionName: string;
   expectedModifiers: readonly string[];
   expectedDelegatedGuard?: string;
+  expectedBodyGuards?: readonly string[];
   reviewCategory: string;
 }
 
@@ -221,6 +222,14 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
   {
     contractName: "TitleRegistry",
     sourcePath: "TitleRegistry.sol",
+    functionName: "transferTitle",
+    expectedModifiers: ["whenNotPaused"],
+    expectedBodyGuards: ["newOwner == address(0)", "msg.sender != title.owner", "!title.transferable"],
+    reviewCategory: "title_owner_transfer",
+  },
+  {
+    contractName: "TitleRegistry",
+    sourcePath: "TitleRegistry.sol",
     functionName: "setTitleRisk",
     expectedModifiers: ["onlyGovernance"],
     reviewCategory: "title_risk",
@@ -249,6 +258,7 @@ export interface Phase21ContractAccessControlCaseReport {
   reviewCategory: string;
   expectedModifiers: string[];
   expectedDelegatedGuard?: string;
+  expectedBodyGuards?: string[];
   observedModifiers: string[];
   status: "passed" | "failed";
   checks: string[];
@@ -353,6 +363,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
         reviewCategory: item.reviewCategory,
         expectedModifiers: [...item.expectedModifiers],
         expectedDelegatedGuard: item.expectedDelegatedGuard,
+        expectedBodyGuards: item.expectedBodyGuards ? [...item.expectedBodyGuards] : undefined,
         observedModifiers: [],
         status: "failed" as const,
         checks: [],
@@ -445,6 +456,10 @@ function evaluateAccessCase(
     if (body?.includes(`${item.expectedDelegatedGuard}(`)) checks.push(`delegated_guard_call_present:${item.expectedDelegatedGuard}`);
     else blockers.push(`delegated_guard_call_missing:${item.expectedDelegatedGuard}`);
   }
+  for (const expectedGuard of item.expectedBodyGuards ?? []) {
+    if (body?.includes(expectedGuard)) checks.push(`body_guard_present:${normalizeGuardLabel(expectedGuard)}`);
+    else blockers.push(`body_guard_missing:${normalizeGuardLabel(expectedGuard)}`);
+  }
   if (observedModifiers.some((modifier) => modifier.startsWith("only"))) checks.push("privileged_modifier_observed");
   if (observedModifiers.includes("whenNotPaused")) checks.push("pause_guard_observed");
 
@@ -455,12 +470,17 @@ function evaluateAccessCase(
     reviewCategory: item.reviewCategory,
     expectedModifiers: [...item.expectedModifiers],
     expectedDelegatedGuard: item.expectedDelegatedGuard,
+    expectedBodyGuards: item.expectedBodyGuards ? [...item.expectedBodyGuards] : undefined,
     observedModifiers,
     status: blockers.length === 0 ? ("passed" as const) : ("failed" as const),
     checks,
     blockers,
   };
   return { ...base, caseHash: stableHash(base) };
+}
+
+function normalizeGuardLabel(value: string): string {
+  return value.replace(/[^a-zA-Z0-9_!]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
 function findFunctionSignature(source: string, functionName: string): string | undefined {

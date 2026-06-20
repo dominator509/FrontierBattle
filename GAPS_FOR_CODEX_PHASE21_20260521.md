@@ -21,6 +21,13 @@
 - Extended Vitest plus Phase 21 static validation for tampered report-hash rejection and successful report-hash verification markers.
 - Remaining evidence gap after this pass: this is local deployment-evidence integrity only. Real Base Sepolia execution, completed post-deploy/source-verification evidence, formal audits, production key custody, and release approvals remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Title Transfer Access-Control Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `TitleRegistry.transferTitle` is a first-class required access-control case instead of only an allowlisted unprivileged write.
+- The local review now checks the owner-transfer path for `whenNotPaused`, nonzero recipient, owner-only caller guard, and transferable-title guard, blocking if those body guards drift.
+- Extended Vitest plus Phase 21 static validation for title-owner transfer guard coverage and tampered owner-guard rejection.
+- Remaining evidence gap after this pass: this is local Solidity source access-control review coverage only. Formal external audit, governance/timelock review, production key custody, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` evidence to `phase21.settlement_broadcast_receipt.v1` artifacts from `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`.

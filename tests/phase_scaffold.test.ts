@@ -26196,8 +26196,8 @@ export_path="../../../../build/exports/production/index.html"
       auditAuthority: false,
       releaseApprovalAuthority: false,
       status: "ready_for_external_access_control_review",
-      reviewedCaseCount: 30,
-      passedCaseCount: 30,
+      reviewedCaseCount: 31,
+      passedCaseCount: 31,
       failedCaseCount: 0,
       unguardedMutationWarnings: [],
       blockers: [],
@@ -26239,6 +26239,19 @@ export_path="../../../../build/exports/production/index.html"
           functionName: "settleTitleTransfer",
           expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
           observedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "transferTitle",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: ["newOwner == address(0)", "msg.sender != title.owner", "!title.transferable"],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:newOwner_address_0",
+            "body_guard_present:msg_sender_!_title_owner",
+            "body_guard_present:!title_transferable",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26295,6 +26308,24 @@ export_path="../../../../build/exports/production/index.html"
       ]),
     );
     expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:setValidator");
+  });
+
+  it("blocks Phase 21 contract access-control review when owner title transfer loses body guards", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text.replace("if (msg.sender != title.owner) revert NotTitleOwner(titleId, msg.sender);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toContain("TitleRegistry.transferTitle:body_guard_missing:msg_sender_!_title_owner");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
   it("runs the Phase 21 contract access-control review CLI with persisted report output", async () => {
