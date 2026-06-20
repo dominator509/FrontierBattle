@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Validation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 validation event emission, submitted evidence preservation, unset voting/timelock/review/consensus/activation/appeal state, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new validation event/state property markers.
+- Preserved the external boundary: production validator identity, validation policy, legal/moderation approval, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Appeal Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 appeal event emission, preserved failed consensus and appeal evidence, appeal-open timestamp preservation, no timelock/activation side effects, and lifecycle record-hash transition.
