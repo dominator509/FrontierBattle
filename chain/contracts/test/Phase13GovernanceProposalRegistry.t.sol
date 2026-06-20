@@ -1428,6 +1428,116 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
     }
 
+    function testFuzzInvalidConsensusTallyDoesNotMutateTallyState(uint8 invalidTallySeed) public {
+        bytes32 proposalId = _submitProposal("consensus-tally-atomicity");
+        _advanceToVoting(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        uint8 invalidTallyKind = uint8(bound(uint256(invalidTallySeed), 0, 8));
+
+        if (invalidTallyKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordConsensusTally(
+                proposalId, 100, 60, 30, 10, keccak256("atomic-unauthorized-consensus-tally")
+            );
+        } else if (invalidTallyKind == 1) {
+            bytes32 submittedProposalId = _submitProposal("consensus-tally-atomic-wrong-status");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus
+                    .selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordConsensusTally(
+                submittedProposalId, 100, 60, 30, 10, keccak256("atomic-wrong-status-tally")
+            );
+            _assertConsensusTallyUnset(submittedProposalId);
+        } else if (invalidTallyKind == 2) {
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector
+            );
+            registry.recordConsensusTally(proposalId, 100, 60, 30, 10, bytes32(0));
+        } else if (invalidTallyKind == 3) {
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusTallyBeforeVotingClosed
+                    .selector,
+                    uint64(block.timestamp),
+                    votingEndsAt
+                )
+            );
+            registry.recordConsensusTally(
+                proposalId, 100, 60, 30, 10, keccak256("atomic-early-consensus-tally")
+            );
+        } else if (invalidTallyKind == 4) {
+            vm.warp(votingEndsAt);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusVoterEvidenceNotRecorded
+                .selector
+            );
+            registry.recordConsensusTally(
+                proposalId, 100, 60, 30, 10, keccak256("atomic-missing-voter-evidence-tally")
+            );
+        } else {
+            vm.warp(votingEndsAt);
+            _recordConsensusVoterEvidence(proposalId, "atomic-invalid-consensus-tally-voters");
+            if (invalidTallyKind == 5) {
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector
+                );
+                registry.recordConsensusTally(
+                    proposalId, 0, 0, 0, 0, keccak256("atomic-zero-eligible-tally")
+                );
+            } else if (invalidTallyKind == 6) {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible
+                            .selector,
+                        uint256(101),
+                        uint256(100)
+                    )
+                );
+                registry.recordConsensusTally(
+                    proposalId, 100, 60, 30, 11, keccak256("atomic-over-participation-tally")
+                );
+            } else if (invalidTallyKind == 7) {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationBelowQuorum
+                            .selector,
+                        uint256(9),
+                        uint256(10)
+                    )
+                );
+                registry.recordConsensusTally(
+                    proposalId, 100, 5, 4, 0, keccak256("atomic-below-quorum-tally")
+                );
+            } else {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusApprovalBelowThreshold
+                        .selector,
+                        uint256(59),
+                        uint256(100),
+                        uint256(60)
+                    )
+                );
+                registry.recordConsensusTally(
+                    proposalId, 100, 59, 41, 0, keccak256("atomic-below-threshold-tally")
+                );
+            }
+        }
+
+        _assertConsensusTallyUnset(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
+    }
+
     function testFuzzPhase13ConsensusTallyIsSingleAssignment() public {
         bytes32 proposalId = _submitProposal("single-assignment-consensus-tally");
         _advanceToVoting(proposalId);
@@ -1556,6 +1666,79 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         registry.recordConsensusTally(
             proposalId, 100, 60, 30, 10, keccak256("passed-after-failed-tally")
         );
+    }
+
+    function testFuzzInvalidConsensusRejectionTallyDoesNotMutateTallyState(uint8 invalidTallySeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("failed-consensus-tally-atomicity");
+        _advanceToVoting(proposalId);
+        _warpToVotingClose(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus beforeStatus, uint64 beforeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        uint8 invalidTallyKind = uint8(bound(uint256(invalidTallySeed), 0, 5));
+
+        if (invalidTallyKind == 0) {
+            vm.prank(ALICE);
+            vm.expectRevert(UniverseAccess.NotGovernance.selector);
+            registry.recordConsensusRejectionTally(
+                proposalId, 100, 59, 41, 0, keccak256("atomic-unauthorized-failed-consensus-tally")
+            );
+        } else if (invalidTallyKind == 1) {
+            bytes32 submittedProposalId = _submitProposal("failed-tally-atomic-wrong-status");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.ProposalNotVotingForConsensus
+                    .selector,
+                    Phase13GovernanceTypes_20260521.ProposalStatus.Submitted
+                )
+            );
+            registry.recordConsensusRejectionTally(
+                submittedProposalId, 100, 59, 41, 0, keccak256("atomic-failed-tally-wrong-status")
+            );
+            _assertConsensusTallyUnset(submittedProposalId);
+        } else if (invalidTallyKind == 2) {
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyConsensusTallyHash.selector
+            );
+            registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, bytes32(0));
+        } else {
+            _recordConsensusVoterEvidence(proposalId, "atomic-invalid-failed-tally-voters");
+            if (invalidTallyKind == 3) {
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusEligibleWeightZero.selector
+                );
+                registry.recordConsensusRejectionTally(
+                    proposalId, 0, 0, 0, 0, keccak256("atomic-failed-zero-eligible")
+                );
+            } else if (invalidTallyKind == 4) {
+                vm.expectRevert(
+                    abi.encodeWithSelector(
+                        Phase13GovernanceProposalRegistry_20260521.ConsensusParticipationExceedsEligible
+                            .selector,
+                        uint256(101),
+                        uint256(100)
+                    )
+                );
+                registry.recordConsensusRejectionTally(
+                    proposalId, 100, 59, 41, 1, keccak256("atomic-failed-over-participation")
+                );
+            } else {
+                vm.expectRevert(
+                    Phase13GovernanceProposalRegistry_20260521.ConsensusTallyPassesApprovalThreshold
+                        .selector
+                );
+                registry.recordConsensusRejectionTally(
+                    proposalId, 100, 60, 30, 10, keccak256("atomic-failed-passing-tally")
+                );
+            }
+        }
+
+        _assertConsensusTallyUnset(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus afterStatus, uint64 afterTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(afterStatus), uint256(beforeStatus));
+        assertEq(afterTimelockEndsAt, beforeTimelockEndsAt);
     }
 
     function testFuzzPhase13ConsensusRequiresRecordedVoterEvidence(uint8 emptyEvidenceSeed) public {
@@ -2948,6 +3131,16 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         )
     {
         (,, status,,,,,,,, votingStartsAt, votingEndsAt,,) = registry.proposals(proposalId);
+    }
+
+    function _assertConsensusTallyUnset(bytes32 proposalId) internal view {
+        assertEq(registry.proposalConsensusTallyHash(proposalId), bytes32(0));
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 0);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
     }
 
     function _supersedes(bytes32 proposalId) internal view returns (bytes32 supersedesProposalId) {

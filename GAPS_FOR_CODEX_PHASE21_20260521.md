@@ -6,6 +6,12 @@
 - Extended Phase 13 and Phase 21 static validation so release checks require the new timelock/activation atomicity tests and before/after lifecycle assertions.
 - Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, audited Governor/Timelock design review, production key custody, deployed governance proof, and mainnet approval remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Consensus Tally Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid Phase 13 passing and failing consensus tally attempts do not persist tally hashes, eligible/participation/yes/no/abstain weights, tally-passed flags, proposal status, or timelock fields.
+- Extended Phase 13 and Phase 21 static validation so release checks require the new consensus tally atomicity tests and unset-tally assertions.
+- Remaining evidence gap after this pass: this is local scaffold governance property coverage only. Formal external audit, audited Governor/Timelock design review, production voter identity/weight proof, deployed governance proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Evidence Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid Phase 13 appeal evidence, review attestation, and activation-readiness attempts do not mutate recorded evidence flags, content/evidence hashes, review counters, or lifecycle/timelock state.
