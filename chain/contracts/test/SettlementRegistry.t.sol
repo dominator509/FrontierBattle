@@ -491,7 +491,7 @@ contract SettlementRegistryTest is Test {
         badInput.sessionId =
             keccak256(abi.encode("atomic-invalid-input-session", startingCredit, attemptedCredit, invalidInputKind));
 
-        uint8 invalidKind = uint8(bound(uint256(invalidInputKind), 0, 10));
+        uint8 invalidKind = uint8(bound(uint256(invalidInputKind), 0, 11));
         bytes memory expectedRevert;
         if (invalidKind == 0) {
             badInput.kind = CanonicalTypes.SettlementKind.Unknown;
@@ -534,6 +534,9 @@ contract SettlementRegistryTest is Test {
             expectedRevert = abi.encodeWithSelector(
                 SettlementRegistry.EmptySettlementField.selector, VALIDATOR_EVIDENCE_HASH_FIELD
             );
+        } else if (invalidKind == 10) {
+            badInput.evidenceUri = "";
+            expectedRevert = abi.encodeWithSelector(SettlementRegistry.EmptyEvidenceUri.selector);
         } else {
             attemptedDeltas = new CanonicalTypes.BalanceDelta[](0);
             expectedRevert = abi.encodeWithSelector(SettlementRegistry.BalanceDeltaRequired.selector);

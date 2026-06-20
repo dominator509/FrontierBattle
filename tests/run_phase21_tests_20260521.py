@@ -2020,7 +2020,9 @@ for term in [
     'testFuzzInvalidSettlementInputDoesNotMutateSettlementState',
     'SettlementKind.Unknown',
     'EmptySettlementField',
+    'EmptyEvidenceUri',
     'BalanceDeltaRequired',
+    'badInput.evidenceUri = ""',
     'assertFalse(settlements.sessionSettled(badInput.sessionId))',
     'assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)',
 ]:

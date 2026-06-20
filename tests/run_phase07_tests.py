@@ -50,7 +50,14 @@ for term in [
     assert term in title_registry, f"TitleRegistry missing settlement transfer term {term}"
 
 settlement_registry = (ROOT / "chain/contracts/src/SettlementRegistry.sol").read_text(encoding="utf-8")
-for term in ["SettlementRecorded", "EconomyBalanceChanged", "FinalBalanceRootMismatch", "SessionAlreadySettled"]:
+for term in [
+    "SettlementRecorded",
+    "EconomyBalanceChanged",
+    "FinalBalanceRootMismatch",
+    "SessionAlreadySettled",
+    "EmptyEvidenceUri",
+    "bytes(input.evidenceUri).length == 0",
+]:
     assert term in settlement_registry, f"SettlementRegistry missing settlement/economy term {term}"
 
 registry_invariant = (ROOT / "chain/contracts/test/RegistryInvariant.t.sol").read_text(encoding="utf-8")
@@ -173,7 +180,9 @@ for term in [
     "testFuzzInvalidSettlementInputDoesNotMutateSettlementState",
     "SettlementKind.Unknown",
     "EmptySettlementField",
+    "EmptyEvidenceUri",
     "BalanceDeltaRequired",
+    'badInput.evidenceUri = ""',
     "assertFalse(settlements.sessionSettled(badInput.sessionId))",
     "assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), startingCredit)",
 ]:

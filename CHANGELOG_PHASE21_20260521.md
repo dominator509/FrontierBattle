@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Evidence URI Contract Guard
+
+- Hardened `SettlementRegistry.recordSettlement` so empty `evidenceUri` values are rejected on-chain.
+- Extended settlement invalid-input fuzz coverage to prove empty evidence URI attempts do not persist settlement/session/participant/balance state.
+- Updated Phase 07/21 validation and refreshed the Foundry gas snapshot for the added guard.
+
 ## 2026-06-20 - Production Evidence CLI
 
 - Added `npm run evidence:production` for generating Phase 21 production-evidence readiness reports from explicit JSON, env booleans, or direct CLI flags.

@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Evidence URI Contract Guard
+
+- Hardened `chain/contracts/src/SettlementRegistry.sol` so `recordSettlement` rejects empty `evidenceUri` values at the contract boundary, matching the existing TypeScript settlement-package blocker for missing evidence URIs.
+- Extended `testFuzzInvalidSettlementInputDoesNotMutateSettlementState` in `chain/contracts/test/SettlementRegistry.t.sol` so empty evidence URI attempts prove no settlement record, session finality, participant flags, or economy balance mutation is persisted.
+- Updated Phase 07 and Phase 21 static validation to require the contract guard and fuzz-test branch.
+- Refreshed the deterministic Foundry gas snapshot for the additional guard cost.
+- Remaining evidence gap: this closes local on-chain settlement evidence-anchor enforcement only; live settlement execution, deployed validator custody, source verification, external audit, and mainnet/release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Manifest Trust Platform Evidence Binding
 
 - Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so platform export evidence now requires a passed `phase21.manifest_trust_bundle_report.v1` report before unsigned platform-review evidence can report ready.
