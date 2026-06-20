@@ -46,6 +46,57 @@ contract MockTitleSettlementRegistry {
         participants[settlementId][nextOwner] = true;
     }
 
+    function recordNonTitleSettlement(bytes32 settlementId, address previousOwner, address nextOwner)
+        external
+    {
+        settlements[settlementId] = CanonicalTypes.SettlementRecord({
+            settlementId: settlementId,
+            kind: CanonicalTypes.SettlementKind.PvEResult,
+            sessionId: keccak256(abi.encode("mock-non-title-session", settlementId)),
+            rulesetHash: keccak256("mock-non-title-ruleset"),
+            preStateHash: keccak256("mock-non-title-pre-state"),
+            commandLogHash: keccak256("mock-non-title-command-log"),
+            replayHash: keccak256("mock-non-title-replay"),
+            resultHash: keccak256("mock-non-title-result"),
+            rewardRoot: keccak256("mock-non-title-reward"),
+            finalBalanceRoot: keccak256("mock-non-title-final-balance"),
+            validatorEvidenceHash: keccak256("mock-non-title-validator-evidence"),
+            validator: address(this),
+            evidenceUri: "ipfs://mock-non-title-settlement",
+            recordedAt: uint64(block.timestamp),
+            participantCount: previousOwner == nextOwner ? 1 : 2,
+            balanceDeltaCount: 1
+        });
+        settlementExists[settlementId] = true;
+        participants[settlementId][previousOwner] = true;
+        participants[settlementId][nextOwner] = true;
+    }
+
+    function recordTitleTransferMissingParticipant(bytes32 settlementId, address previousOwner)
+        external
+    {
+        settlements[settlementId] = CanonicalTypes.SettlementRecord({
+            settlementId: settlementId,
+            kind: CanonicalTypes.SettlementKind.TitleTransfer,
+            sessionId: keccak256(abi.encode("mock-title-missing-participant-session", settlementId)),
+            rulesetHash: keccak256("mock-title-missing-participant-ruleset"),
+            preStateHash: keccak256("mock-title-missing-participant-pre-state"),
+            commandLogHash: keccak256("mock-title-missing-participant-command-log"),
+            replayHash: keccak256("mock-title-missing-participant-replay"),
+            resultHash: keccak256("mock-title-missing-participant-result"),
+            rewardRoot: keccak256("mock-title-missing-participant-reward"),
+            finalBalanceRoot: keccak256("mock-title-missing-participant-final-balance"),
+            validatorEvidenceHash: keccak256("mock-title-missing-participant-validator-evidence"),
+            validator: address(this),
+            evidenceUri: "ipfs://mock-title-missing-participant-settlement",
+            recordedAt: uint64(block.timestamp),
+            participantCount: 1,
+            balanceDeltaCount: 1
+        });
+        settlementExists[settlementId] = true;
+        participants[settlementId][previousOwner] = true;
+    }
+
     function getSettlement(bytes32 settlementId)
         external
         view
@@ -730,6 +781,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     uint256 public unauthorizedMutationSuccesses;
     uint256 public pausedMetadataMutationSuccesses;
+    uint256 public invalidSettlementEvidenceMutationSuccesses;
     bool public expectedPaused;
     address public expectedSettlementOperator;
     uint256 internal nonce;
@@ -840,6 +892,50 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         expectedOwner[titleId] = nextOwner;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
         settlementTransferObserved[titleId] = true;
+    }
+
+    function invalidKindSettlementTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed)
+        external
+    {
+        if (titleIds.length == 0 || expectedSettlementOperator == address(0)) return;
+        if (expectedPaused) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
+
+        address nextOwner = _owner(ownerSeed);
+        bytes32 settlementId = _hash("invalid-kind-settlement-id", settlementSeed);
+        MockTitleSettlementRegistry(expectedSettlementOperator).recordNonTitleSettlement(
+            settlementId,
+            expectedOwner[titleId],
+            nextOwner
+        );
+
+        VM.prank(expectedSettlementOperator);
+        try titles.settleTitleTransfer(titleId, nextOwner, settlementId) {
+            invalidSettlementEvidenceMutationSuccesses++;
+        } catch {}
+    }
+
+    function missingParticipantSettlementTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed)
+        external
+    {
+        if (titleIds.length == 0 || expectedSettlementOperator == address(0)) return;
+        if (expectedPaused) return;
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
+
+        address nextOwner = _owner(ownerSeed);
+        if (nextOwner == expectedOwner[titleId]) return;
+        bytes32 settlementId = _hash("missing-participant-settlement-id", settlementSeed);
+        MockTitleSettlementRegistry(expectedSettlementOperator).recordTitleTransferMissingParticipant(
+            settlementId,
+            expectedOwner[titleId]
+        );
+
+        VM.prank(expectedSettlementOperator);
+        try titles.settleTitleTransfer(titleId, nextOwner, settlementId) {
+            invalidSettlementEvidenceMutationSuccesses++;
+        } catch {}
     }
 
     function adversaryCreateTitle(uint256 seed) external {
@@ -990,22 +1086,24 @@ contract TitleRegistryInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0));
         handler.bindRegistry(titles);
 
-        bytes4[] memory selectors = new bytes4[](15);
+        bytes4[] memory selectors = new bytes4[](17);
         selectors[0] = TitleRegistryInvariantHandler.createTitle.selector;
         selectors[1] = TitleRegistryInvariantHandler.transferTitle.selector;
         selectors[2] = TitleRegistryInvariantHandler.setRisk.selector;
         selectors[3] = TitleRegistryInvariantHandler.setLocation.selector;
         selectors[4] = TitleRegistryInvariantHandler.setSettlementOperator.selector;
         selectors[5] = TitleRegistryInvariantHandler.settleTitleTransfer.selector;
-        selectors[6] = TitleRegistryInvariantHandler.adversaryCreateTitle.selector;
-        selectors[7] = TitleRegistryInvariantHandler.adversaryTransferTitle.selector;
-        selectors[8] = TitleRegistryInvariantHandler.adversarySetRisk.selector;
-        selectors[9] = TitleRegistryInvariantHandler.adversarySetLocation.selector;
-        selectors[10] = TitleRegistryInvariantHandler.adversarySetSettlementOperator.selector;
-        selectors[11] = TitleRegistryInvariantHandler.adversarySettlementTransfer.selector;
-        selectors[12] = TitleRegistryInvariantHandler.adversaryPause.selector;
-        selectors[13] = TitleRegistryInvariantHandler.guardianSetPaused.selector;
-        selectors[14] = TitleRegistryInvariantHandler.guardianPausedMetadataWriteAttempt.selector;
+        selectors[6] = TitleRegistryInvariantHandler.invalidKindSettlementTransfer.selector;
+        selectors[7] = TitleRegistryInvariantHandler.missingParticipantSettlementTransfer.selector;
+        selectors[8] = TitleRegistryInvariantHandler.adversaryCreateTitle.selector;
+        selectors[9] = TitleRegistryInvariantHandler.adversaryTransferTitle.selector;
+        selectors[10] = TitleRegistryInvariantHandler.adversarySetRisk.selector;
+        selectors[11] = TitleRegistryInvariantHandler.adversarySetLocation.selector;
+        selectors[12] = TitleRegistryInvariantHandler.adversarySetSettlementOperator.selector;
+        selectors[13] = TitleRegistryInvariantHandler.adversarySettlementTransfer.selector;
+        selectors[14] = TitleRegistryInvariantHandler.adversaryPause.selector;
+        selectors[15] = TitleRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[16] = TitleRegistryInvariantHandler.guardianPausedMetadataWriteAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1077,6 +1175,7 @@ contract TitleRegistryInvariantTest is Test {
         assertEq(titles.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
         assertEq(handler.pausedMetadataMutationSuccesses(), 0);
+        assertEq(handler.invalidSettlementEvidenceMutationSuccesses(), 0);
     }
 
     function invariant_titleSettlementOperatorMatchesHandlerModel() public view {

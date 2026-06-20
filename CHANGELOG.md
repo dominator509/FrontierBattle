@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Malformed Settlement Evidence Invariant Coverage
+
+- Expanded the standalone Foundry title invariant harness so legitimate settlement-operator calls are fuzzed with wrong-kind settlement records and missing-participant title-transfer records.
+- Added Phase 07/21 static validation markers requiring those malformed-evidence selectors and the zero-success assertion.
+- Preserved the external boundary: hosted validator services, production title records, live settlement execution, deployed contract proof, external audit, production key custody, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Cross-Contract Settlement Provenance Invariant Coverage
 
 - Tightened the composed Foundry settlement/title invariant so settlement-backed title transfers preserve exact settlement model provenance.

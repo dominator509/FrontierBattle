@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Malformed Settlement Evidence Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `TitleRegistryInvariantHandler` now fuzzes legitimate settlement-operator calls backed by malformed settlement evidence.
+- Added mock settlement records for wrong-kind settlements and `TitleTransfer` settlements missing the new title owner from the participant set; both paths must revert without changing title ownership, metadata, timestamps, or settlement provenance.
+- Extended Phase 07/21 static validation so release checks require the malformed settlement-evidence invariant selectors and zero-success assertion.
+- Remaining evidence gap: local title settlement-evidence invariant/property coverage only; hosted validator services, production title records, live settlement execution, deployed contract proof, external audit, production key custody, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Settlement Provenance Invariant Coverage
 
 - Tightened `chain/contracts/test/RegistryInvariant.t.sol` so settlement-backed title ownership changes now bind the stored settlement ID to the handler's recorded settlement model fields.
