@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Participant Storage Access-Review Coverage
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` again so `_storeParticipants` is a first-class reviewed settlement participant mutation helper.
+- The local access-control review now requires zero-participant, duplicate-participant, and participant-flag write guards before settlement participant membership can be stored.
+- Added Vitest coverage proving the review blocks if participant storage guards drift, and extended Phase 07/21 static validation so release checks require the participant-storage review category and guard markers.
+- Remaining evidence gap: local Solidity source-review coverage only; formal external audit, governance/timelock review, production validator custody, deployed contract proof, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Delta Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `_applyBalanceDeltas` is now a first-class reviewed settlement economy mutation helper.

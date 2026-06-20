@@ -396,6 +396,18 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     reviewCategory: "settlement_economy_delta_application",
   },
   {
+    contractName: "SettlementRegistry",
+    sourcePath: "SettlementRegistry.sol",
+    functionName: "_storeParticipants",
+    expectedModifiers: [],
+    expectedBodyGuards: [
+      "participant == address(0)",
+      "if (settlementParticipants[settlementId][participant])",
+      "settlementParticipants[settlementId][participant] = true",
+    ],
+    reviewCategory: "settlement_participant_storage",
+  },
+  {
     contractName: "TitleRegistry",
     sourcePath: "TitleRegistry.sol",
     functionName: "setSettlementOperator",

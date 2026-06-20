@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Settlement Participant Storage Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to treat `_storeParticipants` as a reviewed settlement participant mutation helper.
+- Required source-reviewed body guards for zero participants, duplicate participant flags, and participant-flag writes, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, governance/timelock review, production validator custody, deployed contract proof, live settlement execution, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Delta Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review to treat `_applyBalanceDeltas` as a reviewed settlement economy mutation helper.

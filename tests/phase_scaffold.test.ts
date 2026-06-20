@@ -26196,8 +26196,8 @@ export_path="../../../../build/exports/production/index.html"
       auditAuthority: false,
       releaseApprovalAuthority: false,
       status: "ready_for_external_access_control_review",
-      reviewedCaseCount: 39,
-      passedCaseCount: 39,
+      reviewedCaseCount: 40,
+      passedCaseCount: 40,
       failedCaseCount: 0,
       unguardedMutationWarnings: [],
       unreviewedMutationWarnings: [],
@@ -26397,6 +26397,23 @@ export_path="../../../../build/exports/production/index.html"
             "body_guard_present:debit_currentBalance",
             "body_guard_present:balances_delta_account_delta_assetId_nextBalance",
             "body_guard_present:computeNextBalanceRoot",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "_storeParticipants",
+          expectedModifiers: [],
+          expectedBodyGuards: [
+            "participant == address(0)",
+            "if (settlementParticipants[settlementId][participant])",
+            "settlementParticipants[settlementId][participant] = true",
+          ],
+          observedModifiers: [],
+          checks: expect.arrayContaining([
+            "body_guard_present:participant_address_0",
+            "body_guard_present:if_settlementParticipants_settlementId_participant",
+            "body_guard_present:settlementParticipants_settlementId_participant_true",
           ]),
           status: "passed",
         }),
@@ -26978,6 +26995,34 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "SettlementRegistry._applyBalanceDeltas:body_guard_missing:!settlementParticipants_settlementId_delta_account",
         "SettlementRegistry._applyBalanceDeltas:body_guard_missing:debit_currentBalance",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement participant storage guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (participant == address(0)) revert ZeroParticipant();", "")
+            .replace(
+              "if (settlementParticipants[settlementId][participant]) revert DuplicateParticipant(participant);",
+              "",
+            );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry._storeParticipants:body_guard_missing:participant_address_0",
+        "SettlementRegistry._storeParticipants:body_guard_missing:if_settlementParticipants_settlementId_participant",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
