@@ -1343,6 +1343,66 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeRejection);
     }
 
+    function testFuzzPhase13ValidatedRejectionEmitsAndPreservesValidationEvidence(uint64 startTimeSeed)
+        public
+    {
+        uint64 appealDelay = registry.BOOTSTRAP_APPEAL_DELAY();
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - appealDelay));
+        vm.warp(startTime);
+
+        string memory proposalSalt = "validated-rejection-event-state";
+        bytes32 proposalId = _submitProposal(proposalSalt);
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 validationReportHash = keccak256(abi.encodePacked(proposalSalt, ":validation"));
+        bytes32 riskReportHash = keccak256(abi.encodePacked(proposalSalt, ":risk"));
+        bytes32 rolloutPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollout"));
+        bytes32 rollbackPlanHash = keccak256(abi.encodePacked(proposalSalt, ":rollback"));
+        _advanceToValidated(proposalId);
+        bytes32 recordHashBeforeRejection = _proposalRecordHash(proposalId);
+
+        bytes32 rejectionReason = keccak256("validated-rejection-event-rejected");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Validated,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Rejected,
+            rejectionReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Rejected, rejectionReason
+        );
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus rejectedStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 timelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(rejectedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Rejected)
+        );
+        assertEq(votingStartsAt, 0);
+        assertEq(votingEndsAt, 0);
+        assertEq(timelockEndsAt, 0);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        _assertSubmittedProposalReviewHashes(
+            proposalId,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash
+        );
+        assertEq(registry.proposalReviewAttestationCount(proposalId), 0);
+        assertEq(registry.proposalReviewAttestationKindCount(proposalId), 0);
+        assertFalse(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        _assertConsensusTallyUnset(proposalId);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertFalse(registry.proposalAppealEvidenceRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), startTime + appealDelay);
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeRejection);
+    }
+
     function testFuzzPhase13ReviewRejectionEmitsAndPreservesReviewEvidence(uint64 startTimeSeed)
         public
     {
