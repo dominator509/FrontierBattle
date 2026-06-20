@@ -42,6 +42,24 @@ contract SettlementRegistryTest is Test {
     SettlementRegistry internal settlements;
     TitleRegistry internal titles;
 
+    event SettlementRecorded(
+        bytes32 indexed settlementId,
+        bytes32 indexed sessionId,
+        CanonicalTypes.SettlementKind indexed kind,
+        address validator,
+        bytes32 finalBalanceRoot,
+        uint256 participantCount,
+        uint256 balanceDeltaCount
+    );
+    event EconomyBalanceChanged(
+        bytes32 indexed settlementId,
+        address indexed account,
+        bytes32 indexed assetId,
+        int256 amount,
+        uint256 finalBalance,
+        bytes32 reasonHash
+    );
+
     function setUp() public {
         settlements = new SettlementRegistry(address(this), GUARDIAN);
         settlements.setValidator(VALIDATOR, true);
@@ -493,6 +511,121 @@ contract SettlementRegistryTest is Test {
         assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit - debit);
         CanonicalTypes.SettlementRecord memory debitRecord = settlements.getSettlement(debitSettlementId);
         assertEq(debitRecord.finalBalanceRoot, debitInput.finalBalanceRoot);
+    }
+
+    function testFuzzOrderedMultiAssetBalanceDeltasEmitAndPreserveRoot(
+        uint96 aliceCreditRaw,
+        uint96 aliceDebitRaw,
+        uint96 bobCreditRaw
+    )
+        public
+    {
+        uint256 aliceCredit = bound(uint256(aliceCreditRaw), 2, 1_000_000);
+        uint256 aliceDebit = bound(uint256(aliceDebitRaw), 1, aliceCredit - 1);
+        uint256 bobCredit = bound(uint256(bobCreditRaw), 1, 1_000_000);
+        uint256 aliceFinalCredit = aliceCredit - aliceDebit;
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 aliceCreditAmount = int256(aliceCredit);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 aliceDebitAmount = int256(aliceDebit);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 bobCreditAmount = int256(bobCredit);
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](4);
+        deltas[0] = CanonicalTypes.BalanceDelta({
+            account: ALICE,
+            assetId: CREDIT_ASSET,
+            amount: aliceCreditAmount,
+            reasonHash: keccak256("ordered-alice-credit")
+        });
+        deltas[1] = CanonicalTypes.BalanceDelta({
+            account: ALICE,
+            assetId: CREDIT_ASSET,
+            amount: -aliceDebitAmount,
+            reasonHash: keccak256("ordered-alice-debit")
+        });
+        deltas[2] = CanonicalTypes.BalanceDelta({
+            account: BOB,
+            assetId: RARE_ITEM_ASSET,
+            amount: 1,
+            reasonHash: keccak256("ordered-bob-rare-item")
+        });
+        deltas[3] = CanonicalTypes.BalanceDelta({
+            account: BOB,
+            assetId: CREDIT_ASSET,
+            amount: bobCreditAmount,
+            reasonHash: keccak256("ordered-bob-credit")
+        });
+
+        uint256[] memory startingBalances = new uint256[](4);
+        startingBalances[1] = aliceCredit;
+        bytes32 finalBalanceRoot = _finalBalanceRoot(deltas, startingBalances);
+        SettlementRegistry.SettlementInput memory input =
+            _input(finalBalanceRoot, "ordered-multi-asset");
+        input.sessionId = keccak256(
+            abi.encode("ordered-multi-asset-session", aliceCredit, aliceDebit, bobCredit)
+        );
+        bytes32 settlementId = settlements.computeSettlementId(input);
+
+        vm.expectEmit(true, true, true, true, address(settlements));
+        emit EconomyBalanceChanged(
+            settlementId,
+            ALICE,
+            CREDIT_ASSET,
+            aliceCreditAmount,
+            aliceCredit,
+            deltas[0].reasonHash
+        );
+        vm.expectEmit(true, true, true, true, address(settlements));
+        emit EconomyBalanceChanged(
+            settlementId,
+            ALICE,
+            CREDIT_ASSET,
+            -aliceDebitAmount,
+            aliceFinalCredit,
+            deltas[1].reasonHash
+        );
+        vm.expectEmit(true, true, true, true, address(settlements));
+        emit EconomyBalanceChanged(
+            settlementId, BOB, RARE_ITEM_ASSET, 1, 1, deltas[2].reasonHash
+        );
+        vm.expectEmit(true, true, true, true, address(settlements));
+        emit EconomyBalanceChanged(
+            settlementId,
+            BOB,
+            CREDIT_ASSET,
+            bobCreditAmount,
+            bobCredit,
+            deltas[3].reasonHash
+        );
+        vm.expectEmit(true, true, true, true, address(settlements));
+        emit SettlementRecorded(
+            settlementId,
+            input.sessionId,
+            input.kind,
+            VALIDATOR,
+            finalBalanceRoot,
+            input.participants.length,
+            deltas.length
+        );
+
+        vm.prank(VALIDATOR);
+        bytes32 recordedSettlementId = settlements.recordSettlement(input, deltas);
+
+        assertEq(recordedSettlementId, settlementId);
+        assertTrue(settlements.settlementExists(settlementId));
+        assertTrue(settlements.sessionSettled(input.sessionId));
+        assertTrue(settlements.isSettlementParticipant(settlementId, ALICE));
+        assertTrue(settlements.isSettlementParticipant(settlementId, BOB));
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), aliceFinalCredit);
+        assertEq(settlements.balanceOf(BOB, CREDIT_ASSET), bobCredit);
+        assertEq(settlements.balanceOf(BOB, RARE_ITEM_ASSET), 1);
+
+        CanonicalTypes.SettlementRecord memory record = settlements.getSettlement(settlementId);
+        assertEq(record.finalBalanceRoot, finalBalanceRoot);
+        assertEq(record.participantCount, input.participants.length);
+        assertEq(record.balanceDeltaCount, deltas.length);
+        assertEq(record.validator, VALIDATOR);
     }
 
     function testFuzzDuplicateSettlementReplayDoesNotMutateSettlementState(

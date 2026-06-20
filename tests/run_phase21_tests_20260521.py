@@ -1585,6 +1585,16 @@ for term in [
 
 settlement_tests = (ROOT / 'chain/contracts/test/SettlementRegistry.t.sol').read_text(encoding='utf-8')
 for term in [
+    'testFuzzOrderedMultiAssetBalanceDeltasEmitAndPreserveRoot',
+    'ordered-multi-asset-session',
+    'EconomyBalanceChanged',
+    'SettlementRecorded',
+    'assertEq(recordedSettlementId, settlementId)',
+    'assertEq(record.balanceDeltaCount, deltas.length)',
+]:
+    assert term in settlement_tests, f'SettlementRegistry ordered multi-asset settlement property test missing term: {term}'
+
+for term in [
     'testFuzzDuplicateSettlementReplayDoesNotMutateSettlementState',
     'SettlementAlreadyExists',
     'SessionAlreadySettled',

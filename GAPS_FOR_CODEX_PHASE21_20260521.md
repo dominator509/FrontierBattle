@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Multi-Asset Root/Event Property Coverage
+
+- Added Foundry fuzz coverage proving ordered multi-asset settlement deltas apply in sequence across repeated account/asset entries, preserve the deterministic final-balance root, persist final account balances, emit each economy-balance event, and emit the final settlement record event with matching participant/delta counts.
+- Extended Phase 21 static validation so release checks require the new ordered multi-asset settlement property test, event markers, settlement ID preservation, and stored delta-count assertions.
+- Remaining evidence gap after this pass: this is local settlement/economy property coverage only. Formal external audit, governance/timelock review, production validator custody, deployed contract proof, live settlement execution, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Lifecycle Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage proving invalid Phase 13 timelock scheduling and activation attempts do not mutate proposal status, timelock fields, activation readiness state, or superseded proposal lifecycle state.

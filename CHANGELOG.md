@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Settlement Multi-Asset Root/Event Property Coverage
+
+- Added Foundry fuzz coverage for ordered multi-asset settlement delta application, final-balance root preservation, and economy/settlement event emission.
+- Extended Phase 21 static validation for the new settlement property markers.
+
 ## 2026-06-20 - Phase 13 Lifecycle Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage for invalid Phase 13 timelock scheduling and activation atomicity.
