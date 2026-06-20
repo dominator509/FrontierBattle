@@ -659,8 +659,10 @@ for term in [
     "if (settlementParticipants[settlementId][participant])",
     "settlementParticipants[settlementId][participant] = true",
     "INTERNAL_STATE_WRITE_MARKERS",
+    "extractStateVariableNames",
     "looksLikeInternalMutationHelper",
     "looksLikeInternalOrPrivate",
+    "hasStateVariableWrite",
     "delegated_guard_call_present",
     "no_unexpected_unguarded_mutation_surfaces_detected",
     "contract_access_control_review_is_not_external_audit",
@@ -675,6 +677,9 @@ for term in [
     "_unsafeAdjustBalance",
     "balances[account][assetId] = value",
     "SettlementRegistry.sol:_unsafeAdjustBalance",
+    "_unsafeSetPause",
+    "paused = status",
+    "UniverseAccess.sol:_unsafeSetPause",
 ]:
     assert term in phase_scaffold_tests, f"phase scaffold missing internal mutation access-review term {term}"
 

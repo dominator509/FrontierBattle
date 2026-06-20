@@ -766,6 +766,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     REQUIRED_MODIFIER_CASES.map((item) => modifierSurfaceKey(item.sourcePath, item.modifierName)),
   );
   for (const [sourcePath, source] of sourceCache.entries()) {
+    const stateVariableNames = extractStateVariableNames(source);
     for (const modifierName of extractModifierDeclarations(source)) {
       if (!requiredModifierSurfaces.has(modifierSurfaceKey(sourcePath, modifierName))) {
         unreviewedModifierWarnings.push(`${sourcePath}:${modifierName}`);
@@ -773,7 +774,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     }
     for (const fn of extractFunctionSignatures(source)) {
       if (looksLikeReadOnlyFunction(fn.signature)) continue;
-      if (looksLikePureUtility(fn.functionName, fn.signature, fn.body)) continue;
+      if (looksLikePureUtility(fn.functionName, fn.signature, fn.body, stateVariableNames)) continue;
       const surfaceKey = mutationSurfaceKey(sourcePath, fn.functionName);
       const isRequiredMutationSurface = requiredMutationSurfaces.has(surfaceKey);
       if (
@@ -1002,6 +1003,28 @@ function extractModifierDeclarations(source: string): string[] {
   return [...new Set([...source.matchAll(/\bmodifier\s+([A-Za-z0-9_]+)\s*(?:\([^)]*\))?\s*\{/gm)].map((match) => match[1]))];
 }
 
+function extractStateVariableNames(source: string): string[] {
+  const names = new Set<string>();
+  let depth = 0;
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.replace(/\/\/.*$/, "").trim();
+    if (
+      depth === 1
+      && line.endsWith(";")
+      && !/^(event|error|using)\b/.test(line)
+      && !line.includes(" function ")
+      && !line.startsWith("function ")
+    ) {
+      const declaration = line.replace(/\s*=\s*[^;]+;$/, ";");
+      const match = declaration.match(/\b([A-Za-z_][A-Za-z0-9_]*)\s*;$/);
+      if (match) names.add(match[1]);
+    }
+    depth += countChar(line, "{");
+    depth -= countChar(line, "}");
+  }
+  return [...names].sort();
+}
+
 function findFunctionBlock(source: string, functionName: string): string | undefined {
   const start = source.search(new RegExp(`function\\s+${escapeRegex(functionName)}\\s*\\(`));
   if (start < 0) return undefined;
@@ -1046,20 +1069,41 @@ function looksLikeReadOnlyFunction(signature: string): boolean {
   return /\b(view|pure)\b/.test(signature);
 }
 
-function looksLikePureUtility(functionName: string, signature: string, body: string | undefined): boolean {
+function looksLikePureUtility(
+  functionName: string,
+  signature: string,
+  body: string | undefined,
+  stateVariableNames: readonly string[],
+): boolean {
   if (functionName.startsWith("compute")) return true;
   if (!looksLikeInternalOrPrivate(signature)) return false;
-  return !looksLikeInternalMutationHelper(body);
+  return !looksLikeInternalMutationHelper(body, stateVariableNames);
 }
 
 function looksLikeInternalOrPrivate(signature: string): boolean {
   return /\b(internal|private)\b/.test(signature);
 }
 
-function looksLikeInternalMutationHelper(body: string | undefined): boolean {
+function looksLikeInternalMutationHelper(body: string | undefined, stateVariableNames: readonly string[]): boolean {
   if (!body) return false;
-  if (!INTERNAL_STATE_WRITE_MARKERS.some((marker) => body.includes(marker))) return false;
-  return /(?:[A-Za-z0-9_\])]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+)\s*(?:=|\+=|-=|\+\+|--)|delete\s+[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+|[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+\.push\s*\(/.test(body);
+  const markerStateWriteDetected =
+    INTERNAL_STATE_WRITE_MARKERS.some((marker) => body.includes(marker))
+    && /(?:[A-Za-z0-9_\])]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+)\s*(?:=|\+=|-=|\+\+|--)|delete\s+[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+|[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+\.push\s*\(/.test(body);
+  return markerStateWriteDetected || stateVariableNames.some((name) => hasStateVariableWrite(body, name));
+}
+
+function hasStateVariableWrite(body: string, name: string): boolean {
+  const escapedName = escapeRegex(name);
+  return new RegExp(
+    `\\b${escapedName}\\s*(?:=|\\+=|-=|\\+\\+|--)`
+      + `|\\b${escapedName}(?:\\[[^\\]]+\\]|\\.[A-Za-z0-9_]+)+\\s*(?:=|\\+=|-=|\\+\\+|--)`
+      + `|delete\\s+${escapedName}(?:\\[[^\\]]+\\]|\\.[A-Za-z0-9_]+)*`
+      + `|\\b${escapedName}(?:\\[[^\\]]+\\]|\\.[A-Za-z0-9_]+)*\\.push\\s*\\(`,
+  ).test(body);
+}
+
+function countChar(value: string, char: string): number {
+  return [...value].filter((item) => item === char).length;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {

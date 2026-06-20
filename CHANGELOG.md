@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Internal Scalar State-Write Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to derive top-level Solidity state variables from each reviewed source file.
+- Added Vitest drift coverage proving an unreviewed internal scalar write helper, `_unsafeSetPause`, blocks as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Internal Mutation Helper Access-Review Completeness
 
 - Hardened the Phase 21 contract access-control review so internal/private helpers are skipped only when their bodies do not match state-write patterns.

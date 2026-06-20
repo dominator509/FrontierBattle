@@ -26882,6 +26882,40 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
+  it("blocks Phase 21 contract access-control review when an internal scalar state helper is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function _unsafeSetPause(bool status) internal {
+        paused = status;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toContain("UniverseAccess.sol:_unsafeSetPause");
+    expect(report.unguardedMutationWarnings).toContain("UniverseAccess.sol:_unsafeSetPause");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
   it("blocks Phase 21 contract access-control review when an allowed public write name appears on the wrong contract", async () => {
     const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
       readText: async (path) => {
