@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Governance Proposal Access-Control Guard Review
+
+- Expanded the contract access-control source review to require GovernanceProposalRegistry proposal/vote body guards.
+- Added Vitest and Phase 21 static validation for tampered proposal guard drift.
+
 ## 2026-06-20 - Phase 21 Governance Proposal Pause Invariant Coverage
 
 - Expanded the GovernanceProposalRegistry invariant harness with legitimate guardian pause/unpause modeling.

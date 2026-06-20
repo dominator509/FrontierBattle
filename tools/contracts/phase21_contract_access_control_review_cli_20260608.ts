@@ -140,6 +140,11 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "GovernanceProposalRegistry.sol",
     functionName: "createProposal",
     expectedModifiers: ["whenNotPaused"],
+    expectedBodyGuards: [
+      "manifestHash == bytes32(0)",
+      "votingStartsAt > votingEndsAt",
+      "proposalExists[proposalId]",
+    ],
     reviewCategory: "proposal_public_signal_write",
   },
   {
@@ -147,6 +152,13 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "GovernanceProposalRegistry.sol",
     functionName: "castSignalVote",
     expectedModifiers: ["whenNotPaused"],
+    expectedBodyGuards: [
+      "!proposalExists[proposalId]",
+      "hasVoted[proposalId][msg.sender]",
+      "weight == 0",
+      "currentVotingTime < proposal.votingStartsAt",
+      "currentVotingTime > proposal.votingEndsAt",
+    ],
     reviewCategory: "proposal_public_signal_vote",
   },
   {

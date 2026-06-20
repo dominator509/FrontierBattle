@@ -26228,6 +26228,44 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.cases).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "createProposal",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "manifestHash == bytes32(0)",
+            "votingStartsAt > votingEndsAt",
+            "proposalExists[proposalId]",
+          ],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:votingStartsAt_votingEndsAt",
+            "body_guard_present:proposalExists_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "castSignalVote",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "!proposalExists[proposalId]",
+            "hasVoted[proposalId][msg.sender]",
+            "weight == 0",
+            "currentVotingTime < proposal.votingStartsAt",
+            "currentVotingTime > proposal.votingEndsAt",
+          ],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:!proposalExists_proposalId",
+            "body_guard_present:hasVoted_proposalId_msg_sender",
+            "body_guard_present:weight_0",
+            "body_guard_present:currentVotingTime_proposal_votingStartsAt",
+            "body_guard_present:currentVotingTime_proposal_votingEndsAt",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
           contractName: "SettlementRegistry",
           functionName: "recordSettlement",
           expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
@@ -26339,6 +26377,31 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reviewHash).toBeUndefined();
     expect(report.failedCaseCount).toBe(1);
     expect(report.blockers).toContain("TitleRegistry.transferTitle:body_guard_missing:msg_sender_!_title_owner");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when proposal guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("GovernanceProposalRegistry.sol")) {
+          return text
+            .replace("if (votingStartsAt > votingEndsAt) {", "if (votingEndsAt < votingStartsAt) {")
+            .replace("if (weight == 0) revert ZeroVoteWeight();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(2);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "GovernanceProposalRegistry.createProposal:body_guard_missing:votingStartsAt_votingEndsAt",
+        "GovernanceProposalRegistry.castSignalVote:body_guard_missing:weight_0",
+      ]),
+    );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
