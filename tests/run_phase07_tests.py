@@ -66,6 +66,44 @@ for term in [
 
 settlement_tests = (ROOT / "chain/contracts/test/SettlementRegistry.t.sol").read_text(encoding="utf-8")
 for term in [
+    "testFuzzComputeSettlementIdIsDeterministicAndInputScoped",
+    "CanonicalTypes.SettlementKind otherKind",
+    "changedInput.kind = otherKind",
+    "changedInput.sessionId = otherSessionId",
+    "changedInput.commandLogHash = otherCommandLogHash",
+    "changedInput.replayHash = otherReplayHash",
+    "changedInput.resultHash = otherResultHash",
+    "changedInput.rewardRoot = otherRewardRoot",
+    "changedInput.finalBalanceRoot = otherFinalBalanceRoot",
+    "changedInput.validatorEvidenceHash = otherValidatorEvidenceHash",
+    "changedInput.salt = otherSalt",
+    "assertTrue(first != differentKind)",
+    "assertTrue(first != differentSession)",
+    "assertTrue(first != differentCommandLog)",
+    "assertTrue(first != differentReplay)",
+    "assertTrue(first != differentResult)",
+    "assertTrue(first != differentReward)",
+    "assertTrue(first != differentFinalBalanceRoot)",
+    "assertTrue(first != differentValidatorEvidence)",
+    "assertTrue(first != differentSalt)",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing settlement-id input-scoping property term {term}"
+
+for term in [
+    "testFuzzComputeNextBalanceRootIsDeterministicAndInputScoped",
+    "settlements.computeNextBalanceRoot(previousRoot, account, assetId, finalBalance)",
+    "settlements.computeNextBalanceRoot(otherPreviousRoot, account, assetId, finalBalance)",
+    "settlements.computeNextBalanceRoot(previousRoot, otherAccount, assetId, finalBalance)",
+    "settlements.computeNextBalanceRoot(previousRoot, account, otherAssetId, finalBalance)",
+    "settlements.computeNextBalanceRoot(previousRoot, account, assetId, otherFinalBalance)",
+    "assertTrue(first != differentPrevious)",
+    "assertTrue(first != differentAccount)",
+    "assertTrue(first != differentAsset)",
+    "assertTrue(first != differentFinalBalance)",
+]:
+    assert term in settlement_tests, f"SettlementRegistry tests missing balance-root input-scoping property term {term}"
+
+for term in [
     "testFuzzDuplicateSettlementReplayDoesNotMutateSettlementState",
     "SettlementAlreadyExists",
     "SessionAlreadySettled",

@@ -626,6 +626,132 @@ contract SettlementRegistryTest is Test {
         settlements.getSettlement(badSettlementId);
     }
 
+    function testFuzzComputeSettlementIdIsDeterministicAndInputScoped(
+        uint8 kindValue,
+        bytes32 sessionId,
+        bytes32 otherSessionId,
+        bytes32 commandLogHash,
+        bytes32 otherCommandLogHash,
+        bytes32 replayHash,
+        bytes32 otherReplayHash,
+        bytes32 resultHash,
+        bytes32 otherResultHash,
+        bytes32 rewardRoot,
+        bytes32 otherRewardRoot,
+        bytes32 finalBalanceRoot,
+        bytes32 otherFinalBalanceRoot,
+        bytes32 validatorEvidenceHash,
+        bytes32 otherValidatorEvidenceHash,
+        bytes32 salt,
+        bytes32 otherSalt
+    )
+        public
+        view
+    {
+        vm.assume(sessionId != otherSessionId);
+        vm.assume(commandLogHash != otherCommandLogHash);
+        vm.assume(replayHash != otherReplayHash);
+        vm.assume(resultHash != otherResultHash);
+        vm.assume(rewardRoot != otherRewardRoot);
+        vm.assume(finalBalanceRoot != otherFinalBalanceRoot);
+        vm.assume(validatorEvidenceHash != otherValidatorEvidenceHash);
+        vm.assume(salt != otherSalt);
+
+        uint256 maxKind = uint256(CanonicalTypes.SettlementKind.CanonActivation);
+        CanonicalTypes.SettlementKind kind = CanonicalTypes.SettlementKind(bound(kindValue, 1, maxKind));
+        CanonicalTypes.SettlementKind otherKind = kind == CanonicalTypes.SettlementKind.CanonActivation
+            ? CanonicalTypes.SettlementKind.PvEResult
+            : CanonicalTypes.SettlementKind(uint256(kind) + 1);
+
+        SettlementRegistry.SettlementInput memory baseInput = _input(finalBalanceRoot, "settlement-id-scope");
+        baseInput.kind = kind;
+        baseInput.sessionId = sessionId;
+        baseInput.commandLogHash = commandLogHash;
+        baseInput.replayHash = replayHash;
+        baseInput.resultHash = resultHash;
+        baseInput.rewardRoot = rewardRoot;
+        baseInput.validatorEvidenceHash = validatorEvidenceHash;
+        baseInput.salt = salt;
+
+        bytes32 first = settlements.computeSettlementId(baseInput);
+        bytes32 second = settlements.computeSettlementId(baseInput);
+
+        SettlementRegistry.SettlementInput memory changedInput = baseInput;
+        changedInput.kind = otherKind;
+        bytes32 differentKind = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.sessionId = otherSessionId;
+        bytes32 differentSession = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.commandLogHash = otherCommandLogHash;
+        bytes32 differentCommandLog = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.replayHash = otherReplayHash;
+        bytes32 differentReplay = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.resultHash = otherResultHash;
+        bytes32 differentResult = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.rewardRoot = otherRewardRoot;
+        bytes32 differentReward = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.finalBalanceRoot = otherFinalBalanceRoot;
+        bytes32 differentFinalBalanceRoot = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.validatorEvidenceHash = otherValidatorEvidenceHash;
+        bytes32 differentValidatorEvidence = settlements.computeSettlementId(changedInput);
+        changedInput = baseInput;
+        changedInput.salt = otherSalt;
+        bytes32 differentSalt = settlements.computeSettlementId(changedInput);
+
+        assertEq(first, second);
+        assertTrue(first != differentKind);
+        assertTrue(first != differentSession);
+        assertTrue(first != differentCommandLog);
+        assertTrue(first != differentReplay);
+        assertTrue(first != differentResult);
+        assertTrue(first != differentReward);
+        assertTrue(first != differentFinalBalanceRoot);
+        assertTrue(first != differentValidatorEvidence);
+        assertTrue(first != differentSalt);
+    }
+
+    function testFuzzComputeNextBalanceRootIsDeterministicAndInputScoped(
+        bytes32 previousRoot,
+        bytes32 otherPreviousRoot,
+        address account,
+        address otherAccount,
+        bytes32 assetId,
+        bytes32 otherAssetId,
+        uint256 finalBalance,
+        uint256 otherFinalBalance
+    )
+        public
+        view
+    {
+        vm.assume(previousRoot != otherPreviousRoot);
+        vm.assume(account != otherAccount);
+        vm.assume(assetId != otherAssetId);
+        vm.assume(finalBalance != otherFinalBalance);
+
+        bytes32 first = settlements.computeNextBalanceRoot(previousRoot, account, assetId, finalBalance);
+        bytes32 second = settlements.computeNextBalanceRoot(previousRoot, account, assetId, finalBalance);
+        bytes32 differentPrevious =
+            settlements.computeNextBalanceRoot(otherPreviousRoot, account, assetId, finalBalance);
+        bytes32 differentAccount =
+            settlements.computeNextBalanceRoot(previousRoot, otherAccount, assetId, finalBalance);
+        bytes32 differentAsset =
+            settlements.computeNextBalanceRoot(previousRoot, account, otherAssetId, finalBalance);
+        bytes32 differentFinalBalance =
+            settlements.computeNextBalanceRoot(previousRoot, account, assetId, otherFinalBalance);
+
+        assertEq(first, second);
+        assertTrue(first != differentPrevious);
+        assertTrue(first != differentAccount);
+        assertTrue(first != differentAsset);
+        assertTrue(first != differentFinalBalance);
+    }
+
     function testFuzzSettlementCreditsAndDebitsPreserveFinalBalanceRoot(uint96 creditRaw, uint96 debitRaw) public {
         uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
         uint256 debit = bound(uint256(debitRaw), 1, credit);

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Settlement Helper Hash Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage for `computeSettlementId` determinism across settlement kind, session, command/replay/result/reward/final-balance/validator-evidence hashes, and salt.
+- Added Foundry fuzz coverage for `computeNextBalanceRoot` determinism across previous root, account, asset ID, and final balance.
+- Extended Phase 07/21 static validation for the new settlement ID and balance-root input-scoping property markers.
+- Preserved the external boundary: formal settlement namespace review, live validator replay, deployed settlement execution, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Canon Record ID Input-Scoping Property Coverage
 
 - Expanded Foundry fuzz coverage for `computeRecordId` determinism across content kind, parent/scope ID, manifest hash, creator, and salt input dimensions.

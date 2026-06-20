@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Helper Hash Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage proving `computeSettlementId` is deterministic and changes across settlement kind, session ID, command-log hash, replay hash, result hash, reward root, final-balance root, validator-evidence hash, and salt.
+- Added Foundry fuzz coverage proving `computeNextBalanceRoot` is deterministic and changes across previous root, account, asset ID, and final balance.
+- Extended Phase 07 and Phase 21 static validation so release checks require settlement ID and balance-root input-scoping property markers.
+- Remaining evidence gap: local helper-hash property coverage only; formal settlement namespace review, live validator replay, deployed settlement execution, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Canon Record ID Input-Scoping Property Coverage
 
 - Expanded Foundry fuzz coverage proving `computeRecordId` is deterministic for identical inputs and changes across content kind, parent/scope ID, manifest hash, creator, and salt dimensions.
