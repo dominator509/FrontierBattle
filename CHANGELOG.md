@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Desktop Installer Smoke Promotion Binding
+
+- Required passing desktop installer-smoke evidence for Windows, macOS, and Linux targets inside the Phase 21 Godot platform export evidence bundle.
+- Bound desktop smoke report hashes, covered desktop targets, and package counts through platform export evidence and platform promotion evidence.
+- Extended the one-shot Godot promotion pipeline with generated/supplied `--desktop-installer-smoke-*` inputs so desktop smoke evidence is produced before platform export evidence when requested.
+- Added Vitest and Phase 21 static validation for desktop smoke binding, missing desktop smoke blockers, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: signed installers, notarization, real OS install/launch/uninstall smoke, distribution review, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Desktop Installer Smoke Evidence
 
 - Added a Phase 21 desktop installer-smoke CLI for Windows, macOS, and Linux Godot export package metadata.

@@ -45,6 +45,7 @@ export interface Phase21GodotPlatformPromotionEvidenceReport {
   platformExportEvidenceReportHash?: string;
   platformEvidenceBundleHash?: string;
   platformEvidenceWebBrowserMatrixSmokeHash?: string;
+  platformEvidenceDesktopInstallerSmokeHash?: string;
   signedEvidenceSha256?: string;
   verificationInstructionsSha256?: string;
   checks: string[];
@@ -80,6 +81,7 @@ const USAGE = [
 ].join("\n");
 
 const PLATFORM_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const DESKTOP_TARGETS: Phase21ReleaseExportTarget[] = ["windows", "macos", "linux"];
 
 export async function runPhase21GodotPlatformPromotionEvidenceCli(
   args: readonly string[],
@@ -184,6 +186,7 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
       sha256Text(platformExportEvidenceText),
       platformExportEvidence.evidenceBundleHash,
       platformExportEvidence.webBrowserMatrixSmokeHash,
+      platformExportEvidence.desktopInstallerSmokeHash,
       sha256Text(signedEvidenceText),
       verificationBundle.instructionsSha256,
     );
@@ -242,6 +245,21 @@ function validatePlatformExportEvidence(
     }
     if (!report.webBrowserMatrixSmokeHash) {
       blockers.push("platform_export_evidence_web_browser_matrix_hash_missing");
+    }
+  }
+  const selectedDesktopTargets = DESKTOP_TARGETS.filter((target) => godotExport.artifacts.some((artifact) => artifact.target === target));
+  if (selectedDesktopTargets.length > 0) {
+    if (!report.checks.includes("desktop_installer_smoke_bound_to_platform_export_evidence")) {
+      blockers.push("platform_export_evidence_desktop_installer_smoke_not_bound");
+    }
+    if (!report.desktopInstallerSmokeHash) {
+      blockers.push("platform_export_evidence_desktop_installer_smoke_hash_missing");
+    }
+    const desktopSmokeTargets = report.desktopInstallerSmokeTargets as readonly string[] | undefined;
+    for (const target of selectedDesktopTargets) {
+      if (!desktopSmokeTargets?.includes(target)) {
+        blockers.push(`platform_export_evidence_desktop_installer_smoke_target_missing:${target}`);
+      }
     }
   }
   if (!blockers.some((blocker) => blocker.startsWith("platform_export_evidence_"))) {
@@ -548,6 +566,7 @@ function baseReport(
   platformExportEvidenceReportHash?: string,
   platformEvidenceBundleHash?: string,
   platformEvidenceWebBrowserMatrixSmokeHash?: string,
+  platformEvidenceDesktopInstallerSmokeHash?: string,
   signedEvidenceSha256?: string,
   verificationInstructionsSha256?: string,
 ): Phase21GodotPlatformPromotionEvidenceReport {
@@ -569,6 +588,7 @@ function baseReport(
     platformExportEvidenceReportHash,
     platformEvidenceBundleHash,
     platformEvidenceWebBrowserMatrixSmokeHash,
+    platformEvidenceDesktopInstallerSmokeHash,
     signedEvidenceSha256,
     verificationInstructionsSha256,
     checks,

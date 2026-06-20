@@ -1554,6 +1554,9 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
 ): Phase21GodotPlatformExportEvidenceBundleReport {
   const allTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
   const coveredTargets = allTargets.filter((target) => godotExport.artifacts.some((artifact) => artifact.target === target));
+  const desktopTargets = coveredTargets.filter((target): target is Extract<Phase21ReleaseExportTarget, "windows" | "macos" | "linux"> => (
+    target === "windows" || target === "macos" || target === "linux"
+  ));
   const withoutHashes = {
     schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1" as const,
     authority: "non_canonical_godot_platform_export_evidence_bundle" as const,
@@ -1563,8 +1566,10 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
     status: "ready_for_unsigned_platform_export_review" as const,
     exportReportPath,
     webEvidenceReportPath: "web-export-evidence.json",
+    desktopInstallerSmokeReportPath: "desktop-installer-smoke.json",
     exportReportHash: "sha256:" + "1".repeat(64),
     webEvidenceReportHash: "sha256:" + "2".repeat(64),
+    desktopInstallerSmokeReportHash: "sha256:" + "9".repeat(64),
     selectedTargets: coveredTargets,
     coveredTargets,
     missingSelectedTargets: [],
@@ -1576,6 +1581,9 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
     webBrowserMatrixProfileCount: 2,
     webBrowserMatrixFamilies: ["chromium", "firefox"],
     webBrowserMatrixProfileReportHashes: ["sha256:" + "6".repeat(64), "sha256:" + "7".repeat(64)],
+    desktopInstallerSmokeHash: "sha256:" + "8".repeat(64),
+    desktopInstallerSmokeTargets: desktopTargets,
+    desktopInstallerPackageCount: desktopTargets.length,
     unsignedDevProfiles: coveredTargets,
     externalPlatformReviewBlockers: [],
     artifacts: godotExport.artifacts.map((artifact) => ({
@@ -1590,6 +1598,7 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
     checks: [
       "godot_web_browser_matrix_summary_bound",
       "godot_web_browser_matrix_report_hash_verified",
+      "desktop_installer_smoke_bound_to_platform_export_evidence",
     ],
     blockers: [],
     warnings: ["godot_platform_export_evidence_is_local_unsigned_artifact_review_not_release_approval"],
@@ -23435,13 +23444,22 @@ export_path="../../../../build/exports/production/index.html"
     };
     webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
     webEvidenceReport.reportHash = computePhase21GodotWebExportEvidenceBundleReportHash(webEvidenceReport);
+    const desktopInstallerSmokeReport = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
 
     const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
-      { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
+      {
+        exportReportPath: "godot-export.json",
+        webEvidenceReportPath: "web-evidence.json",
+        desktopInstallerSmokeReportPath: "desktop-smoke.json",
+      },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
+          if (path === "desktop-smoke.json") return JSON.stringify(desktopInstallerSmokeReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -23468,7 +23486,12 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_web_browser_matrix_smoke_hash_bound");
     expect(report.checks).toContain("godot_web_browser_matrix_report_hash_verified");
     expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
+    expect(report.checks).toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
+    expect(report.checks).toContain("desktop_installer_smoke_report_hash_verified");
     expect(report.webBrowserMatrixSmokeHash).toBe(webEvidenceReport.browserMatrixSmokeHash);
+    expect(report.desktopInstallerSmokeHash).toBe(desktopInstallerSmokeReport.smokeHash);
+    expect(report.desktopInstallerSmokeTargets).toEqual(["windows", "macos", "linux"]);
+    expect(report.desktopInstallerPackageCount).toBe(3);
     expect(report.webBrowserMatrixProfileCount).toBe(2);
     expect(report.webBrowserMatrixFamilies).toEqual(["chromium", "firefox"]);
     expect(report.webBrowserMatrixProfileReportHashes).toEqual(["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)]);
@@ -23564,6 +23587,20 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_export_production_scene_has_blockers");
     expect(report.blockers).toContain("godot_export_pre_export_smoke_has_blockers");
     expect(report.blockers).toContain("godot_web_evidence_report_required_for_web_target");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when desktop smoke evidence is missing", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "linux"]) as Phase21GodotExportExecutionCliReport;
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("desktop_installer_smoke_report_required_for_desktop_targets");
+    expect(report.checks).not.toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
     expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
   });
 
@@ -23667,6 +23704,7 @@ export_path="../../../../build/exports/production/index.html"
     try {
       const exportReportPath = join(tempDir, "godot-export.json");
       const webEvidenceReportPath = join(tempDir, "web-evidence.json");
+      const desktopInstallerSmokeReportPath = join(tempDir, "desktop-installer-smoke.json");
       const outPath = join(tempDir, "platform-evidence.json");
       const exportReport = buildPhase21GodotExportReportFixture(["linux", "web"]) as Phase21GodotExportExecutionCliReport;
       const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
@@ -23701,14 +23739,21 @@ export_path="../../../../build/exports/production/index.html"
       };
       webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
       webEvidenceReport.reportHash = computePhase21GodotWebExportEvidenceBundleReportHash(webEvidenceReport);
+      const desktopInstallerSmokeReport = await buildPhase21DesktopInstallerSmokeReport(
+        { exportReportPath },
+        { readText: async () => JSON.stringify(exportReport) },
+      );
       await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
       await writeFile(webEvidenceReportPath, JSON.stringify(webEvidenceReport), "utf8");
+      await writeFile(desktopInstallerSmokeReportPath, JSON.stringify(desktopInstallerSmokeReport), "utf8");
 
       const report = await runPhase21GodotPlatformExportEvidenceBundleCli([
         "--export-report",
         exportReportPath,
         "--web-evidence-report",
         webEvidenceReportPath,
+        "--desktop-installer-smoke-report",
+        desktopInstallerSmokeReportPath,
         "--out",
         outPath,
         "--pretty",
@@ -23718,10 +23763,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.checks).toContain("godot_web_evidence_bundle_hash_bound");
       expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
+      expect(report.checks).toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
       expect(report.coveredTargets).toEqual(["linux", "web"]);
+      expect(report.desktopInstallerSmokeTargets).toEqual(["linux"]);
       expect(persisted).toContain("phase21.godot_platform_export_evidence_bundle.v1");
       expect(persisted).toContain("non_canonical_godot_platform_export_evidence_bundle");
       expect(persisted).toContain("webBrowserMatrixSmokeHash");
+      expect(persisted).toContain("desktopInstallerSmokeHash");
       expect(persisted).toContain("reportHash");
       expect(persisted).toContain("real_device_browser_matrix_smoke");
     } finally {
@@ -24822,6 +24870,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.verificationInstructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.platformEvidenceBundleHash).toBe(platformExportEvidenceReport.evidenceBundleHash);
       expect(report.platformEvidenceWebBrowserMatrixSmokeHash).toBe(platformExportEvidenceReport.webBrowserMatrixSmokeHash);
+      expect(report.platformEvidenceDesktopInstallerSmokeHash).toBe(platformExportEvidenceReport.desktopInstallerSmokeHash);
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
       expect(
@@ -24832,6 +24881,7 @@ export_path="../../../../build/exports/production/index.html"
       ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase21.godot_platform_promotion_evidence.v1");
       expect(persisted).toContain("platformEvidenceWebBrowserMatrixSmokeHash");
+      expect(persisted).toContain("platformEvidenceDesktopInstallerSmokeHash");
       expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -25395,6 +25445,7 @@ export_path="../../../../build/exports/production/index.html"
     const godotWebBrowserSmokeOut = join(tempDir, "godot-web-browser-smoke.json");
     const godotWebBrowserMatrixConfigPath = join(tempDir, "godot-web-browser-matrix-config.json");
     const godotWebBrowserMatrixReportPath = join(tempDir, "godot-web-browser-matrix.json");
+    const desktopInstallerSmokeOut = join(tempDir, "desktop-installer-smoke.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
     const manifestOut = join(tempDir, "release-manifest.json");
@@ -25573,6 +25624,8 @@ export_path="../../../../build/exports/production/index.html"
           godotWebBrowserMatrixConfigPath,
           "--godot-web-browser-matrix-out",
           godotWebBrowserMatrixReportPath,
+          "--desktop-installer-smoke-out",
+          desktopInstallerSmokeOut,
           "--settlement-package",
           settlementPackagePath,
           "--security-evidence-package",
@@ -25674,6 +25727,9 @@ export_path="../../../../build/exports/production/index.html"
       const browserMatrixReport = JSON.parse(
         await readFile(godotWebBrowserMatrixReportPath, "utf8"),
       ) as Phase21GodotWebBrowserMatrixSmokeReport;
+      const desktopInstallerSmoke = JSON.parse(
+        await readFile(desktopInstallerSmokeOut, "utf8"),
+      ) as Awaited<ReturnType<typeof buildPhase21DesktopInstallerSmokeReport>>;
 
       expect(report.blockers).toEqual([]);
       expect(report.status).toBe("ready_for_platform_review");
@@ -25688,6 +25744,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("web_browser_smoke_report_written");
       expect(report.checks).toContain("web_browser_matrix_stage_executed");
       expect(report.checks).toContain("web_browser_matrix_report_written");
+      expect(report.checks).toContain("desktop_installer_smoke_stage_executed");
+      expect(report.checks).toContain("desktop_installer_smoke_report_written");
       expect(report.checks).toContain("web_export_evidence_stage_executed");
       expect(report.checks).toContain("web_export_evidence_report_written");
       expect(report.checks).toContain("platform_export_evidence_stage_executed");
@@ -25704,6 +25762,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.verificationBundle?.releaseEvidenceArtifactCount).toBe(1);
       expect(report.webBrowserSmoke?.status).toBe("passed");
       expect(report.webBrowserMatrix?.status).toBe("passed");
+      expect(report.desktopInstallerSmoke?.status).toBe("passed");
       expect(report.webExportEvidence?.status).toBe("ready_for_web_export_review");
       expect(report.platformExportEvidence?.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
@@ -25712,8 +25771,11 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.platformPromotion?.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.platformPromotion?.platformEvidenceWebBrowserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
+      expect(report.platformPromotion?.platformEvidenceDesktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
+      expect(report.platformExportEvidence?.desktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
       expect(webSmoke.status).toBe("passed");
       expect(browserSmoke.status).toBe("passed");
+      expect(desktopInstallerSmoke.status).toBe("passed");
       expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);

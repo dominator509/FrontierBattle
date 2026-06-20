@@ -11,6 +11,12 @@ import {
   computePhase21GodotWebExportEvidenceBundleReportHash,
   type Phase21GodotWebExportEvidenceBundleReport,
 } from "./phase21_godot_web_export_evidence_bundle_cli_20260608";
+import {
+  computePhase21DesktopInstallerSmokeHash,
+  computePhase21DesktopInstallerSmokeReportHash,
+  type Phase21DesktopInstallerSmokeReport,
+  type Phase21DesktopInstallerSmokeTarget,
+} from "./phase21_desktop_installer_smoke_cli_20260620";
 
 export interface Phase21GodotPlatformExportEvidenceBundleReport {
   schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1";
@@ -21,8 +27,10 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   status: "ready_for_unsigned_platform_export_review" | "blocked";
   exportReportPath: string;
   webEvidenceReportPath?: string;
+  desktopInstallerSmokeReportPath?: string;
   exportReportHash?: string;
   webEvidenceReportHash?: string;
+  desktopInstallerSmokeReportHash?: string;
   selectedTargets: Phase21PlatformExportTarget[];
   coveredTargets: Phase21PlatformExportTarget[];
   missingSelectedTargets: Phase21PlatformExportTarget[];
@@ -34,6 +42,9 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   webBrowserMatrixProfileCount?: number;
   webBrowserMatrixFamilies?: string[];
   webBrowserMatrixProfileReportHashes?: string[];
+  desktopInstallerSmokeHash?: string;
+  desktopInstallerSmokeTargets?: Phase21DesktopInstallerSmokeTarget[];
+  desktopInstallerPackageCount?: number;
   unsignedDevProfiles: Phase21PlatformExportTarget[];
   externalPlatformReviewBlockers: string[];
   artifacts: Phase21GodotPlatformExportEvidenceArtifact[];
@@ -65,15 +76,17 @@ export interface Phase21GodotPlatformExportEvidenceBundleIo {
 interface ParsedArgs {
   exportReportPath?: string;
   webEvidenceReportPath?: string;
+  desktopInstallerSmokeReportPath?: string;
   outputPath?: string;
   pretty: boolean;
 }
 
 const TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+const DESKTOP_TARGETS: Phase21DesktopInstallerSmokeTarget[] = ["windows", "macos", "linux"];
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
 const USAGE = [
-  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> [--web-evidence-report <web-evidence.json>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> [--web-evidence-report <web-evidence.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--out <report.json>] [--pretty]",
   "",
   "Bundles executed local Godot platform export evidence without granting release, store, canon, settlement, signing, notarization, or platform approval authority.",
 ].join("\n");
@@ -88,6 +101,7 @@ const EXTERNAL_EVIDENCE_REQUIRED = [
   "signed_or_notarized_web_release_artifact",
   "all_target_platform_policy_review",
   "real_device_browser_matrix_smoke",
+  "real_os_install_launch_uninstall_smoke",
   "store_or_distribution_approval",
   "production_release_approval",
   "legal_privacy_security_approval",
@@ -102,6 +116,7 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
     {
       exportReportPath: parsed.exportReportPath,
       webEvidenceReportPath: parsed.webEvidenceReportPath,
+      desktopInstallerSmokeReportPath: parsed.desktopInstallerSmokeReportPath,
     },
     io,
   );
@@ -115,11 +130,12 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
 }
 
 export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
-  input: { exportReportPath?: string; webEvidenceReportPath?: string },
+  input: { exportReportPath?: string; webEvidenceReportPath?: string; desktopInstallerSmokeReportPath?: string },
   io: Pick<Phase21GodotPlatformExportEvidenceBundleIo, "readText">,
 ): Promise<Phase21GodotPlatformExportEvidenceBundleReport> {
   const exportReportPath = normalizePath(input.exportReportPath ?? "");
   const webEvidenceReportPath = normalizePath(input.webEvidenceReportPath ?? "");
+  const desktopInstallerSmokeReportPath = normalizePath(input.desktopInstallerSmokeReportPath ?? "");
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = [
@@ -128,7 +144,14 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
   ];
   if (!exportReportPath) blockers.push("godot_export_report_path_missing");
   if (blockers.length > 0) {
-    return finalizeReport({ exportReportPath, webEvidenceReportPath: webEvidenceReportPath || undefined, checks, blockers, warnings });
+    return finalizeReport({
+      exportReportPath,
+      webEvidenceReportPath: webEvidenceReportPath || undefined,
+      desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
+      checks,
+      blockers,
+      warnings,
+    });
   }
 
   let exportReportText = "";
@@ -153,8 +176,21 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     }
   }
 
+  let desktopInstallerSmokeReportText = "";
+  let desktopInstallerSmokeReport: Phase21DesktopInstallerSmokeReport | undefined;
+  if (desktopInstallerSmokeReportPath) {
+    try {
+      desktopInstallerSmokeReportText = await io.readText(desktopInstallerSmokeReportPath);
+      desktopInstallerSmokeReport = JSON.parse(desktopInstallerSmokeReportText) as Phase21DesktopInstallerSmokeReport;
+      checks.push("desktop_installer_smoke_report_loaded");
+    } catch (error) {
+      blockers.push(`desktop_installer_smoke_report_unreadable:${messageFromError(error)}`);
+    }
+  }
+
   const exportReportHash = exportReportText ? sha256Text(exportReportText) : undefined;
   const webEvidenceReportHash = webEvidenceReportText ? sha256Text(webEvidenceReportText) : undefined;
+  const desktopInstallerSmokeReportHash = desktopInstallerSmokeReportText ? sha256Text(desktopInstallerSmokeReportText) : undefined;
   let selectedTargets: Phase21PlatformExportTarget[] = [];
   let coveredTargets: Phase21PlatformExportTarget[] = [];
   let missingSelectedTargets: Phase21PlatformExportTarget[] = [];
@@ -165,6 +201,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
   let webBrowserMatrixProfileCount: number | undefined;
   let webBrowserMatrixFamilies: string[] | undefined;
   let webBrowserMatrixProfileReportHashes: string[] | undefined;
+  let desktopInstallerSmokeHash: string | undefined;
+  let desktopInstallerSmokeTargets: Phase21DesktopInstallerSmokeTarget[] | undefined;
+  let desktopInstallerPackageCount: number | undefined;
   const externalPlatformReviewBlockers: string[] = [];
 
   if (exportReport) {
@@ -201,11 +240,29 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     checks.push("godot_web_evidence_not_required_for_selected_targets");
   }
 
+  const selectedDesktopTargets = DESKTOP_TARGETS.filter((target) => selectedTargets.includes(target));
+  if (selectedDesktopTargets.length > 0) {
+    if (!desktopInstallerSmokeReport) {
+      blockers.push("desktop_installer_smoke_report_required_for_desktop_targets");
+    } else {
+      validateDesktopInstallerSmokeReport(desktopInstallerSmokeReport, exportReportPath, selectedDesktopTargets, checks, blockers);
+      desktopInstallerSmokeHash = desktopInstallerSmokeReport.smokeHash;
+      desktopInstallerSmokeTargets = desktopInstallerSmokeReport.coveredDesktopTargets;
+      desktopInstallerPackageCount = desktopInstallerSmokeReport.packageCount;
+    }
+  } else if (desktopInstallerSmokeReport) {
+    blockers.push("desktop_installer_smoke_report_supplied_without_desktop_target");
+  } else {
+    checks.push("desktop_installer_smoke_not_required_for_selected_targets");
+  }
+
   return finalizeReport({
     exportReportPath,
     webEvidenceReportPath: webEvidenceReportPath || undefined,
+    desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
     exportReportHash,
     webEvidenceReportHash,
+    desktopInstallerSmokeReportHash,
     selectedTargets,
     coveredTargets,
     missingSelectedTargets,
@@ -217,6 +274,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     webBrowserMatrixProfileCount,
     webBrowserMatrixFamilies,
     webBrowserMatrixProfileReportHashes,
+    desktopInstallerSmokeHash,
+    desktopInstallerSmokeTargets,
+    desktopInstallerPackageCount,
     unsignedDevProfiles: uniqueTargets(artifacts.filter((artifact) => artifact.unsignedDevProfile).map((artifact) => artifact.target)),
     externalPlatformReviewBlockers: [...new Set(externalPlatformReviewBlockers)].sort(),
     artifacts,
@@ -374,6 +434,43 @@ function validateWebEvidenceReport(
   }
 }
 
+function validateDesktopInstallerSmokeReport(
+  report: Phase21DesktopInstallerSmokeReport,
+  exportReportPath: string,
+  selectedDesktopTargets: readonly Phase21DesktopInstallerSmokeTarget[],
+  checks: string[],
+  blockers: string[],
+): void {
+  if (report.schemaVersion !== "phase21.desktop_installer_smoke.v1") blockers.push("desktop_installer_smoke_report_schema_invalid");
+  else checks.push("desktop_installer_smoke_report_schema_valid");
+  if (report.authority !== "non_canonical_desktop_installer_smoke") blockers.push("desktop_installer_smoke_report_authority_invalid");
+  else checks.push("desktop_installer_smoke_report_authority_bound");
+  if (report.canonicalAuthority !== false) blockers.push("desktop_installer_smoke_report_claims_canonical_authority");
+  if (report.settlementAuthority !== false) blockers.push("desktop_installer_smoke_report_claims_settlement_authority");
+  if (report.releaseApprovalAuthority !== false) blockers.push("desktop_installer_smoke_report_claims_release_approval_authority");
+  if (report.status !== "passed") blockers.push(`desktop_installer_smoke_report_not_passed:${report.status}`);
+  else checks.push("desktop_installer_smoke_report_passed");
+  if (report.blockers.length > 0) blockers.push("desktop_installer_smoke_report_has_blockers");
+  if (normalizePath(report.exportReportPath) !== exportReportPath) blockers.push("desktop_installer_smoke_export_report_path_mismatch");
+  else checks.push("desktop_installer_smoke_export_report_path_bound");
+  if (!report.smokeHash || !SHA256_PATTERN.test(report.smokeHash)) blockers.push("desktop_installer_smoke_hash_missing");
+  else if (report.smokeHash !== computePhase21DesktopInstallerSmokeHash(report)) blockers.push("desktop_installer_smoke_hash_mismatch");
+  else checks.push("desktop_installer_smoke_hash_verified");
+  if (!report.reportHash || !SHA256_PATTERN.test(report.reportHash)) blockers.push("desktop_installer_smoke_report_hash_missing");
+  else if (report.reportHash !== computePhase21DesktopInstallerSmokeReportHash(report)) blockers.push("desktop_installer_smoke_report_hash_mismatch");
+  else checks.push("desktop_installer_smoke_report_hash_verified");
+
+  for (const target of selectedDesktopTargets) {
+    if (!report.coveredDesktopTargets.includes(target)) blockers.push(`desktop_installer_smoke_target_missing:${target}`);
+    else checks.push(`desktop_installer_smoke_target_bound:${target}`);
+    if (!report.checks.includes(`desktop_installer_package_bound:${target}`)) blockers.push(`desktop_installer_package_check_missing:${target}`);
+  }
+  if (report.packageCount < selectedDesktopTargets.length) blockers.push("desktop_installer_smoke_package_count_insufficient");
+  if (selectedDesktopTargets.every((target) => report.coveredDesktopTargets.includes(target))) {
+    checks.push("desktop_installer_smoke_bound_to_platform_export_evidence");
+  }
+}
+
 function finalizeReport(
   input: Partial<Omit<Phase21GodotPlatformExportEvidenceBundleReport, "schemaVersion" | "authority" | "canonicalAuthority" | "settlementAuthority" | "releaseApprovalAuthority" | "status" | "externalEvidenceRequired" | "evidenceBundleHash">> & {
     exportReportPath: string;
@@ -391,8 +488,10 @@ function finalizeReport(
     status: input.blockers.length === 0 ? "ready_for_unsigned_platform_export_review" as const : "blocked" as const,
     exportReportPath: input.exportReportPath,
     webEvidenceReportPath: input.webEvidenceReportPath,
+    desktopInstallerSmokeReportPath: input.desktopInstallerSmokeReportPath,
     exportReportHash: input.exportReportHash,
     webEvidenceReportHash: input.webEvidenceReportHash,
+    desktopInstallerSmokeReportHash: input.desktopInstallerSmokeReportHash,
     selectedTargets: input.selectedTargets ?? [],
     coveredTargets: input.coveredTargets ?? [],
     missingSelectedTargets: input.missingSelectedTargets ?? [],
@@ -404,6 +503,9 @@ function finalizeReport(
     webBrowserMatrixProfileCount: input.webBrowserMatrixProfileCount,
     webBrowserMatrixFamilies: input.webBrowserMatrixFamilies,
     webBrowserMatrixProfileReportHashes: input.webBrowserMatrixProfileReportHashes,
+    desktopInstallerSmokeHash: input.desktopInstallerSmokeHash,
+    desktopInstallerSmokeTargets: input.desktopInstallerSmokeTargets,
+    desktopInstallerPackageCount: input.desktopInstallerPackageCount,
     unsignedDevProfiles: input.unsignedDevProfiles ?? [],
     externalPlatformReviewBlockers: input.externalPlatformReviewBlockers ?? [],
     artifacts: input.artifacts ?? [],
@@ -464,6 +566,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     if (!value || value.startsWith("--")) throw new CliUsageError(`Missing value for ${arg}\n\n${USAGE}`);
     if (arg === "--export-report") parsed.exportReportPath = value;
     else if (arg === "--web-evidence-report") parsed.webEvidenceReportPath = value;
+    else if (arg === "--desktop-installer-smoke-report") parsed.desktopInstallerSmokeReportPath = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;
