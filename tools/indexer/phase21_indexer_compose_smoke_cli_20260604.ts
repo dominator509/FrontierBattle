@@ -692,23 +692,69 @@ function validateExpectedGovernanceProposal(
   hostedMode: boolean,
 ): { checks: string[]; blockers: string[]; warnings: string[] } {
   const proposal = isRecord(body.proposal) ? body.proposal : undefined;
-  const found =
+  const proposalFound =
     body.found === true &&
     body.canonicalAuthority === false &&
     body.activationAuthority === false &&
     proposal !== undefined &&
     lowerString(proposal.proposalId) === expectedProposalId.toLowerCase();
-  return found
-    ? {
-        checks: ["phase13_expected_governance_proposal_mirror_visible"],
-        blockers: [],
-        warnings: [
-          hostedMode
-            ? "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon"
-            : "phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon",
-        ],
-      }
-    : { checks: [], blockers: ["phase13_expected_governance_proposal_mirror_missing"], warnings: [] };
+  const evidenceFound = proposal !== undefined && hasExpectedGovernanceEvidenceFields(proposal);
+  if (!proposalFound) return { checks: [], blockers: ["phase13_expected_governance_proposal_mirror_missing"], warnings: [] };
+  if (!evidenceFound) {
+    return { checks: ["phase13_expected_governance_proposal_mirror_visible"], blockers: ["phase13_expected_governance_evidence_mirror_missing"], warnings: [] };
+  }
+  return {
+    checks: [
+      "phase13_expected_governance_proposal_mirror_visible",
+      "phase13_expected_governance_evidence_mirror_visible",
+    ],
+    blockers: [],
+    warnings: [
+      hostedMode
+        ? "phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon"
+        : "phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon",
+    ],
+  };
+}
+
+function hasExpectedGovernanceEvidenceFields(proposal: Record<string, unknown>): boolean {
+  const requiredHashValues = [
+    proposal.appealContentPackageHash,
+    proposal.appealEvidenceHash,
+    proposal.lastReviewContentPackageHash,
+    proposal.lastReviewAttestationHash,
+    proposal.consensusTallyHash,
+    proposal.consensusEligibleVoterRootHash,
+    proposal.consensusVoteWeightRootHash,
+    proposal.consensusDelegationRootHash,
+    proposal.activationReadinessContentPackageHash,
+    proposal.activationSchemaSupportHash,
+    proposal.activationIndexerClientSyncHash,
+  ];
+  const requiredWeightValues = [
+    proposal.consensusEligibleWeight,
+    proposal.consensusParticipationWeight,
+    proposal.consensusYesWeight,
+    proposal.consensusNoWeight,
+    proposal.consensusAbstainWeight,
+  ];
+  return (
+    requiredHashValues.every(isBytes32Hex) &&
+    requiredWeightValues.every(isUintString) &&
+    Number.isInteger(proposal.reviewAttestationCount) &&
+    Number.isInteger(proposal.reviewAttestationKindCount) &&
+    typeof proposal.lastReviewAttester === "string" &&
+    /^0x[0-9a-f]{40}$/i.test(proposal.lastReviewAttester) &&
+    Number.isInteger(proposal.lastReviewKind)
+  );
+}
+
+function isBytes32Hex(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-f]{64}$/i.test(value);
+}
+
+function isUintString(value: unknown): value is string {
+  return typeof value === "string" && /^\d+$/.test(value);
 }
 
 function validateExpectedGovernanceVotes(

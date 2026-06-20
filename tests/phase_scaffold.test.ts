@@ -8307,9 +8307,11 @@ describe("Phase scaffold authority boundaries", () => {
       proposalId: expectedGovernanceProposalId,
       voter: expectedGovernanceVoter,
       proposalFound: true,
+      evidenceFound: true,
       voteFound: true,
     });
     expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+    expect(report.checks).toContain("phase13_expected_governance_evidence_mirror_visible");
     expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
     expect(report.warnings).toContain("phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon");
     expect(report.settlementValidatorHealth).toMatchObject({
@@ -25890,6 +25892,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("phase13_governance_proposal_api_reachable");
       expect(report.checks).toContain("phase13_governance_votes_api_reachable");
       expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+      expect(report.checks).toContain("phase13_expected_governance_evidence_mirror_visible");
       expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
@@ -25927,6 +25930,11 @@ export_path="../../../../build/exports/production/index.html"
     const expectedTitleOwner = "0x00000000000000000000000000000000000000bb";
     const expectedGovernanceProposalId = "0x" + "4".repeat(64);
     const expectedGovernanceVoter = "0x00000000000000000000000000000000000000cc";
+    const expectedGovernance = buildReadyPhase13GovernanceIndexerDiff();
+    const expectedGovernanceProposal = {
+      ...expectedGovernance.changedProposals[0],
+      proposalId: expectedGovernanceProposalId,
+    };
     const report = await runPhase21IndexerComposeSmokeCli(
       [
         "--skip-compose",
@@ -26044,9 +26052,7 @@ export_path="../../../../build/exports/production/index.html"
                 body: {
                   authority: "non_canonical_governance_indexer_api",
                   endpoint: "/phase13/governance/proposal",
-                  proposal: {
-                    proposalId: expectedGovernanceProposalId,
-                  },
+                  proposal: expectedGovernanceProposal,
                   found: true,
                   canonicalAuthority: false,
                   activationAuthority: false,

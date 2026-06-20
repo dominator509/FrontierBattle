@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence API Smoke Verification
+
+- Tightened Phase 21 indexer compose-smoke and monitor expected-governance probes so a matched proposal ID is no longer enough; the probes now require representative mirrored review, appeal, consensus-tally, voter/delegation, and activation-readiness evidence fields.
+- Added `phase13_expected_governance_evidence_mirror_visible`, explicit `evidenceFound` monitor reporting, and a distinct `phase13_expected_governance_evidence_mirror_missing` blocker for partial hosted/indexer deployments.
+- Extended Vitest plus Phase 21 static validation so the governance evidence read path remains covered by the local operator smoke/monitor surfaces.
+- Remaining evidence gap after this pass: this verifies local/API-visible rebuildable governance evidence only. Hosted indexer deployment, production DB execution, real governance identity proof, mature Governor/Timelock, independent audit, signed/platform-approved exports, and release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Governance Evidence Event Mirror
 
 - Extended the Phase 13 governance event indexer to decode and mirror proposal review attestations, appeal evidence, aggregate consensus tallies, consensus voter/delegation evidence, and activation-readiness evidence emitted by `Phase13GovernanceProposalRegistry_20260521`.

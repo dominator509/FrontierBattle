@@ -131,6 +131,7 @@ export interface Phase21ExpectedGovernanceDataProbeReport {
   proposalId: string;
   voter?: string;
   proposalFound: boolean;
+  evidenceFound: boolean;
   voteFound: boolean;
   checks: string[];
   blockers: string[];
@@ -1553,6 +1554,8 @@ function evaluateExpectedGovernanceData(input: {
   const votesResponse = isGovernanceVotesResponseBody(input.votesBody) ? input.votesBody : undefined;
   const proposalFound =
     proposalResponse?.found === true && proposalResponse.proposal?.proposalId.toLowerCase() === proposalId;
+  const evidenceFound =
+    proposalResponse?.proposal !== undefined && hasExpectedGovernanceEvidenceFields(proposalResponse.proposal);
   const voteFound =
     !voter ||
     (votesResponse?.votes.some((vote) => vote.voter.toLowerCase() === voter && vote.canonicalAuthority === false) ?? false);
@@ -1561,11 +1564,57 @@ function evaluateExpectedGovernanceData(input: {
   else if (proposalFound) checks.push("phase13_expected_governance_proposal_mirror_visible");
   else blockers.push("phase13_expected_governance_proposal_mirror_missing");
 
+  if (proposalFound && evidenceFound) checks.push("phase13_expected_governance_evidence_mirror_visible");
+  else if (proposalFound) blockers.push("phase13_expected_governance_evidence_mirror_missing");
+
   if (!votesResponse) blockers.push("phase13_expected_governance_votes_response_invalid");
   else if (voteFound) checks.push(voter ? "phase13_expected_governance_vote_mirror_visible" : "phase13_governance_votes_probe_valid");
   else blockers.push("phase13_expected_governance_vote_mirror_missing");
 
-  return { proposalId, voter, proposalFound, voteFound, checks, blockers, warnings };
+  return { proposalId, voter, proposalFound, evidenceFound, voteFound, checks, blockers, warnings };
+}
+
+function hasExpectedGovernanceEvidenceFields(
+  proposal: Phase13GovernanceProposalResponseBody["proposal"],
+): boolean {
+  if (!proposal) return false;
+  const requiredHashValues = [
+    proposal.appealContentPackageHash,
+    proposal.appealEvidenceHash,
+    proposal.lastReviewContentPackageHash,
+    proposal.lastReviewAttestationHash,
+    proposal.consensusTallyHash,
+    proposal.consensusEligibleVoterRootHash,
+    proposal.consensusVoteWeightRootHash,
+    proposal.consensusDelegationRootHash,
+    proposal.activationReadinessContentPackageHash,
+    proposal.activationSchemaSupportHash,
+    proposal.activationIndexerClientSyncHash,
+  ];
+  const requiredWeightValues = [
+    proposal.consensusEligibleWeight,
+    proposal.consensusParticipationWeight,
+    proposal.consensusYesWeight,
+    proposal.consensusNoWeight,
+    proposal.consensusAbstainWeight,
+  ];
+  return (
+    requiredHashValues.every(isBytes32Hex) &&
+    requiredWeightValues.every(isUintString) &&
+    Number.isInteger(proposal.reviewAttestationCount) &&
+    Number.isInteger(proposal.reviewAttestationKindCount) &&
+    typeof proposal.lastReviewAttester === "string" &&
+    /^0x[0-9a-f]{40}$/i.test(proposal.lastReviewAttester) &&
+    Number.isInteger(proposal.lastReviewKind)
+  );
+}
+
+function isBytes32Hex(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-f]{64}$/i.test(value);
+}
+
+function isUintString(value: unknown): value is string {
+  return typeof value === "string" && /^\d+$/.test(value);
 }
 
 function collectLatencyStatus(

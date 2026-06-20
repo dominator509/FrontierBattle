@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Governance Evidence API Smoke Verification
+
+- Tightened indexer compose-smoke and monitor expected-governance probes so visible proposal evidence fields are required, not just proposal identity.
+- Added a distinct governance evidence mirror check/blocker and Phase 21 static validation marker.
+
 ## 2026-06-20 - Phase 13 Governance Evidence Event Mirror
 
 - Extended Phase 13 governance event decoding, live/rebuild topic filters, Postgres persistence, and runtime read models for review, appeal, consensus tally, voter/delegation, and activation-readiness evidence events.

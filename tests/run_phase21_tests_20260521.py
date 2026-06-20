@@ -867,6 +867,7 @@ for term in [
     'phase13_governance_proposal_api_reachable',
     'phase13_governance_votes_api_reachable',
     'phase13_expected_governance_proposal_mirror_visible',
+    'phase13_expected_governance_evidence_mirror_visible',
     'phase13_expected_governance_vote_mirror_visible',
     'phase13_expected_governance_mirror_is_local_rehearsal_not_activation_or_canon',
 ]:
@@ -911,6 +912,7 @@ for term in [
     'phase21_expected_title_owner_mirror_visible',
     'phase21_expected_title_mirror_is_monitor_probe_not_canonical',
     'phase13_expected_governance_proposal_mirror_visible',
+    'phase13_expected_governance_evidence_mirror_visible',
     'phase13_expected_governance_vote_mirror_visible',
     'phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon',
 ]:
