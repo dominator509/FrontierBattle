@@ -899,6 +899,67 @@ contract RegistryLifecycleTest is Test {
         assertEq(createdRecord.updatedAt, createdRecord.createdAt);
     }
 
+    function testFuzzTitleIdIsDeterministicAndInputScoped(
+        uint8 titleKindSeed,
+        bytes32 definitionId,
+        bytes32 otherDefinitionId,
+        bytes32 locationId,
+        bytes32 otherLocationId,
+        address ownerCandidate,
+        address otherOwnerCandidate,
+        bytes32 manifestHash,
+        bytes32 otherManifestHash,
+        bytes32 salt,
+        bytes32 otherSalt,
+        bool transferable
+    )
+        public
+    {
+        uint8 validKindValue = uint8(bound(uint256(titleKindSeed), 1, 8));
+        CanonicalTypes.TitleKind kind = CanonicalTypes.TitleKind(validKindValue);
+        CanonicalTypes.TitleKind otherKind =
+            kind == CanonicalTypes.TitleKind.RelicTitle
+                ? CanonicalTypes.TitleKind.Character
+                : CanonicalTypes.TitleKind(uint256(kind) + 1);
+        definitionId = _nonZeroHash(definitionId, "title-id-definition");
+        otherDefinitionId = _differentHash(otherDefinitionId, definitionId, "title-id-other-definition");
+        locationId = _nonZeroHash(locationId, "title-id-location");
+        otherLocationId = _differentHash(otherLocationId, locationId, "title-id-other-location");
+        address owner = _usableAuthority(ownerCandidate, ALICE);
+        address otherOwner = _differentAddress(_usableAuthority(otherOwnerCandidate, BOB), owner, BOB);
+        manifestHash = _nonZeroHash(manifestHash, "title-id-manifest");
+        otherManifestHash = _differentHash(otherManifestHash, manifestHash, "title-id-other-manifest");
+        otherSalt = _differentHash(otherSalt, salt, "title-id-other-salt");
+
+        bytes32 expectedTitleId = keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
+        bytes32 expectedTitleIdRepeat =
+            keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
+        assertEq(expectedTitleId, expectedTitleIdRepeat);
+
+        bytes32 titleId = titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, salt);
+        bytes32 differentKind =
+            titles.createTitle(otherKind, definitionId, locationId, owner, manifestHash, transferable, salt);
+        bytes32 differentDefinition =
+            titles.createTitle(kind, otherDefinitionId, locationId, owner, manifestHash, transferable, salt);
+        bytes32 differentLocation =
+            titles.createTitle(kind, definitionId, otherLocationId, owner, manifestHash, transferable, salt);
+        bytes32 differentOwner =
+            titles.createTitle(kind, definitionId, locationId, otherOwner, manifestHash, transferable, salt);
+        bytes32 differentManifest =
+            titles.createTitle(kind, definitionId, locationId, owner, otherManifestHash, transferable, salt);
+        bytes32 differentSalt =
+            titles.createTitle(kind, definitionId, locationId, owner, manifestHash, transferable, otherSalt);
+
+        assertEq(titleId, expectedTitleId);
+        assertTrue(titles.titleExists(titleId));
+        assertTrue(titleId != differentKind);
+        assertTrue(titleId != differentDefinition);
+        assertTrue(titleId != differentLocation);
+        assertTrue(titleId != differentOwner);
+        assertTrue(titleId != differentManifest);
+        assertTrue(titleId != differentSalt);
+    }
+
     function testFuzzInvalidTitleCreationDoesNotMutateTitleExistence(uint8 invalidCreateKind)
         public
     {
@@ -1292,6 +1353,48 @@ contract RegistryLifecycleTest is Test {
         assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed));
     }
 
+    function testFuzzProposalIdIsDeterministicAndInputScoped(
+        bytes32 targetRecordId,
+        bytes32 otherTargetRecordId,
+        bytes32 manifestHash,
+        bytes32 otherManifestHash,
+        address otherProposerCandidate,
+        bytes32 salt,
+        bytes32 otherSalt
+    )
+        public
+    {
+        targetRecordId = _nonZeroHash(targetRecordId, "proposal-id-target");
+        otherTargetRecordId = _differentHash(otherTargetRecordId, targetRecordId, "proposal-id-other-target");
+        manifestHash = _nonZeroHash(manifestHash, "proposal-id-manifest");
+        otherManifestHash = _differentHash(otherManifestHash, manifestHash, "proposal-id-other-manifest");
+        address otherProposer = _differentAddress(_usableAuthority(otherProposerCandidate, ALICE), address(this), ALICE);
+        otherSalt = _differentHash(otherSalt, salt, "proposal-id-other-salt");
+        uint64 opensAt = 10;
+        uint64 closesAt = 20;
+
+        bytes32 expectedProposalId = keccak256(abi.encode(targetRecordId, manifestHash, address(this), salt));
+        bytes32 expectedProposalIdRepeat = keccak256(abi.encode(targetRecordId, manifestHash, address(this), salt));
+        assertEq(expectedProposalId, expectedProposalIdRepeat);
+
+        bytes32 proposalId = proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+        bytes32 differentTarget =
+            proposals.createProposal(otherTargetRecordId, manifestHash, opensAt, closesAt, salt);
+        bytes32 differentManifest =
+            proposals.createProposal(targetRecordId, otherManifestHash, opensAt, closesAt, salt);
+        bytes32 differentSalt = proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, otherSalt);
+
+        vm.prank(otherProposer);
+        bytes32 differentProposer = proposals.createProposal(targetRecordId, manifestHash, opensAt, closesAt, salt);
+
+        assertEq(proposalId, expectedProposalId);
+        assertTrue(proposals.proposalExists(proposalId));
+        assertTrue(proposalId != differentTarget);
+        assertTrue(proposalId != differentManifest);
+        assertTrue(proposalId != differentSalt);
+        assertTrue(proposalId != differentProposer);
+    }
+
     function testFuzzProposalStatusChangeEmitsAndPreservesProposalFields(
         uint8 nextStatusSeed,
         uint128 yesWeight,
@@ -1670,6 +1773,33 @@ contract RegistryLifecycleTest is Test {
 
     function _nonZeroHash(bytes32 value, string memory label) internal pure returns (bytes32) {
         return value == bytes32(0) ? keccak256(abi.encodePacked(label)) : value;
+    }
+
+    function _differentHash(
+        bytes32 candidate,
+        bytes32 existing,
+        string memory label
+    )
+        internal
+        pure
+        returns (bytes32)
+    {
+        bytes32 value = _nonZeroHash(candidate, label);
+        return value == existing ? keccak256(abi.encodePacked(label, existing)) : value;
+    }
+
+    function _differentAddress(
+        address candidate,
+        address existing,
+        address fallbackAddress
+    )
+        internal
+        pure
+        returns (address)
+    {
+        if (candidate != address(0) && candidate != existing) return candidate;
+        if (fallbackAddress != address(0) && fallbackAddress != existing) return fallbackAddress;
+        return address(0xD1FF);
     }
 
     function _missingRecordId(

@@ -350,6 +350,24 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-creation property term {term}"
 
 for term in [
+    "testFuzzTitleIdIsDeterministicAndInputScoped",
+    "CanonicalTypes.TitleKind otherKind",
+    "_differentHash(otherDefinitionId, definitionId, \"title-id-other-definition\")",
+    "_differentHash(otherLocationId, locationId, \"title-id-other-location\")",
+    "_differentAddress(_usableAuthority(otherOwnerCandidate, BOB), owner, BOB)",
+    "_differentHash(otherManifestHash, manifestHash, \"title-id-other-manifest\")",
+    "_differentHash(otherSalt, salt, \"title-id-other-salt\")",
+    "assertEq(expectedTitleId, expectedTitleIdRepeat)",
+    "assertTrue(titleId != differentKind)",
+    "assertTrue(titleId != differentDefinition)",
+    "assertTrue(titleId != differentLocation)",
+    "assertTrue(titleId != differentOwner)",
+    "assertTrue(titleId != differentManifest)",
+    "assertTrue(titleId != differentSalt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-id input-scoping property term {term}"
+
+for term in [
     "testFuzzInvalidTitleCreationDoesNotMutateTitleExistence",
     "TitleAlreadyExists",
     "TitleNotFound",
@@ -496,6 +514,20 @@ for term in [
     "assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed))",
 ]:
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal creation event/state property term {term}"
+
+for term in [
+    "testFuzzProposalIdIsDeterministicAndInputScoped",
+    "_differentHash(otherTargetRecordId, targetRecordId, \"proposal-id-other-target\")",
+    "_differentHash(otherManifestHash, manifestHash, \"proposal-id-other-manifest\")",
+    "_differentAddress(_usableAuthority(otherProposerCandidate, ALICE), address(this), ALICE)",
+    "_differentHash(otherSalt, salt, \"proposal-id-other-salt\")",
+    "assertEq(expectedProposalId, expectedProposalIdRepeat)",
+    "assertTrue(proposalId != differentTarget)",
+    "assertTrue(proposalId != differentManifest)",
+    "assertTrue(proposalId != differentSalt)",
+    "assertTrue(proposalId != differentProposer)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing proposal-id input-scoping property term {term}"
 
 for term in [
     "testFuzzProposalStatusChangeEmitsAndPreservesProposalFields",

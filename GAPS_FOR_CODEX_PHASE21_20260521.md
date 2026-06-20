@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title And Proposal ID Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage proving title IDs returned by `createTitle` are deterministic and change across title kind, definition ID, location ID, owner, manifest hash, and salt.
+- Added Foundry fuzz coverage proving proposal IDs returned by `createProposal` are deterministic and change across target record ID, manifest hash, proposer, and salt.
+- Extended Phase 07 and Phase 21 static validation so release checks require the title/proposal ID input-scoping property markers.
+- Remaining evidence gap: local scaffold ID property coverage only; formal namespace review, production title records, governance/timelock review, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Settlement Helper Hash Input-Scoping Property Coverage
 
 - Added Foundry fuzz coverage proving `computeSettlementId` is deterministic and changes across settlement kind, session ID, command-log hash, replay hash, result hash, reward root, final-balance root, validator-evidence hash, and salt.

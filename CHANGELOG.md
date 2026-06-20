@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Title And Proposal ID Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage for `createTitle` returned-ID determinism across title kind, definition ID, location ID, owner, manifest hash, and salt.
+- Added Foundry fuzz coverage for `createProposal` returned-ID determinism across target record ID, manifest hash, proposer, and salt.
+- Extended Phase 07/21 static validation for the new title/proposal ID input-scoping property markers.
+- Preserved the external boundary: formal namespace review, production title records, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Settlement Helper Hash Input-Scoping Property Coverage
 
 - Added Foundry fuzz coverage for `computeSettlementId` determinism across settlement kind, session, command/replay/result/reward/final-balance/validator-evidence hashes, and salt.
