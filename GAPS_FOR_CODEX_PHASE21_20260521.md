@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Execute Replay Review Binding
+
+- Extended `tools/settlement/phase21_settlement_execute_cli_20260604.ts` so the single-command `npm run settlement:execute` path accepts `--replay-operator-review` and passes Phase 15 replay operator review evidence into prebroadcast settlement validation.
+- The execute orchestration now preserves replay-review checks in its embedded validator decision, blocks before broadcast when replay operator review rejects a settlement, and continues to preserve non-canonical operator orchestration boundaries.
+- Extended Vitest plus Phase 21 static validation so clean replay review reaches the existing confirmation-polling path while reject review prevents any broadcast execution.
+- Remaining evidence gap after this pass: this is local operator orchestration only. Deployed validator replay services, production anti-cheat operation, live high-risk sessions, Base Sepolia/mainnet settlement execution, hosted services, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Validator Replay Operator Review Binding
 
 - Extended `tools/settlement/phase21_settlement_validator_service_20260531.ts` so prebroadcast settlement validation can consume a Phase 15 `phase15.replay_operator_review_queue.v1` report directly.

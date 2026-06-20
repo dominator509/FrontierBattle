@@ -17257,11 +17257,13 @@ describe("Phase scaffold authority boundaries", () => {
       const packagePath = join(tempDir, "settlement-package.json");
       const policyPath = join(tempDir, "validator-policy.json");
       const indexerDiffPath = join(tempDir, "indexer-diff.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
       const reportPath = join(tempDir, "execute-report.json");
       const privateKey = "0xabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabca";
       await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
       await writeFile(indexerDiffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean")), "utf8");
       const execCalls: Array<{ command: string; args: readonly string[] }> = [];
       const sleeps: number[] = [];
 
@@ -17273,6 +17275,8 @@ describe("Phase scaffold authority boundaries", () => {
           policyPath,
           "--indexer-diff",
           indexerDiffPath,
+          "--replay-operator-review",
+          reviewPath,
           "--mode",
           "base-sepolia",
           "--rpc-url",
@@ -17359,12 +17363,69 @@ describe("Phase scaffold authority boundaries", () => {
         }),
       ).not.toBe(report.reportHash);
       expect(report.broadcastReceipt?.commandArgsRedacted).toContain("<redacted-private-key>");
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_session_bound");
       expect(report.confirmation?.decodedLogCount).toBe(2);
       expect(report.confirmation?.indexerDiff.changedSettlements[0].settlementId).toBe(settlementId);
       expect(report.warnings).toContain("database_url_missing_persistence_skipped");
       expect(sleeps).toEqual([1]);
       expect(execCalls.map((call) => call.args[0])).toEqual(["send", "receipt", "receipt"]);
       expect(JSON.stringify(persisted)).not.toContain(privateKey);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement orchestration before broadcast when replay operator review rejects settlement", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-execute-review-blocked-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const packagePath = join(tempDir, "settlement-package.json");
+      const policyPath = join(tempDir, "validator-policy.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "reject")), "utf8");
+      let executed = false;
+
+      const report = await runPhase21SettlementExecuteCli(
+        [
+          "--package",
+          packagePath,
+          "--policy",
+          policyPath,
+          "--replay-operator-review",
+          reviewPath,
+          "--mode",
+          "base-sepolia",
+          "--confirmation-delay-ms",
+          "0",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          createPool: () => {
+            throw new Error("persistence should not run");
+          },
+          sleep: async () => undefined,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(report.status).toBe("validation_blocked");
+      expect(report.blockers).toContain(`replay_operator_rejects_settlement:${settlementPackage.settlementInput.sessionId}`);
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(report.broadcastReceipt).toBeUndefined();
+      expect(report.confirmationAttempts).toBe(0);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

@@ -3363,6 +3363,10 @@ for term in [
     'computePhase21SettlementExecuteReportHash',
     'finalizePhase21SettlementExecuteReport',
     'canonicalizeJson',
+    '--replay-operator-review',
+    'replayOperatorReviewPath',
+    'Phase15ReplayOperatorReviewQueueReport',
+    'replayOperatorReview',
 ]:
     assert term in settlement_execute_cli_tool, f'Phase 21 settlement execute CLI missing report self-hash term: {term}'
 

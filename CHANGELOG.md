@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Settlement Execute Replay Review Binding
+
+- Added `--replay-operator-review` to `npm run settlement:execute` so the one-command settlement orchestration path passes Phase 15 replay operator review evidence into prebroadcast validation.
+- Added Vitest and Phase 21 static validation proving clean review continues through confirmation polling and reject review blocks before broadcast.
+
 ## 2026-06-20 - Phase 21 Settlement Validator Replay Operator Review Binding
 
 - Added `--replay-operator-review` to `npm run settlement:validate` and wired Phase 15 replay operator review queues into Phase 21 prebroadcast settlement validation.
