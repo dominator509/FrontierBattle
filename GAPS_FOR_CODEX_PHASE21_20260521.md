@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Title Pause Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the TitleRegistry invariant handler now models legitimate guardian pause/unpause state instead of only attacker pause attempts.
+- Added adversarial paused metadata write attempts from the governance handler path and an invariant counter proving `setTitleRisk` / `setTitleLocation` cannot mutate while paused.
+- Extended Phase 21 static validation so release checks require the guardian pause selectors, expected paused-state model, and paused metadata mutation invariant assertion.
+- Remaining evidence gap after this pass: this is local invariant/property coverage only. Formal external audit, governance/timelock review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Title Metadata Pause Enforcement
 
 - Hardened `chain/contracts/src/TitleRegistry.sol` so governance-only title metadata writes (`setTitleRisk`, `setTitleLocation`) are blocked by the guardian/governance pause path.

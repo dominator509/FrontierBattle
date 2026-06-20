@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 21 Title Pause Invariant Coverage
+
+- Expanded the TitleRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving governance title metadata writes cannot succeed while paused.
+
 ## 2026-06-20 - Phase 21 Title Metadata Pause Enforcement
 
 - Added `whenNotPaused` enforcement to `TitleRegistry.setTitleRisk` and `setTitleLocation`.

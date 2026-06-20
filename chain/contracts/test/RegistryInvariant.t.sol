@@ -578,6 +578,8 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public directTransferObserved;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedMetadataMutationSuccesses;
+    bool public expectedPaused;
     address public expectedSettlementOperator;
     uint256 internal nonce;
 
@@ -588,6 +590,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     function createTitle(uint256 seed) external {
         if (address(titles) == address(0) || titleIds.length >= MAX_TITLES) return;
+        if (expectedPaused) return;
 
         CanonicalTypes.TitleKind[4] memory kinds = [
             CanonicalTypes.TitleKind.LandDeed,
@@ -622,6 +625,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     function transferTitle(uint256 titleSeed, uint256 ownerSeed) external {
         if (titleIds.length == 0) return;
+        if (expectedPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId]) return;
 
@@ -637,6 +641,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     function setRisk(uint256 titleSeed, bool atRisk) external {
         if (titleIds.length == 0) return;
+        if (expectedPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         titles.setTitleRisk(titleId, atRisk);
         expectedAtRisk[titleId] = atRisk;
@@ -645,6 +650,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     function setLocation(uint256 titleSeed, uint256 locationSeed) external {
         if (titleIds.length == 0) return;
+        if (expectedPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         bytes32 locationId = _hash("updated-location", locationSeed);
         titles.setTitleLocation(titleId, locationId);
@@ -661,6 +667,7 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
 
     function settleTitleTransfer(uint256 titleSeed, uint256 ownerSeed, uint256 settlementSeed) external {
         if (titleIds.length == 0 || expectedSettlementOperator == address(0)) return;
+        if (expectedPaused) return;
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
 
@@ -751,6 +758,41 @@ contract TitleRegistryInvariantHandler is InvariantAdversary {
         } catch {}
     }
 
+    function guardianSetPaused(bool nextPaused) external {
+        if (address(titles) == address(0)) return;
+
+        VM.prank(titles.guardian());
+        titles.setPaused(nextPaused);
+        expectedPaused = nextPaused;
+    }
+
+    function guardianPausedMetadataWriteAttempt(uint256 titleSeed, uint256 locationSeed, bool atRisk)
+        external
+    {
+        if (titleIds.length == 0) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(titles.guardian());
+            titles.setPaused(true);
+            expectedPaused = true;
+        }
+
+        bytes32 titleId = titleIds[titleSeed % titleIds.length];
+        try titles.setTitleRisk(titleId, atRisk) {
+            pausedMetadataMutationSuccesses++;
+        } catch {}
+        try titles.setTitleLocation(titleId, _hash("paused-location", locationSeed)) {
+            pausedMetadataMutationSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(titles.guardian());
+            titles.setPaused(false);
+            expectedPaused = false;
+        }
+    }
+
     function titleCount() external view returns (uint256) {
         return titleIds.length;
     }
@@ -787,7 +829,7 @@ contract TitleRegistryInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0));
         handler.bindRegistry(titles);
 
-        bytes4[] memory selectors = new bytes4[](13);
+        bytes4[] memory selectors = new bytes4[](15);
         selectors[0] = TitleRegistryInvariantHandler.createTitle.selector;
         selectors[1] = TitleRegistryInvariantHandler.transferTitle.selector;
         selectors[2] = TitleRegistryInvariantHandler.setRisk.selector;
@@ -801,6 +843,8 @@ contract TitleRegistryInvariantTest is Test {
         selectors[10] = TitleRegistryInvariantHandler.adversarySetSettlementOperator.selector;
         selectors[11] = TitleRegistryInvariantHandler.adversarySettlementTransfer.selector;
         selectors[12] = TitleRegistryInvariantHandler.adversaryPause.selector;
+        selectors[13] = TitleRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[14] = TitleRegistryInvariantHandler.guardianPausedMetadataWriteAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -854,8 +898,9 @@ contract TitleRegistryInvariantTest is Test {
     function invariant_titleAccessBootstrapAddressesStayBound() public view {
         assertEq(titles.governance(), address(handler));
         assertEq(titles.guardian(), address(this));
-        assertFalse(titles.paused());
+        assertEq(titles.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedMetadataMutationSuccesses(), 0);
     }
 
     function invariant_titleSettlementOperatorMatchesHandlerModel() public view {
