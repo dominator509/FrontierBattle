@@ -403,6 +403,27 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing definition registration atomicity term {term}"
 
 for term in [
+    "testFuzzComputeRecordIdIsDeterministicAndInputScoped",
+    "vm.assume(parentId != otherParentId)",
+    "vm.assume(manifestHash != otherManifestHash)",
+    "vm.assume(creator != otherCreator)",
+    "vm.assume(salt != otherSalt)",
+    "CanonicalTypes.ContentKind otherKind",
+    "bytes32 differentKind = universe.computeRecordId(otherKind, parentId, manifestHash, creator, salt)",
+    "bytes32 differentParent = universe.computeRecordId(kind, otherParentId, manifestHash, creator, salt)",
+    "bytes32 differentManifest = universe.computeRecordId(kind, parentId, otherManifestHash, creator, salt)",
+    "bytes32 differentCreator = universe.computeRecordId(kind, parentId, manifestHash, otherCreator, salt)",
+    "bytes32 differentSalt =",
+    "assertEq(first, second)",
+    "assertTrue(first != differentKind)",
+    "assertTrue(first != differentParent)",
+    "assertTrue(first != differentManifest)",
+    "assertTrue(first != differentCreator)",
+    "assertTrue(first != differentSalt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing computeRecordId input-scoping property term {term}"
+
+for term in [
     "testFuzzUniverseHierarchyRegistrationsPreserveTypedParents",
     "_registerHierarchyRecord(",
     "bytes32 expectedRecordId =",

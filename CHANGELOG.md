@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Canon Record ID Input-Scoping Property Coverage
+
+- Expanded Foundry fuzz coverage for `computeRecordId` determinism across content kind, parent/scope ID, manifest hash, creator, and salt input dimensions.
+- Extended Phase 07/21 static validation for the full input-scoping property markers.
+- Preserved the external boundary: formal namespace review, production canon records, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Typed Definition Wrapper Event/Metadata Property Coverage
 
 - Added Foundry coverage for typed species/class/item/law definition helper event emission, deterministic definition IDs, and metadata persistence.

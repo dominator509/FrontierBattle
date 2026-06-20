@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Canon Record ID Input-Scoping Property Coverage
+
+- Expanded Foundry fuzz coverage proving `computeRecordId` is deterministic for identical inputs and changes across content kind, parent/scope ID, manifest hash, creator, and salt dimensions.
+- Extended Phase 07 and Phase 21 static validation so release checks require the full input-scoping property markers rather than salt-only coverage.
+- Remaining evidence gap: local deterministic ID property coverage only; formal cross-contract namespace review, production canon records, governance/timelock review, audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Typed Definition Wrapper Event/Metadata Property Coverage
 
 - Added Foundry coverage proving typed definition helper registrations for species, class, item, and law rulesets emit `CanonRecordRegistered` plus `DefinitionRegistered`, return deterministic definition IDs, and persist kind/scope/manifest/content/schema/ruleset metadata with zero activation/supersession fields.

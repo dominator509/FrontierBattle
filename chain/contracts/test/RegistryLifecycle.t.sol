@@ -1336,27 +1336,44 @@ contract RegistryLifecycleTest is Test {
         assertTrue(proposals.hasVoted(proposalId, ALICE));
     }
 
-    function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(
+    function testFuzzComputeRecordIdIsDeterministicAndInputScoped(
         uint8 kindValue,
         bytes32 parentId,
+        bytes32 otherParentId,
         bytes32 manifestHash,
+        bytes32 otherManifestHash,
         address creator,
+        address otherCreator,
         bytes32 salt,
         bytes32 otherSalt
     )
         public
         view
     {
+        vm.assume(parentId != otherParentId);
+        vm.assume(manifestHash != otherManifestHash);
+        vm.assume(creator != otherCreator);
         vm.assume(salt != otherSalt);
 
         uint256 maxKind = uint256(CanonicalTypes.ContentKind.GovernanceConfig);
         CanonicalTypes.ContentKind kind = CanonicalTypes.ContentKind(bound(kindValue, 0, maxKind));
+        CanonicalTypes.ContentKind otherKind = kind == CanonicalTypes.ContentKind.GovernanceConfig
+            ? CanonicalTypes.ContentKind.UniverseRoot
+            : CanonicalTypes.ContentKind(uint256(kind) + 1);
         bytes32 first = universe.computeRecordId(kind, parentId, manifestHash, creator, salt);
         bytes32 second = universe.computeRecordId(kind, parentId, manifestHash, creator, salt);
+        bytes32 differentKind = universe.computeRecordId(otherKind, parentId, manifestHash, creator, salt);
+        bytes32 differentParent = universe.computeRecordId(kind, otherParentId, manifestHash, creator, salt);
+        bytes32 differentManifest = universe.computeRecordId(kind, parentId, otherManifestHash, creator, salt);
+        bytes32 differentCreator = universe.computeRecordId(kind, parentId, manifestHash, otherCreator, salt);
         bytes32 differentSalt =
             universe.computeRecordId(kind, parentId, manifestHash, creator, otherSalt);
 
         assertEq(first, second);
+        assertTrue(first != differentKind);
+        assertTrue(first != differentParent);
+        assertTrue(first != differentManifest);
+        assertTrue(first != differentCreator);
         assertTrue(first != differentSalt);
     }
 
