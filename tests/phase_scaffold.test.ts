@@ -22863,6 +22863,22 @@ export_path="../../../../build/exports/production/index.html"
     webArtifact.sizeBytes = 5470;
     webArtifact.executedExport = true;
     webArtifact.smokeTestPassed = true;
+    exportReport.webBundleStaticSmoke = [
+      {
+        schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+        authority: "non_canonical_godot_web_bundle_static_smoke",
+        canonicalAuthority: false,
+        target: "web",
+        indexHtmlPath: "build/exports/web/index.html",
+        indexHtmlSha256: webArtifact.sha256,
+        executableStem: "index",
+        requiredHtmlReferences: [],
+        unsafeMarkerMatches: [],
+        checks: ["godot_web_bundle_static_smoke_passed"],
+        blockers: [],
+        warnings: [],
+      },
+    ];
     exportReport.supportingArtifacts = [
       ["web_runtime_js", "index.js", "b", 315759],
       ["web_runtime_wasm", "index.wasm", "c", 37700666],
@@ -22939,18 +22955,74 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
       warnings: ["godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval"],
     };
+    const browserMatrixReport = await buildPhase21GodotWebBrowserMatrixSmokeReport(
+      {
+        exportReportPath: "godot-export.json",
+        matrixConfigPath: "browser-matrix.json",
+      },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify(exportReport);
+          if (path === "browser-matrix.json") {
+            return JSON.stringify({
+              schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+              authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
+              canonicalAuthority: false,
+              settlementAuthority: false,
+              releaseApprovalAuthority: false,
+              policy: {
+                requiresAtLeastTwoBrowserFamilies: true,
+                requiresLocalBrowserOnlyBoundary: true,
+                realDeviceApprovalExternal: true,
+              },
+              profiles: [
+                {
+                  profileId: "chromium-local",
+                  browserFamily: "chromium",
+                  executablePath: "C:/Browsers/chrome.exe",
+                  enabled: true,
+                  required: true,
+                },
+                {
+                  profileId: "edge-local",
+                  browserFamily: "edge",
+                  executablePath: "C:/Browsers/msedge.exe",
+                  enabled: true,
+                  required: true,
+                },
+              ],
+            });
+          }
+          throw new Error(`unexpected read ${path}`);
+        },
+        startServer: async () => ({ url: "http://127.0.0.1:54321", close: async () => undefined }),
+        runBrowserSmoke: async (input) => ({
+          url: input.url,
+          statusCode: 200,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        }),
+      },
+    );
 
     const report = await buildPhase21GodotWebExportEvidenceBundleReport(
       {
         exportReportPath: "godot-export.json",
         webSmokeReportPath: "web-smoke.json",
         webBrowserSmokeReportPath: "browser-smoke.json",
+        webBrowserMatrixReportPath: "browser-matrix-report.json",
       },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-smoke.json") return JSON.stringify(smokeReport);
           if (path === "browser-smoke.json") return JSON.stringify(browserSmokeReport);
+          if (path === "browser-matrix-report.json") return JSON.stringify(browserMatrixReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -22977,10 +23049,22 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_web_smoke_coep_header_present");
     expect(report.checks).toContain("godot_web_browser_smoke_report_passed");
     expect(report.checks).toContain("godot_web_browser_smoke_console_errors_absent");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_passed");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_two_browser_families_bound");
     expect(report.browserSmoke?.pageUrlRedacted).toBe("http://127.0.0.1:<local-port>/index.html");
     expect(report.browserSmoke?.browserExecutablePathRedacted).toBe("<browser-executable>/chrome.exe");
+    expect(report.browserMatrix).toMatchObject({
+      enabledProfileCount: 2,
+      requiredProfileCount: 2,
+      passedProfileCount: 2,
+      failedProfileCount: 0,
+      coveredBrowserFamilies: ["chromium", "edge"],
+    });
     expect(report.webBrowserSmokeReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.webBrowserMatrixReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.browserSmokePageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.browserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
     expect(report.externalEvidenceRequired).toContain("signed_or_notarized_web_release_artifact");
     expect(report.externalEvidenceRequired).toContain("real_browser_device_matrix_smoke");
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -23081,6 +23165,46 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_web_browser_smoke_scripts_missing");
     expect(report.blockers).toContain("godot_web_browser_smoke_console_errors_present");
     expect(report.reportHash).toBe(computePhase21GodotWebExportEvidenceBundleReportHash(report));
+
+    const browserMatrixDrift = await buildPhase21GodotWebExportEvidenceBundleReport(
+      {
+        exportReportPath: "godot-export.json",
+        webSmokeReportPath: "web-smoke.json",
+        webBrowserMatrixReportPath: "browser-matrix-report.json",
+      },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify({ ...exportReport, supportingArtifacts: [] });
+          if (path === "web-smoke.json") return JSON.stringify(smokeReport);
+          return JSON.stringify({
+            schemaVersion: "phase21.godot_web_browser_matrix_smoke.v1",
+            authority: "non_canonical_godot_web_browser_matrix_smoke",
+            canonicalAuthority: false,
+            settlementAuthority: false,
+            releaseApprovalAuthority: false,
+            status: "passed",
+            exportReportPath: "other-export.json",
+            matrixConfigPath: "browser-matrix.json",
+            enabledProfileCount: 1,
+            requiredProfileCount: 1,
+            passedProfileCount: 1,
+            failedProfileCount: 0,
+            coveredBrowserFamilies: ["chromium"],
+            profileResults: [],
+            checks: [],
+            blockers: [],
+            warnings: [],
+            externalEvidenceRequired: [],
+            matrixSmokeHash: "sha256:" + "1".repeat(64),
+            reportHash: "sha256:" + "2".repeat(64),
+          });
+        },
+      },
+    );
+    expect(browserMatrixDrift.status).toBe("blocked");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_export_report_path_mismatch");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_report_hash_mismatch");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_two_browser_families_missing");
   });
 
   it("runs the Phase 21 Godot Web export evidence CLI", async () => {

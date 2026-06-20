@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Web Export Evidence Browser Matrix Binding
+
+- Extended `tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts` so Web export evidence bundles can accept `--web-browser-matrix-report`, verify the Phase 21 browser matrix report hash/status/export binding, and carry matrix profile counts, browser-family coverage, profile report hashes, and `browserMatrixSmokeHash`.
+- Added Vitest coverage proving a passed Web evidence bundle now binds both single-browser smoke and browser-matrix smoke, while stale matrix report hashes, wrong export-report paths, and insufficient browser-family coverage block review.
+- Extended Phase 20/21 static validation so release evidence requires browser-matrix binding markers inside the Web evidence bundle.
+- Remaining evidence gap: this closes local Web export evidence bundle binding for local desktop browser matrix smoke only; real device-lab browser smoke, mobile execution, signed/notarized artifacts, store/platform review, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Web Browser Matrix Smoke Evidence
 
 - Added `tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts` and `npm run release:godot-web-browser-matrix` so a passed Godot Web export can be exercised against multiple configured local desktop browser profiles through the existing single-browser smoke path.

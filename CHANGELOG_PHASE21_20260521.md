@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Web Export Evidence Browser Matrix Binding
+
+- Extended the Phase 21 Godot Web export evidence bundle to accept and validate browser-matrix smoke reports.
+- Bound matrix profile counts, browser-family coverage, profile report hashes, and `browserMatrixSmokeHash` into deterministic Web export evidence.
+- Added Vitest and Phase 20/21 static validation for matrix binding plus stale hash, wrong export path, and insufficient family coverage blockers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Web Browser Matrix Smoke Evidence
 
 - Added a Phase 21 Godot Web browser matrix smoke CLI for running configured local desktop browser profiles against a passed Web export.
