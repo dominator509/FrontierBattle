@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title Metadata Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving governance title metadata writes emit `TitleRiskStatusChanged` and `TitleLocationUpdated`, preserve title identity/owner/manifest/transferable/active/createdAt fields, and advance timestamps only through the intended risk/location updates.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive title-metadata event/state property markers and identity-preservation assertions.
+- Remaining evidence gap: local scaffold title-metadata property coverage only; production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Direct Title Transfer Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving direct owner-initiated title transfer emits `TitleTransferred`, moves ownership, preserves title identity/metadata/location/risk/active/createdAt fields, and advances `updatedAt` without granting client authority.

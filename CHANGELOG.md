@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Title Metadata Event/State Property Coverage
+
+- Added Foundry fuzz coverage for governance title risk/location metadata event emission, intended field mutation, identity/owner/manifest preservation, and timestamp advancement.
+- Extended Phase 07/21 static validation for the new positive title-metadata property markers.
+- Preserved the external boundary: production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Direct Title Transfer Event/State Property Coverage
 
 - Added Foundry fuzz coverage for direct owner title transfer event emission, ownership movement, identity/metadata preservation, risk/active flag preservation, and timestamp update behavior.

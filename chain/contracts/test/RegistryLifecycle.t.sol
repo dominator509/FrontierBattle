@@ -24,6 +24,8 @@ contract RegistryLifecycleTest is Test {
     SettlementRegistry internal settlements;
 
     event TitleTransferred(bytes32 indexed titleId, address indexed previousOwner, address indexed newOwner);
+    event TitleRiskStatusChanged(bytes32 indexed titleId, bool atRisk);
+    event TitleLocationUpdated(bytes32 indexed titleId, bytes32 indexed locationId);
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
@@ -416,6 +418,57 @@ contract RegistryLifecycleTest is Test {
         assertEq(afterRecord.active, beforeRecord.active);
         assertEq(afterRecord.createdAt, beforeRecord.createdAt);
         assertGt(afterRecord.updatedAt, beforeRecord.updatedAt);
+    }
+
+    function testFuzzTitleMetadataWritesEmitAndPreserveIdentity(bytes32 locationSeed) public {
+        bytes32 nextLocation = keccak256(abi.encode("metadata-property-location", locationSeed));
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.ShopLicense,
+            keccak256("metadata-property-definition"),
+            keccak256("metadata-property-location-before"),
+            ALICE,
+            keccak256("metadata-property-manifest"),
+            true,
+            keccak256(abi.encode("metadata-property-salt", locationSeed))
+        );
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        vm.warp(block.timestamp + 1);
+        vm.expectEmit(true, false, false, true, address(titles));
+        emit TitleRiskStatusChanged(titleId, true);
+        titles.setTitleRisk(titleId, true);
+
+        CanonicalTypes.TitleRecord memory riskRecord = titles.getTitle(titleId);
+        assertEq(riskRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(riskRecord.kind), uint8(beforeRecord.kind));
+        assertEq(riskRecord.definitionId, beforeRecord.definitionId);
+        assertEq(riskRecord.locationId, beforeRecord.locationId);
+        assertEq(riskRecord.owner, beforeRecord.owner);
+        assertEq(riskRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(riskRecord.transferable, beforeRecord.transferable);
+        assertTrue(riskRecord.atRisk);
+        assertEq(riskRecord.active, beforeRecord.active);
+        assertEq(riskRecord.createdAt, beforeRecord.createdAt);
+        assertGt(riskRecord.updatedAt, beforeRecord.updatedAt);
+
+        vm.warp(block.timestamp + 1);
+        vm.expectEmit(true, true, false, true, address(titles));
+        emit TitleLocationUpdated(titleId, nextLocation);
+        titles.setTitleLocation(titleId, nextLocation);
+
+        CanonicalTypes.TitleRecord memory locationRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(locationRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(locationRecord.kind), uint8(beforeRecord.kind));
+        assertEq(locationRecord.definitionId, beforeRecord.definitionId);
+        assertEq(locationRecord.locationId, nextLocation);
+        assertEq(locationRecord.owner, beforeRecord.owner);
+        assertEq(locationRecord.manifestHash, beforeRecord.manifestHash);
+        assertEq(locationRecord.transferable, beforeRecord.transferable);
+        assertTrue(locationRecord.atRisk);
+        assertEq(locationRecord.active, beforeRecord.active);
+        assertEq(locationRecord.createdAt, beforeRecord.createdAt);
+        assertGt(locationRecord.updatedAt, riskRecord.updatedAt);
     }
 
     function testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState(uint8 invalidMutationKind)

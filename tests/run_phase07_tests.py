@@ -221,6 +221,21 @@ for term in [
     assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing direct title-transfer atomicity term {term}"
 
 for term in [
+    "testFuzzTitleMetadataWritesEmitAndPreserveIdentity",
+    "TitleRiskStatusChanged",
+    "TitleLocationUpdated",
+    "vm.expectEmit(true, false, false, true, address(titles))",
+    "vm.expectEmit(true, true, false, true, address(titles))",
+    "titles.setTitleRisk(titleId, true)",
+    "titles.setTitleLocation(titleId, nextLocation)",
+    "assertEq(riskRecord.locationId, beforeRecord.locationId)",
+    "assertEq(locationRecord.locationId, nextLocation)",
+    "assertEq(locationRecord.owner, beforeRecord.owner)",
+    "assertGt(locationRecord.updatedAt, riskRecord.updatedAt)",
+]:
+    assert term in registry_lifecycle_tests, f"RegistryLifecycle tests missing title-metadata property term {term}"
+
+for term in [
     "testFuzzInvalidTitleMetadataMutationDoesNotMutateTitleState",
     "setTitleRisk",
     "setTitleLocation",
