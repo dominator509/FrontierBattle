@@ -1416,6 +1416,14 @@ for term in [
     'adversaryCastBeforeWindow',
     'adversaryCastAfterWindow',
     'adversaryCreateWhilePaused',
+    'GovernanceProposalRegistryInvariantHandler.guardianSetPaused.selector',
+    'GovernanceProposalRegistryInvariantHandler.guardianPausedProposalCreateAttempt.selector',
+    'GovernanceProposalRegistryInvariantHandler.guardianPausedVoteAttempt.selector',
+    'pausedProposalCreateSuccesses',
+    'pausedVoteSuccesses',
+    'assertEq(proposals.paused(), handler.expectedPaused())',
+    'assertEq(handler.pausedProposalCreateSuccesses(), 0)',
+    'assertEq(handler.pausedVoteSuccesses(), 0)',
     'proposals.setPaused(true)',
 ]:
     assert term in registry_invariant, f'Settlement registry invariant missing term: {term}'

@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Governance Proposal Pause Invariant Coverage
+
+- Expanded `GovernanceProposalRegistryInvariantHandler` so proposal creation and signal voting now model legitimate guardian pause/unpause state.
+- Added paused proposal-create and paused vote attempts with invariant counters proving pause-gated governance proposal writes cannot succeed while paused.
+- Extended Phase 21 static validation so release checks require governance proposal pause selectors, expected paused-state assertions, and paused proposal/vote invariant assertions.
+- Remaining evidence gap after this pass: this is local governance proposal invariant/property coverage only. Formal external audit, governance/timelock review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Pause Invariant Coverage
 
 - Expanded the standalone `SettlementRegistryInvariantHandler` so it now models legitimate guardian pause/unpause state instead of only attacker pause attempts.

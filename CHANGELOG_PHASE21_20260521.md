@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Governance Proposal Pause Invariant Coverage
+
+- Expanded the GovernanceProposalRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving proposal creation and signal voting cannot succeed while paused.
+
 ## 2026-06-20 - Phase 21 Settlement Pause Invariant Coverage
 
 - Expanded the standalone SettlementRegistry invariant harness with legitimate guardian pause/unpause modeling.

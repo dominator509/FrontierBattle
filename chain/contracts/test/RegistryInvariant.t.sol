@@ -2399,6 +2399,9 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => mapping(address => bool)) public expectedVoted;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public pausedProposalCreateSuccesses;
+    uint256 public pausedVoteSuccesses;
+    bool public expectedPaused;
     uint256 internal nonce;
 
     function bindRegistry(GovernanceProposalRegistry boundProposals) external {
@@ -2407,7 +2410,7 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     }
 
     function createProposal(uint256 seed, uint256 proposerSeed) external {
-        if (address(proposals) == address(0) || proposalIds.length >= MAX_PROPOSALS) return;
+        if (address(proposals) == address(0) || expectedPaused || proposalIds.length >= MAX_PROPOSALS) return;
 
         bytes32 target = _hash("target", seed);
         bytes32 manifest = _hash("manifest", seed);
@@ -2434,7 +2437,7 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     function castVote(uint256 proposalSeed, uint256 voterSeed, bool supportVote, uint256 weight)
         external
     {
-        if (proposalIds.length == 0) return;
+        if (expectedPaused || proposalIds.length == 0) return;
         bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
         address voter = _trackedVoter(voterSeed);
         if (expectedVoted[proposalId][voter]) return;
@@ -2450,6 +2453,14 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
         } else {
             expectedNoVotes[proposalId] += nonzeroWeight;
         }
+    }
+
+    function guardianSetPaused(bool nextPaused) external {
+        if (address(proposals) == address(0)) return;
+
+        VM.prank(proposals.guardian());
+        proposals.setPaused(nextPaused);
+        expectedPaused = nextPaused;
     }
 
     function adversaryCreateInvalidWindow(uint256 seed) external {
@@ -2474,8 +2485,12 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
     function adversaryCreateWhilePaused(uint256 seed) external {
         if (address(proposals) == address(0)) return;
 
-        VM.prank(address(this));
-        proposals.setPaused(true);
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(true);
+            expectedPaused = true;
+        }
         // Cast is safe because the modulo result is bounded to 30 days.
         // forge-lint: disable-next-line(unsafe-typecast)
         uint64 votingStartsAt = uint64(seed % 30 days);
@@ -2492,7 +2507,79 @@ contract GovernanceProposalRegistryInvariantHandler is InvariantAdversary {
             proposalIds.push(proposalId);
             unauthorizedMutationSuccesses++;
         } catch {}
-        proposals.setPaused(false);
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(false);
+            expectedPaused = false;
+        }
+    }
+
+    function guardianPausedProposalCreateAttempt(uint256 seed, uint256 proposerSeed) external {
+        if (address(proposals) == address(0)) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(true);
+            expectedPaused = true;
+        }
+
+        address proposer = _trackedProposer(proposerSeed);
+        // Cast is safe because the modulo result is bounded to 30 days.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 votingStartsAt = uint64(seed % 30 days);
+        uint64 votingEndsAt = votingStartsAt + 1;
+        VM.prank(proposer);
+        try proposals.createProposal(
+            _hash("guardian-paused-create-target", seed),
+            _hash("guardian-paused-create-manifest", seed),
+            votingStartsAt,
+            votingEndsAt,
+            _salt(seed)
+        ) returns (
+            bytes32 proposalId
+        ) {
+            proposalIds.push(proposalId);
+            pausedProposalCreateSuccesses++;
+        } catch {}
+
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(false);
+            expectedPaused = false;
+        }
+    }
+
+    function guardianPausedVoteAttempt(uint256 proposalSeed, uint256 voterSeed, bool supportVote, uint256 weight)
+        external
+    {
+        if (proposalIds.length == 0) return;
+
+        bool wasPaused = expectedPaused;
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(true);
+            expectedPaused = true;
+        }
+
+        bytes32 proposalId = proposalIds[proposalSeed % proposalIds.length];
+        address voter = _trackedVoter(voterSeed);
+        if (!expectedVoted[proposalId][voter]) {
+            CanonicalTypes.ProposalRecord memory proposal = proposals.getProposal(proposalId);
+            VM.warp(proposal.votingStartsAt);
+            uint256 nonzeroWeight = 1 + (weight % type(uint128).max);
+            VM.prank(voter);
+            try proposals.castSignalVote(proposalId, supportVote, nonzeroWeight) {
+                expectedVoted[proposalId][voter] = true;
+                pausedVoteSuccesses++;
+            } catch {}
+        }
+
+        if (!wasPaused) {
+            VM.prank(proposals.guardian());
+            proposals.setPaused(false);
+            expectedPaused = false;
+        }
     }
 
     function adversaryCastZeroWeight(uint256 proposalSeed) external {
@@ -2640,7 +2727,7 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         proposals = new GovernanceProposalRegistry(address(handler), address(this));
         handler.bindRegistry(proposals);
 
-        bytes4[] memory selectors = new bytes4[](11);
+        bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = GovernanceProposalRegistryInvariantHandler.createProposal.selector;
         selectors[1] = GovernanceProposalRegistryInvariantHandler.castVote.selector;
         selectors[2] = GovernanceProposalRegistryInvariantHandler.setStatus.selector;
@@ -2653,6 +2740,9 @@ contract GovernanceProposalRegistryInvariantTest is Test {
         selectors[8] = GovernanceProposalRegistryInvariantHandler.adversaryCastBeforeWindow.selector;
         selectors[9] = GovernanceProposalRegistryInvariantHandler.adversaryCastAfterWindow.selector;
         selectors[10] = GovernanceProposalRegistryInvariantHandler.adversaryCreateWhilePaused.selector;
+        selectors[11] = GovernanceProposalRegistryInvariantHandler.guardianSetPaused.selector;
+        selectors[12] = GovernanceProposalRegistryInvariantHandler.guardianPausedProposalCreateAttempt.selector;
+        selectors[13] = GovernanceProposalRegistryInvariantHandler.guardianPausedVoteAttempt.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -2730,7 +2820,9 @@ contract GovernanceProposalRegistryInvariantTest is Test {
     function invariant_proposalAccessBootstrapAddressesStayBound() public view {
         assertEq(proposals.governance(), address(handler));
         assertEq(proposals.guardian(), address(this));
-        assertFalse(proposals.paused());
+        assertEq(proposals.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.pausedProposalCreateSuccesses(), 0);
+        assertEq(handler.pausedVoteSuccesses(), 0);
     }
 }
