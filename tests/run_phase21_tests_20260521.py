@@ -992,6 +992,10 @@ for term in [
     'external_explorer_source_verification',
     'reportHash',
     'computePhase21BaseSepoliaSourceVerificationReportHash',
+    'redactSourceVerificationOutput',
+    '<redacted-etherscan-api-key>',
+    '<redacted-url>',
+    'extractExecErrorText',
     'source_verification_report_is_not_audit_or_mainnet_deployment_approval',
 ]:
     assert term in base_sepolia_source_verification, f'Base Sepolia source verification missing report hash term: {term}'

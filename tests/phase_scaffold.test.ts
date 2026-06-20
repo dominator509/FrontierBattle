@@ -25779,6 +25779,41 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
   });
 
+  it("redacts Base Sepolia source verification forge failures without losing the report hash", async () => {
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: buildReadyPhase21BaseSepoliaDeployment(),
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "7".repeat(64),
+      buildRef: "phase21-source-verify-failure-redaction",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const execError = Object.assign(
+      new Error(
+        "Command failed: forge verify-contract --etherscan-api-key basescan-secret https://basescan.example/secret",
+      ),
+      {
+        stdout: "submitted to https://basescan.example/secret\n",
+        stderr: "api key basescan-secret rejected\n",
+      },
+    );
+
+    const report = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async () => {
+        throw execError;
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.failures).toContain("DefinitionRegistry:source_verification_failed");
+    expect(report.results.every((result) => result.executed && result.status === "failed")).toBe(true);
+    expect(JSON.stringify(report)).not.toContain("basescan-secret");
+    expect(JSON.stringify(report)).not.toContain("https://basescan.example/secret");
+    expect(JSON.stringify(report)).toContain("<redacted-etherscan-api-key>");
+    expect(JSON.stringify(report)).toContain("<redacted-url>");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
+  });
+
   it("runs the Base Sepolia source verification CLI with env API key redaction", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-source-verification-"));
     try {

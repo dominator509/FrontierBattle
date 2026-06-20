@@ -5,6 +5,11 @@
 - Made the Base Sepolia post-deploy checker convert failed `cast` observations into redacted, deterministic failed reports instead of raw thrown operator errors.
 - Added Vitest and Phase 21 static validation for post-deploy RPC/cast failure reporting.
 
+## 2026-06-20 - Phase 21 Base Sepolia Source Verification Redaction
+
+- Redacted successful and failed `forge verify-contract` output before source-verification report persistence.
+- Added Vitest and Phase 21 static validation proving failed verification reports preserve hashes without leaking API keys or raw verification URLs.
+
 ## 2026-06-20 - Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` output to settlement broadcast receipts and made `settlement:confirm --broadcast-receipt` reject tampered, blocked, non-submitted, or non-executed receipt artifacts before RPC polling.

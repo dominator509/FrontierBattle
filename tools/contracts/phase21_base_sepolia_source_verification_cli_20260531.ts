@@ -122,19 +122,22 @@ export async function buildPhase21BaseSepoliaSourceVerificationReport(
       const args = buildForgeVerifyArgs(entry, options.apiKey!);
       try {
         const { stdout, stderr } = await options.exec("forge", args);
+        const verified = outputLooksVerified(stdout, stderr);
         results[index] = {
           contractName: entry.contractName,
           address: entry.address,
           contractPath: entry.contractPath,
           constructorArgsEncoded: encodeConstructorArgs(entry.constructorArgs),
           executed: true,
-          status: outputLooksVerified(stdout, stderr) ? "verified" : "failed",
-          stdout,
-          stderr,
+          status: verified ? "verified" : "failed",
+          stdout: redactSourceVerificationOutput(stdout, options.apiKey!),
+          stderr: redactSourceVerificationOutput(stderr, options.apiKey!),
           command: "forge",
           commandArgsRedacted: redactForgeArgs(args),
         };
       } catch (error) {
+        const stdout = extractExecErrorText(error, "stdout");
+        const stderr = extractExecErrorText(error, "stderr") || (error instanceof Error ? error.message : String(error));
         results[index] = {
           contractName: entry.contractName,
           address: entry.address,
@@ -142,8 +145,8 @@ export async function buildPhase21BaseSepoliaSourceVerificationReport(
           constructorArgsEncoded: encodeConstructorArgs(entry.constructorArgs),
           executed: true,
           status: "failed",
-          stdout: "",
-          stderr: error instanceof Error ? error.message : String(error),
+          stdout: redactSourceVerificationOutput(stdout, options.apiKey!),
+          stderr: redactSourceVerificationOutput(stderr, options.apiKey!),
           command: "forge",
           commandArgsRedacted: redactForgeArgs(args),
         };
@@ -238,6 +241,21 @@ function redactForgeArgs(args: readonly string[]): readonly string[] {
     if (args[index - 1] === "--etherscan-api-key") return "<redacted-etherscan-api-key>";
     return arg;
   });
+}
+
+function redactSourceVerificationOutput(text: string, apiKey: string): string {
+  return text
+    .replaceAll(apiKey, "<redacted-etherscan-api-key>")
+    .replace(/--etherscan-api-key\s+\S+/g, "--etherscan-api-key <redacted-etherscan-api-key>")
+    .replace(/https?:\/\/\S+/g, "<redacted-url>");
+}
+
+function extractExecErrorText(error: unknown, field: "stdout" | "stderr"): string {
+  if (error && typeof error === "object" && field in error) {
+    const value = (error as Record<string, unknown>)[field];
+    return typeof value === "string" ? value : "";
+  }
+  return "";
 }
 
 function outputLooksVerified(stdout: string, stderr: string): boolean {

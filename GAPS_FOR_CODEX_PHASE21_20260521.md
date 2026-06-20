@@ -7,6 +7,13 @@
 - Extended Vitest plus Phase 21 static validation so RPC/cast failures remain covered by executable tests and marker checks.
 - Remaining evidence gap after this pass: this is local Base Sepolia post-deploy operator robustness only. Real Base Sepolia execution, successful post-deploy observations, source verification, audits, production key custody, and release approvals remain external evidence.
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Base Sepolia Source Verification Redaction
+
+- Hardened `tools/contracts/phase21_base_sepolia_source_verification_cli_20260531.ts` so successful and failed `forge verify-contract` output is redacted before persistence.
+- Source-verification reports now preserve deterministic failure evidence and report hashes without leaking Basescan/Etherscan API keys, raw verification URLs, or raw thrown Forge command strings.
+- Extended Vitest plus Phase 21 static validation for failed source-verification redaction and report-hash stability.
+- Remaining evidence gap after this pass: this is local source-verification artifact safety only. Completed Base Sepolia explorer verification, real deployed contract evidence, formal audits, production key custody, and release approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Receipt Hash Guard
 
 - Added deterministic `reportHash` evidence to `phase21.settlement_broadcast_receipt.v1` artifacts from `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts`.
