@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Activation Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 activation emits `ProposalStatusChanged` from `Timelocked` to `Active` plus `ProposalActivated`, preserves content-package, consensus tally, activation-readiness hashes, timelock, zero appeal state, and no-supersession linkage, and changes the lifecycle record hash through activation.
+- Extended Phase 13 and Phase 21 static validation so release checks require the activation event/state property test, activation markers, preserved readiness/schema markers, activation record-hash transition assertion, and no-supersession assertion.
+- Remaining evidence gap: local bootstrap activation property coverage only; formal governance clock/timelock review, production activation policy, production key custody, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Reviewed Dev Fixture Identity/Asset Cleanup
 
 - Replaced remaining literal placeholder identity and asset references in active Phase 06/09/12/13/16/17 dev fixtures with deterministic local reviewed IDs, including the canon package description, GUI icon asset refs, expansion creator ref, governance proposer reputation ref, hosting public/privacy/moderation refs, and creator/editor fixture IDs.

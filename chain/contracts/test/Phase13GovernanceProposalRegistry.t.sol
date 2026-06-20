@@ -4175,6 +4175,77 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalAppealOpensAt(proposalId), 0);
     }
 
+    function testFuzzPhase13ActivationEmitsAndPreservesReadinessEvidence(uint64 delaySeed)
+        public
+    {
+        string memory proposalSalt = "activation-event-state";
+        bytes32 proposalId = _submitProposal(proposalSalt);
+        _approveProposal(proposalId, proposalSalt);
+
+        uint64 timelockDelay =
+            uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        uint64 timelockEndsAt = uint64(block.timestamp) + timelockDelay;
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 schemaSupportHash = keccak256("activation-event-schema-support");
+        bytes32 indexerClientSyncHash = keccak256("activation-event-indexer-client-sync");
+        registry.recordActivationReadiness(
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
+        );
+
+        bytes32 recordHashBeforeActivation = _proposalRecordHash(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusBeforeActivation,
+            uint64 timelockBeforeActivation
+        ) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(statusBeforeActivation),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked)
+        );
+        assertEq(timelockBeforeActivation, timelockEndsAt);
+
+        vm.warp(timelockEndsAt);
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Active,
+            bytes32(0)
+        );
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivated(proposalId, contentPackageHash);
+        registry.activate(proposalId);
+
+        (Phase13GovernanceTypes_20260521.ProposalStatus activeStatus, uint64 activeTimelockEndsAt) =
+            _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(activeStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Active)
+        );
+        assertEq(activeTimelockEndsAt, timelockEndsAt);
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeActivation);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), contentPackageHash);
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash
+        );
+        assertTrue(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(
+            registry.proposalConsensusTallyHash(proposalId),
+            keccak256(bytes("activation-event-state:consensus-tally"))
+        );
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(
+            registry.proposalConsensusEligibleVoterRootHash(proposalId),
+            keccak256(
+                abi.encodePacked("activation-event-state:consensus-tally", ":eligible-voters")
+            )
+        );
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+        assertEq(_supersedes(proposalId), bytes32(0));
+    }
+
     function testFuzzInvalidActivationReadinessDoesNotMutateReadinessState(uint8 invalidReadinessSeed)
         public
     {

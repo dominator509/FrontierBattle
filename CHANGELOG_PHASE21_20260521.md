@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Activation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 activation event emission, activation-readiness preservation, consensus tally preservation, timelock/content binding, zero appeal state, no-supersession linkage, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new activation event/state property markers.
+- Preserved the external boundary: formal governance clock/timelock review, production activation policy, production key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Reviewed Dev Fixture Identity/Asset Cleanup
 
 - Replaced active dev fixture placeholder identity/asset refs with deterministic local reviewed IDs across Phase 06, 09, 12, 13, 16, and 17 content fixtures.
