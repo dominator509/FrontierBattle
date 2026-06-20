@@ -2244,6 +2244,66 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalAppealOpensAt(proposalId), 0);
     }
 
+    function testFuzzPhase13ConsensusRejectionTallyEmitsAndPersistsFailedWeights(
+        uint64 startTimeSeed
+    ) public {
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - 14 days));
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("consensus-rejection-tally-event-state");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+        _recordConsensusVoterEvidence(
+            proposalId, "consensus-rejection-tally-event-voter-evidence"
+        );
+
+        bytes32 tallyHash = keccak256("consensus-rejection-tally-event-failed-tally");
+        bytes32 recordHashBeforeTally = _proposalRecordHash(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusBeforeTally,) =
+            _statusAndTimelock(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusTallyRecorded(proposalId, 100, 59, 41, 0, tallyHash);
+        registry.recordConsensusRejectionTally(proposalId, 100, 59, 41, 0, tallyHash);
+
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 59);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 41);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+        assertEq(_proposalRecordHash(proposalId), recordHashBeforeTally);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterTally,) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterTally), uint256(statusBeforeTally));
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                Phase13GovernanceProposalRegistry_20260521.ConsensusTallyAlreadyRecorded.selector,
+                tallyHash
+            )
+        );
+        registry.recordConsensusRejectionTally(
+            proposalId,
+            100,
+            58,
+            40,
+            2,
+            keccak256("consensus-rejection-tally-event-replacement")
+        );
+
+        assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 59);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 41);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
+    }
+
     function testFuzzInvalidConsensusTallyDoesNotMutateTallyState(uint8 invalidTallySeed) public {
         bytes32 proposalId = _submitProposal("consensus-tally-atomicity");
         _advanceToVoting(proposalId);

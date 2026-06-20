@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Failed Consensus Tally Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 failed consensus tally event emission, failed tally weight persistence, lifecycle record preservation, voter-evidence preservation, unset activation/appeal state, and replacement-tally rejection.
+- Extended Phase 13/21 static validation for the new failed consensus tally property markers.
+
 ## 2026-06-20 - Phase 13 Passing Consensus Tally Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 passing consensus tally event emission, tally weight persistence, lifecycle record preservation, voter-evidence preservation, and unset activation/appeal state.
