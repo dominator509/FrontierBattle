@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Phase 13 Submitted Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 submitted-proposal rejection event emission, submitted evidence preservation, zero review/voting/timelock/consensus/activation/appeal-evidence side effects, deterministic appeal-window opening, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new submitted-rejection event/state property markers.
+- Preserved the external boundary: production proposer/reviewer identity proofing, moderation/legal rejection policy, appeal-board policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Review Voting Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 review-to-voting event emission, voting timestamp persistence, review-attestation preservation, unset timelock/consensus/activation/appeal state, and lifecycle record-hash mutation.

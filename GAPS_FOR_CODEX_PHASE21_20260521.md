@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Submitted Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 submitted-proposal rejection emits `ProposalStatusChanged` from `Submitted` to `Rejected`, preserves content-package and validation/risk/rollout/rollback hashes, leaves review/voting/timelock/consensus/activation/appeal-evidence state unset, opens the appeal window deterministically, and changes the lifecycle record hash through the explicit rejection transition.
+- Extended Phase 13 and Phase 21 static validation so release checks require the submitted-rejection event/state property test, submitted-rejection markers, submitted-status source marker, zero review-attestation assertion, and lifecycle record-hash transition assertion.
+- Remaining evidence gap: local bootstrap submitted-rejection property coverage only; production proposer/reviewer identity proofing, moderation/legal rejection policy, appeal-board policy, mature Governor/Timelock design, production governance key custody, audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Review Voting Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 review-to-voting transition emits `ProposalStatusChanged` from `Review` to `Voting`, persists voting start/end timestamps, preserves content-package and validation/risk/rollout/rollback hashes plus two recorded review attestations, leaves timelock/consensus/activation/appeal state unset, and changes the lifecycle record hash through the explicit voting transition.
