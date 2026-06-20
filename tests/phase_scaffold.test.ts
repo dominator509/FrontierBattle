@@ -26335,6 +26335,24 @@ export_path="../../../../build/exports/production/index.html"
           status: "passed",
         }),
         expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "setProposalStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["if (!proposalExists[proposalId])"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:if_!proposalExists_proposalId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "setValidator",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["validator == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:validator_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
           contractName: "SettlementRegistry",
           functionName: "recordSettlement",
           expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
@@ -26351,6 +26369,15 @@ export_path="../../../../build/exports/production/index.html"
             "body_guard_present:if_sessionSettled_input_sessionId",
             "body_guard_present:computedFinalBalanceRoot_!_input_finalBalanceRoot",
           ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "setSettlementOperator",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["nextSettlementOperator == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:nextSettlementOperator_address_0"]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26408,14 +26435,18 @@ export_path="../../../../build/exports/production/index.html"
           contractName: "TitleRegistry",
           functionName: "setTitleRisk",
           expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: ["if (!titleExists[titleId])"],
           observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining(["body_guard_present:if_!titleExists_titleId"]),
           status: "passed",
         }),
         expect.objectContaining({
           contractName: "TitleRegistry",
           functionName: "setTitleLocation",
           expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: ["if (!titleExists[titleId])"],
           observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining(["body_guard_present:if_!titleExists_titleId"]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26541,6 +26572,50 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "TitleRegistry.createTitle:body_guard_missing:manifestHash_bytes32_0",
         "TitleRegistry.settleTitleTransfer:body_guard_missing:!title_transferable_!title_atRisk",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when operator/status/metadata guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("GovernanceProposalRegistry.sol")) {
+          return text.replace(
+            "    {\n        if (!proposalExists[proposalId]) revert ProposalNotFound(proposalId);\n        CanonicalTypes.CanonStatus previous = proposals[proposalId].status;",
+            "    {\n        CanonicalTypes.CanonStatus previous = proposals[proposalId].status;",
+          );
+        }
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace("if (validator == address(0)) revert ZeroAddress();", "");
+        }
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text
+            .replace("if (nextSettlementOperator == address(0)) revert ZeroAddress();", "")
+            .replace(
+              "function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {\n        if (!titleExists[titleId]) revert TitleNotFound(titleId);",
+              "function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {",
+            )
+            .replace(
+              "function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {\n        if (!titleExists[titleId]) revert TitleNotFound(titleId);",
+              "function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {",
+            );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(5);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "GovernanceProposalRegistry.setProposalStatus:body_guard_missing:if_!proposalExists_proposalId",
+        "SettlementRegistry.setValidator:body_guard_missing:validator_address_0",
+        "TitleRegistry.setSettlementOperator:body_guard_missing:nextSettlementOperator_address_0",
+        "TitleRegistry.setTitleRisk:body_guard_missing:if_!titleExists_titleId",
+        "TitleRegistry.setTitleLocation:body_guard_missing:if_!titleExists_titleId",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));

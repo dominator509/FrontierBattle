@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Operator Metadata Access-Control Guard Review
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `GovernanceProposalRegistry.setProposalStatus`, `SettlementRegistry.setValidator`, `TitleRegistry.setSettlementOperator`, `setTitleRisk`, and `setTitleLocation` now require source-reviewed body guards for missing proposal IDs, zero validator/operator addresses, and missing title IDs.
+- Added Vitest coverage proving the access-control review passes against current Solidity sources and blocks tampered proposal-status, validator/operator, and title-metadata guard drift before any external audit claim.
+- Extended Phase 21 static validation so release checks require these operator/status/metadata body-guard markers in the local access-control review.
+- Remaining evidence gap after this pass: this is local Solidity source review coverage only. Formal external audit, governance/timelock review, production key custody, deployed validator/title proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Canon Access-Control Guard Review
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `UniverseAccess.transferGovernance`, `UniverseAccess.setGuardian`, `CanonManifestRegistry.registerCanonRecord`, `setCanonStatus`, `supersedeCanonRecord`, and `DefinitionRegistry.registerDefinition` now require source-reviewed body/delegated guards for zero-address authority rotation, empty manifests, unknown content kinds, duplicate canon record IDs, missing record IDs, and self-supersession rejection.

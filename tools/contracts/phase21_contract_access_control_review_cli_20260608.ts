@@ -180,6 +180,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "GovernanceProposalRegistry.sol",
     functionName: "setProposalStatus",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["if (!proposalExists[proposalId])"],
     reviewCategory: "proposal_status",
   },
   {
@@ -215,6 +216,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "SettlementRegistry.sol",
     functionName: "setValidator",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["validator == address(0)"],
     reviewCategory: "validator_allowlist",
   },
   {
@@ -235,6 +237,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "TitleRegistry.sol",
     functionName: "setSettlementOperator",
     expectedModifiers: ["onlyGovernance"],
+    expectedBodyGuards: ["nextSettlementOperator == address(0)"],
     reviewCategory: "settlement_operator_rotation",
   },
   {
@@ -276,6 +279,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "TitleRegistry.sol",
     functionName: "setTitleRisk",
     expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    expectedBodyGuards: ["if (!titleExists[titleId])"],
     reviewCategory: "title_risk",
   },
   {
@@ -283,6 +287,7 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "TitleRegistry.sol",
     functionName: "setTitleLocation",
     expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+    expectedBodyGuards: ["if (!titleExists[titleId])"],
     reviewCategory: "title_location",
   },
 ] as const;

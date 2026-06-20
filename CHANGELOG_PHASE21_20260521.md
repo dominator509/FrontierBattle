@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Operator Metadata Access-Control Guard Review
+
+- Expanded the contract access-control source review to require proposal-status, validator/operator, and title-metadata body guards.
+- Added Vitest and Phase 21 static validation for tampered operator/status/metadata guard drift.
+
 ## 2026-06-20 - Phase 21 Canon Access-Control Guard Review
 
 - Expanded the contract access-control source review to require UniverseAccess and CanonManifestRegistry body/delegated guards.
