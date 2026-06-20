@@ -571,7 +571,6 @@ import {
 import {
   buildPhase21GodotWebBrowserMatrixSmokeReport,
   computePhase21GodotWebBrowserMatrixSmokeReportHash,
-  computePhase21GodotWebBrowserMatrixSmokeHash,
   runPhase21GodotWebBrowserMatrixSmokeCli,
   type Phase21GodotWebBrowserMatrixConfig,
   type Phase21GodotWebBrowserMatrixSmokeReport,
@@ -25214,6 +25213,7 @@ export_path="../../../../build/exports/production/index.html"
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
     const godotWebBrowserSmokeOut = join(tempDir, "godot-web-browser-smoke.json");
+    const godotWebBrowserMatrixConfigPath = join(tempDir, "godot-web-browser-matrix-config.json");
     const godotWebBrowserMatrixReportPath = join(tempDir, "godot-web-browser-matrix.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
@@ -25339,72 +25339,35 @@ export_path="../../../../build/exports/production/index.html"
     };
 
     try {
-      const browserMatrixReportWithoutHashes: Omit<Phase21GodotWebBrowserMatrixSmokeReport, "matrixSmokeHash" | "reportHash"> = {
-        schemaVersion: "phase21.godot_web_browser_matrix_smoke.v1",
-        authority: "non_canonical_godot_web_browser_matrix_smoke",
+      const browserMatrixConfig: Phase21GodotWebBrowserMatrixConfig = {
+        schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+        authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
         canonicalAuthority: false,
         settlementAuthority: false,
         releaseApprovalAuthority: false,
-        status: "passed",
-        exportReportPath: godotExportReportPath,
-        matrixConfigPath: "browser-matrix.json",
-        enabledProfileCount: 2,
-        requiredProfileCount: 2,
-        passedProfileCount: 2,
-        failedProfileCount: 0,
-        coveredBrowserFamilies: ["chromium", "edge"],
-        profileResults: [
+        policy: {
+          requiresAtLeastTwoBrowserFamilies: true,
+          requiresLocalBrowserOnlyBoundary: true,
+          realDeviceApprovalExternal: true,
+        },
+        profiles: [
           {
             profileId: "chromium-local",
             browserFamily: "chromium",
-            status: "passed",
-            reportHash: "sha256:" + "6".repeat(64),
-            pageHash: "sha256:" + "7".repeat(64),
-            checkCount: 4,
-            blockers: [],
-            warnings: ["godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab"],
+            executablePath: "C:/Browsers/chrome.exe",
+            enabled: true,
+            required: true,
+            timeoutMs: 10_000,
           },
           {
             profileId: "edge-local",
             browserFamily: "edge",
-            status: "passed",
-            reportHash: "sha256:" + "8".repeat(64),
-            pageHash: "sha256:" + "9".repeat(64),
-            checkCount: 4,
-            blockers: [],
-            warnings: ["godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab"],
+            executablePath: "C:/Browsers/msedge.exe",
+            enabled: true,
+            required: true,
+            timeoutMs: 10_000,
           },
         ],
-        checks: [
-          "browser_matrix_config_loaded",
-          "browser_matrix_config_schema_valid",
-          "browser_matrix_config_authority_local_only",
-          "browser_matrix_enabled_profiles_present",
-          "browser_matrix_required_profiles_present",
-          "browser_matrix_required_profiles_passed",
-          "browser_matrix_two_browser_families_covered",
-        ],
-        blockers: [],
-        warnings: [
-          "godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab",
-          "signed_platform_artifacts_and_platform_approval_remain_external",
-        ],
-        externalEvidenceRequired: [
-          "real_device_browser_matrix_smoke",
-          "mobile_device_lab_execution",
-          "platform_policy_review",
-          "signed_or_notarized_release_artifact",
-          "store_or_distribution_approval",
-          "production_release_approval",
-        ],
-      };
-      const browserMatrixReportWithSmokeHash = {
-        ...browserMatrixReportWithoutHashes,
-        matrixSmokeHash: computePhase21GodotWebBrowserMatrixSmokeHash(browserMatrixReportWithoutHashes),
-      };
-      const browserMatrixReport: Phase21GodotWebBrowserMatrixSmokeReport = {
-        ...browserMatrixReportWithSmokeHash,
-        reportHash: computePhase21GodotWebBrowserMatrixSmokeReportHash(browserMatrixReportWithSmokeHash),
       };
       await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
       await writeFile(
@@ -25445,7 +25408,7 @@ export_path="../../../../build/exports/production/index.html"
         }),
         "utf8",
       );
-      await writeFile(godotWebBrowserMatrixReportPath, JSON.stringify(browserMatrixReport), "utf8");
+      await writeFile(godotWebBrowserMatrixConfigPath, JSON.stringify(browserMatrixConfig), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
 
@@ -25459,7 +25422,9 @@ export_path="../../../../build/exports/production/index.html"
           "C:/Program Files/Google/Chrome/Application/chrome.exe",
           "--godot-web-browser-smoke-out",
           godotWebBrowserSmokeOut,
-          "--godot-web-browser-matrix-report",
+          "--godot-web-browser-matrix-config",
+          godotWebBrowserMatrixConfigPath,
+          "--godot-web-browser-matrix-out",
           godotWebBrowserMatrixReportPath,
           "--settlement-package",
           settlementPackagePath,
@@ -25525,6 +25490,9 @@ export_path="../../../../build/exports/production/index.html"
       );
       const persisted = await readFile(pipelineReportOut, "utf8");
       const browserSmoke = JSON.parse(await readFile(godotWebBrowserSmokeOut, "utf8")) as { status: string };
+      const browserMatrixReport = JSON.parse(
+        await readFile(godotWebBrowserMatrixReportPath, "utf8"),
+      ) as Phase21GodotWebBrowserMatrixSmokeReport;
 
       expect(report.blockers).toEqual([]);
       expect(report.status).toBe("ready_for_platform_review");
@@ -25535,6 +25503,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("verification_bundle_stage_executed");
       expect(report.checks).toContain("web_browser_smoke_stage_executed");
       expect(report.checks).toContain("web_browser_smoke_report_written");
+      expect(report.checks).toContain("web_browser_matrix_stage_executed");
+      expect(report.checks).toContain("web_browser_matrix_report_written");
       expect(report.checks).toContain("web_export_evidence_stage_executed");
       expect(report.checks).toContain("web_export_evidence_report_written");
       expect(report.checks).toContain("platform_export_evidence_stage_executed");
@@ -25549,6 +25519,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
       expect(report.verificationBundle?.releaseEvidenceArtifactCount).toBe(1);
       expect(report.webBrowserSmoke?.status).toBe("passed");
+      expect(report.webBrowserMatrix?.status).toBe("passed");
       expect(report.webExportEvidence?.status).toBe("ready_for_web_export_review");
       expect(report.platformExportEvidence?.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");

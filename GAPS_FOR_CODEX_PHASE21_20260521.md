@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Promotion Pipeline Browser Matrix Generation
+
+- Extended `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` with `--godot-web-browser-matrix-config` / `GODOT_WEB_BROWSER_MATRIX_CONFIG_JSON` and `--godot-web-browser-matrix-out` / `GODOT_WEB_BROWSER_MATRIX_REPORT_OUT`.
+- The one-shot Godot promotion pipeline can now generate local browser-matrix smoke evidence, persist the matrix report, bind it into Web export evidence, then carry it through platform export evidence and platform promotion.
+- Added Vitest coverage plus Phase 21 static validation for the generated matrix stage, output report wiring, and missing matrix output/config blockers.
+- Remaining evidence gap: this closes the local one-command browser-matrix evidence generation path only; real device/browser lab execution, signed/notarized artifacts, store/platform approvals, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Platform Promotion Export Evidence Binding
 
 - Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` so platform-promotion evidence now requires `--platform-export-evidence-report` / `GODOT_PLATFORM_EXPORT_EVIDENCE_JSON` before reporting the platform-review handoff ready.

@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Promotion Pipeline Browser Matrix Generation
+
+- Extended the one-shot Godot promotion pipeline with browser-matrix config and output flags/env fallbacks.
+- The pipeline can now generate local browser-matrix smoke evidence, persist the matrix report, bind it into Web export evidence, and carry it through platform export evidence and promotion.
+- Added Vitest and Phase 21 static validation for the generated matrix stage and missing matrix config/output blockers.
+- Preserved the external boundary: real device/browser lab execution, signing/notarization, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Platform Promotion Export Evidence Binding
 
 - Extended the Phase 21 Godot platform-promotion evidence CLI to require a platform export evidence bundle before platform-review handoff.
