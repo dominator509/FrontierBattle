@@ -78,6 +78,100 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertFalse(registry.exists(proposalId));
     }
 
+    function testFuzzInvalidSubmissionDoesNotCreateProposalRecords(uint8 invalidSubmissionSeed)
+        public
+    {
+        uint8 invalidSubmissionKind = uint8(bound(uint256(invalidSubmissionSeed), 0, 9));
+        bytes32 proposalId = keccak256("submission-atomicity");
+        Phase13GovernanceTypes_20260521.ProposalKind kind =
+        Phase13GovernanceTypes_20260521.ProposalKind.RegionExpansion;
+        bytes32 contentPackageHash = keccak256("submission-atomicity:content");
+        bytes32 validationReportHash = keccak256("submission-atomicity:validation");
+        bytes32 riskReportHash = keccak256("submission-atomicity:risk");
+        bytes32 rolloutPlanHash = keccak256("submission-atomicity:rollout");
+        bytes32 rollbackPlanHash = keccak256("submission-atomicity:rollback");
+        bytes32 supersedesProposalId = bytes32(0);
+        bytes32 expectedContentPackageOwner = bytes32(0);
+
+        if (invalidSubmissionKind == 0) {
+            proposalId = bytes32(0);
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyProposalId.selector);
+        } else if (invalidSubmissionKind == 1) {
+            contentPackageHash = bytes32(0);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyContentPackageHash.selector
+            );
+        } else if (invalidSubmissionKind == 2) {
+            validationReportHash = bytes32(0);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyValidationReportHash.selector
+            );
+        } else if (invalidSubmissionKind == 3) {
+            riskReportHash = bytes32(0);
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.EmptyRiskReportHash.selector);
+        } else if (invalidSubmissionKind == 4) {
+            rolloutPlanHash = bytes32(0);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyRolloutPlanHash.selector
+            );
+        } else if (invalidSubmissionKind == 5) {
+            rollbackPlanHash = bytes32(0);
+            vm.expectRevert(
+                Phase13GovernanceProposalRegistry_20260521.EmptyRollbackPlanHash.selector
+            );
+        } else if (invalidSubmissionKind == 6) {
+            bytes32 originalProposalId = _submitProposal("submission-atomicity-duplicate-content");
+            contentPackageHash = _contentPackageHash(originalProposalId);
+            expectedContentPackageOwner = originalProposalId;
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.DuplicateContentPackageHash.selector,
+                    contentPackageHash,
+                    originalProposalId
+                )
+            );
+        } else if (invalidSubmissionKind == 7) {
+            supersedesProposalId = proposalId;
+            vm.expectRevert(Phase13GovernanceProposalRegistry_20260521.SelfSupersession.selector);
+        } else if (invalidSubmissionKind == 8) {
+            supersedesProposalId = keccak256("submission-atomicity-existing-target");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.SupersessionKindRequired.selector,
+                    kind
+                )
+            );
+        } else {
+            kind = Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession;
+            supersedesProposalId = keccak256("submission-atomicity-missing-target");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    Phase13GovernanceProposalRegistry_20260521.SupersededProposalNotFound.selector,
+                    supersedesProposalId
+                )
+            );
+        }
+
+        vm.prank(ALICE);
+        registry.submitProposal(
+            proposalId,
+            kind,
+            contentPackageHash,
+            validationReportHash,
+            riskReportHash,
+            rolloutPlanHash,
+            rollbackPlanHash,
+            supersedesProposalId
+        );
+
+        _assertProposalRecordUnset(proposalId);
+        if (contentPackageHash != bytes32(0)) {
+            assertEq(
+                registry.contentPackageProposalId(contentPackageHash), expectedContentPackageOwner
+            );
+        }
+    }
+
     function testFuzzPhase13SubmissionDeduplicatesContentPackageHash() public {
         bytes32 originalProposalId = _submitProposal("duplicate-content-original");
         bytes32 contentPackageHash = _contentPackageHash(originalProposalId);
@@ -3246,6 +3340,39 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalConsensusNoWeight(proposalId), 0);
         assertEq(registry.proposalConsensusAbstainWeight(proposalId), 0);
         assertFalse(registry.proposalConsensusTallyPassed(proposalId));
+    }
+
+    function _assertProposalRecordUnset(bytes32 proposalId) internal view {
+        (
+            bytes32 storedProposalId,,
+            Phase13GovernanceTypes_20260521.ProposalStatus status,
+            address proposer,
+            bytes32 contentPackageHash,
+            bytes32 validationReportHash,
+            bytes32 riskReportHash,
+            bytes32 rolloutPlanHash,
+            bytes32 rollbackPlanHash,
+            uint64 submittedAt,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt,
+            uint64 timelockEndsAt,
+            bytes32 supersedesProposalId
+        ) = registry.proposals(proposalId);
+
+        assertFalse(registry.exists(proposalId));
+        assertEq(storedProposalId, bytes32(0));
+        assertEq(uint256(status), 0);
+        assertEq(proposer, address(0));
+        assertEq(contentPackageHash, bytes32(0));
+        assertEq(validationReportHash, bytes32(0));
+        assertEq(riskReportHash, bytes32(0));
+        assertEq(rolloutPlanHash, bytes32(0));
+        assertEq(rollbackPlanHash, bytes32(0));
+        assertEq(submittedAt, 0);
+        assertEq(votingStartsAt, 0);
+        assertEq(votingEndsAt, 0);
+        assertEq(timelockEndsAt, 0);
+        assertEq(supersedesProposalId, bytes32(0));
     }
 
     function _supersedes(bytes32 proposalId) internal view returns (bytes32 supersedesProposalId) {

@@ -10,6 +10,11 @@
 - Added Foundry fuzz coverage for invalid Phase 13 status-transition side-effect atomicity.
 - Extended Phase 13/21 static validation for voting-window and appeal-window preservation assertions.
 
+## 2026-06-20 - Phase 13 Submission Atomicity Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 proposal submission atomicity.
+- Extended Phase 13/21 static validation for unset proposal-record and content-package reservation assertions.
+
 ## 2026-06-20 - Phase 13 Consensus Tally Atomicity Fuzz Coverage
 
 - Added Foundry fuzz coverage for invalid Phase 13 pass/fail consensus tally atomicity.
