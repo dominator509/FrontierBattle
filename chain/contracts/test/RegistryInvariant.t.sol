@@ -1222,6 +1222,7 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public settlementValidatorAuthorizedAtRecord;
 
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public invalidParticipantMutationSuccesses;
     uint256 public pausedSettlementRecordSuccesses;
     bool public expectedPaused;
     uint256 internal nonce;
@@ -1330,6 +1331,55 @@ contract SettlementRegistryInvariantHandler is InvariantAdversary {
         try settlements.recordSettlement(input, deltas) returns (bytes32 settlementId) {
             settlementIds.push(settlementId);
             unauthorizedMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryEmptyParticipantSettlement(uint256 seed) external {
+        if (!_canRecord()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        input.participants = new address[](0);
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryDuplicateParticipantSettlement(uint256 seed) external {
+        if (!_canRecord()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        address duplicateParticipant = deltas[0].account;
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        address[] memory participants = new address[](2);
+        participants[0] = duplicateParticipant;
+        participants[1] = duplicateParticipant;
+        input.participants = participants;
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryZeroParticipantSettlement(uint256 seed) external {
+        if (!_canRecord()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        address[] memory participants = new address[](2);
+        participants[0] = address(0);
+        participants[1] = deltas[0].account;
+        input.participants = participants;
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
         } catch {}
     }
 
@@ -1597,7 +1647,7 @@ contract SettlementRegistryInvariantTest is Test {
         settlements = new SettlementRegistry(address(handler), address(this));
         handler.bindRegistry(settlements);
 
-        bytes4[] memory selectors = new bytes4[](12);
+        bytes4[] memory selectors = new bytes4[](15);
         selectors[0] = SettlementRegistryInvariantHandler.setValidator.selector;
         selectors[1] = SettlementRegistryInvariantHandler.recordGovernanceSettlement.selector;
         selectors[2] = SettlementRegistryInvariantHandler.recordGovernanceAttributedSettlement.selector;
@@ -1610,6 +1660,9 @@ contract SettlementRegistryInvariantTest is Test {
         selectors[9] = SettlementRegistryInvariantHandler.adversaryFinalBalanceRootMismatch.selector;
         selectors[10] = SettlementRegistryInvariantHandler.adversarySetValidator.selector;
         selectors[11] = SettlementRegistryInvariantHandler.adversaryPause.selector;
+        selectors[12] = SettlementRegistryInvariantHandler.adversaryEmptyParticipantSettlement.selector;
+        selectors[13] = SettlementRegistryInvariantHandler.adversaryDuplicateParticipantSettlement.selector;
+        selectors[14] = SettlementRegistryInvariantHandler.adversaryZeroParticipantSettlement.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -1751,6 +1804,7 @@ contract SettlementRegistryInvariantTest is Test {
         assertEq(settlements.guardian(), address(this));
         assertEq(settlements.paused(), handler.expectedPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.invalidParticipantMutationSuccesses(), 0);
         assertEq(handler.pausedSettlementRecordSuccesses(), 0);
     }
 }

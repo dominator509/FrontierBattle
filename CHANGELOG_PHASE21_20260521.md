@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Participant Invariant Coverage
+
+- Expanded the standalone Foundry settlement invariant harness with authorized settlement attempts using empty, duplicate, and zero-address participant sets.
+- Added Phase 07/21 static validation markers requiring those invalid-participant selectors and the zero-success assertion.
+- Preserved the external boundary: hosted validator services, live anti-fraud feeds, deployed settlement execution, production validator custody, external audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Missing Proposal Invariant Coverage
 
 - Expanded the Foundry governance proposal invariant harness with missing-proposal vote and status-change attempts.

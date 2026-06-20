@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Settlement Participant Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the standalone `SettlementRegistryInvariantHandler` now fuzzes authorized settlement records with empty, duplicate, and zero-address participant sets.
+- Added zero-success invariant coverage for `ParticipantRequired`, `DuplicateParticipant`, and `ZeroParticipant` paths so invalid participant attempts cannot mutate settlement records, session flags, participant flags, or economy balances.
+- Extended Phase 07/21 static validation so release checks require the invalid-participant settlement selectors and assertion.
+- Remaining evidence gap: local settlement invariant/property coverage only; hosted validator services, live anti-fraud feeds, deployed settlement execution, production validator custody, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Missing Proposal Invariant Coverage
 
 - Expanded `chain/contracts/test/RegistryInvariant.t.sol` so the `GovernanceProposalRegistryInvariantHandler` now fuzzes vote and status-change attempts against missing proposal IDs.
