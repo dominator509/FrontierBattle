@@ -23,6 +23,11 @@ import {
   type Phase21MobileStoreReadinessReport,
   type Phase21MobileStoreTarget,
 } from "./phase21_mobile_store_readiness_cli_20260620";
+import {
+  computePhase21ManifestTrustBundleReportHash,
+  type Phase21ManifestTrustBundleReport,
+  type Phase21TrustedManifestKind,
+} from "../manifest-trust/phase21_manifest_trust_bundle_20260606";
 
 export interface Phase21GodotPlatformExportEvidenceBundleReport {
   schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1";
@@ -35,10 +40,12 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   webEvidenceReportPath?: string;
   desktopInstallerSmokeReportPath?: string;
   mobileStoreReadinessReportPath?: string;
+  manifestTrustReportPath?: string;
   exportReportHash?: string;
   webEvidenceReportHash?: string;
   desktopInstallerSmokeReportHash?: string;
   mobileStoreReadinessReportHash?: string;
+  manifestTrustReportHash?: string;
   selectedTargets: Phase21PlatformExportTarget[];
   coveredTargets: Phase21PlatformExportTarget[];
   missingSelectedTargets: Phase21PlatformExportTarget[];
@@ -56,6 +63,9 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   mobileStoreReadinessHash?: string;
   mobileStoreReadinessTargets?: Phase21MobileStoreTarget[];
   mobileStorePolicyRestrictionCount?: number;
+  manifestTrustBundleHash?: string;
+  manifestTrustCoveredKinds?: Phase21TrustedManifestKind[];
+  manifestTrustEntryCount?: number;
   unsignedDevProfiles: Phase21PlatformExportTarget[];
   externalPlatformReviewBlockers: string[];
   artifacts: Phase21GodotPlatformExportEvidenceArtifact[];
@@ -89,6 +99,7 @@ interface ParsedArgs {
   webEvidenceReportPath?: string;
   desktopInstallerSmokeReportPath?: string;
   mobileStoreReadinessReportPath?: string;
+  manifestTrustReportPath?: string;
   outputPath?: string;
   pretty: boolean;
 }
@@ -96,10 +107,11 @@ interface ParsedArgs {
 const TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const DESKTOP_TARGETS: Phase21DesktopInstallerSmokeTarget[] = ["windows", "macos", "linux"];
 const MOBILE_TARGETS: Phase21MobileStoreTarget[] = ["android", "ios"];
+const REQUIRED_MANIFEST_TRUST_KINDS: Phase21TrustedManifestKind[] = ["gui", "visual", "canon", "content"];
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
 const USAGE = [
-  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> [--web-evidence-report <web-evidence.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--mobile-store-readiness-report <mobile-store.json>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> --manifest-trust-report <manifest-trust.json> [--web-evidence-report <web-evidence.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--mobile-store-readiness-report <mobile-store.json>] [--out <report.json>] [--pretty]",
   "",
   "Bundles executed local Godot platform export evidence without granting release, store, canon, settlement, signing, notarization, or platform approval authority.",
 ].join("\n");
@@ -133,6 +145,7 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
       webEvidenceReportPath: parsed.webEvidenceReportPath,
       desktopInstallerSmokeReportPath: parsed.desktopInstallerSmokeReportPath,
       mobileStoreReadinessReportPath: parsed.mobileStoreReadinessReportPath,
+      manifestTrustReportPath: parsed.manifestTrustReportPath,
     },
     io,
   );
@@ -146,13 +159,14 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
 }
 
 export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
-  input: { exportReportPath?: string; webEvidenceReportPath?: string; desktopInstallerSmokeReportPath?: string; mobileStoreReadinessReportPath?: string },
+  input: { exportReportPath?: string; webEvidenceReportPath?: string; desktopInstallerSmokeReportPath?: string; mobileStoreReadinessReportPath?: string; manifestTrustReportPath?: string },
   io: Pick<Phase21GodotPlatformExportEvidenceBundleIo, "readText">,
 ): Promise<Phase21GodotPlatformExportEvidenceBundleReport> {
   const exportReportPath = normalizePath(input.exportReportPath ?? "");
   const webEvidenceReportPath = normalizePath(input.webEvidenceReportPath ?? "");
   const desktopInstallerSmokeReportPath = normalizePath(input.desktopInstallerSmokeReportPath ?? "");
   const mobileStoreReadinessReportPath = normalizePath(input.mobileStoreReadinessReportPath ?? "");
+  const manifestTrustReportPath = normalizePath(input.manifestTrustReportPath ?? "");
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = [
@@ -166,6 +180,7 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
       webEvidenceReportPath: webEvidenceReportPath || undefined,
       desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
       mobileStoreReadinessReportPath: mobileStoreReadinessReportPath || undefined,
+      manifestTrustReportPath: manifestTrustReportPath || undefined,
       checks,
       blockers,
       warnings,
@@ -218,10 +233,23 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     }
   }
 
+  let manifestTrustReportText = "";
+  let manifestTrustReport: Phase21ManifestTrustBundleReport | undefined;
+  if (manifestTrustReportPath) {
+    try {
+      manifestTrustReportText = await io.readText(manifestTrustReportPath);
+      manifestTrustReport = JSON.parse(manifestTrustReportText) as Phase21ManifestTrustBundleReport;
+      checks.push("manifest_trust_report_loaded");
+    } catch (error) {
+      blockers.push(`manifest_trust_report_unreadable:${messageFromError(error)}`);
+    }
+  }
+
   const exportReportHash = exportReportText ? sha256Text(exportReportText) : undefined;
   const webEvidenceReportHash = webEvidenceReportText ? sha256Text(webEvidenceReportText) : undefined;
   const desktopInstallerSmokeReportHash = desktopInstallerSmokeReportText ? sha256Text(desktopInstallerSmokeReportText) : undefined;
   const mobileStoreReadinessReportHash = mobileStoreReadinessReportText ? sha256Text(mobileStoreReadinessReportText) : undefined;
+  const manifestTrustReportHash = manifestTrustReportText ? sha256Text(manifestTrustReportText) : undefined;
   let selectedTargets: Phase21PlatformExportTarget[] = [];
   let coveredTargets: Phase21PlatformExportTarget[] = [];
   let missingSelectedTargets: Phase21PlatformExportTarget[] = [];
@@ -238,6 +266,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
   let mobileStoreReadinessHash: string | undefined;
   let mobileStoreReadinessTargets: Phase21MobileStoreTarget[] | undefined;
   let mobileStorePolicyRestrictionCount: number | undefined;
+  let manifestTrustBundleHash: string | undefined;
+  let manifestTrustCoveredKinds: Phase21TrustedManifestKind[] | undefined;
+  let manifestTrustEntryCount: number | undefined;
   const externalPlatformReviewBlockers: string[] = [];
 
   if (exportReport) {
@@ -306,15 +337,26 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     checks.push("mobile_store_readiness_not_required_for_selected_targets");
   }
 
+  if (!manifestTrustReport) {
+    blockers.push("manifest_trust_report_required_for_platform_export_evidence");
+  } else {
+    validateManifestTrustReport(manifestTrustReport, checks, blockers);
+    manifestTrustBundleHash = manifestTrustReport.bundleHash;
+    manifestTrustCoveredKinds = REQUIRED_MANIFEST_TRUST_KINDS.filter((kind) => manifestTrustReport.coveredManifestKinds.includes(kind));
+    manifestTrustEntryCount = manifestTrustReport.entryReports.length;
+  }
+
   return finalizeReport({
     exportReportPath,
     webEvidenceReportPath: webEvidenceReportPath || undefined,
     desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
     mobileStoreReadinessReportPath: mobileStoreReadinessReportPath || undefined,
+    manifestTrustReportPath: manifestTrustReportPath || undefined,
     exportReportHash,
     webEvidenceReportHash,
     desktopInstallerSmokeReportHash,
     mobileStoreReadinessReportHash,
+    manifestTrustReportHash,
     selectedTargets,
     coveredTargets,
     missingSelectedTargets,
@@ -332,6 +374,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     mobileStoreReadinessHash,
     mobileStoreReadinessTargets,
     mobileStorePolicyRestrictionCount,
+    manifestTrustBundleHash,
+    manifestTrustCoveredKinds,
+    manifestTrustEntryCount,
     unsignedDevProfiles: uniqueTargets(artifacts.filter((artifact) => artifact.unsignedDevProfile).map((artifact) => artifact.target)),
     externalPlatformReviewBlockers: [...new Set(externalPlatformReviewBlockers)].sort(),
     artifacts,
@@ -565,6 +610,37 @@ function validateMobileStoreReadinessReport(
   }
 }
 
+function validateManifestTrustReport(
+  report: Phase21ManifestTrustBundleReport,
+  checks: string[],
+  blockers: string[],
+): void {
+  if (report.schemaVersion !== "phase21.manifest_trust_bundle_report.v1") blockers.push("manifest_trust_report_schema_invalid");
+  else checks.push("manifest_trust_report_schema_valid");
+  if (report.authority !== "non_canonical_manifest_trust_bundle_validator") blockers.push("manifest_trust_report_authority_invalid");
+  else checks.push("manifest_trust_report_authority_bound");
+  if (report.canonicalAuthority !== false) blockers.push("manifest_trust_report_claims_canonical_authority");
+  if (report.settlementAuthority !== false) blockers.push("manifest_trust_report_claims_settlement_authority");
+  if (report.status !== "passed") blockers.push(`manifest_trust_report_not_passed:${report.status}`);
+  else checks.push("manifest_trust_report_passed");
+  if (report.blockers.length > 0) blockers.push("manifest_trust_report_has_blockers");
+  if (!report.reportHash || !SHA256_PATTERN.test(report.reportHash)) blockers.push("manifest_trust_report_hash_missing");
+  else if (report.reportHash !== computePhase21ManifestTrustBundleReportHash(report)) blockers.push("manifest_trust_report_hash_mismatch");
+  else checks.push("manifest_trust_report_hash_verified");
+  if (!report.bundleHash || !SHA256_PATTERN.test(report.bundleHash)) blockers.push("manifest_trust_bundle_hash_missing");
+  else checks.push("manifest_trust_bundle_hash_bound");
+  for (const kind of REQUIRED_MANIFEST_TRUST_KINDS) {
+    if (!report.coveredManifestKinds.includes(kind)) blockers.push(`manifest_trust_kind_missing:${kind}`);
+    else checks.push(`manifest_trust_kind_bound:${kind}`);
+  }
+  if (!report.checks.includes("bundle_all_trusted_records_verified")) blockers.push("manifest_trust_bundle_records_not_verified");
+  if (!report.checks.includes("bundle_required_manifest_kinds_covered")) blockers.push("manifest_trust_required_kinds_not_verified");
+  if (report.entryReports.length < REQUIRED_MANIFEST_TRUST_KINDS.length) blockers.push("manifest_trust_entry_count_insufficient");
+  if (!blockers.some((blocker) => blocker.startsWith("manifest_trust_"))) {
+    checks.push("manifest_trust_bundle_bound_to_platform_export_evidence");
+  }
+}
+
 function finalizeReport(
   input: Partial<Omit<Phase21GodotPlatformExportEvidenceBundleReport, "schemaVersion" | "authority" | "canonicalAuthority" | "settlementAuthority" | "releaseApprovalAuthority" | "status" | "externalEvidenceRequired" | "evidenceBundleHash">> & {
     exportReportPath: string;
@@ -584,10 +660,12 @@ function finalizeReport(
     webEvidenceReportPath: input.webEvidenceReportPath,
     desktopInstallerSmokeReportPath: input.desktopInstallerSmokeReportPath,
     mobileStoreReadinessReportPath: input.mobileStoreReadinessReportPath,
+    manifestTrustReportPath: input.manifestTrustReportPath,
     exportReportHash: input.exportReportHash,
     webEvidenceReportHash: input.webEvidenceReportHash,
     desktopInstallerSmokeReportHash: input.desktopInstallerSmokeReportHash,
     mobileStoreReadinessReportHash: input.mobileStoreReadinessReportHash,
+    manifestTrustReportHash: input.manifestTrustReportHash,
     selectedTargets: input.selectedTargets ?? [],
     coveredTargets: input.coveredTargets ?? [],
     missingSelectedTargets: input.missingSelectedTargets ?? [],
@@ -605,6 +683,9 @@ function finalizeReport(
     mobileStoreReadinessHash: input.mobileStoreReadinessHash,
     mobileStoreReadinessTargets: input.mobileStoreReadinessTargets,
     mobileStorePolicyRestrictionCount: input.mobileStorePolicyRestrictionCount,
+    manifestTrustBundleHash: input.manifestTrustBundleHash,
+    manifestTrustCoveredKinds: input.manifestTrustCoveredKinds,
+    manifestTrustEntryCount: input.manifestTrustEntryCount,
     unsignedDevProfiles: input.unsignedDevProfiles ?? [],
     externalPlatformReviewBlockers: input.externalPlatformReviewBlockers ?? [],
     artifacts: input.artifacts ?? [],
@@ -667,6 +748,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--web-evidence-report") parsed.webEvidenceReportPath = value;
     else if (arg === "--desktop-installer-smoke-report") parsed.desktopInstallerSmokeReportPath = value;
     else if (arg === "--mobile-store-readiness-report") parsed.mobileStoreReadinessReportPath = value;
+    else if (arg === "--manifest-trust-report") parsed.manifestTrustReportPath = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;

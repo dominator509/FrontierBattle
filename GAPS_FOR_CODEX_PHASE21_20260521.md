@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Manifest Trust Platform Evidence Binding
+
+- Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so platform export evidence now requires a passed `phase21.manifest_trust_bundle_report.v1` report before unsigned platform-review evidence can report ready.
+- The platform bundle verifies manifest-trust report hashes, bundle hashes, local non-canonical authority, and required GUI/visual/canon/content manifest-kind coverage, then preserves `manifestTrustBundleHash`, covered kinds, and entry counts.
+- Extended `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts` and `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` so manifest-trust evidence flows through platform promotion, with supplied or generated `--manifest-trust-*` pipeline inputs.
+- Added Vitest coverage plus Phase 21 static validation for platform binding, CLI persistence, pipeline-generated manifest trust, and promotion hash preservation.
+- Remaining evidence gap: this closes local signed-manifest trust binding only; production trust roots, chain/deployed trust registration, external audits, signed/platform-approved artifacts, store/platform approvals, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Mobile Store Readiness Evidence Binding
 
 - Added `tools/release/phase21_mobile_store_readiness_cli_20260620.ts` and `npm run release:mobile-store-readiness` so Android/iOS Godot exports can emit deterministic local store-readiness evidence.

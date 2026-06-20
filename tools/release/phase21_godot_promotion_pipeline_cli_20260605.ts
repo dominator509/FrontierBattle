@@ -40,6 +40,12 @@ import {
   type Phase21MobileStoreReadinessReport,
 } from "./phase21_mobile_store_readiness_cli_20260620";
 import {
+  evaluatePhase21ManifestTrustBundle,
+  parsePhase21ManifestTrustBundle,
+  PHASE21_MANIFEST_TRUST_BUNDLE_PATH,
+  type Phase21ManifestTrustBundleReport,
+} from "../manifest-trust/phase21_manifest_trust_bundle_20260606";
+import {
   buildPhase21PublicVerificationBundleReport,
   type Phase21PublicVerificationBundleReport,
 } from "./phase21_public_verification_bundle_cli_20260531";
@@ -73,6 +79,7 @@ export interface Phase21GodotPromotionPipelineReport {
     | "web_browser_matrix_smoke"
     | "desktop_installer_smoke"
     | "mobile_store_readiness"
+    | "manifest_trust"
     | "web_export_evidence"
     | "platform_export_evidence"
     | "platform_promotion";
@@ -86,6 +93,7 @@ export interface Phase21GodotPromotionPipelineReport {
     webBrowserMatrixReport?: string;
     desktopInstallerSmokeReport?: string;
     mobileStoreReadinessReport?: string;
+    manifestTrustReport?: string;
     webExportEvidenceReport?: string;
     platformExportEvidenceReport?: string;
     platformPromotionReport?: string;
@@ -99,6 +107,7 @@ export interface Phase21GodotPromotionPipelineReport {
   webBrowserMatrix?: Phase21GodotWebBrowserMatrixSmokeReport;
   desktopInstallerSmoke?: Phase21DesktopInstallerSmokeReport;
   mobileStoreReadiness?: Phase21MobileStoreReadinessReport;
+  manifestTrust?: Phase21ManifestTrustBundleReport;
   webExportEvidence?: Phase21GodotWebExportEvidenceBundleReport;
   platformExportEvidence?: Phase21GodotPlatformExportEvidenceBundleReport;
   platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
@@ -139,6 +148,9 @@ interface ParsedArgs {
   desktopInstallerSmokeOut?: string;
   mobileStoreReadinessReportPath?: string;
   mobileStoreReadinessOut?: string;
+  manifestTrustReportPath?: string;
+  manifestTrustBundlePath?: string;
+  manifestTrustOut?: string;
   settlementPackagePath?: string;
   securityEvidencePackagePath?: string;
   signatureMetadataPath?: string;
@@ -162,11 +174,11 @@ interface ParsedArgs {
 }
 
 const USAGE = [
-  "Usage: npm run release:godot-promotion-pipeline -- --godot-export-report <godot-export.json> --signature-metadata <signature-metadata.json> --settlement-package <package.json> --security-evidence-package <phase19-local-security-evidence.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> --signed-artifact-evidence-out <signed-artifact-evidence.json> --verification-instructions-out <VERIFY.md> --verification-bundle-report-out <verification-report.json> --platform-promotion-report-out <promotion-report.json> [--godot-web-smoke-report <web-smoke.json>] [--godot-web-smoke-out <web-smoke.json>] [--godot-web-browser-smoke-report <browser-smoke.json>] [--godot-web-browser-matrix-report <browser-matrix.json>] [--godot-web-browser-matrix-config <browser-matrix-config.json> --godot-web-browser-matrix-out <browser-matrix.json>] [--godot-web-browser-executable <path> --godot-web-browser-smoke-out <browser-smoke.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--desktop-installer-smoke-out <desktop-smoke.json>] [--mobile-store-readiness-report <mobile-store.json>] [--mobile-store-readiness-out <mobile-store.json>] [--godot-web-evidence-report-out <web-evidence.json>] [--platform-export-evidence-report-out <platform-evidence.json>] [--title-registry <address>] [--signed-target <target>] [--out <pipeline-report.json>] [--pretty]",
+  "Usage: npm run release:godot-promotion-pipeline -- --godot-export-report <godot-export.json> --signature-metadata <signature-metadata.json> --settlement-package <package.json> --security-evidence-package <phase19-local-security-evidence.json> --release-id <id> --version <version> --channel <channel> --build-ref <sha> --chain-id <id> --settlement-registry <address> --manifest-out <manifest.json> --signed-artifact-evidence-out <signed-artifact-evidence.json> --verification-instructions-out <VERIFY.md> --verification-bundle-report-out <verification-report.json> --platform-promotion-report-out <promotion-report.json> [--godot-web-smoke-report <web-smoke.json>] [--godot-web-smoke-out <web-smoke.json>] [--godot-web-browser-smoke-report <browser-smoke.json>] [--godot-web-browser-matrix-report <browser-matrix.json>] [--godot-web-browser-matrix-config <browser-matrix-config.json> --godot-web-browser-matrix-out <browser-matrix.json>] [--godot-web-browser-executable <path> --godot-web-browser-smoke-out <browser-smoke.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--desktop-installer-smoke-out <desktop-smoke.json>] [--mobile-store-readiness-report <mobile-store.json>] [--mobile-store-readiness-out <mobile-store.json>] [--manifest-trust-report <manifest-trust.json>] [--manifest-trust-bundle <bundle.json> --manifest-trust-out <manifest-trust.json>] [--godot-web-evidence-report-out <web-evidence.json>] [--platform-export-evidence-report-out <platform-evidence.json>] [--title-registry <address>] [--signed-target <target>] [--out <pipeline-report.json>] [--pretty]",
   "",
   "Targets: android, ios, windows, macos, linux, web.",
   "Channels: dev, internal, alpha, beta, release-candidate, production.",
-  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_OUT, GODOT_WEB_BROWSER_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_MATRIX_REPORT_JSON, GODOT_WEB_BROWSER_MATRIX_CONFIG_JSON, GODOT_WEB_BROWSER_MATRIX_REPORT_OUT, GODOT_WEB_BROWSER_EXECUTABLE, DESKTOP_INSTALLER_SMOKE_REPORT_JSON, DESKTOP_INSTALLER_SMOKE_REPORT_OUT, MOBILE_STORE_READINESS_REPORT_JSON, MOBILE_STORE_READINESS_REPORT_OUT, SETTLEMENT_PACKAGE_JSON, PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON, SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
+  "Environment fallbacks: GODOT_EXPORT_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_JSON, GODOT_WEB_SMOKE_REPORT_OUT, GODOT_WEB_BROWSER_SMOKE_REPORT_JSON, GODOT_WEB_BROWSER_MATRIX_REPORT_JSON, GODOT_WEB_BROWSER_MATRIX_CONFIG_JSON, GODOT_WEB_BROWSER_MATRIX_REPORT_OUT, GODOT_WEB_BROWSER_EXECUTABLE, DESKTOP_INSTALLER_SMOKE_REPORT_JSON, DESKTOP_INSTALLER_SMOKE_REPORT_OUT, MOBILE_STORE_READINESS_REPORT_JSON, MOBILE_STORE_READINESS_REPORT_OUT, MANIFEST_TRUST_REPORT_JSON, MANIFEST_TRUST_BUNDLE_JSON, MANIFEST_TRUST_REPORT_OUT, SETTLEMENT_PACKAGE_JSON, PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON, SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON, RELEASE_ID, RELEASE_VERSION, RELEASE_CHANNEL, RELEASE_BUILD_REF, RELEASE_CHAIN_ID, SETTLEMENT_REGISTRY_ADDRESS, TITLE_REGISTRY_ADDRESS.",
 ].join("\n");
 
 const TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
@@ -371,6 +383,19 @@ export async function buildPhase21GodotPromotionPipelineReport(
       );
     }
     const mobileStoreReadinessReportPath = input.mobileStoreReadinessReportPath ?? input.mobileStoreReadinessOut;
+    const manifestTrust = await maybeBuildManifestTrust(input, io, checks, blockers);
+    if (blockers.length > 0) {
+      return baseReport(
+        input,
+        "blocked",
+        "manifest_trust",
+        checks,
+        prefixBlockers("manifest_trust", blockers),
+        warnings,
+        { webSmoke, manifest, signedArtifacts, signedArtifactValidation, verificationBundle, webBrowserSmoke, webBrowserMatrix, desktopInstallerSmoke, mobileStoreReadiness, manifestTrust },
+      );
+    }
+    const manifestTrustReportPath = input.manifestTrustReportPath ?? input.manifestTrustOut;
     const webExportEvidenceReportPath = resolveWebExportEvidenceReportOut(input);
     const platformExportEvidenceReportPath = resolvePlatformExportEvidenceReportOut(input);
 
@@ -404,6 +429,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         webEvidenceReportPath: webExportEvidenceReportPath,
         desktopInstallerSmokeReportPath,
         mobileStoreReadinessReportPath,
+        manifestTrustReportPath,
       },
       io,
     );
@@ -416,7 +442,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         checks,
         prefixBlockers("platform_export_evidence", platformExportEvidence.blockers),
         warnings,
-        { webSmoke, manifest, signedArtifacts, signedArtifactValidation, verificationBundle, webBrowserSmoke, webBrowserMatrix, desktopInstallerSmoke, mobileStoreReadiness, webExportEvidence, platformExportEvidence },
+        { webSmoke, manifest, signedArtifacts, signedArtifactValidation, verificationBundle, webBrowserSmoke, webBrowserMatrix, desktopInstallerSmoke, mobileStoreReadiness, manifestTrust, webExportEvidence, platformExportEvidence },
       );
     }
     await io.writeText(platformExportEvidenceReportPath, `${JSON.stringify(platformExportEvidence, null, 2)}\n`);
@@ -443,7 +469,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
         checks,
         prefixBlockers("platform_promotion", platformPromotion.blockers),
         warnings,
-        { webSmoke, manifest, signedArtifacts, signedArtifactValidation, verificationBundle, webBrowserSmoke, webBrowserMatrix, desktopInstallerSmoke, mobileStoreReadiness, webExportEvidence, platformExportEvidence, platformPromotion },
+        { webSmoke, manifest, signedArtifacts, signedArtifactValidation, verificationBundle, webBrowserSmoke, webBrowserMatrix, desktopInstallerSmoke, mobileStoreReadiness, manifestTrust, webExportEvidence, platformExportEvidence, platformPromotion },
       );
     }
     await io.writeText(input.platformPromotionReportOut as string, `${JSON.stringify(platformPromotion, null, 2)}\n`);
@@ -460,6 +486,7 @@ export async function buildPhase21GodotPromotionPipelineReport(
       webBrowserMatrix,
       desktopInstallerSmoke,
       mobileStoreReadiness,
+      manifestTrust,
       webExportEvidence,
       platformExportEvidence,
       platformPromotion,
@@ -489,6 +516,8 @@ function validatePreflight(input: Omit<ParsedArgs, "pretty">, blockers: string[]
   if (input.godotWebSmokeOut && input.godotWebSmokeReportPath) blockers.push("godot_web_smoke_report_ambiguous");
   if (input.desktopInstallerSmokeOut && input.desktopInstallerSmokeReportPath) blockers.push("desktop_installer_smoke_report_ambiguous");
   if (input.mobileStoreReadinessOut && input.mobileStoreReadinessReportPath) blockers.push("mobile_store_readiness_report_ambiguous");
+  if (input.manifestTrustOut && input.manifestTrustReportPath) blockers.push("manifest_trust_report_ambiguous");
+  if (!input.manifestTrustReportPath && !input.manifestTrustOut) blockers.push("manifest_trust_report_output_missing");
   if (
     input.godotWebSmokePort !== undefined &&
     (!Number.isInteger(input.godotWebSmokePort) || input.godotWebSmokePort < 0 || input.godotWebSmokePort > 65535)
@@ -670,6 +699,29 @@ async function maybeBuildMobileStoreReadiness(
   return mobileStoreReadiness;
 }
 
+async function maybeBuildManifestTrust(
+  input: Omit<ParsedArgs, "pretty">,
+  io: Pick<Phase21GodotPromotionPipelineIo, "readText" | "writeText">,
+  checks: string[],
+  blockers: string[],
+): Promise<Phase21ManifestTrustBundleReport | undefined> {
+  if (input.manifestTrustReportPath || !input.manifestTrustOut) {
+    if (input.manifestTrustReportPath) checks.push("manifest_trust_report_supplied");
+    return undefined;
+  }
+  const bundlePath = input.manifestTrustBundlePath ?? PHASE21_MANIFEST_TRUST_BUNDLE_PATH;
+  const manifestTrust = await evaluatePhase21ManifestTrustBundle(
+    parsePhase21ManifestTrustBundle(await io.readText(bundlePath)),
+    bundlePath,
+    { readText: io.readText },
+  );
+  checks.push("manifest_trust_stage_executed");
+  await io.writeText(input.manifestTrustOut, `${JSON.stringify(manifestTrust, null, 2)}\n`);
+  checks.push("manifest_trust_report_written");
+  if (manifestTrust.status !== "passed") blockers.push(...manifestTrust.blockers);
+  return manifestTrust;
+}
+
 function baseReport(
   input: Partial<ParsedArgs>,
   status: Phase21GodotPromotionPipelineReport["status"],
@@ -687,6 +739,7 @@ function baseReport(
     webBrowserMatrix?: Phase21GodotWebBrowserMatrixSmokeReport;
     desktopInstallerSmoke?: Phase21DesktopInstallerSmokeReport;
     mobileStoreReadiness?: Phase21MobileStoreReadinessReport;
+    manifestTrust?: Phase21ManifestTrustBundleReport;
     webExportEvidence?: Phase21GodotWebExportEvidenceBundleReport;
     platformExportEvidence?: Phase21GodotPlatformExportEvidenceBundleReport;
     platformPromotion?: Phase21GodotPlatformPromotionEvidenceReport;
@@ -708,6 +761,7 @@ function baseReport(
       webBrowserMatrixReport: input.godotWebBrowserMatrixReportPath ?? input.godotWebBrowserMatrixReportOut,
       desktopInstallerSmokeReport: input.desktopInstallerSmokeReportPath ?? input.desktopInstallerSmokeOut,
       mobileStoreReadinessReport: input.mobileStoreReadinessReportPath ?? input.mobileStoreReadinessOut,
+      manifestTrustReport: input.manifestTrustReportPath ?? input.manifestTrustOut,
       webExportEvidenceReport: input.platformPromotionReportOut ? resolveWebExportEvidenceReportOut(input) : input.webExportEvidenceReportOut,
       platformExportEvidenceReport: input.platformPromotionReportOut ? resolvePlatformExportEvidenceReportOut(input) : input.platformExportEvidenceReportOut,
       platformPromotionReport: input.platformPromotionReportOut,
@@ -721,6 +775,7 @@ function baseReport(
     webBrowserMatrix: stages.webBrowserMatrix,
     desktopInstallerSmoke: stages.desktopInstallerSmoke,
     mobileStoreReadiness: stages.mobileStoreReadiness,
+    manifestTrust: stages.manifestTrust,
     webExportEvidence: stages.webExportEvidence,
     platformExportEvidence: stages.platformExportEvidence,
     platformPromotion: stages.platformPromotion,
@@ -752,6 +807,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     desktopInstallerSmokeOut: env.DESKTOP_INSTALLER_SMOKE_REPORT_OUT,
     mobileStoreReadinessReportPath: env.MOBILE_STORE_READINESS_REPORT_JSON,
     mobileStoreReadinessOut: env.MOBILE_STORE_READINESS_REPORT_OUT,
+    manifestTrustReportPath: env.MANIFEST_TRUST_REPORT_JSON,
+    manifestTrustBundlePath: env.MANIFEST_TRUST_BUNDLE_JSON,
+    manifestTrustOut: env.MANIFEST_TRUST_REPORT_OUT,
     settlementPackagePath: env.SETTLEMENT_PACKAGE_JSON,
     securityEvidencePackagePath: env.PHASE19_SECURITY_EVIDENCE_PACKAGE_JSON,
     signatureMetadataPath: env.SIGNED_ARTIFACT_SIGNATURE_METADATA_JSON,
@@ -792,6 +850,9 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
     else if (arg === "--desktop-installer-smoke-out") parsed.desktopInstallerSmokeOut = value;
     else if (arg === "--mobile-store-readiness-report") parsed.mobileStoreReadinessReportPath = value;
     else if (arg === "--mobile-store-readiness-out") parsed.mobileStoreReadinessOut = value;
+    else if (arg === "--manifest-trust-report") parsed.manifestTrustReportPath = value;
+    else if (arg === "--manifest-trust-bundle") parsed.manifestTrustBundlePath = value;
+    else if (arg === "--manifest-trust-out") parsed.manifestTrustOut = value;
     else if (arg === "--settlement-package") parsed.settlementPackagePath = value;
     else if (arg === "--security-evidence-package") parsed.securityEvidencePackagePath = value;
     else if (arg === "--signature-metadata") parsed.signatureMetadataPath = value;

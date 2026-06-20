@@ -47,6 +47,7 @@ export interface Phase21GodotPlatformPromotionEvidenceReport {
   platformEvidenceWebBrowserMatrixSmokeHash?: string;
   platformEvidenceDesktopInstallerSmokeHash?: string;
   platformEvidenceMobileStoreReadinessHash?: string;
+  platformEvidenceManifestTrustBundleHash?: string;
   signedEvidenceSha256?: string;
   verificationInstructionsSha256?: string;
   checks: string[];
@@ -190,6 +191,7 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
       platformExportEvidence.webBrowserMatrixSmokeHash,
       platformExportEvidence.desktopInstallerSmokeHash,
       platformExportEvidence.mobileStoreReadinessHash,
+      platformExportEvidence.manifestTrustBundleHash,
       sha256Text(signedEvidenceText),
       verificationBundle.instructionsSha256,
     );
@@ -279,6 +281,12 @@ function validatePlatformExportEvidence(
         blockers.push(`platform_export_evidence_mobile_store_readiness_target_missing:${target}`);
       }
     }
+  }
+  if (!report.checks.includes("manifest_trust_bundle_bound_to_platform_export_evidence")) {
+    blockers.push("platform_export_evidence_manifest_trust_not_bound");
+  }
+  if (!report.manifestTrustBundleHash) {
+    blockers.push("platform_export_evidence_manifest_trust_hash_missing");
   }
   if (!blockers.some((blocker) => blocker.startsWith("platform_export_evidence_"))) {
     checks.push("platform_export_evidence_bound_to_promotion");
@@ -586,6 +594,7 @@ function baseReport(
   platformEvidenceWebBrowserMatrixSmokeHash?: string,
   platformEvidenceDesktopInstallerSmokeHash?: string,
   platformEvidenceMobileStoreReadinessHash?: string,
+  platformEvidenceManifestTrustBundleHash?: string,
   signedEvidenceSha256?: string,
   verificationInstructionsSha256?: string,
 ): Phase21GodotPlatformPromotionEvidenceReport {
@@ -609,6 +618,7 @@ function baseReport(
     platformEvidenceWebBrowserMatrixSmokeHash,
     platformEvidenceDesktopInstallerSmokeHash,
     platformEvidenceMobileStoreReadinessHash,
+    platformEvidenceManifestTrustBundleHash,
     signedEvidenceSha256,
     verificationInstructionsSha256,
     checks,

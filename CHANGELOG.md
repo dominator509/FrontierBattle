@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Manifest Trust Platform Evidence Binding
+
+- Required passed Phase 21 manifest-trust bundle reports inside Godot platform export evidence.
+- Bound manifest-trust report hashes, local non-canonical authority, GUI/visual/canon/content coverage, and bundle hashes through platform export evidence and promotion evidence.
+- Extended the one-shot Godot promotion pipeline with supplied/generated `--manifest-trust-*` inputs before platform export evidence is built.
+- Added Vitest and Phase 21 static validation for manifest-trust platform binding, CLI persistence, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: production trust roots, chain/deployed trust registration, audits, signing/notarization, store/platform review, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Mobile Store Readiness Evidence Binding
 
 - Added a Phase 21 mobile store-readiness CLI for Android/iOS Godot export artifact integrity and platform policy review boundaries.

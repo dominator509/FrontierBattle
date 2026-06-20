@@ -4898,4 +4898,32 @@ for term in [
 ]:
     assert term in package_json, f'Phase 21 runtime snapshot package wiring missing term: {term}'
 
+platform_export_evidence = (ROOT / 'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts').read_text(encoding='utf-8')
+for term in [
+    'manifestTrustReportPath',
+    'manifestTrustBundleHash',
+    'manifest_trust_bundle_bound_to_platform_export_evidence',
+    'manifest_trust_report_required_for_platform_export_evidence',
+    'computePhase21ManifestTrustBundleReportHash',
+]:
+    assert term in platform_export_evidence, f'Phase 21 platform export evidence missing manifest trust term: {term}'
+
+platform_promotion_evidence = (ROOT / 'tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'platformEvidenceManifestTrustBundleHash',
+    'platform_export_evidence_manifest_trust_not_bound',
+    'platform_export_evidence_manifest_trust_hash_missing',
+]:
+    assert term in platform_promotion_evidence, f'Phase 21 platform promotion evidence missing manifest trust term: {term}'
+
+godot_promotion_pipeline = (ROOT / 'tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts').read_text(encoding='utf-8')
+for term in [
+    'manifest_trust',
+    'MANIFEST_TRUST_REPORT_JSON',
+    'MANIFEST_TRUST_BUNDLE_JSON',
+    'MANIFEST_TRUST_REPORT_OUT',
+    'manifest_trust_report_output_missing',
+]:
+    assert term in godot_promotion_pipeline, f'Phase 21 promotion pipeline missing manifest trust term: {term}'
+
 print('Phase 21 validation passed: 11 check groups passed.')
