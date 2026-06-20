@@ -2905,6 +2905,77 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(approvedTimelockEndsAt, 0);
     }
 
+    function testFuzzPhase13ApprovalEmitsAndPreservesConsensusEvidence(uint64 startTimeSeed)
+        public
+    {
+        uint64 startTime = uint64(
+            bound(uint256(startTimeSeed), 1, type(uint64).max - registry.BOOTSTRAP_VOTING_PERIOD())
+        );
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("approval-event-state");
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        _advanceToVoting(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus votingStatus,
+            uint64 votingStartsAt,
+            uint64 votingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        assertEq(uint256(votingStatus), uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Voting));
+        vm.warp(votingEndsAt);
+
+        bytes32 eligibleVoterRootHash = keccak256("approval-event-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("approval-event-vote-weights");
+        bytes32 delegationRootHash = keccak256("approval-event-delegations");
+        registry.recordConsensusVoterEvidence(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+        bytes32 tallyHash = keccak256("approval-event-passing-tally");
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, tallyHash);
+
+        bytes32 recordHashBeforeApproval = _proposalRecordHash(proposalId);
+        bytes32 approvedReason = keccak256("approval-event-approved");
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalStatusChanged(
+            proposalId,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Voting,
+            Phase13GovernanceTypes_20260521.ProposalStatus.Approved,
+            approvedReason
+        );
+        registry.markStatus(
+            proposalId, Phase13GovernanceTypes_20260521.ProposalStatus.Approved, approvedReason
+        );
+
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus approvedStatus,
+            uint64 approvedVotingStartsAt,
+            uint64 approvedVotingEndsAt
+        ) = _statusAndVotingWindow(proposalId);
+        (, uint64 approvedTimelockEndsAt) = _statusAndTimelock(proposalId);
+        assertEq(
+            uint256(approvedStatus),
+            uint256(Phase13GovernanceTypes_20260521.ProposalStatus.Approved)
+        );
+        assertEq(approvedVotingStartsAt, votingStartsAt);
+        assertEq(approvedVotingEndsAt, votingEndsAt);
+        assertEq(approvedTimelockEndsAt, 0);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(registry.proposalConsensusEligibleVoterRootHash(proposalId), eligibleVoterRootHash);
+        assertEq(registry.proposalConsensusVoteWeightRootHash(proposalId), voteWeightRootHash);
+        assertEq(registry.proposalConsensusDelegationRootHash(proposalId), delegationRootHash);
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 30);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+        assertNotEq(_proposalRecordHash(proposalId), recordHashBeforeApproval);
+    }
+
     function testFuzzPhase13VotingRejectionRequiresFailedConsensusTally() public {
         bytes32 proposalId = _submitProposal("voting-rejection-tally-required");
         _advanceToVoting(proposalId);

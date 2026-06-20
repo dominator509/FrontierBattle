@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Approval Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 approval emits `ProposalStatusChanged` from `Voting` to `Approved` only after passed consensus evidence, preserves voting-window, content-package, voter-root, delegation-root, and tally-weight evidence, leaves timelock, activation-readiness, and appeal state unset, and changes the lifecycle record hash through the explicit approval transition.
+- Extended Phase 13 and Phase 21 static validation so release checks require the approval event/state property test, approval marker, passed-tally marker, approved-reason marker, unset-timelock assertion, and lifecycle record-hash transition assertion.
+- Remaining evidence gap after this pass: this is local bootstrap approval property coverage only. Real voter identity proofing, anti-Sybil policy, eligible-weight calculation, mature Governor/Timelock design, production governance key custody, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Failed Consensus Tally Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 failed consensus tally evidence emits `ProposalConsensusTallyRecorded`, persists failed tally hash and eligible/participation/yes/no/abstain weights, preserves proposal lifecycle state and record hash, preserves voter-evidence presence, leaves activation-readiness and appeal state unset, and rejects replacement failed-tally mutation.
