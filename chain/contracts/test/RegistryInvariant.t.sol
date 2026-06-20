@@ -1056,6 +1056,21 @@ contract TitleRegistryInvariantTest is Test {
         }
     }
 
+    function invariant_titleTimestampsRemainMonotonicAndModelBound() public view {
+        uint256 count = handler.titleCount();
+        assertLe(count, handler.MAX_TITLES());
+
+        for (uint256 index = 0; index < count; index++) {
+            bytes32 titleId = handler.titleAt(index);
+            CanonicalTypes.TitleRecord memory title = titles.getTitle(titleId);
+
+            assertTrue(title.createdAt > 0);
+            assertGe(title.updatedAt, title.createdAt);
+            assertEq(title.createdAt, handler.expectedCreatedAt(titleId));
+            assertEq(title.updatedAt, handler.expectedUpdatedAt(titleId));
+        }
+    }
+
     function invariant_titleAccessBootstrapAddressesStayBound() public view {
         assertEq(titles.governance(), address(handler));
         assertEq(titles.guardian(), address(this));

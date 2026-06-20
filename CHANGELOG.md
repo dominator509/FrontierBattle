@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Title Timestamp Invariant Coverage
+
+- Expanded the Foundry `TitleRegistryInvariantTest` harness with timestamp monotonicity and handler-model checks for generated title records.
+- Added Phase 07/21 static validation markers so the local release checks require the title timestamp invariant alongside existing settlement/title invariants.
+- Preserved the external boundary: formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Unsafe Authority Primitive Access-Review Completeness
 
 - Hardened the Phase 21 contract access-control review to block `tx.origin` and inline `assembly` markers inside mutating Solidity surfaces.

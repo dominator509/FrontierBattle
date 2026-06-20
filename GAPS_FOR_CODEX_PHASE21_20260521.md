@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title Timestamp Invariant Coverage
+
+- Expanded `chain/contracts/test/RegistryInvariant.t.sol` with `invariant_titleTimestampsRemainMonotonicAndModelBound` for the `TitleRegistryInvariantTest` harness.
+- The local Foundry invariant now checks every generated title has a nonzero `createdAt`, maintains `updatedAt >= createdAt`, and keeps both timestamp fields exactly bound to the handler model across title creation, risk/location metadata writes, direct transfers, settlement-operator transfers, pause attempts, and adversarial writes.
+- Extended Phase 07/21 static validation so release checks require the timestamp invariant markers alongside existing settlement/title invariants.
+- Remaining evidence gap: local title timestamp invariant/property coverage only; formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Unsafe Authority Primitive Access-Review Completeness
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so mutating Solidity surfaces containing `tx.origin` or inline `assembly` markers are reported as `unsafeAuthorityPrimitiveWarnings` and block local access-control readiness.
