@@ -59,6 +59,12 @@ contract SettlementRegistryTest is Test {
         uint256 finalBalance,
         bytes32 reasonHash
     );
+    event TitleSettlementTransferred(
+        bytes32 indexed titleId,
+        address indexed previousOwner,
+        address indexed newOwner,
+        bytes32 settlementId
+    );
 
     function setUp() public {
         settlements = new SettlementRegistry(address(this), GUARDIAN);
@@ -901,6 +907,65 @@ contract SettlementRegistryTest is Test {
         vm.prank(address(settlements));
         titles.settleTitleTransfer(titleId, BOB, keccak256("settlement"));
         assertEq(titles.getTitle(titleId).owner, BOB);
+    }
+
+    function testFuzzTitleSettlementTransferEmitsAndPreservesIdentity(
+        uint96 creditRaw,
+        uint8 ownerSeed
+    )
+        public
+    {
+        uint256 credit = bound(uint256(creditRaw), 1, 1_000_000);
+        address nextOwner = ownerSeed % 2 == 0 ? BOB : address(this);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        int256 creditAmount = int256(credit);
+        CanonicalTypes.BalanceDelta[] memory deltas =
+            _singleCreditDelta(ALICE, creditAmount, "title-settlement-event");
+        bytes32 settlementId =
+            _recordValidatorSettlement(deltas, new uint256[](1), "title-settlement-event");
+        CanonicalTypes.SettlementRecord memory settlementBefore =
+            settlements.getSettlement(settlementId);
+
+        bytes32 definitionId = keccak256("title-settlement-event-definition");
+        bytes32 locationId = keccak256("title-settlement-event-zone");
+        bytes32 manifestHash = keccak256("title-settlement-event-manifest");
+        bytes32 titleId = titles.createTitle(
+            CanonicalTypes.TitleKind.VehicleTitle,
+            definitionId,
+            locationId,
+            ALICE,
+            manifestHash,
+            false,
+            keccak256(abi.encode("title-settlement-event-salt", ownerSeed))
+        );
+        titles.setTitleRisk(titleId, true);
+        CanonicalTypes.TitleRecord memory beforeRecord = titles.getTitle(titleId);
+
+        vm.warp(block.timestamp + 1);
+        vm.expectEmit(true, true, true, true, address(titles));
+        emit TitleSettlementTransferred(titleId, ALICE, nextOwner, settlementId);
+        vm.prank(address(settlements));
+        titles.settleTitleTransfer(titleId, nextOwner, settlementId);
+
+        CanonicalTypes.TitleRecord memory afterRecord = titles.getTitle(titleId);
+        assertTrue(titles.titleExists(titleId));
+        assertEq(afterRecord.titleId, beforeRecord.titleId);
+        assertEq(uint8(afterRecord.kind), uint8(beforeRecord.kind));
+        assertEq(afterRecord.definitionId, definitionId);
+        assertEq(afterRecord.locationId, locationId);
+        assertEq(afterRecord.owner, nextOwner);
+        assertEq(afterRecord.manifestHash, manifestHash);
+        assertEq(afterRecord.transferable, false);
+        assertEq(afterRecord.atRisk, true);
+        assertEq(afterRecord.active, true);
+        assertEq(afterRecord.createdAt, beforeRecord.createdAt);
+        assertGt(afterRecord.updatedAt, beforeRecord.updatedAt);
+
+        CanonicalTypes.SettlementRecord memory settlementAfter =
+            settlements.getSettlement(settlementId);
+        _assertSettlementRecordUnchanged(settlementBefore, settlementAfter);
+        assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit);
     }
 
     function testFuzzRecordedSettlementIdDoesNotBypassTitleRiskGate(uint96 creditRaw) public {

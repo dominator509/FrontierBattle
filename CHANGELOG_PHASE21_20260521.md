@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Title Settlement Transfer Event/State Property Coverage
+
+- Added Foundry fuzz coverage for settlement-operator title transfer event emission, title identity preservation, referenced settlement record preservation, ownership movement, and timestamp update behavior.
+- Extended Phase 07/21 static validation for the new positive title-settlement property markers.
+- Preserved the external boundary: hosted validator services, live anti-fraud feeds, deployed title records, audit, production key custody, and release approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Activation Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 activation event emission, activation-readiness preservation, consensus tally preservation, timelock/content binding, zero appeal state, no-supersession linkage, and lifecycle record-hash mutation.

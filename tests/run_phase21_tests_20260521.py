@@ -1840,6 +1840,16 @@ for term in [
     assert term in settlement_tests, f'SettlementRegistry settlement-authority atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzTitleSettlementTransferEmitsAndPreservesIdentity',
+    'TitleSettlementTransferred',
+    '"title-settlement-event"',
+    'assertGt(afterRecord.updatedAt, beforeRecord.updatedAt)',
+    '_assertSettlementRecordUnchanged(settlementBefore, settlementAfter)',
+    'assertEq(settlements.balanceOf(ALICE, CREDIT_ASSET), credit)',
+]:
+    assert term in settlement_tests, f'SettlementRegistry positive title settlement property test missing term: {term}'
+
+for term in [
     'testFuzzInvalidTitleSettlementTransferDoesNotMutateTitleState',
     'NotSettlementOperatorOrGovernance',
     'NotTransferable',

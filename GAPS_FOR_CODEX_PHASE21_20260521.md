@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title Settlement Transfer Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving a settlement-operator title transfer backed by a recorded settlement ID emits `TitleSettlementTransferred`, moves ownership, preserves title identity fields, preserves the referenced settlement record, and updates title timestamps without granting client authority.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive title-settlement event/state property markers, identity-preservation assertions, settlement-record preservation assertion, and economy-balance preservation assertion.
+- Remaining evidence gap: local scaffold settlement/title property coverage only; hosted validator services, live anti-fraud feeds, deployed title records, audit, production key custody, and release approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Activation Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 activation emits `ProposalStatusChanged` from `Timelocked` to `Active` plus `ProposalActivated`, preserves content-package, consensus tally, activation-readiness hashes, timelock, zero appeal state, and no-supersession linkage, and changes the lifecycle record hash through activation.
