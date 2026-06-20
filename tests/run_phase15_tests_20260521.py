@@ -44,6 +44,7 @@ ts_files = [
     "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
     "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
+    "networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts",
     "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
@@ -353,6 +354,25 @@ for term in [
     assert term in relay_transcript_cli, f"relay transcript CLI missing term: {term}"
 package_json = (ROOT / "package.json").read_text(encoding="utf-8")
 assert "network:relay-transcript" in package_json, "package.json missing relay transcript script"
+relay_replay_enforcement_cli = (ROOT / "networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.relay_replay_enforcement_report.v1",
+    "non_canonical_relay_replay_enforcement_handoff",
+    "runPhase15RelayReplayEnforcementCli",
+    "computePhase15RelayReplayEnforcementReportHash",
+    "computePhase15AntiCheatReplayDecisionAuditHash",
+    "relay_transcript_hash_mismatch",
+    "relay_transcript_command_log_hash_mismatch",
+    "relay_command_hash_mismatch",
+    "anti_cheat_replay_rejected",
+    "validatorServiceAuthority: false",
+    "deployed_validator_replay_service_required_for_production",
+    "production_anti_cheat_service_required_for_production",
+    "settlement_execution_remains_external",
+    "reportHash",
+]:
+    assert term in relay_replay_enforcement_cli, f"relay replay enforcement CLI missing term: {term}"
+assert "network:relay-replay-enforce" in package_json, "package.json missing relay replay enforcement script"
 godot_websocket_transport = (ROOT / "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd").read_text(encoding="utf-8")
 for term in [
     "phase15.godot_websocket_transport_adapter.v1",

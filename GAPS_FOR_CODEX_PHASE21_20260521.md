@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Replay Enforcement Handoff CLI
+
+- Added `networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts` plus `npm run network:relay-replay-enforce` so operators can bind a passed relay transcript, runtime session config, runtime command log, post-state hashes, and optional replay rules into the existing Phase 15 anti-cheat replay enforcer.
+- The report verifies relay transcript/report hashes, checks accepted relay command hashes against runtime commands, builds deterministic replay evidence, records the anti-cheat decision/audit hash, and emits a non-canonical `phase15.relay_replay_enforcement_report.v1` ready for operator review.
+- Extended Vitest plus Phase 15/21 static validation so missing inputs, tampered relay transcript hashes, relay/runtime command hash mismatches, and rejected anti-cheat replay decisions block before validator/settlement handoff.
+- Remaining evidence gap after this pass: this is local relay-to-replay enforcement handoff only. Deployed validator replay services, production anti-cheat operation, deployed relay/session services, settlement execution, live high-risk sessions, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 15 Relay Transcript Handoff CLI
 
 - Added `networking/relay/phase15_command_relay_transcript_cli_20260620.ts` plus `npm run network:relay-transcript` so operators can bind a matched matchmaking admission report to relay command JSON, run the commands through the Phase 15 relay ordering/previous-hash guards, and persist a deterministic `phase15.relay_transcript_report.v1`.

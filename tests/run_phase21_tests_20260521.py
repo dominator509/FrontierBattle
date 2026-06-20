@@ -116,6 +116,7 @@ required = [
     'networking/matchmaking/phase15_matchmaking_service_20260521.ts',
     'networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts',
     'networking/relay/phase15_command_relay_transcript_cli_20260620.ts',
+    'networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts',
     'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd',
     'content/network-fixtures/phase15_phase10_validator_replay_fixture_20260608.json',
     'networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts',
@@ -3487,6 +3488,26 @@ for term in [
     'reportHash',
 ]:
     assert term in relay_transcript_cli or term in package_json, f'Phase 15 relay transcript CLI missing term: {term}'
+
+relay_replay_enforcement_cli = (ROOT / 'networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'network:relay-replay-enforce',
+    'phase15.relay_replay_enforcement_report.v1',
+    'non_canonical_relay_replay_enforcement_handoff',
+    'runPhase15RelayReplayEnforcementCli',
+    'computePhase15RelayReplayEnforcementReportHash',
+    'computePhase15AntiCheatReplayDecisionAuditHash',
+    'relay_transcript_hash_mismatch',
+    'relay_transcript_command_log_hash_mismatch',
+    'relay_command_hash_mismatch',
+    'anti_cheat_replay_rejected',
+    'validatorServiceAuthority: false',
+    'deployed_validator_replay_service_required_for_production',
+    'production_anti_cheat_service_required_for_production',
+    'settlement_execution_remains_external',
+    'reportHash',
+]:
+    assert term in relay_replay_enforcement_cli or term in package_json, f'Phase 15 relay replay enforcement CLI missing term: {term}'
 
 godot_websocket_transport = (ROOT / 'engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd').read_text(encoding='utf-8')
 for term in [

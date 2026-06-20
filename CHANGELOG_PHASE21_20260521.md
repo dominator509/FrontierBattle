@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 15 Relay Replay Enforcement Handoff CLI
+
+- Added `npm run network:relay-replay-enforce` to bind passed relay transcripts to runtime command logs and existing anti-cheat replay enforcement decisions.
+- Added Vitest and Phase 15/21 static validation for relay transcript hash binding, relay/runtime command hash matching, missing input blockers, and non-canonical validator-service boundaries.
+
 ## 2026-06-20 - Phase 15 Relay Transcript Handoff CLI
 
 - Added `npm run network:relay-transcript` to bind matched matchmaking admission reports to relay command transcripts with deterministic command-log/report hashes.

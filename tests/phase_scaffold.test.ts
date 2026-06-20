@@ -210,6 +210,10 @@ import {
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
 import {
+  computePhase15RelayReplayEnforcementReportHash,
+  runPhase15RelayReplayEnforcementCli,
+} from "../networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620";
+import {
   buildPhase15ReplayOperatorReviewQueue,
   runPhase15ReplayOperatorReviewCli,
 } from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
@@ -13777,6 +13781,283 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(rejectedCommandReport.blockers).toContain("relay_command_rejected");
     expect(rejectedCommandReport.reportHash).toBe(computePhase15RelayTranscriptReportHash(rejectedCommandReport));
+  });
+
+  it("enforces Phase 15 anti-cheat replay from a relay transcript handoff", async () => {
+    const writes = new Map<string, string>();
+    const session = {
+      sessionId: "relay-replay-enforcement-session",
+      sessionType: "co_op_pve" as const,
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "7".repeat(64),
+      rulesetHash: "sha256:" + "8".repeat(64),
+      preStateHash: "sha256:" + "9".repeat(64),
+      reconnectGraceMs: 30_000,
+      createdAtMs: 1_000,
+    };
+    const firstCommand = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: session.preStateHash,
+    };
+    const secondCommand = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 2,
+      command_type: "BASIC_ATTACK",
+      payload: { target: "training-drone" },
+      client_timestamp_ms: 1_400,
+      previous_hash: phase15StableHash(firstCommand),
+    };
+    const runtimeCommands = [firstCommand, secondCommand];
+    const relayCommands = runtimeCommands.map((command) => ({
+      session_id: command.session_id,
+      participant_id: command.participant_id,
+      sequence: command.sequence,
+      command_type: command.command_type,
+      payload: command.payload,
+      previous_hash: command.previous_hash,
+    }));
+    const relayTranscript = await runPhase15RelayTranscriptCli(
+      ["--admission", "admission.json", "--commands", "relay-commands.json"],
+      {
+        readText: async (path) => {
+          if (path === "admission.json") {
+            return JSON.stringify(
+              evaluatePhase15MatchmakingAdmission(
+                {
+                  session_type: "co_op_pve",
+                  risk_tier: "standard_review",
+                  ruleset_hash: "sha256:" + "8".repeat(64),
+                  wallet_auth_accepted: true,
+                },
+                [
+                  {
+                    candidate_id: "relay-replay-enforcement",
+                    session_type: "co_op_pve",
+                    risk_tier: "standard_review",
+                    ruleset_hash: "sha256:" + "8".repeat(64),
+                    region: "local-sim-us-west",
+                    latency_ms: 45,
+                    open_slots: 2,
+                    relay_ready: true,
+                    replay_storage_ready: true,
+                    validator_replay_ready: true,
+                    capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+                  },
+                ],
+              ),
+            );
+          }
+          if (path === "relay-commands.json") return JSON.stringify(relayCommands);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    const report = await runPhase15RelayReplayEnforcementCli(
+      [
+        "--relay-transcript",
+        "relay-transcript.json",
+        "--session",
+        "session.json",
+        "--commands",
+        "runtime-commands.json",
+        "--post-state-hashes",
+        "post-state.json",
+        "--rules",
+        "rules.json",
+        "--out",
+        "relay-replay-report.json",
+        "--pretty",
+      ],
+      {
+        readText: async (path) => {
+          if (path === "relay-transcript.json") return JSON.stringify(relayTranscript);
+          if (path === "session.json") return JSON.stringify(session);
+          if (path === "runtime-commands.json") return JSON.stringify({ commands: runtimeCommands });
+          if (path === "post-state.json") {
+            return JSON.stringify({
+              postStateHashes: {
+                alpha: "sha256:" + "a".repeat(64),
+                beta: "sha256:" + "a".repeat(64),
+              },
+            });
+          }
+          if (path === "rules.json") {
+            return JSON.stringify({
+              allowedCommandTypes: ["MOVE_UNIT", "BASIC_ATTACK"],
+              maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+              validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+            });
+          }
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.relay_replay_enforcement_report.v1",
+      authority: "non_canonical_relay_replay_enforcement_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      validatorServiceAuthority: false,
+      status: "ready_for_operator_review",
+      sourceRelayTranscriptHash: relayTranscript.reportHash,
+      sessionId: session.sessionId,
+      commandCount: 2,
+      blockers: [],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "relay_replay_evidence_built",
+        "anti_cheat_decision_hash_bound",
+        "anti_cheat_replay_decision_built",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "relay_replay_enforcement_is_local_handoff_not_deployed_validator",
+        "deployed_validator_replay_service_required_for_production",
+        "production_anti_cheat_service_required_for_production",
+        "settlement_execution_remains_external",
+      ]),
+    );
+    expect(report.commandLogHash).toBe(buildPhase15CommandLogHash(runtimeCommands));
+    expect(report.decision?.enforcementAction).toBe("allow_validator_review");
+    expect(report.decision?.settlementGate).toBe("validator_review");
+    expect(report.decision?.auditEvidenceHash).toBe(computePhase15AntiCheatReplayDecisionAuditHash(report.decision!));
+    expect(report.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(report));
+    expect(JSON.parse(writes.get("relay-replay-report.json") ?? "{}").reportHash).toBe(report.reportHash);
+  });
+
+  it("blocks relay replay enforcement for tampered relay transcripts or missing inputs", async () => {
+    const missingInputReport = await runPhase15RelayReplayEnforcementCli([], {
+      readText: async () => {
+        throw new Error("should_not_read_without_paths");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(missingInputReport.status).toBe("blocked");
+    expect(missingInputReport.blockers).toEqual([
+      "relay_transcript_path_missing",
+      "session_path_missing",
+      "runtime_commands_path_missing",
+      "post_state_hashes_path_missing",
+    ]);
+    expect(missingInputReport.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(missingInputReport));
+
+    const session = {
+      sessionId: "relay-replay-tamper-session",
+      sessionType: "co_op_pve" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "b".repeat(64),
+      rulesetHash: "sha256:" + "c".repeat(64),
+      preStateHash: "sha256:" + "d".repeat(64),
+      reconnectGraceMs: 30_000,
+    };
+    const command = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: session.preStateHash,
+    };
+    const relayTranscript = await runPhase15RelayTranscriptCli(["--admission", "admission.json", "--commands", "relay.json"], {
+      readText: async (path) => {
+        if (path === "admission.json") {
+          return JSON.stringify(
+            evaluatePhase15MatchmakingAdmission(
+              {
+                session_type: "co_op_pve",
+                risk_tier: "standard_review",
+                ruleset_hash: session.rulesetHash,
+                wallet_auth_accepted: true,
+              },
+              [
+                {
+                  candidate_id: "relay-replay-tamper",
+                  session_type: "co_op_pve",
+                  risk_tier: "standard_review",
+                  ruleset_hash: session.rulesetHash,
+                  region: "local-sim-us-west",
+                  latency_ms: 50,
+                  open_slots: 1,
+                  relay_ready: true,
+                  replay_storage_ready: true,
+                  validator_replay_ready: true,
+                  capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+                },
+              ],
+            ),
+          );
+        }
+        if (path === "relay.json") {
+          return JSON.stringify([
+            {
+              session_id: command.session_id,
+              participant_id: command.participant_id,
+              sequence: command.sequence,
+              command_type: command.command_type,
+              payload: command.payload,
+              previous_hash: command.previous_hash,
+            },
+          ]);
+        }
+        throw new Error(`unexpected_read:${path}`);
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    const tamperedTranscript = {
+      ...relayTranscript,
+      acceptedCommands: [
+        {
+          ...relayTranscript.acceptedCommands[0],
+          commandHash: "sha256:" + "0".repeat(64),
+        },
+      ],
+    };
+    const tamperedReport = await runPhase15RelayReplayEnforcementCli(
+      ["--relay-transcript", "transcript.json", "--session", "session.json", "--commands", "commands.json", "--post-state-hashes", "post.json"],
+      {
+        readText: async (path) => {
+          if (path === "transcript.json") return JSON.stringify(tamperedTranscript);
+          if (path === "session.json") return JSON.stringify(session);
+          if (path === "commands.json") return JSON.stringify([command]);
+          if (path === "post.json") return JSON.stringify({ alpha: "sha256:" + "e".repeat(64) });
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+    expect(tamperedReport.status).toBe("blocked");
+    expect(tamperedReport.blockers).toEqual(
+      expect.arrayContaining(["relay_transcript_hash_mismatch", "relay_transcript_command_log_hash_mismatch"]),
+    );
+    expect(tamperedReport.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(tamperedReport));
   });
 
   it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {

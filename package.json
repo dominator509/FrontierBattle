@@ -114,6 +114,7 @@
     "network:transport-replay-handoff": "tsx networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
     "network:matchmaking-admission": "tsx networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts",
     "network:relay-transcript": "tsx networking/relay/phase15_command_relay_transcript_cli_20260620.ts",
+    "network:relay-replay-enforce": "tsx networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts",
     "network:wallet-auth": "tsx networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts",
     "network:phase10-validator-replay": "tsx networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "network:replay-review": "tsx networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
