@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Unsafe Authority Primitive Access-Review Completeness
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so mutating Solidity surfaces containing `tx.origin` or inline `assembly` markers are reported as `unsafeAuthorityPrimitiveWarnings` and block local access-control readiness.
+- The local access-control review now prevents otherwise reviewed and guarded mutation surfaces from introducing authority-bypass primitives without explicit review.
+- Added Vitest coverage proving a tampered `UniverseAccess.sol:setGuardian` body with `tx.origin == address(0)` and `assembly { }` blocks via `unsafe_authority_primitive_in_mutation_surface_detected`, and extended Phase 07/21 static validation so release checks require the unsafe-authority markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Low-Level Call Mutation Access-Review Completeness
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so mutating Solidity surfaces containing low-level `call`, `delegatecall`, `staticcall`, or `selfdestruct` markers are reported as `lowLevelCallMutationWarnings` and block local access-control readiness.

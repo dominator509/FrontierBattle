@@ -679,10 +679,13 @@ for term in [
     "hasStateVariableWrite",
     "duplicateMutationSurfaceWarnings",
     "lowLevelCallMutationWarnings",
+    "unsafeAuthorityPrimitiveWarnings",
     "no_duplicate_mutating_function_names_detected",
     "duplicate_mutation_surface_names_detected",
     "no_low_level_calls_in_mutation_surfaces_detected",
     "low_level_call_in_mutation_surface_detected",
+    "no_unsafe_authority_primitives_in_mutation_surfaces_detected",
+    "unsafe_authority_primitive_in_mutation_surface_detected",
     "delegated_guard_call_present",
     "no_unexpected_unguarded_mutation_surfaces_detected",
     "contract_access_control_review_is_not_external_audit",
@@ -709,6 +712,9 @@ for term in [
     "duplicate_mutation_surface_names_detected",
     "payable(newGuardian).call{value: 1}",
     "low_level_call_in_mutation_surface_detected",
+    "tx.origin == address(0)",
+    "assembly { }",
+    "unsafe_authority_primitive_in_mutation_surface_detected",
 ]:
     assert term in phase_scaffold_tests, f"phase scaffold missing internal mutation access-review term {term}"
 

@@ -709,6 +709,7 @@ export interface Phase21ContractAccessControlReviewReport {
   constructorCases: Phase21ContractAccessControlConstructorCaseReport[];
   duplicateMutationSurfaceWarnings: string[];
   lowLevelCallMutationWarnings: string[];
+  unsafeAuthorityPrimitiveWarnings: string[];
   unguardedMutationWarnings: string[];
   unreviewedMutationWarnings: string[];
   unreviewedModifierWarnings: string[];
@@ -862,6 +863,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
   const unreviewedMutationWarnings: string[] = [];
   const unreviewedModifierWarnings: string[] = [];
   const lowLevelCallMutationWarnings: string[] = [];
+  const unsafeAuthorityPrimitiveWarnings: string[] = [];
   const mutationSurfaceCounts = new Map<string, number>();
   const requiredMutationSurfaces = new Set(
     REQUIRED_ACCESS_CASES.map((item) => mutationSurfaceKey(item.sourcePath, item.functionName)),
@@ -883,6 +885,9 @@ export async function buildPhase21ContractAccessControlReviewReport(
       mutationSurfaceCounts.set(surfaceKey, (mutationSurfaceCounts.get(surfaceKey) ?? 0) + 1);
       if (containsLowLevelCallOrDestruction(fn.body)) {
         lowLevelCallMutationWarnings.push(surfaceKey);
+      }
+      if (containsUnsafeAuthorityPrimitive(fn.body)) {
+        unsafeAuthorityPrimitiveWarnings.push(surfaceKey);
       }
       const isRequiredMutationSurface = requiredMutationSurfaces.has(surfaceKey);
       if (
@@ -927,6 +932,8 @@ export async function buildPhase21ContractAccessControlReviewReport(
   else blockers.push("duplicate_mutation_surface_names_detected");
   if (lowLevelCallMutationWarnings.length === 0) checks.push("no_low_level_calls_in_mutation_surfaces_detected");
   else blockers.push("low_level_call_in_mutation_surface_detected");
+  if (unsafeAuthorityPrimitiveWarnings.length === 0) checks.push("no_unsafe_authority_primitives_in_mutation_surfaces_detected");
+  else blockers.push("unsafe_authority_primitive_in_mutation_surface_detected");
   if (unguardedMutationWarnings.length === 0) checks.push("no_unexpected_unguarded_mutation_surfaces_detected");
   else blockers.push("unexpected_unguarded_mutation_surfaces_detected");
   if (unreviewedMutationWarnings.length === 0) checks.push("all_mutation_surfaces_explicitly_reviewed");
@@ -962,6 +969,7 @@ export async function buildPhase21ContractAccessControlReviewReport(
     constructorCases,
     duplicateMutationSurfaceWarnings,
     lowLevelCallMutationWarnings,
+    unsafeAuthorityPrimitiveWarnings,
     unguardedMutationWarnings,
     unreviewedMutationWarnings,
     unreviewedModifierWarnings,
@@ -1298,6 +1306,11 @@ function looksLikeInternalMutationHelper(body: string | undefined, stateVariable
 function containsLowLevelCallOrDestruction(body: string | undefined): boolean {
   if (!body) return false;
   return /(?:\.\s*(?:call|delegatecall|staticcall)\s*(?:\{|\()|\bselfdestruct\s*\()/.test(body);
+}
+
+function containsUnsafeAuthorityPrimitive(body: string | undefined): boolean {
+  if (!body) return false;
+  return /\btx\.origin\b|\bassembly\s*\{/.test(body);
 }
 
 function hasStateVariableWrite(body: string, name: string): boolean {

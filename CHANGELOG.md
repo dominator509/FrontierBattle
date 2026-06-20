@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Unsafe Authority Primitive Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to block `tx.origin` and inline `assembly` markers inside mutating Solidity surfaces.
+- Added Vitest drift coverage proving a guarded `setGuardian` mutation cannot introduce authority-bypass primitives through the reviewed access-control surface.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Low-Level Call Mutation Access-Review Completeness
 
 - Hardened the Phase 21 contract access-control review to block low-level `call`, `delegatecall`, `staticcall`, or `selfdestruct` markers inside mutating Solidity surfaces.
