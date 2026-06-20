@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Access-Control Authority Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving `UniverseAccess` governance transfer, guardian rotation, and guardian pause/unpause emit `GovernanceTransferred`, `GuardianUpdated`, and `PauseStatusChanged` while preserving unrelated authority state.
+- Extended Phase 07 and Phase 21 static validation so release checks require the positive access-control event/state property markers and old-governance rejection after transfer.
+- Remaining evidence gap: local scaffold access-control property coverage only; formal Governor/Timelock design review, production key custody, deployed contract proof, external audit, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Canon Lifecycle Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving canon record registration emits `CanonRecordRegistered`, activation emits `CanonRecordStatusChanged`, supersession emits `CanonRecordSuperseded`, and the previous/replacement records preserve identity, creator, content, timestamps, activation, and supersession linkage through the lifecycle.

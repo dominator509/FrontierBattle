@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Access-Control Authority Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `UniverseAccess` governance transfer, guardian rotation, and pause/unpause event emission plus authority-state preservation.
+- Extended Phase 07/21 static validation for the new positive access-control event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock design review, production key custody, deployed contract proof, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Canon Lifecycle Event/State Property Coverage
 
 - Added Foundry fuzz coverage for canon record registration, activation, and supersession event emission plus previous/replacement record field preservation.

@@ -23,6 +23,9 @@ contract RegistryLifecycleTest is Test {
     GovernanceProposalRegistry internal proposals;
     SettlementRegistry internal settlements;
 
+    event GovernanceTransferred(address indexed previousGovernance, address indexed newGovernance);
+    event GuardianUpdated(address indexed previousGuardian, address indexed newGuardian);
+    event PauseStatusChanged(bool paused, address indexed changedBy);
     event TitleTransferred(bytes32 indexed titleId, address indexed previousOwner, address indexed newOwner);
     event TitleRiskStatusChanged(bytes32 indexed titleId, bool atRisk);
     event TitleLocationUpdated(bytes32 indexed titleId, bytes32 indexed locationId);
@@ -113,6 +116,59 @@ contract RegistryLifecycleTest is Test {
         assertEq(universe.governance(), beforeGovernance);
         assertEq(universe.guardian(), beforeGuardian);
         assertEq(universe.paused(), beforePaused);
+    }
+
+    function testFuzzAccessControlAuthorityEventsAndState(address nextGovernance, address nextGuardian)
+        public
+    {
+        nextGovernance = _usableAuthority(nextGovernance, NEXT_GOVERNANCE);
+        nextGuardian = _usableAuthority(nextGuardian, GUARDIAN);
+        vm.assume(nextGuardian != nextGovernance);
+
+        address initialGovernance = universe.governance();
+        address initialGuardian = universe.guardian();
+        assertFalse(universe.paused());
+
+        vm.expectEmit(true, true, false, true, address(universe));
+        emit GuardianUpdated(initialGuardian, nextGuardian);
+        universe.setGuardian(nextGuardian);
+        assertEq(universe.governance(), initialGovernance);
+        assertEq(universe.guardian(), nextGuardian);
+        assertFalse(universe.paused());
+
+        vm.prank(nextGuardian);
+        vm.expectEmit(false, true, false, true, address(universe));
+        emit PauseStatusChanged(true, nextGuardian);
+        universe.setPaused(true);
+        assertEq(universe.governance(), initialGovernance);
+        assertEq(universe.guardian(), nextGuardian);
+        assertTrue(universe.paused());
+
+        vm.prank(nextGuardian);
+        vm.expectEmit(false, true, false, true, address(universe));
+        emit PauseStatusChanged(false, nextGuardian);
+        universe.setPaused(false);
+        assertEq(universe.governance(), initialGovernance);
+        assertEq(universe.guardian(), nextGuardian);
+        assertFalse(universe.paused());
+
+        vm.expectEmit(true, true, false, true, address(universe));
+        emit GovernanceTransferred(initialGovernance, nextGovernance);
+        universe.transferGovernance(nextGovernance);
+        assertEq(universe.governance(), nextGovernance);
+        assertEq(universe.guardian(), nextGuardian);
+        assertFalse(universe.paused());
+
+        vm.expectRevert(UniverseAccess.NotGovernance.selector);
+        universe.setGuardian(initialGuardian);
+
+        vm.prank(nextGovernance);
+        vm.expectEmit(true, true, false, true, address(universe));
+        emit GuardianUpdated(nextGuardian, initialGuardian);
+        universe.setGuardian(initialGuardian);
+        assertEq(universe.governance(), nextGovernance);
+        assertEq(universe.guardian(), initialGuardian);
+        assertFalse(universe.paused());
     }
 
     function testGuardianPauseBlocksRegistryTitleAndProposalWrites() public {
@@ -1441,5 +1497,14 @@ contract RegistryLifecycleTest is Test {
     function _usableVoter(address voter) internal view returns (address) {
         if (voter == address(0) || voter == address(this)) return ALICE;
         return voter;
+    }
+
+    function _usableAuthority(address candidate, address fallbackAuthority)
+        internal
+        view
+        returns (address)
+    {
+        if (candidate == address(0) || candidate == address(this)) return fallbackAuthority;
+        return candidate;
     }
 }

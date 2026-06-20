@@ -1886,6 +1886,23 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle access-control atomicity test missing term: {term}'
 
 for term in [
+    'testFuzzAccessControlAuthorityEventsAndState',
+    'GovernanceTransferred',
+    'GuardianUpdated',
+    'PauseStatusChanged',
+    'universe.setGuardian(nextGuardian)',
+    'universe.setPaused(true)',
+    'universe.setPaused(false)',
+    'universe.transferGovernance(nextGovernance)',
+    'vm.expectRevert(UniverseAccess.NotGovernance.selector)',
+    'vm.prank(nextGovernance)',
+    'assertEq(universe.governance(), nextGovernance)',
+    'assertEq(universe.guardian(), initialGuardian)',
+    'assertFalse(universe.paused())',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle access-control event/state property test missing term: {term}'
+
+for term in [
     'testFuzzDirectTitleTransferEmitsAndPreservesIdentity',
     'TitleTransferred',
     'vm.expectEmit(true, true, true, true, address(titles))',
