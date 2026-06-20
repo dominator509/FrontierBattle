@@ -46,6 +46,7 @@ export interface Phase21GodotPlatformPromotionEvidenceReport {
   platformEvidenceBundleHash?: string;
   platformEvidenceWebBrowserMatrixSmokeHash?: string;
   platformEvidenceDesktopInstallerSmokeHash?: string;
+  platformEvidenceMobileStoreReadinessHash?: string;
   signedEvidenceSha256?: string;
   verificationInstructionsSha256?: string;
   checks: string[];
@@ -82,6 +83,7 @@ const USAGE = [
 
 const PLATFORM_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const DESKTOP_TARGETS: Phase21ReleaseExportTarget[] = ["windows", "macos", "linux"];
+const MOBILE_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios"];
 
 export async function runPhase21GodotPlatformPromotionEvidenceCli(
   args: readonly string[],
@@ -187,6 +189,7 @@ export async function buildPhase21GodotPlatformPromotionEvidenceReport(
       platformExportEvidence.evidenceBundleHash,
       platformExportEvidence.webBrowserMatrixSmokeHash,
       platformExportEvidence.desktopInstallerSmokeHash,
+      platformExportEvidence.mobileStoreReadinessHash,
       sha256Text(signedEvidenceText),
       verificationBundle.instructionsSha256,
     );
@@ -259,6 +262,21 @@ function validatePlatformExportEvidence(
     for (const target of selectedDesktopTargets) {
       if (!desktopSmokeTargets?.includes(target)) {
         blockers.push(`platform_export_evidence_desktop_installer_smoke_target_missing:${target}`);
+      }
+    }
+  }
+  const selectedMobileTargets = MOBILE_TARGETS.filter((target) => godotExport.artifacts.some((artifact) => artifact.target === target));
+  if (selectedMobileTargets.length > 0) {
+    if (!report.checks.includes("mobile_store_readiness_bound_to_platform_export_evidence")) {
+      blockers.push("platform_export_evidence_mobile_store_readiness_not_bound");
+    }
+    if (!report.mobileStoreReadinessHash) {
+      blockers.push("platform_export_evidence_mobile_store_readiness_hash_missing");
+    }
+    const mobileTargets = report.mobileStoreReadinessTargets as readonly string[] | undefined;
+    for (const target of selectedMobileTargets) {
+      if (!mobileTargets?.includes(target)) {
+        blockers.push(`platform_export_evidence_mobile_store_readiness_target_missing:${target}`);
       }
     }
   }
@@ -567,6 +585,7 @@ function baseReport(
   platformEvidenceBundleHash?: string,
   platformEvidenceWebBrowserMatrixSmokeHash?: string,
   platformEvidenceDesktopInstallerSmokeHash?: string,
+  platformEvidenceMobileStoreReadinessHash?: string,
   signedEvidenceSha256?: string,
   verificationInstructionsSha256?: string,
 ): Phase21GodotPlatformPromotionEvidenceReport {
@@ -589,6 +608,7 @@ function baseReport(
     platformEvidenceBundleHash,
     platformEvidenceWebBrowserMatrixSmokeHash,
     platformEvidenceDesktopInstallerSmokeHash,
+    platformEvidenceMobileStoreReadinessHash,
     signedEvidenceSha256,
     verificationInstructionsSha256,
     checks,

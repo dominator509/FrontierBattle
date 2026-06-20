@@ -551,6 +551,12 @@ import {
   runPhase21DesktopInstallerSmokeCli,
 } from "../tools/release/phase21_desktop_installer_smoke_cli_20260620";
 import {
+  buildPhase21MobileStoreReadinessReport,
+  computePhase21MobileStoreReadinessHash,
+  computePhase21MobileStoreReadinessReportHash,
+  runPhase21MobileStoreReadinessCli,
+} from "../tools/release/phase21_mobile_store_readiness_cli_20260620";
+import {
   buildPhase21GodotWebExportSmokeReport,
   computePhase21GodotWebExportSmokeReportHash,
   runPhase21GodotWebExportSmokeCli,
@@ -1557,6 +1563,9 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
   const desktopTargets = coveredTargets.filter((target): target is Extract<Phase21ReleaseExportTarget, "windows" | "macos" | "linux"> => (
     target === "windows" || target === "macos" || target === "linux"
   ));
+  const mobileTargets = coveredTargets.filter((target): target is Extract<Phase21ReleaseExportTarget, "android" | "ios"> => (
+    target === "android" || target === "ios"
+  ));
   const withoutHashes = {
     schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1" as const,
     authority: "non_canonical_godot_platform_export_evidence_bundle" as const,
@@ -1567,9 +1576,11 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
     exportReportPath,
     webEvidenceReportPath: "web-export-evidence.json",
     desktopInstallerSmokeReportPath: "desktop-installer-smoke.json",
+    mobileStoreReadinessReportPath: "mobile-store-readiness.json",
     exportReportHash: "sha256:" + "1".repeat(64),
     webEvidenceReportHash: "sha256:" + "2".repeat(64),
     desktopInstallerSmokeReportHash: "sha256:" + "9".repeat(64),
+    mobileStoreReadinessReportHash: "sha256:" + "0".repeat(64),
     selectedTargets: coveredTargets,
     coveredTargets,
     missingSelectedTargets: [],
@@ -1584,6 +1595,9 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
     desktopInstallerSmokeHash: "sha256:" + "8".repeat(64),
     desktopInstallerSmokeTargets: desktopTargets,
     desktopInstallerPackageCount: desktopTargets.length,
+    mobileStoreReadinessHash: "sha256:" + "a".repeat(64),
+    mobileStoreReadinessTargets: mobileTargets,
+    mobileStorePolicyRestrictionCount: mobileTargets.length,
     unsignedDevProfiles: coveredTargets,
     externalPlatformReviewBlockers: [],
     artifacts: godotExport.artifacts.map((artifact) => ({
@@ -1599,6 +1613,7 @@ function buildPhase21GodotPlatformExportEvidenceReportFixture(
       "godot_web_browser_matrix_summary_bound",
       "godot_web_browser_matrix_report_hash_verified",
       "desktop_installer_smoke_bound_to_platform_export_evidence",
+      "mobile_store_readiness_bound_to_platform_export_evidence",
     ],
     blockers: [],
     warnings: ["godot_platform_export_evidence_is_local_unsigned_artifact_review_not_release_approval"],
@@ -23448,18 +23463,24 @@ export_path="../../../../build/exports/production/index.html"
       { exportReportPath: "godot-export.json" },
       { readText: async () => JSON.stringify(exportReport) },
     );
+    const mobileStoreReadinessReport = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
 
     const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
       {
         exportReportPath: "godot-export.json",
         webEvidenceReportPath: "web-evidence.json",
         desktopInstallerSmokeReportPath: "desktop-smoke.json",
+        mobileStoreReadinessReportPath: "mobile-store.json",
       },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
           if (path === "desktop-smoke.json") return JSON.stringify(desktopInstallerSmokeReport);
+          if (path === "mobile-store.json") return JSON.stringify(mobileStoreReadinessReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -23488,10 +23509,15 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
     expect(report.checks).toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
     expect(report.checks).toContain("desktop_installer_smoke_report_hash_verified");
+    expect(report.checks).toContain("mobile_store_readiness_bound_to_platform_export_evidence");
+    expect(report.checks).toContain("mobile_store_readiness_report_hash_verified");
     expect(report.webBrowserMatrixSmokeHash).toBe(webEvidenceReport.browserMatrixSmokeHash);
     expect(report.desktopInstallerSmokeHash).toBe(desktopInstallerSmokeReport.smokeHash);
     expect(report.desktopInstallerSmokeTargets).toEqual(["windows", "macos", "linux"]);
     expect(report.desktopInstallerPackageCount).toBe(3);
+    expect(report.mobileStoreReadinessHash).toBe(mobileStoreReadinessReport.readinessHash);
+    expect(report.mobileStoreReadinessTargets).toEqual(["android"]);
+    expect(report.mobileStorePolicyRestrictionCount).toBe(1);
     expect(report.webBrowserMatrixProfileCount).toBe(2);
     expect(report.webBrowserMatrixFamilies).toEqual(["chromium", "firefox"]);
     expect(report.webBrowserMatrixProfileReportHashes).toEqual(["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)]);
@@ -23604,6 +23630,20 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
   });
 
+  it("blocks Phase 21 Godot platform export evidence when mobile store readiness is missing", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("mobile_store_readiness_report_required_for_mobile_targets");
+    expect(report.checks).not.toContain("mobile_store_readiness_bound_to_platform_export_evidence");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
   it("builds Phase 21 desktop installer smoke from executed Windows, macOS, and Linux exports", async () => {
     const exportReport = buildPhase21GodotExportReportFixture(["windows", "macos", "linux"]) as Phase21GodotExportExecutionCliReport;
     const report = await buildPhase21DesktopInstallerSmokeReport(
@@ -23693,6 +23733,100 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.coveredDesktopTargets).toEqual(["windows", "linux"]);
       expect(persisted).toContain("phase21.desktop_installer_smoke.v1");
       expect(persisted).toContain("metadata_only_no_os_install");
+      expect(persisted).toContain("reportHash");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds Phase 21 mobile store readiness from executed Android and iOS exports", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.mobile_store_readiness.v1",
+      authority: "non_canonical_mobile_store_readiness",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "passed",
+      selectedMobileTargets: ["android", "ios"],
+      coveredMobileTargets: ["android", "ios"],
+      missingMobileTargets: [],
+      mobileArtifactCount: 2,
+      policyRestrictionCount: 2,
+      blockers: [],
+    });
+    expect(report.checks).toContain("mobile_store_artifact_bound:android");
+    expect(report.checks).toContain("mobile_store_artifact_bound:ios");
+    expect(report.checks).toContain("ios_store_credential_boundary_bound");
+    expect(report.checks).toContain("mobile_wallet_nft_restrictions_reviewed");
+    expect(report.policyRestrictions.map((entry) => entry.nftBoundary)).toEqual([
+      "no_unreviewed_in_app_nft_purchase_or_canon_ownership_claim",
+      "no_unreviewed_in_app_nft_purchase_or_canon_ownership_claim",
+    ]);
+    expect(report.externalEvidenceRequired).toContain("platform_wallet_and_nft_policy_review");
+    expect(report.externalEvidenceRequired).toContain("real_mobile_device_smoke");
+    expect(report.readinessHash).toBe(computePhase21MobileStoreReadinessHash(report));
+    expect(report.reportHash).toBe(computePhase21MobileStoreReadinessReportHash(report));
+  });
+
+  it("blocks Phase 21 mobile store readiness when mobile artifacts are missing or unsafe", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.artifacts = [
+      {
+        ...exportReport.artifacts.find((artifact) => artifact.target === "android")!,
+        artifactPath: "tmp/frontierbattle.apk",
+        sha256: "bad-hash",
+        sizeBytes: 0,
+        executedExport: false,
+        smokeTestPassed: false,
+        secretsBundled: true,
+      },
+    ];
+    exportReport.iosCredentialBoundary = undefined;
+
+    const report = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("mobile_store_artifact_missing:ios");
+    expect(report.blockers).toContain("mobile_store_artifact:android:path_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:hash_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:size_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:export_not_executed");
+    expect(report.blockers).toContain("mobile_store_artifact:android:export_smoke_missing");
+    expect(report.blockers).toContain("mobile_store_artifact:android:secrets_bundled");
+    expect(report.blockers).toContain("ios_store_credential_boundary_missing");
+    expect(report.reportHash).toBe(computePhase21MobileStoreReadinessReportHash(report));
+  });
+
+  it("runs the Phase 21 mobile store readiness CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-mobile-store-readiness-"));
+    try {
+      const exportReportPath = join(tempDir, "godot-export.json");
+      const outPath = join(tempDir, "mobile-store-readiness.json");
+      const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+      await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
+
+      const report = await runPhase21MobileStoreReadinessCli([
+        "--export-report",
+        exportReportPath,
+        "--out",
+        outPath,
+        "--pretty",
+      ]);
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.coveredMobileTargets).toEqual(["android", "ios"]);
+      expect(persisted).toContain("phase21.mobile_store_readiness.v1");
+      expect(persisted).toContain("mobile_wallet_nft_restrictions_reviewed");
       expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -24871,6 +25005,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.platformEvidenceBundleHash).toBe(platformExportEvidenceReport.evidenceBundleHash);
       expect(report.platformEvidenceWebBrowserMatrixSmokeHash).toBe(platformExportEvidenceReport.webBrowserMatrixSmokeHash);
       expect(report.platformEvidenceDesktopInstallerSmokeHash).toBe(platformExportEvidenceReport.desktopInstallerSmokeHash);
+      expect(report.platformEvidenceMobileStoreReadinessHash).toBe(platformExportEvidenceReport.mobileStoreReadinessHash);
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
       expect(
@@ -24882,6 +25017,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(persisted).toContain("phase21.godot_platform_promotion_evidence.v1");
       expect(persisted).toContain("platformEvidenceWebBrowserMatrixSmokeHash");
       expect(persisted).toContain("platformEvidenceDesktopInstallerSmokeHash");
+      expect(persisted).toContain("platformEvidenceMobileStoreReadinessHash");
       expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -25446,6 +25582,7 @@ export_path="../../../../build/exports/production/index.html"
     const godotWebBrowserMatrixConfigPath = join(tempDir, "godot-web-browser-matrix-config.json");
     const godotWebBrowserMatrixReportPath = join(tempDir, "godot-web-browser-matrix.json");
     const desktopInstallerSmokeOut = join(tempDir, "desktop-installer-smoke.json");
+    const mobileStoreReadinessOut = join(tempDir, "mobile-store-readiness.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
     const manifestOut = join(tempDir, "release-manifest.json");
@@ -25626,6 +25763,8 @@ export_path="../../../../build/exports/production/index.html"
           godotWebBrowserMatrixReportPath,
           "--desktop-installer-smoke-out",
           desktopInstallerSmokeOut,
+          "--mobile-store-readiness-out",
+          mobileStoreReadinessOut,
           "--settlement-package",
           settlementPackagePath,
           "--security-evidence-package",
@@ -25730,6 +25869,9 @@ export_path="../../../../build/exports/production/index.html"
       const desktopInstallerSmoke = JSON.parse(
         await readFile(desktopInstallerSmokeOut, "utf8"),
       ) as Awaited<ReturnType<typeof buildPhase21DesktopInstallerSmokeReport>>;
+      const mobileStoreReadiness = JSON.parse(
+        await readFile(mobileStoreReadinessOut, "utf8"),
+      ) as Awaited<ReturnType<typeof buildPhase21MobileStoreReadinessReport>>;
 
       expect(report.blockers).toEqual([]);
       expect(report.status).toBe("ready_for_platform_review");
@@ -25746,6 +25888,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("web_browser_matrix_report_written");
       expect(report.checks).toContain("desktop_installer_smoke_stage_executed");
       expect(report.checks).toContain("desktop_installer_smoke_report_written");
+      expect(report.checks).toContain("mobile_store_readiness_stage_executed");
+      expect(report.checks).toContain("mobile_store_readiness_report_written");
       expect(report.checks).toContain("web_export_evidence_stage_executed");
       expect(report.checks).toContain("web_export_evidence_report_written");
       expect(report.checks).toContain("platform_export_evidence_stage_executed");
@@ -25763,6 +25907,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.webBrowserSmoke?.status).toBe("passed");
       expect(report.webBrowserMatrix?.status).toBe("passed");
       expect(report.desktopInstallerSmoke?.status).toBe("passed");
+      expect(report.mobileStoreReadiness?.status).toBe("passed");
       expect(report.webExportEvidence?.status).toBe("ready_for_web_export_review");
       expect(report.platformExportEvidence?.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
@@ -25772,10 +25917,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
       expect(report.platformPromotion?.platformEvidenceWebBrowserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
       expect(report.platformPromotion?.platformEvidenceDesktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
+      expect(report.platformPromotion?.platformEvidenceMobileStoreReadinessHash).toBe(mobileStoreReadiness.readinessHash);
       expect(report.platformExportEvidence?.desktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
+      expect(report.platformExportEvidence?.mobileStoreReadinessHash).toBe(mobileStoreReadiness.readinessHash);
       expect(webSmoke.status).toBe("passed");
       expect(browserSmoke.status).toBe("passed");
       expect(desktopInstallerSmoke.status).toBe("passed");
+      expect(mobileStoreReadiness.status).toBe("passed");
       expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);

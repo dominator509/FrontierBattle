@@ -63,6 +63,7 @@
     "release:godot-exported-runtime-drift": "tsx tools/release/phase21_godot_exported_runtime_drift_cli_20260605.ts",
     "release:godot-runtime-snapshot": "tsx tools/release/phase21_godot_runtime_snapshot_cli_20260607.ts",
     "release:desktop-installer-smoke": "tsx tools/release/phase21_desktop_installer_smoke_cli_20260620.ts",
+    "release:mobile-store-readiness": "tsx tools/release/phase21_mobile_store_readiness_cli_20260620.ts",
     "release:godot-web-browser-smoke": "tsx tools/release/phase21_godot_web_browser_smoke_cli_20260605.ts",
     "release:godot-web-browser-matrix": "tsx tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts",
     "release:godot-platform-promotion": "tsx tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts",

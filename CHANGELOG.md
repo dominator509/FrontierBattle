@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Mobile Store Readiness Evidence Binding
+
+- Added a Phase 21 mobile store-readiness CLI for Android/iOS Godot export artifact integrity and platform policy review boundaries.
+- Bound mobile artifact hashes, smoke flags, iOS credential-boundary evidence, and wallet/NFT/account/store-listing restriction metadata into deterministic readiness/report hashes.
+- Required mobile readiness evidence inside platform export evidence and platform promotion for Android/iOS targets, with one-shot pipeline generation via `--mobile-store-readiness-*`.
+- Added Vitest and Phase 21 static validation for passed mobile readiness, unsafe artifact blocking, CLI persistence, platform binding, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: real mobile device smoke, Android/iOS signing credentials, app-store/platform wallet/NFT approval, store listing approval, and production release approval remain outside local evidence.
+
 ## 2026-06-20 - Desktop Installer Smoke Promotion Binding
 
 - Required passing desktop installer-smoke evidence for Windows, macOS, and Linux targets inside the Phase 21 Godot platform export evidence bundle.

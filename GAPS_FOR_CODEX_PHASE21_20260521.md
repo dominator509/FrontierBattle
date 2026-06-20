@@ -1,5 +1,13 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Mobile Store Readiness Evidence Binding
+
+- Added `tools/release/phase21_mobile_store_readiness_cli_20260620.ts` and `npm run release:mobile-store-readiness` so Android/iOS Godot exports can emit deterministic local store-readiness evidence.
+- The report binds mobile artifact paths, hashes, byte sizes, executed-export flags, smoke flags, secret-bundling flags, iOS credential-boundary evidence, and wallet/NFT/account/store-listing policy restriction metadata into stable `readinessHash` and `reportHash` values.
+- Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts`, `tools/release/phase21_godot_platform_promotion_evidence_cli_20260605.ts`, and `tools/release/phase21_godot_promotion_pipeline_cli_20260605.ts` so selected Android/iOS exports require mobile store-readiness evidence before platform evidence/promotion can advance, with generated or supplied `--mobile-store-readiness-*` pipeline inputs.
+- Added Vitest coverage plus Phase 21 static validation for passed mobile readiness, unsafe/missing mobile artifacts, CLI persistence, platform evidence binding, pipeline-generated mobile readiness, and promotion hash preservation.
+- Remaining evidence gap: this closes local mobile artifact/store-policy readiness wiring only; real mobile device smoke, Android/iOS signing credentials, app-store/platform wallet/NFT policy approval, store listing approval, legal/privacy/security approval, and production release approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Desktop Installer Smoke Promotion Binding
 
 - Extended `tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts` so selected Windows, macOS, or Linux Godot exports require a passing `phase21.desktop_installer_smoke.v1` report before unsigned platform export evidence can report ready.

@@ -17,6 +17,12 @@ import {
   type Phase21DesktopInstallerSmokeReport,
   type Phase21DesktopInstallerSmokeTarget,
 } from "./phase21_desktop_installer_smoke_cli_20260620";
+import {
+  computePhase21MobileStoreReadinessHash,
+  computePhase21MobileStoreReadinessReportHash,
+  type Phase21MobileStoreReadinessReport,
+  type Phase21MobileStoreTarget,
+} from "./phase21_mobile_store_readiness_cli_20260620";
 
 export interface Phase21GodotPlatformExportEvidenceBundleReport {
   schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1";
@@ -28,9 +34,11 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   exportReportPath: string;
   webEvidenceReportPath?: string;
   desktopInstallerSmokeReportPath?: string;
+  mobileStoreReadinessReportPath?: string;
   exportReportHash?: string;
   webEvidenceReportHash?: string;
   desktopInstallerSmokeReportHash?: string;
+  mobileStoreReadinessReportHash?: string;
   selectedTargets: Phase21PlatformExportTarget[];
   coveredTargets: Phase21PlatformExportTarget[];
   missingSelectedTargets: Phase21PlatformExportTarget[];
@@ -45,6 +53,9 @@ export interface Phase21GodotPlatformExportEvidenceBundleReport {
   desktopInstallerSmokeHash?: string;
   desktopInstallerSmokeTargets?: Phase21DesktopInstallerSmokeTarget[];
   desktopInstallerPackageCount?: number;
+  mobileStoreReadinessHash?: string;
+  mobileStoreReadinessTargets?: Phase21MobileStoreTarget[];
+  mobileStorePolicyRestrictionCount?: number;
   unsignedDevProfiles: Phase21PlatformExportTarget[];
   externalPlatformReviewBlockers: string[];
   artifacts: Phase21GodotPlatformExportEvidenceArtifact[];
@@ -77,16 +88,18 @@ interface ParsedArgs {
   exportReportPath?: string;
   webEvidenceReportPath?: string;
   desktopInstallerSmokeReportPath?: string;
+  mobileStoreReadinessReportPath?: string;
   outputPath?: string;
   pretty: boolean;
 }
 
 const TARGETS: Phase21PlatformExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const DESKTOP_TARGETS: Phase21DesktopInstallerSmokeTarget[] = ["windows", "macos", "linux"];
+const MOBILE_TARGETS: Phase21MobileStoreTarget[] = ["android", "ios"];
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
 const USAGE = [
-  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> [--web-evidence-report <web-evidence.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--out <report.json>] [--pretty]",
+  "Usage: npm run release:godot-platform-evidence -- --export-report <godot-export.json> [--web-evidence-report <web-evidence.json>] [--desktop-installer-smoke-report <desktop-smoke.json>] [--mobile-store-readiness-report <mobile-store.json>] [--out <report.json>] [--pretty]",
   "",
   "Bundles executed local Godot platform export evidence without granting release, store, canon, settlement, signing, notarization, or platform approval authority.",
 ].join("\n");
@@ -102,6 +115,8 @@ const EXTERNAL_EVIDENCE_REQUIRED = [
   "all_target_platform_policy_review",
   "real_device_browser_matrix_smoke",
   "real_os_install_launch_uninstall_smoke",
+  "real_mobile_device_smoke",
+  "platform_wallet_and_nft_policy_review",
   "store_or_distribution_approval",
   "production_release_approval",
   "legal_privacy_security_approval",
@@ -117,6 +132,7 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
       exportReportPath: parsed.exportReportPath,
       webEvidenceReportPath: parsed.webEvidenceReportPath,
       desktopInstallerSmokeReportPath: parsed.desktopInstallerSmokeReportPath,
+      mobileStoreReadinessReportPath: parsed.mobileStoreReadinessReportPath,
     },
     io,
   );
@@ -130,12 +146,13 @@ export async function runPhase21GodotPlatformExportEvidenceBundleCli(
 }
 
 export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
-  input: { exportReportPath?: string; webEvidenceReportPath?: string; desktopInstallerSmokeReportPath?: string },
+  input: { exportReportPath?: string; webEvidenceReportPath?: string; desktopInstallerSmokeReportPath?: string; mobileStoreReadinessReportPath?: string },
   io: Pick<Phase21GodotPlatformExportEvidenceBundleIo, "readText">,
 ): Promise<Phase21GodotPlatformExportEvidenceBundleReport> {
   const exportReportPath = normalizePath(input.exportReportPath ?? "");
   const webEvidenceReportPath = normalizePath(input.webEvidenceReportPath ?? "");
   const desktopInstallerSmokeReportPath = normalizePath(input.desktopInstallerSmokeReportPath ?? "");
+  const mobileStoreReadinessReportPath = normalizePath(input.mobileStoreReadinessReportPath ?? "");
   const checks: string[] = [];
   const blockers: string[] = [];
   const warnings = [
@@ -148,6 +165,7 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
       exportReportPath,
       webEvidenceReportPath: webEvidenceReportPath || undefined,
       desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
+      mobileStoreReadinessReportPath: mobileStoreReadinessReportPath || undefined,
       checks,
       blockers,
       warnings,
@@ -188,9 +206,22 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     }
   }
 
+  let mobileStoreReadinessReportText = "";
+  let mobileStoreReadinessReport: Phase21MobileStoreReadinessReport | undefined;
+  if (mobileStoreReadinessReportPath) {
+    try {
+      mobileStoreReadinessReportText = await io.readText(mobileStoreReadinessReportPath);
+      mobileStoreReadinessReport = JSON.parse(mobileStoreReadinessReportText) as Phase21MobileStoreReadinessReport;
+      checks.push("mobile_store_readiness_report_loaded");
+    } catch (error) {
+      blockers.push(`mobile_store_readiness_report_unreadable:${messageFromError(error)}`);
+    }
+  }
+
   const exportReportHash = exportReportText ? sha256Text(exportReportText) : undefined;
   const webEvidenceReportHash = webEvidenceReportText ? sha256Text(webEvidenceReportText) : undefined;
   const desktopInstallerSmokeReportHash = desktopInstallerSmokeReportText ? sha256Text(desktopInstallerSmokeReportText) : undefined;
+  const mobileStoreReadinessReportHash = mobileStoreReadinessReportText ? sha256Text(mobileStoreReadinessReportText) : undefined;
   let selectedTargets: Phase21PlatformExportTarget[] = [];
   let coveredTargets: Phase21PlatformExportTarget[] = [];
   let missingSelectedTargets: Phase21PlatformExportTarget[] = [];
@@ -204,6 +235,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
   let desktopInstallerSmokeHash: string | undefined;
   let desktopInstallerSmokeTargets: Phase21DesktopInstallerSmokeTarget[] | undefined;
   let desktopInstallerPackageCount: number | undefined;
+  let mobileStoreReadinessHash: string | undefined;
+  let mobileStoreReadinessTargets: Phase21MobileStoreTarget[] | undefined;
+  let mobileStorePolicyRestrictionCount: number | undefined;
   const externalPlatformReviewBlockers: string[] = [];
 
   if (exportReport) {
@@ -256,13 +290,31 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     checks.push("desktop_installer_smoke_not_required_for_selected_targets");
   }
 
+  const selectedMobileTargets = MOBILE_TARGETS.filter((target) => selectedTargets.includes(target));
+  if (selectedMobileTargets.length > 0) {
+    if (!mobileStoreReadinessReport) {
+      blockers.push("mobile_store_readiness_report_required_for_mobile_targets");
+    } else {
+      validateMobileStoreReadinessReport(mobileStoreReadinessReport, exportReportPath, selectedMobileTargets, checks, blockers);
+      mobileStoreReadinessHash = mobileStoreReadinessReport.readinessHash;
+      mobileStoreReadinessTargets = mobileStoreReadinessReport.coveredMobileTargets;
+      mobileStorePolicyRestrictionCount = mobileStoreReadinessReport.policyRestrictionCount;
+    }
+  } else if (mobileStoreReadinessReport) {
+    blockers.push("mobile_store_readiness_report_supplied_without_mobile_target");
+  } else {
+    checks.push("mobile_store_readiness_not_required_for_selected_targets");
+  }
+
   return finalizeReport({
     exportReportPath,
     webEvidenceReportPath: webEvidenceReportPath || undefined,
     desktopInstallerSmokeReportPath: desktopInstallerSmokeReportPath || undefined,
+    mobileStoreReadinessReportPath: mobileStoreReadinessReportPath || undefined,
     exportReportHash,
     webEvidenceReportHash,
     desktopInstallerSmokeReportHash,
+    mobileStoreReadinessReportHash,
     selectedTargets,
     coveredTargets,
     missingSelectedTargets,
@@ -277,6 +329,9 @@ export async function buildPhase21GodotPlatformExportEvidenceBundleReport(
     desktopInstallerSmokeHash,
     desktopInstallerSmokeTargets,
     desktopInstallerPackageCount,
+    mobileStoreReadinessHash,
+    mobileStoreReadinessTargets,
+    mobileStorePolicyRestrictionCount,
     unsignedDevProfiles: uniqueTargets(artifacts.filter((artifact) => artifact.unsignedDevProfile).map((artifact) => artifact.target)),
     externalPlatformReviewBlockers: [...new Set(externalPlatformReviewBlockers)].sort(),
     artifacts,
@@ -471,6 +526,45 @@ function validateDesktopInstallerSmokeReport(
   }
 }
 
+function validateMobileStoreReadinessReport(
+  report: Phase21MobileStoreReadinessReport,
+  exportReportPath: string,
+  selectedMobileTargets: readonly Phase21MobileStoreTarget[],
+  checks: string[],
+  blockers: string[],
+): void {
+  if (report.schemaVersion !== "phase21.mobile_store_readiness.v1") blockers.push("mobile_store_readiness_report_schema_invalid");
+  else checks.push("mobile_store_readiness_report_schema_valid");
+  if (report.authority !== "non_canonical_mobile_store_readiness") blockers.push("mobile_store_readiness_report_authority_invalid");
+  else checks.push("mobile_store_readiness_report_authority_bound");
+  if (report.canonicalAuthority !== false) blockers.push("mobile_store_readiness_report_claims_canonical_authority");
+  if (report.settlementAuthority !== false) blockers.push("mobile_store_readiness_report_claims_settlement_authority");
+  if (report.releaseApprovalAuthority !== false) blockers.push("mobile_store_readiness_report_claims_release_approval_authority");
+  if (report.status !== "passed") blockers.push(`mobile_store_readiness_report_not_passed:${report.status}`);
+  else checks.push("mobile_store_readiness_report_passed");
+  if (report.blockers.length > 0) blockers.push("mobile_store_readiness_report_has_blockers");
+  if (normalizePath(report.exportReportPath) !== exportReportPath) blockers.push("mobile_store_readiness_export_report_path_mismatch");
+  else checks.push("mobile_store_readiness_export_report_path_bound");
+  if (!report.readinessHash || !SHA256_PATTERN.test(report.readinessHash)) blockers.push("mobile_store_readiness_hash_missing");
+  else if (report.readinessHash !== computePhase21MobileStoreReadinessHash(report)) blockers.push("mobile_store_readiness_hash_mismatch");
+  else checks.push("mobile_store_readiness_hash_verified");
+  if (!report.reportHash || !SHA256_PATTERN.test(report.reportHash)) blockers.push("mobile_store_readiness_report_hash_missing");
+  else if (report.reportHash !== computePhase21MobileStoreReadinessReportHash(report)) blockers.push("mobile_store_readiness_report_hash_mismatch");
+  else checks.push("mobile_store_readiness_report_hash_verified");
+
+  for (const target of selectedMobileTargets) {
+    if (!report.coveredMobileTargets.includes(target)) blockers.push(`mobile_store_readiness_target_missing:${target}`);
+    else checks.push(`mobile_store_readiness_target_bound:${target}`);
+    if (!report.checks.includes(`mobile_store_artifact_bound:${target}`)) blockers.push(`mobile_store_artifact_check_missing:${target}`);
+    if (!report.checks.includes(`mobile_store_policy_restriction_bound:${target}`)) blockers.push(`mobile_store_policy_restriction_check_missing:${target}`);
+  }
+  if (!report.checks.includes("mobile_wallet_nft_restrictions_reviewed")) blockers.push("mobile_store_wallet_nft_restrictions_not_reviewed");
+  if (report.policyRestrictionCount < selectedMobileTargets.length) blockers.push("mobile_store_policy_restriction_count_insufficient");
+  if (selectedMobileTargets.every((target) => report.coveredMobileTargets.includes(target))) {
+    checks.push("mobile_store_readiness_bound_to_platform_export_evidence");
+  }
+}
+
 function finalizeReport(
   input: Partial<Omit<Phase21GodotPlatformExportEvidenceBundleReport, "schemaVersion" | "authority" | "canonicalAuthority" | "settlementAuthority" | "releaseApprovalAuthority" | "status" | "externalEvidenceRequired" | "evidenceBundleHash">> & {
     exportReportPath: string;
@@ -489,9 +583,11 @@ function finalizeReport(
     exportReportPath: input.exportReportPath,
     webEvidenceReportPath: input.webEvidenceReportPath,
     desktopInstallerSmokeReportPath: input.desktopInstallerSmokeReportPath,
+    mobileStoreReadinessReportPath: input.mobileStoreReadinessReportPath,
     exportReportHash: input.exportReportHash,
     webEvidenceReportHash: input.webEvidenceReportHash,
     desktopInstallerSmokeReportHash: input.desktopInstallerSmokeReportHash,
+    mobileStoreReadinessReportHash: input.mobileStoreReadinessReportHash,
     selectedTargets: input.selectedTargets ?? [],
     coveredTargets: input.coveredTargets ?? [],
     missingSelectedTargets: input.missingSelectedTargets ?? [],
@@ -506,6 +602,9 @@ function finalizeReport(
     desktopInstallerSmokeHash: input.desktopInstallerSmokeHash,
     desktopInstallerSmokeTargets: input.desktopInstallerSmokeTargets,
     desktopInstallerPackageCount: input.desktopInstallerPackageCount,
+    mobileStoreReadinessHash: input.mobileStoreReadinessHash,
+    mobileStoreReadinessTargets: input.mobileStoreReadinessTargets,
+    mobileStorePolicyRestrictionCount: input.mobileStorePolicyRestrictionCount,
     unsignedDevProfiles: input.unsignedDevProfiles ?? [],
     externalPlatformReviewBlockers: input.externalPlatformReviewBlockers ?? [],
     artifacts: input.artifacts ?? [],
@@ -567,6 +666,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     if (arg === "--export-report") parsed.exportReportPath = value;
     else if (arg === "--web-evidence-report") parsed.webEvidenceReportPath = value;
     else if (arg === "--desktop-installer-smoke-report") parsed.desktopInstallerSmokeReportPath = value;
+    else if (arg === "--mobile-store-readiness-report") parsed.mobileStoreReadinessReportPath = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;

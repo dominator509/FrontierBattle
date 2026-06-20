@@ -2871,8 +2871,11 @@ for term in [
     'release_manifest_bound_to_platform_export_evidence',
     'platformEvidenceWebBrowserMatrixSmokeHash',
     'platformEvidenceDesktopInstallerSmokeHash',
+    'platformEvidenceMobileStoreReadinessHash',
     'platform_export_evidence_desktop_installer_smoke_not_bound',
     'platform_export_evidence_desktop_installer_smoke_hash_missing',
+    'platform_export_evidence_mobile_store_readiness_not_bound',
+    'platform_export_evidence_mobile_store_readiness_hash_missing',
     'release_manifest_ready_for_platform_promotion',
     'verification_bundle_release_evidence_count_mismatch',
     'release_evidence_artifacts_bound_to_public_verification',
@@ -2902,6 +2905,10 @@ for term in [
     '--desktop-installer-smoke-out',
     'DESKTOP_INSTALLER_SMOKE_REPORT_JSON',
     'DESKTOP_INSTALLER_SMOKE_REPORT_OUT',
+    '--mobile-store-readiness-report',
+    '--mobile-store-readiness-out',
+    'MOBILE_STORE_READINESS_REPORT_JSON',
+    'MOBILE_STORE_READINESS_REPORT_OUT',
     '--godot-web-evidence-report-out',
     '--platform-export-evidence-report-out',
     'security_evidence_package_path_missing',
@@ -2912,6 +2919,7 @@ for term in [
     'godotWebBrowserMatrixConfigPath',
     'webSmokeReport',
     'desktopInstallerSmokeReport',
+    'mobileStoreReadinessReport',
     'webExportEvidenceReport',
     'webBrowserMatrixReport',
     'platformExportEvidenceReport',
@@ -2924,6 +2932,10 @@ for term in [
     'desktop_installer_smoke_stage_executed',
     'desktop_installer_smoke_report_written',
     'desktop_installer_smoke_report_supplied',
+    'mobile_store_readiness_report_ambiguous',
+    'mobile_store_readiness_stage_executed',
+    'mobile_store_readiness_report_written',
+    'mobile_store_readiness_report_supplied',
     'web_export_evidence_stage_executed',
     'platform_export_evidence_stage_executed',
     'platformExportEvidenceReportPath',
@@ -4793,6 +4805,11 @@ for term in [
     'desktop_installer_smoke_report_required_for_desktop_targets',
     'desktop_installer_smoke_bound_to_platform_export_evidence',
     'desktop_installer_smoke_report_hash_verified',
+    'mobileStoreReadinessReportPath',
+    'mobileStoreReadinessHash',
+    'mobile_store_readiness_report_required_for_mobile_targets',
+    'mobile_store_readiness_bound_to_platform_export_evidence',
+    'mobile_store_readiness_report_hash_verified',
     'externalPlatformReviewBlockers',
     'real_device_browser_matrix_smoke',
     'releaseApprovalAuthority: false',
@@ -4814,6 +4831,21 @@ for term in [
 
 package_json = (ROOT / 'package.json').read_text(encoding='utf-8')
 assert 'release:desktop-installer-smoke' in package_json, 'package.json missing desktop installer smoke script'
+assert 'release:mobile-store-readiness' in package_json, 'package.json missing mobile store readiness script'
+
+mobile_store_readiness = (ROOT / 'tools/release/phase21_mobile_store_readiness_cli_20260620.ts').read_text(encoding='utf-8')
+for term in [
+    'phase21.mobile_store_readiness.v1',
+    'non_canonical_mobile_store_readiness',
+    'computePhase21MobileStoreReadinessHash',
+    'computePhase21MobileStoreReadinessReportHash',
+    'mobile_store_readiness_is_local_review_evidence_not_app_store_or_platform_approval',
+    'mobile_wallet_nft_restrictions_reviewed',
+    'no_unreviewed_in_app_nft_purchase_or_canon_ownership_claim',
+    'platform_wallet_and_nft_policy_review',
+    'real_mobile_device_smoke',
+]:
+    assert term in mobile_store_readiness, f'Phase 21 mobile store readiness missing term: {term}'
 
 canon_package_sign_cli = (ROOT / 'tools/release/phase21_canon_package_sign_cli_20260531.ts').read_text(encoding='utf-8')
 for term in [
