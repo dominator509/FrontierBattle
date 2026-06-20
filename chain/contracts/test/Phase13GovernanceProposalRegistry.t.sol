@@ -2618,6 +2618,45 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
+    function testFuzzPhase13ConsensusVoterEvidenceEmitsAndPersistsRoots(uint64 startTimeSeed)
+        public
+    {
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - 14 days));
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("consensus-voter-evidence-event-state");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+
+        bytes32 eligibleVoterRootHash =
+            keccak256("consensus-voter-evidence-event-eligible-voters");
+        bytes32 voteWeightRootHash = keccak256("consensus-voter-evidence-event-vote-weights");
+        bytes32 delegationRootHash = keccak256("consensus-voter-evidence-event-delegations");
+        bytes32 recordHashBeforeEvidence = _proposalRecordHash(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusBeforeEvidence,) =
+            _statusAndTimelock(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusVoterEvidenceRecorded(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+        registry.recordConsensusVoterEvidence(
+            proposalId, eligibleVoterRootHash, voteWeightRootHash, delegationRootHash
+        );
+
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertEq(registry.proposalConsensusEligibleVoterRootHash(proposalId), eligibleVoterRootHash);
+        assertEq(registry.proposalConsensusVoteWeightRootHash(proposalId), voteWeightRootHash);
+        assertEq(registry.proposalConsensusDelegationRootHash(proposalId), delegationRootHash);
+        assertEq(_proposalRecordHash(proposalId), recordHashBeforeEvidence);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterEvidence,) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterEvidence), uint256(statusBeforeEvidence));
+        _assertConsensusTallyUnset(proposalId);
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+    }
+
     function testFuzzInvalidConsensusVoterEvidenceDoesNotMutateConsensusState(uint8 invalidEvidenceSeed)
         public
     {

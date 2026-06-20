@@ -1,5 +1,11 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 13 Consensus Voter Evidence Event/State Property Coverage
+
+- Added Foundry fuzz coverage proving Phase 13 consensus voter/delegation evidence emits `ProposalConsensusVoterEvidenceRecorded`, persists eligible-voter, vote-weight, and delegation root hashes, preserves proposal lifecycle state and record hash, leaves consensus tally state unset, and leaves appeal state unset.
+- Extended Phase 13 and Phase 21 static validation so release checks require the consensus-voter-evidence event/state property test, event marker, root marker, record-preservation assertion, and unset-tally assertion.
+- Remaining evidence gap after this pass: this is local bootstrap voter/delegation evidence property coverage only. Real voter identity proofing, anti-Sybil policy, eligible-weight calculation, production governance key custody, external audit, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Activation Readiness Event/State Property Coverage
 
 - Added Foundry fuzz coverage proving Phase 13 activation-readiness evidence emits `ProposalActivationReadinessRecorded`, persists content/schema/indexer-client sync hashes, preserves the proposal lifecycle record and timelock state, keeps the content-package index bound to the proposal, and leaves appeal state unset.

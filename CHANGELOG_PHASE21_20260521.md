@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 consensus voter/delegation evidence event emission, root-hash persistence, lifecycle record preservation, unset consensus tally state, and unset appeal state.
+- Extended Phase 13/21 static validation for the new consensus voter evidence property markers.
+
 ## 2026-06-20 - Phase 13 Activation Readiness Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 activation-readiness event emission, readiness hash persistence, lifecycle/timelock preservation, content-package index binding, and unset appeal state.
