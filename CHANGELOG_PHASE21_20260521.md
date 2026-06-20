@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 13 Activation Readiness Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 activation-readiness event emission, readiness hash persistence, lifecycle/timelock preservation, content-package index binding, and unset appeal state.
+- Extended Phase 13/21 static validation for the new activation-readiness property markers.
+
 ## 2026-06-20 - Phase 13 Timelock Scheduling Event/State Property Coverage
 
 - Added Foundry fuzz coverage for Phase 13 timelock scheduling event emission, persisted `Timelocked` state, content-package/voting-window preservation, record-hash transition, and unset activation-readiness/appeal state.

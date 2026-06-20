@@ -3307,6 +3307,52 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         );
     }
 
+    function testFuzzPhase13ActivationReadinessEmitsAndPersistsEvidence(uint64 delaySeed)
+        public
+    {
+        bytes32 proposalId = _submitProposal("activation-readiness-event-state");
+        _approveProposal(proposalId, "activation-readiness-event-state");
+
+        uint64 timelockDelay =
+            uint64(bound(uint256(delaySeed), registry.BOOTSTRAP_MIN_TIMELOCK_DELAY(), 30 days));
+        uint64 timelockEndsAt = uint64(block.timestamp) + timelockDelay;
+        registry.scheduleTimelock(proposalId, timelockEndsAt);
+
+        bytes32 contentPackageHash = _contentPackageHash(proposalId);
+        bytes32 schemaSupportHash = keccak256("activation-readiness-event-schema-support");
+        bytes32 indexerClientSyncHash =
+            keccak256("activation-readiness-event-indexer-client-sync");
+        bytes32 recordHashBeforeReadiness = _proposalRecordHash(proposalId);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusBeforeReadiness,
+            uint64 timelockBeforeReadiness
+        ) = _statusAndTimelock(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalActivationReadinessRecorded(
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
+        );
+        registry.recordActivationReadiness(
+            proposalId, contentPackageHash, schemaSupportHash, indexerClientSyncHash
+        );
+
+        assertTrue(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalActivationReadinessContentHash(proposalId), contentPackageHash);
+        assertEq(registry.proposalActivationSchemaSupportHash(proposalId), schemaSupportHash);
+        assertEq(
+            registry.proposalActivationIndexerClientSyncHash(proposalId), indexerClientSyncHash
+        );
+        assertEq(_proposalRecordHash(proposalId), recordHashBeforeReadiness);
+        (
+            Phase13GovernanceTypes_20260521.ProposalStatus statusAfterReadiness,
+            uint64 timelockAfterReadiness
+        ) = _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterReadiness), uint256(statusBeforeReadiness));
+        assertEq(timelockAfterReadiness, timelockBeforeReadiness);
+        assertEq(registry.contentPackageProposalId(contentPackageHash), proposalId);
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+    }
+
     function testFuzzInvalidActivationReadinessDoesNotMutateReadinessState(uint8 invalidReadinessSeed)
         public
     {
