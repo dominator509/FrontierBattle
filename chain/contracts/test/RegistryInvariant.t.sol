@@ -1887,6 +1887,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
     address public expectedSettlementOperator;
     uint256 public unauthorizedMutationSuccesses;
+    uint256 public invalidParticipantMutationSuccesses;
     uint256 public duplicateSettlementReplayMutationSuccesses;
     uint256 public pausedSettlementRecordSuccesses;
     uint256 public pausedTitleMetadataMutationSuccesses;
@@ -2094,6 +2095,55 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
 
         try settlements.recordSettlement(input, deltas) {
             duplicateSettlementReplayMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryEmptyParticipantSettlement(uint256 seed) external {
+        if (!_canRecordSettlement()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        input.participants = new address[](0);
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryDuplicateParticipantSettlement(uint256 seed) external {
+        if (!_canRecordSettlement()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        address duplicateParticipant = deltas[0].account;
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        address[] memory participants = new address[](2);
+        participants[0] = duplicateParticipant;
+        participants[1] = duplicateParticipant;
+        input.participants = participants;
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
+        } catch {}
+    }
+
+    function adversaryZeroParticipantSettlement(uint256 seed) external {
+        if (!_canRecordSettlement()) return;
+
+        CanonicalTypes.BalanceDelta[] memory deltas = new CanonicalTypes.BalanceDelta[](1);
+        deltas[0] = _positiveDelta(seed, 0);
+        SettlementRegistry.SettlementInput memory input =
+            _input(seed, address(this), _finalBalanceRoot(deltas));
+        address[] memory participants = new address[](2);
+        participants[0] = address(0);
+        participants[1] = deltas[0].account;
+        input.participants = participants;
+
+        try settlements.recordSettlement(input, deltas) {
+            invalidParticipantMutationSuccesses++;
         } catch {}
     }
 
@@ -2462,7 +2512,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         titles = new TitleRegistry(address(handler), address(this), address(0x5E771E));
         handler.bindRegistries(settlements, titles);
 
-        bytes4[] memory selectors = new bytes4[](21);
+        bytes4[] memory selectors = new bytes4[](24);
         selectors[0] = SettlementTitleIntegrationInvariantHandler.setValidator.selector;
         selectors[1] = SettlementTitleIntegrationInvariantHandler.setSettlementOperator.selector;
         selectors[2] = SettlementTitleIntegrationInvariantHandler.createTitle.selector;
@@ -2484,6 +2534,9 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         selectors[18] = SettlementTitleIntegrationInvariantHandler.guardianPausedSettlementRecordAttempt.selector;
         selectors[19] = SettlementTitleIntegrationInvariantHandler.guardianPausedTitleMetadataWriteAttempt.selector;
         selectors[20] = SettlementTitleIntegrationInvariantHandler.adversaryDuplicateSettlementReplay.selector;
+        selectors[21] = SettlementTitleIntegrationInvariantHandler.adversaryEmptyParticipantSettlement.selector;
+        selectors[22] = SettlementTitleIntegrationInvariantHandler.adversaryDuplicateParticipantSettlement.selector;
+        selectors[23] = SettlementTitleIntegrationInvariantHandler.adversaryZeroParticipantSettlement.selector;
 
         targetContract(address(handler));
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
@@ -2704,6 +2757,7 @@ contract SettlementTitleIntegrationInvariantTest is Test {
         assertEq(settlements.paused(), handler.expectedSettlementsPaused());
         assertEq(titles.paused(), handler.expectedTitlesPaused());
         assertEq(handler.unauthorizedMutationSuccesses(), 0);
+        assertEq(handler.invalidParticipantMutationSuccesses(), 0);
         assertEq(handler.duplicateSettlementReplayMutationSuccesses(), 0);
         assertEq(handler.pausedSettlementRecordSuccesses(), 0);
         assertEq(handler.pausedTitleMetadataMutationSuccesses(), 0);

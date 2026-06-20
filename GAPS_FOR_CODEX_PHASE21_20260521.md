@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Participant Invariant Coverage
+
+- Expanded `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with empty, duplicate, and zero-address participant settlement attempts inside the title/settlement integration invariant model.
+- Added zero-success invariant coverage proving malformed cross-contract participant sets cannot mutate title-linked settlement records, session flags, participant flags, validator mirrors, or balances.
+- Extended Phase 07/21 static validation with cross-contract selector markers for the invalid participant settlement adversaries.
+- Remaining evidence gap: local cross-contract participant invariant/property coverage only; formal external audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Cross-Contract Replay Invariant Coverage
 
 - Expanded `SettlementTitleIntegrationInvariantHandler` in `chain/contracts/test/RegistryInvariant.t.sol` with exact duplicate settlement replay attempts inside the title/settlement integration invariant model.

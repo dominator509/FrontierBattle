@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Cross-Contract Participant Invariant Coverage
+
+- Expanded the title/settlement integration invariant harness with empty, duplicate, and zero-address participant settlement attempts.
+- Added zero-success invariant coverage for malformed cross-contract participant sets so they cannot mutate title-linked settlement records, participant flags, session flags, validator mirrors, or balances.
+- Added Phase 07/21 static validation requiring the cross-contract invalid-participant selector markers.
+- Preserved the external boundary: formal audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Cross-Contract Replay Invariant Coverage
 
 - Expanded the title/settlement integration invariant harness with exact duplicate settlement replay attempts after valid local cross-contract settlement records.
