@@ -2096,6 +2096,24 @@ for term in [
     assert term in registry_lifecycle_tests, f'RegistryLifecycle proposal creation event/state property test missing term: {term}'
 
 for term in [
+    'testFuzzProposalStatusChangeEmitsAndPreservesProposalFields',
+    'ProposalStatusChanged',
+    'proposals.setProposalStatus(proposalId, nextStatus)',
+    'vm.expectEmit(true, false, false, true, address(proposals))',
+    'emit ProposalStatusChanged(proposalId, CanonicalTypes.CanonStatus.Proposed, nextStatus)',
+    'CanonicalTypes.ProposalRecord memory beforeStatus = proposals.getProposal(proposalId)',
+    'assertEq(afterStatus.targetRecordId, beforeStatus.targetRecordId)',
+    'assertEq(afterStatus.manifestHash, beforeStatus.manifestHash)',
+    'assertEq(afterStatus.proposer, beforeStatus.proposer)',
+    'assertEq(afterStatus.votingStartsAt, beforeStatus.votingStartsAt)',
+    'assertEq(afterStatus.votingEndsAt, beforeStatus.votingEndsAt)',
+    'assertEq(afterStatus.yesVotes, beforeStatus.yesVotes)',
+    'assertEq(afterStatus.noVotes, beforeStatus.noVotes)',
+    'assertEq(uint256(afterStatus.status), uint256(nextStatus))',
+]:
+    assert term in registry_lifecycle_tests, f'RegistryLifecycle proposal status-change event/state property test missing term: {term}'
+
+for term in [
     'testFuzzInvalidProposalMutationDoesNotMutateRecords',
     'ProposalAlreadyExists',
     'ProposalNotFound',

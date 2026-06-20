@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Governance Proposal Status Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance status-change event emission, requested status persistence, vote-total preservation, voter-marker preservation, and proposal identity/window field preservation.
+- Extended Phase 07/21 static validation for the new positive governance status-change event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, production lifecycle policy, governance key custody, audit, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Governance Proposal Creation Event/State Property Coverage
 
 - Added Foundry fuzz coverage for bootstrap governance proposal creation event emission, deterministic proposal ID return, persisted target/manifest/proposer/voting-window fields, zeroed votes, unset voter marker, and initial `Proposed` status.

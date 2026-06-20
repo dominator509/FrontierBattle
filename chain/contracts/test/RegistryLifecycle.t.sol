@@ -69,6 +69,11 @@ contract RegistryLifecycleTest is Test {
     event ProposalVoteCast(
         bytes32 indexed proposalId, address indexed voter, bool supportVote, uint256 weight
     );
+    event ProposalStatusChanged(
+        bytes32 indexed proposalId,
+        CanonicalTypes.CanonStatus previousStatus,
+        CanonicalTypes.CanonStatus nextStatus
+    );
 
     function setUp() public {
         universe = new UniverseRegistry(address(this), GUARDIAN);
@@ -1294,6 +1299,50 @@ contract RegistryLifecycleTest is Test {
         assertEq(proposal.yesVotes, 0);
         assertEq(proposal.noVotes, 0);
         assertEq(uint256(proposal.status), uint256(CanonicalTypes.CanonStatus.Proposed));
+    }
+
+    function testFuzzProposalStatusChangeEmitsAndPreservesProposalFields(
+        uint8 nextStatusSeed,
+        uint128 yesWeight,
+        uint128 noWeight,
+        bytes32 salt
+    )
+        public
+    {
+        uint256 maxStatus = uint256(CanonicalTypes.CanonStatus.Rejected);
+        CanonicalTypes.CanonStatus nextStatus =
+            CanonicalTypes.CanonStatus(bound(nextStatusSeed, 0, maxStatus));
+        yesWeight = uint128(bound(yesWeight, 1, type(uint128).max));
+        noWeight = uint128(bound(noWeight, 1, type(uint128).max));
+        bytes32 proposalId = proposals.createProposal(
+            keccak256("status-change-target"),
+            _nonZeroHash(salt, "status-change-manifest"),
+            uint64(block.timestamp),
+            uint64(block.timestamp + 1 days),
+            keccak256(abi.encode(salt, "status-change-salt"))
+        );
+        proposals.castSignalVote(proposalId, true, yesWeight);
+        vm.prank(ALICE);
+        proposals.castSignalVote(proposalId, false, noWeight);
+        CanonicalTypes.ProposalRecord memory beforeStatus = proposals.getProposal(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(proposals));
+        emit ProposalStatusChanged(proposalId, CanonicalTypes.CanonStatus.Proposed, nextStatus);
+        proposals.setProposalStatus(proposalId, nextStatus);
+
+        CanonicalTypes.ProposalRecord memory afterStatus = proposals.getProposal(proposalId);
+        assertEq(afterStatus.proposalId, beforeStatus.proposalId);
+        assertEq(afterStatus.targetRecordId, beforeStatus.targetRecordId);
+        assertEq(afterStatus.manifestHash, beforeStatus.manifestHash);
+        assertEq(afterStatus.proposer, beforeStatus.proposer);
+        assertEq(afterStatus.createdAt, beforeStatus.createdAt);
+        assertEq(afterStatus.votingStartsAt, beforeStatus.votingStartsAt);
+        assertEq(afterStatus.votingEndsAt, beforeStatus.votingEndsAt);
+        assertEq(afterStatus.yesVotes, beforeStatus.yesVotes);
+        assertEq(afterStatus.noVotes, beforeStatus.noVotes);
+        assertEq(uint256(afterStatus.status), uint256(nextStatus));
+        assertTrue(proposals.hasVoted(proposalId, address(this)));
+        assertTrue(proposals.hasVoted(proposalId, ALICE));
     }
 
     function testFuzzComputeRecordIdIsDeterministicAndSaltScoped(
