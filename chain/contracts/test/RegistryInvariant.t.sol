@@ -1617,6 +1617,7 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
     mapping(bytes32 => bool) public directTransferObserved;
     mapping(bytes32 => bool) public lastOwnershipChangeWasSettlement;
     mapping(bytes32 => bytes32) public titleLastSettlementId;
+    mapping(bytes32 => address) public titleLastSettlementPreviousOwner;
     mapping(address => bool) public expectedValidatorApproved;
     mapping(bytes32 => CanonicalTypes.SettlementKind) public expectedSettlementKind;
     mapping(bytes32 => bytes32) public expectedSessionId;
@@ -1745,14 +1746,17 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         bytes32 titleId = titleIds[titleSeed % titleIds.length];
         if (!expectedTransferable[titleId] && !expectedAtRisk[titleId]) return;
 
+        address previousOwner = expectedOwner[titleId];
         address nextOwner = _owner(ownerSeed);
-        (bool hasTitleTransferSettlement, bytes32 settlementId) = _titleTransferSettlement(settlementSeed);
+        (bool hasTitleTransferSettlement, bytes32 settlementId) =
+            _titleTransferSettlement(settlementSeed, previousOwner, nextOwner);
         if (!hasTitleTransferSettlement) return;
 
         VM.prank(expectedSettlementOperator);
         titles.settleTitleTransfer(titleId, nextOwner, settlementId);
         expectedOwner[titleId] = nextOwner;
         titleLastSettlementId[titleId] = settlementId;
+        titleLastSettlementPreviousOwner[titleId] = previousOwner;
         lastOwnershipChangeWasSettlement[titleId] = true;
         expectedUpdatedAt[titleId] = titles.getTitle(titleId).updatedAt;
     }
@@ -1936,12 +1940,23 @@ contract SettlementTitleIntegrationInvariantHandler is InvariantAdversary {
         return settlementIds[index];
     }
 
-    function _titleTransferSettlement(uint256 seed) internal view returns (bool, bytes32) {
+    function _titleTransferSettlement(
+        uint256 seed,
+        address previousOwner,
+        address nextOwner
+    )
+        internal
+        view
+        returns (bool, bytes32)
+    {
         uint256 totalSettlements = settlementIds.length;
         uint256 start = seed % totalSettlements;
         for (uint256 offset = 0; offset < totalSettlements; offset++) {
             bytes32 settlementId = settlementIds[(start + offset) % totalSettlements];
-            if (expectedSettlementKind[settlementId] == CanonicalTypes.SettlementKind.TitleTransfer) {
+            if (
+                expectedSettlementKind[settlementId] == CanonicalTypes.SettlementKind.TitleTransfer
+                    && expectedParticipant[settlementId][previousOwner] && expectedParticipant[settlementId][nextOwner]
+            ) {
                 return (true, settlementId);
             }
         }
@@ -2219,6 +2234,13 @@ contract SettlementTitleIntegrationInvariantTest is Test {
                 assertTrue(settlements.settlementExists(settlementId));
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertEq(uint256(settlement.kind), uint256(CanonicalTypes.SettlementKind.TitleTransfer));
+                assertTrue(
+                    settlements.isSettlementParticipant(
+                        settlementId,
+                        handler.titleLastSettlementPreviousOwner(titleId)
+                    )
+                );
+                assertTrue(settlements.isSettlementParticipant(settlementId, title.owner));
                 assertTrue(settlement.participantCount > 0);
                 assertTrue(settlement.balanceDeltaCount > 0);
             }
@@ -2255,6 +2277,13 @@ contract SettlementTitleIntegrationInvariantTest is Test {
             if (settlementId != bytes32(0) && handler.lastOwnershipChangeWasSettlement(titleId)) {
                 CanonicalTypes.SettlementRecord memory settlement = settlements.getSettlement(settlementId);
                 assertEq(uint256(settlement.kind), uint256(CanonicalTypes.SettlementKind.TitleTransfer));
+                assertTrue(
+                    settlements.isSettlementParticipant(
+                        settlementId,
+                        handler.titleLastSettlementPreviousOwner(titleId)
+                    )
+                );
+                assertTrue(settlements.isSettlementParticipant(settlementId, title.owner));
                 assertGe(title.updatedAt, settlement.recordedAt);
             }
         }

@@ -1,5 +1,12 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Title-Transfer Participant Link Invariant Coverage
+
+- Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements that include both previous and next title owners as settlement participants.
+- Added invariant assertions that the latest settlement-backed ownership handoff is participant-linked on the rebuildable settlement mirror.
+- Extended Phase 07/21 static validation for the title-transfer participant-link invariant markers.
+- Preserved the external boundary: hosted validators, live settlement execution, deployed title records, external audit, production key custody, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Title-Transfer Settlement Kind Invariant Coverage
 
 - Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements.

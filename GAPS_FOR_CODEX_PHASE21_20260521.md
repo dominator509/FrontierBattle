@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Title-Transfer Participant Link Invariant Coverage
+
+- Extended the cross-contract settlement/title invariant again so settlement-backed title transfers must select a recorded `TitleTransfer` settlement whose participant set includes both the previous owner and the next owner.
+- Added invariant assertions that the recorded settlement participant mirror contains both parties for the latest settlement-backed ownership handoff, closing the local test gap where a title-transfer settlement could be unrelated to the title owners.
+- Extended Phase 07 and Phase 21 static validation so release checks require the title-transfer participant-link invariant markers.
+- Remaining evidence gap: local cross-contract invariant coverage only; hosted validator services, production title records, live settlement execution, deployed contract proof, external audit, production key custody, and mainnet approval remain external.
+
 ## Latest Local Implementation Delta - 2026-06-20 Title-Transfer Settlement Kind Invariant Coverage
 
 - Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only select recorded settlements whose canonical settlement kind is `TitleTransfer`.
