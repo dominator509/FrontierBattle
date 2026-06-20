@@ -2207,6 +2207,43 @@ contract Phase13GovernanceProposalRegistryTest is Test {
         assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
     }
 
+    function testFuzzPhase13ConsensusTallyEmitsAndPersistsPassingWeights(uint64 startTimeSeed)
+        public
+    {
+        uint64 startTime = uint64(bound(uint256(startTimeSeed), 1, type(uint64).max - 14 days));
+        vm.warp(startTime);
+
+        bytes32 proposalId = _submitProposal("consensus-tally-event-state");
+        _advanceToVoting(proposalId);
+        (,, uint64 votingEndsAt) = _statusAndVotingWindow(proposalId);
+        vm.warp(votingEndsAt);
+        _recordConsensusVoterEvidence(proposalId, "consensus-tally-event-voter-evidence");
+
+        bytes32 tallyHash = keccak256("consensus-tally-event-passing-tally");
+        bytes32 recordHashBeforeTally = _proposalRecordHash(proposalId);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusBeforeTally,) =
+            _statusAndTimelock(proposalId);
+
+        vm.expectEmit(true, false, false, true, address(registry));
+        emit ProposalConsensusTallyRecorded(proposalId, 100, 60, 30, 10, tallyHash);
+        registry.recordConsensusTally(proposalId, 100, 60, 30, 10, tallyHash);
+
+        assertTrue(registry.proposalConsensusTallyPassed(proposalId));
+        assertEq(registry.proposalConsensusTallyHash(proposalId), tallyHash);
+        assertEq(registry.proposalConsensusEligibleWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusParticipationWeight(proposalId), 100);
+        assertEq(registry.proposalConsensusYesWeight(proposalId), 60);
+        assertEq(registry.proposalConsensusNoWeight(proposalId), 30);
+        assertEq(registry.proposalConsensusAbstainWeight(proposalId), 10);
+        assertEq(_proposalRecordHash(proposalId), recordHashBeforeTally);
+        (Phase13GovernanceTypes_20260521.ProposalStatus statusAfterTally,) =
+            _statusAndTimelock(proposalId);
+        assertEq(uint256(statusAfterTally), uint256(statusBeforeTally));
+        assertTrue(registry.proposalConsensusVoterEvidenceRecorded(proposalId));
+        assertFalse(registry.proposalActivationReadinessRecorded(proposalId));
+        assertEq(registry.proposalAppealOpensAt(proposalId), 0);
+    }
+
     function testFuzzInvalidConsensusTallyDoesNotMutateTallyState(uint8 invalidTallySeed) public {
         bytes32 proposalId = _submitProposal("consensus-tally-atomicity");
         _advanceToVoting(proposalId);
