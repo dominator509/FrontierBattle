@@ -658,6 +658,9 @@ for term in [
     "balances[delta.account][delta.assetId] = nextBalance",
     "if (settlementParticipants[settlementId][participant])",
     "settlementParticipants[settlementId][participant] = true",
+    "INTERNAL_STATE_WRITE_MARKERS",
+    "looksLikeInternalMutationHelper",
+    "looksLikeInternalOrPrivate",
     "delegated_guard_call_present",
     "no_unexpected_unguarded_mutation_surfaces_detected",
     "contract_access_control_review_is_not_external_audit",
@@ -666,6 +669,14 @@ for term in [
     "releaseApprovalAuthority: false",
 ]:
     assert term in access_control_review, f"contract access-control review missing term {term}"
+
+phase_scaffold_tests = (ROOT / "tests/phase_scaffold.test.ts").read_text(encoding="utf-8")
+for term in [
+    "_unsafeAdjustBalance",
+    "balances[account][assetId] = value",
+    "SettlementRegistry.sol:_unsafeAdjustBalance",
+]:
+    assert term in phase_scaffold_tests, f"phase scaffold missing internal mutation access-review term {term}"
 
 schema = json.loads((ROOT / "content/schemas/on_chain_record_phase07.schema.json").read_text(encoding="utf-8"))
 fixture = json.loads((ROOT / "content/blockchain-fixtures/dev_on_chain_record_phase07.json").read_text(encoding="utf-8"))

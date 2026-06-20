@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Internal Mutation Helper Access-Review Completeness
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so internal/private Solidity functions are skipped as utility helpers only when their bodies do not match reviewed state-write patterns.
+- The local access-control review now blocks newly introduced internal settlement/state mutation helpers unless they are explicitly represented in the required review matrix; reviewed internal helpers such as `_applyBalanceDeltas` and `_storeParticipants` remain allowed through their body-guard cases.
+- Added Vitest coverage proving an unreviewed `_unsafeAdjustBalance` internal balance write blocks as both unreviewed and unguarded, and extended Phase 07/21 static validation so release checks require the internal-helper detector markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Source-Scoped Unprivileged Write Review
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so allowed public/evidence write exceptions are now keyed by `source.sol:functionName` instead of function name alone.

@@ -1,5 +1,11 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Internal Mutation Helper Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review so internal/private helpers are skipped only when their bodies do not match state-write patterns.
+- Added Vitest drift coverage proving an unreviewed `_unsafeAdjustBalance` internal balance write blocks as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Source-Scoped Unprivileged Write Review
 
 - Hardened the Phase 21 contract access-control review so public/evidence write exceptions are keyed by `source.sol:functionName`.

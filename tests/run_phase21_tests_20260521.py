@@ -1213,6 +1213,9 @@ for term in [
     'participant == address(0)',
     'if (settlementParticipants[settlementId][participant])',
     'settlementParticipants[settlementId][participant] = true',
+    'INTERNAL_STATE_WRITE_MARKERS',
+    'looksLikeInternalMutationHelper',
+    'looksLikeInternalOrPrivate',
     'nextSettlementOperator == address(0)',
     'owner == address(0)',
     'kind == CanonicalTypes.TitleKind.Unknown',
@@ -1232,6 +1235,14 @@ for term in [
     'independent_security_audit_required_for_mainnet',
 ]:
     assert term in contract_access_control_review, f'contract access-control review missing term: {term}'
+
+phase_scaffold_tests = (ROOT / 'tests/phase_scaffold.test.ts').read_text(encoding='utf-8')
+for term in [
+    '_unsafeAdjustBalance',
+    'balances[account][assetId] = value',
+    'SettlementRegistry.sol:_unsafeAdjustBalance',
+]:
+    assert term in phase_scaffold_tests, f'phase scaffold missing internal mutation access-review term: {term}'
 
 title_registry_source = (ROOT / 'chain/contracts/src/TitleRegistry.sol').read_text(encoding='utf-8')
 for term in [

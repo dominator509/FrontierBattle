@@ -545,6 +545,32 @@ const ALLOWED_UNPRIVILEGED_WRITE_SURFACES = new Set([
   "Phase13GovernanceProposalRegistry_20260521.sol:submitProposal",
   "TitleRegistry.sol:transferTitle",
 ]);
+const INTERNAL_STATE_WRITE_MARKERS = [
+  "recordExists[",
+  "records[",
+  "definitionExists[",
+  "definitions[",
+  "proposalExists[",
+  "proposals[",
+  "hasVoted[",
+  "validators[",
+  "settlementExists[",
+  "sessionSettled[",
+  "settlements[",
+  "settlementParticipants[",
+  "balances[",
+  "titleExists[",
+  "titles[",
+  "exists[",
+  "contentPackageProposalId[",
+  "bootstrapReviewAttesterApproved[",
+  "proposalReviewAttestation",
+  "proposalReviewAttester",
+  "proposalReviewAttestationKind",
+  "proposalAppeal",
+  "proposalConsensus",
+  "proposalActivation",
+];
 const PRIVILEGED_MODIFIERS = [
   "onlyGovernance",
   "onlyGuardianOrGovernance",
@@ -747,14 +773,17 @@ export async function buildPhase21ContractAccessControlReviewReport(
     }
     for (const fn of extractFunctionSignatures(source)) {
       if (looksLikeReadOnlyFunction(fn.signature)) continue;
-      if (looksLikePureUtility(fn.functionName, fn.signature)) continue;
+      if (looksLikePureUtility(fn.functionName, fn.signature, fn.body)) continue;
+      const surfaceKey = mutationSurfaceKey(sourcePath, fn.functionName);
+      const isRequiredMutationSurface = requiredMutationSurfaces.has(surfaceKey);
       if (
-        !requiredMutationSurfaces.has(mutationSurfaceKey(sourcePath, fn.functionName))
-        && !ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(mutationSurfaceKey(sourcePath, fn.functionName))
+        !isRequiredMutationSurface
+        && !ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(surfaceKey)
       ) {
         unreviewedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
       }
-      if (ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(mutationSurfaceKey(sourcePath, fn.functionName))) continue;
+      if (ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(surfaceKey)) continue;
+      if (isRequiredMutationSurface && looksLikeInternalOrPrivate(fn.signature)) continue;
       if (fn.delegatedGuardFunction) continue;
       if (fn.modifiers.some((modifier) => PRIVILEGED_MODIFIERS.includes(modifier))) continue;
       unguardedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
@@ -953,15 +982,20 @@ function extractFunctionSignatures(source: string): Array<{
   functionName: string;
   signature: string;
   modifiers: string[];
+  body?: string;
   delegatedGuardFunction?: string;
 }> {
   const matches = source.matchAll(/function\s+([A-Za-z0-9_]+)\s*\([\s\S]*?\)\s*[^{;]*[\{;]/gm);
-  return [...matches].map((match) => ({
-    functionName: match[1],
-    signature: match[0],
-    modifiers: extractModifiers(match[0]),
-    delegatedGuardFunction: delegatedGuardFunctionForBody(findFunctionBlock(source, match[1])),
-  }));
+  return [...matches].map((match) => {
+    const body = findFunctionBlock(source, match[1]);
+    return {
+      functionName: match[1],
+      signature: match[0],
+      modifiers: extractModifiers(match[0]),
+      body,
+      delegatedGuardFunction: delegatedGuardFunctionForBody(body),
+    };
+  });
 }
 
 function extractModifierDeclarations(source: string): string[] {
@@ -1012,8 +1046,20 @@ function looksLikeReadOnlyFunction(signature: string): boolean {
   return /\b(view|pure)\b/.test(signature);
 }
 
-function looksLikePureUtility(functionName: string, signature: string): boolean {
-  return functionName.startsWith("compute") || /\binternal\b/.test(signature);
+function looksLikePureUtility(functionName: string, signature: string, body: string | undefined): boolean {
+  if (functionName.startsWith("compute")) return true;
+  if (!looksLikeInternalOrPrivate(signature)) return false;
+  return !looksLikeInternalMutationHelper(body);
+}
+
+function looksLikeInternalOrPrivate(signature: string): boolean {
+  return /\b(internal|private)\b/.test(signature);
+}
+
+function looksLikeInternalMutationHelper(body: string | undefined): boolean {
+  if (!body) return false;
+  if (!INTERNAL_STATE_WRITE_MARKERS.some((marker) => body.includes(marker))) return false;
+  return /(?:[A-Za-z0-9_\])]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+)\s*(?:=|\+=|-=|\+\+|--)|delete\s+[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+|[A-Za-z0-9_]+(?:\[[^\]]+\]|\.[A-Za-z0-9_]+)+\.push\s*\(/.test(body);
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {
