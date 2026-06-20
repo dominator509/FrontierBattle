@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Modifier Surface Completeness Review
+
+- Hardened the Phase 21 contract access-control review to scan all modifier declarations in the reviewed Solidity source inventory.
+- Added `unreviewedModifierWarnings` and blockers for modifier declarations missing from the required modifier-body review matrix, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Phase 13 Existence Modifier Access-Review Coverage
 
 - Expanded the Phase 21 contract access-control review to inspect the Phase 13 `onlyExisting` modifier body.

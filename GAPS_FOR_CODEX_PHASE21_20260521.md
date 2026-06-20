@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Modifier Surface Completeness Review
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so modifier declarations are now scanned across the reviewed Solidity source inventory.
+- The local access-control review emits `unreviewedModifierWarnings` and blocks if any modifier declaration is missing from the required modifier-body review matrix.
+- Added Vitest coverage proving a newly introduced modifier surface blocks local access-control readiness until it is explicitly reviewed, and extended Phase 07/21 static validation so release checks require the modifier-completeness markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 13 Existence Modifier Access-Review Coverage
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `Phase13GovernanceProposalRegistry_20260521.onlyExisting` is now a first-class reviewed modifier body.

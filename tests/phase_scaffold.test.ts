@@ -26229,6 +26229,7 @@ export_path="../../../../build/exports/production/index.html"
       ],
       unguardedMutationWarnings: [],
       unreviewedMutationWarnings: [],
+      unreviewedModifierWarnings: [],
       missingSourcePathWarnings: [],
       unexpectedSourcePathWarnings: [],
       blockers: [],
@@ -26253,6 +26254,7 @@ export_path="../../../../build/exports/production/index.html"
         "no_unexpected_contract_sources_detected",
         "no_unexpected_unguarded_mutation_surfaces_detected",
         "all_mutation_surfaces_explicitly_reviewed",
+        "all_modifier_surfaces_explicitly_reviewed",
       ]),
     );
     expect(report.warnings).toEqual(
@@ -26870,6 +26872,34 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toEqual(
       expect.arrayContaining(["required_contract_sources_missing", "unexpected_contract_sources_detected"]),
     );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when a new modifier surface is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            "    constructor(address initialGovernance, address initialGuardian) {",
+            `    modifier onlyEmergencyCouncil() {
+        if (msg.sender != guardian) revert NotGuardianOrGovernance();
+        _;
+    }
+
+    constructor(address initialGovernance, address initialGuardian) {`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.unreviewedModifierWarnings).toContain("UniverseAccess.sol:onlyEmergencyCouncil");
+    expect(report.blockers).toContain("unexpected_unreviewed_modifier_surfaces_detected");
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
