@@ -652,6 +652,7 @@ import {
   runPhase21SettlementPackageCli,
 } from "../tools/settlement/phase21_settlement_package_cli_20260604";
 import {
+  computePhase21SettlementValidatorDecisionHash,
   evaluatePhase21SettlementValidatorService,
   isPhase21SettlementValidatorServiceCanonicalAuthority,
   type Phase21SettlementValidatorPolicy,
@@ -17064,6 +17065,58 @@ describe("Phase scaffold authority boundaries", () => {
       expect(execCalls[0].args).toContain("recordSettlement((uint8,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,bytes32,address[],address,string,bytes32),(address,bytes32,int256,bytes32)[])");
       expect(execCalls[0].args).toContain("--from");
       expect(execCalls[0].args).toContain(settlementPackage.settlementInput.validator);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement broadcast when the validator decision hash is tampered", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-broadcast-tampered-decision-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const decision = evaluatePhase21SettlementValidatorService({
+        settlementPackage,
+        policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      });
+      const tamperedDecision = {
+        ...decision,
+        warnings: [...decision.warnings, "tampered_prebroadcast_warning"],
+      };
+      const packagePath = join(tempDir, "settlement-package.json");
+      const decisionPath = join(tempDir, "validator-decision.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(decisionPath, JSON.stringify(tamperedDecision), "utf8");
+      let executed = false;
+
+      const receipt = await runPhase21SettlementBroadcastCli(
+        [
+          "--package",
+          packagePath,
+          "--decision",
+          decisionPath,
+          "--mode",
+          "dry-run",
+          "--rpc-url",
+          "https://base-sepolia.example.invalid",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(receipt.status).toBe("blocked");
+      expect(receipt.blockers).toContain("validator_decision_attestation_hash_mismatch");
+      expect(computePhase21SettlementValidatorDecisionHash(tamperedDecision)).not.toBe(decision.validatorAttestationHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

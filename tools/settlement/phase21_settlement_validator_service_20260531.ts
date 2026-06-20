@@ -244,8 +244,39 @@ export function evaluatePhase21SettlementValidatorService(
     clientSettlementAllowed: false,
     broadcastAllowed,
     ...decisionBase,
-    validatorAttestationHash: sha256Hash(decisionBase),
+    validatorAttestationHash: computePhase21SettlementValidatorDecisionHash(decisionBase),
   };
+}
+
+export function computePhase21SettlementValidatorDecisionHash(
+  decision:
+    | Pick<
+        Phase21SettlementValidatorDecision,
+        | "chainId"
+        | "settlementRegistryAddress"
+        | "sessionId"
+        | "settlementPackageHash"
+        | "validatorAddress"
+        | "status"
+        | "checks"
+        | "blockers"
+        | "warnings"
+        | "riskFlags"
+      >
+    | Phase21SettlementValidatorDecision,
+): string {
+  return sha256Hash({
+    chainId: decision.chainId,
+    settlementRegistryAddress: decision.settlementRegistryAddress,
+    sessionId: decision.sessionId,
+    settlementPackageHash: decision.settlementPackageHash,
+    validatorAddress: decision.validatorAddress,
+    status: decision.status,
+    checks: decision.checks,
+    blockers: decision.blockers,
+    warnings: decision.warnings,
+    riskFlags: decision.riskFlags,
+  });
 }
 
 export function isPhase21SettlementValidatorServiceCanonicalAuthority(): false {

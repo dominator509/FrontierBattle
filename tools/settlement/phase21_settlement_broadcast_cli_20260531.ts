@@ -3,7 +3,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
-import type { Phase21SettlementValidatorDecision } from "./phase21_settlement_validator_service_20260531";
+import {
+  computePhase21SettlementValidatorDecisionHash,
+  type Phase21SettlementValidatorDecision,
+} from "./phase21_settlement_validator_service_20260531";
 
 export type Phase21SettlementBroadcastMode = "dry-run" | "base-sepolia";
 
@@ -119,6 +122,9 @@ function validateBroadcastInputs(
   if (settlementPackage.contractCall.target !== settlementPackage.settlementRegistryAddress) blockers.push("settlement_contract_target_mismatch");
   if (decision.schemaVersion !== "phase21.settlement_validator_decision.v1") blockers.push("validator_decision_schema_invalid");
   if (!decision.broadcastAllowed || decision.status !== "approved_for_broadcast") blockers.push(`validator_decision_not_approved:${decision.status}`);
+  if (decision.validatorAttestationHash !== computePhase21SettlementValidatorDecisionHash(decision)) {
+    blockers.push("validator_decision_attestation_hash_mismatch");
+  }
   if (decision.settlementPackageHash !== settlementPackage.exports.settlementPackageHash) blockers.push("validator_decision_package_hash_mismatch");
   if (decision.sessionId !== settlementPackage.settlementInput.sessionId) blockers.push("validator_decision_session_mismatch");
   if (decision.settlementRegistryAddress !== settlementPackage.settlementRegistryAddress) blockers.push("validator_decision_registry_mismatch");

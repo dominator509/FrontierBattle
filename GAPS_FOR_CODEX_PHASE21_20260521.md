@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Broadcast Decision Hash Guard
+
+- Exported `computePhase21SettlementValidatorDecisionHash` from `tools/settlement/phase21_settlement_validator_service_20260531.ts` and wired `tools/settlement/phase21_settlement_broadcast_cli_20260531.ts` to recompute the validator decision attestation before any `cast call` or `cast send`.
+- Direct `npm run settlement:broadcast` now blocks tampered validator decision artifacts with `validator_decision_attestation_hash_mismatch`, preventing stale approved decisions from being modified after prebroadcast validation.
+- Extended Vitest plus Phase 21 static validation so tampered but otherwise approved decision JSON cannot reach broadcast execution.
+- Remaining evidence gap after this pass: this is local broadcast-artifact integrity only. Live Base Sepolia/mainnet settlement execution, deployed validator custody, production anti-cheat operation, hosted services, and external approvals remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Execute Replay Review Binding
 
 - Extended `tools/settlement/phase21_settlement_execute_cli_20260604.ts` so the single-command `npm run settlement:execute` path accepts `--replay-operator-review` and passes Phase 15 replay operator review evidence into prebroadcast settlement validation.

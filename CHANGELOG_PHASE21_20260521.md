@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Settlement Broadcast Decision Hash Guard
+
+- Exported the Phase 21 settlement validator decision hash helper and made `npm run settlement:broadcast` block tampered validator decision artifacts before `cast` execution.
+- Added Vitest and Phase 21 static validation for the direct broadcast tamper guard.
+
 ## 2026-06-20 - Phase 21 Settlement Execute Replay Review Binding
 
 - Added `--replay-operator-review` to `npm run settlement:execute` so the one-command settlement orchestration path passes Phase 15 replay operator review evidence into prebroadcast validation.
