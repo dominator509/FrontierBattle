@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-06-20 - Source-Scoped Unprivileged Write Review
+
+- Hardened the Phase 21 contract access-control review so public/evidence write exceptions are keyed by `source.sol:functionName`.
+- Added Vitest drift coverage proving an allowed-name mutation in the wrong contract blocks as unreviewed and unguarded instead of inheriting the exception.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
 ## 2026-06-20 - Modifier Surface Completeness Review
 
 - Hardened the Phase 21 contract access-control review to scan all modifier declarations in the reviewed Solidity source inventory.

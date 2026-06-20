@@ -26848,6 +26848,40 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
+  it("blocks Phase 21 contract access-control review when an allowed public write name appears on the wrong contract", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function transferTitle(bytes32 titleId, address newOwner) external {
+        balances[newOwner][titleId] = 1;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:transferTitle");
+    expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:transferTitle");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
   it("blocks Phase 21 contract access-control review when Solidity source inventory drifts", async () => {
     const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
       readText: (path) => readFile(path, "utf8"),

@@ -539,7 +539,12 @@ const REQUIRED_MODIFIER_CASES: readonly RequiredModifierCase[] = [
   },
 ] as const;
 
-const ALLOWED_UNPRIVILEGED_WRITES = new Set(["createProposal", "castSignalVote", "submitProposal", "transferTitle"]);
+const ALLOWED_UNPRIVILEGED_WRITE_SURFACES = new Set([
+  "GovernanceProposalRegistry.sol:createProposal",
+  "GovernanceProposalRegistry.sol:castSignalVote",
+  "Phase13GovernanceProposalRegistry_20260521.sol:submitProposal",
+  "TitleRegistry.sol:transferTitle",
+]);
 const PRIVILEGED_MODIFIERS = [
   "onlyGovernance",
   "onlyGuardianOrGovernance",
@@ -745,11 +750,11 @@ export async function buildPhase21ContractAccessControlReviewReport(
       if (looksLikePureUtility(fn.functionName, fn.signature)) continue;
       if (
         !requiredMutationSurfaces.has(mutationSurfaceKey(sourcePath, fn.functionName))
-        && !ALLOWED_UNPRIVILEGED_WRITES.has(fn.functionName)
+        && !ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(mutationSurfaceKey(sourcePath, fn.functionName))
       ) {
         unreviewedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);
       }
-      if (ALLOWED_UNPRIVILEGED_WRITES.has(fn.functionName)) continue;
+      if (ALLOWED_UNPRIVILEGED_WRITE_SURFACES.has(mutationSurfaceKey(sourcePath, fn.functionName))) continue;
       if (fn.delegatedGuardFunction) continue;
       if (fn.modifiers.some((modifier) => PRIVILEGED_MODIFIERS.includes(modifier))) continue;
       unguardedMutationWarnings.push(`${sourcePath}:${fn.functionName}`);

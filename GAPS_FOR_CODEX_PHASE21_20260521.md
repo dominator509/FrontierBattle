@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Source-Scoped Unprivileged Write Review
+
+- Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so allowed public/evidence write exceptions are now keyed by `source.sol:functionName` instead of function name alone.
+- The local access-control review no longer lets a same-named mutation in another contract inherit the `createProposal`, `castSignalVote`, `submitProposal`, or `transferTitle` exception.
+- Added Vitest coverage proving a `transferTitle` name collision in `SettlementRegistry.sol` blocks as both unreviewed and unguarded, and extended Phase 07/21 static validation so release checks require the source-scoped allowlist markers.
+- Remaining evidence gap: local Solidity source-review completeness only; formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Modifier Surface Completeness Review
 
 - Hardened `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so modifier declarations are now scanned across the reviewed Solidity source inventory.
