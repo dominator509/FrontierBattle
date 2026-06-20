@@ -26269,7 +26269,19 @@ export_path="../../../../build/exports/production/index.html"
           contractName: "SettlementRegistry",
           functionName: "recordSettlement",
           expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "_validateSettlementInput(input, balanceDeltas.length)",
+            "if (settlementExists[settlementId])",
+            "if (sessionSettled[input.sessionId])",
+            "computedFinalBalanceRoot != input.finalBalanceRoot",
+          ],
           observedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:validateSettlementInput_input_balanceDeltas_length",
+            "body_guard_present:if_settlementExists_settlementId",
+            "body_guard_present:if_sessionSettled_input_sessionId",
+            "body_guard_present:computedFinalBalanceRoot_!_input_finalBalanceRoot",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -26400,6 +26412,31 @@ export_path="../../../../build/exports/production/index.html"
       expect.arrayContaining([
         "GovernanceProposalRegistry.createProposal:body_guard_missing:votingStartsAt_votingEndsAt",
         "GovernanceProposalRegistry.castSignalVote:body_guard_missing:weight_0",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement replay/finality guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (sessionSettled[input.sessionId]) revert SessionAlreadySettled(input.sessionId);", "")
+            .replace("if (computedFinalBalanceRoot != input.finalBalanceRoot) {", "if (input.finalBalanceRoot != computedFinalBalanceRoot) {");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry.recordSettlement:body_guard_missing:if_sessionSettled_input_sessionId",
+        "SettlementRegistry.recordSettlement:body_guard_missing:computedFinalBalanceRoot_!_input_finalBalanceRoot",
       ]),
     );
     expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));

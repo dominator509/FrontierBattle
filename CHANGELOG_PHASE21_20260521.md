@@ -1,5 +1,10 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Phase 21 Settlement Access-Control Guard Review
+
+- Expanded the contract access-control source review to require SettlementRegistry replay/finality body guards.
+- Added Vitest and Phase 21 static validation for tampered settlement guard drift.
+
 ## 2026-06-20 - Phase 21 Governance Proposal Access-Control Guard Review
 
 - Expanded the contract access-control source review to require GovernanceProposalRegistry proposal/vote body guards.

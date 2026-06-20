@@ -208,6 +208,12 @@ const REQUIRED_ACCESS_CASES: readonly RequiredAccessCase[] = [
     sourcePath: "SettlementRegistry.sol",
     functionName: "recordSettlement",
     expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+    expectedBodyGuards: [
+      "_validateSettlementInput(input, balanceDeltas.length)",
+      "if (settlementExists[settlementId])",
+      "if (sessionSettled[input.sessionId])",
+      "computedFinalBalanceRoot != input.finalBalanceRoot",
+    ],
     reviewCategory: "settlement_write",
   },
   {

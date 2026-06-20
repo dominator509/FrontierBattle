@@ -1,5 +1,12 @@
 ﻿# GAPS FOR CODEX â€” PHASE 21 â€” 20260521
 
+## Latest Local Implementation Delta - 2026-06-20 Phase 21 Settlement Access-Control Guard Review
+
+- Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `SettlementRegistry.recordSettlement` now requires source-reviewed replay/finality guards for settlement input validation, duplicate settlement IDs, duplicate sessions, and final-balance-root mismatch rejection.
+- Added Vitest coverage proving the access-control review passes against current Solidity sources and blocks tampered settlement replay/finality guard drift before any external audit claim.
+- Extended Phase 21 static validation so release checks require these settlement body-guard markers in the local access-control review.
+- Remaining evidence gap after this pass: this is local Solidity source review coverage only. Formal external audit, governance/timelock review, production key custody, deployed settlement proof, and mainnet approval remain external evidence.
+
 ## Latest Local Implementation Delta - 2026-06-20 Phase 21 Governance Proposal Access-Control Guard Review
 
 - Expanded `tools/contracts/phase21_contract_access_control_review_cli_20260608.ts` so `GovernanceProposalRegistry.createProposal` and `castSignalVote` now require source-reviewed body guards for empty manifests, invalid voting windows, duplicate proposals, missing proposals, duplicate votes, zero-weight votes, and voting-window bounds.
