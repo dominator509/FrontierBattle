@@ -1,0 +1,830 @@
+actual external scan execution
+actual managed-secret provisioning
+actual production RPC credentials
+actual public verification hosting/proof
+actual signed/notarized platform exports
+actual signed/platform exports
+actual signed/platform-approved exports
+actual transaction broadcast
+Android/iOS signing credentials
+anti-cheat enforcement service deployment
+anti-cheat service deployment
+anti-farm policy
+anti-fraud/risk feeds
+anti-Sybil controls
+anti-Sybil enforcement
+anti-Sybil policy
+anti-Sybil reviewer governance
+anti-Sybil voting policy
+any future broader copy/art approvals
+any future production deployment promotion
+any future sandbox approval for executable creator content
+app-store UI compliance review
+app-store/platform wallet/NFT policy approval
+appeal policy
+appeal-board policy
+approval
+approved UI/art/content
+arbitrary content sandboxing beyond data-only packs
+arbitrary executable mod sandboxing
+assistive-technology certification
+assistive-technology testing
+attestation authorization policy
+attestation deduplication
+audit
+audit evidence
+audited Governor/Timelock design
+audited Governor/Timelock design review
+audited review policy
+audited validator network
+audits
+authored final creator art/content
+backup/restore approval
+Base Sepolia/mainnet settlement execution
+Base/Base Sepolia coordinate registry deployment
+bootstrap evidence only; durable production content storage/CDN mirrors
+branch-protection enforcement on hosted remotes
+broader production region content
+bundle artifact hashing
+canonical chain finality
+canonical content-ID review
+canonical location settlement
+canonical progression/location settlement
+canonical region activation
+canonical region activation/finality
+canonical region activation/indexer ingestion
+canonical rewards/progression
+canonical settlement execution
+canonical settlement finality
+CDN-backed content-addressed chunk fetching
+CDN/mirror integrity
+chain confirmation
+chain registration
+chain/deployed trust registration
+chain/indexer trust-root records
+chain/indexer trust-root registration
+clean external findings
+complete report-to-package signatures
+completed audits
+completed external gas review
+completed external gas/audit review
+completed formal gas review
+completed gas review evidence
+completed post-deploy/source-verification evidence
+completed smart-contract audit
+confirmation
+content review
+content storage operations
+content-addressed hosting
+content-addressed storage operations
+controller certification
+Convergence travel unlock
+creator identity custody
+curator/validator authorization policy
+deeper adversarial/cross-contract invariant expansion
+deeper cross-contract invariant expansion
+delayed chain-log confirmation
+delegation
+delegation policy
+deployed anti-cheat service
+deployed anti-cheat/security services
+deployed anti-cheat/validator review
+deployed canon mirrors
+deployed canon proof
+deployed chain/indexer trust roots
+deployed client loading
+deployed client loading from production mirrors
+deployed client trust-root delivery
+deployed client update channels
+deployed content distribution
+deployed content-addressed hosting
+deployed contract proof
+deployed durable CDN/storage fetch
+deployed governance indexer/client endpoint proof
+deployed governance indexing
+deployed governance proof
+deployed hosted indexer service
+deployed hosting/anti-cheat services
+deployed indexer mirror ingestion
+deployed indexer mirror verification
+deployed indexer mirrors
+deployed indexer persistence
+deployed indexer/client ingestion
+deployed indexer/client sync proof
+deployed marketplace/ownership persistence
+deployed mod/content services
+deployed monitoring
+deployed monitoring evidence
+deployed monitoring/alerting
+deployed PostgreSQL dry runs
+deployed production title records
+deployed relay auth middleware
+deployed relay/matchmaking
+deployed relay/matchmaking/host discovery
+deployed relay/matchmaking/session hosting
+deployed relay/P2P/matchmaking/host discovery
+deployed relay/session services
+deployed replay archive storage
+deployed replay validator services
+deployed services
+deployed settlement
+deployed settlement execution
+deployed settlement proof
+deployed settlement/title proof
+deployed source verification
+deployed telemetry ingest/admin services
+deployed telemetry ingest/storage
+deployed telemetry storage
+deployed telemetry storage restore
+deployed telemetry store
+deployed title records
+deployed title/settlement proof
+deployed travel validation
+deployed travel/progression validation
+deployed trust roots
+deployed validator custody
+deployed validator replay service
+deployed validator replay/anti-cheat enforcement
+deployed validator schema enforcement
+deployed validator/indexer approval
+deployed validator/indexer enforcement
+deployed validator/indexer review
+deployed validator/indexer services
+deployed validator/operator service hosting
+deployed validator/operator services
+deployed validator/service-side schema enforcement
+deployed validator/title proof
+deployed world-generation services
+deployment/core-write gas reports
+destination world-state mutation
+distribution/store approvals
+durable CAS/storage
+durable CDN/content-addressed chunk hosting
+durable content-addressed asset hosting/fetching
+durable content-addressed world storage/CDN integrity
+durable production content-addressed storage
+durable replay storage
+durable replay/discovery storage
+economy integration approval
+eligible-governance-weight calculation
+eligible-voter policy
+eligible-weight calculation
+executed signed exports
+exported-build world streaming/device performance proof
+exported-build/device performance profiling
+exported-build/device QA
+exported-build/device streaming performance
+exported-build/device streaming performance evidence
+external approvals
+external audit
+external audit/legal/security approvals
+external audit/legal/security/privacy approval
+external audit/legal/security/privacy approvals
+external audits
+external content policy/legal review
+external gas review
+external legal/security/privacy approvals
+external localization QA
+external localization review
+external moderation/legal/IP review
+external public-verification publication proof
+external scan/audit artifacts
+external scans/audits
+external security approval
+externally approved final art/logo/icon/sprite/avatar/tileset/portrait systems
+externally approved final balance
+externally approved final icon art
+externally approved signing workflow execution
+externally generated signatures
+externally hosted public verification
+externally managed signature metadata
+final approved authored encounter content
+final art approval
+final art/audio direction
+final art/content approval
+final art/content assets
+final art/content/platform approval
+final art/platform certification
+final authored combat art/content
+final authored world art/audio
+final avatar/art rigs
+final balance approval
+final content/platform approval
+final external compliance evidence
+final externally approved art/content
+final externally approved combat tuning
+final externally approved UX/copy review
+final gameplay approval
+final gameplay balance approval
+final governance policy
+final production art
+final production balance approval
+final production balance tuning
+final production combat balance approval
+final production species balance approval
+final quorum/threshold/legal review
+final release approval
+final RPG balance approval
+final RPG balance signoff
+final tuning signoff
+final UI/art/content approval
+formal audit
+formal audits
+formal external audit
+formal external review
+formal gas review
+formal governance/timelock review
+formal governance/timelock/access-control review
+formal governance/timelock/access-control review signoff
+formal governance/timelock/gas/audit review
+formal Governor/Timelock review
+formal timelock parameter governance
+full external audit
+full report coverage for every canonical requirement
+funded Base Sepolia settlement broadcast
+funded Base Sepolia transactions
+funded on-chain broadcast
+funded settlement execution
+funded transaction execution
+fuzz/static coverage only; hosted validators
+governance activation
+governance activation transactions
+governance approval execution
+governance audit
+governance key custody
+governance key custody/signing
+governance submission execution
+governance submission/on-chain activation/indexer confirmation
+governance transaction execution
+governance transaction submission
+governance/timelock review
+governance/timelock/storage reapproval
+Governor/Timelock audit
+hardcore finality
+high-risk multiplayer load/desync proof
+high-risk multiplayer load/desync tests
+host public keys
+hosted admin UI
+hosted content moderation/review services
+hosted creator portal workflows
+hosted creator workflows
+hosted indexer deployment
+hosted indexer services
+hosted indexer/API deployment
+hosted indexer/API service proof
+hosted indexer/API services
+hosted indexer/runtime deployment
+hosted moderation/legal/IP review
+hosted moderation/review
+hosted production admin UI
+hosted services
+hosted telemetry admin UI
+hosted validator replay service
+hosted validator replay services
+hosted validator/anti-cheat service deployment
+hosted validator/indexer operation
+hosted validator/indexer review
+hosted validator/indexer reward review
+hosted validator/indexer services
+hosted validator/indexer/monitoring proof
+hosted validator/operator services
+hosted/deployed infrastructure proof
+identity proofing
+identity providers
+independent audit
+independent audit completion
+independent audit reports
+independent audits
+independent smart-contract audit
+iOS Apple credentials
+iOS signing/provisioning
+legal review
+legal/IP review
+legal/IP review staffing
+legal/moderation approval
+legal/moderation review
+legal/privacy approval
+legal/privacy/security approval
+legal/privacy/security approvals
+legal/security/privacy approval
+legal/security/privacy approvals
+legal/security/privacy signoff
+legal/security/privacy/platform approvals
+live account/device/session/risk feeds
+live activation
+live anti-cheat/risk feeds
+live anti-cheat/session risk feeds
+live anti-fraud feeds
+live anti-fraud policy inputs
+live anti-fraud/risk feeds
+live asset gateway/CDN integrity
+live chain ingestion from deployed registries
+live chain package registration
+live chain registration
+live chain registration/promotion
+live chain-registered world/region/zone records
+live chain/indexer data persistence
+live chain/indexer data proof
+live chain/indexer log mirrors
+live chain/indexer proof
+live contract execution
+live creator marketplace deployment
+live creator portal
+live deletion/export execution
+live deletion/export transaction log
+live deployed coordinate registry hooks
+live deployed coordinate registry/indexer ingestion
+live deployed governance event ingestion
+live deployed world-generation service
+live external scan/audit integrations
+live governance proposal records
+live governance records
+live governance registry ingestion
+live governance submission
+live governance submission execution
+live governance transaction submission
+live high-risk multiplayer tests
+live high-risk session testing
+live high-risk sessions
+live host reputation
+live host reputation feeds
+live host reputation network
+live hosted indexer deployment
+live identity provider/account custody
+live multiplayer combat validation
+live multiplayer load/desync testing
+live multiplayer load/desync tests
+live Parallax travel execution
+live playtest telemetry
+live privacy request transaction log
+live production restore execution
+live production symbolication
+live proposal/vote records
+live publishing
+live PvP transport telemetry
+live PvP/co-op validation
+live region activation
+live replay storage
+live replay/risk feeds
+live restore logs
+live retention execution
+live retention execution logs
+live retention jobs
+live risk feeds
+live RPC execution against deployed registries
+live secret rotation execution
+live service policy enforcement
+live settlement execution
+live streaming performance evidence
+live symbol upload/symbolication
+live symbolication
+live title/settlement execution
+live transport storage
+live validator enforcement
+live validator replay
+live validator replay service
+live validator replay services
+live validator/indexer progression review
+live validator/indexer reward review
+live voter identity/reputation
+live world streaming at scale
+local bootstrap activation property coverage only; formal governance clock/timelock review
+local bootstrap governance proposal invariant/property coverage only; formal Governor/Timelock design review
+local bootstrap review-attestation property coverage only; production reviewer identity proofing
+local bootstrap review-rejection property coverage only; production reviewer identity proofing
+local bootstrap review-to-voting property coverage only; production reviewer identity proofing
+local bootstrap submitted-rejection property coverage only; production proposer/reviewer identity proofing
+local bootstrap validated-rejection property coverage only; production validator identity proofing
+local bootstrap validated-review property coverage only; production validator/reviewer identity proofing
+local bootstrap validation property coverage only; real validator identity
+local constructor source-review completeness only; formal external audit
+local contract guard
+local contract hardening
+local cross-contract invariant coverage only; hosted validator services
+local cross-contract invariant/property coverage only; formal external audit
+local cross-contract participant invariant/property coverage only; formal external audit
+local cross-contract replay invariant/property coverage only; formal external audit
+local deterministic ID property coverage only; formal cross-contract namespace review
+local export/runtime transport integrity only; deployed relay/matchmaking
+local helper-hash property coverage only; formal settlement namespace review
+local reviewed dev fixture references only; real creator identities
+local scaffold access-control property coverage only; formal Governor/Timelock design review
+local scaffold canon lifecycle property coverage only; production canon records
+local scaffold definition wrapper property coverage only; production canon definition records
+local scaffold definition-registration property coverage only; production canon records
+local scaffold direct-title property coverage only; production title records
+local scaffold ID property coverage only; formal namespace review
+local scaffold proposal-creation property coverage only; formal Governor/Timelock design review
+local scaffold settlement-operator property coverage only; hosted validator services
+local scaffold settlement-validator property coverage only; hosted validator services
+local scaffold settlement/title property coverage only; hosted validator services
+local scaffold signal-vote property coverage only; formal Governor/Timelock design review
+local scaffold status-change property coverage only; formal Governor/Timelock design review
+local scaffold title-creation property coverage only; production title records
+local scaffold title-metadata property coverage only; production title records
+local scaffold universe hierarchy property coverage only; production canon records
+local settlement invariant/property coverage only; hosted validator services
+local settlement replay invariant/property coverage only; formal external audit
+local Solidity source-review completeness only; formal external audit
+local Solidity source-review coverage only; formal external audit
+local source-inventory review only; formal external audit
+local title settlement-evidence invariant/property coverage only; hosted validator services
+local title timestamp invariant/property coverage only; formal external audit
+locale QA on real platform builds
+macOS notarization
+mainnet approval
+mainnet deployment
+mainnet deployment approval
+mainnet/release approval
+managed creator signing-key custody
+managed secret provisioning
+managed signing keys
+managed signing-key custody
+marketplace publishing
+marketplace/revenue
+marketplace/revenue activation
+marketplace/revenue flows
+mature Governor/Timelock
+mature Governor/Timelock design
+mature Governor/Timelock design review
+mobile device execution
+mobile device profiling
+mobile execution
+mobile profiling
+mobile security profiles
+moderation process
+moderation/legal approval
+moderation/legal rejection policy
+moderation/legal review
+moderation/legal review policy
+moderation/legal/IP approval
+moderation/legal/IP review
+monitoring
+monitoring evidence
+monitoring proof
+multiplayer authority
+networked/canonical location settlement
+notarization
+notarization/store approval
+notarization/store review
+notarized/platform artifacts
+official loot transfer
+official loot/reward/death finality settlement
+official ownership transfers
+official Parallax travel unlock
+official progression/reputation/world-state settlement
+official progression/reward settlement
+official reward/progression settlement
+official reward/reputation/world-state settlement
+official rewards
+official settlement execution
+official XP settlement
+official XP/reward/reputation application
+official XP/reward/reputation/world-state application
+on-chain `TitleRegistrysetTitleLocation` execution
+on-chain activation
+on-chain activation approval
+on-chain activation authority
+on-chain activation/finality
+on-chain activation/indexer confirmation
+on-chain confirmation
+on-chain economy/title settlement
+on-chain governance activation
+on-chain settlement
+on-chain settlement confirmation
+on-chain settlement/title execution
+on-chain title location mutation
+on-chain TitleRegistry location execution
+operator-command drift only; actual signed artifacts
+ownership transfer
+package-review identity policy
+persistence into production database
+Phase 13 governance transaction submission
+platform accessibility certification
+platform accessibility/certification review
+platform accessibility/release review
+platform approval
+platform approvals
+platform copy approval
+platform memory/performance approval
+platform performance approval
+platform policy review
+platform policy/store approval
+platform QA
+platform review
+platform UX certification
+platform UX review
+platform visual review
+platform-approved content/art
+platform/browser matrix execution
+platform/device approval
+platform/device memory profiling
+platform/device QA
+platform/device streaming stress evidence
+platform/device visual QA
+platform/legal/security/privacy approvals
+platform/store accessibility review
+platform/store approval
+platform/store review
+privacy/legal approval
+privacy/legal review
+privacy/legal/security approval
+privacy/moderation contacts
+production activation policy
+production anti-cheat enforcement
+production anti-cheat operation
+production anti-cheat service
+production anti-cheat service deployment
+production anti-cheat service enforcement
+production anti-fraud/risk feeds
+production appeal policy
+production asset hosting/distribution
+production asset hosting/storage
+production asset review
+production attachment redaction review
+production auth
+production auth middleware
+production auth/rate limiting
+production authentication
+production authentication/rate limiting
+production backup approval
+production backup/restore approval
+production balance approval
+production canon records
+production canon registry activation
+production CAS/content hosting
+production CAS/storage
+production chunk streaming telemetry
+production client endpoint loading
+production combat balance approval
+production combat/RPG/world balance approval
+production command-signature verification
+production container hosting
+production content approval
+production content QA
+production content review
+production content-addressed storage
+production content-addressed storage upload/fetch
+production content-addressed storage/CDN deployment
+production content-addressed storage/CDN operations
+production content/platform review
+production creator identity provider
+production creator portal deployment
+production creator portal UX
+production database dry run
+production database evidence
+production database execution
+production database persistence
+production database proof
+production database restore approval
+production database targets
+production database/restore approval
+production database/RPC targets
+production DB execution
+production DB migration rollout
+production deployment
+production Docker/hosting evidence
+production DR approval
+production duplicate detection
+production duplicate detection/moderation
+production economy settlement
+production governance activation
+production governance key custody
+production governance operations
+production governance policy
+production GUI/visual trust roots
+production host discovery/relay infrastructure
+production identity provider
+production identity/nonce storage
+production identity/role provider
+production identity/role providers
+production identity/wallet custody
+production key custody
+production lifecycle policy
+production managed-secret provisioning
+production marketplace/shop/crafting services
+production migration/deprecation policy
+production minimap polish
+production mirror/CDN integrity
+production moderation
+production moderation engine
+production moderation review
+production moderation/legal/privacy approval
+production monitoring
+production monitoring/alerting
+production penetration test
+production penetration testing
+production persistence
+production playtest approval
+production playtest balance approval
+production Postgres deployment
+production Postgres migration/deployment
+production Postgres persistence
+production privacy approval
+production privacy/legal approval
+production progression settlement
+production proposal custody/CAS
+production proposer identity/reputation policy
+production relay auth middleware
+production release approval
+production replacement/rollback policy
+production restore evidence
+production restore execution
+production retention/deletion jobs
+production RPC credentials
+production RPC/database targets
+production RPG/species balance approval
+production scheduler/worker identity
+production security/privacy approval
+production signature verification/key custody
+production signatures
+production signatures/key custody
+production signer custody
+production signing credentials
+production signing custody
+production signing key custody
+production signing-key custody
+production storage upload
+production storage/CDN operations
+production storage/indexer deployment
+production symbol upload/symbolication
+production symbol/source-map upload
+production telemetry privacy approval
+production title records
+production transport/auth
+production trust roots
+production UX polish
+production validator custody
+production validator replay service
+production voter identity/eligible-weight policy
+production voter identity/weight proof
+production voter/proposer identity policy
+production voter/reviewer identity proof
+production wallet/account authentication
+production world activation/location settlement
+production-key custody
+professional localization QA
+professional localization review
+professional translation review
+promotion approvals
+property/invariant coverage only; formal access-control review
+proposer identity/reputation
+proposer identity/reputation policy
+proposer identity/reputation/deposit policy
+proposer reputation services
+protected production environments
+protected signing environments
+protocol-approved canonical generator activation
+protocol-approved procedural generation
+protocol-approved procedural generator governance
+provider-side symbolication
+public publication proof
+public verification hosting/proof
+public verification publication
+public verification publication proof
+quorum/threshold calculation
+real accessibility certification
+real asset import/transcoding
+real Base Sepolia execution/source verification/post-deploy evidence
+real Base Sepolia execution/source verification/post-deploy proof
+real browser/device matrix smoke
+real creator marketplace deployment
+real deletion/export operations
+real deletion/export transactions
+real deployed contract evidence
+real device memory profiling
+real device memory/visual profiling
+real device prompt evidence
+real device QA
+real device/browser lab execution
+real device/browser matrix execution
+real device/browser smoke
+real device/browser/OS smoke
+real device/browser/platform execution matrices
+real device/platform QA
+real device/store promotion evidence
+real economy/title operator services
+real external gas review
+real external scans
+real funded Base Sepolia deployment/broadcast
+real gameplay telemetry
+real governance identity proof
+real governance signer custody
+real governance transaction submission
+real governance UI deployment
+real high-risk multiplayer tests
+real high-risk session evidence
+real hosted indexer deployment
+real hosted validator deployment
+real mainnet/release approval
+real multiplayer combat telemetry
+real networked combat-session execution
+real on-chain TitleRegistry/SettlementRegistry execution
+real OS install/launch/uninstall smoke
+real platform screenshot permission APIs
+real platform/device stress execution
+real playtest telemetry
+real playtest/balance approval
+real production deletion/export execution
+real production symbol upload
+real production symbol upload/symbolication
+real production symbolication
+real production telemetry ingest/storage
+real production trust roots
+real PvP session testing
+real PvP telemetry/risk feeds
+real PvP/co-op/high-risk multiplayer tests
+real PvP/co-op/high-risk session tests
+real relay/matchmaking/session hosting
+real retention scheduler execution
+real signature verification/key custody
+real signed Godot exports
+real signed/notarized artifacts
+real signed/notarized exports
+real signed/notarized platform exports
+real signed/platform-approved exports
+real signing keys
+real signing-key custody
+real source verification
+real source-map/symbol upload
+real symbol upload
+real symbol upload/symbolication
+real symbol upload/symbolication service
+real transport session transcripts
+real validator/indexer deployment
+real voter/reviewer identity proofing
+real-device accessibility QA
+real-device accessibility review
+real-device accessibility/visual QA
+real-device assistive-technology QA
+real-device prompt evidence
+real-device runtime QA
+real-device streaming performance evidence
+real-device text fitting
+real-device UX review
+real-device/browser matrix smoke
+real-device/platform QA
+release approval
+release approvals
+release sign-off
+request identity verification
+retention job execution
+retention jobs
+retention/deletion jobs
+reviewer credentialing
+reviewer identity policy
+reviewer uniqueness
+reviewer/voter identity
+reviewer/voter identity proofing
+richer final authored world art/audio
+role assignment policy
+SARIF publication
+screen-reader/certification review
+security/privacy approval
+security/privacy approvals
+semantic revised-content review
+service hosting proof
+settlement execution
+settlement execution for canonical rewards
+signed canon-package approval
+signed export approval
+signed exports
+signed platform exports
+signed visual manifests
+signed/notarized artifacts
+signed/notarized exports
+signed/notarized platform artifacts
+signed/notarized Web release artifacts
+signed/platform-approved artifacts
+signed/platform-approved exports
+signed/platform-approved release artifacts
+signing-key custody
+source verification
+source-map upload
+store approval
+store certification
+store listing approval
+store review
+store/distribution approval
+store/notarization approval
+store/platform approval
+store/platform approvals
+store/platform review
+successful post-deploy observations
+symbolication
+telemetry restore verification
+unsafe-content scan approval
+validation policy
+validator approval
+validator network operation
+validator network review
+validator replay service
+validator/curator/voter identity
+validator/indexer approval
+validator/indexer deployment
+validator/indexer feeds
+validator/indexer/on-chain approval
+visual regression screenshots
+vote tally identity
+voter identity/deduplication
+wallet/account signature custody
