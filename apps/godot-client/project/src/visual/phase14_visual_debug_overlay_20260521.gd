@@ -2,6 +2,8 @@ extends Control
 class_name Phase14VisualDebugOverlay20260521
 
 const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
+const TRUST_HELPER := preload("res://src/runtime/Phase21LocalManifestTrust_20260617.gd")
+const VISUAL_MANIFEST_REPO_PATH := "content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json"
 
 const DEFAULT_VISUAL_MANIFEST := {
 	"manifest_version": "phase14-20260521-dev",
@@ -281,74 +283,12 @@ func _build_summary(manifest: Dictionary) -> Dictionary:
 	}
 
 func _verify_local_trusted_record(manifest: Dictionary) -> Dictionary:
-	var errors: Array[String] = []
-	var record: Variant = manifest.get("trusted_record", manifest.get("trustedRecord", null))
-	if typeof(record) != TYPE_DICTIONARY:
-		record = {}
-		return {
-			"schema_version": "phase14.local_visual_manifest_trusted_record_check.v1",
-			"authority": "LOCAL_VISUAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
-			"canonical_authority": false,
-			"settlement_authority": false,
-			"ok": true,
-			"errors": [],
-			"warnings": ["trusted_record_missing_or_non_dict"],
-			"trust_root_id": "",
-			"algorithm": "",
-			"signature_scope": "",
-			"signed_payload_hash": "",
-			"computed_payload_hash": _visual_manifest_payload_hash(manifest),
-			"public_key": "",
-			"signature": "",
-			"local_fixture_only": true,
-		}
-	record = Dictionary(record)
-	var schema_version: String = _record_value(record, ["schema_version", "schemaVersion"])
-	var trust_root_id: String = _record_value(record, ["trust_root_id", "trustRootId"])
-	var algorithm: String = _record_value(record, ["algorithm"])
-	var signature_scope: String = _record_value(record, ["signature_scope", "signatureScope"])
-	var signed_payload_hash: String = _record_value(record, ["signed_payload_hash", "signedPayloadHash"])
-	var public_key: String = _record_value(record, ["public_key", "public_key_id", "publicKey", "publicKeyId"])
-	var signature: String = _record_value(record, ["signature", "signature_base64"])
-	var local_fixture_only: bool = record.get("local_fixture_only", record.get("localFixtureOnly", false))
-	var canonical_authority: bool = _record_value(record, ["canonical_authority", "canonicalAuthority"], true)
-	var settlement_authority: bool = _record_value(record, ["settlement_authority", "settlementAuthority"], true)
-	if schema_version != "phase21.local_manifest_trusted_record.v1":
-		errors.append("trusted_record_schema_invalid")
-	if trust_root_id != "local_non_production_test_root":
-		errors.append("trusted_record_root_not_local_test")
-	if algorithm != "ed25519_test_fixture" and algorithm != "ed25519-test-fixture":
-		errors.append("trusted_record_algorithm_not_test_fixture")
-	if signature_scope != "manifest_without_trusted_record" and signature_scope != "manifest_payload":
-		errors.append("trusted_record_scope_invalid")
-	if local_fixture_only != true:
-		errors.append("trusted_record_not_marked_local_fixture")
-	if canonical_authority != false:
-		errors.append("trusted_record_claims_canonical_authority")
-	if settlement_authority != false:
-		errors.append("trusted_record_claims_settlement_authority")
-	var payload_hash := _visual_manifest_payload_hash(manifest)
-	var normalized_signed_payload_hash := _normalize_sha256(signed_payload_hash)
-	if normalized_signed_payload_hash != "" and normalized_signed_payload_hash != payload_hash:
-		errors.append("trusted_record_payload_hash_mismatch")
-	if str(public_key).strip_edges() == "":
-		errors.append("trusted_record_public_key_missing")
-	if str(signature).strip_edges().length() < 32:
-		errors.append("trusted_record_signature_missing")
-	return {
-		"schema_version": "phase14.local_visual_manifest_trusted_record_check.v1",
-		"authority": "LOCAL_VISUAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL",
-		"canonical_authority": false,
-		"settlement_authority": false,
-		"ok": errors.is_empty(),
-		"errors": errors,
-		"trust_root_id": trust_root_id,
-		"algorithm": algorithm,
-		"signature_scope": signature_scope,
-		"signed_payload_hash": signed_payload_hash,
-		"computed_payload_hash": payload_hash,
-		"public_key": public_key,
-	}
+	return TRUST_HELPER.new().verify_manifest_trusted_record(
+		manifest,
+		VISUAL_MANIFEST_REPO_PATH,
+		"phase14.local_visual_manifest_trusted_record_check.v1",
+		"LOCAL_VISUAL_MANIFEST_TRUSTED_RECORD_CHECK_NOT_CANONICAL"
+	)
 
 func _visual_manifest_payload_hash(manifest: Dictionary) -> String:
 	var payload := manifest.duplicate(true)
@@ -395,11 +335,13 @@ func _localized(key: String, fallback: String = "") -> String:
 func _is_sha256(value: String) -> bool:
 	if not value.begins_with("sha256:"):
 		return false
-	var body := value.substr(7)
-	if body.length() != 64:
+	if value.length() != 71:
 		return false
-	for i in range(body.length()):
-		if not body.substr(i, 1).to_lower() in "0123456789abcdef":
+	for index in range(7, value.length()):
+		var code := value.unicode_at(index)
+		var is_digit := code >= 48 and code <= 57
+		var is_lower_hex := code >= 97 and code <= 102
+		if not (is_digit or is_lower_hex):
 			return false
 	return true
 
@@ -428,7 +370,7 @@ func _record_value(record: Dictionary, aliases: Array, fallback_boolean := false
 	return true if fallback_boolean else ""
 
 func _normalize_sha256(value: String) -> String:
-	var normalized := value.strip_edges().to_lower()
+	var normalized := value.strip_edges()
 	if normalized.begins_with("sha256:"):
 		normalized = normalized.substr(7)
 	if normalized.length() != 64:

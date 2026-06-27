@@ -28,7 +28,9 @@
     "combat",
     "progression",
     "settlement",
-    "variants"
+    "variants",
+    "creator",
+    "telemetry"
   ],
   "required_controls": [
     "GameplayFlowTitleLabel",
@@ -39,6 +41,8 @@
     "ProgressionNavButton",
     "SettlementNavButton",
     "VariantNavButton",
+    "CreatorNavButton",
+    "TelemetryNavButton",
     "HighRiskWarningLabel",
     "HighRiskConfirmButton",
     "HighRiskCancelButton",
@@ -52,6 +56,10 @@
     "SettlementSectionActionButton",
     "VariantsSectionLabel",
     "VariantsSectionActionButton",
+    "CreatorSectionLabel",
+    "CreatorSectionActionButton",
+    "TelemetrySectionLabel",
+    "TelemetrySectionActionButton",
     "TransportStatusLabel",
     "TransportReviewButton"
   ],
@@ -71,11 +79,11 @@
   "trusted_record": {
     "schema_version": "phase21.local_manifest_trusted_record.v1",
     "trust_root_id": "local_non_production_test_root",
-    "public_key_id": "phase21_local_test_manifest_key_20260606",
+    "public_key": "spki-base64:MCowBQYDK2VwAyEAXepElvHGRizookZjlIPLQNdolKxCFx0NREmBZ9v6pc4=",
     "algorithm": "ed25519-test-fixture",
     "signature_scope": "manifest_without_trusted_record",
-    "signed_payload_hash": "sha256:24e6458923e674f39e817bb79393ba87cbfb48fc14aefdb95db798237a719ea5",
-    "signature_base64": "cGhhc2UyMS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
+    "signed_payload_hash": "sha256:3d2cea6691a82bc334d79ad8de161420641bad65bf6f36b32d9c1b5884c913c3",
+    "signature": "HYigDApVTRDWlnR6KuIDtMcvArHAch8v1NGWkS4ZZIShaPzzuY7hYgyZ/C2bTq3P2ePUplfjghST5RCg1ClvCw==",
     "local_fixture_only": true,
     "canonical_authority": false,
     "settlement_authority": false

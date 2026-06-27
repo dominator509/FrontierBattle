@@ -1,8 +1,8 @@
 {
   "schema_version": "phase16_20260521",
   "host_id": "dev-official-lightweight-host",
-  "host_public_key": "dev_host_public_key_placeholder",
-  "build_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "host_public_key": "dev_host_public_key_local_phase16_20260521",
+  "build_hash": "sha256:80e5ab38937b5dc52d831918ec8e48c65791f1e4bed062dcb53883156908ed16",
   "supported_protocol_version": "phase16_dev",
   "supported_session_types": [
     "co_op",
@@ -18,11 +18,11 @@
   ],
   "canonical_authority": false,
   "content_package_mirror_hashes": [
-    "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    "sha256:94260661db744f26a9ab0649d14704ac7592baab7276750c6ea869b433a17611"
   ],
   "uptime_reputation": 0.5,
   "migration_supported": true,
   "replay_retention_policy": "dev_retain_replay_evidence_for_validation",
-  "privacy_policy_ref": "dev_privacy_policy_placeholder",
-  "moderation_contact_ref": "dev_moderation_contact_placeholder"
+  "privacy_policy_ref": "dev_privacy_policy_local_phase16_20260521",
+  "moderation_contact_ref": "dev_moderation_contact_local_phase16_20260521"
 }

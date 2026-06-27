@@ -23,6 +23,7 @@ export interface Phase21CanonPackageSignReport {
   schemaVersion: "phase21.canon_package_sign_cli.v1";
   authority: "non_canonical_canon_package_signer";
   canonicalAuthority: false;
+  reportHash: string;
   status: "signed" | "blocked" | "failed";
   manifestPath?: string;
   packagePath?: string;
@@ -78,7 +79,7 @@ const USAGE = [
 ].join("\n");
 
 const SIGNATURE_PATH_PATTERN = /^release\/signatures\/[a-z0-9._/-]+\.sig$/i;
-const SHA256_PATTERN = /^[a-f0-9]{64}$/i;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
 export async function runPhase21CanonPackageSignCli(
   args: readonly string[],
@@ -160,19 +161,21 @@ export async function buildPhase21CanonPackageSignReport(
       checks.push("signature_file_written");
     }
 
-    return {
-      ...baseReport(
-        input,
-        blockers.length === 0 ? "signed" : "failed",
-        checks,
-        blockers,
-        warnings,
-        verificationPassed,
-        `sha256:${actualPackageSha256}`,
-      ),
+    const base = baseReport(
+      input,
+      blockers.length === 0 ? "signed" : "failed",
+      checks,
+      blockers,
+      warnings,
+      verificationPassed,
+      `sha256:${actualPackageSha256}`,
+    );
+    const { reportHash: _reportHash, ...baseWithoutHash } = base;
+    return finalizeReport({
+      ...baseWithoutHash,
       publicKeyFingerprint: signedCanonPackage.publicKeyFingerprint,
       signedCanonPackage,
-    };
+    });
   } catch (error) {
     blockers.push(`signing_execution_failed:${messageFromError(error)}`);
     return baseReport(input, "failed", checks, blockers, warnings, false);
@@ -181,6 +184,13 @@ export async function buildPhase21CanonPackageSignReport(
 
 export function isPhase21CanonPackageSigningCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase21CanonPackageSignReportHash(
+  report: Phase21CanonPackageSignReport | Omit<Phase21CanonPackageSignReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21CanonPackageSignReport;
+  return sha256Hash(stableJson(payload));
 }
 
 function signCanonPackageManifestBinding(
@@ -231,7 +241,7 @@ function parseCanonPackageManifest(text: string): CanonPackageManifest {
     ruleset_version: requiredString(parsed.ruleset_version, "ruleset_version"),
     canon_status: requiredString(parsed.canon_status, "canon_status"),
     package_path: requiredString(parsed.package_path, "package_path"),
-    package_sha256: requiredString(parsed.package_sha256, "package_sha256").toLowerCase(),
+    package_sha256: requiredString(parsed.package_sha256, "package_sha256"),
   };
   if (!SHA256_PATTERN.test(manifest.package_sha256)) throw new Error("package_sha256_invalid");
   return manifest;
@@ -269,7 +279,7 @@ function baseReport(
   verificationPassed: boolean,
   packageSha256?: string,
 ): Phase21CanonPackageSignReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.canon_package_sign_cli.v1",
     authority: "non_canonical_canon_package_signer",
     canonicalAuthority: false,
@@ -286,6 +296,13 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizeReport(report: Omit<Phase21CanonPackageSignReport, "reportHash">): Phase21CanonPackageSignReport {
+  return {
+    ...report,
+    reportHash: computePhase21CanonPackageSignReportHash(report),
   };
 }
 

@@ -4,7 +4,18 @@ pragma solidity ^0.8.24;
 import {UniverseAccess} from "./UniverseAccess.sol";
 import {CanonicalTypes} from "./CanonicalTypes.sol";
 
-/// @notice Phase 07 placeholder title registry for characters, land deeds, homes, vehicles, shops, lockers, and relics.
+interface ITitleSettlementRegistry {
+    function getSettlement(bytes32 settlementId)
+        external
+        view
+        returns (CanonicalTypes.SettlementRecord memory);
+    function isSettlementParticipant(bytes32 settlementId, address participant)
+        external
+        view
+        returns (bool);
+}
+
+/// @notice Phase 07 bootstrap title registry for characters, land deeds, homes, vehicles, shops, lockers, and relics.
 /// @dev This is not a final ERC-721/ERC-1155 implementation. It models canonical title metadata only.
 /// @dev Expected title kinds include LandDeed, VehicleTitle, ShopLicense, and LockerVault.
 contract TitleRegistry is UniverseAccess {
@@ -36,7 +47,12 @@ contract TitleRegistry is UniverseAccess {
     error NotSettlementOperatorOrGovernance(address caller);
     error NotTransferable(bytes32 titleId);
     error EmptyManifestHash();
+    error InvalidTitleKind();
     error EmptySettlementId();
+    error SettlementOperatorNotContract(address settlementOperator);
+    error SettlementNotTitleTransfer(bytes32 settlementId);
+    error SettlementParticipantMissing(bytes32 settlementId, address participant);
+
     constructor(
         address initialGovernance,
         address initialGuardian,
@@ -75,6 +91,7 @@ contract TitleRegistry is UniverseAccess {
     ) external onlyGovernance whenNotPaused returns (bytes32 titleId) {
         if (owner == address(0)) revert ZeroAddress();
         if (manifestHash == bytes32(0)) revert EmptyManifestHash();
+        if (kind == CanonicalTypes.TitleKind.Unknown) revert InvalidTitleKind();
         titleId = keccak256(abi.encode(kind, definitionId, locationId, owner, manifestHash, salt));
         if (titleExists[titleId]) revert TitleAlreadyExists(titleId);
         titles[titleId] = CanonicalTypes.TitleRecord({
@@ -114,18 +131,19 @@ contract TitleRegistry is UniverseAccess {
         if (settlementId == bytes32(0)) revert EmptySettlementId();
         CanonicalTypes.TitleRecord storage title = titles[titleId];
         if (!title.transferable && !title.atRisk) revert NotTransferable(titleId);
+        _validateSettlementBackedTransfer(settlementId, title.owner, newOwner);
         address previous = _transferTitle(title, newOwner);
         emit TitleSettlementTransferred(titleId, previous, newOwner, settlementId);
     }
 
-    function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance {
+    function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {
         if (!titleExists[titleId]) revert TitleNotFound(titleId);
         titles[titleId].atRisk = atRisk;
         titles[titleId].updatedAt = uint64(block.timestamp);
         emit TitleRiskStatusChanged(titleId, atRisk);
     }
 
-    function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance {
+    function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {
         if (!titleExists[titleId]) revert TitleNotFound(titleId);
         titles[titleId].locationId = locationId;
         titles[titleId].updatedAt = uint64(block.timestamp);
@@ -144,5 +162,29 @@ contract TitleRegistry is UniverseAccess {
         previous = title.owner;
         title.owner = newOwner;
         title.updatedAt = uint64(block.timestamp);
+    }
+
+    function _validateSettlementBackedTransfer(
+        bytes32 settlementId,
+        address previousOwner,
+        address newOwner
+    )
+        internal
+        view
+    {
+        if (settlementOperator.code.length == 0) {
+            revert SettlementOperatorNotContract(settlementOperator);
+        }
+        ITitleSettlementRegistry registry = ITitleSettlementRegistry(settlementOperator);
+        CanonicalTypes.SettlementRecord memory settlement = registry.getSettlement(settlementId);
+        if (settlement.kind != CanonicalTypes.SettlementKind.TitleTransfer) {
+            revert SettlementNotTitleTransfer(settlementId);
+        }
+        if (!registry.isSettlementParticipant(settlementId, previousOwner)) {
+            revert SettlementParticipantMissing(settlementId, previousOwner);
+        }
+        if (!registry.isSettlementParticipant(settlementId, newOwner)) {
+            revert SettlementParticipantMissing(settlementId, newOwner);
+        }
     }
 }

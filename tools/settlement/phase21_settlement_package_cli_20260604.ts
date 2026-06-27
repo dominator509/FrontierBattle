@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
@@ -11,6 +12,7 @@ export interface Phase21SettlementPackageCliReport {
   authority: "settlement_execution_package_not_broadcast_authority";
   canonicalAuthority: false;
   clientSettlementAllowed: false;
+  reportHash: string;
   status: "ready_for_validation" | "blocked";
   inputPath: string;
   outputPath?: string;
@@ -48,7 +50,7 @@ export async function runPhase21SettlementPackageCli(
   const parsed = parseArgs(args);
   const input = await readJsonFile<Phase21OnChainSettlementPackageInput>(io, parsed.inputPath, "settlement package input");
   const settlementPackage = buildPhase21OnChainSettlementPackage(input);
-  const report: Phase21SettlementPackageCliReport = {
+  const report = finalizePhase21SettlementPackageCliReport({
     schemaVersion: "phase21.settlement_package_cli_report.v1",
     authority: "settlement_execution_package_not_broadcast_authority",
     canonicalAuthority: false,
@@ -61,7 +63,7 @@ export async function runPhase21SettlementPackageCli(
     checks: settlementPackage.checks,
     blockers: settlementPackage.blockers,
     settlementPackage: parsed.outputPath ? undefined : settlementPackage,
-  };
+  });
 
   const json = `${JSON.stringify(settlementPackage, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
@@ -72,6 +74,37 @@ export async function runPhase21SettlementPackageCli(
     io.stderr(`Phase 21 settlement package blocked: ${report.blockers.join(", ")}\n`);
   }
   return report;
+}
+
+function finalizePhase21SettlementPackageCliReport(
+  report: Omit<Phase21SettlementPackageCliReport, "reportHash">,
+): Phase21SettlementPackageCliReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementPackageCliReportHash(report),
+  };
+}
+
+export function computePhase21SettlementPackageCliReportHash(
+  report: Phase21SettlementPackageCliReport | Omit<Phase21SettlementPackageCliReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {

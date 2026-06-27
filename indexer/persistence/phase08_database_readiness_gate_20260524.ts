@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_mirror";
 
 export const PHASE08_POSTGRES_MIGRATION_ID = "20260524_phase08_verified_indexer_postgres";
@@ -36,6 +38,15 @@ export interface Phase08DatabaseReadinessReport {
   migration: Phase08PostgresMigrationValidation;
   blockers: string[];
   checks: string[];
+  reportHash: string;
+}
+
+export function computePhase08DatabaseReadinessReportHash(
+  report: Phase08DatabaseReadinessReport | Omit<Phase08DatabaseReadinessReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08DatabaseReadinessReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function validatePhase08PostgresMigration(sql: string): Phase08PostgresMigrationValidation {
@@ -109,12 +120,21 @@ export function evaluatePhase08DatabaseReadiness(
   if (!input.backupsConfigured) blockers.push("database_backups_not_configured");
   else checks.push("database_backups_configured");
 
-  return {
+  return finalizePhase08DatabaseReadinessReport({
     status: blockers.length === 0 ? "ready_for_dry_run" : "blocked",
     authority: NON_CANONICAL_AUTHORITY,
     migration,
     blockers,
     checks,
+  });
+}
+
+function finalizePhase08DatabaseReadinessReport(
+  report: Omit<Phase08DatabaseReadinessReport, "reportHash">,
+): Phase08DatabaseReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase08DatabaseReadinessReportHash(report),
   };
 }
 
@@ -137,4 +157,20 @@ function normalizeSql(sql: string): string {
     .replace(/--.*$/gm, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

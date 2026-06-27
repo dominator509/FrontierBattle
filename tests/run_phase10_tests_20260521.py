@@ -74,9 +74,9 @@ fixture=json.loads((ROOT/'content/combat-fixtures/dev_combat_result_phase10_2026
 if fixture.get('validation_status') != 'UNVALIDATED_CLIENT_SUMMARY':
     errors.append('Fixture must remain unvalidated client summary placeholder')
 for key in ['starting_state_hash','command_log_hash','final_state_hash']:
-    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(fixture.get(key,''))):
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', str(fixture.get(key,''))):
         errors.append(f'Fixture {key} must be content-addressed sha256')
-if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(fixture.get('canon_package_hash',''))):
+if not re.fullmatch(r'sha256:[a-f0-9]{64}', str(fixture.get('canon_package_hash',''))):
     errors.append('Fixture canon_package_hash must be content-addressed sha256')
 
 encounter_fixture=json.loads((ROOT/'content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json').read_text())
@@ -86,7 +86,7 @@ if encounter_fixture.get('canonical_authority') is not False:
     errors.append('Encounter fixture must not claim canonical authority')
 if encounter_fixture.get('settlement_authority') is not False:
     errors.append('Encounter fixture must not claim settlement authority')
-if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(encounter_fixture.get('canon_package_hash',''))):
+if not re.fullmatch(r'sha256:[a-f0-9]{64}', str(encounter_fixture.get('canon_package_hash',''))):
     errors.append('Encounter fixture canon_package_hash must be content-addressed sha256')
 if len(encounter_fixture.get('units', [])) < 4:
     errors.append('Encounter fixture must expand beyond the two-unit smoke fixture')
@@ -98,14 +98,22 @@ if 'validator_required_for_rewards' not in encounter_fixture.get('risk_flags', [
     errors.append('Encounter fixture must keep reward validation explicit')
 
 loader_source=(ROOT/'engine/combat-runtime/phase10_encounter_fixture_loader_20260527.gd').read_text(encoding='utf-8')
-for phrase in ['fixture_claims_canonical_authority', 'duplicate_unit_id', 'unsupported_win_condition']:
+for phrase in ['fixture_claims_canonical_authority', 'duplicate_unit_id', 'unsupported_win_condition', '_valid_sha256', 'is_lower_hex']:
     if phrase not in loader_source:
         errors.append(f'Encounter loader missing validation phrase: {phrase}')
+for stale in ['canon_package_hash", "")).begins_with("sha256:")', 'is_upper_hex', 'code >= 65', 'code <= 70']:
+    if stale in loader_source:
+        errors.append(f'Encounter loader retains stale hash validation term: {stale}')
 
 view_source=(ROOT/'apps/godot-client/project/src/combat/phase10_tactical_combat_view_20260527.gd').read_text(encoding='utf-8')
 for phrase in ['line_of_sight_blocked', '_has_line_of_sight']:
     if phrase not in view_source:
         errors.append(f'Tactical combat view missing line-of-sight runtime phrase: {phrase}')
+
+gameplay_tool=(ROOT/'tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts').read_text(encoding='utf-8')
+for phrase in ['computePhase21GameplayCombatFixtureHash', 'fixture_hash_mismatch']:
+    if phrase not in gameplay_tool:
+        errors.append(f'Phase 21 gameplay breadth validator missing combat hash phrase: {phrase}')
 
 gameplay_matrix=json.loads((ROOT/'content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json').read_text())
 combat_case_ids={case.get('caseId') for case in gameplay_matrix.get('combatCases', [])}
@@ -126,7 +134,7 @@ for case in gameplay_matrix.get('combatCases', []):
         errors.append(f"Phase 21 combat breadth case can imply settlement: {case.get('caseId')}")
     if 'anti_cheat_replay_required' not in case.get('reviewRequirements', []):
         errors.append(f"Phase 21 combat breadth case missing replay review: {case.get('caseId')}")
-    if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', str(case.get('fixtureHash',''))):
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', str(case.get('fixtureHash',''))):
         errors.append(f"Phase 21 combat breadth case fixture hash invalid: {case.get('caseId')}")
 
 archetype_matrix=json.loads((ROOT/'content/combat-fixtures/phase10_encounter_archetype_matrix_20260606.json').read_text())
@@ -170,6 +178,8 @@ for phrase in [
     'PHASE10_REQUIRED_ARCHETYPES',
     'phase10.encounter_archetype_matrix_check.v1',
     'matrix_missing_required_archetype_cases',
+    'computePhase10EncounterArchetypeCaseHash',
+    'case_hash_mismatch',
     'nonlethal_resolution_mode_missing',
     'matrix_policy_allows_client_settlement',
 ]:
@@ -218,6 +228,8 @@ for phrase in [
     'PHASE10_REQUIRED_COMBAT_BALANCE_CASES',
     'phase10.combat_balance_matrix_check.v1',
     'non_canonical_phase10_combat_balance_validator',
+    'computePhase10CombatBalanceCaseHash',
+    'case_hash_mismatch',
     'damage_preview_mismatch',
     'power_budget_exceeded',
     'official_reward_boundary_missing',
@@ -270,6 +282,8 @@ for phrase in [
     'PHASE10_REQUIRED_DEATH_WORKFLOW_CASES',
     'phase10.death_workflow_matrix_check.v1',
     'non_canonical_phase10_death_workflow_validator',
+    'computePhase10DeathWorkflowCaseHash',
+    'case_hash_mismatch',
     'death_state_mismatch',
     'corpse_escrow_timer_missing',
     'hardcore_confirmation_missing',

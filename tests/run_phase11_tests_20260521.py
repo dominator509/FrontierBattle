@@ -94,11 +94,11 @@ allowed = set(progression_schema["properties"]["authority_classification"]["enum
 if fixture.get("authority_classification") not in allowed:
     errors.append("progression fixture has invalid authority classification")
 for key in ["source_event_hash","before_state_hash","after_state_hash_candidate","result_hash"]:
-    if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(fixture.get(key,""))):
-        errors.append(f"progression fixture {key} must be content-addressed sha256")
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", str(fixture.get(key,""))):
+        errors.append(f"progression fixture {key} must be lowercase content-addressed sha256")
 char_fixture = json.loads((ROOT/f"content/rpg-fixtures/dev_character_manifest_phase11_{VERSION}.json").read_text())
-if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", str(char_fixture.get("build_hash",""))):
-    errors.append("character fixture build_hash must be content-addressed sha256")
+if not re.fullmatch(r"sha256:[a-f0-9]{64}", str(char_fixture.get("build_hash",""))):
+    errors.append("character fixture build_hash must be lowercase content-addressed sha256")
 if char_fixture.get("species_id") != "human_terran_baseline":
     errors.append("character fixture does not include baseline Human/Terran species")
 schema_fixture_matrix_tool = (ROOT/"tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
@@ -137,6 +137,9 @@ for marker in [
     "matrix_missing_required_xp_edge_cases",
     "xp_negative_values_clamped",
     "xp_max_level_cap_enforced",
+    "computePhase11XpEdgeCaseFixtureHash",
+    "computePhase11BuildLegalityCaseFixtureHash",
+    "fixture_hash_mismatch",
     "build_case_failed",
     "build_legality_blocked_case_present",
 ]:
@@ -162,6 +165,8 @@ for marker in [
     "phase11.rpg_balance_matrix_check.v1",
     "non_canonical_rpg_balance_validator",
     "matrix_missing_required_rpg_balance_cases",
+    "computePhase11RpgBalanceCaseHash",
+    "case_hash_mismatch",
     "xp_reward_caps_enforced",
     "reputation_caps_enforced",
     "skill_point_cadence_exercised",
@@ -196,11 +201,16 @@ for marker in [
     "policy_allows_client_official_traits",
     "policy_allows_equipment_bypass",
     "species_sidegrade_budget_caps_enforced",
+    "computePhase11SpeciesReadinessProfileHash",
+    "isPhase11SpeciesReadinessProfileHash",
     "avatar_rig_metadata_does_not_claim_final_art_approval",
     "environment_rewards_require_validator_review",
+    "species_profile_hashes_verified",
 ]:
     if marker not in species_readiness_tool:
         errors.append(f"species readiness validator missing marker: {marker}")
+if '.startsWith("sha256:")' in species_readiness_tool:
+    errors.append("species readiness validator still uses prefix-only profile hash validation")
 pvp_anti_farm_matrix_text = (ROOT/"content/rpg-fixtures/phase11_pvp_anti_farm_xp_matrix_20260608.json").read_text(encoding="utf-8")
 for marker in [
     "phase11.pvp_anti_farm_xp_matrix.v1",
@@ -264,9 +274,16 @@ for marker in [
     "crafting_upgrade_economy_review_covered",
     "marketplace_and_shop_review_covered",
     "land_claim_title_review_covered",
+    "computePhase21WorldSettlementHandoffHash",
+    "isPhase21WorldSettlementHash",
+    "economy_title_handoff_hashes_verified",
+    "phase21_world_settlement_handoff_hash_verified",
+    "handoff_hash_mismatch",
 ]:
     if marker not in economy_title_tool:
         errors.append(f"economy/title settlement validator missing marker: {marker}")
+if '.startsWith("sha256:")' in economy_title_tool:
+    errors.append("economy/title settlement validator still uses prefix-only handoff hash validation")
 economy_operation_handoff = (ROOT/"tools/rpg/phase11_economy_operation_handoff_cli_20260608.ts").read_text(encoding="utf-8")
 for marker in [
     "phase11.economy_operation_handoff.v1",
@@ -287,18 +304,31 @@ for marker in [
     if marker not in economy_operation_handoff:
         errors.append(f"economy operation handoff missing marker: {marker}")
 review_handoff = (ROOT/"engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
+exported_review_handoff = (ROOT/"apps/godot-client/project/src/exported_runtime/phase11_progression_review_handoff_20260521.gd").read_text(encoding="utf-8")
 for marker in [
     "PROGRESSION_REVIEW_HANDOFF_ONLY",
     "requires_validator_review",
     "requires_indexer_review",
     "client_can_apply_official_progression",
     "client_requested_settlement_forbidden",
+    "is_lower_hex",
 ]:
     if marker not in review_handoff:
         errors.append(f"progression review handoff missing marker: {marker}")
+    if marker not in exported_review_handoff:
+        errors.append(f"exported progression review handoff missing marker: {marker}")
+for stale in ["is_upper_hex", "code >= 65", "code <= 70"]:
+    if stale in review_handoff:
+        errors.append(f"progression review handoff still accepts uppercase hash term: {stale}")
+    if stale in exported_review_handoff:
+        errors.append(f"exported progression review handoff still accepts uppercase hash term: {stale}")
 progression_view = (ROOT/"apps/godot-client/project/src/rpg/phase11_progression_view_20260527.gd").read_text(encoding="utf-8")
 if "build_validator_indexer_review_handoff" not in progression_view:
     errors.append("mounted Phase 11 progression view missing validator/indexer review handoff")
+gameplay_tool = (ROOT/"tools/gameplay/phase21_gameplay_breadth_matrix_20260606.ts").read_text(encoding="utf-8")
+for marker in ["computePhase21GameplayRpgLegalityFixtureHash", "fixture_hash_mismatch"]:
+    if marker not in gameplay_tool:
+        errors.append(f"Phase 21 gameplay breadth validator missing RPG hash marker: {marker}")
 gameplay_matrix = json.loads((ROOT/"content/gameplay-fixtures/phase21_gameplay_breadth_matrix_20260606.json").read_text())
 rpg_case_ids = {case.get("caseId") for case in gameplay_matrix.get("rpgLegalityCases", [])}
 for case_id in [

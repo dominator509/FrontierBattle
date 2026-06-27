@@ -104,6 +104,7 @@ export interface Phase18ScreenshotPermissionReport {
   blockers: string[];
   warnings: string[];
   externalEvidenceRequired: string[];
+  reportHash: string;
   screenshotPermissionHash?: string;
 }
 
@@ -120,6 +121,23 @@ const EXTERNAL_EVIDENCE_REQUIRED = [
   "production_attachment_redaction_review",
   "legal_privacy_security_approval",
 ] as const;
+
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
+export function computePhase18ScreenshotAttachmentMetadataHash(
+  attachment: Phase18ScreenshotAttachmentMetadata,
+): string {
+  const { contentHash: _contentHash, ...unsignedAttachment } = attachment;
+  return stableHash(unsignedAttachment);
+}
+
+export function computePhase18ScreenshotPermissionReportHash(
+  report: Phase18ScreenshotPermissionReport | Omit<Phase18ScreenshotPermissionReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase18ScreenshotPermissionReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
+}
 
 export function parsePhase18ScreenshotPermissionFixture(text: string): Phase18ScreenshotPermissionFixture {
   const parsed = JSON.parse(text) as Phase18ScreenshotPermissionFixture;
@@ -146,6 +164,7 @@ export function buildPhase18ScreenshotPermissionReport(
 
   const cases = Array.isArray(fixture.cases) ? fixture.cases : [];
   if (cases.length === 0) blockers.push("screenshot_permission_cases_missing");
+  for (const item of cases) validateScreenshotPermissionCaseAttachment(item, blockers);
 
   const actions = cases.map((item) => buildScreenshotPermissionAction(item, fixture.policy));
   for (const action of actions) {
@@ -209,10 +228,10 @@ export function buildPhase18ScreenshotPermissionReport(
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
   };
 
-  return {
+  return finalizeReport({
     ...withoutHash,
     screenshotPermissionHash: uniqueBlockers.length === 0 ? stableHash(withoutHash) : undefined,
-  };
+  });
 }
 
 export async function runPhase18ScreenshotPermissionCli(
@@ -248,6 +267,21 @@ export async function runPhase18ScreenshotPermissionCli(
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 screenshot permission failed: ${messageFromError(error)}\n`);
     return report;
+  }
+}
+
+function validateScreenshotPermissionCaseAttachment(
+  item: Phase18ScreenshotPermissionCase,
+  blockers: string[],
+): void {
+  if (!item.attachment) return;
+  const prefix = `screenshot_permission_case:${item.caseId || "missing_id"}`;
+  if (!SHA256_PATTERN.test(item.attachment.contentHash ?? "")) {
+    blockers.push(`${prefix}:attachment_content_hash_invalid`);
+    return;
+  }
+  if (item.attachment.contentHash !== computePhase18ScreenshotAttachmentMetadataHash(item.attachment)) {
+    blockers.push(`${prefix}:attachment_content_hash_mismatch`);
   }
 }
 
@@ -403,7 +437,7 @@ function assertExpectedIds(
 }
 
 function failedReport(fixturePath: string, message: string): Phase18ScreenshotPermissionReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase18.screenshot_permission_report.v1",
     authority: "non_canonical_local_screenshot_permission_evidence",
     canonicalAuthority: false,
@@ -423,6 +457,13 @@ function failedReport(fixturePath: string, message: string): Phase18ScreenshotPe
     blockers: [`screenshot_permission_failed:${message}`],
     warnings: [],
     externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
+  });
+}
+
+function finalizeReport(report: Omit<Phase18ScreenshotPermissionReport, "reportHash">): Phase18ScreenshotPermissionReport {
+  return {
+    ...report,
+    reportHash: computePhase18ScreenshotPermissionReportHash(report),
   };
 }
 

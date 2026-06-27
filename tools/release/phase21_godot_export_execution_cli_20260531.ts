@@ -32,6 +32,7 @@ export interface Phase21GodotExportExecutionCliReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotExportCommandPlan {
@@ -125,6 +126,13 @@ export interface Phase21GodotProductionSceneExportEvidence {
   originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json";
   originCanonPackagePresent: boolean;
   originCanonPackageSha256?: string;
+  packagedCanonManifestPath: "res://assets/canon/dev_seed_manifest_phase06.json";
+  packagedCanonManifestPresent: boolean;
+  packagedCanonManifestSha256?: string;
+  packagedCanonPackagePath: "res://assets/canon/dev_seed_universe_package.json";
+  packagedCanonPackagePresent: boolean;
+  packagedCanonPackageSha256?: string;
+  packagedCanonManifestPackageSha256?: string;
   originResolverHash?: string;
   startingAreaContentHash?: string;
   actIQuestHash?: string;
@@ -172,6 +180,7 @@ export interface Phase21GodotExportedRuntimeDriftReport {
   blockers: string[];
   warnings: string[];
   status: "passed" | "blocked";
+  reportHash: string;
 }
 
 export interface Phase21GodotExportExecutionIo {
@@ -222,6 +231,10 @@ export const PHASE21_GODOT_EXPORTED_RUNTIME_DEPENDENCY_PATHS = [
     resourcePath: "res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
     sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
   },
+  {
+    resourcePath: "res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+    sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
+  },
 ] as const;
 
 export function evaluatePhase21GodotRuntimeDependencyEvidence(
@@ -267,6 +280,23 @@ export function evaluatePhase21GodotRuntimeDependencyEvidence(
   if (blockers.length === 0) checks.push("godot_production_runtime_dependencies_required_set_bound");
   return { checks, blockers };
 }
+
+export function computePhase21GodotExportExecutionReportHash(
+  report: Phase21GodotExportExecutionCliReport | Omit<Phase21GodotExportExecutionCliReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+export function computePhase21GodotExportedRuntimeDriftReportHash(
+  report: Phase21GodotExportedRuntimeDriftReport | Omit<Phase21GodotExportedRuntimeDriftReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
 const USAGE = [
   "Usage: npm run release:godot-export -- [--project-path <path>] [--godot-bin <path>] [--target <target>] [--ios-team-id <team>] [--ios-provisioning-profile-uuid <uuid>] [--ios-codesign-identity <identity>] [--out <report.json>] [--pretty]",
   "",
@@ -352,7 +382,7 @@ export async function buildPhase21GodotExportExecutionReport(
       deterministicReplaySmokePassed: false,
       telemetryRedactionSmokePassed: false,
     });
-    return {
+    return finalizePhase21GodotExportExecutionReport({
       schemaVersion: "phase21.godot_export_execution_cli.v1",
       authority: "non_canonical_godot_export_executor",
       canonicalAuthority: false,
@@ -370,7 +400,7 @@ export async function buildPhase21GodotExportExecutionReport(
       checks,
       blockers,
       warnings,
-    };
+    });
   }
 
   const exportCommands: Phase21GodotExportCommandPlan[] = [];
@@ -390,7 +420,7 @@ export async function buildPhase21GodotExportExecutionReport(
       deterministicReplaySmokePassed: false,
       telemetryRedactionSmokePassed: false,
     });
-    return {
+    return finalizePhase21GodotExportExecutionReport({
       schemaVersion: "phase21.godot_export_execution_cli.v1",
       authority: "non_canonical_godot_export_executor",
       canonicalAuthority: false,
@@ -408,7 +438,7 @@ export async function buildPhase21GodotExportExecutionReport(
       checks,
       blockers,
       warnings,
-    };
+    });
   }
   const originalExportPresetsText = exportPresetsText;
   let exportPresetsPatched = false;
@@ -487,7 +517,7 @@ export async function buildPhase21GodotExportExecutionReport(
   });
   warnings.push(...platformReview.warnings.map((warning) => `platform_review:${warning}`));
 
-  return {
+  return finalizePhase21GodotExportExecutionReport({
     schemaVersion: "phase21.godot_export_execution_cli.v1",
     authority: "non_canonical_godot_export_executor",
     canonicalAuthority: false,
@@ -505,6 +535,15 @@ export async function buildPhase21GodotExportExecutionReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizePhase21GodotExportExecutionReport(
+  report: Omit<Phase21GodotExportExecutionCliReport, "reportHash">,
+): Phase21GodotExportExecutionCliReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportExecutionReportHash(report),
   };
 }
 
@@ -672,6 +711,13 @@ async function collectProductionSceneExportEvidence(input: {
   const originCanonPackagePath = "content/canon-packages/dev/dev_seed_universe_package.json" as const;
   let originCanonPackagePresent = false;
   let originCanonPackageSha256: string | undefined;
+  const packagedCanonManifestPath = "res://assets/canon/dev_seed_manifest_phase06.json" as const;
+  const packagedCanonPackagePath = "res://assets/canon/dev_seed_universe_package.json" as const;
+  let packagedCanonManifestPresent = false;
+  let packagedCanonManifestSha256: string | undefined;
+  let packagedCanonPackagePresent = false;
+  let packagedCanonPackageSha256: string | undefined;
+  let packagedCanonManifestPackageSha256: string | undefined;
   let originResolverHash: string | undefined;
   let startingAreaContentHash: string | undefined;
   let actIQuestHash: string | undefined;
@@ -771,6 +817,40 @@ async function collectProductionSceneExportEvidence(input: {
     blockers.push(`godot_origin_canon_package_missing_or_invalid:${messageFromError(error)}`);
   }
 
+  try {
+    const packagedManifestText = await input.io.readText(resourcePathToFsPath(input.projectPath, packagedCanonManifestPath));
+    const packagedManifestBytes = Buffer.from(packagedManifestText, "utf8");
+    if (packagedManifestBytes.length > 0) {
+      packagedCanonManifestPresent = true;
+      packagedCanonManifestSha256 = `sha256:${createHash("sha256").update(packagedManifestBytes).digest("hex")}`;
+      checks.push("godot_packaged_canon_manifest_hashed");
+    } else blockers.push("godot_packaged_canon_manifest_empty");
+    const packagedManifest = JSON.parse(packagedManifestText) as Record<string, unknown>;
+    packagedCanonManifestPackageSha256 = stringField(packagedManifest, "package_sha256");
+    if (stringField(packagedManifest, "package_path") === "assets/canon/dev_seed_universe_package.json") {
+      checks.push("godot_packaged_canon_manifest_package_path_bound");
+    } else blockers.push("godot_packaged_canon_manifest_package_path_invalid");
+  } catch (error) {
+    blockers.push(`godot_packaged_canon_manifest_missing_or_invalid:${messageFromError(error)}`);
+  }
+
+  try {
+    const packagedPackageBytes = await input.io.readBinary(resourcePathToFsPath(input.projectPath, packagedCanonPackagePath));
+    if (packagedPackageBytes.length > 0) {
+      packagedCanonPackagePresent = true;
+      packagedCanonPackageSha256 = `sha256:${createHash("sha256").update(packagedPackageBytes).digest("hex")}`;
+      checks.push("godot_packaged_canon_package_hashed");
+      if (packagedCanonManifestPackageSha256 && packagedCanonPackageSha256 === `sha256:${packagedCanonManifestPackageSha256}`) {
+        checks.push("godot_packaged_canon_package_hash_matches_manifest");
+      } else blockers.push("godot_packaged_canon_package_hash_mismatch");
+      if (originCanonPackageSha256 && packagedCanonPackageSha256 === originCanonPackageSha256) {
+        checks.push("godot_packaged_canon_package_matches_repo_source");
+      } else blockers.push("godot_packaged_canon_package_repo_source_mismatch");
+    } else blockers.push("godot_packaged_canon_package_empty");
+  } catch (error) {
+    blockers.push(`godot_packaged_canon_package_missing:${messageFromError(error)}`);
+  }
+
   const runtimeDependencies = await Promise.all(
     PHASE21_GODOT_RUNTIME_DEPENDENCY_PATHS.map(async (resourcePath): Promise<Phase21GodotRuntimeDependencyEvidence> => {
       const baseEvidence = {
@@ -826,6 +906,13 @@ async function collectProductionSceneExportEvidence(input: {
     originCanonPackagePath,
     originCanonPackagePresent,
     originCanonPackageSha256,
+    packagedCanonManifestPath,
+    packagedCanonManifestPresent,
+    packagedCanonManifestSha256,
+    packagedCanonPackagePath,
+    packagedCanonPackagePresent,
+    packagedCanonPackageSha256,
+    packagedCanonManifestPackageSha256,
     originResolverHash,
     startingAreaContentHash,
     actIQuestHash,
@@ -897,7 +984,7 @@ export async function buildPhase21GodotExportedRuntimeDriftReport(
     }),
   );
   if (blockers.length === 0) checks.push("godot_exported_runtime_dependencies_source_logic_clean");
-  return {
+  return finalizePhase21GodotExportedRuntimeDriftReport({
     schemaVersion: "phase21.godot_exported_runtime_drift.v1",
     authority: "non_canonical_godot_exported_runtime_drift",
     canonicalAuthority: false,
@@ -908,6 +995,15 @@ export async function buildPhase21GodotExportedRuntimeDriftReport(
     blockers,
     warnings,
     status: blockers.length === 0 ? "passed" : "blocked",
+  });
+}
+
+function finalizePhase21GodotExportedRuntimeDriftReport(
+  report: Omit<Phase21GodotExportedRuntimeDriftReport, "reportHash">,
+): Phase21GodotExportedRuntimeDriftReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportedRuntimeDriftReportHash(report),
   };
 }
 

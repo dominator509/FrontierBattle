@@ -59,6 +59,11 @@ export interface Phase14NativeIconRecord {
   iconHash: string;
 }
 
+export function computePhase14NativeIconHash(icon: Phase14NativeIconRecord): string {
+  const { iconHash: _ignored, ...unsignedIcon } = icon;
+  return stableHash(unsignedIcon);
+}
+
 export interface Phase14NativeIconAtlasReport {
   schemaVersion: "phase14.native_icon_atlas_check.v1";
   authority: "non_canonical_native_icon_atlas_validator";
@@ -74,6 +79,7 @@ export interface Phase14NativeIconAtlasReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   atlasHash?: string;
 }
 
@@ -158,6 +164,10 @@ export function evaluatePhase14NativeIconAtlas(
       blockers.push(`${prefix}:accessibility_review_missing`);
     }
     if (!SHA256_PATTERN.test(icon.iconHash ?? "")) blockers.push(`${prefix}:icon_hash_invalid`);
+    else {
+      const expectedIconHash = computePhase14NativeIconHash(icon);
+      if (icon.iconHash !== expectedIconHash) blockers.push(`${prefix}:icon_hash_mismatch`);
+    }
   }
   if (icons.every((icon) => icon.labelKey && icon.tooltipKey && icon.accessibilityLabel)) {
     checks.push("native_icon_atlas_icon_label_text_not_color_only");
@@ -173,7 +183,7 @@ export function evaluatePhase14NativeIconAtlas(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase14NativeIconAtlasReport({
     schemaVersion: "phase14.native_icon_atlas_check.v1",
     authority: "non_canonical_native_icon_atlas_validator",
     canonicalAuthority: false,
@@ -189,6 +199,23 @@ export function evaluatePhase14NativeIconAtlas(
     warnings,
     checks: [...new Set(checks)],
     atlasHash: stableHash(atlas),
+  });
+}
+
+export function computePhase14NativeIconAtlasReportHash(
+  report: Phase14NativeIconAtlasReport | Omit<Phase14NativeIconAtlasReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase14NativeIconAtlasReport(
+  report: Omit<Phase14NativeIconAtlasReport, "reportHash">,
+): Phase14NativeIconAtlasReport {
+  return {
+    ...report,
+    reportHash: computePhase14NativeIconAtlasReportHash(report),
   };
 }
 
@@ -217,7 +244,7 @@ export async function runPhase14NativeIconAtlasCli(
     }
     return report;
   } catch (error) {
-    const report: Phase14NativeIconAtlasReport = {
+    const report = finalizePhase14NativeIconAtlasReport({
       schemaVersion: "phase14.native_icon_atlas_check.v1",
       authority: "non_canonical_native_icon_atlas_validator",
       canonicalAuthority: false,
@@ -231,7 +258,7 @@ export async function runPhase14NativeIconAtlasCli(
       blockers: [`native_icon_atlas_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

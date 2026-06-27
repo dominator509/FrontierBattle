@@ -37,6 +37,7 @@ export interface Phase15TransportSimulationMatrix {
 
 export interface Phase15TransportSimulationCase {
   caseId: string;
+  caseHash: string;
   sessionConfig: Phase15SessionRuntimeConfig;
   transportProfile: {
     region: string;
@@ -62,6 +63,36 @@ export interface Phase15TransportSimulationCase {
   };
 }
 
+export function computePhase15TransportSimulationCaseHash(item: Phase15TransportSimulationCase): string {
+  const { caseHash: _caseHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
+export type Phase15TransportSessionConfigHashKind = "canon_manifest" | "ruleset" | "pre_state";
+
+export function computePhase15TransportSessionConfigHash(
+  kind: Phase15TransportSessionConfigHashKind,
+  config: Phase15SessionRuntimeConfig,
+): string {
+  return stableHash({
+    schemaVersion: "phase15.transport_session_config_hash.v1",
+    hashKind: kind,
+    sessionConfig: unsignedSessionConfig(config),
+  });
+}
+
+export function computePhase15TransportResyncSnapshotHash(item: Phase15TransportSimulationCase): string {
+  const { resyncSnapshotHash: _resyncSnapshotHash, ...transportProfile } = item.transportProfile;
+  return stableHash({
+    schemaVersion: "phase15.transport_resync_snapshot_hash.v1",
+    caseId: item.caseId,
+    sessionConfig: unsignedSessionConfig(item.sessionConfig),
+    transportProfile,
+    disconnects: item.disconnects ?? [],
+    expectedDesyncBeforeRepair: item.expected.desyncDetectedBeforeRepair,
+  });
+}
+
 export interface Phase15TransportCommandFixture {
   participantId: string;
   characterId: string;
@@ -81,6 +112,7 @@ export interface Phase15TransportCommandFixture {
 
 export interface Phase15TransportSimulationCaseReport {
   caseId: string;
+  sessionType: Phase15SessionRuntimeConfig["sessionType"];
   status: "passed" | "blocked";
   acceptedCommandCount: number;
   droppedPacketCount: number;
@@ -90,6 +122,9 @@ export interface Phase15TransportSimulationCaseReport {
   maxObservedDeliveryMs: number;
   desyncDetectedBeforeRepair: boolean;
   repairEvidenceSubmitted: boolean;
+  disconnectedParticipants: string[];
+  settlementTargets: string[];
+  riskWorkflows: string[];
   replayEnforcementGate: "validator_review" | "quarantine" | "blocked" | "no_settlement";
   verifiedCommandSignatureCount: number;
   commandLogHash: string;
@@ -116,6 +151,7 @@ export interface Phase15TransportSimulationReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   matrixHash?: string;
 }
 
@@ -134,6 +170,14 @@ export function parsePhase15TransportSimulationMatrix(text: string): Phase15Tran
     throw new Error("transport_simulation_matrix_json_not_object");
   }
   return parsed;
+}
+
+export function computePhase15TransportSimulationReportHash(
+  report: Phase15TransportSimulationReport | Omit<Phase15TransportSimulationReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase15TransportSimulationReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function evaluatePhase15TransportSimulationMatrix(
@@ -173,7 +217,7 @@ export function evaluatePhase15TransportSimulationMatrix(
   if (caseReports.every((report) => report.status === "passed")) checks.push("transport_cases_passed");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  return {
+  return finalizeReport({
     schemaVersion: "phase15.transport_simulation_report.v1",
     authority: "non_canonical_transport_simulation_harness",
     canonicalAuthority: false,
@@ -191,7 +235,7 @@ export function evaluatePhase15TransportSimulationMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
-  };
+  });
 }
 
 export async function runPhase15TransportSimulationCli(
@@ -218,7 +262,7 @@ export async function runPhase15TransportSimulationCli(
     if (report.status !== "passed") stderr(`Phase 15 transport simulation ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase15TransportSimulationReport = {
+    const report = finalizeReport({
       schemaVersion: "phase15.transport_simulation_report.v1",
       authority: "non_canonical_transport_simulation_harness",
       canonicalAuthority: false,
@@ -234,7 +278,7 @@ export async function runPhase15TransportSimulationCli(
       blockers: [`transport_simulation_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -342,6 +386,7 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
 
   return {
     caseId: item.caseId,
+    sessionType: item.sessionConfig.sessionType,
     status: blockers.length === 0 ? "passed" : "blocked",
     acceptedCommandCount,
     droppedPacketCount,
@@ -351,6 +396,9 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
     maxObservedDeliveryMs,
     desyncDetectedBeforeRepair,
     repairEvidenceSubmitted,
+    disconnectedParticipants: replayEvidence.disconnected_participants,
+    settlementTargets: replayEvidence.settlement_targets,
+    riskWorkflows: replayEvidence.risk_workflows,
     replayEnforcementGate,
     verifiedCommandSignatureCount,
     commandLogHash: buildPhase15CommandLogHash(commandLog),
@@ -363,12 +411,29 @@ function simulateTransportCase(item: Phase15TransportSimulationCase): Phase15Tra
 
 function validateCaseShape(item: Phase15TransportSimulationCase, blockers: string[]): void {
   if (!item.caseId?.trim()) blockers.push("case_id_missing");
+  if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push("case_hash_invalid");
+  else if (item.caseHash !== computePhase15TransportSimulationCaseHash(item)) blockers.push("case_hash_mismatch");
+  if (!SHA256_PATTERN.test(item.sessionConfig.canonManifestHash ?? "")) blockers.push("canon_manifest_hash_invalid");
+  else if (item.sessionConfig.canonManifestHash !== computePhase15TransportSessionConfigHash("canon_manifest", item.sessionConfig)) {
+    blockers.push("canon_manifest_hash_mismatch");
+  }
+  if (!SHA256_PATTERN.test(item.sessionConfig.rulesetHash ?? "")) blockers.push("ruleset_hash_invalid");
+  else if (item.sessionConfig.rulesetHash !== computePhase15TransportSessionConfigHash("ruleset", item.sessionConfig)) {
+    blockers.push("ruleset_hash_mismatch");
+  }
+  if (!SHA256_PATTERN.test(item.sessionConfig.preStateHash ?? "")) blockers.push("pre_state_hash_invalid");
+  else if (item.sessionConfig.preStateHash !== computePhase15TransportSessionConfigHash("pre_state", item.sessionConfig)) {
+    blockers.push("pre_state_hash_mismatch");
+  }
   if (!item.transportProfile.region?.trim()) blockers.push("transport_region_missing");
   if (!Number.isInteger(item.transportProfile.latencyMs) || item.transportProfile.latencyMs < 0) blockers.push("latency_invalid");
   if (!Number.isInteger(item.transportProfile.jitterMs) || item.transportProfile.jitterMs < 0) blockers.push("jitter_invalid");
   if (item.transportProfile.packetLossRate < 0 || item.transportProfile.packetLossRate > 1) blockers.push("packet_loss_rate_invalid");
   if (!item.transportProfile.packetLossPattern?.includes("drop")) blockers.push("packet_loss_drop_missing");
   if (!SHA256_PATTERN.test(item.transportProfile.resyncSnapshotHash)) blockers.push("resync_snapshot_hash_invalid");
+  else if (item.transportProfile.resyncSnapshotHash !== computePhase15TransportResyncSnapshotHash(item)) {
+    blockers.push("resync_snapshot_hash_mismatch");
+  }
   if (!Object.values(item.postStateHashes).every((hash) => SHA256_PATTERN.test(hash))) blockers.push("post_state_hash_invalid");
   const participants = new Set(item.sessionConfig.participants ?? []);
   for (const participant of participants) {
@@ -390,6 +455,19 @@ function validateCaseShape(item: Phase15TransportSimulationCase, blockers: strin
       blockers.push(`command_signature_missing:${command.participantId}:${command.sequence}`);
     }
   }
+}
+
+function unsignedSessionConfig(config: Phase15SessionRuntimeConfig): Omit<
+  Phase15SessionRuntimeConfig,
+  "canonManifestHash" | "rulesetHash" | "preStateHash"
+> {
+  const {
+    canonManifestHash: _canonManifestHash,
+    rulesetHash: _rulesetHash,
+    preStateHash: _preStateHash,
+    ...unsignedConfig
+  } = config;
+  return unsignedConfig;
 }
 
 function toRuntimeCommand(
@@ -524,6 +602,13 @@ function parseArgs(argv: string[]): { matrixPath?: string; outPath?: string; pre
     }
   }
   return parsed;
+}
+
+function finalizeReport(report: Omit<Phase15TransportSimulationReport, "reportHash">): Phase15TransportSimulationReport {
+  return {
+    ...report,
+    reportHash: computePhase15TransportSimulationReportHash(report),
+  };
 }
 
 function stableHash(value: unknown): string {

@@ -91,6 +91,17 @@ export interface Phase21GameplayBreadthMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
+}
+
+export function computePhase21GameplayCombatFixtureHash(item: Phase21GameplayCombatCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
+export function computePhase21GameplayRpgLegalityFixtureHash(item: Phase21GameplayRpgLegalityCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
 }
 
 export function parsePhase21GameplayBreadthMatrix(text: string): Phase21GameplayBreadthMatrix {
@@ -172,6 +183,9 @@ export function evaluatePhase21GameplayBreadthMatrix(
       blockers.push(`${prefix}:validator_reward_review_missing`);
     }
     if (!SHA256_PATTERN.test(item.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (item.fixtureHash !== computePhase21GameplayCombatFixtureHash(item)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
 
   for (const item of rpgLegalityCases) {
@@ -199,13 +213,16 @@ export function evaluatePhase21GameplayBreadthMatrix(
       }
     }
     if (!SHA256_PATTERN.test(item.fixtureHash ?? "")) blockers.push(`${prefix}:fixture_hash_invalid`);
+    else if (item.fixtureHash !== computePhase21GameplayRpgLegalityFixtureHash(item)) {
+      blockers.push(`${prefix}:fixture_hash_mismatch`);
+    }
   }
 
   if (combatCases.length > PHASE21_REQUIRED_COMBAT_CASES.length || rpgLegalityCases.length > PHASE21_REQUIRED_RPG_LEGALITY_CASES.length) {
     warnings.push("matrix_contains_extra_cases_for_future_breadth");
   }
 
-  return {
+  return finalizePhase21GameplayBreadthMatrixReport({
     schemaVersion: "phase21.gameplay_breadth_matrix_check.v1",
     authority: "non_canonical_gameplay_breadth_validator",
     canonicalAuthority: false,
@@ -224,6 +241,25 @@ export function evaluatePhase21GameplayBreadthMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase21GameplayBreadthMatrixReportHash(
+  report:
+    | Phase21GameplayBreadthMatrixReport
+    | Omit<Phase21GameplayBreadthMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21GameplayBreadthMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21GameplayBreadthMatrixReport(
+  report: Omit<Phase21GameplayBreadthMatrixReport, "reportHash">,
+): Phase21GameplayBreadthMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase21GameplayBreadthMatrixReportHash(report),
   };
 }
 
@@ -251,7 +287,7 @@ export async function runPhase21GameplayBreadthMatrixCli(
     if (report.status !== "passed") stderr(`Phase 21 gameplay breadth ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21GameplayBreadthMatrixReport = {
+    const report = finalizePhase21GameplayBreadthMatrixReport({
       schemaVersion: "phase21.gameplay_breadth_matrix_check.v1",
       authority: "non_canonical_gameplay_breadth_validator",
       canonicalAuthority: false,
@@ -268,7 +304,7 @@ export async function runPhase21GameplayBreadthMatrixCli(
       blockers: [`gameplay_breadth_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -15,6 +16,7 @@ export interface Phase13GovernancePersistReport {
   authority: "non_canonical_governance_persistence_operator";
   canonicalAuthority: false;
   activationAuthority: false;
+  reportHash: string;
   status: "persisted" | "blocked";
   chainId: number;
   fromVersion: string;
@@ -69,16 +71,17 @@ export async function runPhase13GovernancePersistCli(
   const baseReport = buildBaseReport(diff, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase13GovernancePersistReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 13 governance persistence blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const pool = io.createPool(database.value!);
   try {
     const runner = new Phase08RetryingTransactionRunner(new Phase08NodePostgresTransactionRunner(pool));
     const writeResult = await new Phase13PostgresGovernanceWriter(runner).writeGovernanceDiff(diff);
-    const report: Phase13GovernancePersistReport = {
+    const report = finalizePhase13GovernancePersistReport({
       ...baseReport,
       status: "persisted",
       proposalCount: writeResult.proposalCount,
@@ -86,7 +89,7 @@ export async function runPhase13GovernancePersistCli(
       statementLabels: writeResult.statementLabels,
       proposalIds: diff.changedProposals.map((proposal) => proposal.proposalId),
       voterKeys: diff.changedVotes.map(({ proposalId, vote }) => `${proposalId}:${vote.voter}`),
-    };
+    });
     await emitReport(io, parsed, report);
     return report;
   } finally {
@@ -168,7 +171,7 @@ function buildBaseReport(
   diff: Phase13GovernanceIndexerDiff,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase13GovernancePersistReport {
+): Omit<Phase13GovernancePersistReport, "reportHash"> {
   return {
     schemaVersion: "phase13.governance_persist_report.v1",
     authority: "non_canonical_governance_persistence_operator",
@@ -191,6 +194,37 @@ function buildBaseReport(
       ...(Array.isArray(diff.warnings) ? diff.warnings : []),
     ],
   };
+}
+
+function finalizePhase13GovernancePersistReport(
+  report: Omit<Phase13GovernancePersistReport, "reportHash">,
+): Phase13GovernancePersistReport {
+  return {
+    ...report,
+    reportHash: computePhase13GovernancePersistReportHash(report),
+  };
+}
+
+export function computePhase13GovernancePersistReportHash(
+  report: Phase13GovernancePersistReport | Omit<Phase13GovernancePersistReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -24,6 +25,7 @@ export interface Phase21GodotWebBrowserSmokeReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21GodotWebBrowserPageSmoke {
@@ -131,8 +133,10 @@ export async function buildPhase21GodotWebBrowserSmokeReport(
       await server.close();
     }
 
-    return {
-      ...baseReport(input, blockers.length === 0 ? "passed" : "failed", checks, [...new Set(blockers)].sort(), warnings),
+    const base = baseReport(input, blockers.length === 0 ? "passed" : "failed", checks, [...new Set(blockers)].sort(), warnings);
+    const { reportHash: _reportHash, ...baseWithoutHash } = base;
+    return finalizeReport({
+      ...baseWithoutHash,
       webRoot,
       localServer: {
         url: server.url,
@@ -140,10 +144,18 @@ export async function buildPhase21GodotWebBrowserSmokeReport(
         crossOriginEmbedderPolicy: "require-corp",
       },
       page,
-    };
+    });
   } catch (error) {
     return baseReport(input, "failed", checks, [`godot_web_browser_smoke_failed:${messageFromError(error)}`], warnings);
   }
+}
+
+export function computePhase21GodotWebBrowserSmokeReportHash(
+  report: Phase21GodotWebBrowserSmokeReport | Omit<Phase21GodotWebBrowserSmokeReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 function validateGodotWebExportReport(
@@ -186,7 +198,7 @@ function baseReport(
   blockers: string[],
   warnings: string[],
 ): Phase21GodotWebBrowserSmokeReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.godot_web_browser_smoke.v1",
     authority: "non_canonical_godot_web_browser_smoke",
     canonicalAuthority: false,
@@ -196,6 +208,15 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizeReport(
+  report: Omit<Phase21GodotWebBrowserSmokeReport, "reportHash">,
+): Phase21GodotWebBrowserSmokeReport {
+  return {
+    ...report,
+    reportHash: computePhase21GodotWebBrowserSmokeReportHash(report),
   };
 }
 
@@ -278,6 +299,23 @@ function normalizePath(path: string): string {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, entry]) => entry !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

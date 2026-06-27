@@ -70,6 +70,9 @@ export interface Phase17CreatorContentReadinessReport {
   canonicalActivationAllowed: false;
   computedManifestHash: string;
   computedAssetManifestHash: string;
+  computedContentHash: string;
+  computedAssetPackageHash: string;
+  computedValidationReportHash?: string;
   unsafeAssetIds: string[];
   settlementAuthority: false;
 }
@@ -82,6 +85,7 @@ const REQUIRED_VALIDATION_REQUIREMENTS = [
 ] as const;
 
 const REQUIRED_CAPABILITIES = ['content_validator', 'proposal_packager'] as const;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export function validateCanonBoundary(contentPack: { canonStatus: string; declaresNoCanonicalEffect?: boolean }): Phase17ValidationFinding[] {
   const findings: Phase17ValidationFinding[] = [];
@@ -95,6 +99,37 @@ export function isPhase17CreatorContentReadinessCanonicalAuthority(): false {
   return false;
 }
 
+export function computePhase17EditorContentPackContentHash(contentPack: Phase17EditorContentPack): string {
+  const { manifest_hash: _manifestHash, asset_manifest_hash: _assetManifestHash, ...hashableContentPack } = contentPack;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.editor_content_pack_content_hash.v1',
+    content_pack: hashableContentPack,
+  })}`;
+}
+
+export function computePhase17ContentModuleHash(module: Phase17ContentModule): string {
+  const { content_hash: _contentHash, ...hashableModule } = module;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.content_module_hash.v1',
+    module: hashableModule,
+  })}`;
+}
+
+export function computePhase17AssetPackageHash(assetManifest: unknown): string {
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.asset_package_hash.v1',
+    asset_manifest: assetManifest,
+  })}`;
+}
+
+export function computePhase17ContentValidationReportHash(report: Phase17ContentValidationReportInput): string {
+  const { validation_report_hash: _validationReportHash, ...hashableReport } = report;
+  return `sha256:${stableHashJson({
+    schema_version: 'phase17.content_validation_report_hash.v1',
+    validation_report: hashableReport,
+  })}`;
+}
+
 export function evaluatePhase17CreatorContentReadiness(
   input: Phase17CreatorContentReadinessInput,
 ): Phase17CreatorContentReadinessReport {
@@ -104,6 +139,11 @@ export function evaluatePhase17CreatorContentReadiness(
   const contentPack = input.contentPack;
   const computedManifestHash = `sha256:${stableHashJson(input.manifest)}`;
   const computedAssetManifestHash = `sha256:${stableHashJson(input.assetManifest)}`;
+  const computedContentHash = computePhase17EditorContentPackContentHash(contentPack);
+  const computedAssetPackageHash = computePhase17AssetPackageHash(input.assetManifest);
+  const computedValidationReportHash = input.validationReport
+    ? computePhase17ContentValidationReportHash(input.validationReport)
+    : undefined;
 
   if (
     contentPack.schema_version === 'phase17_20260521' &&
@@ -164,16 +204,25 @@ export function evaluatePhase17CreatorContentReadiness(
 
   const moduleIds = new Set<string>();
   for (const module of contentPack.content_modules) {
-    if (!module.module_id || !module.module_type || !module.content_hash.startsWith('sha256:')) {
+    if (!module.module_id || !module.module_type || !SHA256_PATTERN.test(module.content_hash)) {
       blockers.push(`creator_module_shape_invalid:${module.module_id || 'unknown'}`);
+    } else if (module.content_hash !== computePhase17ContentModuleHash(module)) {
+      blockers.push(`creator_module_content_hash_mismatch:${module.module_id}`);
     }
     if (moduleIds.has(module.module_id)) {
       blockers.push(`creator_duplicate_module_id:${module.module_id}`);
     }
     moduleIds.add(module.module_id);
   }
-  if (blockers.every((blocker) => !blocker.startsWith('creator_module_shape_invalid') && !blocker.startsWith('creator_duplicate_module_id'))) {
+  if (
+    blockers.every((blocker) =>
+      !blocker.startsWith('creator_module_shape_invalid') &&
+      !blocker.startsWith('creator_module_content_hash_mismatch') &&
+      !blocker.startsWith('creator_duplicate_module_id')
+    )
+  ) {
     checks.push('creator_content_modules_reference_hashes');
+    checks.push('creator_content_module_hashes_verified');
   }
 
   const unsafeAssetIds = input.assetReferences
@@ -193,6 +242,25 @@ export function evaluatePhase17CreatorContentReadiness(
     }
     if (input.validationReport.can_submit_proposal && input.validationReport.findings.some((finding) => finding.severity === 'error')) {
       blockers.push('creator_validation_report_has_submit_with_errors');
+    }
+    if (input.validationReport.content_hash === computedContentHash) {
+      checks.push('creator_validation_report_content_hash_matches_pack');
+    } else {
+      blockers.push('creator_validation_report_content_hash_mismatch');
+    }
+    if (input.validationReport.asset_package_hash === computedAssetPackageHash) {
+      checks.push('creator_validation_report_asset_hash_matches_manifest');
+    } else {
+      blockers.push('creator_validation_report_asset_hash_mismatch');
+    }
+    if (input.validationReport.validation_report_hash) {
+      if (input.validationReport.validation_report_hash === computedValidationReportHash) {
+        checks.push('creator_validation_report_hash_matches_report');
+      } else {
+        blockers.push('creator_validation_report_hash_mismatch');
+      }
+    } else {
+      warnings.push('creator_validation_report_hash_missing_for_local_fixture');
     }
     if (
       input.validationReport.content_pack_id === contentPack.content_pack_id &&
@@ -221,6 +289,9 @@ export function evaluatePhase17CreatorContentReadiness(
     canonicalActivationAllowed: false,
     computedManifestHash,
     computedAssetManifestHash,
+    computedContentHash,
+    computedAssetPackageHash,
+    computedValidationReportHash,
     unsafeAssetIds,
     settlementAuthority: false,
   };

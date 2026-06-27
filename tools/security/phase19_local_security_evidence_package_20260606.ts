@@ -148,6 +148,14 @@ export interface Phase19LocalSecurityEvidenceRef {
   evidenceMarkers?: string[];
 }
 
+export function computePhase19LocalSecurityEvidenceRefHash(ref: Phase19LocalSecurityEvidenceRef): string {
+  const { contentHash: _contentHash, ...unsignedRef } = ref;
+  return stableHash({
+    schemaVersion: "phase19.local_security_evidence_ref_hash.v1",
+    ...unsignedRef,
+  });
+}
+
 export interface Phase19LocalSecurityEvidenceReport {
   schemaVersion: "phase19.local_security_evidence_package_report.v1";
   authority: "non_canonical_phase19_local_security_evidence_packager";
@@ -155,6 +163,7 @@ export interface Phase19LocalSecurityEvidenceReport {
   settlementAuthority: false;
   releaseApprovalAuthority: false;
   auditAuthority: false;
+  reportHash: string;
   status: "passed" | "blocked" | "failed";
   packagePath?: string;
   packageId?: string;
@@ -268,6 +277,9 @@ export function evaluatePhase19LocalSecurityEvidencePackage(
     }
     if (!ref.path?.trim()) blockers.push(`${prefix}:path_missing`);
     if (!SHA256_PATTERN.test(ref.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else if (ref.contentHash !== computePhase19LocalSecurityEvidenceRefHash(ref)) {
+      blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     const requiredMarkers = PHASE19_REQUIRED_SECURITY_EVIDENCE_MARKERS[ref.category] ?? [];
     if (requiredMarkers.length > 0) {
       const evidenceMarkers = Array.isArray(ref.evidenceMarkers) ? ref.evidenceMarkers : [];
@@ -284,7 +296,7 @@ export function evaluatePhase19LocalSecurityEvidencePackage(
   if (missingExternalBoundaries.length === 0) checks.push("required_external_security_boundaries_disclosed");
   else blockers.push("external_security_boundaries_missing");
 
-  return {
+  return finalizePhase19LocalSecurityEvidenceReport({
     schemaVersion: "phase19.local_security_evidence_package_report.v1",
     authority: "non_canonical_phase19_local_security_evidence_packager",
     canonicalAuthority: false,
@@ -309,7 +321,7 @@ export function evaluatePhase19LocalSecurityEvidencePackage(
     blockers: Array.from(new Set(blockers)),
     warnings,
     checks,
-  };
+  });
 }
 
 export async function runPhase19LocalSecurityEvidencePackageCli(
@@ -338,7 +350,7 @@ export async function runPhase19LocalSecurityEvidencePackageCli(
     }
     return report;
   } catch (error) {
-    const report: Phase19LocalSecurityEvidenceReport = {
+    const report = finalizePhase19LocalSecurityEvidenceReport({
       schemaVersion: "phase19.local_security_evidence_package_report.v1",
       authority: "non_canonical_phase19_local_security_evidence_packager",
       canonicalAuthority: false,
@@ -363,13 +375,30 @@ export async function runPhase19LocalSecurityEvidencePackageCli(
         "local_security_evidence_package_is_not_release_approval",
       ],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 19 local security evidence failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+function finalizePhase19LocalSecurityEvidenceReport(
+  report: Omit<Phase19LocalSecurityEvidenceReport, "reportHash">,
+): Phase19LocalSecurityEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase19LocalSecurityEvidenceReportHash(report),
+  };
+}
+
+export function computePhase19LocalSecurityEvidenceReportHash(
+  report: Phase19LocalSecurityEvidenceReport | Omit<Phase19LocalSecurityEvidenceReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 function normalizeManagedSecretReferences(

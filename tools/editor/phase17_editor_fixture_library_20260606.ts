@@ -93,6 +93,14 @@ export interface Phase17BlockedModuleFixture {
   fixtureHash: string;
 }
 
+type Phase17HashableEditorFixture =
+  | Phase17EditorProjectFixture
+  | Phase17EditorMapFixture
+  | Phase17EditorQuestFixture
+  | Phase17EditorItemFixture
+  | Phase17EditorSurfaceFixture
+  | Phase17BlockedModuleFixture;
+
 export interface Phase17EditorFixtureCaseResult {
   caseId: string;
   passed: boolean;
@@ -122,6 +130,7 @@ export interface Phase17EditorFixtureLibraryReport {
   warnings: string[];
   checks: string[];
   libraryHash?: string;
+  reportHash: string;
   schemaValidation?: Phase17EditorFixtureLibrarySchemaValidationReport;
 }
 
@@ -225,7 +234,7 @@ export function evaluatePhase17EditorFixtureLibrary(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase17EditorFixtureLibraryReport({
     schemaVersion: "phase17.editor_fixture_library_check.v1",
     authority: "non_canonical_editor_fixture_library_validator",
     canonicalAuthority: false,
@@ -248,6 +257,25 @@ export function evaluatePhase17EditorFixtureLibrary(
     checks: [...new Set(checks)],
     schemaValidation: resolvedSchemaValidation,
     libraryHash: stableHash(library),
+  });
+}
+
+export function computePhase17EditorFixtureLibraryReportHash(
+  report:
+    | Phase17EditorFixtureLibraryReport
+    | Omit<Phase17EditorFixtureLibraryReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase17EditorFixtureLibraryReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase17EditorFixtureLibraryReport(
+  report: Omit<Phase17EditorFixtureLibraryReport, "reportHash">,
+): Phase17EditorFixtureLibraryReport {
+  return {
+    ...report,
+    reportHash: computePhase17EditorFixtureLibraryReportHash(report),
   };
 }
 
@@ -277,7 +305,7 @@ export async function runPhase17EditorFixtureLibraryCli(
     if (report.status !== "passed") stderr(`Phase 17 editor fixture library ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase17EditorFixtureLibraryReport = {
+    const report = finalizePhase17EditorFixtureLibraryReport({
       schemaVersion: "phase17.editor_fixture_library_check.v1",
       authority: "non_canonical_editor_fixture_library_validator",
       canonicalAuthority: false,
@@ -303,7 +331,7 @@ export async function runPhase17EditorFixtureLibraryCli(
         errorCount: 1,
         errors: [messageFromError(error)],
       },
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -321,6 +349,7 @@ function evaluateProjectFixture(fixture: Phase17EditorProjectFixture): Phase17Ed
   if (!project.warnings.includes(fixture.expectedWarning)) blockers.push("project_non_canonical_warning_missing");
   else checks.push("project_non_canonical_warning_present");
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) blockers.push("project_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) blockers.push("project_fixture_hash_mismatch");
   return { caseId: fixture.projectId || "project_fixture_missing_id", passed: blockers.length === 0, blockers, checks };
 }
 
@@ -333,6 +362,7 @@ function evaluateMapFixture(fixture: Phase17EditorMapFixture): Phase17EditorFixt
   if (fixture.chunkIds.length === 0) blockers.push("map_missing_chunks");
   if (fixture.encounterAnchors.length === 0) blockers.push("map_missing_encounter_anchors");
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) blockers.push("map_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) blockers.push("map_fixture_hash_mismatch");
   return { caseId: fixture.caseId || "map_fixture_missing_id", passed: blockers.length === 0, blockers, checks };
 }
 
@@ -349,6 +379,7 @@ function evaluateQuestFixture(fixture: Phase17EditorQuestFixture): Phase17Editor
     blockers.push("quest_dialogue_node_shape_invalid");
   }
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) blockers.push("quest_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) blockers.push("quest_fixture_hash_mismatch");
   return { caseId: fixture.caseId || "quest_fixture_missing_id", passed: blockers.length === 0, blockers, checks };
 }
 
@@ -359,6 +390,7 @@ function evaluateItemFixture(fixture: Phase17EditorItemFixture): Phase17EditorFi
   else checks.push("item_balance_shape_expectation_met");
   if (fixture.transferable) blockers.push("item_fixture_must_remain_nontransferable");
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) blockers.push("item_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) blockers.push("item_fixture_hash_mismatch");
   return { caseId: fixture.caseId || "item_fixture_missing_id", passed: blockers.length === 0, blockers, checks };
 }
 
@@ -370,6 +402,7 @@ function evaluateSurfaceFixture(fixture: Phase17EditorSurfaceFixture): Phase17Ed
   if (!fixture.requiredChecks.includes("non_canonical_banner")) blockers.push("surface_non_canonical_banner_missing");
   else checks.push("surface_non_canonical_banner_present");
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) blockers.push("surface_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) blockers.push("surface_fixture_hash_mismatch");
   return { caseId: fixture.surfaceId || "surface_fixture_missing_id", passed: blockers.length === 0, blockers, checks };
 }
 
@@ -379,9 +412,21 @@ function evaluateBlockedModuleFixture(fixture: Phase17BlockedModuleFixture): Pha
   if (fixture.canonicalAuthority) actualBlockers.push("editor_fixture_claims_canonical_authority");
   if (fixture.settlementAuthority) actualBlockers.push("editor_fixture_claims_settlement_authority");
   if (!SHA256_PATTERN.test(fixture.contentHash)) actualBlockers.push("editor_fixture_content_hash_invalid");
+  else if (fixture.contentHash !== computePhase17BlockedModuleContentHash(fixture)) {
+    actualBlockers.push("editor_fixture_content_hash_mismatch");
+  }
   if (!SHA256_PATTERN.test(fixture.fixtureHash)) actualBlockers.push("editor_fixture_hash_invalid");
+  else if (fixture.fixtureHash !== computePhase17EditorFixtureHash(fixture)) actualBlockers.push("editor_fixture_hash_mismatch");
   const missingExpected = fixture.expectedBlockers.filter((blocker) => !actualBlockers.includes(blocker));
   const blockers = missingExpected.map((blocker) => `blocked_module_expected_blocker_missing:${blocker}`);
+  for (const integrityBlocker of [
+    "editor_fixture_content_hash_invalid",
+    "editor_fixture_content_hash_mismatch",
+    "editor_fixture_hash_invalid",
+    "editor_fixture_hash_mismatch",
+  ]) {
+    if (actualBlockers.includes(integrityBlocker)) blockers.push(integrityBlocker);
+  }
   if (actualBlockers.length === 0) blockers.push("blocked_module_did_not_block");
   const checks = missingExpected.length === 0 ? ["blocked_module_expected_blockers_present"] : [];
   return { caseId: fixture.caseId || "blocked_module_missing_id", passed: blockers.length === 0, blockers, checks };
@@ -389,6 +434,24 @@ function evaluateBlockedModuleFixture(fixture: Phase17BlockedModuleFixture): Pha
 
 function stableHash(value: unknown): string {
   return `sha256:${createHash("sha256").update(stableStringify(value)).digest("hex")}`;
+}
+
+export function computePhase17EditorFixtureHash(fixture: Phase17HashableEditorFixture): string {
+  const { fixtureHash: _fixtureHash, ...unsignedFixture } = fixture;
+  return stableHash(unsignedFixture);
+}
+
+export function computePhase17BlockedModuleContentHash(fixture: Phase17BlockedModuleFixture): string {
+  return stableHash({
+    schemaVersion: "phase17.blocked_module_content_ref.v1",
+    caseId: fixture.caseId,
+    moduleType: fixture.moduleType,
+    moduleId: fixture.moduleId,
+    executableScript: fixture.executableScript,
+    canonicalAuthority: fixture.canonicalAuthority,
+    settlementAuthority: fixture.settlementAuthority,
+    expectedBlockers: fixture.expectedBlockers,
+  });
 }
 
 function stableStringify(value: unknown): string {

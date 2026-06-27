@@ -71,6 +71,11 @@ export interface Phase13GovernancePolicyCase {
   caseHash: string;
 }
 
+export function computePhase13GovernancePolicyCaseHash(item: Phase13GovernancePolicyCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase13GovernancePolicyMatrixReport {
   schemaVersion: "phase13.governance_policy_matrix_check.v1";
   authority: "non_canonical_governance_policy_matrix_validator";
@@ -87,6 +92,7 @@ export interface Phase13GovernancePolicyMatrixReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   matrixHash?: string;
 }
 
@@ -145,6 +151,10 @@ export function evaluatePhase13GovernancePolicyMatrix(
     if (!item.caseId?.trim()) blockers.push(`${prefix}:case_id_missing`);
     if (!item.proposalType?.trim()) blockers.push(`${prefix}:proposal_type_missing`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase13GovernancePolicyCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     validatePolicyBounds(item, matrix.policyBounds, prefix, blockers);
     const preview = previewConsensus({
       yes_weight: item.voteWeights?.yesWeight ?? 0,
@@ -178,7 +188,7 @@ export function evaluatePhase13GovernancePolicyMatrix(
   }
   if (consensusPreviewVerified) checks.push("governance_consensus_preview_cases_verified");
 
-  return {
+  return finalizePhase13GovernancePolicyMatrixReport({
     schemaVersion: "phase13.governance_policy_matrix_check.v1",
     authority: "non_canonical_governance_policy_matrix_validator",
     canonicalAuthority: false,
@@ -195,6 +205,23 @@ export function evaluatePhase13GovernancePolicyMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase13GovernancePolicyMatrixReportHash(
+  report: Phase13GovernancePolicyMatrixReport | Omit<Phase13GovernancePolicyMatrixReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase13GovernancePolicyMatrixReport(
+  report: Omit<Phase13GovernancePolicyMatrixReport, "reportHash">,
+): Phase13GovernancePolicyMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase13GovernancePolicyMatrixReportHash(report),
   };
 }
 
@@ -222,7 +249,7 @@ export async function runPhase13GovernancePolicyMatrixCli(
     if (report.status !== "passed") stderr(`Phase 13 governance policy ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase13GovernancePolicyMatrixReport = {
+    const report = finalizePhase13GovernancePolicyMatrixReport({
       schemaVersion: "phase13.governance_policy_matrix_check.v1",
       authority: "non_canonical_governance_policy_matrix_validator",
       canonicalAuthority: false,
@@ -237,7 +264,7 @@ export async function runPhase13GovernancePolicyMatrixCli(
       blockers: [`phase13_governance_policy_matrix_failed:${messageFromError(error)}`],
       warnings: ["governance_policy_matrix_is_local_preview_not_audited_governor_or_timelock"],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

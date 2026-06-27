@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const NON_CANONICAL_AUTHORITY = "non_canonical_indexer_operations_readiness";
 
 export const PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS = [
@@ -27,6 +29,7 @@ export interface Phase08IndexerOperationsReadinessInput {
 export interface Phase08IndexerOperationsReadinessReport {
   schemaVersion: "phase08.indexer.operations_readiness.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: Phase08IndexerOperationsStatus;
   requiredRunbookSections: readonly string[];
   checks: string[];
@@ -54,6 +57,7 @@ export interface Phase08IndexerDeploymentEvidenceInput {
 export interface Phase08IndexerDeploymentEvidenceReport {
   schemaVersion: "phase08.indexer.deployment_evidence.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "ready_for_deployment_rehearsal" | "blocked";
   checks: string[];
   blockers: string[];
@@ -99,7 +103,7 @@ export function evaluatePhase08IndexerOperationsReadiness(
     warnings.push("operations_readiness_is_not_production_approval");
   }
 
-  return {
+  return finalizeOperationsReadinessReport({
     schemaVersion: "phase08.indexer.operations_readiness.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_production_rehearsal" : "blocked",
@@ -107,11 +111,19 @@ export function evaluatePhase08IndexerOperationsReadiness(
     checks,
     blockers,
     warnings,
-  };
+  });
 }
 
 export function isPhase08IndexerOperationsReadinessCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase08IndexerOperationsReadinessReportHash(
+  report: Phase08IndexerOperationsReadinessReport | Omit<Phase08IndexerOperationsReadinessReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase08IndexerOperationsReadinessReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase08IndexerDeploymentEvidence(
@@ -136,7 +148,7 @@ export function evaluatePhase08IndexerDeploymentEvidence(
   pushEvidenceResult(input.clientSyncHashValidationPassed, checks, blockers, "client_sync_hash_validation_passed");
   pushEvidenceResult(input.noPrivateRpcKeysInClientBundles, checks, blockers, "no_private_rpc_keys_in_client_bundles");
 
-  return {
+  return finalizeDeploymentEvidenceReport({
     schemaVersion: "phase08.indexer.deployment_evidence.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "ready_for_deployment_rehearsal" : "blocked",
@@ -144,7 +156,15 @@ export function evaluatePhase08IndexerDeploymentEvidence(
     blockers,
     warnings,
     canonicalAuthority: false,
-  };
+  });
+}
+
+export function computePhase08IndexerDeploymentEvidenceReportHash(
+  report: Phase08IndexerDeploymentEvidenceReport | Omit<Phase08IndexerDeploymentEvidenceReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase08IndexerDeploymentEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 function normalizeMarkdown(markdown: string): string {
@@ -165,4 +185,38 @@ function pushEvidenceResult(
 ): void {
   if (present) checks.push(code);
   else blockers.push(`${code}_missing`);
+}
+
+function finalizeOperationsReadinessReport(
+  report: Omit<Phase08IndexerOperationsReadinessReport, "reportHash">,
+): Phase08IndexerOperationsReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerOperationsReadinessReportHash(report),
+  };
+}
+
+function finalizeDeploymentEvidenceReport(
+  report: Omit<Phase08IndexerDeploymentEvidenceReport, "reportHash">,
+): Phase08IndexerDeploymentEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerDeploymentEvidenceReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex")}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

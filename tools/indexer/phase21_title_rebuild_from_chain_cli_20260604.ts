@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -27,6 +28,7 @@ export interface Phase21TitleRebuildReport {
   schemaVersion: "phase21.title_rebuild_from_chain_report.v1";
   authority: "non_canonical_title_rebuild_operator";
   canonicalAuthority: false;
+  reportHash: string;
   status: "rebuilt" | "blocked";
   chainId: number;
   fromBlock: number;
@@ -103,9 +105,10 @@ export async function runPhase21TitleRebuildFromChainCli(
   const baseReport = buildBaseReport(parsed, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase21TitleRebuildReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 21 title rebuild blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const store = new Phase21TitleEventStore(io.createTitleReader(parsed.rpcUrl!));
@@ -124,13 +127,13 @@ export async function runPhase21TitleRebuildFromChainCli(
   const diff = store.createDiff("phase21-title-rebuild-empty", parsed.chainId!);
 
   if (diff.changedTitles.length === 0 && !parsed.allowEmpty) {
-    const blockedReport: Phase21TitleRebuildReport = {
+    const blockedReport = finalizePhase21TitleRebuildReport({
       ...baseReport,
       batchesProcessed: rebuild.batchesProcessed,
       eventsIngested: rebuild.eventsIngested,
       blockers: ["title_rebuild_diff_empty"],
       warnings: [...baseReport.warnings, ...rebuild.warnings],
-    };
+    });
     await emitReport(io, parsed, blockedReport);
     io.stderr("Phase 21 title rebuild blocked: title_rebuild_diff_empty\n");
     return blockedReport;
@@ -150,7 +153,7 @@ export async function runPhase21TitleRebuildFromChainCli(
     }
   }
 
-  const report: Phase21TitleRebuildReport = {
+  const report = finalizePhase21TitleRebuildReport({
     ...baseReport,
     status: "rebuilt",
     batchesProcessed: rebuild.batchesProcessed,
@@ -159,7 +162,7 @@ export async function runPhase21TitleRebuildFromChainCli(
     titleIds: diff.changedTitles.map((title) => title.titleId),
     statementLabels: writeResult.statementLabels,
     warnings: [...baseReport.warnings, ...rebuild.warnings, ...diff.warnings],
-  };
+  });
   await emitReport(io, parsed, report);
   return report;
 }
@@ -225,7 +228,7 @@ function buildBaseReport(
   parsed: ParsedArgs,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase21TitleRebuildReport {
+): Omit<Phase21TitleRebuildReport, "reportHash"> {
   return {
     schemaVersion: "phase21.title_rebuild_from_chain_report.v1",
     authority: "non_canonical_title_rebuild_operator",
@@ -247,6 +250,37 @@ function buildBaseReport(
     blockers,
     warnings: ["title_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority"],
   };
+}
+
+function finalizePhase21TitleRebuildReport(
+  report: Omit<Phase21TitleRebuildReport, "reportHash">,
+): Phase21TitleRebuildReport {
+  return {
+    ...report,
+    reportHash: computePhase21TitleRebuildReportHash(report),
+  };
+}
+
+export function computePhase21TitleRebuildReportHash(
+  report: Phase21TitleRebuildReport | Omit<Phase21TitleRebuildReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(

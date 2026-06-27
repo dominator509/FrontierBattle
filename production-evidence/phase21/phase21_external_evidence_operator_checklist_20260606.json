@@ -135,15 +135,23 @@
       ],
       "commands": [
         "rtk npm run release:godot-export -- --project apps/godot-client/project --targets android,ios,windows,macos,linux,web --apple-team-id <APPLE_TEAM_ID> --ios-provisioning-profile-uuid <UUID> --ios-code-sign-identity <IDENTITY> --out production-evidence/phase21/<date>/godot-export-signed.json --pretty",
-        "rtk npm run release:manifest-from-godot-export -- --godot-export production-evidence/phase21/<date>/godot-export-signed.json --settlement-package <settlement-package.json> --out production-evidence/phase21/<date>/release-manifest.json --pretty",
-        "rtk npm run release:signed-artifacts-from-manifest -- --manifest production-evidence/phase21/<date>/release-manifest.json --signature-metadata <signature-metadata.json> --canon-package-hash <sha256> --out production-evidence/phase21/<date>/signed-artifact-evidence.json --pretty",
-        "rtk npm run release:verification-bundle -- --signed-artifacts production-evidence/phase21/<date>/signed-artifact-evidence.json --out production-evidence/phase21/<date>/public-verification-bundle.json --pretty"
+        "rtk npm run release:godot-promotion-pipeline -- --godot-export-report production-evidence/phase21/<date>/godot-export-signed.json --godot-web-smoke-out production-evidence/phase21/<date>/godot-web-smoke.json --godot-web-browser-executable <BROWSER_EXECUTABLE> --godot-web-browser-smoke-out production-evidence/phase21/<date>/godot-web-browser-smoke.json --godot-web-browser-matrix-config <BROWSER_MATRIX_CONFIG_JSON> --godot-web-browser-matrix-out production-evidence/phase21/<date>/godot-web-browser-matrix.json --desktop-installer-smoke-out production-evidence/phase21/<date>/desktop-installer-smoke.json --mobile-store-readiness-out production-evidence/phase21/<date>/mobile-store-readiness.json --manifest-trust-out production-evidence/phase21/<date>/manifest-trust.json --settlement-package <settlement-package.json> --security-evidence-package <phase19-local-security-evidence.json> --signature-metadata <signature-metadata.json> --release-id <RELEASE_ID> --version <VERSION> --channel release-candidate --build-ref <GIT_SHA> --chain-id <CHAIN_ID> --settlement-registry <SETTLEMENT_REGISTRY> --title-registry <TITLE_REGISTRY> --signed-target android --signed-target ios --signed-target windows --signed-target macos --signed-target linux --signed-target web --manifest-out production-evidence/phase21/<date>/release-manifest.json --signed-artifact-evidence-out production-evidence/phase21/<date>/signed-artifact-evidence.json --verification-instructions-out production-evidence/phase21/<date>/VERIFY.md --verification-bundle-report-out production-evidence/phase21/<date>/public-verification-bundle.json --godot-web-evidence-report-out production-evidence/phase21/<date>/godot-web-evidence.json --platform-export-evidence-report-out production-evidence/phase21/<date>/godot-platform-evidence.json --platform-promotion-report-out production-evidence/phase21/<date>/platform-promotion.json --out production-evidence/phase21/<date>/promotion-pipeline.json --pretty"
       ],
       "expectedArtifacts": [
         "signed all-target Godot export report",
+        "Godot Web smoke report",
+        "Godot browser smoke report",
+        "Godot browser matrix report",
+        "desktop installer smoke report",
+        "mobile store readiness report",
+        "manifest trust report",
+        "Godot Web evidence bundle",
+        "Godot platform evidence bundle",
         "release manifest",
         "signed artifact evidence",
-        "public verification bundle"
+        "public verification bundle",
+        "platform promotion evidence package",
+        "promotion pipeline report"
       ],
       "blockerBehavior": [
         "block iOS before export when Apple metadata is missing",
@@ -166,10 +174,12 @@
       "commands": [
         "rtk npm run test:external-audit",
         "rtk npm run test:production-evidence",
-        "rtk npm run release:godot-platform-promotion -- --godot-export <godot-export-signed.json> --web-smoke <godot-web-smoke.json> --release-manifest <release-manifest.json> --signed-artifacts <signed-artifact-evidence.json> --verification-bundle <public-verification-bundle.json> --out production-evidence/phase21/<date>/platform-promotion.json --pretty"
+        "rtk npm run evidence:production -- --input production-evidence/phase21/<date>/production-evidence-input.json --out production-evidence/phase21/<date>/production-evidence-report.json --pretty",
+        "rtk npm run release:godot-platform-promotion -- --godot-export-report <godot-export-signed.json> --godot-web-smoke-report <godot-web-smoke.json> --godot-web-browser-smoke-report <godot-web-browser-smoke.json> --platform-export-evidence-report <godot-platform-evidence.json> --release-manifest <release-manifest.json> --signed-artifact-evidence <signed-artifact-evidence.json> --verification-bundle-report <public-verification-bundle.json> --out production-evidence/phase21/<date>/platform-promotion.json --pretty"
       ],
       "expectedArtifacts": [
         "external scan/audit readiness evidence",
+        "Phase 21 production evidence input JSON with explicit booleans",
         "Phase 21 production evidence report",
         "platform promotion evidence package",
         "legal/privacy/security/platform approval artifacts"

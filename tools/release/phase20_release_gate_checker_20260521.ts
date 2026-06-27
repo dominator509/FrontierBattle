@@ -1,4 +1,6 @@
 // Phase 20 scaffold only. Compiled locally, but not production release authority.
+import { createHash } from 'node:crypto';
+
 export type Phase20GateInput = {
   secretScanPassed: boolean;
   phase19RegressionPassed: boolean;
@@ -35,6 +37,7 @@ export type Phase20CiCdEvidenceInput = {
 export type Phase20CiCdEvidenceReport = {
   schemaVersion: 'phase20.cicd_evidence.v1';
   authority: 'non_canonical_cicd_evidence_gate';
+  reportHash: string;
   status: 'passed' | 'blocked';
   checks: string[];
   blockers: string[];
@@ -70,6 +73,14 @@ const REQUIRED_PHASE20_WORKFLOW_TERMS = [
 
 export function isPhase20CiCdEvidenceCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase20CiCdEvidenceReportHash(
+  report: Phase20CiCdEvidenceReport | Omit<Phase20CiCdEvidenceReport, 'reportHash'>,
+): string {
+  const payload = { ...report } as Partial<Phase20CiCdEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase20CiCdEvidence(input: Phase20CiCdEvidenceInput): Phase20CiCdEvidenceReport {
@@ -126,7 +137,7 @@ export function evaluatePhase20CiCdEvidence(input: Phase20CiCdEvidenceInput): Ph
     blockers.push('deployment_approval_missing');
   }
 
-  return {
+  return finalizePhase20CiCdEvidenceReport({
     schemaVersion: 'phase20.cicd_evidence.v1',
     authority: 'non_canonical_cicd_evidence_gate',
     status: blockers.length === 0 ? 'passed' : 'blocked',
@@ -134,7 +145,7 @@ export function evaluatePhase20CiCdEvidence(input: Phase20CiCdEvidenceInput): Ph
     blockers,
     warnings,
     canonicalAuthority: false,
-  };
+  });
 }
 
 export type Phase21ProductionEvidenceInput = {
@@ -153,6 +164,14 @@ export type Phase21ProductionEvidenceInput = {
   signingSecretsManaged: boolean;
   signedArtifactsProduced: boolean;
   platformExportsExecuted: boolean;
+  godotWebEvidenceBundlePresent: boolean;
+  webBrowserMatrixSmokePresent: boolean;
+  desktopInstallerSmokeEvidencePresent: boolean;
+  mobileStoreReadinessEvidencePresent: boolean;
+  manifestTrustEvidencePresent: boolean;
+  platformExportEvidenceBundlePresent: boolean;
+  platformPromotionEvidencePresent: boolean;
+  promotionPipelineEvidencePresent: boolean;
   releaseApprovalsPresent: boolean;
   platformLegalSecurityPrivacyApprovalsPresent: boolean;
 };
@@ -160,6 +179,7 @@ export type Phase21ProductionEvidenceInput = {
 export type Phase21ProductionEvidenceReport = {
   schemaVersion: 'phase21.production_evidence.v1';
   authority: 'non_canonical_production_evidence_gate';
+  reportHash: string;
   status: 'ready_for_release_review' | 'blocked';
   checks: string[];
   blockers: string[];
@@ -183,12 +203,28 @@ const PHASE21_PRODUCTION_EVIDENCE_CODES: Record<keyof Phase21ProductionEvidenceI
   signingSecretsManaged: 'signing_secrets_managed',
   signedArtifactsProduced: 'signed_artifacts_produced',
   platformExportsExecuted: 'platform_exports_executed',
+  godotWebEvidenceBundlePresent: 'godot_web_evidence_bundle_present',
+  webBrowserMatrixSmokePresent: 'web_browser_matrix_smoke_present',
+  desktopInstallerSmokeEvidencePresent: 'desktop_installer_smoke_evidence_present',
+  mobileStoreReadinessEvidencePresent: 'mobile_store_readiness_evidence_present',
+  manifestTrustEvidencePresent: 'manifest_trust_evidence_present',
+  platformExportEvidenceBundlePresent: 'platform_export_evidence_bundle_present',
+  platformPromotionEvidencePresent: 'platform_promotion_evidence_present',
+  promotionPipelineEvidencePresent: 'promotion_pipeline_evidence_present',
   releaseApprovalsPresent: 'release_approvals_present',
   platformLegalSecurityPrivacyApprovalsPresent: 'platform_legal_security_privacy_approvals_present',
 };
 
 export function isPhase21ProductionEvidenceCanonicalAuthority(): false {
   return false;
+}
+
+export function computePhase21ProductionEvidenceReportHash(
+  report: Phase21ProductionEvidenceReport | Omit<Phase21ProductionEvidenceReport, 'reportHash'>,
+): string {
+  const payload = { ...report } as Partial<Phase21ProductionEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
 }
 
 export function evaluatePhase21ProductionEvidenceReadiness(
@@ -206,7 +242,7 @@ export function evaluatePhase21ProductionEvidenceReadiness(
     else blockers.push(`${code}_missing`);
   }
 
-  return {
+  return finalizePhase21ProductionEvidenceReport({
     schemaVersion: 'phase21.production_evidence.v1',
     authority: 'non_canonical_production_evidence_gate',
     status: blockers.length === 0 ? 'ready_for_release_review' : 'blocked',
@@ -214,5 +250,39 @@ export function evaluatePhase21ProductionEvidenceReadiness(
     blockers,
     warnings,
     canonicalAuthority: false,
+  });
+}
+
+function finalizePhase20CiCdEvidenceReport(
+  report: Omit<Phase20CiCdEvidenceReport, 'reportHash'>,
+): Phase20CiCdEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase20CiCdEvidenceReportHash(report),
   };
+}
+
+function finalizePhase21ProductionEvidenceReport(
+  report: Omit<Phase21ProductionEvidenceReport, 'reportHash'>,
+): Phase21ProductionEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase21ProductionEvidenceReportHash(report),
+  };
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash('sha256').update(JSON.stringify(canonicalize(value))).digest('hex')}`;
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
 }

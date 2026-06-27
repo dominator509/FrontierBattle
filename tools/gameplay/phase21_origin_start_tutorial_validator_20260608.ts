@@ -46,6 +46,15 @@ export interface Phase21OriginStartTutorialReport {
   checks: string[];
   packageHash?: string;
   tutorialMatrixHash?: string;
+  reportHash: string;
+}
+
+export function computePhase21OriginStartTutorialReportHash(
+  report: Phase21OriginStartTutorialReport | Omit<Phase21OriginStartTutorialReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21OriginStartTutorialReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase21OriginStartTutorialCaseReport {
@@ -146,7 +155,7 @@ export function evaluatePhase21OriginStartTutorials(
     })),
   });
 
-  return {
+  return finalizePhase21OriginStartTutorialReport({
     schemaVersion: "phase21.origin_start_tutorial_validation.v1",
     authority: "non_canonical_origin_start_tutorial_validator",
     canonicalAuthority: false,
@@ -168,7 +177,7 @@ export function evaluatePhase21OriginStartTutorials(
     checks,
     packageHash: stableHash(canonPackage),
     tutorialMatrixHash: matrixHash,
-  };
+  });
 }
 
 function evaluateTutorial(
@@ -330,7 +339,7 @@ export async function runPhase21OriginStartTutorialValidatorCli(
     return report;
   } catch (error) {
     const message = messageFromError(error);
-    const report: Phase21OriginStartTutorialReport = {
+    const report = finalizePhase21OriginStartTutorialReport({
       schemaVersion: "phase21.origin_start_tutorial_validation.v1",
       authority: "non_canonical_origin_start_tutorial_validator",
       canonicalAuthority: false,
@@ -349,11 +358,20 @@ export async function runPhase21OriginStartTutorialValidatorCli(
       blockers: [`phase21_origin_start_tutorial_validation_failed:${message}`],
       warnings: ["origin_start_tutorial_validation_cannot_apply_rewards_reputation_or_world_state"],
       checks: [],
-    };
+    });
     stderr(`${JSON.stringify(report, null, input.pretty ? 2 : 0)}\n`);
     process.exitCode = 1;
     return report;
   }
+}
+
+function finalizePhase21OriginStartTutorialReport(
+  report: Omit<Phase21OriginStartTutorialReport, "reportHash">,
+): Phase21OriginStartTutorialReport {
+  return {
+    ...report,
+    reportHash: computePhase21OriginStartTutorialReportHash(report),
+  };
 }
 
 function parseArgs(argv: string[]): { packagePath?: string; out?: string; pretty: boolean } {

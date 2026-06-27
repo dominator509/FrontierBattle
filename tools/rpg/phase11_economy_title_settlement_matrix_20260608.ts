@@ -3,6 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
   buildPhase21WorldSettlementHandoff,
+  computePhase21WorldSettlementHandoffHash,
+  isPhase21WorldSettlementHash,
   type Phase21WorldContentKind,
   type Phase21WorldSettlementAction,
   type Phase21WorldSettlementTarget,
@@ -93,6 +95,7 @@ export interface Phase11EconomyTitleSettlementMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase11EconomyTitleSettlementMatrix(text: string): Phase11EconomyTitleSettlementMatrix {
@@ -158,9 +161,12 @@ export function evaluatePhase11EconomyTitleSettlementMatrix(
   if (caseReports.some((report) => report.settlementTargets.includes("land_deed_title_review"))) {
     checks.push("land_claim_title_review_covered");
   }
+  if (caseReports.length > 0 && caseReports.every((report) => report.checks.includes("phase21_world_settlement_handoff_hash_verified"))) {
+    checks.push("economy_title_handoff_hashes_verified");
+  }
 
   const uniqueBlockers = [...new Set([...blockers, ...caseReports.flatMap((report) => report.blockers)])];
-  return {
+  return finalizePhase11EconomyTitleSettlementMatrixReport({
     schemaVersion: "phase11.economy_title_settlement_matrix_check.v1",
     authority: "non_canonical_phase11_economy_title_settlement_validator",
     canonicalAuthority: false,
@@ -176,6 +182,25 @@ export function evaluatePhase11EconomyTitleSettlementMatrix(
     warnings,
     checks: [...new Set(checks)].sort(),
     matrixHash: stableHash({ matrixId: matrix.matrixId, cases: caseReports, warnings }),
+  });
+}
+
+export function computePhase11EconomyTitleSettlementMatrixReportHash(
+  report:
+    | Phase11EconomyTitleSettlementMatrixReport
+    | Omit<Phase11EconomyTitleSettlementMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11EconomyTitleSettlementMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11EconomyTitleSettlementMatrixReport(
+  report: Omit<Phase11EconomyTitleSettlementMatrixReport, "reportHash">,
+): Phase11EconomyTitleSettlementMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase11EconomyTitleSettlementMatrixReportHash(report),
   };
 }
 
@@ -202,7 +227,7 @@ export async function runPhase11EconomyTitleSettlementMatrixCli(
     if (report.status !== "passed") stderr(`Phase 11 economy title settlement ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11EconomyTitleSettlementMatrixReport = {
+    const report = finalizePhase11EconomyTitleSettlementMatrixReport({
       schemaVersion: "phase11.economy_title_settlement_matrix_check.v1",
       authority: "non_canonical_phase11_economy_title_settlement_validator",
       canonicalAuthority: false,
@@ -216,7 +241,7 @@ export async function runPhase11EconomyTitleSettlementMatrixCli(
       blockers: [`phase11_economy_title_settlement_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -249,7 +274,7 @@ function evaluateCase(
   if (!/^-?\d+$/.test(item.balanceDeltaPreview?.amount ?? "")) blockers.push(`${prefix}:balance_delta_amount_invalid`);
   if (item.clientRequestedCanonicalSettlement) blockers.push(`${prefix}:client_requested_canonical_settlement`);
 
-  const handoff = buildPhase21WorldSettlementHandoff({
+  const handoffIntent = {
     action: item.action,
     actorId: "phase11-economy-review-actor",
     zoneId: "phase11-economy-review-zone",
@@ -265,7 +290,8 @@ function evaluateCase(
     economySensitive: item.economySensitive,
     ownershipSensitive: item.ownershipSensitive,
     clientRequestedCanonicalSettlement: item.clientRequestedCanonicalSettlement,
-  });
+  };
+  const handoff = buildPhase21WorldSettlementHandoff(handoffIntent);
   for (const expected of item.expectedSettlementTargets ?? []) {
     if (!handoff.settlementTargets.includes(expected)) blockers.push(`${prefix}:expected_settlement_target_missing:${expected}`);
   }
@@ -274,7 +300,14 @@ function evaluateCase(
   }
   if (!handoff.accepted) blockers.push(`${prefix}:handoff_not_accepted`);
   if (handoff.canonicalAuthority !== false) blockers.push(`${prefix}:handoff_claims_canon_authority`);
-  if (!handoff.handoffHash.startsWith("sha256:")) blockers.push(`${prefix}:handoff_hash_invalid`);
+  const checks = [...handoff.checks];
+  if (!isPhase21WorldSettlementHash(handoff.handoffHash)) {
+    blockers.push(`${prefix}:handoff_hash_invalid`);
+  } else if (handoff.handoffHash !== computePhase21WorldSettlementHandoffHash(handoffIntent, handoff.settlementTargets)) {
+    blockers.push(`${prefix}:handoff_hash_mismatch`);
+  } else {
+    checks.push("phase21_world_settlement_handoff_hash_verified");
+  }
   matrixBlockers.push(...blockers);
   return {
     caseId: item.caseId,
@@ -283,7 +316,7 @@ function evaluateCase(
     settlementTargets: handoff.settlementTargets,
     handoffHash: handoff.handoffHash,
     blockers: [...new Set([...blockers, ...handoff.blockers])].sort(),
-    checks: handoff.checks,
+    checks: [...new Set(checks)].sort(),
   };
 }
 

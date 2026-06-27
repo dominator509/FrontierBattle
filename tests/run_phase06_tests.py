@@ -9,6 +9,7 @@ required = [
     "apps/godot-client/project/project.godot",
     "apps/godot-client/project/scenes/bootstrap.tscn",
     "apps/godot-client/project/src/bootstrap/Main.gd",
+    "apps/godot-client/project/src/canon/CanonClient.gd",
     "apps/godot-client/project/src/cache/LocalVerifiedCache.gd",
     "content/manifests/dev_seed_manifest_phase06.json",
     "content/canon-packages/dev/dev_seed_universe_package.json",
@@ -25,6 +26,7 @@ package_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
 
 assert manifest["canon_status"] == "draft_local"
 assert manifest["package_sha256"] == package_hash
+assert "placeholder" not in package.get("description", "").lower()
 expected_species_ids = {
     "human_terran",
     "grey_alien",
@@ -205,7 +207,27 @@ assert expected_origin_world_ids <= set(convergence.get("origin_discovery_varian
 project = (ROOT / "apps/godot-client/project/project.godot").read_text(encoding="utf-8")
 assert 'run/main_scene="res://scenes/bootstrap.tscn"' in project
 
+canon_client = (ROOT / "apps/godot-client/project/src/canon/CanonClient.gd").read_text(encoding="utf-8")
+canon_manifest_verifier = (ROOT / "apps/godot-client/project/src/canon/CanonManifestVerifier.gd").read_text(encoding="utf-8")
 cache = (ROOT / "apps/godot-client/project/src/cache/LocalVerifiedCache.gd").read_text(encoding="utf-8")
+local_canon_package_flow = (ROOT / "indexer/canon/phase06_local_canon_package_flow_20260525.ts").read_text(encoding="utf-8")
+canon_package_sign_cli = (ROOT / "tools/release/phase21_canon_package_sign_cli_20260531.ts").read_text(encoding="utf-8")
+for source_name, source_text in [
+    ("CanonClient", canon_client),
+    ("LocalVerifiedCache", cache),
+]:
+    assert "_is_sha256_hash" in source_text, f"{source_name} missing strict hash helper"
+    assert "value.length() != 71" in source_text, f"{source_name} missing full sha256 length check"
+    assert "is_lower_hex" in source_text, f"{source_name} missing lowercase hex check"
+    assert "is_upper_hex" not in source_text, f"{source_name} accepts uppercase hex"
+    assert "sha256:a" not in source_text and "sha256:abc" not in source_text, f"{source_name} retains short hash fixture"
+for term in ["_is_sha256_hex", "value.length() != 64", "is_lower_hex"]:
+    assert term in canon_manifest_verifier, f"CanonManifestVerifier missing strict package hash term: {term}"
+assert "expected_hash.to_lower()" not in canon_manifest_verifier, "CanonManifestVerifier still lowercases package hash input"
+assert 'package_sha256: requiredString(value.package_sha256, "package_sha256").toLowerCase()' not in local_canon_package_flow, "Phase 06 local canon package flow still lowercases manifest package_sha256"
+assert "store.putPackage(packagePath, manifest.package_sha256.toLowerCase())" not in local_canon_package_flow, "Phase 06 local canon package flow still lowercases before CAS staging"
+assert "const SHA256_PATTERN = /^[a-f0-9]{64}$/;" in canon_package_sign_cli, "canon package signer must require lowercase package_sha256 evidence"
+assert "package_sha256: requiredString(parsed.package_sha256, \"package_sha256\").toLowerCase()" not in canon_package_sign_cli, "canon package signer still lowercases manifest package_sha256 before signing"
 assert "canonical" in cache.lower()
 assert "false" in cache.lower() or "not" in cache.lower()
 

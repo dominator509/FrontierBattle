@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -23,6 +24,7 @@ export interface Phase21BaseSepoliaDeployReport {
   warnings: string[];
   stdoutRedacted: string;
   stderrRedacted: string;
+  reportHash: string;
 }
 
 export interface Phase21BaseSepoliaDeployCommandPlan {
@@ -75,6 +77,14 @@ const USAGE = [
   "  GUARDIAN_ADDRESS",
 ].join("\n");
 
+export function computePhase21BaseSepoliaDeployReportHash(
+  report: Phase21BaseSepoliaDeployReport | Omit<Phase21BaseSepoliaDeployReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
 export async function runPhase21BaseSepoliaDeployCli(
   args: readonly string[],
   io: Phase21BaseSepoliaDeployIo = nodeIo,
@@ -122,7 +132,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
   if (input.planOnly) blockers.push("deployment_not_executed_plan_only");
 
   if (blockers.length > 0) {
-    return {
+    return finalizePhase21BaseSepoliaDeployReport({
       schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
       authority: "guarded_base_sepolia_deployment_operator",
       canonicalAuthority: false,
@@ -134,7 +144,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
       warnings,
       stdoutRedacted: "",
       stderrRedacted: "",
-    };
+    });
   }
 
   const chainIdCheck = await verifyRpcChainId(input.rpcUrl!, io);
@@ -143,7 +153,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
   }
   checks.push(...chainIdCheck.checks);
   if (chainIdCheck.blocker) {
-    return {
+    return finalizePhase21BaseSepoliaDeployReport({
       schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
       authority: "guarded_base_sepolia_deployment_operator",
       canonicalAuthority: false,
@@ -155,7 +165,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
       warnings,
       stdoutRedacted: "",
       stderrRedacted: "",
-    };
+    });
   }
 
   const env = buildDeployEnv(input);
@@ -170,7 +180,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
       blockers.push(`rpc_chain_id_not_base_sepolia:${unsupportedChain}`);
     }
     blockers.push(`forge_deployment_failed:${execution.exitCode}`);
-    return {
+    return finalizePhase21BaseSepoliaDeployReport({
       schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
       authority: "guarded_base_sepolia_deployment_operator",
       canonicalAuthority: false,
@@ -182,7 +192,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
       warnings,
       stdoutRedacted,
       stderrRedacted,
-    };
+    });
   }
 
   checks.push("forge_base_sepolia_deployment_broadcast_executed");
@@ -216,7 +226,7 @@ export async function buildPhase21BaseSepoliaDeployReport(
     checks.push("deployment_artifact_written");
   }
 
-  return {
+  return finalizePhase21BaseSepoliaDeployReport({
     schemaVersion: "phase21.base_sepolia_deploy_cli.v1",
     authority: "guarded_base_sepolia_deployment_operator",
     canonicalAuthority: false,
@@ -231,6 +241,15 @@ export async function buildPhase21BaseSepoliaDeployReport(
     warnings,
     stdoutRedacted,
     stderrRedacted,
+  });
+}
+
+function finalizePhase21BaseSepoliaDeployReport(
+  report: Omit<Phase21BaseSepoliaDeployReport, "reportHash">,
+): Phase21BaseSepoliaDeployReport {
+  return {
+    ...report,
+    reportHash: computePhase21BaseSepoliaDeployReportHash(report),
   };
 }
 
@@ -442,6 +461,22 @@ function redactUrl(value: string): string {
   } catch {
     return "<redacted-url>";
   }
+}
+
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

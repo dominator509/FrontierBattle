@@ -2,7 +2,7 @@
   "schema_version": "phase12.20260521",
   "proposal_type": "region_expansion",
   "proposal_id": "draft_dev_borderlands_expansion",
-  "creator": "dev_creator_wallet_placeholder",
+  "creator": "dev_creator_wallet_local_phase12_20260521",
   "region_manifest_hash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
   "validation_report_hash": "sha256:95d9607aa76fdbdc76a96a37e2bd925943fe0802e4503f71554a11e98bcfed62",
   "anti_bot_report_hash": "sha256:3dea8066145d9f1c78288a0124fa931f006a563d2113093ab81d5779cb57b920",

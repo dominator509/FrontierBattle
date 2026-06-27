@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { packageProposal, type Phase13PackagedProposal } from "./phase13_proposal_packager_20260521";
@@ -29,6 +30,7 @@ export interface Phase13GovernanceProposalCliReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
 }
 
 interface Phase13GovernanceProposalCliInput {
@@ -67,7 +69,7 @@ export async function runPhase13GovernanceProposalCli(
     const proposal = JSON.parse(proposalText);
     const schemaValidation = validatePhase13ProposalSchema(proposal, schema);
     const packaged = packageProposal(proposal, schema);
-    const report: Phase13GovernanceProposalCliReport = {
+    const report = finalizePhase13GovernanceProposalCliReport({
       schemaVersion: "phase13.governance_proposal_cli.v1",
       authority: "non_canonical_governance_proposal_operator_cli",
       canonicalAuthority: false,
@@ -93,7 +95,7 @@ export async function runPhase13GovernanceProposalCli(
         ...packaged.checks,
         "governance_proposal_cli_preserves_non_canonical_boundary",
       ])),
-    };
+    });
     if (input.packageOutPath && packaged.status === "ready_for_governance_review") {
       await writeText(input.packageOutPath, `${JSON.stringify(packaged, null, input.pretty ? 2 : 0)}\n`);
     }
@@ -103,7 +105,7 @@ export async function runPhase13GovernanceProposalCli(
     }
     return report;
   } catch (error) {
-    const report: Phase13GovernanceProposalCliReport = {
+    const report = finalizePhase13GovernanceProposalCliReport({
       schemaVersion: "phase13.governance_proposal_cli.v1",
       authority: "non_canonical_governance_proposal_operator_cli",
       canonicalAuthority: false,
@@ -116,11 +118,28 @@ export async function runPhase13GovernanceProposalCli(
       blockers: [`governance_proposal_cli_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     await renderReport(report, input, writeText, stdout);
     stderr(`Phase 13 governance proposal failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase13GovernanceProposalCliReportHash(
+  report: Phase13GovernanceProposalCliReport | Omit<Phase13GovernanceProposalCliReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase13GovernanceProposalCliReport(
+  report: Omit<Phase13GovernanceProposalCliReport, "reportHash">,
+): Phase13GovernanceProposalCliReport {
+  return {
+    ...report,
+    reportHash: computePhase13GovernanceProposalCliReportHash(report),
+  };
 }
 
 function buildBlockedReport(
@@ -128,7 +147,7 @@ function buildBlockedReport(
   blockers: string[],
   checks: string[],
 ): Phase13GovernanceProposalCliReport {
-  return {
+  return finalizePhase13GovernanceProposalCliReport({
     schemaVersion: "phase13.governance_proposal_cli.v1",
     authority: "non_canonical_governance_proposal_operator_cli",
     canonicalAuthority: false,
@@ -141,7 +160,7 @@ function buildBlockedReport(
     blockers,
     warnings: ["governance_proposal_cli_is_review_preview_only"],
     checks,
-  };
+  });
 }
 
 async function renderReport(
@@ -186,6 +205,22 @@ function requireValue(argv: string[], index: number, flag: string): string {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(stableJson(value))).digest("hex")}`;
+}
+
+function stableJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => stableJson(item));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, stableJson(entry)]),
+    );
+  }
+  return value;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Phase18TelemetryReport, Phase18TelemetrySeverity } from "../../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import type {
   Phase08VerifiedCanonSyncHttpRequest,
@@ -35,6 +36,15 @@ export interface Phase08IndexerQueryLatencyReport {
   warnings: string[];
   blockers: string[];
   telemetry: Phase18TelemetryReport;
+  reportHash: string;
+}
+
+export function computePhase08IndexerQueryLatencyReportHash(
+  report: Phase08IndexerQueryLatencyReport | Omit<Phase08IndexerQueryLatencyReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08IndexerQueryLatencyReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export class Phase08IndexerQueryLatencyProbe {
@@ -85,7 +95,7 @@ export class Phase08IndexerQueryLatencyProbe {
       blockers,
     });
 
-    return {
+    return finalizePhase08IndexerQueryLatencyReport({
       schemaVersion: "phase08.indexer.query_latency.v1",
       authority: NON_CANONICAL_AUTHORITY,
       status,
@@ -98,12 +108,21 @@ export class Phase08IndexerQueryLatencyProbe {
       warnings,
       blockers,
       telemetry,
-    };
+    });
   }
 
   isCanonicalAuthority(): false {
     return false;
   }
+}
+
+function finalizePhase08IndexerQueryLatencyReport(
+  report: Omit<Phase08IndexerQueryLatencyReport, "reportHash">,
+): Phase08IndexerQueryLatencyReport {
+  return {
+    ...report,
+    reportHash: computePhase08IndexerQueryLatencyReportHash(report),
+  };
 }
 
 function chooseStatus(blockers: readonly string[], warnings: readonly string[]): Phase08IndexerQueryLatencyStatus {
@@ -153,4 +172,20 @@ function assertNonNegativeInteger(value: number, fieldName: string): void {
   if (!Number.isInteger(value) || value < 0) {
     throw new Error(`Phase 08 query latency ${fieldName} must be a non-negative integer`);
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

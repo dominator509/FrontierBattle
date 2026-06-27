@@ -21,10 +21,10 @@
     {
       "projectId": "phase17-local-editor-project",
       "displayName": "Local Editor Fixture Project",
-      "creatorId": "dev_creator_identity_placeholder",
+      "creatorId": "dev_creator_identity_local_phase17_20260521",
       "expectedCanonStatus": "draft",
       "expectedWarning": "LOCAL_OR_DRAFT_CONTENT_HAS_NO_CANONICAL_EFFECT",
-      "fixtureHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "fixtureHash": "sha256:7aa6e548518a4349732bdeceb078ace41c0da3f8647ad2a2e4b12c665fc604d1"
     }
   ],
   "mapDrafts": [
@@ -36,7 +36,7 @@
       "travelWarnings": ["hostile_entry_warning", "lootable_pvp_warning"],
       "encounterAnchors": ["arrival", "first_conflict"],
       "expectedRequiresRiskWarning": true,
-      "fixtureHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "fixtureHash": "sha256:1e42acdd91f1230cbb79b5f203ef4b64911bb2ad7414fd51c450e59aeca420cb"
     },
     {
       "caseId": "safe_social_map_has_no_risk_warning",
@@ -46,7 +46,7 @@
       "travelWarnings": [],
       "encounterAnchors": ["arrival", "mentor"],
       "expectedRequiresRiskWarning": false,
-      "fixtureHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "fixtureHash": "sha256:bfd7fdc7652289ec1197011f82bce803cd6ca0f1ecd6fe2f7918eb650d3b334f"
     }
   ],
   "questDrafts": [
@@ -70,7 +70,7 @@
       ],
       "rewardPolicy": "none",
       "expectedUnsafeRewardAuthority": false,
-      "fixtureHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "fixtureHash": "sha256:b2872412d98cb8f3a3a5644a68e473f28398cbcdc9f4c0e389b54c5f4c29a93f"
     },
     {
       "caseId": "proposal_reward_requires_validation",
@@ -86,7 +86,7 @@
       ],
       "rewardPolicy": "proposal_requires_validation",
       "expectedUnsafeRewardAuthority": false,
-      "fixtureHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "fixtureHash": "sha256:bb7f0a2c7ebfd5e51a6387998ada63696dde75eb830517d5ba139204b069bf52"
     }
   ],
   "itemDrafts": [
@@ -99,7 +99,7 @@
       "drawbacks": ["low_damage", "short_range"],
       "transferable": false,
       "expectedHasBalanceShape": true,
-      "fixtureHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "fixtureHash": "sha256:68bbd25ca54a8d30bceccc3acb1611e1bbfaa0756e0495ea71f4adadce1e5a18"
     },
     {
       "caseId": "balanced_nontransferable_relic",
@@ -110,7 +110,7 @@
       "drawbacks": ["quest_bound", "nontransferable"],
       "transferable": false,
       "expectedHasBalanceShape": true,
-      "fixtureHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      "fixtureHash": "sha256:0aabc99c5cc4909953fd95a05ea6b9522e436bbbbfc38709ad4ec03e718ae925"
     }
   ],
   "editorSurfaceFixtures": [
@@ -118,25 +118,25 @@
       "surfaceId": "map_editor",
       "requiredControls": ["region_id_input", "chunk_list", "safety_tag_picker", "travel_warning_panel", "encounter_anchor_list"],
       "requiredChecks": ["risk_warning_preview", "chunk_hash_preview", "non_canonical_banner"],
-      "fixtureHash": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      "fixtureHash": "sha256:87b69abb619c97729bec95175f799b4e4bd24dcd7e0dbbc41ba9ba74063672f5"
     },
     {
       "surfaceId": "quest_dialogue_editor",
       "requiredControls": ["quest_id_input", "dialogue_graph", "speaker_picker", "localization_key_input", "reward_policy_select"],
       "requiredChecks": ["reward_authority_boundary", "dialogue_node_link_validation", "non_canonical_banner"],
-      "fixtureHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      "fixtureHash": "sha256:7b3b5c146ba6cb4be89d76c8fbe0f0aa8fa460a7e967fde07bb08077bac2b391"
     },
     {
       "surfaceId": "item_editor",
       "requiredControls": ["item_id_input", "rarity_select", "tech_tag_picker", "power_budget_input", "drawback_list"],
       "requiredChecks": ["balance_shape_preview", "transferability_boundary", "non_canonical_banner"],
-      "fixtureHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "fixtureHash": "sha256:334a898a170e9065e9fda24c899aa9dba7939cb08ac7f14192f8aad43764c64c"
     },
     {
       "surfaceId": "proposal_review",
       "requiredControls": ["content_pack_picker", "schema_status", "asset_status", "proposal_preview_button", "blocker_list"],
       "requiredChecks": ["schema_validation_status", "proposal_preview_boundary", "activation_blocker_summary", "non_canonical_banner"],
-      "fixtureHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "fixtureHash": "sha256:fd5effbabb3dd678824a4b6b9f0a711add35d78d8f5362aad90d69c9ce102c53"
     }
   ],
   "blockedModuleFixtures": [
@@ -144,23 +144,23 @@
       "caseId": "script_module_rejected",
       "moduleType": "script",
       "moduleId": "creator_script_attempt",
-      "contentHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "contentHash": "sha256:18987eed5755af9dd66a58208565d4d42a78626b3600f59316fa388916319e5b",
       "executableScript": true,
       "canonicalAuthority": false,
       "settlementAuthority": false,
       "expectedBlockers": ["editor_fixture_executable_script_forbidden"],
-      "fixtureHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      "fixtureHash": "sha256:39da4d21288aeb41568b4be4fab747f01f65a9db21aef9063dda4273fadc2367"
     },
     {
       "caseId": "authority_claim_rejected",
       "moduleType": "quest",
       "moduleId": "creator_authority_attempt",
-      "contentHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "contentHash": "sha256:2593baa31333831e777df753aef0b356dace7abad7efd99a3c3c66e51747810a",
       "executableScript": false,
       "canonicalAuthority": true,
       "settlementAuthority": true,
       "expectedBlockers": ["editor_fixture_claims_canonical_authority", "editor_fixture_claims_settlement_authority"],
-      "fixtureHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      "fixtureHash": "sha256:28db8d3fbf2e25c7cc4ae8fa7ff3304adc6444181ed3a2c96e3c1c5b22ef8a88"
     }
   ]
 }

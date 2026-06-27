@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -12,6 +13,7 @@ export interface Phase21BaseSepoliaPostDeployObservation {
   guardian?: string;
   paused?: boolean;
   settlementOperator?: string;
+  commandFailures?: string[];
 }
 
 export interface Phase21BaseSepoliaPostDeployCommandPlan {
@@ -41,6 +43,7 @@ export interface Phase21BaseSepoliaPostDeployReport {
   failures: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21BaseSepoliaPostDeployIo {
@@ -77,6 +80,14 @@ const USAGE = [
   "Environment fallback:",
   "  BASE_SEPOLIA_RPC_URL or RPC_URL",
 ].join("\n");
+
+export function computePhase21BaseSepoliaPostDeployReportHash(
+  report: Phase21BaseSepoliaPostDeployReport | Omit<Phase21BaseSepoliaPostDeployReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
 
 export async function runPhase21BaseSepoliaPostDeployCheckCli(
   args: readonly string[],
@@ -124,18 +135,22 @@ export async function buildPhase21BaseSepoliaPostDeployReport(
   let observedChainId: number | undefined;
 
   if (blockers.length === 0) {
-    observedChainId = await readChainId(options.exec, options.rpcUrl!);
-    if (observedChainId !== BASE_SEPOLIA_CHAIN_ID) failures.push("base_sepolia_chain_id_mismatch");
-    for (const target of targets) {
-      const observation = await observeTarget(options.exec, options.rpcUrl!, target);
-      observations.push(observation);
-      failures.push(...compareObservation(target, observation));
+    const chainIdResult = await readChainId(options.exec, options.rpcUrl!);
+    observedChainId = chainIdResult.observedChainId;
+    if (chainIdResult.failure) failures.push(chainIdResult.failure);
+    else if (observedChainId !== BASE_SEPOLIA_CHAIN_ID) failures.push("base_sepolia_chain_id_mismatch");
+    if (observedChainId === BASE_SEPOLIA_CHAIN_ID) {
+      for (const target of targets) {
+        const observation = await observeTarget(options.exec, options.rpcUrl!, target);
+        observations.push(observation);
+        failures.push(...compareObservation(target, observation));
+      }
     }
   }
 
   const dedupedFailures = [...new Set(failures)].sort();
   const dedupedBlockers = [...new Set(blockers)].sort();
-  return {
+  const report: Omit<Phase21BaseSepoliaPostDeployReport, "reportHash"> = {
     schemaVersion: "phase21.base_sepolia_post_deploy_check.v1",
     authority: "non_canonical_chain_post_deploy_observation",
     canonicalAuthority: false,
@@ -163,6 +178,10 @@ export async function buildPhase21BaseSepoliaPostDeployReport(
     failures: dedupedFailures,
     blockers: dedupedBlockers,
     warnings: ["post_deploy_check_is_not_source_verification_audit_or_finality_evidence"],
+  };
+  return {
+    ...report,
+    reportHash: computePhase21BaseSepoliaPostDeployReportHash(report),
   };
 }
 
@@ -240,11 +259,16 @@ function buildCommandPlan(
   return plans;
 }
 
-async function readChainId(exec: Phase21BaseSepoliaPostDeployIo["exec"], rpcUrl: string): Promise<number> {
-  const { stdout } = await exec("cast", ["chain-id", "--rpc-url", rpcUrl]);
+async function readChainId(
+  exec: Phase21BaseSepoliaPostDeployIo["exec"],
+  rpcUrl: string,
+): Promise<{ observedChainId?: number; failure?: string }> {
+  const result = await safeCast(exec, "chain_id", ["chain-id", "--rpc-url", rpcUrl]);
+  if (result.failure) return { failure: result.failure };
+  const { stdout } = result;
   const parsed = Number(stdout.trim());
-  if (!Number.isSafeInteger(parsed)) return 0;
-  return parsed;
+  if (!Number.isSafeInteger(parsed)) return { failure: "chain_id:cast_output_unparseable" };
+  return { observedChainId: parsed };
 }
 
 async function observeTarget(
@@ -253,14 +277,35 @@ async function observeTarget(
   target: ContractCheckTarget,
 ): Promise<Phase21BaseSepoliaPostDeployObservation> {
   const [code, governance, guardian, paused, settlementOperator] = await Promise.all([
-    exec("cast", ["code", target.address, "--rpc-url", rpcUrl]),
-    exec("cast", ["call", target.address, "governance()(address)", "--rpc-url", rpcUrl]),
-    exec("cast", ["call", target.address, "guardian()(address)", "--rpc-url", rpcUrl]),
-    exec("cast", ["call", target.address, "paused()(bool)", "--rpc-url", rpcUrl]),
+    safeCast(exec, `${target.contractName}:code`, ["code", target.address, "--rpc-url", rpcUrl]),
+    safeCast(exec, `${target.contractName}:governance`, [
+      "call",
+      target.address,
+      "governance()(address)",
+      "--rpc-url",
+      rpcUrl,
+    ]),
+    safeCast(exec, `${target.contractName}:guardian`, [
+      "call",
+      target.address,
+      "guardian()(address)",
+      "--rpc-url",
+      rpcUrl,
+    ]),
+    safeCast(exec, `${target.contractName}:paused`, ["call", target.address, "paused()(bool)", "--rpc-url", rpcUrl]),
     target.expectedSettlementOperator
-      ? exec("cast", ["call", target.address, "settlementOperator()(address)", "--rpc-url", rpcUrl])
-      : Promise.resolve({ stdout: "", stderr: "" }),
+      ? safeCast(exec, `${target.contractName}:settlement_operator`, [
+          "call",
+          target.address,
+          "settlementOperator()(address)",
+          "--rpc-url",
+          rpcUrl,
+        ])
+      : Promise.resolve({ stdout: "", stderr: "", failure: undefined }),
   ]);
+  const commandFailures = [code, governance, guardian, paused, settlementOperator]
+    .map((result) => result.failure)
+    .filter((failure): failure is string => Boolean(failure));
   return {
     contractName: target.contractName,
     address: target.address,
@@ -269,6 +314,7 @@ async function observeTarget(
     guardian: parseAbiAddress(guardian.stdout),
     paused: parseAbiBool(paused.stdout),
     settlementOperator: target.expectedSettlementOperator ? parseAbiAddress(settlementOperator.stdout) : undefined,
+    commandFailures: commandFailures.length > 0 ? commandFailures : undefined,
   };
 }
 
@@ -277,6 +323,7 @@ function compareObservation(
   observation: Phase21BaseSepoliaPostDeployObservation,
 ): string[] {
   const failures: string[] = [];
+  failures.push(...(observation.commandFailures ?? []));
   if (!observation.codePresent) failures.push(`${target.contractName}:bytecode_missing`);
   if (observation.governance !== target.expectedGovernance) failures.push(`${target.contractName}:governance_mismatch`);
   if (observation.guardian !== target.expectedGuardian) failures.push(`${target.contractName}:guardian_mismatch`);
@@ -288,6 +335,34 @@ function compareObservation(
     failures.push(`${target.contractName}:settlement_operator_mismatch`);
   }
   return failures;
+}
+
+async function safeCast(
+  exec: Phase21BaseSepoliaPostDeployIo["exec"],
+  label: string,
+  args: readonly string[],
+): Promise<{ stdout: string; stderr: string; failure?: string }> {
+  try {
+    return await exec("cast", args);
+  } catch (error) {
+    return {
+      stdout: "",
+      stderr: "",
+      failure: `${label}:cast_failed:${sanitizeFailureReason(error)}`,
+    };
+  }
+}
+
+function sanitizeFailureReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return (
+    message
+      .toLowerCase()
+      .replace(/https?:\/\/\S+/g, "<redacted-url>")
+      .replace(/[^a-z0-9:_-]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 96) || "unknown"
+  );
 }
 
 function validateArtifact(artifact: Phase21BaseSepoliaDeploymentArtifact): string[] {
@@ -375,6 +450,22 @@ async function readJsonFile<T>(io: Phase21BaseSepoliaPostDeployIo, path: string,
 
 function snakeCase(value: string): string {
   return value.replace(/[A-Z]/g, (match) => `_${match.toLowerCase()}`);
+}
+
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

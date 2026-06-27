@@ -67,7 +67,7 @@
         "validator_review_for_rewards",
         "settlement_required_before_official_reward"
       ],
-      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "caseHash": "sha256:dc698dabaa5493fd90a25a7bc6525073502216b5dbe8328f0c1e0aefcdf6cfb7"
     },
     {
       "caseId": "grey_psion_status_budget",
@@ -110,7 +110,7 @@
         "validator_review_for_rewards",
         "settlement_required_before_official_reward"
       ],
-      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "caseHash": "sha256:da6d132e0299b8f1f378792bb28f9af1d01df0d4302e3c4b2168c1748512739f"
     },
     {
       "caseId": "dwarf_guardian_armor_budget",
@@ -153,7 +153,7 @@
         "validator_review_for_rewards",
         "settlement_required_before_official_reward"
       ],
-      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "caseHash": "sha256:54df8ad5c8c7d71471fdfc94f8fb16d210322ecf7aafa29f12ca59fe7e2a51ce"
     },
     {
       "caseId": "reptilian_raider_melee_budget",
@@ -196,7 +196,7 @@
         "validator_review_for_rewards",
         "settlement_required_before_official_reward"
       ],
-      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "caseHash": "sha256:13bc654359999a5ad0f173d81204f5a67f024dbf2b120ccfb8c5f5ed6e046139"
     },
     {
       "caseId": "android_tactician_nonlethal_budget",
@@ -239,7 +239,7 @@
         "validator_review_for_rewards",
         "settlement_required_before_official_reward"
       ],
-      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "caseHash": "sha256:9cc2e6338de3c3d876fb0a82e3a63e6df5d53530ba4ec9f1bcf85f3a379a07a5"
     }
   ]
 }

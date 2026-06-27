@@ -61,6 +61,11 @@ export interface Phase10EncounterArchetypeCase {
   caseHash: string;
 }
 
+export function computePhase10EncounterArchetypeCaseHash(item: Phase10EncounterArchetypeCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase10EncounterArchetypeMatrixReport {
   schemaVersion: "phase10.encounter_archetype_matrix_check.v1";
   authority: "non_canonical_phase10_encounter_archetype_validator";
@@ -78,6 +83,7 @@ export interface Phase10EncounterArchetypeMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase10EncounterArchetypeMatrix(text: string): Phase10EncounterArchetypeMatrix {
@@ -192,11 +198,15 @@ export function evaluatePhase10EncounterArchetypeMatrix(
       blockers.push(`${prefix}:validator_reward_flag_missing`);
     }
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else if (matrix.validationPolicy?.requiresDeterministicHashes === true) {
+      const expectedCaseHash = computePhase10EncounterArchetypeCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
   }
 
   if (cases.length > PHASE10_REQUIRED_ARCHETYPES.length) warnings.push("matrix_contains_extra_phase10_cases");
 
-  return {
+  return finalizePhase10EncounterArchetypeMatrixReport({
     schemaVersion: "phase10.encounter_archetype_matrix_check.v1",
     authority: "non_canonical_phase10_encounter_archetype_validator",
     canonicalAuthority: false,
@@ -213,6 +223,25 @@ export function evaluatePhase10EncounterArchetypeMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase10EncounterArchetypeMatrixReportHash(
+  report:
+    | Phase10EncounterArchetypeMatrixReport
+    | Omit<Phase10EncounterArchetypeMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase10EncounterArchetypeMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase10EncounterArchetypeMatrixReport(
+  report: Omit<Phase10EncounterArchetypeMatrixReport, "reportHash">,
+): Phase10EncounterArchetypeMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase10EncounterArchetypeMatrixReportHash(report),
   };
 }
 
@@ -242,7 +271,7 @@ export async function runPhase10EncounterArchetypeMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase10EncounterArchetypeMatrixReport = {
+    const report = finalizePhase10EncounterArchetypeMatrixReport({
       schemaVersion: "phase10.encounter_archetype_matrix_check.v1",
       authority: "non_canonical_phase10_encounter_archetype_validator",
       canonicalAuthority: false,
@@ -256,7 +285,7 @@ export async function runPhase10EncounterArchetypeMatrixCli(
       blockers: [`phase10_encounter_archetype_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

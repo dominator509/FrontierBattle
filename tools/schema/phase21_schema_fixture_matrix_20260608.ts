@@ -147,7 +147,16 @@ export interface Phase21SchemaFixtureMatrixReport {
   checks: string[];
   cases: Phase21SchemaFixtureCaseReport[];
   matrixHash?: string;
+  reportHash: string;
   externalEvidenceRequired: string[];
+}
+
+export function computePhase21SchemaFixtureMatrixReportHash(
+  report: Phase21SchemaFixtureMatrixReport | Omit<Phase21SchemaFixtureMatrixReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21SchemaFixtureMatrixReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export async function buildPhase21SchemaFixtureMatrixReport(
@@ -212,9 +221,18 @@ export async function buildPhase21SchemaFixtureMatrixReport(
     ],
   };
 
-  return {
+  return finalizePhase21SchemaFixtureMatrixReport({
     ...reportWithoutHash,
     matrixHash: stableHash(reportWithoutHash),
+  });
+}
+
+function finalizePhase21SchemaFixtureMatrixReport(
+  report: Omit<Phase21SchemaFixtureMatrixReport, "reportHash">,
+): Phase21SchemaFixtureMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase21SchemaFixtureMatrixReportHash(report),
   };
 }
 

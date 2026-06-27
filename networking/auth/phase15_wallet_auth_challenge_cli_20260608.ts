@@ -74,6 +74,7 @@ export interface Phase15WalletAuthChallengeCaseReport {
 export interface Phase15WalletAuthChallengeReport {
   schemaVersion: "phase15.wallet_auth_challenge_report.v1";
   authority: "non_canonical_wallet_auth_challenge_rehearsal";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   productionAuthAuthority: false;
@@ -91,7 +92,11 @@ export interface Phase15WalletAuthChallengeReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
-  reportHash?: string;
+}
+
+export function computePhase15WalletAuthChallengeReportHash(report: Phase15WalletAuthChallengeReport): string {
+  const { reportHash: _ignored, ...payload } = report;
+  return stableHash(payload);
 }
 
 export type Phase15WalletSignatureVerifier = (
@@ -195,9 +200,10 @@ export async function evaluatePhase15WalletAuthChallengeMatrix(
   if (cases.some((entry) => entry.reasonCodes.includes("wallet_challenge_expired"))) checks.push("wallet_challenge_expiration_path_covered");
   if (cases.some((entry) => entry.reasonCodes.includes("client_authority_claimed"))) checks.push("client_authority_rejection_path_covered");
 
-  const reportBase: Omit<Phase15WalletAuthChallengeReport, "reportHash"> = {
+  return finalizePhase15WalletAuthChallengeReport({
     schemaVersion: "phase15.wallet_auth_challenge_report.v1",
     authority: "non_canonical_wallet_auth_challenge_rehearsal",
+    reportHash: "",
     canonicalAuthority: false,
     settlementAuthority: false,
     productionAuthAuthority: false,
@@ -215,12 +221,7 @@ export async function evaluatePhase15WalletAuthChallengeMatrix(
     warnings,
     checks: Array.from(new Set(checks)).sort(),
     matrixHash: stableHash(matrix),
-  };
-
-  return {
-    ...reportBase,
-    reportHash: stableHash(reportBase),
-  };
+  });
 }
 
 export async function runPhase15WalletAuthChallengeCli(
@@ -249,9 +250,10 @@ export async function runPhase15WalletAuthChallengeCli(
     if (report.status !== "passed") stderr(`Phase 15 wallet auth challenge ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase15WalletAuthChallengeReport = {
+    const report = finalizePhase15WalletAuthChallengeReport({
       schemaVersion: "phase15.wallet_auth_challenge_report.v1",
       authority: "non_canonical_wallet_auth_challenge_rehearsal",
+      reportHash: "",
       canonicalAuthority: false,
       settlementAuthority: false,
       productionAuthAuthority: false,
@@ -267,13 +269,22 @@ export async function runPhase15WalletAuthChallengeCli(
       blockers: [`phase15_wallet_auth_challenge_failed:${messageFromError(error)}`],
       warnings: ["wallet_auth_challenge_is_local_rehearsal_not_production_identity_provider"],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 15 wallet auth challenge failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+function finalizePhase15WalletAuthChallengeReport(
+  report: Phase15WalletAuthChallengeReport,
+): Phase15WalletAuthChallengeReport {
+  return {
+    ...report,
+    reportHash: computePhase15WalletAuthChallengeReportHash(report),
+  };
 }
 
 async function verifyWalletSignatureWithCast(challenge: Pick<Phase15WalletAuthChallenge, "walletAddress" | "message" | "signature">): Promise<boolean> {

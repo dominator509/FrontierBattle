@@ -49,7 +49,7 @@
         "on_chain_activation_required"
       ],
       "appealOrRevisionPath": "continue_to_governance_review_after_external_moderation",
-      "caseHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      "caseHash": "sha256:43774338f8ba5a29d651b939832b0f2b9deab6b6e9690cd3a69d11a53c587063"
     },
     {
       "caseId": "duplicate_region_content_blocked",
@@ -74,7 +74,7 @@
         "revision_or_supersession_metadata_required"
       ],
       "appealOrRevisionPath": "submit_supersession_metadata_or_unique_content_id",
-      "caseHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      "caseHash": "sha256:3375d6fe8bef69461832ccb69f73a8085b249ee48dc6b234ee48f7d9fabbb1e1"
     },
     {
       "caseId": "protected_visual_asset_blocked",
@@ -98,7 +98,7 @@
         "licensed_or_original_asset_evidence_required"
       ],
       "appealOrRevisionPath": "replace_with_original_asset_or_attach_license_evidence",
-      "caseHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      "caseHash": "sha256:728f9bb82b2b69a199d6e614f28bf3b8a59ad0f580002fb439963035fe68d27a"
     },
     {
       "caseId": "creator_script_payload_rejected",
@@ -123,7 +123,7 @@
         "future_sandbox_design_required_before_scripts"
       ],
       "appealOrRevisionPath": "remove_executable_script_and_resubmit_data_only_pack",
-      "caseHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      "caseHash": "sha256:1329063a6c1414501615a0b9c470c67ca4701a219faa9adfc716bfae6696c180"
     },
     {
       "caseId": "authority_claim_rejected",
@@ -148,7 +148,7 @@
         "governance_timelock_activation_required"
       ],
       "appealOrRevisionPath": "remove_authority_claims_and_resubmit_preview_only",
-      "caseHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "caseHash": "sha256:983cf865ed7f68e697878ec2566ce04634380905aa40d8de391971c3de0c4b8e"
     },
     {
       "caseId": "unsafe_content_rating_blocked",
@@ -173,7 +173,7 @@
         "revision_or_appeal_required"
       ],
       "appealOrRevisionPath": "revise_content_or_submit_external_moderation_appeal",
-      "caseHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      "caseHash": "sha256:5d9222525e933dc72c3814f3aa5ed3d57132cc986d781704d8f0af97c691ab4e"
     }
   ]
 }

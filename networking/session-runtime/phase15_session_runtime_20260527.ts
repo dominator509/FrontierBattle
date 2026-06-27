@@ -101,6 +101,8 @@ interface ParticipantRuntimeState {
   disconnectedAtMs?: number;
 }
 
+const PHASE15_SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
 export class Phase15SessionRuntime {
   private readonly participants = new Map<string, ParticipantRuntimeState>();
   private readonly commands: Phase15RuntimeCommand[] = [];
@@ -121,7 +123,7 @@ export class Phase15SessionRuntime {
       return { accepted: false, reason: "signature_placeholder_rejected" };
     }
     if (!this.hasValidSignatureMetadata(command)) return { accepted: false, reason: "bad_command_signature_metadata" };
-    if (!command.previous_hash.startsWith("sha256:")) return { accepted: false, reason: "bad_previous_hash" };
+    if (!PHASE15_SHA256_PATTERN.test(command.previous_hash)) return { accepted: false, reason: "bad_previous_hash" };
     if (!this.hasRequiredRiskConfirmations(command)) return { accepted: false, reason: "missing_risk_confirmation" };
     if (!participant.connected && !this.isWithinReconnectGrace(participant, nowMs)) {
       return { accepted: false, reason: "participant_disconnect_grace_expired" };

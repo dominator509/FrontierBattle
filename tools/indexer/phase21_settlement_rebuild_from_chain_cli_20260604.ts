@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -20,6 +21,7 @@ export interface Phase21SettlementRebuildReport {
   schemaVersion: "phase21.settlement_rebuild_from_chain_report.v1";
   authority: "non_canonical_settlement_rebuild_operator";
   canonicalAuthority: false;
+  reportHash: string;
   status: "rebuilt" | "blocked";
   chainId: number;
   fromBlock: number;
@@ -90,9 +92,10 @@ export async function runPhase21SettlementRebuildFromChainCli(
   const baseReport = buildBaseReport(parsed, database, blockers);
 
   if (blockers.length > 0) {
-    await emitReport(io, parsed, baseReport);
+    const blockedReport = finalizePhase21SettlementRebuildReport(baseReport);
+    await emitReport(io, parsed, blockedReport);
     io.stderr(`Phase 21 settlement rebuild blocked: ${blockers.join(", ")}\n`);
-    return baseReport;
+    return blockedReport;
   }
 
   const store = new Phase21SettlementEventStore();
@@ -111,13 +114,13 @@ export async function runPhase21SettlementRebuildFromChainCli(
   const diff = store.createDiff("phase21-settlement-rebuild-empty", parsed.chainId!);
 
   if (diff.changedSettlements.length + diff.changedBalances.length === 0 && !parsed.allowEmpty) {
-    const blockedReport: Phase21SettlementRebuildReport = {
+    const blockedReport = finalizePhase21SettlementRebuildReport({
       ...baseReport,
       batchesProcessed: rebuild.batchesProcessed,
       eventsIngested: rebuild.eventsIngested,
       blockers: ["settlement_rebuild_diff_empty"],
       warnings: [...baseReport.warnings, ...rebuild.warnings],
-    };
+    });
     await emitReport(io, parsed, blockedReport);
     io.stderr("Phase 21 settlement rebuild blocked: settlement_rebuild_diff_empty\n");
     return blockedReport;
@@ -138,7 +141,7 @@ export async function runPhase21SettlementRebuildFromChainCli(
     }
   }
 
-  const report: Phase21SettlementRebuildReport = {
+  const report = finalizePhase21SettlementRebuildReport({
     ...baseReport,
     status: "rebuilt",
     batchesProcessed: rebuild.batchesProcessed,
@@ -149,7 +152,7 @@ export async function runPhase21SettlementRebuildFromChainCli(
     economyBalanceKeys: diff.changedBalances.map((balance) => `${balance.account}:${balance.assetId}`),
     statementLabels: writeResult.statementLabels,
     warnings: [...baseReport.warnings, ...rebuild.warnings, ...diff.warnings],
-  };
+  });
   await emitReport(io, parsed, report);
   return report;
 }
@@ -215,7 +218,7 @@ function buildBaseReport(
   parsed: ParsedArgs,
   database: ReturnType<typeof resolveDatabaseUrl>,
   blockers: readonly string[],
-): Phase21SettlementRebuildReport {
+): Omit<Phase21SettlementRebuildReport, "reportHash"> {
   return {
     schemaVersion: "phase21.settlement_rebuild_from_chain_report.v1",
     authority: "non_canonical_settlement_rebuild_operator",
@@ -239,6 +242,37 @@ function buildBaseReport(
     blockers,
     warnings: ["settlement_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority"],
   };
+}
+
+function finalizePhase21SettlementRebuildReport(
+  report: Omit<Phase21SettlementRebuildReport, "reportHash">,
+): Phase21SettlementRebuildReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementRebuildReportHash(report),
+  };
+}
+
+export function computePhase21SettlementRebuildReportHash(
+  report: Phase21SettlementRebuildReport | Omit<Phase21SettlementRebuildReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 async function emitReport(

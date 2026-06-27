@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -29,6 +30,15 @@ export interface Phase21IndexerDatabaseDryRunReport {
   blockers: string[];
   statementLabels: string[];
   warnings: string[];
+  reportHash: string;
+}
+
+export function computePhase21IndexerDatabaseDryRunReportHash(
+  report: Phase21IndexerDatabaseDryRunReport | Omit<Phase21IndexerDatabaseDryRunReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21IndexerDatabaseDryRunReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase21IndexerDatabaseDryRunIo {
@@ -144,7 +154,7 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
     ...phase21.blockers.map((blocker) => `phase21:${blocker}`),
   ].sort();
 
-  return {
+  return finalizePhase21IndexerDatabaseDryRunReport({
     schemaVersion: "phase21.indexer_database_dry_run.v1",
     authority: "non_canonical_indexer_database_dry_run",
     canonicalAuthority: false,
@@ -164,6 +174,15 @@ export async function buildPhase21IndexerDatabaseDryRunReport(input: {
     blockers,
     statementLabels: [...phase08.statementLabels, ...phase21.statementLabels],
     warnings: ["database_dry_run_is_not_production_deployment_or_backup_restore_evidence"],
+  });
+}
+
+function finalizePhase21IndexerDatabaseDryRunReport(
+  report: Omit<Phase21IndexerDatabaseDryRunReport, "reportHash">,
+): Phase21IndexerDatabaseDryRunReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerDatabaseDryRunReportHash(report),
   };
 }
 
@@ -371,4 +390,20 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       process.exitCode = error instanceof CliUsageError ? 2 : 1;
     },
   );
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

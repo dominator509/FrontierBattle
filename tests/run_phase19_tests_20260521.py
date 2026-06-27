@@ -138,6 +138,10 @@ for term in [
     'visual_surface_telemetry',
     'host_abuse_reputation_rehearsal',
     'repo_schema_fixture_matrix',
+    'computePhase19LocalSecurityEvidenceRefHash',
+    'reportHash: string',
+    'computePhase19LocalSecurityEvidenceReportHash',
+    'content_hash_mismatch',
     'redactSecretScanReport',
 ]:
     assert term in security_evidence_tool, f'Missing local security evidence tool term: {term}'

@@ -32,6 +32,7 @@ required = [
     f'ops/deployment/phase20_backup_restore_runbook_{DATE}.md',
     f'tools/release/phase20_release_manifest_builder_{DATE}.ts',
     f'tools/release/phase20_release_gate_checker_{DATE}.ts',
+    'tools/production-evidence/phase21_production_evidence_cli_20260620.ts',
     'tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608.ts',
     'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts',
     f'.github/workflows/phase20_ci_plan_{DATE}.yml',
@@ -105,6 +106,36 @@ assert 'evidence only' in manifest['authority_boundary'].lower()
 gate_checker = (ROOT / f'tools/release/phase20_release_gate_checker_{DATE}.ts').read_text()
 for blocker in ['secret_scan_failed', 'phase19_regression_failed', 'phase20_packaging_failed', 'security_gate_failed', 'privacy_gate_failed', 'missing_signed_release_manifest', 'critical_findings_open']:
     assert blocker in gate_checker, f'Missing release gate blocker: {blocker}'
+for term in [
+    'reportHash',
+    'computePhase20CiCdEvidenceReportHash',
+    'computePhase21ProductionEvidenceReportHash',
+    'cicd_evidence_gate_is_not_release_approval',
+    'production_evidence_gate_is_not_release_approval',
+    'godot_web_evidence_bundle_present',
+    'web_browser_matrix_smoke_present',
+    'desktop_installer_smoke_evidence_present',
+    'mobile_store_readiness_evidence_present',
+    'manifest_trust_evidence_present',
+    'platform_export_evidence_bundle_present',
+    'platform_promotion_evidence_present',
+    'promotion_pipeline_evidence_present',
+]:
+    assert term in gate_checker, f'Missing release evidence self-hash term: {term}'
+production_evidence_tool = (ROOT / 'tools/production-evidence/phase21_production_evidence_cli_20260620.ts').read_text()
+for term in [
+    'runPhase21ProductionEvidenceCli',
+    'evaluatePhase21ProductionEvidenceReadiness',
+    'Phase21ProductionEvidenceInput',
+    '--manifest-trust-evidence-present',
+    '--platform-export-evidence-bundle-present',
+    '--platform-promotion-evidence-present',
+    '--promotion-pipeline-evidence-present',
+    'PHASE21_PLATFORM_LEGAL_SECURITY_PRIVACY_APPROVALS_PRESENT',
+    'ready_for_release_review',
+    'non-canonical Phase 21 production evidence report',
+]:
+    assert term in production_evidence_tool, f'Missing production evidence CLI term: {term}'
 manifest_builder = (ROOT / f'tools/release/phase20_release_manifest_builder_{DATE}.ts').read_text()
 for field in ['releaseId', 'packageHashes', 'schemaVersions', 'contractAddresses', 'signature']:
     assert field in manifest_builder, f'Missing release manifest field: {field}'
@@ -117,12 +148,31 @@ for term in [
     'godot_web_smoke_probe_hash_bound',
     'godot_web_smoke_coop_header_missing',
     'godot_web_browser_smoke_report_passed',
+    'godot_web_browser_matrix_report_passed',
+    'godot_web_browser_matrix_report_hash_verified',
+    'browserMatrixSmokeHash',
     'browserSmokePageHash',
+    'reportHash',
+    'computePhase21GodotWebExportEvidenceBundleReportHash',
     'local_browser_smoke_is_not_real_device_matrix_or_platform_approval',
     'signed_or_notarized_web_release_artifact',
     'releaseApprovalAuthority: false',
 ]:
     assert term in web_export_evidence, f'Missing Web export evidence term: {term}'
+
+web_browser_matrix = (ROOT / 'tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620.ts').read_text()
+for term in [
+    'phase21.godot_web_browser_matrix_smoke.v1',
+    'non_canonical_godot_web_browser_matrix_smoke',
+    'LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL',
+    'browser_matrix_two_browser_families_covered',
+    'browser_profile_report_hash_verified',
+    'real_device_browser_matrix_smoke',
+    'godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab',
+    'releaseApprovalAuthority: false',
+    'computePhase21GodotWebBrowserMatrixSmokeReportHash',
+]:
+    assert term in web_browser_matrix, f'Missing Web browser matrix smoke term: {term}'
 
 platform_export_evidence = (ROOT / 'tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608.ts').read_text()
 for term in [
@@ -131,6 +181,13 @@ for term in [
     'ready_for_unsigned_platform_export_review',
     'godot_platform_export_artifact_bound',
     'godot_web_evidence_report_ready',
+    'computePhase21GodotPlatformExportEvidenceBundleReportHash',
+    'godot_web_evidence_report_hash_mismatch',
+    'godot_web_evidence_report_hash_verified',
+    'godot_web_browser_matrix_smoke_hash_bound',
+    'godot_web_browser_matrix_report_hash_verified',
+    'godot_web_browser_matrix_summary_bound',
+    'webBrowserMatrixSmokeHash',
     'externalPlatformReviewBlockers',
     'real_device_browser_matrix_smoke',
     'releaseApprovalAuthority: false',

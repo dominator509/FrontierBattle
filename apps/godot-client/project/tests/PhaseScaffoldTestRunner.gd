@@ -249,6 +249,11 @@ func _test_phase10_expanded_encounter_fixture_scene() -> void:
 	_expect(not unsafe_loaded.get("ok", true), "phase10 encounter loader rejects unsafe fixture")
 	_expect(unsafe_loaded.get("errors", []).has("fixture_claims_canonical_authority"), "phase10 encounter loader rejects canonical fixture claim")
 	_expect(unsafe_loaded.get("errors", []).has("duplicate_unit_id:alpha_scout"), "phase10 encounter loader rejects duplicate unit ids")
+	var uppercase_hash_fixture := fixture.duplicate(true)
+	uppercase_hash_fixture["canon_package_hash"] = "sha256:" + "A".repeat(64)
+	var uppercase_hash_loaded: Dictionary = loader.load_fixture(uppercase_hash_fixture)
+	_expect(not uppercase_hash_loaded.get("ok", true), "phase10 encounter loader rejects uppercase canon package hashes")
+	_expect(uppercase_hash_loaded.get("errors", []).has("canon_package_hash_invalid"), "phase10 encounter loader reports uppercase canon package hash invalid")
 
 func _test_phase11_progression_view_scene() -> void:
 	var view = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
@@ -377,6 +382,14 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(not unsafe_asset_check.get("ok", true), "phase12 world map scene rejects unsafe asset package claims")
 	_expect(unsafe_asset_check.get("errors", []).has("asset_package_claims_canonical_authority"), "phase12 asset package rejects canonical authority claim")
 	_expect(unsafe_asset_check.get("errors", []).has("unsafe_asset_path:../unsafe.bin"), "phase12 asset package rejects unsafe paths")
+	var uppercase_asset_check: Dictionary = view.verify_content_addressed_asset_package({
+		"package_id": "uppercase",
+		"package_hash": "sha256:" + "A".repeat(64),
+		"canonical_authority": false,
+		"assets": [{"path": "world/hardcore_field/chunk_upper.tiles.json", "hash": "sha256:" + "b".repeat(64), "chunk_key": "phase12/hardcore_field/1/0"}]
+	})
+	_expect(not uppercase_asset_check.get("ok", true), "phase12 world map scene rejects uppercase package hashes")
+	_expect(uppercase_asset_check.get("errors", []).has("invalid_package_hash"), "phase12 asset package reports uppercase package hash invalid")
 	var handoff: Dictionary = view.build_combat_session_handoff(anchor)
 	_expect(handoff.get("ok") == true, "phase12 world map scene builds combat-session handoff")
 	_expect(handoff.get("phase10_result_schema") == "phase10_20260521", "phase12 combat handoff targets Phase 10 result schema")
@@ -415,6 +428,15 @@ func _test_phase12_world_map_view_scene() -> void:
 	_expect(not unsafe_return.get("ok", true), "phase12 combat return rejects unsafe authority claims")
 	_expect(unsafe_return.get("errors", []).has("combat_result_hash_invalid"), "phase12 combat return rejects invalid result hash")
 	_expect(unsafe_return.get("errors", []).has("combat_result_claims_canonical_authority"), "phase12 combat return rejects canonical result claim")
+	view.launch_combat_session(anchor)
+	var uppercase_return: Dictionary = view.return_from_combat_session({
+		"validation_status": "UNVALIDATED_CLIENT_SUMMARY",
+		"combat_result_hash": "sha256:" + "C".repeat(64),
+		"canonical_authority": false,
+		"settlement_authority": false
+	})
+	_expect(not uppercase_return.get("ok", true), "phase12 combat return rejects uppercase combat result hashes")
+	_expect(uppercase_return.get("errors", []).has("combat_result_hash_invalid"), "phase12 combat return reports uppercase result hash invalid")
 	var memory_budget: Dictionary = view.estimate_streaming_memory_budget({"budget_bytes": 2048})
 	_expect(memory_budget.get("ok") == true, "phase12 world map scene estimates chunk memory budget")
 	_expect(int(memory_budget.get("loaded_chunk_count", 0)) == 2, "phase12 memory budget counts loaded chunks")
@@ -505,8 +527,12 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_navigation.get("route_order", []).has("progression"), "phase21 gameplay navigation includes progression route")
 	_expect(production_navigation.get("route_order", []).has("settlement"), "phase21 gameplay navigation includes settlement route")
 	_expect(production_navigation.get("route_order", []).has("variants"), "phase21 gameplay navigation includes variant route")
+	_expect(production_navigation.get("route_order", []).has("creator"), "phase21 gameplay navigation includes creator route")
+	_expect(production_navigation.get("route_order", []).has("telemetry"), "phase21 gameplay navigation includes telemetry route")
 	_expect(production_navigation.get("named_controls", []).has("WorldNavButton"), "phase21 gameplay navigation exposes world button")
 	_expect(production_navigation.get("named_controls", []).has("SettlementNavButton"), "phase21 gameplay navigation exposes settlement button")
+	_expect(production_navigation.get("named_controls", []).has("CreatorNavButton"), "phase21 gameplay navigation exposes creator button")
+	_expect(production_navigation.get("named_controls", []).has("TelemetryNavButton"), "phase21 gameplay navigation exposes telemetry button")
 	_expect(int(production_navigation.get("min_touch_target_px", 0)) >= 44, "phase21 gameplay navigation keeps touch targets viable")
 	_expect(str(production_navigation.get("navigation_hash", "")).begins_with("sha256:"), "phase21 gameplay navigation emits deterministic hash")
 	var production_scene_state: Dictionary = first.get("production_scene_state", {})
@@ -515,32 +541,104 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_scene_state.get("canonical_authority") == false, "phase21 production scene state cannot claim canonical authority")
 	_expect(production_scene_state.get("settlement_authority") == false, "phase21 production scene state cannot settle")
 	_expect(production_scene_state.get("scrollable_layout") == true, "phase21 production scene state declares scrollable production layout")
-	_expect(int(production_scene_state.get("section_count", 0)) == 5, "phase21 production scene state covers five gameplay sections")
+	_expect(int(production_scene_state.get("section_count", 0)) == 7, "phase21 production scene state covers seven gameplay sections")
 	_expect(production_scene_state.get("section_labels", []).has("WorldSectionLabel"), "phase21 production scene state exposes world section label")
 	_expect(production_scene_state.get("section_labels", []).has("SettlementSectionLabel"), "phase21 production scene state exposes settlement section label")
+	_expect(production_scene_state.get("section_labels", []).has("CreatorSectionLabel"), "phase21 production scene state exposes creator section label")
+	_expect(production_scene_state.get("section_labels", []).has("TelemetrySectionLabel"), "phase21 production scene state exposes telemetry section label")
 	_expect(production_scene_state.get("section_actions", []).has("CombatSectionActionButton"), "phase21 production scene state exposes combat action")
 	_expect(production_scene_state.get("section_actions", []).has("VariantsSectionActionButton"), "phase21 production scene state exposes variant action")
+	_expect(production_scene_state.get("section_actions", []).has("CreatorSectionActionButton"), "phase21 production scene state exposes creator action")
+	_expect(production_scene_state.get("section_actions", []).has("TelemetrySectionActionButton"), "phase21 production scene state exposes telemetry action")
 	_expect(production_scene_state.get("all_non_authoritative") == true, "phase21 production scene state keeps all sections non-authoritative")
 	_expect(str(production_scene_state.get("scene_hash", "")).begins_with("sha256:"), "phase21 production scene state emits deterministic scene hash")
+	var world_section := {}
+	var combat_section := {}
+	for section in production_scene_state.get("sections", []):
+		if section.get("section_id") == "world":
+			world_section = section
+		elif section.get("section_id") == "combat":
+			combat_section = section
 	for section in production_scene_state.get("sections", []):
 		_expect(section.get("requires_review_for_canonical_effect") == true, "phase21 production section requires review for canonical effect")
 		_expect(section.get("client_can_apply_canonical_result") == false, "phase21 production section blocks client canonical application")
 		_expect(str(section.get("section_hash", "")).begins_with("sha256:"), "phase21 production section emits deterministic hash")
+	_expect(world_section.get("summary", {}).get("origin_preview_species_id") == "human_terran", "phase21 world section exposes origin preview species")
+	_expect(world_section.get("summary", {}).get("origin_starting_area_id") == "earth_ancient_greece_asterion_polis", "phase21 world section exposes resolved starting area")
+	_expect(world_section.get("summary", {}).get("act_i_seed_complete_preview") == true, "phase21 world section exposes completed Act I seed preview")
+	_expect(world_section.get("summary", {}).get("convergence_preview_state") == "eligible", "phase21 world section exposes eligible convergence preview")
+	_expect(world_section.get("summary", {}).get("destination_preview_accepted") == true, "phase21 world section exposes accepted destination preview")
+	_expect(str(world_section.get("summary", {}).get("world_section_origin_hash", "")).begins_with("sha256:"), "phase21 world section emits deterministic origin summary hash")
+	_expect(int(combat_section.get("summary", {}).get("board_width", 0)) == 4, "phase21 combat section exposes board width")
+	_expect(int(combat_section.get("summary", {}).get("board_height", 0)) == 3, "phase21 combat section exposes board height")
+	_expect(int(combat_section.get("summary", {}).get("unit_count", 0)) == 2, "phase21 combat section exposes unit count")
+	_expect(int(combat_section.get("summary", {}).get("blocker_count", 0)) == 1, "phase21 combat section exposes blocker count")
+	_expect(combat_section.get("summary", {}).get("selected_unit_id") == "alpha", "phase21 combat section exposes selected unit")
+	_expect(combat_section.get("summary", {}).get("forecast_legal") == true, "phase21 combat section exposes legal attack forecast")
+	_expect(int(combat_section.get("summary", {}).get("defeated_unit_count", 0)) == 0, "phase21 combat section exposes defeated unit count")
+	_expect(str(combat_section.get("summary", {}).get("combat_review_hash", "")).begins_with("sha256:"), "phase21 combat section emits deterministic combat review hash")
+	var progression_section := {}
+	var settlement_section := {}
+	var variants_section := {}
+	var creator_section := {}
+	var telemetry_section := {}
+	for section in production_scene_state.get("sections", []):
+		if section.get("section_id") == "progression":
+			progression_section = section
+		elif section.get("section_id") == "settlement":
+			settlement_section = section
+		elif section.get("section_id") == "variants":
+			variants_section = section
+		elif section.get("section_id") == "creator":
+			creator_section = section
+		elif section.get("section_id") == "telemetry":
+			telemetry_section = section
+	_expect(progression_section.get("summary", {}).get("level_gain_candidate") == true, "phase21 progression section exposes level gain candidate")
+	_expect(int(progression_section.get("summary", {}).get("quest_completed_objective_count", 0)) == 1, "phase21 progression section exposes quest objective completion count")
+	_expect(int(progression_section.get("summary", {}).get("reputation_settlement_after", 0)) == 10, "phase21 progression section exposes settlement reputation after candidate")
+	_expect(progression_section.get("summary", {}).get("skill_unlock_candidate") == true, "phase21 progression section exposes skill unlock candidate")
+	_expect(int(progression_section.get("summary", {}).get("review_target_count", 0)) >= 5, "phase21 progression section exposes review target count")
+	_expect(str(progression_section.get("summary", {}).get("progression_review_hash", "")).begins_with("sha256:"), "phase21 progression section emits deterministic review hash")
+	_expect(settlement_section.get("summary", {}).get("recommendation") == "settlement_candidate", "phase21 settlement section exposes settlement candidate recommendation")
+	_expect(int(settlement_section.get("summary", {}).get("indexer_request_count", 0)) == 8, "phase21 settlement section exposes indexer request count")
+	_expect(settlement_section.get("summary", {}).get("http_response_validation_ok") == true, "phase21 settlement section exposes passing http response validation")
+	_expect(settlement_section.get("summary", {}).get("high_risk_blocks_entry") == true, "phase21 settlement section exposes blocked high risk entry without confirmations")
+	_expect(int(settlement_section.get("summary", {}).get("high_risk_missing_confirmation_count", 0)) >= 1, "phase21 settlement section exposes missing confirmation count")
+	_expect(str(settlement_section.get("summary", {}).get("title_id", "")).begins_with("0x"), "phase21 settlement section exposes title id for read review")
+	_expect(str(settlement_section.get("summary", {}).get("settlement_review_hash", "")).begins_with("sha256:"), "phase21 settlement section emits deterministic settlement review hash")
+	_expect(int(variants_section.get("summary", {}).get("review_required_case_count", 0)) == 4, "phase21 variants section exposes review-required case count")
+	_expect(int(variants_section.get("summary", {}).get("title_variant_case_count", 0)) == 2, "phase21 variants section exposes title-variant coverage count")
+	_expect(variants_section.get("summary", {}).get("storage_variant_present") == true, "phase21 variants section exposes storage variant presence")
+	_expect(variants_section.get("summary", {}).get("all_on_chain_confirmation_required") == true, "phase21 variants section preserves on-chain confirmation requirement")
+	_expect(str(variants_section.get("summary", {}).get("variant_review_hash", "")).begins_with("sha256:"), "phase21 variants section emits deterministic review hash")
+	_expect(int(creator_section.get("summary", {}).get("asset_kind_count", 0)) == 3, "phase21 creator section exposes asset kind coverage count")
+	_expect(creator_section.get("summary", {}).get("governance_handoff_ready") == true, "phase21 creator section exposes governance handoff readiness")
+	_expect(creator_section.get("summary", {}).get("live_submission_blocked") == true, "phase21 creator section preserves live governance submission boundary")
+	_expect(int(creator_section.get("summary", {}).get("external_requirement_count", 0)) >= 1, "phase21 creator section exposes external requirement count")
+	_expect(str(creator_section.get("summary", {}).get("creator_review_hash", "")).begins_with("sha256:"), "phase21 creator section emits deterministic creator review hash")
+	_expect(telemetry_section.get("summary", {}).get("symbol_coverage_ready") == true, "phase21 telemetry section exposes symbol coverage readiness")
+	_expect(int(telemetry_section.get("summary", {}).get("completed_privacy_request_count", 0)) == 1, "phase21 telemetry section exposes completed privacy request count")
+	_expect(telemetry_section.get("summary", {}).get("live_mutation_blocked") == true, "phase21 telemetry section preserves live mutation boundary")
+	_expect(telemetry_section.get("summary", {}).get("retention_job_configured") == true, "phase21 telemetry section exposes retention job configuration")
+	_expect(int(telemetry_section.get("summary", {}).get("telemetry_external_requirement_count", 0)) >= 1, "phase21 telemetry section exposes external requirement count")
+	_expect(str(telemetry_section.get("summary", {}).get("telemetry_review_hash", "")).begins_with("sha256:"), "phase21 telemetry section emits deterministic telemetry review hash")
 	var production_handoffs: Dictionary = first.get("production_scene_handoffs", {})
 	_expect(production_handoffs.get("schema_version") == "phase21.production_scene_handoff_matrix.v1", "phase21 production handoff matrix uses versioned schema")
 	_expect(production_handoffs.get("authority") == "CLIENT_PRODUCTION_SCENE_HANDOFFS_NOT_CANONICAL", "phase21 production handoff matrix remains non-canonical")
 	_expect(production_handoffs.get("canonical_authority") == false, "phase21 production handoff matrix cannot claim canonical authority")
 	_expect(production_handoffs.get("settlement_authority") == false, "phase21 production handoff matrix cannot settle")
-	_expect(int(production_handoffs.get("handoff_count", 0)) == 4, "phase21 production handoff matrix covers four scene handoffs")
+	_expect(int(production_handoffs.get("handoff_count", 0)) == 5, "phase21 production handoff matrix covers five scene handoffs")
 	_expect(production_handoffs.get("handoff_ids", []).has("world_to_combat"), "phase21 production handoff matrix covers world to combat")
 	_expect(production_handoffs.get("handoff_ids", []).has("combat_to_progression"), "phase21 production handoff matrix covers combat to progression")
 	_expect(production_handoffs.get("handoff_ids", []).has("progression_to_settlement"), "phase21 production handoff matrix covers progression to settlement")
 	_expect(production_handoffs.get("handoff_ids", []).has("editor_to_governance_review"), "phase21 production handoff matrix covers editor to governance review")
+	_expect(production_handoffs.get("handoff_ids", []).has("telemetry_admin_to_privacy_ops_review"), "phase21 production handoff matrix covers telemetry admin to privacy ops review")
 	_expect(production_handoffs.get("all_review_bound") == true, "phase21 production handoff matrix keeps handoffs review-bound")
 	_expect(production_handoffs.get("all_non_authoritative") == true, "phase21 production handoff matrix keeps handoffs non-authoritative")
 	_expect(production_handoffs.get("missing_hashes", []).is_empty(), "phase21 production handoff matrix has no missing source or target hashes")
 	_expect(production_handoffs.get("external_requirements", []).has("on_chain_settlement_confirmation"), "phase21 production handoff matrix records on-chain settlement requirement")
 	_expect(production_handoffs.get("external_requirements", []).has("governance_transaction_submission"), "phase21 production handoff matrix records governance submission requirement")
+	_expect(production_handoffs.get("external_requirements", []).has("deployed_telemetry_store"), "phase21 production handoff matrix records deployed telemetry store requirement")
 	_expect(str(production_handoffs.get("handoff_matrix_hash", "")).begins_with("sha256:"), "phase21 production handoff matrix emits deterministic hash")
 	var editor_workflow: Dictionary = production_handoffs.get("editor_authoring_workflow", {})
 	_expect(editor_workflow.get("schema_version") == "phase17.editor_authoring_workflow.v1", "phase21 production handoff matrix embeds Phase 17 authoring workflow")
@@ -563,7 +661,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_workflow.get("authority") == "CLIENT_PRODUCTION_WORKFLOW_NOT_CANONICAL", "phase21 production workflow remains non-canonical")
 	_expect(production_workflow.get("canonical_authority") == false, "phase21 production workflow cannot claim canonical authority")
 	_expect(production_workflow.get("settlement_authority") == false, "phase21 production workflow cannot settle")
-	_expect(int(production_workflow.get("case_count", 0)) == 5, "phase21 production workflow covers five routed section actions")
+	_expect(int(production_workflow.get("case_count", 0)) == 7, "phase21 production workflow covers seven routed section actions")
 	_expect(production_workflow.get("invalid_navigation_rejected") == true, "phase21 production workflow rejects invalid canonical admin navigation")
 	_expect(production_workflow.get("all_actions_review_bound") == true, "phase21 production workflow keeps actions review-bound")
 	_expect(production_workflow.get("all_non_authoritative") == true, "phase21 production workflow keeps actions non-authoritative")
@@ -627,7 +725,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(transport_status.get("canonical_authority") == false, "phase21 transport status cannot claim canonical authority")
 	_expect(transport_status.get("settlement_authority") == false, "phase21 transport status cannot settle")
 	_expect(transport_status.get("matrix_id") == "phase15_transport_simulation_matrix_20260606", "phase21 transport status binds the Phase 15 transport matrix")
-	_expect(int(transport_status.get("case_count", 0)) == 2, "phase21 transport status covers both transport simulation cases")
+	_expect(int(transport_status.get("case_count", 0)) == 4, "phase21 transport status covers the expanded transport simulation matrix")
 	_expect(transport_status.get("all_capabilities_present") == true, "phase21 transport status covers latency loss reconnect desync repair and replay")
 	_expect(transport_status.get("capabilities", {}).get("latency_simulation") == true, "phase21 transport status covers latency simulation")
 	_expect(transport_status.get("capabilities", {}).get("packet_loss_simulation") == true, "phase21 transport status covers packet loss simulation")
@@ -637,8 +735,8 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(transport_status.get("missing_capabilities", []).is_empty(), "phase21 transport status has no missing local capabilities")
 	_expect(transport_status.get("all_cases_non_canonical") == true, "phase21 transport status keeps cases non-authoritative")
 	_expect(transport_status.get("client_can_settle_canon") == false, "phase21 transport status cannot settle canon")
-	_expect(int(transport_status.get("total_dropped_packets", 0)) == 2, "phase21 transport status summarizes packet loss")
-	_expect(int(transport_status.get("quarantine_case_count", 0)) == 1, "phase21 transport status surfaces quarantine case count")
+	_expect(int(transport_status.get("total_dropped_packets", 0)) == 5, "phase21 transport status summarizes packet loss across all transport cases")
+	_expect(int(transport_status.get("quarantine_case_count", 0)) == 2, "phase21 transport status surfaces quarantine case count")
 	_expect(transport_status.get("named_controls", []).has("TransportStatusLabel"), "phase21 transport status exposes named status label")
 	_expect(transport_status.get("named_controls", []).has("TransportReviewButton"), "phase21 transport status exposes named review button")
 	_expect(str(transport_status.get("transport_status_hash", "")).begins_with("sha256:"), "phase21 transport status emits deterministic hash")
@@ -669,13 +767,84 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.title"), "phase21 gameplay flow exposes localization keys")
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.confirm_high_risk"), "phase21 gameplay flow exposes high-risk confirmation localization key")
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.nav.settlement"), "phase21 gameplay flow exposes settlement navigation localization key")
+	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.nav.creator"), "phase21 gameplay flow exposes creator navigation localization key")
+	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.nav.telemetry"), "phase21 gameplay flow exposes telemetry navigation localization key")
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.section.world"), "phase21 gameplay flow exposes production section localization key")
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.action.package_settlement_candidate"), "phase21 gameplay flow exposes settlement action localization key")
+	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.action.review_creator_pipeline"), "phase21 gameplay flow exposes creator action localization key")
+	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.action.review_telemetry_admin"), "phase21 gameplay flow exposes telemetry action localization key")
 	_expect(first.get("ui_accessibility", {}).get("localization_keys", []).has("phase21.gameplay_flow.transport.status"), "phase21 gameplay flow exposes transport status localization key")
 	_expect(first.get("ui_accessibility", {}).get("theme_family") == "frontier-tactical-production", "phase21 gameplay UI applies production theme family")
 	_expect(first.get("ui_accessibility", {}).get("theme_applied_to_controls") == true, "phase21 gameplay UI applies manifest theme to scene controls")
 	_expect(first.get("ui_accessibility", {}).get("focus_chain_ok") == true, "phase21 gameplay UI exposes a valid focus chain")
 	_expect(first.get("ui_accessibility", {}).get("focus_chain", []).has("SettlementSectionActionButton"), "phase21 gameplay UI focus chain reaches settlement action")
+	_expect(first.get("ui_accessibility", {}).get("focus_chain", []).has("CreatorSectionActionButton"), "phase21 gameplay UI focus chain reaches creator action")
+	_expect(first.get("ui_accessibility", {}).get("focus_chain", []).has("TelemetrySectionActionButton"), "phase21 gameplay UI focus chain reaches telemetry action")
+	var creator_portal: Dictionary = first.get("creator_operator_portal", {})
+	_expect(creator_portal.get("schema_version") == "phase21.creator_operator_portal.v1", "phase21 gameplay flow exposes creator operator portal schema")
+	_expect(creator_portal.get("authority") == "CLIENT_CREATOR_OPERATOR_PORTAL_NOT_CANONICAL", "phase21 creator operator portal remains non-canonical")
+	_expect(creator_portal.get("canonical_authority") == false, "phase21 creator operator portal cannot claim canonical authority")
+	_expect(creator_portal.get("settlement_authority") == false, "phase21 creator operator portal cannot settle")
+	_expect(creator_portal.get("activation_authority") == false, "phase21 creator operator portal cannot activate content")
+	_expect(creator_portal.get("workflow_stage") == "submitted", "phase21 creator operator portal stages submitted review")
+	_expect(int(creator_portal.get("module_count", 0)) == 2, "phase21 creator operator portal reports authored module count")
+	_expect(creator_portal.get("asset_import_fixture_id") == "phase17_creator_asset_import_fixture_20260608", "phase21 creator operator portal binds the phase17 asset import fixture")
+	_expect(int(creator_portal.get("asset_import_asset_count", 0)) == 3, "phase21 creator operator portal reports asset import fixture count")
+	_expect(creator_portal.get("asset_import_asset_kinds", []).has("svg"), "phase21 creator operator portal includes svg asset import kind")
+	_expect(creator_portal.get("asset_import_asset_kinds", []).has("json"), "phase21 creator operator portal includes json asset import kind")
+	_expect(creator_portal.get("asset_import_asset_kinds", []).has("text"), "phase21 creator operator portal includes text asset import kind")
+	_expect(creator_portal.get("asset_import_clean_room_required") == true, "phase21 creator operator portal preserves clean room requirement")
+	_expect(creator_portal.get("asset_import_license_required") == true, "phase21 creator operator portal preserves license requirement")
+	_expect(creator_portal.get("creator_asset_cas_ready") == true, "phase21 creator operator portal exposes local cas readiness")
+	_expect(creator_portal.get("creator_submission_bundle_ready") == true, "phase21 creator operator portal exposes submission bundle readiness")
+	_expect(creator_portal.get("creator_governance_handoff_ready") == true, "phase21 creator operator portal exposes governance handoff readiness")
+	_expect(creator_portal.get("creator_manifest_signing_prerequisites_ready") == true, "phase21 creator operator portal exposes manifest signing prerequisites")
+	_expect(creator_portal.get("creator_manifest_signing_requires_external_key_paths") == true, "phase21 creator operator portal preserves external key path requirement")
+	_expect(creator_portal.get("creator_manifest_signing_production_key_custody_required") == true, "phase21 creator operator portal preserves production key custody boundary")
+	_expect(creator_portal.get("production_storage_upload_allowed") == false, "phase21 creator operator portal blocks production storage upload")
+	_expect(creator_portal.get("executable_content_allowed") == false, "phase21 creator operator portal blocks executable content")
+	_expect(creator_portal.get("proposal_preview_ready") == true, "phase21 creator operator portal exposes proposal preview readiness")
+	_expect(creator_portal.get("creator_code_execution_allowed") == false, "phase21 creator operator portal blocks creator code execution")
+	_expect(creator_portal.get("governance_transaction_submission_allowed") == false, "phase21 creator operator portal blocks live governance submission")
+	_expect(creator_portal.get("official_rewards_allowed") == false, "phase21 creator operator portal blocks official rewards")
+	_expect(creator_portal.get("external_requirements", []).has("moderation_legal_ip_review_required"), "phase21 creator operator portal records moderation and legal review requirement")
+	_expect(creator_portal.get("checks", []).has("creator_manifest_signing_preview_bound"), "phase21 creator operator portal records manifest signing preview binding")
+	_expect(creator_portal.get("warnings", []).has("creator_manifest_signing_requires_external_key_custody"), "phase21 creator operator portal preserves external signing custody warning")
+	_expect(str(creator_portal.get("creator_portal_hash", "")).begins_with("sha256:"), "phase21 creator operator portal emits deterministic hash")
+	var telemetry_dashboard: Dictionary = first.get("telemetry_admin_dashboard", {})
+	_expect(telemetry_dashboard.get("schema_version") == "phase18.telemetry.admin_dashboard_view.v1", "phase21 gameplay flow exposes telemetry admin dashboard schema")
+	_expect(telemetry_dashboard.get("authority") == "non_canonical_telemetry_admin_dashboard", "phase21 telemetry admin dashboard remains non-canonical")
+	_expect(telemetry_dashboard.get("canonical_authority") == false, "phase21 telemetry admin dashboard cannot claim canonical authority")
+	_expect(telemetry_dashboard.get("settlement_authority") == false, "phase21 telemetry admin dashboard cannot settle")
+	_expect(telemetry_dashboard.get("production_telemetry_authority") == false, "phase21 telemetry admin dashboard cannot claim production telemetry authority")
+	_expect(telemetry_dashboard.get("status") == "ready_for_local_admin_review", "phase21 telemetry admin dashboard is ready for local admin review")
+	_expect(int(telemetry_dashboard.get("visible_group_count", 0)) == 1, "phase21 telemetry admin dashboard filters fixture groups by role and filter")
+	_expect(int(telemetry_dashboard.get("hidden_group_count", 0)) == 1, "phase21 telemetry admin dashboard reports hidden crash groups")
+	_expect(int(telemetry_dashboard.get("symbol_coverage", {}).get("uploaded_artifact_count", 0)) == 1, "phase21 telemetry admin dashboard counts uploaded symbol artifacts")
+	_expect(int(telemetry_dashboard.get("symbol_coverage", {}).get("invalid_uploaded_symbol_hash_count", -1)) == 0, "phase21 telemetry admin dashboard rejects malformed uploaded symbol hashes")
+	_expect(telemetry_dashboard.get("checks", []).has("admin_dashboard_symbol_artifact_hashes_strict"), "phase21 telemetry admin dashboard validates strict symbol artifact hashes")
+	_expect(telemetry_dashboard.get("symbol_coverage", {}).get("missing_versions", []).is_empty(), "phase21 telemetry admin dashboard clears symbol coverage for visible groups")
+	_expect(int(telemetry_dashboard.get("privacy_request_queue", {}).get("ready_count", 0)) == 1, "phase21 telemetry admin dashboard counts ready privacy requests")
+	_expect(int(telemetry_dashboard.get("privacy_request_queue", {}).get("completed_count", 0)) == 1, "phase21 telemetry admin dashboard counts completed privacy requests")
+	_expect(telemetry_dashboard.get("raw_messages_visible") == false, "phase21 telemetry admin dashboard hides raw messages")
+	_expect(telemetry_dashboard.get("attachment_metadata_visible") == true, "phase21 telemetry admin dashboard keeps attachment metadata role-gated")
+	_expect(str(telemetry_dashboard.get("dashboard_hash", "")).begins_with("sha256:"), "phase21 telemetry admin dashboard emits deterministic hash")
+	var telemetry_ops: Dictionary = first.get("telemetry_operations_portal", {})
+	_expect(telemetry_ops.get("schema_version") == "phase21.telemetry_operations_portal.v1", "phase21 gameplay flow exposes telemetry operations portal schema")
+	_expect(telemetry_ops.get("authority") == "CLIENT_TELEMETRY_OPERATIONS_PORTAL_NOT_CANONICAL", "phase21 telemetry operations portal remains non-canonical")
+	_expect(telemetry_ops.get("canonical_authority") == false, "phase21 telemetry operations portal cannot claim canonical authority")
+	_expect(telemetry_ops.get("settlement_authority") == false, "phase21 telemetry operations portal cannot settle")
+	_expect(telemetry_ops.get("production_telemetry_authority") == false, "phase21 telemetry operations portal cannot claim production telemetry authority")
+	_expect(telemetry_ops.get("status") == "ready_for_local_telemetry_ops_review", "phase21 telemetry operations portal is ready for local review")
+	_expect(telemetry_ops.get("request_type") == "export", "phase21 telemetry operations portal reports privacy export request type")
+	_expect(int(telemetry_ops.get("matched_report_count", 0)) == 2, "phase21 telemetry operations portal counts matched privacy reports")
+	_expect(int(telemetry_ops.get("export_entry_count", 0)) == 2, "phase21 telemetry operations portal counts local export entries")
+	_expect(int(telemetry_ops.get("retention_raw_purge_candidate_count", 0)) == 1, "phase21 telemetry operations portal counts retention raw purge candidates")
+	_expect(int(telemetry_ops.get("retention_group_expired_count", 0)) == 1, "phase21 telemetry operations portal counts expired grouped summaries")
+	_expect(telemetry_ops.get("live_deletion_allowed") == false, "phase21 telemetry operations portal blocks live deletion")
+	_expect(telemetry_ops.get("live_export_allowed") == false, "phase21 telemetry operations portal blocks live export")
+	_expect(telemetry_ops.get("external_requirements", []).has("live_retention_job_execution_log"), "phase21 telemetry operations portal preserves live retention execution boundary")
+	_expect(str(telemetry_ops.get("telemetry_operations_hash", "")).begins_with("sha256:"), "phase21 telemetry operations portal emits deterministic hash")
 	var accessibility_matrix: Dictionary = first.get("accessibility_surface_matrix", {})
 	_expect(accessibility_matrix.get("schema_version") == "phase21.accessibility_surface_matrix.v1", "phase21 accessibility matrix uses versioned schema")
 	_expect(accessibility_matrix.get("authority") == "LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION", "phase21 accessibility matrix remains local evidence")
@@ -738,6 +907,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_content.get("focus_chain_ok") == true, "phase21 production content manifest wires focus navigation")
 	_expect(production_content.get("focus_chain", []).has("WorldNavButton"), "phase21 production content manifest focus chain includes world navigation")
 	_expect(production_content.get("focus_chain", []).has("VariantsSectionActionButton"), "phase21 production content manifest focus chain includes variant action")
+	_expect(production_content.get("focus_chain", []).has("CreatorSectionActionButton"), "phase21 production content manifest focus chain includes creator action")
 	_expect(production_content.get("focus_links", {}).get("schema_version") == "phase21.production_focus_link_report.v1", "phase21 production content manifest emits focus link report")
 	_expect(production_content.get("focus_links_ok") == true, "phase21 production content manifest focus links resolve")
 	_expect(int(production_content.get("focus_links", {}).get("link_count", 0)) >= 12, "phase21 production content manifest checks focus links for interactive controls")
@@ -745,7 +915,7 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(str(production_content.get("focus_links", {}).get("focus_link_hash", "")).begins_with("sha256:"), "phase21 production content manifest emits deterministic focus link hash")
 	_expect(production_content.get("action_bindings", {}).get("schema_version") == "phase21.production_control_action_bindings.v1", "phase21 production content manifest emits control action binding report")
 	_expect(production_content.get("action_bindings_ok") == true, "phase21 production content manifest connects control actions")
-	_expect(int(production_content.get("action_bindings", {}).get("binding_count", 0)) == 13, "phase21 production content manifest binds navigation action, transport, and high-risk controls")
+	_expect(int(production_content.get("action_bindings", {}).get("binding_count", 0)) == 17, "phase21 production content manifest binds navigation action, transport, high-risk, creator, and telemetry controls")
 	_expect(production_content.get("action_bindings", {}).get("failed_bindings", []).is_empty(), "phase21 production content manifest has no failed action bindings")
 	_expect(str(production_content.get("action_bindings", {}).get("binding_hash", "")).begins_with("sha256:"), "phase21 production content manifest emits deterministic action binding hash")
 	_expect(production_content.get("control_state", {}).get("schema_version") == "phase21.production_control_state.v1", "phase21 production content manifest emits control state report")
@@ -762,9 +932,10 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(production_content.get("trusted_record", {}).get("canonical_authority") == false, "phase21 production content trusted-record cannot claim canon authority")
 	_expect(production_content.get("trusted_record", {}).get("settlement_authority") == false, "phase21 production content trusted-record cannot settle")
 	_expect(production_content.get("trusted_record", {}).get("computed_payload_hash") == production_content.get("trusted_record", {}).get("signed_payload_hash"), "phase21 production content trusted-record payload hash matches")
+	_expect(production_content.get("trusted_record", {}).get("checks", []).has("trusted_record_bundle_entry_matched"), "phase21 production content trusted-record matches the local trust bundle")
 	_expect(str(production_content.get("trusted_record_hash", "")).begins_with("sha256:"), "phase21 production content trusted-record emits deterministic hash")
 	_expect(str(production_content.get("manifest_application_hash", "")).begins_with("sha256:"), "phase21 production content manifest emits application hash")
-	_expect(int(production_content.get("required_section_count", 0)) == 5, "phase21 production content manifest covers gameplay sections")
+	_expect(int(production_content.get("required_section_count", 0)) == 7, "phase21 production content manifest covers gameplay sections")
 	_expect(int(production_content.get("required_control_count", 0)) >= 16, "phase21 production content manifest covers key controls")
 	_expect(production_content.get("accessibility", {}).get("color_only_indicators_allowed") == false, "phase21 production content manifest rejects color-only indicators")
 	_expect(int(production_content.get("accessibility", {}).get("minimum_touch_target_px", 0)) >= 44, "phase21 production content manifest keeps touch target minimum")
@@ -794,12 +965,27 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 	_expect(variants_action_button != null, "phase21 production scene exposes variants action button node")
 	_expect(variants_action_button.disabled == false, "phase21 production section action button remains enabled for local preview")
 	_expect(str(variants_action_button.tooltip_text).contains("validator"), "phase21 production section action button tooltip preserves review boundary")
+	var creator_nav_button: Button = view.find_child("CreatorNavButton", true, false)
+	var creator_action_button: Button = view.find_child("CreatorSectionActionButton", true, false)
+	_expect(creator_nav_button != null, "phase21 production scene exposes creator nav button node")
+	_expect(creator_action_button != null, "phase21 production scene exposes creator action button node")
+	_expect(str(creator_action_button.tooltip_text).contains("validator"), "phase21 creator action button tooltip preserves review boundary")
+	var telemetry_nav_button: Button = view.find_child("TelemetryNavButton", true, false)
+	var telemetry_action_button: Button = view.find_child("TelemetrySectionActionButton", true, false)
+	_expect(telemetry_nav_button != null, "phase21 production scene exposes telemetry nav button node")
+	_expect(telemetry_action_button != null, "phase21 production scene exposes telemetry action button node")
+	_expect(str(telemetry_action_button.tooltip_text).contains("validator"), "phase21 telemetry action button tooltip preserves review boundary")
 	var transport_label: Label = view.find_child("TransportStatusLabel", true, false)
 	var transport_button: Button = view.find_child("TransportReviewButton", true, false)
 	_expect(transport_label != null, "phase21 production scene exposes transport status label node")
 	_expect(transport_button != null, "phase21 production scene exposes transport review button node")
 	_expect(transport_button.disabled == false, "phase21 transport review button remains enabled for local evidence preview")
 	_expect(str(transport_button.tooltip_text).contains("validator replay"), "phase21 transport review tooltip preserves validator replay boundary")
+	var tampered_manifest: Dictionary = _read_repo_json("apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json").duplicate(true)
+	tampered_manifest["trusted_record"]["signature"] = "tampered-signature"
+	var tampered_trusted_report: Dictionary = view._production_manifest_trusted_record_report(tampered_manifest)
+	_expect(tampered_trusted_report.get("ok") == false, "phase21 production content manifest rejects trusted-record drift from the local trust bundle")
+	_expect(tampered_trusted_report.get("errors", []).has("production_scene_manifest_trusted_record_bundle_entry_mismatch"), "phase21 production content manifest reports bundle-entry mismatch for trusted-record drift")
 	var signal_log_start: int = view.production_action_log.size()
 	variants_action_button.emit_signal("pressed")
 	_expect(view.production_action_log.size() >= signal_log_start + 2, "phase21 production action button signal records navigation and action")
@@ -896,9 +1082,13 @@ func _test_phase21_integrated_gameplay_flow_scene() -> void:
 		_expect(rendered_names.has("WorldNavButton"), "phase21 rendered layout smoke includes world navigation button")
 		_expect(rendered_names.has("SettlementNavButton"), "phase21 rendered layout smoke includes settlement navigation button")
 		_expect(rendered_names.has("VariantNavButton"), "phase21 rendered layout smoke includes variant navigation button")
+		_expect(rendered_names.has("CreatorNavButton"), "phase21 rendered layout smoke includes creator navigation button")
+		_expect(rendered_names.has("TelemetryNavButton"), "phase21 rendered layout smoke includes telemetry navigation button")
 		_expect(rendered_names.has("WorldSectionActionButton"), "phase21 rendered layout smoke includes world section action button")
 		_expect(rendered_names.has("SettlementSectionActionButton"), "phase21 rendered layout smoke includes settlement section action button")
 		_expect(scroll_names.has("VariantsSectionActionButton"), "phase21 rendered layout smoke treats variant section action as scroll content")
+		_expect(scroll_names.has("CreatorSectionActionButton"), "phase21 rendered layout smoke treats creator section action as scroll content")
+		_expect(scroll_names.has("TelemetrySectionActionButton"), "phase21 rendered layout smoke treats telemetry section action as scroll content")
 		_expect(rendered_names.has("HighRiskConfirmButton"), "phase21 rendered layout smoke includes high-risk confirm button")
 		_expect(rendered_names.has("HighRiskCancelButton"), "phase21 rendered layout smoke includes high-risk cancel button")
 		_expect(rendered_names.has("TransportStatusLabel"), "phase21 rendered layout smoke includes transport status label")
@@ -1162,6 +1352,22 @@ func _test_phase21_canon_package_mirror_loading() -> void:
 	_expect(snapshot.get("checks", []).has("loaded_canon_package_species_present"), "phase21 canon mirror loader validates loaded species")
 	_expect(snapshot.get("warnings", []).has("deployed_http_ipfs_arweave_cdn_mirrors_require_external_endpoint_evidence"), "phase21 canon mirror loader preserves deployed mirror boundary")
 	_expect(str(snapshot.get("mirror_loading_hash", "")).begins_with("sha256:"), "phase21 canon mirror loader emits deterministic hash")
+	var resource_snapshot: Dictionary = loader.mirror_loading_snapshot_from_resource(
+		"res://assets/canon/dev_seed_manifest_phase06.json",
+		[
+			{
+				"mirror_id": "packaged_dev_seed_package",
+				"kind": "project_resource",
+				"resource_path": "res://assets/canon/dev_seed_universe_package.json",
+				"canonical_authority": false,
+				"settlement_authority": false
+			}
+		]
+	)
+	_expect(resource_snapshot.get("status") == "passed", "phase21 canon mirror loader verifies packaged project resource")
+	_expect(int(resource_snapshot.get("verified_project_resource_mirror_count", 0)) == 1, "phase21 canon mirror loader records packaged resource mirror")
+	_expect(resource_snapshot.get("checks", []).has("project_resource_mirror_hash_verified:packaged_dev_seed_package"), "phase21 canon mirror loader hashes packaged resource mirror")
+	_expect(resource_snapshot.get("release_approval_authority") == false, "phase21 packaged canon mirror does not claim release approval")
 	var unsafe_mirrors := [
 		{
 			"mirror_id": "unsafe_authority_mirror",
@@ -1336,20 +1542,28 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("platform_input_modes_ok") == true, "phase21 boot route smoke carries platform input-mode pass")
 	_expect(smoke.get("production_content_manifest_ok") == true, "phase21 boot route smoke carries production content manifest pass")
 	_expect(smoke.get("production_content_asset_exists") == true, "phase21 boot route smoke carries production content asset proof")
+	_expect(smoke.get("packaged_canon_mirror_export_ready") == true, "phase21 boot route smoke carries packaged canon mirror readiness")
+	_expect(smoke.get("packaged_canon_mirror_status") == "passed", "phase21 boot route smoke verifies packaged canon mirror")
+	_expect(smoke.get("packaged_canon_mirror_non_canonical") == true, "phase21 boot route smoke keeps packaged canon mirror non-canonical")
+	_expect(smoke.get("packaged_canon_mirror_non_settlement") == true, "phase21 boot route smoke keeps packaged canon mirror non-settlement")
+	_expect(int(smoke.get("packaged_canon_verified_resource_count", 0)) == 1, "phase21 boot route smoke carries verified packaged canon resource count")
 	_expect(smoke.get("indexer_readiness_handoff_non_canonical") == true, "phase21 boot route smoke carries non-canonical indexer handoff proof")
 	_expect(smoke.get("indexer_http_responses_non_canonical") == true, "phase21 boot route smoke carries non-canonical HTTP response proof")
 	_expect(int(smoke.get("indexer_readiness_handoff_endpoint_count", 0)) == 8, "phase21 boot route smoke carries required indexer endpoint count")
-	_expect(int(smoke.get("production_navigation_route_count", 0)) == 5, "phase21 boot route smoke carries production navigation routes")
-	_expect(int(smoke.get("production_scene_section_count", 0)) == 5, "phase21 boot route smoke carries production scene sections")
+	_expect(int(smoke.get("production_navigation_route_count", 0)) == 7, "phase21 boot route smoke carries production navigation routes")
+	_expect(int(smoke.get("production_scene_section_count", 0)) == 7, "phase21 boot route smoke carries production scene sections")
 	_expect(int(smoke.get("settlement_variant_case_count", 0)) == 4, "phase21 boot route smoke carries settlement variant handoffs")
 	_expect(int(smoke.get("platform_profile_count", 0)) == 4, "phase21 boot route smoke carries portrait landscape desktop web platform matrix")
 	_expect(str(smoke.get("flow_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits flow hash")
 	_expect(str(smoke.get("production_navigation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production navigation hash")
 	_expect(str(smoke.get("production_scene_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production scene hash")
 	_expect(str(smoke.get("production_content_manifest_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits production content manifest hash")
+	_expect(str(smoke.get("packaged_canon_mirror_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits packaged canon mirror hash")
 	_expect(str(smoke.get("indexer_readiness_handoff_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer handoff hash")
 	_expect(str(smoke.get("indexer_http_response_validation_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits indexer HTTP validation hash")
 	_expect(smoke.get("production_content_asset_path") == "res://assets/phase21_frontier_panel.svg", "phase21 boot route smoke carries production content asset path")
+	_expect(smoke.get("packaged_canon_manifest_path") == "res://assets/canon/dev_seed_manifest_phase06.json", "phase21 boot route smoke carries packaged canon manifest path")
+	_expect(smoke.get("packaged_canon_package_path") == "res://assets/canon/dev_seed_universe_package.json", "phase21 boot route smoke carries packaged canon package path")
 	_expect(str(smoke.get("settlement_variant_matrix_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits settlement variant matrix hash")
 	_expect(str(smoke.get("layout_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits layout hash")
 	_expect(str(smoke.get("platform_hash", "")).begins_with("sha256:"), "phase21 boot route smoke emits platform hash")
@@ -1360,6 +1574,7 @@ func _test_phase21_integrated_gameplay_boot_route_smoke() -> void:
 	_expect(smoke.get("checks", []).has("phase21_scrollable_mobile_desktop_web_layout_export_ready"), "phase21 boot route smoke checks scrollable platform layout readiness")
 	_expect(smoke.get("checks", []).has("phase21_platform_safe_area_input_matrix_export_ready"), "phase21 boot route smoke checks platform safe-area input matrix")
 	_expect(smoke.get("checks", []).has("phase21_production_content_manifest_export_ready"), "phase21 boot route smoke checks production content manifest export readiness")
+	_expect(smoke.get("checks", []).has("phase21_packaged_canon_mirror_export_ready"), "phase21 boot route smoke checks packaged canon mirror export readiness")
 	_expect(smoke.get("checks", []).has("phase21_indexer_readiness_handoff_export_ready"), "phase21 boot route smoke checks indexer handoff export readiness")
 	_expect(smoke.get("blockers", []).is_empty(), "phase21 boot route smoke has no local blockers")
 	bootstrap.free()
@@ -1375,6 +1590,18 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	_expect(summary.get("missing_warning_states", []).is_empty(), "phase14 visual overlay has no missing required warning states")
 	_expect(summary.get("accessibility", {}).get("color_only_indicators_allowed") == false, "phase14 visual overlay rejects color-only risk semantics")
 	_expect(int(summary.get("reviewable_asset_pack_count", 0)) == 2, "phase14 visual overlay recognizes local reviewable asset packs")
+	var uppercase_visual_manifest := manifest.duplicate(true)
+	var uppercase_asset_packs: Array = uppercase_visual_manifest.get("asset_packs", []).duplicate(true)
+	var uppercase_pack: Dictionary = uppercase_asset_packs[0].duplicate(true)
+	uppercase_pack["content_hash"] = "sha256:" + "A".repeat(64)
+	uppercase_asset_packs[0] = uppercase_pack
+	uppercase_visual_manifest["asset_packs"] = uppercase_asset_packs
+	var uppercase_visual_summary: Dictionary = view.load_visual_manifest(uppercase_visual_manifest)
+	_expect(not uppercase_visual_summary.get("ok", true), "phase14 visual overlay rejects uppercase asset-pack hashes")
+	_expect(
+		uppercase_visual_summary.get("errors", []).has("phase14_visual_asset_pack_hash_invalid:" + str(uppercase_pack.get("pack_id", "unknown"))),
+		"phase14 visual overlay reports uppercase asset-pack hash invalid",
+	)
 	var theme_report: Dictionary = view.build_theme_resource_report(manifest)
 	_expect(theme_report.get("schema_version") == "phase14.godot_theme_resource_report.v1", "phase14 visual overlay emits theme resource report schema")
 	_expect(theme_report.get("ok") == true, "phase14 visual overlay builds local theme resource evidence")
@@ -1420,6 +1647,12 @@ func _test_phase14_visual_debug_overlay_scene() -> void:
 	var visual_manifest_verifier = _load_repo_script("engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd").new()
 	var verified_visual_manifest: Dictionary = visual_manifest_verifier.verify_manifest(manifest)
 	_expect(verified_visual_manifest.get("ok") == true, "phase14 visual manifest verifier accepts valid visual manifest fixture")
+	var uppercase_verified_visual_manifest: Dictionary = visual_manifest_verifier.verify_manifest(uppercase_visual_manifest)
+	_expect(not uppercase_verified_visual_manifest.get("ok", true), "phase14 visual manifest verifier rejects uppercase asset-pack hashes")
+	_expect(
+		uppercase_verified_visual_manifest.get("errors", []).has("phase14_visual_asset_pack_hash_invalid:" + str(uppercase_pack.get("pack_id", "unknown"))),
+		"phase14 visual manifest verifier reports uppercase asset-pack hash invalid",
+	)
 	var non_dict_visual_manifest := manifest.duplicate(true)
 	non_dict_visual_manifest["trusted_record"] = 17
 	var malformed_visual_manifest_report: Dictionary = visual_manifest_verifier.verify_manifest(non_dict_visual_manifest)
@@ -1553,6 +1786,14 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	_expect(local_readiness.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene marks local editor authority")
 	_expect(local_readiness.get("warnings", []).has("creator_pack_status_not_submitted:local"), "phase17 creator proposal scene warns on local pack status")
 	_expect(local_readiness.get("warnings", []).has("creator_proposer_wallet_not_connected"), "phase17 creator proposal scene warns before wallet connection")
+	var malformed_local_pack: Dictionary = view.DEFAULT_CONTENT_PACK.duplicate(true)
+	malformed_local_pack["manifest_hash"] = "sha256:" + "A".repeat(64)
+	malformed_local_pack["asset_manifest_hash"] = "sha256:not-a-real-hash"
+	malformed_local_pack["content_modules"][0]["content_hash"] = "sha256:" + "B".repeat(64)
+	var malformed_readiness: Dictionary = view.load_content_pack(malformed_local_pack, view.DEFAULT_VALIDATION_REPORT)
+	_expect(malformed_readiness.get("blockers", []).has("creator_manifest_hash_invalid"), "phase17 creator proposal scene rejects uppercase manifest hash")
+	_expect(malformed_readiness.get("blockers", []).has("creator_asset_manifest_hash_invalid"), "phase17 creator proposal scene rejects malformed asset manifest hash")
+	_expect(malformed_readiness.get("blockers", []).has("creator_module_shape_invalid:dev-private-test-map"), "phase17 creator proposal scene rejects uppercase module content hash")
 	var pack := {
 		"schema_version": "phase17_20260521",
 		"content_pack_id": "dev-submitted-pack",
@@ -1608,6 +1849,24 @@ func _test_phase17_creator_proposal_view_scene() -> void:
 	_expect(proposal.get("canonical_activation_allowed") == false, "phase17 creator proposal scene keeps preview from activation")
 	var snapshot: Dictionary = view.creator_snapshot()
 	_expect(snapshot.get("authority") == "CLIENT_EDITOR_NOT_CANONICAL", "phase17 creator proposal scene declares editor authority boundary")
+	var accessibility: Dictionary = snapshot.get("ui_accessibility", {})
+	_expect(accessibility.get("schema_version") == "phase17.creator_accessibility_snapshot.v1", "phase17 creator proposal scene exposes accessibility snapshot schema")
+	_expect(accessibility.get("controller_navigation_ok") == true, "phase17 creator proposal scene exposes controller navigation coverage")
+	_expect(accessibility.get("named_controls", []).has("BuildProposalPreviewButton"), "phase17 creator proposal scene includes proposal preview button in accessibility snapshot")
+	_expect(accessibility.get("focus_order", []).has("RefreshReadinessButton"), "phase17 creator proposal scene exposes focus order for review button")
+	var localization_catalog: Dictionary = snapshot.get("localization_catalog", {})
+	_expect(localization_catalog.get("schema_version") == "phase17.creator_localization_catalog.v1", "phase17 creator proposal scene exposes localization catalog schema")
+	_expect(localization_catalog.get("all_required_keys_present") == true, "phase17 creator proposal scene localization catalog covers required keys")
+	_expect(localization_catalog.get("all_display_text_non_empty") == true, "phase17 creator proposal scene localization catalog rejects empty keys")
+	_expect(str(localization_catalog.get("catalog_hash", "")).begins_with("sha256:"), "phase17 creator proposal scene localization catalog emits deterministic hash")
+	var start_button: Button = view.find_child("StartAuthoringButton", true, false)
+	var refresh_button: Button = view.find_child("RefreshReadinessButton", true, false)
+	var build_button: Button = view.find_child("BuildProposalPreviewButton", true, false)
+	_expect(start_button != null, "phase17 creator proposal scene exposes start authoring button")
+	_expect(refresh_button != null, "phase17 creator proposal scene exposes refresh readiness button")
+	_expect(build_button != null, "phase17 creator proposal scene exposes build proposal button")
+	build_button.emit_signal("pressed")
+	_expect(view.proposal_preview.get("authority") == "PROPOSAL_PREVIEW_NOT_CANONICAL", "phase17 creator proposal scene build proposal button keeps preview non-canonical")
 	var workflow: Dictionary = view.start_authoring_project("frontier-authoring-pack", "Frontier Authoring Pack", "creator_beta")
 	_expect(workflow.get("schema_version") == "phase17.editor_authoring_workflow.v1", "phase17 editor authoring workflow emits schema")
 	_expect(workflow.get("authority") == "CLIENT_EDITOR_AUTHORING_WORKFLOW_NOT_CANONICAL", "phase17 editor authoring workflow is non-canonical")
@@ -1680,6 +1939,16 @@ func _test_phase17_local_mod_loader_runtime() -> void:
 	var blocked: Dictionary = unsafe_loaded.get("blocked_modules", [])[0]
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:script"), "phase17 local mod loader blocks script key")
 	_expect(blocked.get("blockers", []).has("forbidden_creator_code_or_authority_key:settlement_authority"), "phase17 local mod loader blocks settlement authority key")
+	var malformed_pack := pack.duplicate(true)
+	malformed_pack["manifest_hash"] = "sha256:" + "A".repeat(64)
+	malformed_pack["asset_manifest_hash"] = "sha256:not-a-real-hash"
+	malformed_pack["content_modules"][0]["content_hash"] = "sha256:" + "B".repeat(64)
+	var malformed_loaded: Dictionary = loader.load_local_pack(malformed_pack)
+	_expect(not malformed_loaded.get("ok", true), "phase17 local mod loader rejects malformed hash-shaped pack")
+	_expect(malformed_loaded.get("blockers", []).has("local_pack_manifest_hash_invalid"), "phase17 local mod loader rejects uppercase manifest hash")
+	_expect(malformed_loaded.get("blockers", []).has("local_pack_asset_manifest_hash_invalid"), "phase17 local mod loader rejects malformed asset manifest hash")
+	_expect(malformed_loaded.get("blocked_modules", []).size() == 1, "phase17 local mod loader blocks uppercase content-hash module")
+	_expect(malformed_loaded.get("blocked_modules", [])[0].get("blockers", []).has("module_content_hash_invalid"), "phase17 local mod loader rejects uppercase module content hash")
 
 func _test_phase13_governance_status_runtime() -> void:
 	var governance_status = _load_repo_script("engine/governance-runtime/phase13_governance_status_model_20260521.gd")
@@ -1785,6 +2054,18 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(review_handoff.get("requires_validator_review") == true, "RPG review handoff requires validator review")
 	_expect(review_handoff.get("requires_indexer_review") == true, "RPG review handoff requires indexer review")
 	_expect(review_handoff.get("client_can_apply_official_progression") == false, "RPG review handoff blocks client official progression")
+	var uppercase_progression := formatted.duplicate(true)
+	uppercase_progression["source_event_hash"] = "sha256:" + "A".repeat(64)
+	var uppercase_review = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
+		uppercase_progression,
+		{
+			"session_evidence_hash": "sha256:" + "1".repeat(64),
+			"command_log_hash": "sha256:" + "2".repeat(64),
+			"replay_hash": "sha256:" + "3".repeat(64)
+		}
+	)
+	_expect(not uppercase_review.get("ok", true), "RPG review handoff rejects uppercase progression hashes")
+	_expect(uppercase_review.get("errors", []).has("invalid_hash:source_event_hash"), "RPG review handoff reports uppercase source hash as invalid")
 	var unsafe_review = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
 		{"schema_version": "progression_result_phase11_20260521", "authority_classification": "local_only", "source_event_hash": "bad"},
 		{"settlement_requested_by_client": true}
@@ -1880,6 +2161,11 @@ func _test_manifest_verifier_checks_package_hash() -> void:
 	tampered["package_sha256"] = "0".repeat(64)
 	var rejected: Dictionary = verifier.verify_package_manifest(tampered, _repo_root())
 	_expect(not rejected.get("ok", true), "canon manifest verifier rejects hash mismatch")
+	var uppercase := manifest.duplicate(true)
+	uppercase["package_sha256"] = str(manifest.get("package_sha256", "")).to_upper()
+	var uppercase_rejected: Dictionary = verifier.verify_package_manifest(uppercase, _repo_root())
+	_expect(not uppercase_rejected.get("ok", true), "canon manifest verifier rejects uppercase package hashes")
+	_expect(uppercase_rejected.get("errors", []).has("invalid_package_sha256"), "canon manifest verifier reports uppercase package hash invalid")
 
 func _test_world_region_and_chunk_runtime_boundaries() -> void:
 	var loader = _load_repo_script("engine/world-runtime/phase12_region_manifest_loader_20260521.gd").new()
@@ -1953,6 +2239,11 @@ func _test_phase12_chunk_streamer_local_fetch_runtime() -> void:
 	var unsafe_validation: Dictionary = streamer.validate_chunk(chunk_key, unsafe)
 	_expect(not unsafe_validation.get("ok", true), "phase12 chunk streamer rejects canonical authority claims")
 	_expect(unsafe_validation.get("errors", []).has("chunk_claims_canonical_authority"), "phase12 chunk streamer reports canonical authority blocker")
+	var uppercase_chunk := chunk.duplicate(true)
+	uppercase_chunk["content_hash"] = "sha256:" + "D".repeat(64)
+	var uppercase_chunk_validation: Dictionary = streamer.validate_chunk(chunk_key, uppercase_chunk)
+	_expect(not uppercase_chunk_validation.get("ok", true), "phase12 chunk streamer rejects uppercase content hashes")
+	_expect(uppercase_chunk_validation.get("errors", []).has("chunk_content_hash_invalid"), "phase12 chunk streamer reports uppercase content hash invalid")
 	var snapshot: Dictionary = streamer.streaming_snapshot()
 	_expect(snapshot.get("schema_version") == "phase12.chunk_stream_snapshot.v1", "phase12 chunk streamer emits cache snapshot")
 	_expect(snapshot.get("authority") == "CLIENT_CHUNK_STREAMER_NOT_CANONICAL", "phase12 chunk streamer declares non-canonical authority")
@@ -2232,6 +2523,25 @@ func _test_phase16_hosting_reconnect_fallback_migration_boundaries() -> void:
 		}
 	)
 	_expect(unsafe_plan.get("status") == "blocked", "phase16 hosting adapter blocks unsafe hosting plan")
+	var uppercase_hash_plan: Dictionary = hosting_adapter.build_hosting_session_plan(
+		{
+			"session_id": "session:uppercase-hash",
+			"session_type": "lootable_pvp",
+			"risk_tier": "high_review_required",
+			"ruleset_hash": "sha256:" + "A".repeat(64),
+			"manifest_hash": "sha256:" + "b".repeat(64),
+			"client_can_settle_canon": false
+		},
+		[trusted_manifest],
+		{
+			"host_id": "host:old",
+			"checkpoint_hash": "sha256:" + "c".repeat(64),
+			"evidence_only": true,
+			"settlement_requires_validation": true
+		}
+	)
+	_expect(uppercase_hash_plan.get("status") == "blocked", "phase16 hosting adapter blocks uppercase request hashes")
+	_expect(uppercase_hash_plan.get("blockers", []).has("ruleset_hash_invalid"), "phase16 hosting adapter rejects uppercase ruleset hash")
 	_expect(unsafe_plan.get("blockers", []).has("client_settlement_authority_claimed"), "phase16 hosting adapter blocks client settlement claims")
 	_expect(unsafe_plan.get("blockers", []).has("no_eligible_host"), "phase16 hosting adapter blocks when no host is eligible")
 
@@ -2272,29 +2582,29 @@ func _test_phase09_gui_update_overlay_states() -> void:
 	var actual_manifest_hash := str(mismatch.get("actual_manifest_hash", ""))
 	_expect(actual_manifest_hash.begins_with("sha256:"), "phase09 GUI manifest verifier computes actual hash")
 	_expect(mismatch.get("ok") == false, "phase09 GUI manifest verifier rejects hash mismatch")
+	var uppercase_expected_hash := "sha256:" + actual_manifest_hash.substr(7).to_upper()
+	var uppercase_expected: Dictionary = verifier.verify_manifest(manifest, uppercase_expected_hash)
+	_expect(uppercase_expected.get("ok") == false, "phase09 GUI manifest verifier rejects uppercase expected hashes")
+	_expect(uppercase_expected.get("errors", []).has("Invalid expected GUI manifest hash"), "phase09 GUI manifest verifier reports uppercase expected hash invalid")
 	var verified: Dictionary = verifier.verify_manifest(manifest, actual_manifest_hash)
 	_expect(verified.get("ok") == true, "phase09 GUI manifest verifier accepts matching hash")
 	_expect(verified.get("errors", []).is_empty(), "phase09 GUI manifest verifier has no errors for matching hash")
 	var trusted_manifest := manifest.duplicate(true)
-	trusted_manifest["trusted_record"] = {
-		"schema_version": "phase21.local_manifest_trusted_record.v1",
-		"trust_root_id": "local_non_production_test_root",
-		"public_key_id": "phase09_local_test_manifest_key_20260606",
-		"algorithm": "ed25519-test-fixture",
-		"signature_scope": "manifest_without_trusted_record",
-		"signed_payload_hash": actual_manifest_hash,
-		"signature_base64": "cGhhc2UwOS1sb2NhbC1ub24tcHJvZHVjdGlvbi1tYW5pZmVzdC1zaWduYXR1cmUtZml4dHVyZQ==",
-		"local_fixture_only": true,
-		"canonical_authority": false,
-		"settlement_authority": false
-	}
 	var trusted_verified: Dictionary = verifier.verify_manifest(trusted_manifest)
 	_expect(trusted_verified.get("ok") == true, "phase09 GUI manifest verifier accepts local trusted-record fixture")
 	_expect(trusted_verified.get("trusted_record", {}).get("ok") == true, "phase09 GUI manifest verifier reports trusted-record pass")
+	var uppercase_payload_manifest := trusted_manifest.duplicate(true)
+	var uppercase_payload_record: Dictionary = uppercase_payload_manifest.get("trusted_record", {}).duplicate(true)
+	uppercase_payload_record["signed_payload_hash"] = "sha256:" + str(uppercase_payload_record.get("signed_payload_hash", "")).substr(7).to_upper()
+	uppercase_payload_manifest["trusted_record"] = uppercase_payload_record
+	var uppercase_payload_rejected: Dictionary = verifier.verify_manifest(uppercase_payload_manifest)
+	_expect(uppercase_payload_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects uppercase trusted-record payload hashes")
+	_expect(uppercase_payload_rejected.get("errors", []).has("trusted_record_payload_hash_mismatch"), "phase09 GUI manifest verifier reports uppercase trusted-record payload hash mismatch")
 	var tampered_trusted_manifest := trusted_manifest.duplicate(true)
-	tampered_trusted_manifest["trusted_record"]["signed_payload_hash"] = "sha256:" + "0".repeat(64)
+	tampered_trusted_manifest["trusted_record"]["signature"] = Marshalls.raw_to_base64("tampered-local-signature".to_utf8_buffer())
 	var trusted_rejected: Dictionary = verifier.verify_manifest(tampered_trusted_manifest)
 	_expect(trusted_rejected.get("ok") == false, "phase09 GUI manifest verifier rejects tampered trusted-record payload hash")
+	_expect(trusted_rejected.get("errors", []).has("trusted_record_bundle_entry_mismatch"), "phase09 GUI manifest verifier rejects trusted-record drift from the local trust bundle")
 	var alias_trusted_manifest := trusted_manifest.duplicate(true)
 	alias_trusted_manifest.erase("trusted_record")
 	alias_trusted_manifest["trustedRecord"] = trusted_manifest.get("trusted_record")
@@ -2457,16 +2767,25 @@ func _test_phase19_determinism_replay_order_boundaries() -> void:
 
 func _test_canon_client_is_not_settlement_authority() -> void:
 	var client = load("res://src/canon/CanonClient.gd").new()
-	_expect(client.verify_manifest_hash("sha256:a", "sha256:a"), "canon client accepts matching hashes")
-	_expect(not client.verify_manifest_hash("", "sha256:a"), "canon client rejects empty expected hash")
+	var valid_hash := "sha256:" + "a".repeat(64)
+	var other_valid_hash := "sha256:" + "b".repeat(64)
+	_expect(client.verify_manifest_hash(valid_hash, valid_hash), "canon client accepts matching strict hashes")
+	_expect(not client.verify_manifest_hash("", valid_hash), "canon client rejects empty expected hash")
+	_expect(not client.verify_manifest_hash("sha256:a", "sha256:a"), "canon client rejects short manifest hashes")
+	_expect(not client.verify_manifest_hash("sha256:" + "A".repeat(64), "sha256:" + "A".repeat(64)), "canon client rejects uppercase manifest hashes")
+	_expect(not client.verify_manifest_hash(valid_hash, other_valid_hash), "canon client rejects strict hash mismatches")
 	_expect(not client.can_settle_canon(), "canon client cannot settle canon")
 
 func _test_local_cache_is_not_canonical_authority() -> void:
 	var cache = load("res://src/cache/LocalVerifiedCache.gd").new()
-	cache.put_verified("record:dev", "sha256:abc", {"name": "dev"})
+	var valid_hash := "sha256:" + "c".repeat(64)
+	_expect(cache.put_verified("record:dev", valid_hash, {"name": "dev"}), "cache stores strict verified manifest hash")
+	_expect(not cache.put_verified("record:bad", "sha256:abc", {"name": "bad"}), "cache rejects short manifest hash")
+	_expect(not cache.put_verified("record:upper", "sha256:" + "C".repeat(64), {"name": "upper"}), "cache rejects uppercase manifest hash")
 	var record: Dictionary = cache.get_record("record:dev")
-	_expect(record.get("manifest_hash") == "sha256:abc", "cache stores verified manifest hash")
+	_expect(record.get("manifest_hash") == valid_hash, "cache stores verified manifest hash")
 	_expect(record.get("authority") == "cache_only", "cache record authority stays cache-only")
+	_expect(cache.get_record("record:bad").is_empty(), "cache does not store invalid manifest hash records")
 	_expect(not cache.is_canonical_authority(), "local cache is not canonical authority")
 
 func _test_input_router_sequences_client_intents() -> void:

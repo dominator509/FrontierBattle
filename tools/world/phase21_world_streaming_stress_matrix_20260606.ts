@@ -9,6 +9,7 @@ const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export const PHASE21_REQUIRED_WORLD_STRESS_CASES = [
   "nine_chunk_neighbor_ring",
+  "anchor_dense_mobile_pathing",
   "twenty_five_chunk_desktop_sweep",
   "web_export_streaming_cap",
   "procedural_seed_replay_stability",
@@ -79,6 +80,33 @@ export interface Phase21WorldStressCase {
   stressHash: string;
 }
 
+export function computePhase21WorldStressCaseHash(item: Phase21WorldStressCase): string {
+  const { stressHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
+export function computePhase21WorldStressGeneratorInputHash(item: Phase21WorldStressCase): string {
+  const { inputHash: _ignoredInputHash, ...generatorWithoutHash } = item.proceduralGenerator;
+  return stableHash({
+    schemaVersion: "phase21.world_streaming_stress_generator_input_hash.v1",
+    caseId: item.caseId,
+    phase: item.phase,
+    scenarioKind: item.scenarioKind,
+    regionManifestRef: item.regionManifestRef,
+    chunkFixtureRef: item.chunkFixtureRef,
+    loadedChunkCount: item.loadedChunkCount,
+    neighborDepth: item.neighborDepth,
+    tileCountPerChunk: item.tileCountPerChunk,
+    poiAnchorsPerChunk: item.poiAnchorsPerChunk,
+    encounterAnchorsPerChunk: item.encounterAnchorsPerChunk,
+    eventAnchorsPerChunk: item.eventAnchorsPerChunk,
+    minimapCellCount: item.minimapCellCount,
+    proceduralGenerator: generatorWithoutHash,
+    memoryEstimate: item.memoryEstimate,
+    expectedOutcomes: item.expectedOutcomes,
+  });
+}
+
 export interface Phase21WorldStreamingStressReport {
   schemaVersion: "phase21.world_streaming_stress_matrix_check.v1";
   authority: "non_canonical_world_streaming_stress_validator";
@@ -98,6 +126,7 @@ export interface Phase21WorldStreamingStressReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase21WorldStreamingStressMatrix(text: string): Phase21WorldStreamingStressMatrix {
@@ -183,19 +212,24 @@ export function evaluatePhase21WorldStreamingStressMatrix(
       blockers.push(`${prefix}:minimap_cell_count_invalid`);
     }
     validateMemoryEstimate(item, blockers, prefix);
-    validateProceduralGenerator(item, blockers, prefix);
+    validateProceduralGenerator(item, blockers, checks, prefix);
     validateBudgetFit(item, budgetById, blockers, prefix);
     if (!item.expectedOutcomes?.includes("minimap_projection_stable")) blockers.push(`${prefix}:minimap_projection_missing`);
+    if (!item.expectedOutcomes?.includes("anchor_projection_stable")) blockers.push(`${prefix}:anchor_projection_missing`);
     if (!item.warnings?.includes("client_cache_not_canonical")) blockers.push(`${prefix}:client_cache_warning_missing`);
     if (!item.warnings?.includes("procedural_preview_requires_canon_approval")) {
       blockers.push(`${prefix}:procedural_preview_warning_missing`);
     }
     if (!SHA256_PATTERN.test(item.stressHash ?? "")) blockers.push(`${prefix}:stress_hash_invalid`);
+    else if (matrix.validationPolicy?.requiresDeterministicStressHash === true) {
+      const expectedStressHash = computePhase21WorldStressCaseHash(item);
+      if (item.stressHash !== expectedStressHash) blockers.push(`${prefix}:stress_hash_mismatch`);
+    }
   }
 
   if (stressCases.length > PHASE21_REQUIRED_WORLD_STRESS_CASES.length) warnings.push("matrix_contains_extra_stress_cases");
 
-  return {
+  return finalizePhase21WorldStreamingStressReport({
     schemaVersion: "phase21.world_streaming_stress_matrix_check.v1",
     authority: "non_canonical_world_streaming_stress_validator",
     canonicalAuthority: false,
@@ -214,6 +248,25 @@ export function evaluatePhase21WorldStreamingStressMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase21WorldStreamingStressReportHash(
+  report:
+    | Phase21WorldStreamingStressReport
+    | Omit<Phase21WorldStreamingStressReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21WorldStreamingStressReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21WorldStreamingStressReport(
+  report: Omit<Phase21WorldStreamingStressReport, "reportHash">,
+): Phase21WorldStreamingStressReport {
+  return {
+    ...report,
+    reportHash: computePhase21WorldStreamingStressReportHash(report),
   };
 }
 
@@ -241,7 +294,7 @@ export async function runPhase21WorldStreamingStressMatrixCli(
     if (report.status !== "passed") stderr(`Phase 21 world streaming stress ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21WorldStreamingStressReport = {
+    const report = finalizePhase21WorldStreamingStressReport({
       schemaVersion: "phase21.world_streaming_stress_matrix_check.v1",
       authority: "non_canonical_world_streaming_stress_validator",
       canonicalAuthority: false,
@@ -258,7 +311,7 @@ export async function runPhase21WorldStreamingStressMatrixCli(
       blockers: [`world_streaming_stress_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -287,7 +340,12 @@ function validateMemoryEstimate(item: Phase21WorldStressCase, blockers: string[]
   }
 }
 
-function validateProceduralGenerator(item: Phase21WorldStressCase, blockers: string[], prefix: string): void {
+function validateProceduralGenerator(
+  item: Phase21WorldStressCase,
+  blockers: string[],
+  checks: string[],
+  prefix: string,
+): void {
   const generator = item.proceduralGenerator;
   if (!generator || typeof generator !== "object") {
     blockers.push(`${prefix}:procedural_generator_missing`);
@@ -297,6 +355,11 @@ function validateProceduralGenerator(item: Phase21WorldStressCase, blockers: str
   if (!generator.generatorVersion?.trim()) blockers.push(`${prefix}:generator_version_missing`);
   if (!generator.seed?.trim()) blockers.push(`${prefix}:generator_seed_missing`);
   if (!SHA256_PATTERN.test(generator.inputHash ?? "")) blockers.push(`${prefix}:generator_input_hash_invalid`);
+  else if (generator.inputHash !== computePhase21WorldStressGeneratorInputHash(item)) {
+    blockers.push(`${prefix}:generator_input_hash_mismatch`);
+  } else {
+    checks.push(`${prefix}:generator_input_hash_verified`);
+  }
   if (generator.authority !== "local_preview_only") blockers.push(`${prefix}:generator_not_local_preview_only`);
   if (generator.requiresCanonApproval !== true) blockers.push(`${prefix}:generator_canon_approval_boundary_missing`);
 }

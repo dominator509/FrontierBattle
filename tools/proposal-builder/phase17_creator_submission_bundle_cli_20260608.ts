@@ -41,6 +41,7 @@ export interface Phase17CreatorSubmissionBundleReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   bundleHash?: string;
 }
 
@@ -103,14 +104,30 @@ export async function runPhase17CreatorSubmissionBundleCli(
     }
     return report;
   } catch (error) {
-    const report: Phase17CreatorSubmissionBundleReport = {
+    const report = finalizePhase17CreatorSubmissionBundleReport({
       ...blockedReport(input, [`creator_submission_bundle_failed:${messageFromError(error)}`]),
       status: "failed",
-    };
+    });
     await renderReport(report, input, writeText, stdout);
     stderr(`Phase 17 creator submission bundle failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase17CreatorSubmissionBundleReportHash(
+  report: Phase17CreatorSubmissionBundleReport,
+): string {
+  const { reportHash: _reportHash, ...reportWithoutHash } = report;
+  return `sha256:${stableHashJson(reportWithoutHash)}`;
+}
+
+function finalizePhase17CreatorSubmissionBundleReport(
+  report: Phase17CreatorSubmissionBundleReport,
+): Phase17CreatorSubmissionBundleReport {
+  return {
+    ...report,
+    reportHash: computePhase17CreatorSubmissionBundleReportHash(report),
+  };
 }
 
 export function buildCreatorSubmissionBundleReport(
@@ -185,17 +202,18 @@ export function buildCreatorSubmissionBundleReport(
       "creator_submission_marketplace_live_publishing_external",
     ],
   };
-  return {
+  return finalizePhase17CreatorSubmissionBundleReport({
     ...reportWithoutHash,
+    reportHash: "",
     bundleHash: `sha256:${stableHashJson(reportWithoutHash)}`,
-  };
+  });
 }
 
 function blockedReport(
   input: Phase17CreatorSubmissionBundleInput,
   blockers: string[],
 ): Phase17CreatorSubmissionBundleReport {
-  return {
+  return finalizePhase17CreatorSubmissionBundleReport({
     schemaVersion: "phase17.creator_submission_bundle.v1",
     authority: "non_canonical_creator_portal_submission_bundle",
     canonicalAuthority: false,
@@ -212,7 +230,8 @@ function blockedReport(
     blockers,
     warnings: ["creator_submission_bundle_is_local_operator_packaging_not_live_creator_portal"],
     checks: ["creator_submission_preserves_non_canonical_boundary"],
-  };
+    reportHash: "",
+  });
 }
 
 function missingPathBlockers(input: Phase17CreatorSubmissionBundleInput): string[] {

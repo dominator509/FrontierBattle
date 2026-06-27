@@ -117,6 +117,7 @@ export interface Phase12CoordinateRegistryHookReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
 }
 
 export function parsePhase12CoordinateRegistryHookFixture(text: string): Phase12CoordinateRegistryHookFixture {
@@ -190,6 +191,9 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     if (region.parentWorldRecordId !== fixture.worldRecordId) blockers.push(`${prefix}:parent_world_record_mismatch`);
     validateBounds(region.bounds, `${prefix}:bounds`, blockers);
     if (!SHA256_PATTERN.test(region.manifestHash ?? "")) blockers.push(`${prefix}:manifest_hash_invalid`);
+    else if (region.manifestHash !== computePhase12CoordinateRegionManifestHash(region)) {
+      blockers.push(`${prefix}:manifest_hash_mismatch`);
+    }
     if (!region.assetManifestRef?.startsWith("cid://")) blockers.push(`${prefix}:asset_manifest_ref_not_content_addressed`);
     if (region.status !== "APPROVED") blockers.push(`${prefix}:status_not_approved`);
     if (!BYTES32_PATTERN.test(region.approvalProposalId ?? "")) blockers.push(`${prefix}:approval_proposal_id_invalid`);
@@ -204,6 +208,9 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     validateBounds(zone.bounds, `${prefix}:bounds`, blockers);
     if (parent && !boundsInside(zone.bounds, parent.bounds)) blockers.push(`${prefix}:bounds_outside_parent_region`);
     if (!SHA256_PATTERN.test(zone.manifestHash ?? "")) blockers.push(`${prefix}:manifest_hash_invalid`);
+    else if (zone.manifestHash !== computePhase12CoordinateZoneManifestHash(zone)) {
+      blockers.push(`${prefix}:manifest_hash_mismatch`);
+    }
     if (!zone.assetManifestRef?.startsWith("cid://")) blockers.push(`${prefix}:asset_manifest_ref_not_content_addressed`);
     if (zone.status !== "APPROVED") blockers.push(`${prefix}:status_not_approved`);
   }
@@ -223,7 +230,13 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     if (!Number.isInteger(chunk.tileSpan?.height) || chunk.tileSpan.height <= 0) blockers.push(`${prefix}:tile_height_invalid`);
     if (zone && !chunkInsideZone(chunk, zone.bounds)) blockers.push(`${prefix}:bounds_outside_zone`);
     if (!SHA256_PATTERN.test(chunk.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else if (chunk.contentHash !== computePhase12CoordinateChunkContentHash(chunk)) {
+      blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     if (!SHA256_PATTERN.test(chunk.collisionHash ?? "")) blockers.push(`${prefix}:collision_hash_invalid`);
+    else if (chunk.collisionHash !== computePhase12CoordinateChunkCollisionHash(chunk)) {
+      blockers.push(`${prefix}:collision_hash_mismatch`);
+    }
     if (chunk.status !== "LOCAL_READY") blockers.push(`${prefix}:status_not_local_ready`);
   }
 
@@ -255,7 +268,7 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     checks.push("title_location_handoffs_review_bound");
   }
 
-  return {
+  return finalizePhase12CoordinateRegistryHookReport({
     schemaVersion: "phase12.coordinate_registry_hook_check.v1",
     authority: "non_canonical_phase12_coordinate_registry_hook_validator",
     canonicalAuthority: false,
@@ -280,6 +293,25 @@ export function evaluatePhase12CoordinateRegistryHookFixture(
     blockers: Array.from(new Set(blockers)),
     warnings,
     checks,
+  });
+}
+
+export function computePhase12CoordinateRegistryHookReportHash(
+  report:
+    | Phase12CoordinateRegistryHookReport
+    | Omit<Phase12CoordinateRegistryHookReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12CoordinateRegistryHookReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12CoordinateRegistryHookReport(
+  report: Omit<Phase12CoordinateRegistryHookReport, "reportHash">,
+): Phase12CoordinateRegistryHookReport {
+  return {
+    ...report,
+    reportHash: computePhase12CoordinateRegistryHookReportHash(report),
   };
 }
 
@@ -307,7 +339,7 @@ export async function runPhase12CoordinateRegistryHookCli(
     if (report.status !== "passed") stderr(`Phase 12 coordinate registry hook ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase12CoordinateRegistryHookReport = {
+    const report = finalizePhase12CoordinateRegistryHookReport({
       schemaVersion: "phase12.coordinate_registry_hook_check.v1",
       authority: "non_canonical_phase12_coordinate_registry_hook_validator",
       canonicalAuthority: false,
@@ -322,7 +354,7 @@ export async function runPhase12CoordinateRegistryHookCli(
       blockers: [`phase12_coordinate_registry_hook_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -394,6 +426,37 @@ function parseArgs(argv: string[]): { fixturePath?: string; outPath?: string; pr
 
 function stableHash(value: unknown): string {
   return `sha256:${createHash("sha256").update(JSON.stringify(stableJson(value))).digest("hex")}`;
+}
+
+export function computePhase12CoordinateChunkContentHash(chunk: Phase12CoordinateChunkRecord): string {
+  return stableHash(buildUnsignedChunkHashPayload(chunk, "content"));
+}
+
+export function computePhase12CoordinateChunkCollisionHash(chunk: Phase12CoordinateChunkRecord): string {
+  return stableHash(buildUnsignedChunkHashPayload(chunk, "collision"));
+}
+
+export function computePhase12CoordinateRegionManifestHash(region: Phase12CoordinateRegionRecord): string {
+  const { manifestHash: _manifestHash, ...unsignedRegion } = region;
+  return stableHash({
+    schemaVersion: "phase12.coordinate_region_manifest_hash.v1",
+    recordType: "Region",
+    region: unsignedRegion,
+  });
+}
+
+export function computePhase12CoordinateZoneManifestHash(zone: Phase12CoordinateZoneRecord): string {
+  const { manifestHash: _manifestHash, ...unsignedZone } = zone;
+  return stableHash({
+    schemaVersion: "phase12.coordinate_zone_manifest_hash.v1",
+    recordType: "Zone",
+    zone: unsignedZone,
+  });
+}
+
+function buildUnsignedChunkHashPayload(chunk: Phase12CoordinateChunkRecord, hashKind: "content" | "collision"): unknown {
+  const { contentHash: _contentHash, collisionHash: _collisionHash, ...unsignedChunk } = chunk;
+  return { ...unsignedChunk, hashKind };
 }
 
 function stableJson(value: unknown): unknown {

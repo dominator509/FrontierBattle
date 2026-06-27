@@ -42,6 +42,7 @@ export interface Phase15TransportReplayStorageHandoff {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
   handoffHash?: string;
 }
 
@@ -51,6 +52,14 @@ export function parsePhase15TransportReplayStorageHandoffReport(text: string): P
     throw new Error("source_report_json_not_object");
   }
   return parsed;
+}
+
+export function computePhase15TransportReplayStorageHandoffReportHash(
+  handoff: Phase15TransportReplayStorageHandoff | Omit<Phase15TransportReplayStorageHandoff, "reportHash">,
+): string {
+  const unsigned = { ...handoff } as Partial<Phase15TransportReplayStorageHandoff>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export function buildPhase15TransportReplayStorageHandoff(
@@ -95,7 +104,7 @@ export function buildPhase15TransportReplayStorageHandoff(
   }
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  const base: Phase15TransportReplayStorageHandoff = {
+  const base: Omit<Phase15TransportReplayStorageHandoff, "reportHash" | "handoffHash"> = {
     schemaVersion: "phase15.transport_replay_storage_handoff.v1",
     authority: "non_canonical_transport_replay_storage_handoff",
     canonicalAuthority: false,
@@ -113,7 +122,7 @@ export function buildPhase15TransportReplayStorageHandoff(
     blockers: uniqueBlockers,
     warnings,
   };
-  return { ...base, handoffHash: stableHash(base) };
+  return finalizeReport({ ...base, handoffHash: stableHash(base) });
 }
 
 export async function runPhase15TransportReplayStorageHandoffCli(
@@ -142,7 +151,7 @@ export async function runPhase15TransportReplayStorageHandoffCli(
     }
     return handoff;
   } catch (error) {
-    const handoff: Phase15TransportReplayStorageHandoff = {
+    const handoff = finalizeReport({
       schemaVersion: "phase15.transport_replay_storage_handoff.v1",
       authority: "non_canonical_transport_replay_storage_handoff",
       canonicalAuthority: false,
@@ -158,7 +167,7 @@ export async function runPhase15TransportReplayStorageHandoffCli(
       checks: [],
       blockers: [`transport_replay_storage_handoff_failed:${messageFromError(error)}`],
       warnings: ["transport_replay_storage_handoff_is_local_only"],
-    };
+    });
     const rendered = JSON.stringify(handoff, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -219,6 +228,15 @@ function parseArgs(argv: string[]): { reportPath?: string; outPath?: string; pre
     }
   }
   return parsed;
+}
+
+function finalizeReport(
+  handoff: Omit<Phase15TransportReplayStorageHandoff, "reportHash">,
+): Phase15TransportReplayStorageHandoff {
+  return {
+    ...handoff,
+    reportHash: computePhase15TransportReplayStorageHandoffReportHash(handoff),
+  };
 }
 
 function stableHash(value: unknown): string {

@@ -3,12 +3,18 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
   buildPhase18TelemetryAdminDashboardView,
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
   type Phase18GroupedCrashSummary,
   type Phase18TelemetryAdminDashboardView,
   type Phase18TelemetrySymbolArtifact,
 } from "./phase18_admin_dashboard_model_20260521";
 import { makeCrashGroupKey } from "./phase18_crash_grouping_service_20260521";
-import { acceptTelemetryReport, type Phase18TelemetryReport } from "./phase18_telemetry_ingest_api_20260521";
+import {
+  acceptTelemetryReport,
+  validatePhase18TelemetryContextManifestHashes,
+  type Phase18TelemetryReport,
+} from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_CRASH_SYMBOL_EVIDENCE_PATH =
   "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
@@ -57,6 +63,7 @@ export interface Phase18CrashSymbolEvidenceReport {
   checks: string[];
   dashboardView?: Phase18TelemetryAdminDashboardView;
   evidenceHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase18CrashSymbolEvidenceInput(text: string): Phase18CrashSymbolEvidenceInput {
@@ -96,6 +103,12 @@ export function evaluatePhase18CrashSymbolEvidence(
   for (const report of crashReports) {
     const accepted = acceptTelemetryReport(report);
     if (accepted.accepted) {
+      const contextHashErrors = validatePhase18TelemetryContextManifestHashes(report);
+      if (contextHashErrors.length > 0) {
+        blockers.push(...contextHashErrors.map((error) => `telemetry_report_context_hash:${report.classification}:${error}`));
+      } else {
+        checks.push("telemetry_context_manifest_hashes_verified");
+      }
       acceptedReports.push(report);
       continue;
     }
@@ -141,6 +154,10 @@ export function evaluatePhase18CrashSymbolEvidence(
       blockers.push(`symbol_artifact_not_uploaded:${target}`);
     } else if (!SHA256_PATTERN.test(symbol.artifactHash) || !SHA256_PATTERN.test(symbol.sourceMapHash ?? "")) {
       blockers.push(`symbol_artifact_hash_invalid:${target}`);
+    } else if (symbol.sourceMapHash !== computePhase18TelemetrySymbolSourceMapHash(symbol)) {
+      blockers.push(`symbol_artifact_source_map_hash_mismatch:${target}`);
+    } else if (symbol.artifactHash !== computePhase18TelemetrySymbolArtifactHash(symbol)) {
+      blockers.push(`symbol_artifact_hash_mismatch:${target}`);
     } else {
       checks.push(`symbol_artifact_ready:${target}`);
     }
@@ -152,8 +169,21 @@ export function evaluatePhase18CrashSymbolEvidence(
       blockers.push(`source_map_not_uploaded:${target}`);
     } else if (!SHA256_PATTERN.test(sourceMap.sourceMapHash) || !SHA256_PATTERN.test(sourceMap.bundleHash)) {
       blockers.push(`source_map_hash_invalid:${target}`);
+    } else if (
+      sourceMap.sourceMapHash !==
+      computePhase18TelemetrySymbolSourceMapHash({
+        appVersion: sourceMap.appVersion,
+        platform: sourceMap.platform,
+        artifactHash: "",
+        sourceMapHash: sourceMap.sourceMapHash,
+        uploaded: sourceMap.uploaded,
+      })
+    ) {
+      blockers.push(`source_map_metadata_hash_mismatch:${target}`);
     } else if (symbol?.sourceMapHash && symbol.sourceMapHash !== sourceMap.sourceMapHash) {
       blockers.push(`source_map_symbol_hash_mismatch:${target}`);
+    } else if (sourceMap.bundleHash !== computePhase18CrashSymbolSourceMapBundleHash(sourceMap)) {
+      blockers.push(`source_map_bundle_hash_mismatch:${target}`);
     } else {
       checks.push(`source_map_ready:${target}`);
     }
@@ -161,7 +191,7 @@ export function evaluatePhase18CrashSymbolEvidence(
   if (requiredTargets.length > 0) checks.push("source_map_symbol_targets_covered");
 
   const uniqueBlockers = Array.from(new Set(blockers));
-  return {
+  return finalizePhase18CrashSymbolEvidenceReport({
     schemaVersion: "phase18.crash_symbol_evidence.v1",
     authority: "non_canonical_crash_symbol_evidence_validator",
     canonicalAuthority: false,
@@ -179,7 +209,7 @@ export function evaluatePhase18CrashSymbolEvidence(
     checks: Array.from(new Set(checks)),
     dashboardView,
     evidenceHash: stableHash({ input, requiredTargets, groupedCrashCount: groups.length }),
-  };
+  });
 }
 
 export async function runPhase18CrashSymbolEvidenceCli(
@@ -208,7 +238,7 @@ export async function runPhase18CrashSymbolEvidenceCli(
     }
     return report;
   } catch (error) {
-    const report: Phase18CrashSymbolEvidenceReport = {
+    const report = finalizePhase18CrashSymbolEvidenceReport({
       schemaVersion: "phase18.crash_symbol_evidence.v1",
       authority: "non_canonical_crash_symbol_evidence_validator",
       canonicalAuthority: false,
@@ -224,13 +254,40 @@ export async function runPhase18CrashSymbolEvidenceCli(
       blockers: [`crash_symbol_evidence_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 crash symbol evidence failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase18CrashSymbolSourceMapBundleHash(sourceMap: Phase18SourceMapArtifact): string {
+  return stableHash({
+    schemaVersion: "phase18.crash_symbol_source_map_bundle_ref.v1",
+    appVersion: sourceMap.appVersion,
+    platform: sourceMap.platform,
+    sourceMapHash: sourceMap.sourceMapHash,
+    uploaded: sourceMap.uploaded,
+  });
+}
+
+export function computePhase18CrashSymbolEvidenceReportHash(
+  report: Phase18CrashSymbolEvidenceReport | Omit<Phase18CrashSymbolEvidenceReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18CrashSymbolEvidenceReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18CrashSymbolEvidenceReport(
+  report: Omit<Phase18CrashSymbolEvidenceReport, "reportHash">,
+): Phase18CrashSymbolEvidenceReport {
+  return {
+    ...report,
+    reportHash: computePhase18CrashSymbolEvidenceReportHash(report),
+  };
 }
 
 function buildGroupedCrashSummaries(reports: readonly Phase18TelemetryReport[]): Phase18GroupedCrashSummary[] {

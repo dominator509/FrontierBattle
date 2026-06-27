@@ -41,7 +41,7 @@ export interface Phase18AdminDashboardCliReport {
   warnings: string[];
   externalEvidenceRequired: string[];
   dashboardHash?: string;
-  reportHash?: string;
+  reportHash: string;
 }
 
 interface ParsedArgs {
@@ -106,7 +106,7 @@ export function buildPhase18AdminDashboardCliReport(
   const uniqueBlockers = [...new Set(blockers)].sort();
   const uniqueWarnings = [...new Set(warnings)];
   const dashboardHash = stableHash(dashboardView);
-  const withoutHashes = {
+  const withoutHashes: Omit<Phase18AdminDashboardCliReport, "reportHash"> = {
     schemaVersion: "phase18.admin_dashboard_report.v1" as const,
     authority: "non_canonical_local_telemetry_admin_dashboard_report" as const,
     canonicalAuthority: false as const,
@@ -133,7 +133,7 @@ export function buildPhase18AdminDashboardCliReport(
 
   return {
     ...withoutHashes,
-    reportHash: uniqueBlockers.length === 0 ? stableHash(withoutHashes) : undefined,
+    reportHash: computePhase18AdminDashboardCliReportHash(withoutHashes),
   };
 }
 
@@ -165,7 +165,7 @@ export async function runPhase18AdminDashboardCli(
     return report;
   } catch (error) {
     const dashboardView = emptyDashboardView();
-    const report: Phase18AdminDashboardCliReport = {
+    const report = finalizePhase18AdminDashboardCliReport({
       schemaVersion: "phase18.admin_dashboard_report.v1",
       authority: "non_canonical_local_telemetry_admin_dashboard_report",
       canonicalAuthority: false,
@@ -186,13 +186,30 @@ export async function runPhase18AdminDashboardCli(
       blockers: [`admin_dashboard_report_failed:${messageFromError(error)}`],
       warnings: [],
       externalEvidenceRequired: [...EXTERNAL_EVIDENCE_REQUIRED],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 18 admin dashboard report failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase18AdminDashboardCliReportHash(
+  report: Phase18AdminDashboardCliReport | Omit<Phase18AdminDashboardCliReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18AdminDashboardCliReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18AdminDashboardCliReport(
+  report: Omit<Phase18AdminDashboardCliReport, "reportHash">,
+): Phase18AdminDashboardCliReport {
+  return {
+    ...report,
+    reportHash: computePhase18AdminDashboardCliReportHash(report),
+  };
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -232,6 +249,7 @@ function emptyDashboardView(): Phase18TelemetryAdminDashboardView {
       ready: false,
       uploadedArtifactCount: 0,
       missingVersions: [],
+      invalidArtifacts: [],
     },
     privacyRequestQueue: {
       readyCount: 0,

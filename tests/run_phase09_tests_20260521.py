@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import json, re, sys
+import hashlib, json, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "20260521"
@@ -71,15 +71,45 @@ if "dev_manifest_sha256" not in schema.get("properties", {}):
     fail("GUI manifest schema missing deterministic dev_manifest_sha256 metadata field")
 if not re.fullmatch(r"[a-fA-F0-9]{64}", str(manifest.get("dev_manifest_sha256", ""))):
     fail("GUI manifest dev_manifest_sha256 must be 64 hex characters")
+manifest_without_self_hash = dict(manifest)
+manifest_without_self_hash.pop("dev_manifest_sha256", None)
+manifest_without_self_hash.pop("trusted_record", None)
+manifest_without_self_hash.pop("trustedRecord", None)
+expected_manifest_sha256 = hashlib.sha256(
+    (json.dumps(manifest_without_self_hash, indent=2) + "\n").encode("utf-8")
+).hexdigest()
+if manifest["dev_manifest_sha256"] != expected_manifest_sha256:
+    fail("GUI manifest dev_manifest_sha256 does not match normalized manifest content")
 if "HOSTILE_ZONE_ENTRY" not in [w["warning_id"] for w in manifest["warnings"]]:
     fail("hostile zone warning missing from GUI manifest")
 if "HARDCORE_ZONE_ENTRY" not in [w["warning_id"] for w in manifest["warnings"]]:
     fail("hardcore zone warning missing from GUI manifest")
+for asset_key, asset_ref in manifest.get("assets", {}).items():
+    if "placeholder" in str(asset_ref).lower():
+        fail(f"GUI manifest asset ref still uses placeholder value: {asset_key}")
+for required_asset_ref in [
+    "cid://dev/native-icon-sync-phase09-20260521",
+    "cid://dev/native-icon-danger-phase09-20260521",
+    "cid://dev/native-icon-update-phase09-20260521",
+]:
+    if required_asset_ref not in manifest.get("assets", {}).values():
+        fail(f"GUI manifest missing reviewed dev asset ref: {required_asset_ref}")
 
 spec = (ROOT / f"GUI_UPDATE_SYSTEM_PHASE09_{VERSION}.md").read_text(encoding="utf-8").lower()
 for phrase in ["must not contain", "arbitrary scripts", "executable code", "presentation-only"]:
     if phrase not in spec:
         fail(f"GUI update system spec missing security phrase: {phrase}")
+
+gui_manifest_verifier = (ROOT / f"engine/gui-runtime/phase09_gui_manifest_verifier_{VERSION}.gd").read_text(encoding="utf-8")
+for phrase in [
+    "var normalized := value.strip_edges()",
+    "if not character in \"0123456789abcdef\"",
+]:
+    if phrase not in gui_manifest_verifier:
+        fail(f"Phase 09 GUI manifest verifier missing strict hash marker: {phrase}")
+for stale in ["var normalized := value.strip_edges().to_lower()", "is_upper_hex", "code >= 65", "code <= 70"]:
+    if stale in gui_manifest_verifier:
+        fail(f"Phase 09 GUI manifest verifier retains stale hash normalization term: {stale}")
 
 capability_detector = (ROOT / f"engine/gui-runtime/phase09_platform_capability_detector_{VERSION}.gd").read_text(encoding="utf-8")
 for phrase in [

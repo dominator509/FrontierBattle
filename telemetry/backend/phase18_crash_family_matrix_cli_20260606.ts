@@ -1,8 +1,16 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import {
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
+} from "./phase18_admin_dashboard_model_20260521";
 import { makeCrashGroupKey } from "./phase18_crash_grouping_service_20260521";
-import { acceptTelemetryReport, type Phase18TelemetryReport } from "./phase18_telemetry_ingest_api_20260521";
+import {
+  acceptTelemetryReport,
+  validatePhase18TelemetryContextManifestHashes,
+  type Phase18TelemetryReport,
+} from "./phase18_telemetry_ingest_api_20260521";
 
 export const PHASE18_CRASH_FAMILY_MATRIX_PATH =
   "content/telemetry-fixtures/phase18_crash_family_matrix_20260606.json";
@@ -85,6 +93,7 @@ export interface Phase18CrashFamilyMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase18CrashFamilyMatrix(text: string): Phase18CrashFamilyMatrix {
@@ -159,8 +168,17 @@ export function evaluatePhase18CrashFamilyMatrix(
     }
     if (!symbolTarget.uploaded) blockers.push(`symbol_target_not_uploaded:${target}`);
     if (!SHA256_PATTERN.test(symbolTarget.symbolArtifactHash)) blockers.push(`symbol_artifact_hash_invalid:${target}`);
+    else if (symbolTarget.symbolArtifactHash !== computePhase18CrashFamilySymbolArtifactHash(symbolTarget)) {
+      blockers.push(`symbol_artifact_hash_mismatch:${target}`);
+    }
     if (!SHA256_PATTERN.test(symbolTarget.sourceMapHash)) blockers.push(`source_map_hash_invalid:${target}`);
+    else if (symbolTarget.sourceMapHash !== computePhase18CrashFamilySourceMapHash(symbolTarget)) {
+      blockers.push(`source_map_hash_mismatch:${target}`);
+    }
     if (!SHA256_PATTERN.test(symbolTarget.bundleHash)) blockers.push(`bundle_hash_invalid:${target}`);
+    else if (symbolTarget.bundleHash !== computePhase18CrashFamilyBundleHash(symbolTarget)) {
+      blockers.push(`bundle_hash_mismatch:${target}`);
+    }
   }
   if (missingSymbolTargets.length > 0) blockers.push("matrix_missing_symbol_targets");
   else if (requiredSymbolTargets.length > 0) checks.push("symbol_source_map_targets_present");
@@ -171,10 +189,13 @@ export function evaluatePhase18CrashFamilyMatrix(
   if (crashCases.length === 0) blockers.push("matrix_crash_cases_missing");
   for (const item of crashCases) {
     if (!SHA256_PATTERN.test(item.fixtureHash)) blockers.push(`case_fixture_hash_invalid:${item.caseId || "missing_id"}`);
+    else if (item.fixtureHash !== computePhase18CrashFamilyCaseHash(item)) {
+      blockers.push(`case_fixture_hash_mismatch:${item.caseId || "missing_id"}`);
+    }
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase18CrashFamilyMatrixReport({
     schemaVersion: "phase18.crash_family_matrix_check.v1",
     authority: "non_canonical_crash_family_matrix_validator",
     canonicalAuthority: false,
@@ -196,7 +217,7 @@ export function evaluatePhase18CrashFamilyMatrix(
     warnings,
     checks: [...new Set(checks)],
     matrixHash: stableHash(matrix),
-  };
+  });
 }
 
 export async function runPhase18CrashFamilyMatrixCli(
@@ -223,7 +244,7 @@ export async function runPhase18CrashFamilyMatrixCli(
     if (report.status !== "passed") stderr(`Phase 18 crash family matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase18CrashFamilyMatrixReport = {
+    const report = finalizePhase18CrashFamilyMatrixReport({
       schemaVersion: "phase18.crash_family_matrix_check.v1",
       authority: "non_canonical_crash_family_matrix_validator",
       canonicalAuthority: false,
@@ -243,7 +264,7 @@ export async function runPhase18CrashFamilyMatrixCli(
       blockers: [`crash_family_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -256,6 +277,9 @@ function evaluateCrashCase(item: Phase18CrashFamilyCase): Phase18CrashFamilyCase
   const blockers: string[] = [];
   const checks: string[] = [];
   const accepted = acceptTelemetryReport(item.telemetryReport);
+  const contextHashErrors = validatePhase18TelemetryContextManifestHashes(item.telemetryReport);
+  if (contextHashErrors.length === 0) checks.push("telemetry_context_manifest_hashes_verified");
+  else blockers.push(...contextHashErrors);
   const platform = stringContext(item.telemetryReport.context, "platform") ?? "unknown";
   if (accepted.accepted !== item.expectedAccepted) {
     blockers.push(`telemetry_acceptance_mismatch:${accepted.errors.join("|")}`);
@@ -327,6 +351,58 @@ function requireValue(argv: string[], index: number, flag: string): string {
 
 function stableHash(value: unknown): string {
   return `sha256:${createHash("sha256").update(stableStringify(value)).digest("hex")}`;
+}
+
+export function computePhase18CrashFamilyCaseHash(item: Phase18CrashFamilyCase): string {
+  const { fixtureHash: _fixtureHash, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
+export function computePhase18CrashFamilyMatrixReportHash(
+  report: Phase18CrashFamilyMatrixReport | Omit<Phase18CrashFamilyMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase18CrashFamilyMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase18CrashFamilyMatrixReport(
+  report: Omit<Phase18CrashFamilyMatrixReport, "reportHash">,
+): Phase18CrashFamilyMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase18CrashFamilyMatrixReportHash(report),
+  };
+}
+
+export function computePhase18CrashFamilySourceMapHash(target: Phase18CrashFamilySymbolTarget): string {
+  return computePhase18TelemetrySymbolSourceMapHash({
+    appVersion: target.appVersion,
+    platform: target.platform,
+    artifactHash: target.symbolArtifactHash,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
+}
+
+export function computePhase18CrashFamilySymbolArtifactHash(target: Phase18CrashFamilySymbolTarget): string {
+  return computePhase18TelemetrySymbolArtifactHash({
+    appVersion: target.appVersion,
+    platform: target.platform,
+    artifactHash: target.symbolArtifactHash,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
+}
+
+export function computePhase18CrashFamilyBundleHash(target: Phase18CrashFamilySymbolTarget): string {
+  return stableHash({
+    schemaVersion: "phase18.crash_family_bundle_ref.v1",
+    appVersion: target.appVersion,
+    platform: target.platform,
+    sourceMapHash: target.sourceMapHash,
+    uploaded: target.uploaded,
+  });
 }
 
 function stableStringify(value: unknown): string {

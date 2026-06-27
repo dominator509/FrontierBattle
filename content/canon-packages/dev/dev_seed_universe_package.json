@@ -41,7 +41,7 @@
       "role": "ritual_and_occult_specialist"
     }
   ],
-  "description": "Original Phase 06 placeholder canon package for scaffold validation only.",
+  "description": "Original Phase 06 development canon package for local scaffold validation and origin pipeline tests.",
   "package_id": "dev_seed_universe_package",
   "parallax_collider": {
     "approved_destination_ids": [
@@ -511,7 +511,7 @@
     {
       "canon_status": "draft_local",
       "destination_type": "dev_fixture",
-      "display_name": "Placeholder Test World",
+      "display_name": "Local Dev Test World",
       "id": "dev_world_01",
       "sector_id": "dev_sector",
       "tech_profile": "mixed_low_risk"

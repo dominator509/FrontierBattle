@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Phase21BaseSepoliaDeploymentArtifact } from "./phase21_base_sepolia_deployment_artifact_20260531";
@@ -25,6 +26,7 @@ export interface Phase21BaseSepoliaIndexerHandoffReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
 }
 
 export interface Phase21BaseSepoliaIndexerHandoffIo {
@@ -57,6 +59,14 @@ const USAGE = [
   "  BASE_SEPOLIA_RPC_URL or PHASE08_INDEXER_RPC_URL or RPC_URL",
   "  PHASE08_INDEXER_DATABASE_URL or DATABASE_URL",
 ].join("\n");
+
+export function computePhase21BaseSepoliaIndexerHandoffReportHash(
+  report: Phase21BaseSepoliaIndexerHandoffReport | Omit<Phase21BaseSepoliaIndexerHandoffReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
 
 export async function runPhase21BaseSepoliaIndexerHandoffCli(
   args: readonly string[],
@@ -120,7 +130,7 @@ export function buildPhase21BaseSepoliaIndexerHandoffReport(
         ]
       : [];
 
-  return {
+  const report: Omit<Phase21BaseSepoliaIndexerHandoffReport, "reportHash"> = {
     schemaVersion: "phase21.base_sepolia_indexer_handoff.v1",
     authority: "non_canonical_indexer_deployment_handoff",
     canonicalAuthority: false,
@@ -139,6 +149,10 @@ export function buildPhase21BaseSepoliaIndexerHandoffReport(
     checks,
     blockers: allBlockers,
     warnings: ["indexer_handoff_is_not_deployed_service_or_chain_finality_evidence"],
+  };
+  return {
+    ...report,
+    reportHash: computePhase21BaseSepoliaIndexerHandoffReportHash(report),
   };
 }
 
@@ -258,6 +272,22 @@ async function readJsonFile<T>(io: Phase21BaseSepoliaIndexerHandoffIo, path: str
   } catch (error) {
     throw new Error(`Failed to read ${label} JSON from ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
+}
+
+function hashJsonRecord(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(canonicalizeJson(value))).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+    );
+  }
+  return value;
 }
 
 class CliUsageError extends Error {}

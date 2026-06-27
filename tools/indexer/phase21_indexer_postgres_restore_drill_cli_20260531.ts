@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
@@ -18,6 +19,15 @@ export interface Phase21IndexerPostgresRestoreDrillReport {
   checks: string[];
   blockers: string[];
   warnings: string[];
+  reportHash: string;
+}
+
+export function computePhase21IndexerPostgresRestoreDrillReportHash(
+  report: Phase21IndexerPostgresRestoreDrillReport | Omit<Phase21IndexerPostgresRestoreDrillReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21IndexerPostgresRestoreDrillReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export interface Phase21IndexerPostgresRestoreDrillIo {
@@ -179,7 +189,7 @@ function buildReport(input: {
   blockers: string[];
   warnings: string[];
 }): Phase21IndexerPostgresRestoreDrillReport {
-  return {
+  return finalizePhase21IndexerPostgresRestoreDrillReport({
     schemaVersion: "phase21.indexer_postgres_restore_drill.v1",
     authority: "non_canonical_indexer_postgres_restore_drill",
     canonicalAuthority: false,
@@ -193,6 +203,15 @@ function buildReport(input: {
     checks: input.checks,
     blockers: input.blockers,
     warnings: input.warnings,
+  });
+}
+
+function finalizePhase21IndexerPostgresRestoreDrillReport(
+  report: Omit<Phase21IndexerPostgresRestoreDrillReport, "reportHash">,
+): Phase21IndexerPostgresRestoreDrillReport {
+  return {
+    ...report,
+    reportHash: computePhase21IndexerPostgresRestoreDrillReportHash(report),
   };
 }
 
@@ -289,6 +308,22 @@ const nodeIo: Phase21IndexerPostgresRestoreDrillIo = {
 
 function quoteIdentifier(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

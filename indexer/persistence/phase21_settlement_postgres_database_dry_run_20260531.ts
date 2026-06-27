@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Phase21SettlementIndexerDiff } from "../settlement/phase21_settlement_event_indexer_20260531";
 import type { Phase21TitleIndexerDiff } from "../title/phase21_title_event_indexer_20260604";
 import type { Phase13GovernanceIndexerDiff } from "../governance-indexer/phase13_governance_event_indexer_20260521";
@@ -41,6 +42,7 @@ export interface Phase21SettlementDatabaseReadinessReport {
   migration: Phase21SettlementPostgresMigrationValidation;
   blockers: string[];
   checks: string[];
+  reportHash: string;
 }
 
 export interface Phase21SettlementPostgresDatabaseDryRunResult {
@@ -55,6 +57,25 @@ export interface Phase21SettlementPostgresDatabaseDryRunResult {
   probeTitleWrite?: Phase21PostgresTitleWriteResult;
   probeGovernanceWrite?: Phase13PostgresGovernanceWriteResult;
   failureCode?: "phase21_settlement_database_dry_run_failed";
+  reportHash: string;
+}
+
+export function computePhase21SettlementDatabaseReadinessReportHash(
+  report: Phase21SettlementDatabaseReadinessReport | Omit<Phase21SettlementDatabaseReadinessReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21SettlementDatabaseReadinessReport>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
+}
+
+export function computePhase21SettlementPostgresDatabaseDryRunResultHash(
+  report:
+    | Phase21SettlementPostgresDatabaseDryRunResult
+    | Omit<Phase21SettlementPostgresDatabaseDryRunResult, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase21SettlementPostgresDatabaseDryRunResult>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export class Phase21SettlementPostgresDatabaseDryRun {
@@ -65,14 +86,14 @@ export class Phase21SettlementPostgresDatabaseDryRun {
     const checks = [...readiness.checks];
     const blockers = [...readiness.blockers];
     if (readiness.status === "blocked") {
-      return {
+      return finalizePhase21SettlementPostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "blocked",
         readiness,
         checks,
         blockers,
         statementLabels: [],
-      };
+      });
     }
 
     try {
@@ -95,7 +116,7 @@ export class Phase21SettlementPostgresDatabaseDryRun {
         this.input.probeGovernanceDiff,
       );
       checks.push("phase13_governance_probe_write_dry_run_executed");
-      return {
+      return finalizePhase21SettlementPostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "passed",
         readiness,
@@ -111,9 +132,9 @@ export class Phase21SettlementPostgresDatabaseDryRun {
         probeWrite,
         probeTitleWrite,
         probeGovernanceWrite,
-      };
+      });
     } catch {
-      return {
+      return finalizePhase21SettlementPostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "failed",
         readiness,
@@ -121,7 +142,7 @@ export class Phase21SettlementPostgresDatabaseDryRun {
         blockers: [...blockers, "phase21_settlement_database_dry_run_failed"],
         statementLabels: [],
         failureCode: "phase21_settlement_database_dry_run_failed",
-      };
+      });
     }
   }
 
@@ -147,12 +168,30 @@ export function evaluatePhase21SettlementDatabaseReadiness(
   else checks.push("migration_runner_configured");
   if (!input.backupsConfigured) blockers.push("database_backups_not_configured");
   else checks.push("database_backups_configured");
-  return {
+  return finalizePhase21SettlementDatabaseReadinessReport({
     status: blockers.length === 0 ? "ready_for_dry_run" : "blocked",
     authority: "non_canonical_settlement_indexer_mirror",
     migration,
     blockers,
     checks,
+  });
+}
+
+function finalizePhase21SettlementDatabaseReadinessReport(
+  report: Omit<Phase21SettlementDatabaseReadinessReport, "reportHash">,
+): Phase21SettlementDatabaseReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementDatabaseReadinessReportHash(report),
+  };
+}
+
+function finalizePhase21SettlementPostgresDatabaseDryRunResult(
+  report: Omit<Phase21SettlementPostgresDatabaseDryRunResult, "reportHash">,
+): Phase21SettlementPostgresDatabaseDryRunResult {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementPostgresDatabaseDryRunResultHash(report),
   };
 }
 
@@ -185,4 +224,20 @@ function assertProbeGovernanceDiff(diff: Phase13GovernanceIndexerDiff): void {
   if (diff.changedProposals.length === 0 || diff.changedVotes.length === 0) {
     throw new Error("Phase 13 governance database dry run probe diff must include proposal and vote rows");
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

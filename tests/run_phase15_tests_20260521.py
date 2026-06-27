@@ -44,10 +44,12 @@ ts_files = [
     "networking/anti-cheat/phase15_account_device_session_risk_policy_20260601.ts",
     "networking/anti-cheat/phase15_network_integrity_monitor_20260521.ts",
     "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts",
+    "networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts",
     "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts",
     "networking/transport/phase15_transport_simulation_harness_20260606.ts",
     "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts",
     "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts",
+    "networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts",
     "networking/matchmaking/phase15_matchmaking_service_20260521.ts",
     "networking/relay/phase15_command_relay_20260521.ts",
     "networking/session-validator/phase15_session_validator_20260521.ts",
@@ -82,6 +84,32 @@ result_fixture = json.loads((ROOT / f"content/network-fixtures/dev_network_match
 assert_matches_schema(result_fixture, result_schema, "Phase 15 network match result fixture")
 assert result_fixture["evidence_only"] is True
 assert result_fixture["settlement_recommendation"] in result_schema["properties"]["settlement_recommendation"]["enum"]
+session_validator = (ROOT / f"networking/session-validator/phase15_session_validator_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "computePhase15CanonManifestHash",
+    "computePhase15RulesetHash",
+    "computePhase15PreStateHash",
+    "computePhase15CommandLogHash",
+    "computePhase15PostStateHash",
+    "computePhase15ReplayHash",
+    "canon_manifest_hash_mismatch",
+    "ruleset_hash_mismatch",
+    "pre_state_hash_mismatch",
+    "command_log_hash_mismatch",
+    "post_state_hash_mismatch",
+    "replay_hash_mismatch",
+]:
+    assert term in session_validator, f"Phase 15 session validator missing term: {term}"
+for placeholder_hash in [
+    "sha256:" + "1" * 64,
+    "sha256:" + "2" * 64,
+    "sha256:" + "a" * 64,
+    "sha256:" + "b" * 64,
+    "sha256:" + "c" * 64,
+    "sha256:" + "d" * 64,
+]:
+    assert placeholder_hash not in json.dumps(fixture), f"Phase 15 session fixture retains placeholder hash {placeholder_hash}"
+    assert placeholder_hash not in json.dumps(result_fixture), f"Phase 15 match result fixture retains placeholder hash {placeholder_hash}"
 schema_fixture_matrix_tool = (ROOT / "tools/schema/phase21_schema_fixture_matrix_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase21.schema_fixture_matrix.v1",
@@ -125,10 +153,13 @@ assert transport_matrix["validationPolicy"]["clientCanSettleCanon"] is False
 transport_case_ids = {case["caseId"] for case in transport_matrix["cases"]}
 assert "coop_latency_reconnect_replay" in transport_case_ids
 assert "lootable_packet_loss_desync_repair_quarantine" in transport_case_ids
+assert "hostile_zone_reconnect_expired_quarantine" in transport_case_ids
+assert "hardcore_clean_strict_review" in transport_case_ids
 assert any("drop" in case["transportProfile"]["packetLossPattern"] for case in transport_matrix["cases"])
 assert any(case.get("repairPostStateHashes") for case in transport_matrix["cases"])
 assert all(case.get("participantPublicKeys") for case in transport_matrix["cases"]), "transport matrix missing participant public keys"
 assert all(command.get("commandSignature", {}).get("algorithm") == "ed25519_test_fixture" for case in transport_matrix["cases"] for command in case["commands"]), "transport commands missing local ed25519 signatures"
+assert all(case.get("caseHash", "").startswith("sha256:") for case in transport_matrix["cases"]), "transport matrix missing case hashes"
 
 wallet_auth_matrix = json.loads((ROOT / "content/network-fixtures/phase15_wallet_auth_challenge_20260608.json").read_text(encoding="utf-8"))
 assert wallet_auth_matrix["schemaVersion"] == "phase15.wallet_auth_challenge_matrix.v1"
@@ -157,6 +188,8 @@ for case_id in [
 wallet_auth_tool = (ROOT / "networking/auth/phase15_wallet_auth_challenge_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.wallet_auth_challenge_report.v1",
+    "computePhase15WalletAuthChallengeReportHash",
+    "reportHash",
     "non_canonical_wallet_auth_challenge_rehearsal",
     "cast",
     "wallet",
@@ -170,11 +203,39 @@ for term in [
 ]:
     assert term in wallet_auth_tool, f"wallet auth challenge tool missing {term}"
 
+matchmaking_tool = (ROOT / "networking/matchmaking/phase15_matchmaking_service_20260521.ts").read_text(encoding="utf-8")
+matchmaking_cli = (ROOT / "networking/matchmaking/phase15_matchmaking_admission_cli_20260620.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.matchmaking_admission_report.v1",
+    "non_canonical_matchmaking_admission_rehearsal",
+    "computePhase15MatchmakingAdmissionReportHash",
+    "wallet_auth_required_for_matchmaking",
+    "risk_confirmation_missing",
+    "relay_candidate_selected",
+    "replay_storage_ready_for_matchmaking",
+    "validator_replay_ready_for_matchmaking",
+    "client_authority_claimed_for_matchmaking",
+    "deployed_relay_matchmaking_required_for_production",
+    "productionRelayAuthority: false",
+]:
+    assert term in matchmaking_tool, f"matchmaking admission tool missing {term}"
+for term in [
+    "network:matchmaking-admission",
+    "phase15.matchmaking_admission_report.v1",
+    "--request",
+    "--candidates",
+    "--policy",
+    "matchmaking_request_path_missing",
+    "matchmaking_candidates_path_missing",
+    "matchmaking_admission_cli_failed",
+]:
+    assert term in matchmaking_cli or term in (ROOT / "package.json").read_text(encoding="utf-8"), f"matchmaking admission CLI missing {term}"
+
 risk_gate = (ROOT / "engine/network-runtime" / f"phase15_network_risk_gate_{DATE}.gd").read_text(encoding="utf-8")
 for warning in ["lootable_match", "at_risk_inventory", "hostile_zone", "corpse_ghost_risk", "bounty_exception", "pvp_exposure", "hardcore_death", "resurrection_window"]:
     assert warning in risk_gate, f"risk gate missing warning: {warning}"
 relay = (ROOT / f"networking/relay/phase15_command_relay_{DATE}.ts").read_text(encoding="utf-8")
-for term in ["out_of_sequence", "bad_previous_hash", "sha256:"]:
+for term in ["out_of_sequence", "bad_previous_hash", "PHASE15_SHA256_PATTERN", "^sha256:[a-f0-9]{64}$"]:
     assert term in relay, f"relay missing command ordering/hash guard: {term}"
 integrity = (ROOT / f"networking/anti-cheat/phase15_network_integrity_monitor_{DATE}.ts").read_text(encoding="utf-8")
 for term in [
@@ -196,10 +257,13 @@ for term in [
     "settlement_quarantined_pending_replay_review",
     "command_log_hash_mismatch",
     "replay_hash_mismatch",
+    "PHASE15_REPLAY_SHA256_PATTERN",
+    "^sha256:[a-f0-9]{64}$",
     "clientSettlementAllowed: false",
     "settlementAuthority: false",
 ]:
     assert term in replay_enforcer, f"anti-cheat replay enforcer missing enforcement term: {term}"
+assert "a-fA-F" not in replay_enforcer, "anti-cheat replay enforcer still accepts uppercase hash characters"
 replay_operator_review = (ROOT / "networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.replay_operator_review_queue.v1",
@@ -209,6 +273,16 @@ for term in [
     "reject_replay_and_escalate",
     "PHASE15_REPLAY_OPERATOR_REVIEW",
     "operator_review_telemetry_privacy_safe",
+    "computePhase15AntiCheatReplayDecisionAuditHash",
+    "computePhase15RelayReplayEnforcementReportHash",
+    "phase15.relay_replay_enforcement_report.v1",
+    "relayReplayEnforcementReports",
+    "relay_replay_enforcement_report",
+    "report_hash_mismatch",
+    "validatorServiceAuthority",
+    "audit_evidence_hash_verified",
+    "audit_evidence_hash_mismatch",
+    "audit_evidence_hash_invalid",
     "replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority",
     "settlementAuthority: false",
 ]:
@@ -236,8 +310,16 @@ for term in [
     "command_signature_verified",
     "command_signature_verification_failed",
     "phase15_runtime_command_without_signature",
+    "computePhase15TransportSimulationCaseHash",
+    "computePhase15TransportSessionConfigHash",
+    "computePhase15TransportResyncSnapshotHash",
+    "case_hash_mismatch",
+    "ruleset_hash_mismatch",
+    "resync_snapshot_hash_mismatch",
     "deployed_relay_matchmaking_required_for_production",
     "settlementAuthority: false",
+    "computePhase15TransportSimulationReportHash",
+    "reportHash",
 ]:
     assert term in transport_sim, f"transport simulation harness missing term: {term}"
 transport_replay_handoff = (ROOT / "networking/transport/phase15_transport_replay_storage_handoff_cli_20260608.ts").read_text(encoding="utf-8")
@@ -252,8 +334,51 @@ for term in [
     "source_report_not_passed",
     "source_report_claims_canonical_authority",
     "settlementAuthority: false",
+    "computePhase15TransportReplayStorageHandoffReportHash",
+    "reportHash",
 ]:
     assert term in transport_replay_handoff, f"transport replay storage handoff missing term: {term}"
+relay_transcript_cli = (ROOT / "networking/relay/phase15_command_relay_transcript_cli_20260620.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.relay_transcript_report.v1",
+    "non_canonical_relay_transcript_rehearsal",
+    "runPhase15RelayTranscriptCli",
+    "computePhase15RelayTranscriptReportHash",
+    "computePhase15RelayTranscriptCommandLogHash",
+    "matchmaking_admission_hash_mismatch",
+    "matchmaking_admission_not_matched",
+    "source_report_claims_production_relay_authority",
+    "relay_command_rejected",
+    "out_of_sequence",
+    "deployed_relay_required_for_production",
+    "validator_replay_service_required_for_production",
+    "settlement_execution_remains_external",
+    "productionRelayAuthority: false",
+    "settlementAuthority: false",
+    "reportHash",
+]:
+    assert term in relay_transcript_cli, f"relay transcript CLI missing term: {term}"
+package_json = (ROOT / "package.json").read_text(encoding="utf-8")
+assert "network:relay-transcript" in package_json, "package.json missing relay transcript script"
+relay_replay_enforcement_cli = (ROOT / "networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620.ts").read_text(encoding="utf-8")
+for term in [
+    "phase15.relay_replay_enforcement_report.v1",
+    "non_canonical_relay_replay_enforcement_handoff",
+    "runPhase15RelayReplayEnforcementCli",
+    "computePhase15RelayReplayEnforcementReportHash",
+    "computePhase15AntiCheatReplayDecisionAuditHash",
+    "relay_transcript_hash_mismatch",
+    "relay_transcript_command_log_hash_mismatch",
+    "relay_command_hash_mismatch",
+    "anti_cheat_replay_rejected",
+    "validatorServiceAuthority: false",
+    "deployed_validator_replay_service_required_for_production",
+    "production_anti_cheat_service_required_for_production",
+    "settlement_execution_remains_external",
+    "reportHash",
+]:
+    assert term in relay_replay_enforcement_cli, f"relay replay enforcement CLI missing term: {term}"
+assert "network:relay-replay-enforce" in package_json, "package.json missing relay replay enforcement script"
 godot_websocket_transport = (ROOT / "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd").read_text(encoding="utf-8")
 for term in [
     "phase15.godot_websocket_transport_adapter.v1",
@@ -279,11 +404,16 @@ assert phase10_validator_replay_fixture["validationPolicy"]["clientCanSettleComb
 assert "deployed_validator_replay_service_required_for_production" in phase10_validator_replay_fixture["externalEvidenceRequired"]
 assert {"selection", "movement", "targeting", "status", "objective", "retreat", "nonlethal"}.issubset(set(phase10_validator_replay_fixture["requiredCommandFamilies"]))
 assert all(command["commandType"].startswith("phase10_") for case in phase10_validator_replay_fixture["cases"] for command in case["commands"])
+assert all(case.get("caseHash", "").startswith("sha256:") for case in phase10_validator_replay_fixture["cases"])
 phase10_validator_replay = (ROOT / "networking/anti-cheat/phase15_phase10_validator_replay_harness_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase15.phase10_validator_replay_report.v1",
     "non_canonical_phase10_validator_replay_harness",
     "LOCAL_PHASE10_COMMAND_REPLAY_NOT_DEPLOYED_VALIDATOR",
+    "computePhase15Phase10ValidatorReplayCaseHash",
+    "computePhase15Phase10ValidatorReplayReportHash",
+    "reportHash",
+    "case_hash_mismatch",
     "phase10_combat_commands_replayed_into_phase15",
     "phase15_replay_enforcement_executed",
     "validator_reward_review_boundary_preserved",

@@ -9,6 +9,7 @@ import type {
   CanonRecordStatus,
   ClientSyncDiff,
 } from "../cache/phase08_verified_universe_cache_20260521";
+import { isPhase08Sha256ManifestHash } from "../cache/phase08_verified_universe_cache_20260521";
 import type { PersistedPhase08CanonRecord } from "./phase08_verified_record_store_20260523";
 
 const FILE_SCHEMA_VERSION = "phase08.file-store.v1";
@@ -53,8 +54,8 @@ export class Phase08FileVerifiedRecordStore implements ChainEventSink {
     const existing = this.records.get(event.recordId);
     const payload = event.payload;
     const manifestHash = event.manifestHash ?? existing?.manifestHash;
-    if (!manifestHash?.startsWith("sha256:")) {
-      throw new Error("Verified Phase 08 records require a sha256 manifest hash");
+    if (!isPhase08Sha256ManifestHash(manifestHash)) {
+      throw new Error("Verified Phase 08 records require a sha256:<64 lowercase hex> manifest hash");
     }
 
     const persisted: PersistedPhase08CanonRecord = {
@@ -272,7 +273,7 @@ function isPersistedRecord(value: unknown): value is PersistedPhase08CanonRecord
   if (typeof value.recordId !== "string") return false;
   if (typeof value.recordType !== "string") return false;
   if (!isCanonStatus(value.status)) return false;
-  if (typeof value.manifestHash !== "string" || !value.manifestHash.startsWith("sha256:")) return false;
+  if (!isPhase08Sha256ManifestHash(value.manifestHash)) return false;
   if (typeof value.contentUri !== "string") return false;
   if (typeof value.schemaVersion !== "string") return false;
   if (typeof value.rulesetVersion !== "string") return false;

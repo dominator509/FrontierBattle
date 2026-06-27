@@ -72,7 +72,7 @@ export interface Phase21SignedReleaseExportManifest {
 
 const REQUIRED_TARGETS: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
 const RELEASE_EVIDENCE_KINDS = ["phase19_local_security_evidence"];
-const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/i;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
 const ARTIFACT_PATH_PATTERN = /^build\/exports\/(android|ios|windows|macos|linux|web)\/[a-z0-9._/-]+$/;
 const RELEASE_EVIDENCE_PATH_PATTERN = /^(content|production-evidence|security|reports)\/[a-z0-9._/-]+\.json$/i;
@@ -155,8 +155,15 @@ export function buildPhase21ReleaseExportManifest(
 
   return {
     ...manifestWithoutHash,
-    manifestHash: sha256Hash(manifestWithoutHash),
+    manifestHash: computePhase21ReleaseExportManifestHash(manifestWithoutHash),
   };
+}
+
+export function computePhase21ReleaseExportManifestHash(
+  manifest: Phase21ReleaseExportManifest | Omit<Phase21ReleaseExportManifest, "manifestHash">,
+): string {
+  const { manifestHash: _manifestHash, ...payload } = manifest as Phase21ReleaseExportManifest;
+  return sha256Hash(payload);
 }
 
 export function signPhase21ReleaseExportManifest(
@@ -167,6 +174,9 @@ export function signPhase21ReleaseExportManifest(
 ): Phase21SignedReleaseExportManifest {
   if (!/^release\/signatures\/[a-z0-9._/-]+\.sig$/i.test(signaturePath)) {
     throw new Error("signaturePath must point under release/signatures and end in .sig");
+  }
+  if (manifest.manifestHash !== computePhase21ReleaseExportManifestHash(manifest)) {
+    throw new Error("release_manifest_hash_mismatch");
   }
   const payload = manifestSigningPayload(manifest);
   return {
@@ -186,6 +196,7 @@ export function verifyPhase21ReleaseExportManifestSignature(
   signedManifest: Phase21SignedReleaseExportManifest,
   publicKey: KeyLike,
 ): boolean {
+  if (manifest.manifestHash !== computePhase21ReleaseExportManifestHash(manifest)) return false;
   if (manifest.manifestHash !== signedManifest.manifestHash) return false;
   if (signedManifest.publicKeyFingerprint !== sha256Hash(exportedPublicKeyBytes(publicKey))) return false;
   return verifyBytes(

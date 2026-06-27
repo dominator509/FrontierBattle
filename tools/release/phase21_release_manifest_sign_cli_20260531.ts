@@ -1,4 +1,4 @@
-import { createPrivateKey, createPublicKey } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -13,6 +13,7 @@ export interface Phase21ReleaseManifestSignReport {
   schemaVersion: "phase21.release_manifest_sign_cli.v1";
   authority: "non_canonical_release_manifest_signer";
   canonicalAuthority: false;
+  reportHash: string;
   status: "signed" | "blocked" | "failed";
   manifestPath?: string;
   signedManifestOut?: string;
@@ -132,23 +133,32 @@ export async function buildPhase21ReleaseManifestSignReport(
       checks.push("signature_file_written");
     }
 
-    return {
-      ...baseReport(
-        input,
-        blockers.length === 0 ? "signed" : "failed",
-        checks,
-        blockers,
-        warnings,
-        verificationPassed,
-        manifest.manifestHash,
-      ),
+    const base = baseReport(
+      input,
+      blockers.length === 0 ? "signed" : "failed",
+      checks,
+      blockers,
+      warnings,
+      verificationPassed,
+      manifest.manifestHash,
+    );
+    const { reportHash: _reportHash, ...baseWithoutHash } = base;
+    return finalizeReport({
+      ...baseWithoutHash,
       publicKeyFingerprint: signedManifest.publicKeyFingerprint,
       signedManifest,
-    };
+    });
   } catch (error) {
     blockers.push(`signing_execution_failed:${messageFromError(error)}`);
     return baseReport(input, "failed", checks, blockers, warnings, false);
   }
+}
+
+export function computePhase21ReleaseManifestSignReportHash(
+  report: Phase21ReleaseManifestSignReport | Omit<Phase21ReleaseManifestSignReport, "reportHash">,
+): string {
+  const { reportHash: _reportHash, ...payload } = report as Phase21ReleaseManifestSignReport;
+  return sha256Text(stableJson(payload));
 }
 
 function baseReport(
@@ -167,7 +177,7 @@ function baseReport(
   verificationPassed: boolean,
   manifestHash?: string,
 ): Phase21ReleaseManifestSignReport {
-  return {
+  return finalizeReport({
     schemaVersion: "phase21.release_manifest_sign_cli.v1",
     authority: "non_canonical_release_manifest_signer",
     canonicalAuthority: false,
@@ -183,6 +193,13 @@ function baseReport(
     checks,
     blockers,
     warnings,
+  });
+}
+
+function finalizeReport(report: Omit<Phase21ReleaseManifestSignReport, "reportHash">): Phase21ReleaseManifestSignReport {
+  return {
+    ...report,
+    reportHash: computePhase21ReleaseManifestSignReportHash(report),
   };
 }
 
@@ -216,6 +233,24 @@ function parseArgs(args: readonly string[], env: Record<string, string | undefin
 function redactPath(path: string | undefined): string | undefined {
   if (!path) return undefined;
   return `<external-key:${basename(path)}>`;
+}
+
+function sha256Text(text: string): string {
+  return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => canonicalizeJson(entry));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => [key, canonicalizeJson(entry)]),
+  );
 }
 
 function messageFromError(error: unknown): string {

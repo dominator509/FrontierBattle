@@ -3,6 +3,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { packageProposal } from "./phase13_proposal_packager_20260521";
 import {
+  computePhase13GovernanceProposalContentPackageHash,
+  computePhase13GovernanceProposalManifestHash,
+  computePhase13GovernanceProposalValidationReportHash,
   PHASE13_GOVERNANCE_PROPOSAL_SCHEMA_PATH,
   validatePhase13ProposalSchema,
 } from "./phase13_proposal_validator_20260521";
@@ -260,7 +263,7 @@ function buildProposalFixture(
   riskDisclosure: string,
 ): Record<string, unknown> {
   const safeType = proposalType.replace(/_/g, "-");
-  return {
+  const proposal = {
     schema_version: "phase13.20260521",
     proposal_id: `proposal_${proposalType}_breadth_20260606`,
     proposal_type: proposalType,
@@ -273,14 +276,14 @@ function buildProposalFixture(
       lane: "phase13_breadth",
       proposal_type: safeType,
     },
-    content_package_hash: stableHash({ proposalType, dependency, riskDisclosure }),
-    manifest_hashes: [stableHash({ proposalType, title }), stableHash({ proposalType, dependency })],
+    content_package_hash: "",
+    manifest_hashes: ["", ""],
     dependencies: [dependency],
     validation_reports: {
-      schema: stableHash({ proposalType, report: "schema" }),
-      clean_room: stableHash({ proposalType, report: "clean_room" }),
-      moderation: stableHash({ proposalType, report: "moderation" }),
-      duplicate_detection: stableHash({ proposalType, report: "duplicate_detection" }),
+      schema: "",
+      clean_room: "",
+      moderation: "",
+      duplicate_detection: "",
     },
     risk_disclosures: [riskDisclosure, "no_active_canon_claim", "proposal_builder_preview_only"],
     rollout_plan: ["preview_only", "test_realm", "limited_review", "timelocked_release_candidate"],
@@ -293,6 +296,17 @@ function buildProposalFixture(
     },
     status: "draft",
   };
+  proposal.content_package_hash = computePhase13GovernanceProposalContentPackageHash(proposal);
+  proposal.manifest_hashes = proposal.manifest_hashes.map((_, index) =>
+    computePhase13GovernanceProposalManifestHash(proposal, index),
+  );
+  proposal.validation_reports = {
+    schema: computePhase13GovernanceProposalValidationReportHash(proposal, "schema"),
+    clean_room: computePhase13GovernanceProposalValidationReportHash(proposal, "clean_room"),
+    moderation: computePhase13GovernanceProposalValidationReportHash(proposal, "moderation"),
+    duplicate_detection: computePhase13GovernanceProposalValidationReportHash(proposal, "duplicate_detection"),
+  };
+  return proposal;
 }
 
 function parseArgs(argv: string[]): { matrixPath?: string; schemaPath?: string; outPath?: string; pretty: boolean } {

@@ -15,7 +15,7 @@
       "contractAddress": "0x2222222222222222222222222222222222222222",
       "kind": "CANON_REGISTERED",
       "recordId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "manifestHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "manifestHash": "sha256:3de7268e5acf226c88afc8cf9673c227cf33250290135506f0effbe787f9a8d9",
       "status": "APPROVED",
       "schemaVersion": "12",
       "payload": {
@@ -35,7 +35,7 @@
       "contractAddress": "0x2222222222222222222222222222222222222222",
       "kind": "CANON_REGISTERED",
       "recordId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "manifestHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "manifestHash": "sha256:44f4a38e3cafe54cbd532ff1fb7b402de88dce0635eda32f637f36c43aaf9843",
       "status": "APPROVED",
       "schemaVersion": "12",
       "payload": {
@@ -55,7 +55,7 @@
       "contractAddress": "0x6666666666666666666666666666666666666666",
       "kind": "GOVERNANCE_PROPOSAL_REGISTERED",
       "recordId": "0x7777777777777777777777777777777777777777777777777777777777777777",
-      "manifestHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "manifestHash": "sha256:fe4568e237ffbae57742be3da39ac55401bc0aa26aba4816bab5bbba496d1cfd",
       "status": "SUBMITTED",
       "schemaVersion": "phase13.governance_event.v1",
       "payload": {

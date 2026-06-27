@@ -38,6 +38,7 @@ export interface Phase13GovernanceProposalCustodyReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
   custodyEvidenceHash?: string;
 }
 
@@ -171,7 +172,7 @@ export async function runPhase13GovernanceProposalCustodyCli(
       }
     }
 
-    const report: Phase13GovernanceProposalCustodyReport = {
+    const reportWithoutHashes: Omit<Phase13GovernanceProposalCustodyReport, "reportHash" | "custodyEvidenceHash"> = {
       schemaVersion: "phase13.governance_proposal_custody.v1",
       authority: "non_canonical_governance_proposal_custody_rehearsal",
       canonicalAuthority: false,
@@ -200,21 +201,43 @@ export async function runPhase13GovernanceProposalCustodyCli(
       warnings,
       checks: [...new Set(checks)],
     };
-    report.custodyEvidenceHash = hashText(stableStringify({ ...report, package: undefined }));
+    const report = finalizePhase13GovernanceProposalCustodyReport({
+      ...reportWithoutHashes,
+      custodyEvidenceHash: hashText(stableStringify({ ...reportWithoutHashes, package: undefined })),
+    });
     await renderReport(report, input, writeText, stdout);
     if (report.status !== "ready_for_governance_review") {
       stderr(`Phase 13 proposal custody ${report.status}: ${report.blockers.join(", ")}\n`);
     }
     return report;
   } catch (error) {
-    const report: Phase13GovernanceProposalCustodyReport = {
+    const report = finalizePhase13GovernanceProposalCustodyReport({
       ...blockedReport(input, [`governance_proposal_custody_failed:${messageFromError(error)}`], []),
       status: "failed",
-    };
+    });
     await renderReport(report, input, writeText, stdout);
     stderr(`Phase 13 proposal custody failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase13GovernanceProposalCustodyReportHash(
+  report:
+    | Phase13GovernanceProposalCustodyReport
+    | Omit<Phase13GovernanceProposalCustodyReport, "reportHash">,
+): string {
+  const payload = structuredClone(report) as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashText(stableStringify(payload));
+}
+
+function finalizePhase13GovernanceProposalCustodyReport(
+  report: Omit<Phase13GovernanceProposalCustodyReport, "reportHash">,
+): Phase13GovernanceProposalCustodyReport {
+  return {
+    ...report,
+    reportHash: computePhase13GovernanceProposalCustodyReportHash(report),
+  };
 }
 
 function preflight(input: Phase13GovernanceProposalCustodyInput): string[] {
@@ -232,7 +255,7 @@ function blockedReport(
   blockers: string[],
   checks: string[],
 ): Phase13GovernanceProposalCustodyReport {
-  return {
+  return finalizePhase13GovernanceProposalCustodyReport({
     schemaVersion: "phase13.governance_proposal_custody.v1",
     authority: "non_canonical_governance_proposal_custody_rehearsal",
     canonicalAuthority: false,
@@ -249,7 +272,7 @@ function blockedReport(
     blockers,
     warnings: ["governance_proposal_custody_is_local_rehearsal_only"],
     checks,
-  };
+  });
 }
 
 function proposalSignaturePayload(packaged: Phase13PackagedProposal): Record<string, unknown> {

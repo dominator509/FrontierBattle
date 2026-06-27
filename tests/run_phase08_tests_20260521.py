@@ -49,6 +49,8 @@ for term in [
     f"content/schemas/world_sync_event_phase08_{DATE}.schema.json",
     f"content/sync-fixtures/dev_world_sync_event_phase08_{DATE}.json",
     "all_content_schemas_have_fixture_pairs",
+    "reportHash: string",
+    "computePhase21SchemaFixtureMatrixReportHash",
 ]:
     assert term in schema_fixture_matrix, f"schema fixture matrix missing Phase 08 term {term}"
 
@@ -68,6 +70,24 @@ for rel in [
     assert DATE in rel
     assert "Phase08" in (ROOT / rel).read_text(encoding="utf-8")
 
+phase08_cache = (ROOT / f"indexer/cache/phase08_verified_universe_cache_{DATE}.ts").read_text(encoding="utf-8")
+for term in [
+    "isPhase08Sha256ManifestHash",
+    "SHA256_MANIFEST_HASH_PATTERN",
+    "sha256:<64 lowercase hex>",
+]:
+    assert term in phase08_cache, f"Phase 08 cache missing strict manifest hash term: {term}"
+
+for rel in [
+    "indexer/persistence/phase08_verified_record_store_20260523.ts",
+    "indexer/persistence/phase08_file_verified_record_store_20260523.ts",
+    "indexer/persistence/phase08_postgres_verified_record_writer_20260524.ts",
+    "indexer/persistence/phase08_postgres_database_dry_run_20260524.ts",
+]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    assert "isPhase08Sha256ManifestHash" in text, f"{rel} missing strict Phase 08 manifest hash helper"
+    assert "startsWith(\"sha256:\")" not in text, f"{rel} still uses prefix-only manifest hash validation"
+
 for rel in [
     f"engine/canon-runtime/phase08_world_sync_client_{DATE}.gd",
     f"engine/local-cache/phase08_cache_repair_service_{DATE}.gd",
@@ -85,5 +105,45 @@ for phrase in [
     "phase21_expected_title_mirror_is_local_rehearsal_not_canonical",
 ]:
     assert phrase in compose_smoke, f"Phase 08/21 compose smoke missing title expected-data marker: {phrase}"
+
+indexer_operations_readiness = (ROOT / "indexer/operations/phase08_indexer_operations_readiness_20260524.ts").read_text(encoding="utf-8")
+for term in [
+    "phase08.indexer.operations_readiness.v1",
+    "phase08.indexer.deployment_evidence.v1",
+    "reportHash",
+    "computePhase08IndexerOperationsReadinessReportHash",
+    "computePhase08IndexerDeploymentEvidenceReportHash",
+    "operations_readiness_is_not_production_approval",
+    "indexer_deployment_evidence_is_not_production_approval",
+]:
+    assert term in indexer_operations_readiness, f"Phase 08 indexer operations readiness missing self-hash term: {term}"
+
+indexer_live_wiring = (ROOT / "indexer/operations/phase08_indexer_live_wiring_gate_20260526.ts").read_text(encoding="utf-8")
+for term in [
+    "phase08.indexer.live_wiring.v1",
+    "non_canonical_indexer_live_wiring_gate",
+    "reportHash",
+    "computePhase08IndexerLiveWiringReportHash",
+    "indexer_live_wiring_gate_is_not_deployment_approval",
+]:
+    assert term in indexer_live_wiring, f"Phase 08 indexer live wiring missing self-hash term: {term}"
+
+for rel, helper in [
+    ("indexer/runtime/phase08_indexer_runtime_config_20260524.ts", "computePhase08IndexerRuntimeConfigReportHash"),
+    ("indexer/runtime/phase08_indexer_service_runtime_20260524.ts", "computePhase08IndexerServiceRuntimeReportHash"),
+    ("indexer/persistence/phase08_database_readiness_gate_20260524.ts", "computePhase08DatabaseReadinessReportHash"),
+    ("indexer/persistence/phase08_postgres_database_dry_run_20260524.ts", "computePhase08PostgresDatabaseDryRunResultHash"),
+    ("indexer/operations/phase08_indexer_backup_restore_drill_20260525.ts", "computePhase08IndexerBackupRestoreReportHash"),
+    ("indexer/observability/phase08_indexer_query_latency_probe_20260524.ts", "computePhase08IndexerQueryLatencyReportHash"),
+    ("indexer/observability/phase08_indexer_health_monitor_20260523.ts", "computePhase08IndexerHealthReportHash"),
+]:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    for term in [
+        "reportHash: string",
+        helper,
+        "stableHash",
+        "non_canonical_indexer",
+    ]:
+        assert term in text, f"{rel} missing report self-hash term: {term}"
 
 print("Phase 08 validation passed: 5 tests")

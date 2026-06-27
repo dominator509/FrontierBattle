@@ -68,6 +68,11 @@ export interface Phase11RpgBalanceCase {
   caseHash: string;
 }
 
+export function computePhase11RpgBalanceCaseHash(item: Phase11RpgBalanceCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase11RpgBalanceCaseResult {
   caseId: string;
   awardedXp: number;
@@ -100,6 +105,7 @@ export interface Phase11RpgBalanceMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase11RpgBalanceMatrix(text: string): Phase11RpgBalanceMatrix {
@@ -175,6 +181,10 @@ export function evaluatePhase11RpgBalanceMatrix(
     if (!isFiniteNumber(item.speciesModifier) || item.speciesModifier <= 0) blockers.push(`${prefix}:species_modifier_invalid`);
     if (!isFiniteNumber(item.classModifier) || item.classModifier <= 0) blockers.push(`${prefix}:class_modifier_invalid`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase11RpgBalanceCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
     if (item.expected?.officialRewardsAllowed !== false) blockers.push(`${prefix}:official_reward_boundary_missing`);
     for (const requirement of [
       "validator_review_for_rewards",
@@ -198,7 +208,7 @@ export function evaluatePhase11RpgBalanceMatrix(
   if (results.every((result) => result.withinCaps)) checks.push("rpg_balance_outputs_within_caps");
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase11RpgBalanceMatrixReport({
     schemaVersion: "phase11.rpg_balance_matrix_check.v1",
     authority: "non_canonical_rpg_balance_validator",
     canonicalAuthority: false,
@@ -217,6 +227,25 @@ export function evaluatePhase11RpgBalanceMatrix(
     warnings,
     checks: [...new Set(checks)],
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase11RpgBalanceMatrixReportHash(
+  report:
+    | Phase11RpgBalanceMatrixReport
+    | Omit<Phase11RpgBalanceMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11RpgBalanceMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11RpgBalanceMatrixReport(
+  report: Omit<Phase11RpgBalanceMatrixReport, "reportHash">,
+): Phase11RpgBalanceMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase11RpgBalanceMatrixReportHash(report),
   };
 }
 
@@ -244,7 +273,7 @@ export async function runPhase11RpgBalanceMatrixCli(
     if (report.status !== "passed") stderr(`Phase 11 RPG balance matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11RpgBalanceMatrixReport = {
+    const report = finalizePhase11RpgBalanceMatrixReport({
       schemaVersion: "phase11.rpg_balance_matrix_check.v1",
       authority: "non_canonical_rpg_balance_validator",
       canonicalAuthority: false,
@@ -261,7 +290,7 @@ export async function runPhase11RpgBalanceMatrixCli(
       blockers: [`phase11_rpg_balance_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -51,7 +51,7 @@
         "generatorId": "phase12_local_ring_preview",
         "generatorVersion": "20260606",
         "seed": "frontier-ring-stress",
-        "inputHash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
+        "inputHash": "sha256:9143791ee7a4f3172d34a026dd16739dcfb23cc3b933c9c795366069ff525ca2",
         "authority": "local_preview_only",
         "requiresCanonApproval": true
       },
@@ -64,11 +64,49 @@
       },
       "expectedOutcomes": [
         "all_neighbor_keys_resolved",
+        "anchor_projection_stable",
         "minimap_projection_stable",
         "memory_budget_within_mobile_low_memory"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:9c357d7165c549093c66ac659db7fb261c36163090ea90b1089d2153b8c749d7"
+      "stressHash": "sha256:93db86dfd61f2aeb33bceacad5ecf222096b98392e9a05d50bf2aefcda7403a2"
+    },
+    {
+      "caseId": "anchor_dense_mobile_pathing",
+      "phase": "12",
+      "scenarioKind": "memory_budget",
+      "regionManifestRef": "content/world-fixtures/dev_region_manifest_phase12_20260521.json",
+      "chunkFixtureRef": "content/world-fixtures/dev_chunk_phase12_20260521.json",
+      "loadedChunkCount": 9,
+      "neighborDepth": 1,
+      "tileCountPerChunk": 25,
+      "poiAnchorsPerChunk": 4,
+      "encounterAnchorsPerChunk": 3,
+      "eventAnchorsPerChunk": 2,
+      "minimapCellCount": 81,
+      "proceduralGenerator": {
+        "generatorId": "phase12_local_anchor_dense_preview",
+        "generatorVersion": "20260617",
+        "seed": "frontier-anchor-dense",
+        "inputHash": "sha256:d6c557643c6a7993d77cca375f61dc6ae6dfa248be5909f621ec6c0cac81b634",
+        "authority": "local_preview_only",
+        "requiresCanonApproval": true
+      },
+      "memoryEstimate": {
+        "estimatedBytes": 262144,
+        "tileBytes": 115200,
+        "anchorBytes": 10368,
+        "chunkOverheadBytes": 49152,
+        "minimapBytes": 1296
+      },
+      "expectedOutcomes": [
+        "anchor_projection_stable",
+        "dense_anchor_budget_within_mobile_low_memory",
+        "minimap_projection_stable",
+        "pathing_anchor_density_preserved"
+      ],
+      "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
+      "stressHash": "sha256:d1b87be3c5b78b77afc5ccc7f5d40395abd7f2c78c82bd645abcee251b36c5b8"
     },
     {
       "caseId": "twenty_five_chunk_desktop_sweep",
@@ -87,7 +125,7 @@
         "generatorId": "phase12_local_desktop_sweep_preview",
         "generatorVersion": "20260606",
         "seed": "frontier-desktop-sweep",
-        "inputHash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
+        "inputHash": "sha256:6c229234a7b0ca6f50a6ac1644f3564e7a449367485dc1db4b6fed24388719a2",
         "authority": "local_preview_only",
         "requiresCanonApproval": true
       },
@@ -99,12 +137,13 @@
         "minimapBytes": 3600
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "expanded_neighbor_keys_resolved",
         "minimap_projection_stable",
         "memory_budget_within_desktop_standard"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:a89c6e2ef03a794170553547cd1fa0ab05456ceaf77f0643a1cb5175623e45e1"
+      "stressHash": "sha256:1e4c28d5918c46e1871f9311ba8539f45719b49e742b11ece90745829c440abf"
     },
     {
       "caseId": "web_export_streaming_cap",
@@ -123,7 +162,7 @@
         "generatorId": "phase12_local_web_cap_preview",
         "generatorVersion": "20260606",
         "seed": "frontier-web-cap",
-        "inputHash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
+        "inputHash": "sha256:28e558fc18583e10ba7cfdad5e81beba413a66d608112205c2dcadb1cdc1e263",
         "authority": "local_preview_only",
         "requiresCanonApproval": true
       },
@@ -135,12 +174,13 @@
         "minimapBytes": 2304
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "web_export_chunk_cap_respected",
         "minimap_projection_stable",
         "memory_budget_within_web_export"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:fa1cbf4a34819ddd9fb74a8ca5da6eb46627c9cb88ed25e7cb16418fac70826a"
+      "stressHash": "sha256:52ffc76d4b9fc1db02383d916a3f232c31556f5f4dd5a15b96ef95f2e4f408d0"
     },
     {
       "caseId": "procedural_seed_replay_stability",
@@ -159,7 +199,7 @@
         "generatorId": "phase12_local_seed_replay_preview",
         "generatorVersion": "20260606",
         "seed": "frontier-seed-replay",
-        "inputHash": "sha256:407aef770bad2d0f780e7ec7470238abb25a838cc4680d2a644728f0d5668a1e",
+        "inputHash": "sha256:6f71fef45e0f0437872ac27057a203843bcd1df4f692e57aa52bfe0384e48584",
         "authority": "local_preview_only",
         "requiresCanonApproval": true
       },
@@ -171,13 +211,14 @@
         "minimapBytes": 576
       },
       "expectedOutcomes": [
+        "anchor_projection_stable",
         "generator_fingerprint_deterministic",
         "minimap_projection_stable",
         "procedural_preview_not_canon",
         "memory_budget_within_mobile_low_memory"
       ],
       "warnings": ["client_cache_not_canonical", "procedural_preview_requires_canon_approval"],
-      "stressHash": "sha256:931d32379b286e0b5b916421ad15687e7e87ed7b8834e55c3d40f0bf2dbbe00c"
+      "stressHash": "sha256:7530f89989da96c89d28f1fc651a371b0132f29345fa7a9b36568c18cf40d72d"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema_version": "phase17_20260521",
   "content_pack_id": "dev-local-content-pack-phase17",
   "content_pack_version": "0.0.1-dev",
-  "creator_id": "dev_creator_identity_placeholder",
+  "creator_id": "dev_creator_identity_local_phase17_20260521",
   "content_mode": "local_playtest_mod",
   "required_engine_version": "godot_4",
   "required_protocol_version": "phase17_dev",
@@ -13,18 +13,18 @@
   ],
   "canon_status": "local",
   "declares_no_canonical_effect": true,
-  "manifest_hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-  "asset_manifest_hash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+  "manifest_hash": "sha256:622f96c6b773f3d0e23e4029813d37b51eaf90281316fc3ef33078e9fc7ac5c9",
+  "asset_manifest_hash": "sha256:cf77d4e1f7e99f4e19523fa919daf9c92b2f047a1b6629e83ab2e7e4243f799d",
   "content_modules": [
     {
       "module_type": "map",
       "module_id": "dev-private-test-map",
-      "content_hash": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      "content_hash": "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c"
     },
     {
       "module_type": "quest",
       "module_id": "dev-private-test-quest",
-      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "content_hash": "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2"
     }
   ],
   "validation_requirements": [

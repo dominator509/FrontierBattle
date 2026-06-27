@@ -64,6 +64,11 @@ export interface Phase12RegionContentCase {
   contentHash: string;
 }
 
+export function computePhase12RegionContentHash(item: Phase12RegionContentCase): string {
+  const { contentHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase12RegionContentBreadthReport {
   schemaVersion: "phase12.region_content_breadth_matrix_check.v1";
   authority: "non_canonical_phase12_region_content_breadth_validator";
@@ -80,6 +85,7 @@ export interface Phase12RegionContentBreadthReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase12RegionContentBreadthMatrix(text: string): Phase12RegionContentBreadthMatrix {
@@ -178,6 +184,10 @@ export function evaluatePhase12RegionContentBreadthMatrix(
       blockers.push(`${prefix}:memory_estimate_invalid`);
     }
     if (!SHA256_PATTERN.test(item.contentHash ?? "")) blockers.push(`${prefix}:content_hash_invalid`);
+    else {
+      const expectedContentHash = computePhase12RegionContentHash(item);
+      if (item.contentHash !== expectedContentHash) blockers.push(`${prefix}:content_hash_mismatch`);
+    }
     if (item.categories?.includes("dungeon_format") && item.layoutProfile?.layoutType !== "dungeon") {
       blockers.push(`${prefix}:dungeon_layout_type_mismatch`);
     }
@@ -192,7 +202,7 @@ export function evaluatePhase12RegionContentBreadthMatrix(
     }
   }
 
-  return {
+  return finalizePhase12RegionContentBreadthReport({
     schemaVersion: "phase12.region_content_breadth_matrix_check.v1",
     authority: "non_canonical_phase12_region_content_breadth_validator",
     canonicalAuthority: false,
@@ -208,6 +218,25 @@ export function evaluatePhase12RegionContentBreadthMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase12RegionContentBreadthReportHash(
+  report:
+    | Phase12RegionContentBreadthReport
+    | Omit<Phase12RegionContentBreadthReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12RegionContentBreadthReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12RegionContentBreadthReport(
+  report: Omit<Phase12RegionContentBreadthReport, "reportHash">,
+): Phase12RegionContentBreadthReport {
+  return {
+    ...report,
+    reportHash: computePhase12RegionContentBreadthReportHash(report),
   };
 }
 
@@ -237,7 +266,7 @@ export async function runPhase12RegionContentBreadthMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase12RegionContentBreadthReport = {
+    const report = finalizePhase12RegionContentBreadthReport({
       schemaVersion: "phase12.region_content_breadth_matrix_check.v1",
       authority: "non_canonical_phase12_region_content_breadth_validator",
       canonicalAuthority: false,
@@ -251,7 +280,7 @@ export async function runPhase12RegionContentBreadthMatrixCli(
       blockers: [`phase12_region_content_breadth_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

@@ -1,5 +1,1403 @@
 # CHANGELOG — PHASE 21 — 20260521
 
+## 2026-06-20 - Settlement Evidence URI Contract Guard
+
+- Hardened `SettlementRegistry.recordSettlement` so empty `evidenceUri` values are rejected on-chain.
+- Extended settlement invalid-input fuzz coverage to prove empty evidence URI attempts do not persist settlement/session/participant/balance state.
+- Updated Phase 07/21 validation and refreshed the Foundry gas snapshot for the added guard.
+
+## 2026-06-20 - Production Evidence CLI
+
+- Added `npm run evidence:production` for generating Phase 21 production-evidence readiness reports from explicit JSON, env booleans, or direct CLI flags.
+- Persisted deterministic self-hashed reports while rejecting ambiguous mixed input sources.
+- Updated the external evidence operator checklist and tests to include the executable production-evidence report path.
+- Preserved the external boundary: real credentials, deployments, audits, approvals, signed exports, and release approval remain external evidence.
+
+## 2026-06-20 - Production Evidence Platform Chain Granularity
+
+- Extended the Phase 21 production evidence readiness model with separate checks for Godot Web evidence, browser matrix smoke, desktop installer smoke, mobile store readiness, manifest trust, platform export evidence, platform promotion evidence, and promotion pipeline evidence.
+- Updated the external evidence operator checklist to use the current `release:godot-promotion-pipeline` command and current `release:godot-platform-promotion` flags.
+- Added Vitest and Phase 20/21 static validation for the new production evidence blockers/checks and operator-command syntax.
+- Preserved the external boundary: real signed artifacts, device/browser/OS smoke, deployed services, audits, platform/legal/security/privacy approvals, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Manifest Trust Platform Evidence Binding
+
+- Required passed Phase 21 manifest-trust bundle reports inside Godot platform export evidence.
+- Bound manifest-trust report hashes, local non-canonical authority, GUI/visual/canon/content coverage, and bundle hashes through platform export evidence and promotion evidence.
+- Extended the one-shot Godot promotion pipeline with supplied/generated `--manifest-trust-*` inputs before platform export evidence is built.
+- Added Vitest and Phase 21 static validation for manifest-trust platform binding, CLI persistence, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: production trust roots, chain/deployed trust registration, audits, signing/notarization, store/platform review, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Mobile Store Readiness Evidence Binding
+
+- Added a Phase 21 mobile store-readiness CLI for Android/iOS Godot export artifact integrity and platform policy review boundaries.
+- Bound mobile artifact hashes, smoke flags, iOS credential-boundary evidence, and wallet/NFT/account/store-listing restriction metadata into deterministic readiness/report hashes.
+- Required mobile readiness evidence inside platform export evidence and platform promotion for Android/iOS targets, with one-shot pipeline generation via `--mobile-store-readiness-*`.
+- Added Vitest and Phase 21 static validation for passed mobile readiness, unsafe artifact blocking, CLI persistence, platform binding, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: real mobile device smoke, Android/iOS signing credentials, app-store/platform wallet/NFT approval, store listing approval, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Desktop Installer Smoke Promotion Binding
+
+- Required passing desktop installer-smoke evidence for Windows, macOS, and Linux targets inside the Phase 21 Godot platform export evidence bundle.
+- Bound desktop smoke report hashes, covered desktop targets, and package counts through platform export evidence and platform promotion evidence.
+- Extended the one-shot Godot promotion pipeline with generated/supplied `--desktop-installer-smoke-*` inputs so desktop smoke evidence is produced before platform export evidence when requested.
+- Added Vitest and Phase 21 static validation for desktop smoke binding, missing desktop smoke blockers, pipeline generation, and promotion hash preservation.
+- Preserved the external boundary: signed installers, notarization, real OS install/launch/uninstall smoke, distribution review, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Desktop Installer Smoke Evidence
+
+- Added a Phase 21 desktop installer-smoke CLI for Windows, macOS, and Linux Godot export package metadata.
+- Bound desktop artifact paths, hashes, byte sizes, executed-export flags, export-smoke flags, package kind, and metadata-only local install simulation into deterministic smoke/report hashes.
+- Added Vitest and Phase 21 static validation for passed desktop smoke, unsafe artifact blocking, CLI persistence, and external signing/notarization/real-OS-install approval boundaries.
+- Preserved the external boundary: signed installers, macOS notarization, real OS install/launch/uninstall smoke, distribution review, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Promotion Pipeline Web Smoke Generation
+
+- Extended the one-shot Godot promotion pipeline with Web HTTP smoke output flags/env fallbacks.
+- The pipeline can now generate local Web smoke evidence, persist the report, bind it into the release manifest, and carry it through Web export evidence, platform export evidence, and promotion.
+- Added Vitest and Phase 21 static validation for generated Web smoke stage wiring, supplied-report behavior, runtime blockers, and ambiguous smoke input rejection.
+- Preserved the external boundary: real device/browser lab execution, signing/notarization, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Promotion Pipeline Browser Matrix Generation
+
+- Extended the one-shot Godot promotion pipeline with browser-matrix config and output flags/env fallbacks.
+- The pipeline can now generate local browser-matrix smoke evidence, persist the matrix report, bind it into Web export evidence, and carry it through platform export evidence and promotion.
+- Added Vitest and Phase 21 static validation for the generated matrix stage and missing matrix config/output blockers.
+- Preserved the external boundary: real device/browser lab execution, signing/notarization, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Platform Promotion Export Evidence Binding
+
+- Extended the Phase 21 Godot platform-promotion evidence CLI to require a platform export evidence bundle before platform-review handoff.
+- Verified the platform export evidence report hash, bundle hash, artifact path/hash/size binding, release-manifest binding, and browser-matrix smoke hash in the promotion report.
+- Extended the one-shot Godot promotion pipeline to consume browser-matrix evidence, generate Web export evidence, generate platform export evidence, and pass that platform evidence into promotion.
+- Added Vitest and Phase 21 static validation so missing, blocked, stale, or mismatched platform export evidence blocks promotion.
+- Preserved the external boundary: signing/notarization, real device/browser lab execution, store/platform review, legal/privacy/security approval, and production release approval remain outside local evidence.
+
+## 2026-06-20 - Platform Export Browser Matrix Binding
+
+- Extended the Phase 21 Godot platform export evidence bundle so Web targets require verified Web browser-matrix evidence.
+- Bound `webBrowserMatrixSmokeHash`, matrix profile counts, browser-family coverage, and profile report hashes into deterministic platform export evidence.
+- Added Vitest and Phase 20/21 static validation for successful matrix binding plus missing hash, missing summary, and unverified matrix blockers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Title Transfer Invariant Model Fix
+
+- Tightened the SettlementRegistry/TitleRegistry integration invariant model to track the last settlement-backed recipient separately from the current title owner.
+- Fixed a failing invariant path where a later direct title transfer after settlement could make historical settlement participant checks compare against the wrong owner.
+- Verified the reproduced failing invariant seed and the full Foundry contract suite.
+- Preserved the external boundary: external audit, deployed contract proof, live settlement execution, source verification, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Web Export Evidence Browser Matrix Binding
+
+- Extended the Phase 21 Godot Web export evidence bundle to accept and validate browser-matrix smoke reports.
+- Bound matrix profile counts, browser-family coverage, profile report hashes, and `browserMatrixSmokeHash` into deterministic Web export evidence.
+- Added Vitest and Phase 20/21 static validation for matrix binding plus stale hash, wrong export path, and insufficient family coverage blockers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
+## 2026-06-20 - Web Browser Matrix Smoke Evidence
+
+- Added a Phase 21 Godot Web browser matrix smoke CLI for running configured local desktop browser profiles against a passed Web export.
+- Reused the existing single-browser smoke path for each profile, then bound profile report hashes, page hashes, browser-family coverage, and deterministic matrix/report hashes into a non-canonical evidence report.
+- Extended Vitest and Phase 20/21 static validation for two-family matrix coverage, required-profile failure blocking, and real-device/platform approval boundary markers.
+- Preserved the external boundary: real device-lab browser smoke, mobile execution, signing/notarization, store/platform review, and release approval remain outside local evidence.
+
+## 2026-06-20 - Release Artifact Symbol Evidence Binding
+
+- Added a Phase 18 release-artifact symbol evidence CLI that derives local crash-symbol/source-map evidence from a passed Godot export execution report.
+- Bound generated telemetry symbol evidence to actual export artifact path, SHA-256, size, execution, and smoke metadata while verifying the export report hash.
+- Extended Vitest and Phase 18/21 static validation for successful binding, stale export report rejection, target mismatch rejection, generated evidence output, and production-upload boundary warnings.
+- Preserved the external boundary: real symbol/source-map upload, provider symbolication, signed/platform-approved artifacts, hosted telemetry services, and legal/privacy/security approvals remain outside local evidence.
+
+## 2026-06-20 - Packaged Canon Mirror Bootstrap Evidence
+
+- Added a packaged Godot dev canon manifest/package mirror under `apps/godot-client/project/assets/canon/`.
+- Extended the Phase 21 canon mirror loader, bootstrap smoke, export evidence, and scaffold/static validation to verify packaged-resource hashes and repo package parity.
+- Preserved the external boundary: durable production content storage/CDN mirrors, live chain registration, signed canon-package approval, platform review, and release approval remain outside local evidence.
+
+## 2026-06-20 - Exported WebSocket Transport Runtime Evidence
+
+- Mirrored the Phase 15 Godot WebSocket transport adapter into the exported runtime package.
+- Added the adapter to Phase 21 Godot export dependency evidence so reports hash it and verify exported source-logic parity.
+- Extended Vitest and Phase 21 static validation for the exported-runtime artifact and drift coverage.
+- Preserved the external boundary: deployed relay/matchmaking, production auth, live validator replay, real high-risk session evidence, signed/platform-approved exports, and approvals remain outside local evidence.
+
+## 2026-06-20 - Cross-Contract Participant Invariant Coverage
+
+- Expanded the title/settlement integration invariant harness with empty, duplicate, and zero-address participant settlement attempts.
+- Added zero-success invariant coverage for malformed cross-contract participant sets so they cannot mutate title-linked settlement records, participant flags, session flags, validator mirrors, or balances.
+- Added Phase 07/21 static validation requiring the cross-contract invalid-participant selector markers.
+- Preserved the external boundary: formal audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Cross-Contract Replay Invariant Coverage
+
+- Expanded the title/settlement integration invariant harness with exact duplicate settlement replay attempts after valid local cross-contract settlement records.
+- Refactored integration settlement tracking into a shared helper so replay setup uses the same expected-state mirror as normal settlement records.
+- Added Phase 07/21 static validation requiring the cross-contract replay selector marker.
+- Preserved the external boundary: formal audit, production validator custody, live title/settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Duplicate Settlement Replay Invariant Coverage
+
+- Expanded the standalone Foundry settlement invariant harness with exact duplicate settlement replay attempts after valid local settlement records.
+- Added Phase 07/21 static validation markers requiring the duplicate-settlement replay selector and zero-success assertion.
+- Preserved the external boundary: formal audit, production validator custody, live settlement execution, deployed contract proof, source verification, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Participant Invariant Coverage
+
+- Expanded the standalone Foundry settlement invariant harness with authorized settlement attempts using empty, duplicate, and zero-address participant sets.
+- Added Phase 07/21 static validation markers requiring those invalid-participant selectors and the zero-success assertion.
+- Preserved the external boundary: hosted validator services, live anti-fraud feeds, deployed settlement execution, production validator custody, external audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Missing Proposal Invariant Coverage
+
+- Expanded the Foundry governance proposal invariant harness with missing-proposal vote and status-change attempts.
+- Added Phase 07/21 static validation markers requiring the missing-proposal selectors and zero-success assertion.
+- Preserved the external boundary: formal Governor/Timelock design review, production voter/proposer identity policy, production key custody, deployed governance proof, external audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Malformed Settlement Evidence Invariant Coverage
+
+- Expanded the standalone Foundry title invariant harness so legitimate settlement-operator calls are fuzzed with wrong-kind settlement records and missing-participant title-transfer records.
+- Added Phase 07/21 static validation markers requiring those malformed-evidence selectors and the zero-success assertion.
+- Preserved the external boundary: hosted validator services, production title records, live settlement execution, deployed contract proof, external audit, production key custody, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Cross-Contract Settlement Provenance Invariant Coverage
+
+- Tightened the composed Foundry settlement/title invariant so settlement-backed title transfers preserve exact settlement model provenance.
+- Added Phase 07/21 static validation markers for settlement kind, session, validator, recorded-at, final-balance root, session-settled, and participant-model checks.
+- Preserved the external boundary: formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Title Timestamp Invariant Coverage
+
+- Expanded the Foundry `TitleRegistryInvariantTest` harness with timestamp monotonicity and handler-model checks for generated title records.
+- Added Phase 07/21 static validation markers so the local release checks require the title timestamp invariant alongside existing settlement/title invariants.
+- Preserved the external boundary: formal external audit, governance/timelock review, production title records, live settlement execution, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Unsafe Authority Primitive Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to block `tx.origin` and inline `assembly` markers inside mutating Solidity surfaces.
+- Added Vitest drift coverage proving a guarded `setGuardian` mutation cannot introduce authority-bypass primitives through the reviewed access-control surface.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Low-Level Call Mutation Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to block low-level `call`, `delegatecall`, `staticcall`, or `selfdestruct` markers inside mutating Solidity surfaces.
+- Added Vitest drift coverage proving a guarded `setGuardian` mutation cannot smuggle a low-level value call through the reviewed access-control surface.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Overloaded Mutation Surface Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to block duplicate mutating function names in the same Solidity source.
+- Added Vitest drift coverage proving a privileged same-name `setGuardian` overload cannot inherit an already reviewed access-control surface.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Fallback/Receive Entrypoint Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to scan Solidity `receive()` and `fallback()` entrypoints alongside named functions.
+- Added Vitest drift coverage proving injected payable entrypoints that mutate state block as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Constructor Authority Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect constructor authority initialization as first-class review cases.
+- Added constructor case counts, constructor guard checks, and Vitest drift coverage proving a missing bootstrap governance zero-address guard blocks readiness.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Internal Scalar State-Write Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review to derive top-level Solidity state variables from each reviewed source file.
+- Added Vitest drift coverage proving an unreviewed internal scalar write helper, `_unsafeSetPause`, blocks as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Internal Mutation Helper Access-Review Completeness
+
+- Hardened the Phase 21 contract access-control review so internal/private helpers are skipped only when their bodies do not match state-write patterns.
+- Added Vitest drift coverage proving an unreviewed `_unsafeAdjustBalance` internal balance write blocks as both unreviewed and unguarded.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Source-Scoped Unprivileged Write Review
+
+- Hardened the Phase 21 contract access-control review so public/evidence write exceptions are keyed by `source.sol:functionName`.
+- Added Vitest drift coverage proving an allowed-name mutation in the wrong contract blocks as unreviewed and unguarded instead of inheriting the exception.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Modifier Surface Completeness Review
+
+- Hardened the Phase 21 contract access-control review to scan all modifier declarations in the reviewed Solidity source inventory.
+- Added `unreviewedModifierWarnings` and blockers for modifier declarations missing from the required modifier-body review matrix, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production key custody, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Existence Modifier Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect the Phase 13 `onlyExisting` modifier body.
+- Required the `exists[proposalId]` guard and modifier continuation, with Vitest drift coverage proving weakened proposal-existence modifier bodies block local access-control readiness.
+- Preserved the external boundary: formal external audit, audited Governor/Timelock design review, production governance key custody, deployed governance proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Contract Source Inventory Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review with an explicit expected Solidity source inventory.
+- Required all expected contract sources, including type-only files, to be hashed and blocked missing or unexpected `.sol` sources when inventory listing is available.
+- Preserved the external boundary: formal external audit, deployed source verification, production key custody, live contract execution, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Modifier Body Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to inspect modifier bodies for governance, guardian/pause, settlement validator, and title settlement-operator guards.
+- Required modifier continuation plus source-reviewed body guards, with Vitest drift coverage proving weakened modifier bodies block even when functions still name the modifiers.
+- Preserved the external boundary: formal external audit, governance/timelock review, production key custody, deployed contract proof, live settlement execution, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Participant Storage Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to treat `_storeParticipants` as a reviewed settlement participant mutation helper.
+- Required source-reviewed body guards for zero participants, duplicate participant flags, and participant-flag writes, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, governance/timelock review, production validator custody, deployed contract proof, live settlement execution, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Delta Access-Review Coverage
+
+- Expanded the Phase 21 contract access-control review to treat `_applyBalanceDeltas` as a reviewed settlement economy mutation helper.
+- Required source-reviewed body guards for invalid delta fields, non-participant delta accounts, debit underflow, balance writes, and final-balance-root updates, with Vitest drift coverage.
+- Preserved the external boundary: formal external audit, governance/timelock review, production validator custody, live settlement execution, deployed contract proof, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Balance-Delta Participant Guard
+
+- Hardened `SettlementRegistry.recordSettlement` so balance deltas can only mutate accounts declared as settlement participants.
+- Extended Foundry invalid-delta atomicity fuzz coverage for non-participant delta accounts and required the guard through Phase 07/21 static validators.
+- Preserved the external boundary: hosted validators, live anti-fraud feeds, external audit, production key custody, live settlement execution, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement-Backed Title Transfer Contract Guard
+
+- Hardened `TitleRegistry.settleTitleTransfer` so settlement-backed ownership moves must validate a real `TitleTransfer` settlement record and participant link before title owner mutation.
+- Converted title-settlement Foundry tests and invariants to use recorded settlement records for valid paths, while invalid kind and missing-participant references now prove atomic non-mutation.
+- Extended the contract access-control review and Phase 07/21 static validators for the new settlement-backed title-transfer guards.
+- Refreshed the local Foundry gas snapshot and scaffold gas budget for the verified title-settlement path.
+- Preserved the external boundary: formal access-control review, external audit, production key custody, deployed title records, live settlement execution, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Title-Transfer Participant Link Invariant Coverage
+
+- Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements that include both previous and next title owners as settlement participants.
+- Added invariant assertions that the latest settlement-backed ownership handoff is participant-linked on the rebuildable settlement mirror.
+- Extended Phase 07/21 static validation for the title-transfer participant-link invariant markers.
+- Preserved the external boundary: hosted validators, live settlement execution, deployed title records, external audit, production key custody, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Title-Transfer Settlement Kind Invariant Coverage
+
+- Tightened the cross-contract settlement/title invariant handler so settlement-backed title transfers only use recorded `TitleTransfer` settlements.
+- Added invariant assertions that settlement-backed title ownership changes reference existing `CanonicalTypes.SettlementKind.TitleTransfer` records.
+- Extended Phase 07/21 static validation for the title-transfer settlement-kind invariant markers.
+- Preserved the external boundary: hosted validators, live settlement execution, deployed title records, external audit, production key custody, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Title And Proposal ID Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage for `createTitle` returned-ID determinism across title kind, definition ID, location ID, owner, manifest hash, and salt.
+- Added Foundry fuzz coverage for `createProposal` returned-ID determinism across target record ID, manifest hash, proposer, and salt.
+- Extended Phase 07/21 static validation for the new title/proposal ID input-scoping property markers.
+- Preserved the external boundary: formal namespace review, production title records, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Helper Hash Input-Scoping Property Coverage
+
+- Added Foundry fuzz coverage for `computeSettlementId` determinism across settlement kind, session, command/replay/result/reward/final-balance/validator-evidence hashes, and salt.
+- Added Foundry fuzz coverage for `computeNextBalanceRoot` determinism across previous root, account, asset ID, and final balance.
+- Extended Phase 07/21 static validation for the new settlement ID and balance-root input-scoping property markers.
+- Preserved the external boundary: formal settlement namespace review, live validator replay, deployed settlement execution, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Canon Record ID Input-Scoping Property Coverage
+
+- Expanded Foundry fuzz coverage for `computeRecordId` determinism across content kind, parent/scope ID, manifest hash, creator, and salt input dimensions.
+- Extended Phase 07/21 static validation for the full input-scoping property markers.
+- Preserved the external boundary: formal namespace review, production canon records, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Typed Definition Wrapper Event/Metadata Property Coverage
+
+- Added Foundry coverage for typed species/class/item/law definition helper event emission, deterministic definition IDs, and metadata persistence.
+- Extended Phase 07/21 static validation for the new typed definition wrapper event/metadata property markers.
+- Preserved the external boundary: production canon definitions, content review, governance/timelock review, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Universe Hierarchy Registration Event/Metadata Property Coverage
+
+- Added Foundry fuzz coverage for typed universe hierarchy registration event emission, deterministic root/sector/world/region/zone IDs, parent-link preservation, and manifest/content/schema/ruleset metadata persistence.
+- Extended Phase 07/21 static validation for the new positive universe hierarchy event/metadata property markers.
+- Preserved the external boundary: production canon records, formal governance/timelock review, production content approval, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Governance Proposal Status Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance status-change event emission, requested status persistence, vote-total preservation, voter-marker preservation, and proposal identity/window field preservation.
+- Extended Phase 07/21 static validation for the new positive governance status-change event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, production lifecycle policy, governance key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Governance Proposal Creation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance proposal creation event emission, deterministic proposal ID return, persisted target/manifest/proposer/voting-window fields, zeroed votes, unset voter marker, and initial `Proposed` status.
+- Extended Phase 07/21 static validation for the new positive governance proposal-creation event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, proposer identity/reputation policy, governance key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Governance Signal Vote Event/State Property Coverage
+
+- Added Foundry fuzz coverage for bootstrap governance signal-vote event emission, yes/no vote accumulation, voter markers, and proposal identity/window/status preservation.
+- Extended Phase 07/21 static validation for the new positive governance signal-vote event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock review, voter identity/eligible-weight policy, anti-Sybil controls, production governance key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Operator Rotation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `TitleRegistry.setSettlementOperator` event emission, settlement-title authority rotation, previous-operator rejection, new-operator title transfer authority, and settlement/economy mirror preservation.
+- Extended Phase 07/21 static validation for the new positive settlement-operator event/state property markers.
+- Preserved the external boundary: hosted validator services, production title records, deployed settlement/title proof, production key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Settlement Validator Status Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `SettlementRegistry.setValidator` approval/revocation event emission, preserved settlement/economy mirror state, revoked-validator rejection, and newly approved validator settlement authority.
+- Extended Phase 07/21 static validation for the new positive settlement-validator status property markers.
+- Preserved the external boundary: hosted validator services, production validator custody, live anti-fraud feeds, deployed contract proof, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Access-Control Authority Event/State Property Coverage
+
+- Added Foundry fuzz coverage for `UniverseAccess` governance transfer, guardian rotation, and pause/unpause event emission plus authority-state preservation.
+- Extended Phase 07/21 static validation for the new positive access-control event/state property markers.
+- Preserved the external boundary: formal Governor/Timelock design review, production key custody, deployed contract proof, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Canon Lifecycle Event/State Property Coverage
+
+- Added Foundry fuzz coverage for canon record registration, activation, and supersession event emission plus previous/replacement record field preservation.
+- Extended Phase 07/21 static validation for the new positive canon lifecycle property markers.
+- Preserved the external boundary: production canon records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Definition Registration Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage for `DefinitionRegistry.registerDefinition` event emission, deterministic definition ID return, persisted canon-record fields, approved status initialization, and timestamp/supersession initialization.
+- Extended Phase 07/21 static validation for the new positive definition-registration property markers.
+- Preserved the external boundary: production canon records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Title Creation Event/Persistence Property Coverage
+
+- Added Foundry fuzz coverage for governance title creation event emission, deterministic title ID return, persisted record fields, initial risk/active flags, and timestamp initialization.
+- Extended Phase 07/21 static validation for the new positive title-creation property markers.
+- Preserved the external boundary: production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Title Metadata Event/State Property Coverage
+
+- Added Foundry fuzz coverage for governance title risk/location metadata event emission, intended field mutation, identity/owner/manifest preservation, and timestamp advancement.
+- Extended Phase 07/21 static validation for the new positive title-metadata property markers.
+- Preserved the external boundary: production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Direct Title Transfer Event/State Property Coverage
+
+- Added Foundry fuzz coverage for direct owner title transfer event emission, ownership movement, identity/metadata preservation, risk/active flag preservation, and timestamp update behavior.
+- Extended Phase 07/21 static validation for the new positive direct title-transfer property markers.
+- Preserved the external boundary: production title records, formal governance/timelock review, external gas review, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Title Settlement Transfer Event/State Property Coverage
+
+- Added Foundry fuzz coverage for settlement-operator title transfer event emission, title identity preservation, referenced settlement record preservation, ownership movement, and timestamp update behavior.
+- Extended Phase 07/21 static validation for the new positive title-settlement property markers.
+- Preserved the external boundary: hosted validator services, live anti-fraud feeds, deployed title records, audit, production key custody, and release approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Activation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 activation event emission, activation-readiness preservation, consensus tally preservation, timelock/content binding, zero appeal state, no-supersession linkage, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new activation event/state property markers.
+- Preserved the external boundary: formal governance clock/timelock review, production activation policy, production key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Reviewed Dev Fixture Identity/Asset Cleanup
+
+- Replaced active dev fixture placeholder identity/asset refs with deterministic local reviewed IDs across Phase 06, 09, 12, 13, 16, and 17 content fixtures.
+- Updated the Phase 06 canon package hash and Phase 09 GUI manifest self-hash, and extended phase validators plus Phase 21 validation to reject placeholder refs returning in those active fixture surfaces.
+- Preserved the external boundary: real creator identities, host public keys, privacy/moderation contacts, proposer reputation services, production asset review, legal/privacy approval, and platform approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Validated Review Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 validated-to-review event emission, validation evidence preservation, zero review-attestation/voting/timelock/consensus/activation/appeal side effects, appeal-window preservation, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new validated-review event/state property markers.
+- Preserved the external boundary: production validator/reviewer identity proofing, moderation/legal review policy, anti-Sybil reviewer governance, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Validated Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 validated-proposal rejection event emission, validation evidence preservation, zero review/voting/timelock/consensus/activation/appeal-evidence side effects, deterministic appeal-window opening, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new validated-rejection event/state property markers.
+- Preserved the external boundary: production validator identity proofing, moderation/legal rejection policy, appeal-board policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Submitted Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 submitted-proposal rejection event emission, submitted evidence preservation, zero review/voting/timelock/consensus/activation/appeal-evidence side effects, deterministic appeal-window opening, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new submitted-rejection event/state property markers.
+- Preserved the external boundary: production proposer/reviewer identity proofing, moderation/legal rejection policy, appeal-board policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Review Voting Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 review-to-voting event emission, voting timestamp persistence, review-attestation preservation, unset timelock/consensus/activation/appeal state, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new review-voting event/state property markers.
+- Preserved the external boundary: production reviewer identity proofing, eligible-voter policy, anti-Sybil voting policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Review Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 review-stage rejection event emission, review-attestation preservation, deterministic appeal-window opening, unset voting/timelock/consensus/activation/appeal-evidence state, and lifecycle record-hash mutation.
+- Extended Phase 13/21 static validation for the new review-rejection event/state property markers.
+- Preserved the external boundary: production reviewer identity proofing, moderation/legal rejection policy, appeal-board policy, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Review Attestation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 review-attestation event emission, reviewer/hash/kind persistence, submitted evidence preservation, stable `Review` lifecycle state, and unset consensus/activation/appeal side effects.
+- Extended Phase 13/21 static validation for the new review-attestation event/state property markers.
+- Preserved the external boundary: production reviewer identity proofing, moderation/legal policy, anti-Sybil reviewer governance, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Validation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 validation event emission, submitted evidence preservation, unset voting/timelock/review/consensus/activation/appeal state, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new validation event/state property markers.
+- Preserved the external boundary: production validator identity, validation policy, legal/moderation approval, mature Governor/Timelock design, key custody, audit, and mainnet approval remain outside local evidence.
+
+## 2026-06-20 - Phase 13 Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 appeal event emission, preserved failed consensus and appeal evidence, appeal-open timestamp preservation, no timelock/activation side effects, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new appeal event/state property markers.
+
+## 2026-06-20 - Phase 13 Voting Rejection Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 voting rejection event emission, persisted failed consensus/voter evidence, voting-window preservation, deterministic appeal-window opening, no timelock/activation side effects, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new voting rejection event/state property markers.
+
+## 2026-06-20 - Phase 13 Approval Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 approval event emission, persisted consensus/voter evidence, voting-window preservation, no timelock/activation/appeal side effects, and lifecycle record-hash transition.
+- Extended Phase 13/21 static validation for the new approval event/state property markers.
+
+## 2026-06-20 - Phase 13 Failed Consensus Tally Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 failed consensus tally event emission, failed tally weight persistence, lifecycle record preservation, voter-evidence preservation, unset activation/appeal state, and replacement-tally rejection.
+- Extended Phase 13/21 static validation for the new failed consensus tally property markers.
+
+## 2026-06-20 - Phase 13 Passing Consensus Tally Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 passing consensus tally event emission, tally weight persistence, lifecycle record preservation, voter-evidence preservation, and unset activation/appeal state.
+- Extended Phase 13/21 static validation for the new passing consensus tally property markers.
+
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 consensus voter/delegation evidence event emission, root-hash persistence, lifecycle record preservation, unset consensus tally state, and unset appeal state.
+- Extended Phase 13/21 static validation for the new consensus voter evidence property markers.
+
+## 2026-06-20 - Phase 13 Activation Readiness Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 activation-readiness event emission, readiness hash persistence, lifecycle/timelock preservation, content-package index binding, and unset appeal state.
+- Extended Phase 13/21 static validation for the new activation-readiness property markers.
+
+## 2026-06-20 - Phase 13 Timelock Scheduling Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 timelock scheduling event emission, persisted `Timelocked` state, content-package/voting-window preservation, record-hash transition, and unset activation-readiness/appeal state.
+- Extended Phase 13/21 static validation for the new timelock scheduling property markers.
+
+## 2026-06-20 - Phase 13 Supersession Submission Link Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 supersession proposal submission event emission, replacement linkage, and original-record preservation.
+- Extended Phase 13/21 static validation for the new supersession submission/link property markers.
+
+## 2026-06-20 - Phase 13 Submission Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 proposal submission event emission and persisted submitted-record state.
+- Extended Phase 13/21 static validation for the new submission event/state property markers.
+
+## 2026-06-20 - Phase 13 Review Attester Revocation Property Coverage
+
+- Added Foundry coverage for Phase 13 review-attester approval/revocation event emission and revoked-reviewer evidence blocking.
+- Extended Phase 13/21 static validation for the new review-attester revocation property markers.
+
+## 2026-06-20 - Phase 13 Canonical Retirement Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 canonical retirement event emission and activated-evidence preservation.
+- Extended Phase 13/21 static validation for the new canonical retirement evidence-preservation markers.
+
+## 2026-06-20 - Phase 13 Supersession Activation Event/State Property Coverage
+
+- Added Foundry fuzz coverage for Phase 13 supersession activation event emission and persisted replacement/original proposal state.
+- Extended Phase 13/21 static validation for the new supersession activation evidence and linkage markers.
+
+## 2026-06-20 - Phase 13 Failed Consensus Appeal Event/State Property Coverage
+
+- Added Foundry fuzz coverage for failed Phase 13 consensus appeal lifecycle event emission and persisted rejection/appeal evidence.
+- Extended Phase 13/21 static validation for the new failed-consensus appeal event/state property markers.
+
+## 2026-06-20 - Phase 13 Successful Lifecycle Event/State Property Coverage
+
+- Added Foundry fuzz coverage for successful Phase 13 proposal lifecycle event emission and persisted evidence from review through activation.
+- Extended Phase 13/21 static validation for the new lifecycle event/state property markers.
+
+## 2026-06-20 - Phase 21 Settlement Multi-Asset Root/Event Property Coverage
+
+- Added Foundry fuzz coverage for ordered multi-asset settlement delta application, final-balance root preservation, and economy/settlement event emission.
+- Extended Phase 21 static validation for the new settlement property markers.
+
+## 2026-06-20 - Phase 13 Lifecycle Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 timelock scheduling and activation atomicity.
+- Extended Phase 13/21 static validation for the new lifecycle before/after state assertions.
+
+## 2026-06-20 - Phase 13 Status Side-Effect Atomicity Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 status-transition side-effect atomicity.
+- Extended Phase 13/21 static validation for voting-window and appeal-window preservation assertions.
+
+## 2026-06-20 - Phase 13 Submission Atomicity Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 proposal submission atomicity.
+- Extended Phase 13/21 static validation for unset proposal-record and content-package reservation assertions.
+
+## 2026-06-20 - Phase 13 Duplicate Proposal ID Atomicity Coverage
+
+- Added Foundry coverage for duplicate Phase 13 proposal ID atomicity with new attempted content.
+- Extended Phase 13/21 static validation for proposal-record hash preservation and attempted content non-reservation.
+
+## 2026-06-20 - Phase 13 Consensus Tally Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 pass/fail consensus tally atomicity.
+- Extended Phase 13/21 static validation for consensus tally zero-state assertions.
+
+## 2026-06-20 - Phase 13 Evidence Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage for invalid Phase 13 appeal evidence, review attestation, and activation-readiness atomicity.
+- Extended Phase 13/21 static validation for the new governance evidence zero-state assertions.
+
+## 2026-06-20 - Contract Access-Control Matrix Completeness Guard
+
+- Hardened the contract access-control review to block new external mutation surfaces that are not represented in the required review matrix.
+- Added Vitest and Phase 21 static validation for unreviewed privileged mutation drift.
+
+## 2026-06-20 - Phase 13 Governance Evidence Access-Control Guard Review
+
+- Expanded the contract access-control source review from 31 to 38 required cases by adding Phase 13 governance evidence mutation surfaces.
+- Added Vitest and Phase 21 static validation for tampered review, appeal, consensus, and activation-readiness guard drift.
+
+## 2026-06-20 - Phase 13 Lifecycle Access-Control Guard Review
+
+- Expanded the contract access-control source review to require Phase 13 proposal submission, status, timelock, and activation lifecycle body guards.
+- Added Vitest and Phase 21 static validation for tampered Phase 13 lifecycle guard drift.
+
+## 2026-06-20 - Phase 21 Operator Metadata Access-Control Guard Review
+
+- Expanded the contract access-control source review to require proposal-status, validator/operator, and title-metadata body guards.
+- Added Vitest and Phase 21 static validation for tampered operator/status/metadata guard drift.
+
+## 2026-06-20 - Phase 21 Canon Access-Control Guard Review
+
+- Expanded the contract access-control source review to require UniverseAccess and CanonManifestRegistry body/delegated guards.
+- Added Vitest and Phase 21 static validation for tampered universe/canon guard drift.
+
+## 2026-06-20 - Phase 21 Title Access-Control Guard Review
+
+- Expanded the contract access-control source review to require TitleRegistry mint and settlement-transfer body guards.
+- Added Vitest and Phase 21 static validation for tampered title guard drift.
+
+## 2026-06-20 - Phase 21 Settlement Access-Control Guard Review
+
+- Expanded the contract access-control source review to require SettlementRegistry replay/finality body guards.
+- Added Vitest and Phase 21 static validation for tampered settlement guard drift.
+
+## 2026-06-20 - Phase 21 Governance Proposal Access-Control Guard Review
+
+- Expanded the contract access-control source review to require GovernanceProposalRegistry proposal/vote body guards.
+- Added Vitest and Phase 21 static validation for tampered proposal guard drift.
+
+## 2026-06-20 - Phase 21 Governance Proposal Pause Invariant Coverage
+
+- Expanded the GovernanceProposalRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving proposal creation and signal voting cannot succeed while paused.
+
+## 2026-06-20 - Phase 21 Settlement Pause Invariant Coverage
+
+- Expanded the standalone SettlementRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving settlement/economy writes cannot succeed while paused.
+
+## 2026-06-20 - Phase 21 Canon Definition Pause Invariant Coverage
+
+- Expanded UniverseRegistry and DefinitionRegistry invariant handlers with legitimate guardian pause models.
+- Added invariant coverage proving paused canon and definition registrations cannot succeed.
+
+## 2026-06-20 - Phase 21 Cross-Contract Pause Invariant Coverage
+
+- Expanded the settlement/title integration invariant harness with independent guardian pause models.
+- Added cross-contract invariant coverage proving paused settlement recording and paused title metadata writes cannot succeed.
+
+## 2026-06-20 - Phase 21 Title Pause Invariant Coverage
+
+- Expanded the TitleRegistry invariant harness with legitimate guardian pause/unpause modeling.
+- Added invariant coverage proving governance title metadata writes cannot succeed while paused.
+
+## 2026-06-20 - Phase 21 Title Metadata Pause Enforcement
+
+- Added `whenNotPaused` enforcement to `TitleRegistry.setTitleRisk` and `setTitleLocation`.
+- Expanded Foundry, access-control review, gas snapshot, and Phase 21 static validation coverage for paused title metadata writes.
+
+## 2026-06-20 - Phase 21 Base Sepolia Post-Deploy Failure Reports
+
+- Made the Base Sepolia post-deploy checker convert failed `cast` observations into redacted, deterministic failed reports instead of raw thrown operator errors.
+- Added Vitest and Phase 21 static validation for post-deploy RPC/cast failure reporting.
+
+## 2026-06-20 - Phase 21 Base Sepolia Source Verification Redaction
+
+- Redacted successful and failed `forge verify-contract` output before source-verification report persistence.
+- Added Vitest and Phase 21 static validation proving failed verification reports preserve hashes without leaking API keys or raw verification URLs.
+
+## 2026-06-20 - Phase 21 Contract Deployment Evidence Report Hash Audit
+
+- Made the contract deployment evidence audit recompute post-deploy and source-verification report hashes before passing local Base Sepolia evidence.
+- Added Vitest and Phase 21 static validation for tampered downstream report rejection.
+
+## 2026-06-20 - Phase 21 Title Transfer Access-Control Review Coverage
+
+- Added `TitleRegistry.transferTitle` as an explicit Phase 21 contract access-control review case.
+- Added guard checks for pause, owner-only transfer, nonzero recipient, and transferable-title enforcement.
+
+## 2026-06-20 - Phase 21 Settlement Broadcast Receipt Hash Guard
+
+- Added deterministic `reportHash` output to settlement broadcast receipts and made `settlement:confirm --broadcast-receipt` reject tampered, blocked, non-submitted, or non-executed receipt artifacts before RPC polling.
+- Added Vitest and Phase 21 static validation for broadcast receipt integrity at confirmation handoff.
+
+## 2026-06-20 - Phase 21 Settlement Broadcast Decision Hash Guard
+
+- Exported the Phase 21 settlement validator decision hash helper and made `npm run settlement:broadcast` block tampered validator decision artifacts before `cast` execution.
+- Added Vitest and Phase 21 static validation for the direct broadcast tamper guard.
+
+## 2026-06-20 - Phase 21 Settlement Execute Replay Review Binding
+
+- Added `--replay-operator-review` to `npm run settlement:execute` so the one-command settlement orchestration path passes Phase 15 replay operator review evidence into prebroadcast validation.
+- Added Vitest and Phase 21 static validation proving clean review continues through confirmation polling and reject review blocks before broadcast.
+
+## 2026-06-20 - Phase 21 Settlement Validator Replay Operator Review Binding
+
+- Added `--replay-operator-review` to `npm run settlement:validate` and wired Phase 15 replay operator review queues into Phase 21 prebroadcast settlement validation.
+- Added Vitest and Phase 21 static validation for clean, quarantine, and reject replay-review decisions while preserving non-canonical validator evidence boundaries.
+
+## 2026-06-20 - Phase 15 Relay Replay Operator Review Ingestion
+
+- Extended `npm run network:replay-review` to accept relay replay enforcement reports directly after verifying report hash, readiness status, and non-canonical authority fields.
+- Added Vitest and Phase 15/21 static validation for relay report ingestion and tampered report rejection.
+
+## 2026-06-20 - Phase 15 Relay Replay Enforcement Handoff CLI
+
+- Added `npm run network:relay-replay-enforce` to bind passed relay transcripts to runtime command logs and existing anti-cheat replay enforcement decisions.
+- Added Vitest and Phase 15/21 static validation for relay transcript hash binding, relay/runtime command hash matching, missing input blockers, and non-canonical validator-service boundaries.
+
+## 2026-06-20 - Phase 15 Relay Transcript Handoff CLI
+
+- Added `npm run network:relay-transcript` to bind matched matchmaking admission reports to relay command transcripts with deterministic command-log/report hashes.
+- Added Vitest and Phase 15/21 static validation for matched, blocked-admission, and out-of-sequence relay command paths while preserving non-canonical relay authority.
+
+## 2026-06-20 - Phase 15 Matchmaking Admission Hardening
+
+- Replaced the scaffold matchmaking helper with non-canonical admission reporting over wallet auth, risk confirmations, relay readiness, replay storage, validator replay, latency, region, and capability checks.
+- Added `npm run network:matchmaking-admission` plus Vitest and Phase 15/21 static validation for matched, blocked, and missing-input admission paths.
+
+## 2026-06-20 - Phase 13 Governance Evidence API Smoke Verification
+
+- Tightened indexer compose-smoke and monitor expected-governance probes so visible proposal evidence fields are required, not just proposal identity.
+- Added a distinct governance evidence mirror check/blocker and Phase 21 static validation marker.
+
+## 2026-06-20 - Phase 13 Governance Evidence Event Mirror
+
+- Extended Phase 13 governance event decoding, live/rebuild topic filters, Postgres persistence, and runtime read models for review, appeal, consensus tally, voter/delegation, and activation-readiness evidence events.
+- Added Vitest and Phase 13/21 static validation coverage for the non-canonical governance evidence mirror path.
+
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Atomicity Coverage
+
+- Added Foundry fuzz coverage proving invalid consensus voter-evidence attempts do not mutate voter-root hashes, aggregate tally fields, pass flags, or proposal lifecycle state.
+- Extended Phase 13/21 static validation markers for the new atomicity coverage path.
+
+## 2026-06-20 - Phase 13 Consensus Voter Evidence Guard
+
+- Required Phase 13 consensus voter/delegation evidence roots before recording passing or failing aggregate consensus tallies.
+- Added Foundry coverage plus Phase 13/21 static validation markers for wrong-status, early, empty-root, duplicate-evidence, missing-evidence, and successful voter-evidence paths.
+
+## 2026-06-20 - Phase 13 Appeal Evidence Guard
+
+- Required rejected Phase 13 proposals to record appeal content-package and appeal evidence hashes before entering `Appealed`.
+- Added Foundry coverage plus Phase 13/21 static validation markers for wrong-status, empty-hash, duplicate-evidence, missing-evidence, and successful appeal-evidence paths.
+
+## 2026-06-20 - Phase 13 Duplicate Content Proposal Guard
+
+- Rejected duplicate Phase 13 proposal submissions that reuse an already-submitted `contentPackageHash`.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving duplicate package hashes do not create proposal records or replace the first proposal mapping.
+
+## 2026-06-20 - Phase 13 Activation Readiness Guard
+
+- Required timelocked Phase 13 proposals to record local schema-support and indexer/client-sync readiness hashes before activation.
+- Added Foundry coverage plus Phase 13/21 static validation markers for missing readiness, wrong lifecycle status, content-hash mismatch, empty evidence hashes, and duplicate readiness rejection.
+
+## 2026-06-20 - Phase 13 Review Content Hash Binding
+
+- Required Phase 13 review attestations to include the proposal's exact `contentPackageHash`.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving mismatched review-content hashes revert without counting the attestation, reviewer, or review domain.
+
+## 2026-06-19 - Phase 13 Review Domain Diversity
+
+- Added local bootstrap review-domain IDs for validator, security, balance, lore, and moderation attestations.
+- Required review attestations to use valid, per-proposal unique review domains so two attestations from the same domain cannot satisfy the bootstrap review minimum.
+
+## 2026-06-19 - Phase 13 Review Attester Allowlist
+
+- Added a local bootstrap allowlist for Phase 13 review attesters controlled by governance.
+- Required review attestations to use approved reviewer addresses, with Foundry coverage and Phase 13/21 validators for unapproved-reviewer rejection and allowlist mutation guards.
+
+## 2026-06-19 - Phase 13 Review Attester Uniqueness
+
+- Required Phase 13 review attestations to include a nonzero reviewer address and reject duplicate reviewer addresses per proposal.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving distinct local reviewers are required for the bootstrap review minimum.
+
+## 2026-06-19 - Phase 13 Supersession Kind Guard
+
+- Required proposals with `supersedesProposalId` to use the `DeprecationOrSupersession` proposal kind.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving invalid supersession-kind submissions do not create replacement records or mutate originals.
+
+## 2026-06-19 - Phase 13 Failed Tally Rejection Evidence
+
+- Added failed consensus-tally recording for Phase 13 voting rejections, including quorum/approval-threshold failure evidence.
+- Required voting-state rejection to have failed tally evidence, while preventing passing tallies from using the rejection-tally path.
+
+## 2026-06-19 - Phase 13 Passed Tally Rejection Guard
+
+- Blocked Phase 13 voting-proposal rejection after a passed consensus tally has been recorded, preserving local tally evidence consistency.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving rejection cannot contradict a passed tally and approval remains available.
+
+## 2026-06-19 - Phase 13 Consensus Tally Single Assignment
+
+- Rejected second Phase 13 consensus-tally writes once a passing tally has been recorded for a proposal.
+- Added Foundry coverage plus Phase 13/21 static validation markers proving replacement tally hashes/weights cannot overwrite the first passed tally.
+
+## 2026-06-19 - Phase 13 Review Attestation Deduplication
+
+- Rejected duplicate Phase 13 review-attestation hashes per proposal so duplicate evidence cannot satisfy the bootstrap minimum review count.
+- Added Foundry coverage plus Phase 13/21 static validation markers for hash-use tracking, duplicate rejection, unchanged count, and separate-proposal reuse.
+
+## 2026-06-19 - Phase 13 Consensus Tally Gate
+
+- Required Phase 13 proposal approval to have a recorded local consensus tally that meets the placeholder 10% quorum and 60% yes threshold.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for invalid tally evidence, early/wrong-status tally recording, quorum/threshold failures, and approval blocking before a passed tally exists.
+
+## 2026-06-19 - Phase 13 Timelock Delay Floor
+
+- Required Phase 13 approved proposals to schedule timelocks at least 48 hours in the future using `BOOTSTRAP_MIN_TIMELOCK_DELAY`.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for current-timestamp rejection, short-delay rejection, and minimum-delay lifecycle paths.
+
+## 2026-06-19 - Phase 13 Review Attestation Threshold
+
+- Added local Phase 13 review-attestation recording and required two nonzero review attestations before a proposal can move from `Review` to `Voting`.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for unauthorized, paused, wrong-status, empty-evidence, insufficient-count, and sufficient-count review-attestation paths.
+
+## 2026-06-19 - Phase 13 Appeal Delay Enforcement
+
+- Recorded a bootstrap appeal-open timestamp when Phase 13 proposals are rejected and enforced the placeholder 72-hour delay before appeal can be applied.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for early appeal rejection, delayed appeal success, and appeal-open timestamp binding.
+
+## 2026-06-19 - Phase 13 Voting Window Enforcement
+
+- Recorded bootstrap voting start/end timestamps when Phase 13 proposals enter `Voting` and enforced the placeholder 7-day window before approval or voting-stage rejection decisions can be applied.
+- Added Foundry fuzz coverage plus Phase 13/21 static validation markers for early voting-decision rejection, closed-window success, and voting-window timestamp binding.
+
+## 2026-06-19 - Phase 13 Rejection Source Guards
+
+- Restricted Phase 13 governance proposal rejection to pre-canonical review states: `Submitted`, `Validated`, `Review`, and `Voting`.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving post-consensus/canonical rejection attempts do not mutate proposal state while reasoned review-state rejection succeeds.
+
+## 2026-06-19 - Phase 13 Pre-Approval Lifecycle Guards
+
+- Required Phase 13 governance proposal pre-approval state changes to progress `Submitted -> Validated -> Review -> Voting` with nonzero evidence hashes.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving out-of-order pre-approval transitions and empty evidence hashes do not mutate proposal state.
+
+## 2026-06-19 - Phase 13 Approval Voting Source Guards
+
+- Required Phase 13 governance proposal approval to start from `Voting` and carry a nonzero approval evidence hash.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving invalid approval sources and empty approval evidence do not mutate proposal state.
+
+## 2026-06-19 - Phase 13 Canon Retirement Guards
+
+- Required `Paused`, `Deprecated`, and `Migrated` Phase 13 governance proposal status changes to start from an `Active` proposal and carry nonzero reason/evidence hashes.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving invalid canon-retirement sources and empty evidence hashes do not mutate proposal state.
+
+## 2026-06-19 - Phase 13 Appeal Reason And Source Guards
+
+- Required `Rejected` and `Appealed` Phase 13 governance proposal status changes to carry nonzero reason/evidence hashes.
+- Required appeal status transitions to start from `Rejected`, with Foundry fuzz coverage and Phase 13/21 validation markers proving invalid appeal attempts do not mutate proposal state.
+
+## 2026-06-19 - Phase 13 Initial Status Regression Guards
+
+- Protected `Draft` and `Submitted` from direct Phase 13 governance proposal status writes so local/off-chain draft state and the initial submit state cannot be reapplied through `markStatus`.
+- Extended Foundry fuzz coverage and Phase 13/21 validation markers so protected-status bypass attempts cover `Draft`, `Submitted`, `Timelocked`, `Active`, and `Superseded`.
+
+## 2026-06-19 - Phase 13 Superseded Status Bypass Guard
+
+- Protected `Superseded` from direct Phase 13 governance proposal status writes, matching the dedicated lifecycle treatment already required for `Timelocked` and `Active`.
+- Extended Foundry fuzz coverage and Phase 13/21 validation markers so direct protected-status bypass attempts cover `Timelocked`, `Active`, and `Superseded`.
+
+## 2026-06-19 - Phase 13 Supersession Activation Lifecycle Guards
+
+- Required supersession replacements to activate only over active proposals, then mark the replaced proposal `Superseded` and emit `ProposalSuperseded` at activation time.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers for inactive-target activation rejection and active-target replacement lifecycle state transitions.
+
+## 2026-06-19 - Phase 13 Proposal Supersession Integrity Guards
+
+- Required Phase 13 governance proposal supersession links to target an existing, different proposal and preserved the existing `ProposalSuperseded` audit surface for follow-on lifecycle handling.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers proving missing/self supersession attempts do not persist records while valid replacement metadata preserves the original proposal record unchanged.
+
+## 2026-06-19 - Phase 13 Proposal Submission Evidence Guards
+
+- Rejected zero proposal IDs and missing proposal evidence hashes at Phase 13 governance proposal submission time, covering content package, validation report, risk report, rollout plan, and rollback plan evidence.
+- Added Foundry fuzz coverage and Phase 13/21 validation markers for incomplete proposal admission while keeping real content review, audited governance/timelock design, production custody, on-chain activation, signed exports, and release approval external.
+
+## 2026-06-19 - Phase 13 Governance Timelock State-Machine Hardening
+
+- Blocked direct `Timelocked`/`Active` status writes in the Phase 13 governance proposal registry so activation must flow through the dedicated timelock and activation functions.
+- Required approved proposals and future timelock timestamps before scheduling timelock, with Foundry fuzz and Phase 13/21 validation coverage while keeping audited Governor/Timelock design, external audit, production custody, on-chain activation, signed exports, and release approval external.
+
+## 2026-06-19 - Phase 13 Governance Executor And Timelock Hardening
+
+- Hardened the Phase 13 governance proposal registry scaffold with shared bootstrap governance/guardian access control, pause guards, and timelock-expiry enforcement before activation.
+- Added Foundry fuzz coverage, Phase 13/21 validation markers, and Phase 21 access-control review coverage while keeping audited Governor/Timelock design, external audit, production key custody, on-chain activation, signed exports, and release approval external.
+
+## 2026-06-19 - Proposal Paused-Create Invariant Coverage
+
+- Extended the governance proposal invariant handler with a paused-create adversary path so successful proposal creation while paused is treated as unauthorized mutation.
+- Extended Phase 07/21 validation markers for the paused-create invariant selector while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Proposal Window And Pause Atomicity Fuzz Coverage
+
+- Extended Foundry fuzz coverage proving after-window proposal votes and paused proposal creation revert without mutating proposal/vote state or creating proposal records.
+- Extended Phase 07/21 validation markers for after-window `VotingClosed`, paused proposal creation, unchanged proposal assertions, and non-creation proof while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Unknown Registry Kind Guard Coverage
+
+- Hardened canonical manifest and title creation contracts so `ContentKind.Unknown` and `TitleKind.Unknown` sentinels cannot be persisted as official records.
+- Extended Foundry fuzz coverage plus Phase 07/21 validation markers for rejected unknown-kind definition/title creation while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Authority Setter Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unauthorized or zero-address `SettlementRegistry.setValidator` and `TitleRegistry.setSettlementOperator` attempts revert without mutating validator approval state or the title settlement-operator binding.
+- Extended Phase 07/21 validation markers for the new settlement-authority setter atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Access-Control Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unauthorized or zero-address `UniverseAccess.transferGovernance`, `setGuardian`, and `setPaused` attempts revert without mutating governance, guardian, or paused authority state.
+- Extended Phase 07/21 validation markers for the new access-control atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Title Metadata Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving failed `TitleRegistry.setTitleRisk` and `TitleRegistry.setTitleLocation` attempts for non-governance callers and missing title IDs revert without mutating title owner, location, risk/active flags, metadata, or timestamps.
+- Extended Phase 07/21 validation markers for the new title metadata atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Paused Title Settlement Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving paused `TitleRegistry.settleTitleTransfer` attempts from the settlement operator revert without mutating title owner, metadata, risk/active flags, or timestamps.
+- Extended Phase 07/21 validation markers for the new paused title-settlement atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Pause Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving guardian-paused settlement recording attempts revert without mutating the original settlement record, marking the failed settlement/session, leaving participant flags, or changing economy balances.
+- Extended Phase 07/21 validation markers for the new pause atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Underflow Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving debit attempts above the current balance revert without mutating the original settlement record, marking the failed settlement/session, leaving participant flags, or changing economy balances.
+- Extended Phase 07/21 validation markers for the new balance-underflow atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Replay Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving duplicate settlement IDs and duplicate session replay attempts revert without mutating the original settlement record, leaving alternate settlement participant flags, marking extra settlement records, or changing economy balances.
+- Extended Phase 07/21 validation markers for the new duplicate settlement/session replay atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Authorization Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unauthorized callers, validator spoofing, unapproved validator attribution, and unapproved validator callers revert without persisting settlement records, marking sessions settled, leaving participant flags, or mutating economy balances.
+- Extended Phase 07/21 validation markers for the new invalid-settlement-authorization atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Input Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving unknown settlement kind, missing required settlement hashes, missing validator evidence, and empty balance deltas revert without persisting settlement records, marking sessions settled, leaving participant flags, or mutating economy balances.
+- Extended Phase 07/21 validation markers for the new invalid-settlement-input atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Participant Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving missing participants, duplicate participants, and zero-address participants revert without persisting settlement records, marking sessions settled, leaving partial participant flags, or mutating economy balances.
+- Extended Phase 07/21 validation markers for the new participant-set atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Proposal Mutation Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid proposal creation, duplicate creation, missing-proposal votes/status updates, zero-weight votes, duplicate votes, closed-window votes, unauthorized status updates, and paused-registry votes revert without creating unintended proposal records, mutating existing proposal records, or marking failed voters as voted.
+- Extended Phase 07/21 validation markers for the new proposal-mutation atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Definition Registration Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid definition registrations for unauthorized caller, empty manifest, paused registry, and duplicate record ID revert without creating unintended definition records or mutating an existing duplicate definition record.
+- Extended Phase 07/21 validation markers for the new definition-registration atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Canon Mutation Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid canon status/supersession attempts for unauthorized caller, missing records, missing replacements, and self-supersession revert without mutating existing canon records or creating missing records.
+- Extended Phase 07/21 validation markers for the new canon mutation atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Title Creation Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid title creation attempts for zero owner, empty manifest, duplicate title ID, and paused registry state revert without creating unintended title records or mutating an existing duplicate title record.
+- Extended Phase 07/21 validation markers for the new title-creation atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Direct Title Transfer Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid direct title transfers for non-owner callers, non-transferable titles, zero new owners, and paused registry state revert without partially mutating title ownership, metadata, risk/active flags, or timestamps.
+- Extended Phase 07/21 validation markers for the new direct title-transfer atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Title Settlement Transfer Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid title-settlement transfer attempts for unauthorized callers, non-transferable/non-risk titles, zero new owners, and empty settlement IDs revert without partially mutating title ownership, metadata, risk/active flags, or timestamps.
+- Extended Phase 07/21 validation markers for the new title-transfer atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Settlement Invalid-Delta Atomicity Fuzz Coverage
+
+- Added Foundry fuzz coverage proving invalid settlement balance deltas for zero account, missing asset, missing reason, and zero amount revert without persisting settlement records, session flags, participant flags, or tentative balance changes.
+- Extended Phase 07/21 validation markers for the new invalid-delta atomicity test while keeping formal governance/timelock review, external gas review, independent audit, production key custody, signed exports, and release approval external.
+
+## 2026-06-19 - Phase 18 Telemetry Store Restore Drill
+
+- Added a non-canonical local telemetry store restore drill CLI that restores a verified JSONL backup into an isolated path, revalidates record hashes/privacy/context hashes, and verifies backup/restored store hash parity.
+- Wired `telemetry:store-restore-drill`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production backup/restore artifacts, live restore logs, DR approval, and legal/privacy/security approval as external evidence gaps.
+
+## 2026-06-19 - Phase 18 Telemetry Store Admin Dashboard
+
+- Added a non-canonical local telemetry store admin dashboard CLI that reads verified ingest JSONL, groups persisted reports, feeds the existing role-scoped admin dashboard model, and binds deterministic `reportHash` / `dashboardHash` evidence.
+- Wired `telemetry:store-admin-dashboard`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, hosted production admin UI, production identity/role provider integration, real symbolication, live privacy logs, retention execution, and legal/privacy/security approval as external evidence gaps.
+
+## 2026-06-19 - Phase 18 Telemetry Store Retention Operation
+
+- Added a non-canonical local telemetry store retention operation CLI that reads verified ingest JSONL, applies the Phase 18 raw-report retention cutoff, removes expired local records, emits retention actions/tombstones, and binds deterministic `reportHash` / `retentionOperationHash` evidence.
+- Wired `telemetry:store-retention-operation`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production scheduler identity, backup-before-delete proof, legal/privacy/security approval, live retention logs, and hosted admin UI as external evidence gaps.
+
+## 2026-06-19 - Phase 18 Telemetry Store Privacy Operation
+
+- Added a non-canonical local telemetry store privacy operation CLI that reads verified ingest JSONL, exports redacted subject records, applies local deletion requests with tombstones, and emits deterministic `reportHash` / `operationHash` evidence.
+- Wired `telemetry:store-privacy-operation`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry storage, production identity/authentication, legal/privacy approval, live deletion/export transaction logs, retention jobs, and hosted admin UI as external evidence gaps.
+
+## 2026-06-19 - Phase 18 Telemetry Ingest Store
+
+- Added a non-canonical local telemetry ingest-store CLI with JSONL persistence, existing-record hash verification, all-or-nothing privacy/hash rejection, bounded storage pruning, and deterministic `reportHash` / `ingestRecordHash` evidence.
+- Wired `telemetry:ingest-store`, focused Vitest coverage, and Phase 18/21 validation markers while preserving deployed telemetry, privacy approval, hosted admin UI, live retention, and symbolication as external evidence gaps.
+
+## 2026-06-19 - Runtime, Telemetry, And Meta Validator Report Self-Hash Binding
+- Added deterministic `reportHash` binding and exported recomputation helpers for Phase 08 indexer runtime config, Phase 08 indexer service startup, Phase 18 telemetry payload hash verification, Phase 18 privacy triage, Phase 21 gap reconciliation validation, and Phase 21 trinity retrofit validation reports.
+- Extended Vitest plus Phase 08/18/21 static validation so blocked/ready runtime paths, sanitized/blocked telemetry triage, optional telemetry payload hashes, meta-validator outputs, and tampered evidence paths prove their self-hashes; no exported TypeScript `*Report` interfaces remain without `reportHash`.
+- Preserved external evidence boundaries for hosted indexer/runtime deployment, deployed telemetry services, production telemetry privacy approval, production databases/RPC, monitoring, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Schema, Origin Tutorial, And Restore Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 schema fixture matrix, Phase 21 origin start tutorial validation, and Phase 21 indexer Postgres restore drill reports.
+- Extended Vitest plus Phase 08/21 static validation so passed, blocked, CLI-output, persisted-output, and tampered schema/origin/restore evidence paths prove their self-hashes while preserving non-canonical content-validation, tutorial-preview, and disaster-recovery rehearsal boundaries.
+- Preserved external evidence boundaries for deployed validator schema enforcement, final content/platform approval, production restore execution and approval, production databases, hosted services, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Indexer Operations Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 08 database readiness, Postgres dry-run, backup/restore, health, query latency, Phase 21 settlement database dry-run, combined indexer database dry-run, indexer monitor, and rebuild-script reports.
+- Extended Vitest plus Phase 08/21 static validation so ready/passed, blocked, failed, degraded, persisted-output, nested-readiness, hosted-monitor, and tampered indexer operations evidence paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
+- Preserved external evidence boundaries for hosted indexer deployment, production database/RPC targets, production backup/restore approval, deployed monitoring, live chain/indexer proof, source verification, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Phase 13 Governance Proposal Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance proposal CLI, proposal custody, governance policy matrix, and proposal moderation matrix reports.
+- Extended Vitest plus Phase 13/21 static validation so ready/passed, blocked, failed, persisted-output, duplicate-detected, and tampered governance proposal/policy/moderation evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation, non-production-moderation authority boundaries.
+- Preserved external evidence boundaries for live governance submission, production signer custody, production CAS/storage, Governor/Timelock review, audit, moderation/legal/IP approval, on-chain activation/indexer confirmation, signed/platform-approved exports, and release approvals.
+
+## 2026-06-19 - Manifest Trust And Native Icon Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 local manifest-trust bundle reports and Phase 14 native icon atlas validator reports.
+- Extended Vitest plus Phase 14/21 static validation so passed/ready, blocked, failed, CLI-output, and tampered manifest-trust/native-icon report paths prove their self-hashes while preserving local test-root, non-canonical, non-settlement, non-final-art authority boundaries.
+- Preserved external evidence boundaries for production GUI/visual trust roots, chain/indexer trust-root registration, final art/content approval, platform accessibility/certification review, signed/platform-approved exports, store approval, and legal/security/privacy approvals.
+
+## 2026-06-19 - Phase 17 Creator Submission Pipeline Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator submission bundle reports and creator operator pipeline reports.
+- Extended Vitest plus Phase 17/21 static validation so ready, blocked, failed, signed, persisted-output, and tampered creator submission/operator evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation, non-marketplace local operator boundaries.
+- Preserved external evidence boundaries for live creator portal, production identity/wallet custody, moderation/legal/IP review, unsafe-content scan approval, durable CAS/storage, managed signing keys, governance submission/on-chain activation/indexer confirmation, marketplace activation, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 17 Creator Governance Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 17 creator governance handoff reports and creator manifest signing reports.
+- Extended Vitest plus Phase 17/21 static validation so ready, blocked, failed, signed, persisted-output, and tampered creator governance/signing evidence paths prove their self-hashes while preserving non-canonical, non-settlement, non-activation local-rehearsal authority boundaries.
+- Preserved external evidence boundaries for production creator identity, moderation/legal/IP review, production CAS/content hosting, managed signing-key custody, governance submission, on-chain activation/indexer confirmation, marketplace activation, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 15 Auth/Replay Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 15 wallet-auth challenge reports and Phase 15 Phase 10 validator replay harness reports.
+- Extended Vitest plus Phase 15/21 static validation so passed, blocked, failed, persisted-output, and tampered auth/replay evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production authority boundaries.
+- Preserved external evidence boundaries for deployed relay auth middleware, production identity/nonce storage, hosted validator replay service, durable replay storage, live risk feeds, settlement execution, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 16 Hosting Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 16 host abuse/reputation matrix reports and host discovery handoff reports.
+- Extended Vitest plus Phase 16/21 static validation so passed, blocked, failed, persisted-output, and tampered hosting evidence paths prove their self-hashes while preserving local-rehearsal, non-canonical, non-settlement, and non-production authority boundaries.
+- Preserved external evidence boundaries for deployed relay/matchmaking, live host reputation networks, production moderation, validator operation, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Security And Gas Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 contract gas review package reports, Phase 21 secret-scan classification reports, and Phase 19 local security evidence package reports.
+- Extended Vitest plus Phase 19/21 static validation so passed, blocked, failed, persisted-output, and tampered gas/security evidence report paths prove their self-hashes while preserving gas budget, formal-review readiness, secret classification, evidence-ref hash, redaction, and non-audit/non-release authority boundaries.
+- Preserved external evidence boundaries for formal gas review, independent audit, penetration testing, live load/desync testing, managed-secret provisioning, external scan/audit artifacts, legal/security/privacy approval, signed/platform-approved exports, and release approval.
+
+## 2026-06-19 - Indexer Operator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 indexer runtime-env, container-package, compose/hosted smoke, startup-smoke, and supervised-start operator reports.
+- Extended Vitest plus Phase 21 static validation so ready, blocked, passed, failed, persisted-output, hosted-probe, startup, and tampered indexer operator report paths prove their self-hashes while preserving URL/database/RPC redaction and non-canonical rebuildable-indexer authority.
+- Preserved external evidence boundaries for hosted indexer deployment, production database/RPC targets, live chain/indexer proof, deployed monitoring, backup/restore approval, production container hosting, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Settlement Operator Orchestration Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement package CLI and settlement execute/orchestration operator reports.
+- Extended Vitest plus Phase 21 static validation so ready, blocked, persisted-output, confirmed, and tampered settlement package/orchestration report paths prove their self-hashes while preserving private-key redaction and non-canonical prebroadcast/indexer-mirror authority.
+- Preserved external evidence boundaries for funded Base Sepolia settlement broadcast, delayed chain-log confirmation, production Postgres persistence, hosted validator/indexer operation, monitoring, source verification, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Settlement/Title Rebuild Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement/economy rebuild-from-chain and title rebuild-from-chain operator reports.
+- Extended Vitest plus Phase 21 static validation so rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered settlement/title rebuild report paths prove their self-hashes while preserving RPC/database redaction and non-canonical rebuildable-mirror authority.
+- Preserved external evidence boundaries for live RPC execution against deployed registries, production Postgres deployment, hosted indexer/API proof, funded Base Sepolia transactions, source verification, monitoring, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Governance Operator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 13 governance persistence and governance rebuild-from-chain operator reports.
+- Extended Vitest plus Phase 21 static validation so persisted, rebuilt, empty-diff blocked, config-blocked, persisted-output, and tampered governance operator report paths prove their self-hashes while preserving database/RPC redaction and non-canonical/no-activation authority.
+- Preserved external evidence boundaries for live governance registry ingestion, production Postgres deployment, hosted indexer/API proof, governance activation transactions, source verification, formal governance/timelock review, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Persistence Operator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 settlement persistence and title persistence operator reports.
+- Extended Vitest plus Phase 21 static validation so successful, blocked, persisted-output, and tampered persistence report paths prove their self-hashes while preserving database URL redaction and non-canonical rebuildable-mirror authority.
+- Preserved external evidence boundaries for production Postgres migration/deployment, live chain/indexer data persistence, hosted indexer services, monitoring, funded transaction execution, source verification, signed/platform-approved exports, and approvals.
+
+## 2026-06-19 - Base Sepolia Wrapper Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Base Sepolia deploy, post-deploy observation, source-verification, and indexer-handoff reports.
+- Extended Vitest plus Phase 21 static validation so blocked, planned, failed, passed/verified/ready, persisted, and tampered Base Sepolia wrapper report paths prove their self-hashes.
+- Preserved external evidence boundaries for real funded Base Sepolia deployment/broadcast, real source verification, production RPC/database targets, hosted indexer deployment, formal governance/timelock/gas/audit review, production key custody, signed/platform-approved exports, and release approvals.
+
+## 2026-06-19 - Godot Runtime Snapshot Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21GodotRuntimeSnapshotCliReportHash` for Phase 21 Godot runtime snapshot CLI reports.
+- Extended Vitest plus Phase 21 static validation so passed, failed, persisted, and tampered runtime snapshot report paths prove their self-hash.
+- Preserved external evidence boundaries for signed/notarized exports, device/browser/platform execution matrices, platform/store approval, public verification hosting/proof, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Godot Export Execution Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot export execution reports and exported-runtime drift reports.
+- Extended Vitest plus Phase 21 static validation so passed, blocked, failed, persisted CLI, and runtime-drift paths prove their self-hash and tampered checks produce different hashes.
+- Preserved external evidence boundaries for signed/notarized exports, device/browser/platform execution matrices, platform/store approval, public verification hosting/proof, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Godot Web Smoke And Promotion Pipeline Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 Godot Web HTTP smoke reports, Godot Web browser smoke reports, and Godot promotion pipeline reports while preserving the existing `pipelineHash` compatibility field.
+- Extended Vitest plus Phase 21 static validation so passed, blocked, failed, and persisted Web smoke/promotion pipeline evidence proves top-level report self-hashes and tampered checks/page data produce different hashes.
+- Preserved external evidence boundaries for real device/browser matrix execution, signed/notarized exports, platform/store approval, public verification hosting/proof, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Godot Export Manifest Bridge Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21ReleaseManifestFromGodotExportReportHash` for the Phase 21 Godot-export-to-release-manifest bridge report.
+- Extended Vitest plus Phase 21 static validation so ready, unsigned/blocked, dependency-blocked, security-evidence-blocked, and Web-smoke-blocked bridge reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes.
+- Preserved external evidence boundaries for signed Godot exports, approved signing workflow execution, notarized/platform artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Signing CLI Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers for Phase 21 release-manifest signing reports and canon-package signing reports.
+- Extended Vitest plus Phase 21 static validation so signed, failed, and missing-input signing paths prove their self-hash, persisted reports include the hash, tampered checks produce different hashes, and external key paths remain redacted.
+- Preserved external evidence boundaries for production signing-key custody, approved signing workflow execution, signed/notarized platform artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Signed Artifact Evidence CLI Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21SignedArtifactEvidenceCliReportHash` for the Phase 21 signed-artifact evidence validation CLI report.
+- Extended Vitest plus Phase 21 static validation so missing-input, ready, artifact-hash drift, and release-evidence drift paths prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving release-manifest binding and Phase 19 release-evidence mismatch detection.
+- Preserved external evidence boundaries for signing-key custody, generated signatures, signed/notarized artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Signed Artifact Generator Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21SignedArtifactEvidenceFromManifestReportHash` for the Phase 21 signed-artifact evidence generator report.
+- Extended Vitest plus Phase 21 static validation so missing-input, ready, stale-manifest, and signature-metadata drift paths prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving release-manifest and Phase 19 release-evidence bindings.
+- Preserved external evidence boundaries for signing-key custody, generated signatures, signed/notarized artifacts, public verification hosting/proof, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Public Verification Bundle Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21PublicVerificationBundleReportHash` for Phase 21 public verification bundle reports.
+- Extended Vitest plus Phase 21 static validation so ready and blocked public-verification bundle reports prove their self-hash, persisted reports include the hash, and tampered checks produce different hashes while preserving signed-artifact and Phase 19 release-evidence bindings.
+- Preserved external evidence boundaries for public verification hosting/proof, signed/notarized artifacts, production signing-key custody, platform/store approval, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Godot Platform Promotion Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported `computePhase21GodotPlatformPromotionEvidenceReportHash` for Phase 21 Godot platform promotion evidence reports.
+- Extended Vitest plus Phase 21 static validation so ready and blocked platform-promotion reports prove their self-hash and tampered checks/blockers produce different hashes while preserving export, release-manifest, signed-artifact, public-verification, Phase 19 release-evidence, Web smoke, and browser-smoke bindings.
+- Preserved external evidence boundaries for signed/platform-approved exports, production signing-key custody, notarization/store approval, public verification publication proof, real device/store promotion evidence, audits, legal/security/privacy approval, and final release approval.
+
+## 2026-06-19 - Godot Export Evidence Bundle Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 21 Godot Web export evidence bundle and platform export evidence bundle reports.
+- Extended platform export evidence validation so nested Web evidence must prove both `evidenceBundleHash` and finalized `reportHash`, blocking stale or forged Web evidence payloads before platform export review.
+- Extended Vitest plus Phase 20/21 static validation so Web and platform export evidence reports prove their self-hash and tampered checks/report payloads produce different hashes while preserving no-canon/no-settlement/no-release-approval authority.
+- Preserved external evidence boundaries for signed/notarized platform exports, production signing-key custody, real browser/device matrix smoke, platform/store review, iOS Apple credentials, release approval, and legal/security/privacy approvals.
+
+## 2026-06-19 - Asset Fetch Evidence Report Self-Hash Binding
+- Added deterministic required `reportHash` binding and exported recomputation helpers to Phase 12 world asset fetch and Phase 14 visual asset pack fetch reports.
+- Extended Vitest plus Phase 12/14/21 static validation so ready and blocked asset-fetch reports prove their self-hash and tampered blockers produce different hashes while preserving content-addressed SHA-256 verification, mirror/local-CAS fallback, redacted local paths, no-canon/no-settlement authority, byte-budget, and review-boundary checks.
+- Preserved external evidence boundaries for production content-addressed storage/CDN deployment, final art approval, platform/device visual QA, live streaming performance evidence, world activation/location settlement, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 15 Transport Evidence Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 15 transport simulation and transport replay-storage handoff reports.
+- Extended Vitest plus Phase 15/21 static validation so passed/ready and blocked transport reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix, handoff, source-report, command-log, transcript, replay-evidence, archive-item, signature, reconnect, packet-loss, desync-repair, and non-canonical authority checks.
+- Preserved external evidence boundaries for deployed relay/matchmaking, replay archive storage, hosted validator replay service, live PvP transport telemetry, production anti-fraud/risk feeds, settlement execution, monitoring, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 18 Retention/Screenshot/Restore Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 retention job, screenshot permission, and telemetry restore drill reports.
+- Extended Vitest plus Phase 18/21 static validation so ready/passed and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving success-only retention, screenshot permission, restore drill, attachment metadata, no-live-capture, no-live-delete, restore, and privacy queue hashes/checks.
+- Preserved external evidence boundaries for deployed telemetry store, real retention scheduler execution, platform screenshot permission APIs, production attachment redaction review, live restore logs, production backup/restore approval, legal/security/privacy approval, hosted admin UI, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 18 Privacy Request Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 privacy request readiness and privacy request operation reports.
+- Extended Vitest plus Phase 18/21 static validation so ready and blocked privacy request reports prove their self-hash and tampered blockers produce different hashes while preserving existing success-only request/operation hashes, context-hash, redaction, no-live-operation, export, and deletion tombstone checks.
+- Preserved external evidence boundaries for deployed telemetry store, production privacy approval, production authentication/request identity verification, live deletion/export transaction logs, retention execution, legal/security/privacy approval, hosted admin UI, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 18 Admin Dashboard Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 local telemetry admin dashboard reports.
+- Extended Vitest plus Phase 18/21 static validation so ready and blocked admin dashboard reports prove their self-hash and tampered blockers produce different hashes while preserving existing dashboard, symbol, privacy queue, raw-message suppression, and non-production authority checks.
+- Preserved external evidence boundaries for hosted production admin UI, deployed telemetry ingest/storage, production identity/role provider, real symbol upload and symbolication, live privacy request transaction log, retention execution, legal/privacy/security approval, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 18 Telemetry Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 18 crash symbol evidence and crash family matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked telemetry reports prove their self-hash and tampered blockers produce different hashes while preserving existing telemetry context, symbol/source-map, bundle, case, and matrix hashes.
+- Preserved external evidence boundaries for deployed telemetry ingest/storage, real symbol upload/symbolication service, hosted admin UI, production retention/deletion jobs, privacy/legal approval, production restore evidence, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 17 Editor Fixture Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 17 editor fixture library validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked editor fixture reports prove their self-hash and tampered blockers produce different hashes while preserving existing fixture/content/library hashes.
+- Preserved external evidence boundaries for production creator portal deployment, moderation/legal review, arbitrary content sandboxing beyond data-only packs, governance execution, production storage/CDN operations, marketplace flows, platform review, signed exports, and approvals.
+
+## 2026-06-19 - Phase 10 Combat Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 10 encounter archetype, combat balance, and death workflow matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked Phase 10 combat reports prove their self-hash and tampered blockers produce different hashes while preserving existing case/matrix hashes.
+- Preserved external evidence boundaries for final production combat balance approval, live playtest telemetry, deployed anti-cheat/validator review, official loot/reward/death finality settlement, platform/device QA, signed exports, and approvals.
+
+## 2026-06-19 - Localization Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 repo localization catalog and locale bundle validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked localization reports prove their self-hash and tampered blockers produce different hashes while preserving existing catalog/bundle hashes.
+- Preserved external evidence boundaries for professional localization review, locale QA on real platform builds, screen-reader/certification review, platform/store approval, signed exports, and legal/privacy/security approvals.
+
+## 2026-06-19 - Phase 11 RPG Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 11 progression edge, RPG balance, species readiness, PvP anti-farm XP, and economy/title settlement validator reports.
+- Extended Vitest and Phase 21 static validation so passed and blocked Phase 11 RPG/economy reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/profile/case/handoff hashes.
+- Preserved external evidence boundaries for production RPG/species balance approval, official XP/reward/reputation application, live validator/indexer progression review, real PvP telemetry/risk feeds, on-chain economy/title settlement, platform QA, signed exports, and approvals.
+
+## 2026-06-19 - Phase 12 World Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 12 region content breadth, procedural preview, coordinate registry hook, and title-location handoff package reports.
+- Extended Vitest and Phase 21 static validation so passed/ready and blocked reports prove their self-hash and tampered blockers produce different hashes while preserving existing matrix/output/package hashes.
+- Preserved external evidence boundaries for protocol-approved procedural generation, live region activation, on-chain title-location execution, chain confirmation, deployed indexer persistence, production storage/CDN operations, platform QA, signed exports, and approvals.
+
+## 2026-06-19 - Gameplay/World Matrix Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 gameplay breadth, playtest balance, and world streaming stress validator reports.
+- Extended Vitest and Phase 21 static validation so passed/blocked reports prove their self-hash and tampered blockers produce different hashes.
+- Preserved external evidence boundaries for production balance approval, playtest telemetry, platform/device stress proof, hosted validators/indexers, canonical settlement, signed exports, and approvals.
+
+## 2026-06-19 - Device Accessibility Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 device accessibility matrix validator reports.
+- Extended Vitest and Phase 21 static validation so passed/blocked accessibility reports prove their self-hash and tampered blockers produce different hashes.
+- Preserved external evidence boundaries for real-device accessibility QA, assistive-technology/controller certification, platform/store review, signed export approval, and final compliance evidence.
+
+## 2026-06-19 - Contract Evidence Review Report Self-Hash Binding
+- Added deterministic always-present `reportHash` binding to Phase 21 contract deployment evidence audit and contract access-control review reports.
+- Preserved success-only `auditHash` / `reviewHash` compatibility while adding Vitest and Phase 21 static validation for passed/blocked report self-hashes and tamper drift.
+- Preserved external evidence boundaries for formal audit, governance/timelock/access-control signoff, gas review, Base Sepolia execution/source verification/post-deploy proof, production key custody, and release approvals.
+
+## 2026-06-19 - Settlement Atomicity Fuzz and Invariant Coverage
+- Added fuzz coverage proving final-balance-root mismatches do not persist settlement records, session flags, participant flags, or tentative balance deltas.
+- Added a SettlementRegistry invariant adversary selector for authorized malformed-root settlement attempts and required it in Phase 21 static validation.
+- Preserved external evidence boundaries for formal audit, governance/timelock/access-control review, gas review, Base Sepolia execution/source verification/post-deploy proof, production key custody, and release approvals.
+
+## 2026-06-19 - Phase 08/21 Indexer Operations Evidence Report Self-Hash Binding
+- Added deterministic `reportHash` binding to indexer operations readiness, deployment evidence, and live-wiring reports.
+- Exported indexer operations/deployment/live-wiring report hash helpers and extended Vitest plus Phase 08/21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external evidence boundaries for production RPC credentials, deployed PostgreSQL dry runs, hosted indexer/API deployment, deployed monitoring/alerting, restore approval, service hosting proof, and release approvals.
+
+## 2026-06-19 - Phase 20/21 Release Evidence Report Self-Hash Binding
+- Added deterministic `reportHash` binding to Phase 20 CI/CD evidence and Phase 21 production evidence readiness reports.
+- Exported CI/CD and production evidence report hash helpers and extended Vitest plus Phase 20/21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external evidence boundaries for managed-secret provisioning, live external scans/audits, signed/platform-approved exports, deployed infrastructure proof, release approvals, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 Platform Export Execution Report Self-Hash Binding
+- Added deterministic `reportHash` binding to platform export execution readiness reports.
+- Exported a platform export execution report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered blockers change the hash.
+- Preserved external evidence boundaries for actual signed/platform exports, production signing credentials, notarization/store review, real device/browser smoke, release approval, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 Godot Export Readiness Report Self-Hash Binding
+- Added deterministic `reportHash` binding to Godot export readiness reports.
+- Exported a Godot export readiness report hash helper and extended Vitest plus Phase 21 static validation so passed and failed reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for actual signed/platform exports, production signing credentials, notarization/store review, real device/browser smoke, final release approval, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 Signed Artifact Evidence Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to signed-artifact evidence readiness reports.
+- Exported a signed-artifact evidence report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real signed/notarized artifacts, production signing-key custody, protected signing environments, public verification publication, platform/store approval, release approval, and legal/security/privacy approvals.
+
+## 2026-06-19 - Phase 21 Formal Gas Review Readiness Report Self-Hash Binding
+- Added deterministic `reportHash` binding to formal gas review readiness reports.
+- Exported a formal gas review readiness hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real external gas review, independent audit completion, deployment/core-write gas reports, governance/timelock/storage reapproval, release approval, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 External Scan Audit Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to external scan/audit rehearsal readiness reports.
+- Exported an external scan/audit report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real external scan execution, independent audits, clean external findings, SARIF publication, hosted branch protection enforcement, release approval, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 Managed Secret Gate Report Self-Hash Binding
+- Added deterministic `reportHash` binding to managed-secret storage readiness reports.
+- Exported a managed-secret report hash helper and extended Vitest plus Phase 21 static validation so blocked and ready reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real managed-secret provisioning, protected production environments, live rotation execution, production signing custody, external scans/audits, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 External Evidence Checklist Report Self-Hash Binding
+- Added a deterministic `reportHash` to external-evidence checklist validator reports covering passed, blocked, and failed operator handoffs.
+- Exported an external-evidence checklist report hash helper and extended Vitest plus Phase 21 static validation so valid and blocked reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for managed-secret provisioning, production RPC/database targets, hosted services, funded settlement execution, signed exports, audits, and legal/security/privacy/platform approvals.
+
+## 2026-06-19 - Phase 21 Promotion Pipeline Self-Hash Binding
+- Added a deterministic `pipelineHash` to Godot promotion pipeline reports covering the combined manifest, signed-artifact, public-verification, browser-smoke, and platform-promotion handoff.
+- Exported a promotion pipeline hash helper and extended Vitest plus Phase 21 static validation so blocked and ready pipeline reports self-hash correctly and tampered checks change the hash.
+- Preserved external evidence boundaries for real signed/notarized exports, production signing-key custody, public verification publication, real-device/browser matrix smoke, platform/store approval, release approval, and legal/security/privacy approval.
+
+## 2026-06-19 - Phase 21 Web Export Evidence Self-Hash Binding
+- Tightened platform export evidence so supplied Web evidence bundle hashes are recomputed before the Web evidence report is accepted.
+- Exported a Web evidence bundle hash helper and extended Vitest plus Phase 21 static validation so stale or forged Web evidence bundle hashes block platform export evidence.
+- Preserved external evidence boundaries for signed/notarized platform exports, iOS signing/provisioning, real-device browser matrix smoke, platform/store approval, release approval, and legal/security/privacy approval.
+
+## 2026-06-19 - Phase 21 Release Evidence Reference Binding
+- Tightened direct signed-artifact evidence review so release-evidence artifact refs must match the release manifest by id, kind, path, hash, and authority before local review evidence is reported as bound.
+- Tightened Godot platform promotion evidence so signed release-evidence refs bind to the manifest and public-verification bundle release-evidence refs bind back to the signed evidence.
+- Extended Vitest plus Phase 21 static validation so forged Phase 19 release-evidence hashes block signed-artifact and platform-promotion review even when the rest of the evidence is internally consistent.
+- Preserved external evidence boundaries for real signed/platform-approved exports, production signing-key custody, public verification hosting, store/notarization approval, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 21 Deployment Artifact Self-Hash Binding
+- Tightened contract deployment evidence audits so the Base Sepolia deployment artifact self-hash is recomputed before post-deploy and source-verification report hash bindings are trusted.
+- Exported the deployment artifact hash helper and extended Vitest plus Phase 21 static validation so forged artifact hashes block audits even when downstream reports are updated to match the forged value.
+- Preserved external evidence boundaries for formal audit, production key custody, mainnet/release approval, governance/timelock review, formal gas review, and production deployment promotion.
+
+## 2026-06-18 - Phase 21 Platform Promotion Manifest Hash Binding
+- Tightened Godot platform promotion evidence so release manifest payload hashes are recomputed before manifest, export, signature, and public-verification evidence is reported as locally bound.
+- Extended Vitest plus Phase 21 static validation so otherwise valid promotion evidence blocks when the embedded release `manifestHash` is stale or forged.
+- Preserved external evidence boundaries for signed/platform-approved exports, production signing-key custody, notarization/store approval, public verification publication proof, real device/store promotion evidence, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 21 Direct Signed Artifact Evidence Manifest Hash Binding
+- Tightened the direct signed-artifact evidence CLI so release-manifest binding recomputes the internal `manifestHash` from the manifest payload before reporting local review evidence as bound.
+- Extended Vitest plus Phase 21 static validation so direct evidence that matches platform artifacts and release manifest file bytes still blocks when `manifestHash` is stale or forged.
+- Preserved external evidence boundaries for production signing-key custody, externally managed signature metadata, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 21 Signed Artifact Evidence Manifest Hash Binding
+- Tightened signed-artifact evidence generation from release manifests so the internal `manifestHash` is recomputed from the manifest payload before local review evidence can be emitted.
+- Extended Vitest plus Phase 21 static validation so stale or forged release manifest hashes block signed-artifact evidence output even when signature metadata matches the release manifest file bytes.
+- Preserved external evidence boundaries for production signing-key custody, externally managed signature metadata, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 21 Release Manifest Hash Binding
+- Tightened release manifest signing and verification so `manifestHash` is recomputed from the manifest payload before a local signed release manifest artifact can be emitted.
+- Extended Vitest plus Phase 21 static validation so stale or forged release manifest hashes block local signing readiness.
+- Preserved external evidence boundaries for production signing-key custody, signed/platform-approved exports, notarization/store approval, public publication proof, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 06 Local Canon Package Flow Hash Case Enforcement
+- Tightened the TypeScript Phase 06 local canon package flow so uppercase manifest `package_sha256` evidence is rejected before local CAS staging and indexer sync.
+- Extended Vitest plus Phase 06/21 static validation so uppercase package hashes block local sync readiness instead of being normalized into mirror records.
+- Preserved external evidence boundaries for production CAS, mirror/CDN integrity, live chain package registration, deployed client loading, promotion approvals, signed exports, and platform/legal/security/privacy approvals.
+
+## 2026-06-18 - Phase 21 Canon Package Signing Hash Case Enforcement
+- Tightened the Phase 21 canon package signer so Phase 06 manifest `package_sha256` evidence rejects uppercase SHA-256 characters before local signing.
+- Extended Vitest plus Phase 06/21 static validation so uppercase canon package hashes fail instead of being normalized into a signed package artifact.
+- Preserved external evidence boundaries for production signing-key custody, public verification hosting, live chain registration/promotion, signed exports, audits, legal/security/privacy approval, and platform approvals.
+
+## 2026-06-18 - Phase 13 Proposal Hash Case Enforcement
+- Tightened Phase 13 proposal-review evidence so uppercase content-package, manifest, and validation-report SHA-256 hashes no longer pass local governance proposal validation.
+- Extended Vitest plus Phase 13/21 static validation so uppercase deterministic proposal hashes block review packaging.
+- Preserved external evidence boundaries for live governance submission, production signer custody, formal Governor/Timelock review, audits, legal/security/privacy approval, and on-chain activation.
+
+## 2026-06-18 - Phase 21 Settlement Package Hash Case Enforcement
+- Tightened Phase 21 settlement package review evidence so uppercase `sha256:<64 hex>` values no longer normalize into contract `bytes32` arguments.
+- Extended Vitest plus Phase 21 static validation so malformed settlement result, state, replay, and validator-evidence hashes block broadcast readiness.
+- Preserved external evidence boundaries for hosted validator/operator services, live replay/risk feeds, funded broadcast, chain confirmation, production persistence, monitoring, and canonical settlement finality.
+
+## 2026-06-18 - Phase 21 Release Export Hash Case Enforcement
+- Tightened Phase 21 release export signing evidence so settlement package, final-balance, export artifact, and release-evidence hashes reject uppercase SHA-256 characters.
+- Extended Vitest plus Phase 21 static validation so malformed release/export evidence blocks local signature readiness.
+- Preserved external evidence boundaries for signed/platform-approved exports, production signing-key custody, notarization/store approval, audits, legal/security/privacy approval, and release approval.
+
+## 2026-06-18 - Phase 06 Canon Manifest Package Hash Enforcement
+- Tightened the Godot canon manifest verifier so raw `package_sha256` manifest evidence is lowercase-only 64-hex SHA-256 and uppercase input no longer passes through normalization.
+- Removed the unused lowercase-normalizing SHA helper from the Phase 21 gameplay runtime and extended Godot scaffold plus Phase 06/21 static validation.
+- Preserved external evidence boundaries for production content-addressed storage, mirror/CDN integrity, live chain registration, deployed client loading, signed exports, and approvals.
+
+## 2026-06-18 - Phase 18 Telemetry Admin Symbol Hash Enforcement
+- Tightened the integrated Phase 21 telemetry admin dashboard so uploaded symbol artifacts with malformed hashes no longer satisfy local symbol coverage.
+- Extended Godot scaffold tests plus Phase 21 static validation for strict symbol artifact hash accounting.
+- Preserved external evidence boundaries for real symbol/source-map upload, live symbolication, telemetry deployment, privacy/legal approval, and production restore evidence.
+
+## 2026-06-18 - Phase 06 Canon Client Cache Hash Enforcement
+- Added lowercase-only SHA-256 validation to the Godot canon client and local verified cache.
+- Extended Godot scaffold tests plus Phase 06/21 static validation so toy hashes like `sha256:a` / `sha256:abc` and uppercase hashes no longer pass local canon package verification or cache writes.
+- Preserved external evidence boundaries for durable production storage, mirror/CDN integrity, live chain registration, deployed client loading, signed exports, and approvals.
+
+## 2026-06-18 - Phase 09/14 Manifest Trust Hash Case Enforcement
+- Added lowercase-only hash validation to Phase 09 GUI manifest expected-hash checks, Phase 14 visual asset-pack validation, and the shared local manifest trusted-record helper.
+- Extended Godot scaffold tests plus Phase 09/14/21 static validation so uppercase manifest/trust evidence blocks local readiness before review handoff.
+- Preserved external evidence boundaries for production GUI/visual trust roots, signed visual manifests, final approved art/content, accessibility/platform certification, signed exports, and approvals.
+
+## 2026-06-18 - Phase 10/12 Godot Runtime Hash Case Enforcement
+- Added strict lowercase SHA-256 helpers to the Phase 10 encounter fixture loader and Phase 12 world/chunk runtime validation paths.
+- Extended Godot scaffold tests plus Phase 10/12/21 static validation so uppercase or prefix-only combat/world/chunk evidence blocks local readiness before review handoff.
+- Preserved external evidence boundaries for production combat balance, exported-build world streaming/device performance, durable world asset storage/CDN integrity, canonical location settlement, deployed services, signed exports, and approvals.
+
+## 2026-06-18 - Phase 11 Progression Review Handoff Hash Case Enforcement
+- Hardened the engine and exported-runtime Phase 11 progression review handoff helpers so review-bound progression hashes reject uppercase SHA-256 characters.
+- Extended Godot scaffold tests plus Phase 11/21 static validation for uppercase progression hash rejection and exported helper parity.
+- Preserved external evidence boundaries for live validator/indexer reward review, production progression settlement, real telemetry, signed exports, and approvals.
+
+## 2026-06-18 - Godot Runtime Strict SHA-256 Input Validation
+- Added strict lowercase SHA-256 input helpers to the Phase 17 local mod loader, Phase 17 creator proposal view, and Phase 16 hosting session adapter.
+- Extended Godot scaffold tests plus Phase 16/17/21 static validation so malformed or uppercase hash-shaped creator/mod/hosting inputs block local readiness instead of reaching review-ready reports.
+- Preserved external evidence boundaries for deployed mod/content services, live host infrastructure/reputation feeds, external moderation/legal/IP review, signed exports, and platform/security/privacy approvals.
+
+## 2026-06-18 - Phase 15 Replay Previous Hash Case Enforcement
+- Added `PHASE15_REPLAY_SHA256_PATTERN` to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts` and rejected uppercase previous hashes during replay enforcement.
+- Extended Vitest plus Phase 15/21 static validation so internally consistent replay evidence still blocks settlement review when command previous hashes are not canonical lowercase hashes.
+- Preserved external boundaries for deployed replay validators, production command-signature verification, durable replay storage, live anti-cheat/risk feeds, canonical settlement execution, and security/privacy approval.
+
+## 2026-06-18 - Phase 11 Species Readiness Profile Hash Verification
+- Added deterministic species readiness profile hash recomputation to `tools/rpg/phase11_species_readiness_manifest_20260608.ts`.
+- Hardened Phase 11 species readiness checks so profile hashes require strict lowercase `sha256:<64 hex>` shape and source-profile recomputation before verified readiness markers are emitted.
+- Preserved external boundaries for production species balance approval, final art/avatar rigs, official reward/progression settlement, deployed validator/indexer services, platform review, and legal/security/privacy approvals.
+
+## 2026-06-18 - Phase 11 Economy Title Handoff Hash Verification
+- Added deterministic Phase 21 world-settlement handoff hash recomputation to the Phase 11 economy/title settlement matrix validator.
+- Hardened `tools/rpg/phase11_economy_title_settlement_matrix_20260608.ts` so operator review readiness requires verified handoff hashes rather than `sha256:` prefix checks.
+- Preserved external boundaries for live economy/title operator services, validator/indexer feeds, on-chain settlement/title execution, deployed persistence, monitoring, and external approvals.
+
+## 2026-06-18 - Phase 12 Title Location Call Package Hash Verification
+- Added deterministic call-package hash recomputation to `tools/world/phase12_title_location_handoff_package_20260608.ts`.
+- Hardened Phase 12 title-location governance handoff package validation so malformed or shape-valid forged package hashes are rejected before operator handoff.
+- Preserved external boundaries for governance signer custody, on-chain `TitleRegistry.setTitleLocation` execution, chain confirmation, deployed indexer/database persistence, and external approvals.
+
+## 2026-06-18 - Phase 17 Asset Reference Hash Shape Enforcement
+- Hardened `tools/content-validator/phase17_asset_reference_validator_20260521.ts` so proposal-safe creator asset references require full `sha256:<64 lowercase hex>` content hashes rather than arbitrary nonempty strings.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase17_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` to cover malformed licensed asset reference hashes before proposal-review readiness.
+- Preserved external boundaries for production CAS/CDN storage, hosted moderation/legal/IP review, governance activation, marketplace publishing, signed exports, and platform approvals.
+
+## 2026-06-18 - Phase 08 Manifest Hash Shape Enforcement
+- Hardened Phase 08 verified-record cache, in-memory/file stores, Postgres writer, and database dry-run probe validation so malformed `sha256:`-prefixed manifest hashes are rejected before mirror persistence or transaction opening.
+- Extended `tests/phase_scaffold.test.ts`, `tests/run_phase08_tests_20260521.py`, and `tests/run_phase21_tests_20260521.py` with regression/static coverage for the strict manifest-hash helper.
+- Preserved external boundaries for live registry ingestion, deployed indexer/API services, production database execution, monitoring, backup/restore approval, and canonical chain finality.
+
+## 2026-06-18 - Phase 21 Settlement Package Hash Verification
+- Added deterministic settlement package hash recomputation to `tools/settlement/phase21_on_chain_settlement_package_20260531.ts`.
+- Hardened `tools/settlement/phase21_settlement_validator_service_20260531.ts` so prebroadcast validator decisions reject shape-valid forged settlement package hashes.
+- Preserved external boundaries for deployed validator/operator services, live risk feeds, funded on-chain broadcast, confirmation, production persistence, monitoring, and canonical settlement finality.
+
+## 2026-06-18 - Phase 15 Runtime Previous Hash Shape Enforcement
+- Hardened `networking/session-runtime/phase15_session_runtime_20260527.ts` and `networking/relay/phase15_command_relay_20260521.ts` previous-hash validation from prefix-only checks to full `sha256:<64 lowercase hex>` checks.
+- Added malformed-but-prefixed previous-hash regression coverage for local runtime and relay acceptance paths.
+- Preserved external boundaries for deployed relay/matchmaking, live transport storage, production signature verification, validator replay service, live risk feeds, multiplayer load/desync proof, and canonical settlement execution.
+
+## 2026-06-18 - Phase 17 Creator Module Content Hash Enforcement
+- Added deterministic per-module content hash verification to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
+- Refreshed `content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json`, `content/mod-fixtures/dev_content_validation_report_phase17_20260521.json`, and `apps/godot-client/project/src/editor/phase17_creator_proposal_view_20260527.gd` so module hashes bind into the creator pack/report hash chain.
+- Preserved external boundaries for live marketplace deployment, production storage/CDN operations, hosted moderation/review, governance execution, marketplace/revenue, signed exports, and platform approvals.
+
+## 2026-06-18 - Phase 15 Replay Operator Audit Hash Enforcement
+- Added deterministic unsigned-decision audit hash computation to `networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521.ts`.
+- Hardened `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` so operator queues reject missing, malformed, or mismatched audit hashes and record verified replay decisions.
+- Preserved external boundaries for deployed validator/operator services, live replay storage, live anti-cheat/risk feeds, canonical settlement execution, multiplayer load/desync proof, and production approvals.
+
+## 2026-06-18 - Phase 21 World Streaming Stress Generator Hash Enforcement
+- Added deterministic procedural-generator input hash verification to `tools/world/phase21_world_streaming_stress_matrix_20260606.ts`.
+- Refreshed `content/world-fixtures/phase21_world_streaming_stress_matrix_20260606.json` with distinct generator input hashes and refreshed dependent stress hashes.
+- Preserved external boundaries for real platform/device stress execution, production chunk streaming telemetry, deployed world-generation/indexer/client services, canonical activation, storage operations, and approvals.
+
+## 2026-06-18 - Phase 12 Procedural Preview Generator Input Hash Enforcement
+- Added deterministic generator-input hash verification to `tools/world/phase12_procedural_preview_generator_20260608.ts`.
+- Refreshed `content/world-fixtures/phase12_procedural_preview_plan_20260608.json` away from the constructed `1200...20260608` hash and extended Phase 12/21 validation for mismatch blockers.
+- Preserved external boundaries for protocol-approved procedural generation, canonical region activation, deployed generation/indexer/client services, platform QA, and external approvals.
+
+## 2026-06-18 - Phase 15 Network Session Evidence Hash Enforcement
+- Added deterministic session and match-result evidence hash helpers to `networking/session-validator/phase15_session_validator_20260521.ts`.
+- Refreshed `content/network-fixtures/dev_network_session_phase15_20260521.json` and `content/network-fixtures/dev_network_match_result_phase15_20260521.json` away from repeated-character placeholders and extended Phase 15/21 validation for mismatch blockers.
+- Preserved external boundaries for deployed relay/matchmaking, live validator replay service, live risk feeds, durable replay storage, canonical settlement execution, high-risk multiplayer tests, and production approvals.
+
+## 2026-06-18 - Phase 13 Governance Proposal Evidence Hash Enforcement
+- Added deterministic content-package, manifest, and validation-report hash helpers to `tools/proposal-builder/phase13_proposal_validator_20260521.ts`.
+- Refreshed `content/governance-fixtures/dev_governance_proposal_phase13_20260521.json` away from repeated-character placeholders and extended Phase 13/21 validation for mismatch blockers.
+- Preserved external boundaries for live governance submission, production proposal custody/CAS, deployed indexing, formal governance/timelock review, on-chain activation, moderation/legal approval, and release approval.
+
+## 2026-06-18 - Phase 17 Creator Content Validation Hash Enforcement
+- Added deterministic content-pack, asset-package, and validation-report hash helpers to `tools/content-validator/phase17_content_validation_pipeline_20260521.ts`.
+- Updated `creator:content` proposal previews to use the recomputed validation-report hash, and refreshed Phase 17 dev content fixtures plus the Godot creator proposal default pack/report away from repeated-character placeholders.
+- Extended Vitest and Phase 17/21 static validation for report-drift blockers and stale-placeholder rejection while preserving production moderation, storage, governance activation, marketplace/live publishing, and signed/platform-approved exports as external evidence.
+
 ## 2026-06-08 - Phase 21 Godot Canon Package Mirror Loader
 - Added `apps/godot-client/project/src/runtime/Phase21CanonPackageMirrorLoader.gd`.
 - Bound `Phase21CanonPackageMirrorLoader.gd` into `release:godot-export` production-scene runtime dependency hashes.
@@ -181,6 +1579,12 @@
 - Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with Phase 21 title get/by-owner latency probes.
 - Added optional `--expect-title-id` / `--expect-title-owner` checks so operator monitoring can verify a known rebuildable title mirror record and owner listing on local or hosted indexer URLs.
 - Extended Vitest and Phase 21 validation while preserving production title records, deployed monitor evidence, hosted services, and release approval as external evidence.
+
+## 2026-06-16 - Indexer Monitor Hosted Auth Hardening
+- Extended `tools/indexer/phase21_indexer_monitor_cli_20260531.ts` with hosted monitor auth-profile controls (`--hosted-profile`, `--hosted-auth-header`, `--hosted-auth-scheme`, `--hosted-auth-token-env`) plus environment fallbacks.
+- Added hosted authentication requirement checks for profile/header/scheme/token env/name, redacted token-state reporting, and end-to-end auth header propagation through health/probe requests.
+- Added `tests/phase_scaffold.test.ts` coverage for hosted auth profile/token assertions and probe-header injection for monitor runbooks.
+- Added report fields for hosted profile/header/scheme/token presence so evidence remains deterministic and suitable for hosted-deployment operator checklists.
 
 ## 2026-06-08 - Phase 15 Replay Operator Review Queue
 - Added `networking/anti-cheat/phase15_replay_operator_review_cli_20260608.ts` and `npm run network:replay-review`.

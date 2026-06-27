@@ -1,5 +1,10 @@
 import type { ChainEventEnvelope, ChainEventSink, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
-import type { CanonRecordStatus, ClientSyncDiff, VerifiedCanonRecord } from "../cache/phase08_verified_universe_cache_20260521";
+import {
+  isPhase08Sha256ManifestHash,
+  type CanonRecordStatus,
+  type ClientSyncDiff,
+  type VerifiedCanonRecord,
+} from "../cache/phase08_verified_universe_cache_20260521";
 
 export interface PersistedPhase08CanonRecord extends VerifiedCanonRecord {
   sourceBlockNumber: number;
@@ -16,8 +21,8 @@ export class Phase08InMemoryVerifiedRecordStore implements ChainEventSink {
     const existing = this.records.get(event.recordId);
     const payload = event.payload;
     const manifestHash = event.manifestHash ?? existing?.manifestHash;
-    if (!manifestHash?.startsWith("sha256:")) {
-      throw new Error("Verified Phase 08 records require a sha256 manifest hash");
+    if (!isPhase08Sha256ManifestHash(manifestHash)) {
+      throw new Error("Verified Phase 08 records require a sha256:<64 lowercase hex> manifest hash");
     }
 
     const persisted: PersistedPhase08CanonRecord = {

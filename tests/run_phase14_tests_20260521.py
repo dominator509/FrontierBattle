@@ -64,7 +64,7 @@ for accessibility_flag in ["color_only_indicators_allowed", "supports_reduced_mo
     assert accessibility_flag in manifest.get("accessibility", {}), f"visual manifest missing accessibility flag: {accessibility_flag}"
 assert manifest["accessibility"]["color_only_indicators_allowed"] is False
 for pack in manifest.get("asset_packs", []):
-    assert re.fullmatch(r"sha256:[a-fA-F0-9]{64}", pack.get("content_hash", "")), "visual asset pack content_hash must be content-addressed sha256"
+    assert re.fullmatch(r"sha256:[a-f0-9]{64}", pack.get("content_hash", "")), "visual asset pack content_hash must be content-addressed sha256"
     assert pack.get("status") == "local_native_review_asset", "visual asset pack must be local review evidence, not placeholder status"
 
 asset_fetcher = (ROOT / "tools/visual/phase14_visual_asset_pack_fetch_cli_20260606.ts").read_text(encoding="utf-8")
@@ -76,6 +76,8 @@ for phrase in [
     "asset_pack_claims_canonical_authority",
     "asset_pack_fetch_failed",
     "local-cas://sha256/",
+    "computePhase14VisualAssetPackFetchReportHash",
+    "reportHash",
 ]:
     assert phrase in asset_fetcher, f"Phase 14 visual asset pack fetcher missing: {phrase}"
 
@@ -112,10 +114,14 @@ for concept in required_icon_concepts:
 native_icon_tool = (ROOT / "tools/visual/phase14_native_icon_atlas_cli_20260608.ts").read_text(encoding="utf-8")
 for phrase in [
     "PHASE14_REQUIRED_ICON_CONCEPTS",
+    "computePhase14NativeIconHash",
+    "computePhase14NativeIconAtlasReportHash",
+    "reportHash",
     "phase14.native_icon_atlas_check.v1",
     "non_canonical_native_icon_atlas_validator",
     "atlas_missing_required_icon_concepts",
     "atlas_claims_final_art_authority",
+    "icon_hash_mismatch",
     "icon_registry_key_mismatch",
     "native_icon_atlas_display_rules_verified",
 ]:
@@ -146,11 +152,25 @@ for phrase in [
     "phase14.godot_theme_resource_report.v1",
     "LOCAL_THEME_RESOURCE_EVIDENCE_NOT_FINAL_ART",
     "theme_asset_pack_not_reviewable",
+    "phase14_visual_asset_pack_hash_invalid",
+    "is_lower_hex",
     "theme_resource_hash",
     "local_native_review_asset",
     "final_art_approval",
 ]:
     assert phrase in visual_overlay, f"visual overlay missing theme resource evidence phrase: {phrase}"
+for stale in ["to_lower() in \"0123456789abcdef\"", "var normalized := value.strip_edges().to_lower()", "is_upper_hex", "code >= 65", "code <= 70"]:
+    assert stale not in visual_overlay, f"visual overlay retains stale hash normalization term: {stale}"
+
+visual_manifest_verifier = (ROOT / "engine/visual-runtime/phase14_visual_manifest_verifier_20260521.gd").read_text(encoding="utf-8")
+for phrase in [
+    "phase14_visual_asset_pack_hash_invalid",
+    "_is_sha256",
+    "is_lower_hex",
+]:
+    assert phrase in visual_manifest_verifier, f"visual manifest verifier missing strict asset hash phrase: {phrase}"
+for stale in ["var normalized := value.strip_edges().to_lower()", "is_upper_hex", "code >= 65", "code <= 70"]:
+    assert stale not in visual_manifest_verifier, f"visual manifest verifier retains stale hash normalization term: {stale}"
 
 production_surfaces = (ROOT / "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd").read_text(encoding="utf-8")
 for phrase in [

@@ -5,28 +5,28 @@
   "title": "Echo Vale Dev Region Expansion",
   "summary": "Development fixture for a non-canonical region expansion proposal that demonstrates validation, risk disclosure, rollout, and rollback metadata.",
   "proposer_wallet": "0x0000000000000000000000000000000000000000",
-  "proposer_reputation_ref": "dev-reputation-placeholder",
+  "proposer_reputation_ref": "dev_reputation_local_review_ref_phase13_20260521",
   "target_scope": {
     "universe": "abandonware_resurrection_universe_dev",
     "sector": "dev_sector",
     "world": "dev_world",
     "region": "echo_vale"
   },
-  "content_package_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "content_package_hash": "sha256:dfeea55315e92b514b7222ece029b15c98d8b2ed2de6f9f7a1682d44ff41e59c",
   "manifest_hashes": [
-    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    "sha256:ae192abd3660074f016d8e7753c6680e2c79ae921a5a7d7f2f3190a9b91e7af9",
+    "sha256:a61b332595b4ce97cb036f89f5c888734b0a28d6dfce9092cb2214b816a1ac38"
   ],
   "dependencies": [
     "phase12.world_region_manifest"
   ],
   "validation_reports": {
-    "schema": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-    "clean_room": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-    "balance": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "economy": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-    "moderation": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-    "duplicate_detection": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    "schema": "sha256:c2ad1f21b361bdf2f62daba6f1534f517fca76c146efe03e844c50e7795834be",
+    "clean_room": "sha256:0092fe86fdb4915507e13235b5e934006c19bc03a99fd9632c33b97295a6dc31",
+    "balance": "sha256:1f6663e4b4ffcf922ddfb94e1ce02d9c680fde37f713e5b3584449e5e33f41f9",
+    "economy": "sha256:1941f4d11cbfc19999f38a818ed2455b328b9fa8c23af2f2c1b6f5f803c3270f",
+    "moderation": "sha256:470c14b27312c1a9706577cc10c559f56af5f1420696523a379714e8663da46f",
+    "duplicate_detection": "sha256:7a9cc7d6a3cd340ef48b735181bbc2a7f664b1fff7a5295bc7a22d3b68ff00f6"
   },
   "risk_disclosures": [
     "hostile_zone_warning_required",

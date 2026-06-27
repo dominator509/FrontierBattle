@@ -113,6 +113,7 @@ export interface Phase11PvpAntiFarmXpMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase11PvpAntiFarmXpMatrix(text: string): Phase11PvpAntiFarmXpMatrix {
@@ -180,7 +181,7 @@ export function evaluatePhase11PvpAntiFarmXpMatrix(
   if (caseReports.every((item) => item.previewXp <= matrix.thresholds.maxPreviewXpWhenClean)) checks.push("pvp_xp_preview_caps_enforced");
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase11PvpAntiFarmXpMatrixReport({
     schemaVersion: "phase11.pvp_anti_farm_xp_matrix_check.v1",
     authority: "non_canonical_pvp_anti_farm_xp_validator",
     canonicalAuthority: false,
@@ -199,6 +200,25 @@ export function evaluatePhase11PvpAntiFarmXpMatrix(
     warnings,
     checks: [...new Set(checks)].sort(),
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase11PvpAntiFarmXpMatrixReportHash(
+  report:
+    | Phase11PvpAntiFarmXpMatrixReport
+    | Omit<Phase11PvpAntiFarmXpMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11PvpAntiFarmXpMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11PvpAntiFarmXpMatrixReport(
+  report: Omit<Phase11PvpAntiFarmXpMatrixReport, "reportHash">,
+): Phase11PvpAntiFarmXpMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase11PvpAntiFarmXpMatrixReportHash(report),
   };
 }
 
@@ -226,7 +246,7 @@ export async function runPhase11PvpAntiFarmXpMatrixCli(
     if (report.status !== "passed") stderr(`Phase 11 PvP anti-farm XP matrix ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11PvpAntiFarmXpMatrixReport = {
+    const report = finalizePhase11PvpAntiFarmXpMatrixReport({
       schemaVersion: "phase11.pvp_anti_farm_xp_matrix_check.v1",
       authority: "non_canonical_pvp_anti_farm_xp_validator",
       canonicalAuthority: false,
@@ -243,7 +263,7 @@ export async function runPhase11PvpAntiFarmXpMatrixCli(
       blockers: [`phase11_pvp_anti_farm_xp_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

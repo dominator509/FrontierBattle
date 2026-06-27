@@ -5,12 +5,21 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, generateKeyPairSync } from "node:crypto";
 import {
+  computePhase13GovernanceProposalContentPackageHash,
+  computePhase13GovernanceProposalManifestHash,
+  computePhase13GovernanceProposalValidationReportHash,
   validatePhase13Proposal,
   validatePhase13ProposalSchema,
 } from "../tools/proposal-builder/phase13_proposal_validator_20260521";
 import { packageProposal } from "../tools/proposal-builder/phase13_proposal_packager_20260521";
-import { runPhase13GovernanceProposalCli } from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
-import { runPhase13GovernanceProposalCustodyCli } from "../tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606";
+import {
+  computePhase13GovernanceProposalCliReportHash,
+  runPhase13GovernanceProposalCli,
+} from "../tools/proposal-builder/phase13_governance_proposal_cli_20260606";
+import {
+  computePhase13GovernanceProposalCustodyReportHash,
+  runPhase13GovernanceProposalCustodyCli,
+} from "../tools/proposal-builder/phase13_governance_proposal_custody_cli_20260606";
 import {
   evaluatePhase13GovernanceProposalBreadthMatrix,
   parsePhase13GovernanceProposalBreadthMatrix,
@@ -19,6 +28,8 @@ import {
   runPhase13GovernanceProposalBreadthMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_proposal_breadth_matrix_20260606";
 import {
+  computePhase13GovernancePolicyCaseHash,
+  computePhase13GovernancePolicyMatrixReportHash,
   evaluatePhase13GovernancePolicyMatrix,
   parsePhase13GovernancePolicyMatrix,
   PHASE13_GOVERNANCE_POLICY_MATRIX_PATH,
@@ -26,6 +37,8 @@ import {
   runPhase13GovernancePolicyMatrixCli,
 } from "../tools/proposal-builder/phase13_governance_policy_matrix_20260607";
 import {
+  computePhase13ProposalModerationCaseHash,
+  computePhase13ProposalModerationMatrixReportHash,
   evaluatePhase13ProposalModerationMatrix,
   parsePhase13ProposalModerationMatrix,
   PHASE13_PROPOSAL_MODERATION_MATRIX_PATH,
@@ -39,11 +52,18 @@ import {
   GOVERNANCE_PROPOSAL_STATUS_CHANGED_TOPIC0,
   GOVERNANCE_PROPOSAL_VOTE_CAST_TOPIC0,
   isPhase13GovernanceIndexerCanonicalAuthority,
+  PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0,
   PHASE13_PROPOSAL_ACTIVATED_TOPIC0,
+  PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0,
+  PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0,
   Phase13GovernanceEventStore,
   type Phase13GovernanceIndexerDiff,
 } from "../indexer/governance-indexer/phase13_governance_event_indexer_20260521";
 import {
+  computePhase10EncounterArchetypeCaseHash,
+  computePhase10EncounterArchetypeMatrixReportHash,
   evaluatePhase10EncounterArchetypeMatrix,
   parsePhase10EncounterArchetypeMatrix,
   PHASE10_ENCOUNTER_ARCHETYPE_MATRIX_PATH,
@@ -51,6 +71,8 @@ import {
   runPhase10EncounterArchetypeMatrixCli,
 } from "../tools/combat/phase10_encounter_archetype_matrix_20260606";
 import {
+  computePhase10CombatBalanceCaseHash,
+  computePhase10CombatBalanceMatrixReportHash,
   evaluatePhase10CombatBalanceMatrix,
   parsePhase10CombatBalanceMatrix,
   PHASE10_COMBAT_BALANCE_MATRIX_PATH,
@@ -58,6 +80,8 @@ import {
   runPhase10CombatBalanceMatrixCli,
 } from "../tools/combat/phase10_combat_balance_matrix_20260607";
 import {
+  computePhase10DeathWorkflowCaseHash,
+  computePhase10DeathWorkflowMatrixReportHash,
   evaluatePhase10DeathWorkflowMatrix,
   parsePhase10DeathWorkflowMatrix,
   PHASE10_DEATH_WORKFLOW_MATRIX_PATH,
@@ -65,6 +89,8 @@ import {
   runPhase10DeathWorkflowMatrixCli,
 } from "../tools/combat/phase10_death_workflow_matrix_20260608";
 import {
+  computePhase12RegionContentBreadthReportHash,
+  computePhase12RegionContentHash,
   evaluatePhase12RegionContentBreadthMatrix,
   parsePhase12RegionContentBreadthMatrix,
   PHASE12_REGION_CONTENT_BREADTH_MATRIX_PATH,
@@ -73,6 +99,8 @@ import {
 } from "../tools/world/phase12_region_content_breadth_matrix_20260606";
 import {
   buildPhase12ProceduralPreviewOutput,
+  computePhase12ProceduralPreviewGeneratorInputHash,
+  computePhase12ProceduralPreviewReportHash,
   evaluatePhase12ProceduralPreviewPlan,
   parsePhase12ProceduralPreviewPlan,
   PHASE12_PROCEDURAL_PREVIEW_PLAN_PATH,
@@ -80,6 +108,11 @@ import {
   runPhase12ProceduralPreviewCli,
 } from "../tools/world/phase12_procedural_preview_generator_20260608";
 import {
+  computePhase12CoordinateChunkCollisionHash,
+  computePhase12CoordinateChunkContentHash,
+  computePhase12CoordinateRegistryHookReportHash,
+  computePhase12CoordinateRegionManifestHash,
+  computePhase12CoordinateZoneManifestHash,
   evaluatePhase12CoordinateRegistryHookFixture,
   parsePhase12CoordinateRegistryHookFixture,
   PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH,
@@ -87,9 +120,13 @@ import {
 } from "../tools/world/phase12_coordinate_registry_hook_validator_20260608";
 import {
   buildPhase12TitleLocationHandoffPackage,
+  computePhase12TitleLocationCallPackageHash,
+  computePhase12TitleLocationHandoffPackageReportHash,
   runPhase12TitleLocationHandoffPackageCli,
+  validatePhase12TitleLocationCallPackages,
 } from "../tools/world/phase12_title_location_handoff_package_20260608";
 import {
+  computePhase12WorldAssetFetchReportHash,
   evaluatePhase12ContentAddressedAssetManifest,
   fetchPhase12WorldAssetPackage,
   parsePhase12ContentAddressedAssetManifest,
@@ -99,6 +136,7 @@ import {
 } from "../tools/world/phase12_content_addressed_asset_fetcher_20260608";
 import {
   buildPhase12WorldRegionProposalIndexerDiffFromFixture,
+  computePhase12RegionProposalEventManifestHash,
   decodePhase12WorldRegionOrProposalLog,
   isPhase12WorldRegionProposalIndexerCanonicalAuthority,
   parsePhase12RegionProposalIndexerFixture,
@@ -107,6 +145,8 @@ import {
   runPhase12WorldRegionProposalIndexerCli,
 } from "../indexer/world-indexer/phase12_world_region_proposal_indexer_20260608";
 import {
+  computePhase11RpgBalanceMatrixReportHash,
+  computePhase11RpgBalanceCaseHash,
   evaluatePhase11RpgBalanceMatrix,
   parsePhase11RpgBalanceMatrix,
   PHASE11_REQUIRED_RPG_BALANCE_CASES,
@@ -114,6 +154,7 @@ import {
   runPhase11RpgBalanceMatrixCli,
 } from "../tools/rpg/phase11_rpg_balance_matrix_20260608";
 import {
+  computePhase11EconomyTitleSettlementMatrixReportHash,
   evaluatePhase11EconomyTitleSettlementMatrix,
   parsePhase11EconomyTitleSettlementMatrix,
   PHASE11_ECONOMY_TITLE_SETTLEMENT_MATRIX_PATH,
@@ -125,6 +166,7 @@ import {
   runPhase11EconomyOperationHandoffCli,
 } from "../tools/rpg/phase11_economy_operation_handoff_cli_20260608";
 import {
+  computePhase11PvpAntiFarmXpMatrixReportHash,
   evaluatePhase11PvpAntiFarmXpMatrix,
   parsePhase11PvpAntiFarmXpMatrix,
   PHASE11_PVP_ANTI_FARM_XP_MATRIX_PATH,
@@ -132,12 +174,24 @@ import {
   runPhase11PvpAntiFarmXpMatrixCli,
 } from "../tools/rpg/phase11_pvp_anti_farm_xp_matrix_20260608";
 import {
+  computePhase11SpeciesReadinessReportHash,
+  computePhase11SpeciesReadinessProfileHash,
   evaluatePhase11SpeciesReadinessManifest,
+  isPhase11SpeciesReadinessProfileHash,
   parsePhase11SpeciesReadinessManifest,
   PHASE11_SPECIES_READINESS_MANIFEST_PATH,
   runPhase11SpeciesReadinessManifestCli,
 } from "../tools/rpg/phase11_species_readiness_manifest_20260608";
-import { validatePhase15Evidence, canSettleCanonDirectly } from "../networking/session-validator/phase15_session_validator_20260521";
+import {
+  canSettleCanonDirectly,
+  computePhase15CanonManifestHash,
+  computePhase15CommandLogHash,
+  computePhase15PostStateHash,
+  computePhase15PreStateHash,
+  computePhase15ReplayHash,
+  computePhase15RulesetHash,
+  validatePhase15Evidence,
+} from "../networking/session-validator/phase15_session_validator_20260521";
 import { Phase15CommandRelay } from "../networking/relay/phase15_command_relay_20260521";
 import {
   Phase15SessionRuntime,
@@ -151,14 +205,21 @@ import {
 } from "../networking/anti-cheat/phase15_network_integrity_monitor_20260521";
 import {
   buildPhase15CommandLogHash,
+  computePhase15AntiCheatReplayDecisionAuditHash,
   enforcePhase15AntiCheatReplay,
   isPhase15AntiCheatReplayEnforcementCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_anti_cheat_replay_enforcer_20260521";
+import {
+  computePhase15RelayReplayEnforcementReportHash,
+  runPhase15RelayReplayEnforcementCli,
+} from "../networking/anti-cheat/phase15_relay_replay_enforcement_cli_20260620";
 import {
   buildPhase15ReplayOperatorReviewQueue,
   runPhase15ReplayOperatorReviewCli,
 } from "../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import {
+  computePhase15Phase10ValidatorReplayReportHash,
+  computePhase15Phase10ValidatorReplayCaseHash,
   evaluatePhase15Phase10ValidatorReplayFixture,
   parsePhase15Phase10ValidatorReplayFixture,
   PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH,
@@ -170,15 +231,21 @@ import {
   isPhase15AccountDeviceSessionRiskPolicyCanonicalAuthority,
 } from "../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
+  computePhase15TransportResyncSnapshotHash,
+  computePhase15TransportSessionConfigHash,
+  computePhase15TransportSimulationCaseHash,
+  computePhase15TransportSimulationReportHash,
   evaluatePhase15TransportSimulationMatrix,
   parsePhase15TransportSimulationMatrix,
   runPhase15TransportSimulationCli,
 } from "../networking/transport/phase15_transport_simulation_harness_20260606";
 import {
   buildPhase15TransportReplayStorageHandoff,
+  computePhase15TransportReplayStorageHandoffReportHash,
   runPhase15TransportReplayStorageHandoffCli,
 } from "../networking/transport/phase15_transport_replay_storage_handoff_cli_20260608";
 import {
+  computePhase15WalletAuthChallengeReportHash,
   evaluatePhase15WalletAuthChallengeMatrix,
   parsePhase15WalletAuthChallengeMatrix,
   PHASE15_REQUIRED_WALLET_AUTH_CASES,
@@ -186,6 +253,32 @@ import {
   runPhase15WalletAuthChallengeCli,
 } from "../networking/auth/phase15_wallet_auth_challenge_cli_20260608";
 import {
+  runPhase15MatchmakingAdmissionCli,
+} from "../networking/matchmaking/phase15_matchmaking_admission_cli_20260620";
+import {
+  computePhase15MatchmakingAdmissionReportHash,
+  evaluatePhase15MatchmakingAdmission,
+  isMatchCompatible,
+} from "../networking/matchmaking/phase15_matchmaking_service_20260521";
+import {
+  computePhase15RelayTranscriptReportHash,
+  runPhase15RelayTranscriptCli,
+} from "../networking/relay/phase15_command_relay_transcript_cli_20260620";
+import {
+  computePhase16HostBuildHash,
+  computePhase16HostContentMirrorHash,
+  computePhase16HostSessionCommandLogHash,
+  computePhase16HostSessionCurrentStateHash,
+  computePhase16HostSessionManifestHash,
+  computePhase16HostSessionRulesetHash,
+  validatePhase16HostNodeManifestHashes,
+  validatePhase16HostSessionCheckpointHashes,
+  type Phase16HostNodeManifest,
+  type Phase16HostSessionCheckpoint,
+} from "../networking/hosting/phase16_host_node_manifest_20260521";
+import {
+  computePhase16HostAbuseReputationMatrixReportHash,
+  computePhase16HostAbuseReputationCaseHash,
   evaluatePhase16HostAbuseReputationMatrix,
   parsePhase16HostAbuseReputationMatrix,
   PHASE16_HOST_ABUSE_REPUTATION_MATRIX_PATH,
@@ -194,18 +287,46 @@ import {
 } from "../networking/hosting/phase16_host_abuse_reputation_matrix_20260608";
 import {
   buildPhase16HostDiscoveryHandoff,
+  computePhase16HostDiscoveryHandoffReportHash,
   runPhase16HostDiscoveryHandoffCli,
 } from "../networking/hosting/phase16_host_discovery_handoff_cli_20260608";
+import { Phase16HostDiscoveryService } from "../networking/hosting/phase16_host_discovery_service_20260521";
+import { assertHostBoundary } from "../networking/hosting/phase16_host_security_checks_20260521";
 import {
+  computePhase21ManifestTrustBundleReportHash,
   evaluatePhase21ManifestTrustBundle,
   parsePhase21ManifestTrustBundle,
+  PHASE21_MANIFEST_TRUST_BUNDLE_PATH,
   runPhase21ManifestTrustBundleCli,
+  type Phase21ManifestTrustBundleReport,
 } from "../tools/manifest-trust/phase21_manifest_trust_bundle_20260606";
 import {
   acceptTelemetryReport,
+  computePhase18TelemetryContextManifestHash,
+  computePhase18TelemetryReportHash,
   type Phase18TelemetryReport,
 } from "../telemetry/backend/phase18_telemetry_ingest_api_20260521";
 import {
+  computePhase18TelemetryIngestStoreRecordHash,
+  computePhase18TelemetryIngestStoreReportHash,
+  parsePhase18TelemetryIngestStoreRecords,
+  persistPhase18TelemetryIngestReports,
+  renderPhase18TelemetryIngestStoreRecords,
+  runPhase18TelemetryIngestStoreCli,
+} from "../telemetry/backend/phase18_telemetry_ingest_store_cli_20260619";
+import {
+  applyPhase18TelemetryStorePrivacyOperation,
+  computePhase18TelemetryStorePrivacyOperationReportHash,
+  runPhase18TelemetryStorePrivacyOperationCli,
+  type Phase18TelemetryStorePrivacyOperationRequest,
+} from "../telemetry/backend/phase18_telemetry_store_privacy_operation_cli_20260619";
+import {
+  applyPhase18TelemetryStoreRetentionOperation,
+  computePhase18TelemetryStoreRetentionOperationReportHash,
+  runPhase18TelemetryStoreRetentionOperationCli,
+} from "../telemetry/backend/phase18_telemetry_store_retention_operation_cli_20260619";
+import {
+  computePhase18TelemetryPrivacyTriageReportHash,
   evaluatePhase18TelemetryPrivacyTriage,
   isPhase18TelemetryPrivacyTriageCanonicalAuthority,
   type Phase18TelemetryPrivacyOperations,
@@ -213,26 +334,48 @@ import {
 } from "../telemetry/backend/phase18_telemetry_privacy_triage_gate_20260525";
 import {
   buildPhase18TelemetryAdminDashboardView,
+  computePhase18TelemetrySymbolArtifactHash,
+  computePhase18TelemetrySymbolSourceMapHash,
   isPhase18TelemetryAdminDashboardCanonicalAuthority,
+  type Phase18TelemetrySymbolArtifact,
 } from "../telemetry/backend/phase18_admin_dashboard_model_20260521";
 import {
   buildPhase18AdminDashboardCliReport,
+  computePhase18AdminDashboardCliReportHash,
   parsePhase18AdminDashboardFixture,
   runPhase18AdminDashboardCli,
   type Phase18AdminDashboardFixture,
 } from "../telemetry/backend/phase18_admin_dashboard_cli_20260608";
 import {
+  buildPhase18TelemetryStoreAdminDashboardReport,
+  computePhase18TelemetryStoreAdminDashboardReportHash,
+  runPhase18TelemetryStoreAdminDashboardCli,
+} from "../telemetry/backend/phase18_telemetry_store_admin_dashboard_cli_20260619";
+import {
+  computePhase18CrashSymbolEvidenceReportHash,
+  computePhase18CrashSymbolSourceMapBundleHash,
   evaluatePhase18CrashSymbolEvidence,
   parsePhase18CrashSymbolEvidenceInput,
   runPhase18CrashSymbolEvidenceCli,
 } from "../telemetry/backend/phase18_crash_symbol_evidence_cli_20260606";
 import {
+  buildPhase18ReleaseArtifactSymbolEvidenceReport,
+  computePhase18ReleaseArtifactSymbolEvidenceReportHash,
+  runPhase18ReleaseArtifactSymbolEvidenceCli,
+} from "../telemetry/backend/phase18_release_artifact_symbol_evidence_cli_20260620";
+import {
+  computePhase18CrashFamilyBundleHash,
+  computePhase18CrashFamilyCaseHash,
+  computePhase18CrashFamilyMatrixReportHash,
+  computePhase18CrashFamilySourceMapHash,
+  computePhase18CrashFamilySymbolArtifactHash,
   evaluatePhase18CrashFamilyMatrix,
   parsePhase18CrashFamilyMatrix,
   PHASE18_CRASH_FAMILY_MATRIX_PATH,
   runPhase18CrashFamilyMatrixCli,
 } from "../telemetry/backend/phase18_crash_family_matrix_cli_20260606";
 import {
+  computePhase18PrivacyRequestReportHash,
   evaluatePhase18PrivacyRequest,
   parsePhase18PrivacyRequestInput,
   runPhase18PrivacyRequestCli,
@@ -240,34 +383,46 @@ import {
 } from "../telemetry/backend/phase18_privacy_request_cli_20260606";
 import {
   buildPhase18PrivacyRequestOperationReport,
+  computePhase18PrivacyRequestOperationReportHash,
   runPhase18PrivacyRequestOperationCli,
 } from "../telemetry/backend/phase18_privacy_request_operation_cli_20260608";
 import {
   buildPhase18RetentionJobReport,
+  computePhase18RetentionJobReportHash,
   parsePhase18RetentionJobFixture,
   runPhase18RetentionJobCli,
   type Phase18RetentionJobFixture,
 } from "../telemetry/backend/phase18_retention_job_cli_20260608";
 import {
   buildPhase18ScreenshotPermissionReport,
+  computePhase18ScreenshotAttachmentMetadataHash,
+  computePhase18ScreenshotPermissionReportHash,
   parsePhase18ScreenshotPermissionFixture,
   runPhase18ScreenshotPermissionCli,
   type Phase18ScreenshotPermissionFixture,
 } from "../telemetry/backend/phase18_screenshot_permission_cli_20260608";
 import {
+  computePhase18TelemetryRestoreDrillReportHash,
   evaluatePhase18TelemetryRestoreDrill,
   parsePhase18TelemetryRestoreFixture,
   runPhase18TelemetryRestoreDrillCli,
   type Phase18TelemetryRestoreFixture,
 } from "../telemetry/backend/phase18_telemetry_restore_drill_cli_20260607";
 import {
+  computePhase18TelemetryStoreRestoreDrillReportHash,
+  runPhase18TelemetryStoreRestoreDrill,
+  runPhase18TelemetryStoreRestoreDrillCli,
+} from "../telemetry/backend/phase18_telemetry_store_restore_drill_cli_20260619";
+import {
   buildPhase21SchemaFixtureMatrixReport,
+  computePhase21SchemaFixtureMatrixReportHash,
   PHASE21_SCHEMA_FIXTURE_PAIRS,
   runPhase21SchemaFixtureMatrixCli,
 } from "../tools/schema/phase21_schema_fixture_matrix_20260608";
 import { evaluatePhase19SecurityGate } from "../tools/testing/phase19_security_gate_model_20260521";
 import { validatePhase19TestMatrix } from "../tools/testing/phase19_test_registry_20260521";
 import {
+  computePhase21FormalGasReviewReadinessReportHash,
   evaluatePhase21ContractGasBudgets,
   evaluatePhase21FormalGasReviewReadiness,
   isPhase21ContractGasBudgetCanonicalAuthority,
@@ -276,54 +431,67 @@ import {
 } from "../tools/contracts/phase21_contract_gas_budget_gate_20260524";
 import {
   buildPhase21ContractGasReviewPackageReport,
+  computePhase21ContractGasReviewPackageReportHash,
   runPhase21ContractGasReviewPackageCli,
 } from "../tools/contracts/phase21_contract_gas_review_package_cli_20260601";
 import {
   buildPhase21BaseSepoliaDeploymentArtifact,
+  computePhase21BaseSepoliaDeploymentArtifactHash,
   runPhase21BaseSepoliaDeploymentArtifactCli,
 } from "../tools/contracts/phase21_base_sepolia_deployment_artifact_20260531";
 import {
   buildPhase21BaseSepoliaDeployReport,
+  computePhase21BaseSepoliaDeployReportHash,
   runPhase21BaseSepoliaDeployCli,
 } from "../tools/contracts/phase21_base_sepolia_deploy_cli_20260603";
 import {
   buildPhase21BaseSepoliaIndexerHandoffReport,
+  computePhase21BaseSepoliaIndexerHandoffReportHash,
   runPhase21BaseSepoliaIndexerHandoffCli,
 } from "../tools/contracts/phase21_base_sepolia_indexer_handoff_20260531";
 import {
   buildPhase21BaseSepoliaPostDeployReport,
+  computePhase21BaseSepoliaPostDeployReportHash,
   runPhase21BaseSepoliaPostDeployCheckCli,
 } from "../tools/contracts/phase21_base_sepolia_post_deploy_check_20260531";
 import {
   buildPhase21BaseSepoliaSourceVerificationReport,
+  computePhase21BaseSepoliaSourceVerificationReportHash,
   runPhase21BaseSepoliaSourceVerificationCli,
 } from "../tools/contracts/phase21_base_sepolia_source_verification_cli_20260531";
 import {
+  computePhase21ContractDeploymentEvidenceAuditReportHash,
   evaluatePhase21ContractDeploymentEvidenceAudit,
   runPhase21ContractDeploymentEvidenceAuditCli,
 } from "../tools/contracts/phase21_contract_deployment_evidence_audit_cli_20260607";
 import {
   buildPhase21ContractAccessControlReviewReport,
+  computePhase21ContractAccessControlReviewReportHash,
   runPhase21ContractAccessControlReviewCli,
 } from "../tools/contracts/phase21_contract_access_control_review_cli_20260608";
 import {
   collectPhase21SecretScanFiles,
+  computePhase21SecretScanReportHash,
   evaluatePhase21SecretScan,
   isPhase21SecretScanCanonicalAuthority,
   type Phase21SecretScanFile,
 } from "../tools/security/phase21_secret_scan_classifier_20260524";
 import {
+  computePhase21ManagedSecretStorageReportHash,
   evaluatePhase21ManagedSecretStorageReadiness,
   isPhase21ManagedSecretStorageCanonicalAuthority,
   type Phase21ManagedSecretReference,
 } from "../tools/security/phase21_managed_secret_storage_gate_20260526";
 import {
+  computePhase21ExternalScanAuditReportHash,
   evaluatePhase21ExternalScanAuditReadiness,
   isPhase21ExternalScanAuditCanonicalAuthority,
   type Phase21ExternalScanEvidence,
   type Phase21ExternalScanProvider,
 } from "../tools/security/phase21_external_scan_audit_gate_20260526";
 import {
+  computePhase19LocalSecurityEvidenceReportHash,
+  computePhase19LocalSecurityEvidenceRefHash,
   evaluatePhase19LocalSecurityEvidencePackage,
   parsePhase19LocalSecurityEvidencePackage,
   PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
@@ -332,6 +500,8 @@ import {
   runPhase19LocalSecurityEvidencePackageCli,
 } from "../tools/security/phase19_local_security_evidence_package_20260606";
 import {
+  computePhase20CiCdEvidenceReportHash,
+  computePhase21ProductionEvidenceReportHash,
   evaluatePhase20CiCdEvidence,
   evaluatePhase21ProductionEvidenceReadiness,
   evaluatePhase20ReleaseGates,
@@ -339,6 +509,7 @@ import {
   isPhase21ProductionEvidenceCanonicalAuthority,
 } from "../tools/release/phase20_release_gate_checker_20260521";
 import {
+  computePhase21ExternalEvidenceChecklistReportHash,
   evaluatePhase21ExternalEvidenceOperatorChecklist,
   parsePhase21ExternalEvidenceOperatorChecklist,
   PHASE21_EXTERNAL_EVIDENCE_OPERATOR_CHECKLIST_PATH,
@@ -346,11 +517,17 @@ import {
   runPhase21ExternalEvidenceOperatorChecklistCli,
 } from "../tools/production-evidence/phase21_external_evidence_operator_checklist_20260606";
 import {
+  buildPhase21ProductionEvidenceInputFromEnv,
+  runPhase21ProductionEvidenceCli,
+} from "../tools/production-evidence/phase21_production_evidence_cli_20260620";
+import {
   collectPhase21GodotProjectFiles,
+  computePhase21GodotExportReadinessReportHash,
   evaluatePhase21GodotExportReadiness,
   isPhase21GodotExportReadinessCanonicalAuthority,
 } from "../tools/release/phase21_godot_export_readiness_20260525";
 import {
+  computePhase21PlatformExportExecutionReportHash,
   evaluatePhase21PlatformExportExecutionReadiness,
   isPhase21PlatformExportExecutionCanonicalAuthority,
   type Phase21PlatformExportArtifact,
@@ -359,59 +536,99 @@ import {
 import {
   buildPhase21GodotExportedRuntimeDriftReport,
   buildPhase21GodotExportExecutionReport,
+  computePhase21GodotExportedRuntimeDriftReportHash,
+  computePhase21GodotExportExecutionReportHash,
   runPhase21GodotExportExecutionCli,
   type Phase21GodotExportExecutionCliReport,
+  type Phase21GodotWebBundleStaticSmokeEvidence,
   type Phase21GodotSupportingExportArtifact,
 } from "../tools/release/phase21_godot_export_execution_cli_20260531";
 import { runPhase21GodotExportedRuntimeDriftCli } from "../tools/release/phase21_godot_exported_runtime_drift_cli_20260605";
 import {
   buildPhase21GodotRuntimeSnapshotCliReport,
+  computePhase21GodotRuntimeSnapshotCliReportHash,
   runPhase21GodotRuntimeSnapshotCli,
   type Phase21GodotRuntimeSnapshot,
 } from "../tools/release/phase21_godot_runtime_snapshot_cli_20260607";
 import {
+  buildPhase21DesktopInstallerSmokeReport,
+  computePhase21DesktopInstallerSmokeHash,
+  computePhase21DesktopInstallerSmokeReportHash,
+  runPhase21DesktopInstallerSmokeCli,
+} from "../tools/release/phase21_desktop_installer_smoke_cli_20260620";
+import {
+  buildPhase21MobileStoreReadinessReport,
+  computePhase21MobileStoreReadinessHash,
+  computePhase21MobileStoreReadinessReportHash,
+  runPhase21MobileStoreReadinessCli,
+} from "../tools/release/phase21_mobile_store_readiness_cli_20260620";
+import {
   buildPhase21GodotWebExportSmokeReport,
+  computePhase21GodotWebExportSmokeReportHash,
   runPhase21GodotWebExportSmokeCli,
 } from "../tools/release/phase21_godot_web_export_smoke_cli_20260605";
 import {
   buildPhase21GodotWebExportEvidenceBundleReport,
+  computePhase21GodotWebExportEvidenceBundleHash,
+  computePhase21GodotWebExportEvidenceBundleReportHash,
   runPhase21GodotWebExportEvidenceBundleCli,
+  type Phase21GodotWebExportEvidenceBundleReport,
 } from "../tools/release/phase21_godot_web_export_evidence_bundle_cli_20260608";
 import {
   buildPhase21GodotPlatformExportEvidenceBundleReport,
+  computePhase21GodotPlatformExportEvidenceBundleHash,
+  computePhase21GodotPlatformExportEvidenceBundleReportHash,
   runPhase21GodotPlatformExportEvidenceBundleCli,
+  type Phase21GodotPlatformExportEvidenceBundleReport,
 } from "../tools/release/phase21_godot_platform_export_evidence_bundle_cli_20260608";
 import {
   buildPhase21GodotWebBrowserSmokeReport,
+  computePhase21GodotWebBrowserSmokeReportHash,
   runPhase21GodotWebBrowserSmokeCli,
 } from "../tools/release/phase21_godot_web_browser_smoke_cli_20260605";
 import {
+  buildPhase21GodotWebBrowserMatrixSmokeReport,
+  computePhase21GodotWebBrowserMatrixSmokeReportHash,
+  runPhase21GodotWebBrowserMatrixSmokeCli,
+  type Phase21GodotWebBrowserMatrixConfig,
+  type Phase21GodotWebBrowserMatrixSmokeReport,
+} from "../tools/release/phase21_godot_web_browser_matrix_smoke_cli_20260620";
+import {
   buildPhase21GodotPlatformPromotionEvidenceReport,
+  computePhase21GodotPlatformPromotionEvidenceReportHash,
   runPhase21GodotPlatformPromotionEvidenceCli,
 } from "../tools/release/phase21_godot_platform_promotion_evidence_cli_20260605";
 import {
   buildPhase21GodotPromotionPipelineReport,
+  computePhase21GodotPromotionPipelineHash,
+  computePhase21GodotPromotionPipelineReportHash,
   runPhase21GodotPromotionPipelineCli,
 } from "../tools/release/phase21_godot_promotion_pipeline_cli_20260605";
 import {
   buildPhase21ReleaseManifestFromGodotExportReport,
+  computePhase21ReleaseManifestFromGodotExportReportHash,
   runPhase21ReleaseManifestFromGodotExportCli,
 } from "../tools/release/phase21_release_manifest_from_godot_export_cli_20260605";
+import type { Phase21ReleaseEvidenceArtifact } from "../tools/release/phase21_release_export_signing_20260531";
 import {
   buildPhase21CanonPackageSignReport,
+  computePhase21CanonPackageSignReportHash,
   isPhase21CanonPackageSigningCanonicalAuthority,
   runPhase21CanonPackageSignCli,
 } from "../tools/release/phase21_canon_package_sign_cli_20260531";
 import {
   buildPhase21ReleaseManifestSignReport,
+  computePhase21ReleaseManifestSignReportHash,
   runPhase21ReleaseManifestSignCli,
 } from "../tools/release/phase21_release_manifest_sign_cli_20260531";
 import {
   buildPhase21PublicVerificationBundleReport,
+  computePhase21PublicVerificationBundleReportHash,
   isPhase21PublicVerificationBundleCanonicalAuthority,
   runPhase21PublicVerificationBundleCli,
 } from "../tools/release/phase21_public_verification_bundle_cli_20260531";
 import {
+  computePhase21SignedArtifactEvidenceReportHash,
   evaluatePhase21SignedArtifactEvidenceReadiness,
   isPhase21SignedArtifactEvidenceCanonicalAuthority,
   type Phase21SignedArtifactEvidence,
@@ -419,18 +636,25 @@ import {
 } from "../tools/release/phase21_signed_artifact_evidence_gate_20260526";
 import {
   buildPhase21SignedArtifactEvidenceCliReport,
+  computePhase21SignedArtifactEvidenceCliReportHash,
   runPhase21SignedArtifactEvidenceCli,
 } from "../tools/release/phase21_signed_artifact_evidence_cli_20260605";
 import {
   buildPhase21SignedArtifactEvidenceFromManifestReport,
+  computePhase21SignedArtifactEvidenceFromManifestReportHash,
   runPhase21SignedArtifactEvidenceFromManifestCli,
 } from "../tools/release/phase21_signed_artifact_evidence_from_manifest_cli_20260605";
 import {
   buildPhase21WorldSettlementHandoff,
+  computePhase21WorldSettlementHandoffHash,
   isPhase21WorldSettlementHandoffCanonicalAuthority,
+  isPhase21WorldSettlementHash,
   type Phase21WorldSettlementIntent,
 } from "../tools/world/phase21_world_settlement_handoff_20260527";
 import {
+  computePhase21WorldStressCaseHash,
+  computePhase21WorldStressGeneratorInputHash,
+  computePhase21WorldStreamingStressReportHash,
   evaluatePhase21WorldStreamingStressMatrix,
   parsePhase21WorldStreamingStressMatrix,
   PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS,
@@ -439,6 +663,9 @@ import {
   runPhase21WorldStreamingStressMatrixCli,
 } from "../tools/world/phase21_world_streaming_stress_matrix_20260606";
 import {
+  computePhase11BuildLegalityCaseFixtureHash,
+  computePhase11ProgressionEdgeMatrixReportHash,
+  computePhase11XpEdgeCaseFixtureHash,
   evaluatePhase11ProgressionEdgeMatrix,
   parsePhase11ProgressionEdgeMatrix,
   PHASE11_PROGRESSION_EDGE_MATRIX_PATH,
@@ -446,21 +673,36 @@ import {
 } from "../tools/rpg/phase11_progression_edge_matrix_20260606";
 import {
   buildPhase21OnChainSettlementPackage,
+  computePhase21OnChainSettlementPackageHash,
   isPhase21OnChainSettlementPackageCanonicalAuthority,
   type Phase21EconomyBalanceDelta,
   type Phase21OnChainSettlementPackage,
   type Phase21OnChainSettlementPackageInput,
 } from "../tools/settlement/phase21_on_chain_settlement_package_20260531";
-import { runPhase21SettlementPackageCli } from "../tools/settlement/phase21_settlement_package_cli_20260604";
 import {
+  computePhase21SettlementPackageCliReportHash,
+  runPhase21SettlementPackageCli,
+} from "../tools/settlement/phase21_settlement_package_cli_20260604";
+import {
+  computePhase21SettlementValidatorDecisionHash,
   evaluatePhase21SettlementValidatorService,
   isPhase21SettlementValidatorServiceCanonicalAuthority,
   type Phase21SettlementValidatorPolicy,
 } from "../tools/settlement/phase21_settlement_validator_service_20260531";
-import { runPhase21SettlementBroadcastCli } from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
+import {
+  computePhase21SettlementBroadcastReceiptHash,
+  runPhase21SettlementBroadcastCli,
+  type Phase21SettlementBroadcastReceipt,
+} from "../tools/settlement/phase21_settlement_broadcast_cli_20260531";
 import { runPhase21SettlementConfirmCli } from "../tools/settlement/phase21_settlement_confirm_cli_20260531";
-import { runPhase21SettlementExecuteCli } from "../tools/settlement/phase21_settlement_execute_cli_20260604";
-import { runPhase21SettlementPersistCli } from "../tools/settlement/phase21_settlement_persist_cli_20260531";
+import {
+  computePhase21SettlementExecuteReportHash,
+  runPhase21SettlementExecuteCli,
+} from "../tools/settlement/phase21_settlement_execute_cli_20260604";
+import {
+  computePhase21SettlementPersistReportHash,
+  runPhase21SettlementPersistCli,
+} from "../tools/settlement/phase21_settlement_persist_cli_20260531";
 import { runPhase21SettlementValidatorCli } from "../tools/settlement/phase21_settlement_validator_cli_20260531";
 import {
   PHASE21_SETTLEMENT_VALIDATOR_HEALTH_PATH,
@@ -470,6 +712,7 @@ import {
 } from "../tools/settlement/phase21_settlement_validator_http_server_20260531";
 import {
   buildPhase21ReleaseExportManifest,
+  computePhase21ReleaseExportManifestHash,
   isPhase21ReleaseExportSigningCanonicalAuthority,
   signPhase21ReleaseExportManifest,
   verifyPhase21ReleaseExportManifestSignature,
@@ -503,10 +746,13 @@ import {
   phase08Sha256,
 } from "../indexer/content/phase08_content_addressed_package_fetcher_20260526";
 import {
+  computePhase14VisualAssetPackFetchReportHash,
   fetchPhase14VisualAssetPack,
   runPhase14VisualAssetPackFetchCli,
 } from "../tools/visual/phase14_visual_asset_pack_fetch_cli_20260606";
 import {
+  computePhase14NativeIconAtlasReportHash,
+  computePhase14NativeIconHash,
   evaluatePhase14NativeIconAtlas,
   parsePhase14NativeIconAtlas,
   PHASE14_NATIVE_ICON_ATLAS_PATH,
@@ -514,12 +760,20 @@ import {
   runPhase14NativeIconAtlasCli,
 } from "../tools/visual/phase14_native_icon_atlas_cli_20260608";
 import {
+  computePhase17AssetPackageHash,
+  computePhase17ContentModuleHash,
+  computePhase17ContentValidationReportHash,
+  computePhase17EditorContentPackContentHash,
   evaluatePhase17CreatorContentReadiness,
   isPhase17CreatorContentReadinessCanonicalAuthority,
+  type Phase17ContentValidationReportInput,
   type Phase17EditorContentPack,
 } from "../tools/content-validator/phase17_content_validation_pipeline_20260521";
 import {
+  PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+  computePhase21DeviceAccessibilityMatrixReportHash,
   evaluatePhase21DeviceAccessibilityMatrix,
+  parsePhase21AccessibilitySurfaceMatrix,
   parsePhase21DeviceAccessibilityMatrix,
   PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
   PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS,
@@ -530,11 +784,21 @@ import {
 import { runPhase17CreatorContentCli } from "../tools/content-validator/phase17_creator_content_cli_20260606";
 import {
   buildPhase17CreatorGovernanceHandoff,
+  computePhase17CreatorGovernanceHandoffReportHash,
   runPhase17CreatorGovernanceHandoffCli,
 } from "../tools/proposal-builder/phase17_creator_governance_handoff_cli_20260608";
-import { runPhase17CreatorManifestSignCli } from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
-import { runPhase17CreatorOperatorPipelineCli } from "../tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608";
-import { runPhase17CreatorSubmissionBundleCli } from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
+import {
+  computePhase17CreatorManifestSignReportHash,
+  runPhase17CreatorManifestSignCli,
+} from "../tools/proposal-builder/phase17_creator_manifest_sign_cli_20260608";
+import {
+  computePhase17CreatorOperatorPipelineReportHash,
+  runPhase17CreatorOperatorPipelineCli,
+} from "../tools/proposal-builder/phase17_creator_operator_pipeline_cli_20260608";
+import {
+  computePhase17CreatorSubmissionBundleReportHash,
+  runPhase17CreatorSubmissionBundleCli,
+} from "../tools/proposal-builder/phase17_creator_submission_bundle_cli_20260608";
 import {
   evaluatePhase17AssetImportFixture,
   parsePhase17AssetImportFixture,
@@ -543,25 +807,34 @@ import {
 } from "../tools/editor/phase17_asset_import_transcode_cli_20260608";
 import { runPhase17CreatorAssetCasCli } from "../tools/editor/phase17_creator_asset_cas_cli_20260608";
 import {
+  computePhase17BlockedModuleContentHash,
+  computePhase17EditorFixtureHash,
+  computePhase17EditorFixtureLibraryReportHash,
   evaluatePhase17EditorFixtureLibrary,
   parsePhase17EditorFixtureLibrary,
   PHASE17_EDITOR_FIXTURE_LIBRARY_PATH,
   runPhase17EditorFixtureLibraryCli,
 } from "../tools/editor/phase17_editor_fixture_library_20260606";
 import {
+  computePhase21RepoLocalizationCatalogReportHash,
   evaluatePhase21RepoLocalizationCatalog,
   parsePhase21RepoLocalizationCatalog,
+  collectPhase21RepoLocalizationRequiredKeys,
   PHASE21_REPO_LOCALIZATION_CATALOG_PATH,
   PHASE21_REQUIRED_LOCALIZATION_SURFACES,
   runPhase21RepoLocalizationCatalogCli,
 } from "../tools/localization/phase21_repo_localization_catalog_20260606";
 import {
+  computePhase21RepoLocaleBundleReportHash,
   evaluatePhase21RepoLocaleBundle,
   parsePhase21RepoLocaleBundle,
   PHASE21_REPO_LOCALE_BUNDLE_PATH,
   runPhase21RepoLocaleBundleCli,
 } from "../tools/localization/phase21_repo_locale_bundle_20260606";
 import {
+  computePhase21GameplayCombatFixtureHash,
+  computePhase21GameplayBreadthMatrixReportHash,
+  computePhase21GameplayRpgLegalityFixtureHash,
   evaluatePhase21GameplayBreadthMatrix,
   parsePhase21GameplayBreadthMatrix,
   PHASE21_GAMEPLAY_BREADTH_MATRIX_PATH,
@@ -570,6 +843,8 @@ import {
   runPhase21GameplayBreadthMatrixCli,
 } from "../tools/gameplay/phase21_gameplay_breadth_matrix_20260606";
 import {
+  computePhase21PlaytestBalanceMatrixReportHash,
+  computePhase21PlaytestScenarioHash,
   evaluatePhase21PlaytestBalanceMatrix,
   parsePhase21PlaytestBalanceMatrix,
   PHASE21_PLAYTEST_BALANCE_MATRIX_PATH,
@@ -577,6 +852,7 @@ import {
   runPhase21PlaytestBalanceMatrixCli,
 } from "../tools/gameplay/phase21_playtest_balance_matrix_20260606";
 import {
+  computePhase21OriginStartTutorialReportHash,
   evaluatePhase21OriginStartTutorials,
   parsePhase21OriginCanonPackage,
   PHASE21_ORIGIN_CANON_PACKAGE_PATH,
@@ -588,6 +864,7 @@ import type { Phase17AssetReference } from "../tools/content-validator/phase17_a
 import { stableHashJson } from "../tools/proposal-builder/phase17_content_packager_20260521";
 import { Phase08RebuildFromChainCommand } from "../indexer/commands/phase08_rebuild_from_chain_command_20260524";
 import { Phase08FileBackedIndexerSyncHarness, Phase08IndexerSyncHarness } from "../indexer/api/phase08_indexer_sync_harness_20260523";
+import { Phase08VerifiedUniverseCache } from "../indexer/cache/phase08_verified_universe_cache_20260521";
 import {
   PHASE08_VERIFIED_CANON_SYNC_PATH,
   Phase08VerifiedCanonSyncEndpoint,
@@ -625,31 +902,42 @@ import {
   type Phase08JsonRpcLog,
 } from "../indexer/rpc/phase08_json_rpc_chain_event_source_20260523";
 import { Phase08JsonRpcReorgDetector } from "../indexer/rpc/phase08_json_rpc_reorg_detector_20260523";
-import { evaluatePhase08IndexerHealth } from "../indexer/observability/phase08_indexer_health_monitor_20260523";
+import {
+  computePhase08IndexerHealthReportHash,
+  evaluatePhase08IndexerHealth,
+} from "../indexer/observability/phase08_indexer_health_monitor_20260523";
 import {
   PHASE08_INDEXER_HEALTH_PATH,
   Phase08IndexerHealthEndpoint,
 } from "../indexer/observability/phase08_indexer_health_endpoint_20260524";
 import {
+  computePhase08IndexerDeploymentEvidenceReportHash,
+  computePhase08IndexerOperationsReadinessReportHash,
   evaluatePhase08IndexerDeploymentEvidence,
   evaluatePhase08IndexerOperationsReadiness,
   isPhase08IndexerOperationsReadinessCanonicalAuthority,
   PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS,
 } from "../indexer/operations/phase08_indexer_operations_readiness_20260524";
 import {
+  computePhase08IndexerLiveWiringReportHash,
   evaluatePhase08IndexerLiveWiring,
   isPhase08IndexerLiveWiringCanonicalAuthority,
 } from "../indexer/operations/phase08_indexer_live_wiring_gate_20260526";
 import {
+  computePhase08IndexerBackupRestoreReportHash,
   isPhase08IndexerBackupRestoreDrillCanonicalAuthority,
   runPhase08IndexerBackupRestoreDrill,
 } from "../indexer/operations/phase08_indexer_backup_restore_drill_20260525";
-import { Phase08IndexerQueryLatencyProbe } from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
+import {
+  computePhase08IndexerQueryLatencyReportHash,
+  Phase08IndexerQueryLatencyProbe,
+} from "../indexer/observability/phase08_indexer_query_latency_probe_20260524";
 import {
   isPhase08IndexerAlertRouterCanonicalAuthority,
   routePhase08IndexerAlerts,
 } from "../indexer/observability/phase08_indexer_alert_router_20260524";
 import {
+  computePhase08DatabaseReadinessReportHash,
   evaluatePhase08DatabaseReadiness,
   PHASE08_POSTGRES_MIGRATION_ID,
   PHASE08_REQUIRED_POSTGRES_TABLES,
@@ -675,35 +963,76 @@ import {
   Phase08PostgresMigrationExecutor,
 } from "../indexer/persistence/phase08_postgres_migration_executor_20260524";
 import { Phase21SettlementPostgresMigrationExecutor } from "../indexer/persistence/phase21_settlement_postgres_migration_executor_20260531";
-import { Phase08PostgresDatabaseDryRun } from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
+import {
+  computePhase08PostgresDatabaseDryRunResultHash,
+  Phase08PostgresDatabaseDryRun,
+} from "../indexer/persistence/phase08_postgres_database_dry_run_20260524";
 import {
   buildPhase21IndexerDatabaseDryRunReport,
+  computePhase21IndexerDatabaseDryRunReportHash,
   runPhase21IndexerDatabaseDryRunCli,
 } from "../tools/indexer/phase21_indexer_database_dry_run_cli_20260531";
 import {
   buildPhase21IndexerMonitorReport,
+  computePhase21IndexerMonitorReportHash,
   runPhase21IndexerMonitorCli,
   type Phase21IndexerMonitorHttpRequest,
   type Phase21IndexerMonitorHttpResponse,
 } from "../tools/indexer/phase21_indexer_monitor_cli_20260531";
 import {
   buildPhase21IndexerPostgresRestoreDrillReport,
+  computePhase21IndexerPostgresRestoreDrillReportHash,
   runPhase21IndexerPostgresRestoreDrillCli,
   sanitizePostgresDumpForPgClient,
 } from "../tools/indexer/phase21_indexer_postgres_restore_drill_cli_20260531";
-import { runPhase21IndexerComposeSmokeCli } from "../tools/indexer/phase21_indexer_compose_smoke_cli_20260604";
-import { runPhase21IndexerContainerPackageCli } from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
-import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
-import { runPhase21IndexerRebuildScriptCli } from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
-import { runPhase21IndexerRuntimeEnvCli } from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
-import { runPhase21IndexerStartCli } from "../tools/indexer/phase21_indexer_start_cli_20260604";
-import { runPhase21IndexerStartupSmokeCli } from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
-import { runPhase21SettlementRebuildFromChainCli } from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
-import { runPhase21TitleRebuildFromChainCli } from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
-import { runPhase21TitlePersistCli } from "../tools/indexer/phase21_title_persist_cli_20260608";
-import { runPhase13GovernancePersistCli } from "../tools/indexer/phase13_governance_persist_cli_20260608";
-import { runPhase13GovernanceRebuildFromChainCli } from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
 import {
+  computePhase21IndexerComposeSmokeReportHash,
+  runPhase21IndexerComposeSmokeCli,
+} from "../tools/indexer/phase21_indexer_compose_smoke_cli_20260604";
+import {
+  computePhase21IndexerContainerPackageReportHash,
+  runPhase21IndexerContainerPackageCli,
+} from "../tools/indexer/phase21_indexer_container_package_cli_20260604";
+import { handleMockBaseSepoliaJsonRpc } from "../tools/indexer/phase21_mock_base_sepolia_rpc_server_20260604";
+import {
+  computePhase21IndexerRebuildScriptReportHash,
+  runPhase21IndexerRebuildScriptCli,
+} from "../tools/indexer/phase21_indexer_rebuild_script_cli_20260604";
+import {
+  computePhase21IndexerRuntimeEnvReportHash,
+  runPhase21IndexerRuntimeEnvCli,
+} from "../tools/indexer/phase21_indexer_runtime_env_cli_20260604";
+import {
+  computePhase21IndexerStartReportHash,
+  runPhase21IndexerStartCli,
+} from "../tools/indexer/phase21_indexer_start_cli_20260604";
+import {
+  computePhase21IndexerStartupSmokeReportHash,
+  runPhase21IndexerStartupSmokeCli,
+} from "../tools/indexer/phase21_indexer_startup_smoke_cli_20260604";
+import {
+  computePhase21SettlementRebuildReportHash,
+  runPhase21SettlementRebuildFromChainCli,
+} from "../tools/indexer/phase21_settlement_rebuild_from_chain_cli_20260604";
+import {
+  computePhase21TitleRebuildReportHash,
+  runPhase21TitleRebuildFromChainCli,
+} from "../tools/indexer/phase21_title_rebuild_from_chain_cli_20260604";
+import {
+  computePhase21TitlePersistReportHash,
+  runPhase21TitlePersistCli,
+} from "../tools/indexer/phase21_title_persist_cli_20260608";
+import {
+  computePhase13GovernancePersistReportHash,
+  runPhase13GovernancePersistCli,
+} from "../tools/indexer/phase13_governance_persist_cli_20260608";
+import {
+  computePhase13GovernanceRebuildReportHash,
+  runPhase13GovernanceRebuildFromChainCli,
+} from "../tools/indexer/phase13_governance_rebuild_from_chain_cli_20260608";
+import {
+  computePhase21SettlementDatabaseReadinessReportHash,
+  computePhase21SettlementPostgresDatabaseDryRunResultHash,
   evaluatePhase21SettlementDatabaseReadiness,
   Phase21SettlementPostgresDatabaseDryRun,
 } from "../indexer/persistence/phase21_settlement_postgres_database_dry_run_20260531";
@@ -717,11 +1046,15 @@ import {
   Phase08RetryingTransactionRunner,
 } from "../indexer/persistence/phase08_retrying_transaction_runner_20260524";
 import {
+  computePhase08IndexerRuntimeConfigReportHash,
   evaluatePhase08IndexerRuntimeConfig,
   PHASE08_INDEXER_RUNTIME_ENV_KEYS,
 } from "../indexer/runtime/phase08_indexer_runtime_config_20260524";
 import { Phase08LiveIndexerWorker } from "../indexer/runtime/phase08_live_indexer_worker_20260526";
-import { Phase08IndexerServiceRuntime } from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
+import {
+  computePhase08IndexerServiceRuntimeReportHash,
+  Phase08IndexerServiceRuntime,
+} from "../indexer/runtime/phase08_indexer_service_runtime_20260524";
 import {
   Phase08InMemoryVerifiedRecordStore,
   type PersistedPhase08CanonRecord,
@@ -759,11 +1092,73 @@ const READY_PHASE18_TELEMETRY_OPERATIONS: Phase18TelemetryPrivacyOperations = {
   retentionJobConfigured: true,
 };
 
+function buildTelemetryStorePrivacyRequest(
+  requestId: string,
+  requestType: "deletion" | "export",
+  subjectHash: string,
+): Phase18TelemetryStorePrivacyOperationRequest {
+  return {
+    schemaVersion: "phase18.telemetry_store_privacy_request.v1",
+    authority: "LOCAL_TELEMETRY_STORE_PRIVACY_REQUEST_NOT_PRODUCTION_OPERATION",
+    canonicalAuthority: false,
+    settlementAuthority: false,
+    productionTelemetryAuthority: false,
+    generatedAtUnix: 1_780_200_000,
+    request: {
+      requestId,
+      requestType,
+      subjectHash,
+      requestedAtUnix: 1_780_199_900,
+    },
+    policy: {
+      performsLiveDeletion: false,
+      performsLiveExport: false,
+      mutatesLocalStoreOnly: true,
+      requiresAcceptedTelemetry: true,
+    },
+  };
+}
+
+function withPhase18ManifestHashes(report: Phase18TelemetryReport): Phase18TelemetryReport {
+  const unsigned = {
+    ...report,
+    context: {
+      ...report.context,
+    },
+  };
+  return {
+    ...unsigned,
+    context: {
+      ...unsigned.context,
+      canon_manifest_hash: computePhase18TelemetryContextManifestHash(unsigned, "canon_manifest_hash"),
+      gui_manifest_hash: computePhase18TelemetryContextManifestHash(unsigned, "gui_manifest_hash"),
+    },
+  };
+}
+
+function buildPhase17BoundValidationReport(
+  contentPack: Phase17EditorContentPack,
+  assetManifest: unknown,
+  overrides: Partial<Phase17ContentValidationReportInput> = {},
+): Phase17ContentValidationReportInput {
+  const baseReport = JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")) as Phase17ContentValidationReportInput;
+  const unsignedReport: Phase17ContentValidationReportInput = {
+    ...baseReport,
+    content_pack_id: contentPack.content_pack_id,
+    content_hash: computePhase17EditorContentPackContentHash(contentPack),
+    asset_package_hash: computePhase17AssetPackageHash(assetManifest),
+    ...overrides,
+  };
+  unsignedReport.validation_report_hash = computePhase17ContentValidationReportHash(unsignedReport);
+  return unsignedReport;
+}
+
 async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Promise<void> {
   await mkdir(join(projectPath, "src", "adapters"), { recursive: true });
   await mkdir(join(projectPath, "src", "runtime"), { recursive: true });
   await mkdir(join(projectPath, "src", "exported_runtime"), { recursive: true });
   await mkdir(join(projectPath, "assets"), { recursive: true });
+  await mkdir(join(projectPath, "assets", "canon"), { recursive: true });
   const repoRoot = join(projectPath, "..", "..", "..");
   await mkdir(join(repoRoot, "engine", "rpg-runtime"), { recursive: true });
   await mkdir(join(repoRoot, "engine", "network-runtime"), { recursive: true });
@@ -808,6 +1203,16 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     readFileSync("apps/godot-client/project/assets/phase21_frontier_panel.svg", "utf8"),
     "utf8",
   );
+  await writeFile(
+    join(projectPath, "assets", "canon", "dev_seed_manifest_phase06.json"),
+    readFileSync("apps/godot-client/project/assets/canon/dev_seed_manifest_phase06.json", "utf8"),
+    "utf8",
+  );
+  await writeFile(
+    join(projectPath, "assets", "canon", "dev_seed_universe_package.json"),
+    readFileSync("apps/godot-client/project/assets/canon/dev_seed_universe_package.json", "utf8"),
+    "utf8",
+  );
   for (const { fileName, sourcePath } of [
     {
       fileName: "phase11_progression_review_handoff_20260521.gd",
@@ -820,6 +1225,10 @@ async function seedPhase21GodotProductionSceneEvidence(projectPath: string): Pro
     {
       fileName: "phase15_settlement_pipeline_client_20260521.gd",
       sourcePath: "engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
+    },
+    {
+      fileName: "phase15_websocket_transport_adapter_20260608.gd",
+      sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
     },
   ]) {
     const sourceText = readFileSync(sourcePath, "utf8");
@@ -874,7 +1283,7 @@ function buildPhase21GodotRuntimeSnapshotFixture(
 }
 
 function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarget[]) {
-  return {
+  const report: Omit<Phase21GodotExportExecutionCliReport, "reportHash"> = {
     schemaVersion: "phase21.godot_export_execution_cli.v1",
     authority: "non_canonical_godot_export_executor",
     canonicalAuthority: false,
@@ -915,6 +1324,13 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
       originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
       originCanonPackagePresent: true,
       originCanonPackageSha256: "sha256:" + "7".repeat(64),
+      packagedCanonManifestPath: "res://assets/canon/dev_seed_manifest_phase06.json",
+      packagedCanonManifestPresent: true,
+      packagedCanonManifestSha256: "sha256:" + "7".repeat(64),
+      packagedCanonPackagePath: "res://assets/canon/dev_seed_universe_package.json",
+      packagedCanonPackagePresent: true,
+      packagedCanonPackageSha256: "sha256:" + "7".repeat(64),
+      packagedCanonManifestPackageSha256: "7".repeat(64),
       originResolverHash: "sha256:" + "8".repeat(64),
       startingAreaContentHash: "sha256:" + "9".repeat(64),
       actIQuestHash: "sha256:" + "a".repeat(64),
@@ -990,6 +1406,18 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
           canonicalAuthority: false,
           settlementAuthority: false,
         },
+        {
+          resourcePath: "res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+          sourcePath: "engine/network-runtime/phase15_websocket_transport_adapter_20260608.gd",
+          present: true,
+          sha256: "sha256:" + "7".repeat(64),
+          sourceSha256: "sha256:" + "7".repeat(64),
+          exportedComparableSha256: "sha256:" + "7".repeat(64),
+          sourceComparableSha256: "sha256:" + "7".repeat(64),
+          sourceLogicMatchesExported: true,
+          canonicalAuthority: false,
+          settlementAuthority: false,
+        },
       ],
       checks: [],
       blockers: [],
@@ -1020,19 +1448,34 @@ function buildPhase21GodotExportReportFixture(targets: Phase21ReleaseExportTarge
     })),
     supportingArtifacts: [],
     webBundleStaticSmoke: [],
-    platformReview: {
-      schemaVersion: "phase21.platform_export_execution.v1",
-      authority: "non_canonical_platform_export_execution_gate",
-      status: "blocked",
-      checks: [],
-      blockers: [],
-      warnings: [],
-      requiredTargets: ["android", "ios", "windows", "macos", "linux", "web"],
-      canonicalAuthority: false,
-    },
+    platformReview: evaluatePhase21PlatformExportExecutionReadiness({
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactPath:
+          target === "web" ? "build/exports/web/index.html" : `build/exports/${target}/frontierbattle-${target}.artifact`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 2048 + index,
+        unsignedDevProfile: true,
+        executedExport: true,
+        smokeTestPassed: true,
+        signingEvidencePresent: false,
+        notarizationEvidencePresent: false,
+        platformPolicyReviewPresent: false,
+        secretsBundled: false,
+      })),
+      exportTemplatesInstalled: true,
+      releaseManifestUpdated: false,
+      artifactHashesRecorded: true,
+      deterministicReplaySmokePassed: true,
+      telemetryRedactionSmokePassed: true,
+    }),
     checks: [],
     blockers: [],
     warnings: [],
+  };
+  return {
+    ...report,
+    reportHash: computePhase21GodotExportExecutionReportHash(report),
   };
 }
 
@@ -1117,6 +1560,127 @@ function buildPhase21GodotWebBrowserSmokeReportFixture(overrides: Record<string,
   };
 }
 
+function buildPhase21ManifestTrustReportFixture(): Phase21ManifestTrustBundleReport {
+  const withoutHash = {
+    schemaVersion: "phase21.manifest_trust_bundle_report.v1" as const,
+    authority: "non_canonical_manifest_trust_bundle_validator" as const,
+    canonicalAuthority: false as const,
+    settlementAuthority: false as const,
+    status: "passed" as const,
+    bundlePath: PHASE21_MANIFEST_TRUST_BUNDLE_PATH,
+    manifestCount: 4,
+    coveredManifestKinds: ["canon", "content", "gui", "visual"],
+    missingManifestKinds: [],
+    entryReports: ["gui", "visual", "canon", "content"].map((manifestKind, index) => ({
+      manifestId: `phase21-${manifestKind}-manifest`,
+      manifestKind,
+      manifestPath: `content/${manifestKind}/manifest.json`,
+      ok: true,
+      computedPayloadHash: `sha256:${String(index + 1).repeat(64)}`,
+      signedPayloadHash: `sha256:${String(index + 1).repeat(64)}`,
+      trustRootId: "phase21-local-test-root",
+      publicKeyFingerprint: `sha256:${String(index + 5).repeat(64)}`,
+      checks: ["manifest_payload_hash_matches_trusted_record", "manifest_signature_verified"],
+      blockers: [],
+      manifestTrustHash: `sha256:${String(index + 9).repeat(64)}`,
+    })),
+    blockers: [],
+    warnings: ["manifest_trust_bundle_uses_local_test_records_only"],
+    checks: [
+      "bundle_schema_valid",
+      "bundle_authority_non_canonical",
+      "bundle_non_canonical",
+      "bundle_non_settlement",
+      "bundle_required_manifest_kinds_covered",
+      "bundle_all_trusted_records_verified",
+    ],
+    bundleHash: "sha256:" + "e".repeat(64),
+  };
+  return {
+    ...withoutHash,
+    reportHash: computePhase21ManifestTrustBundleReportHash(withoutHash),
+  };
+}
+
+function buildPhase21GodotPlatformExportEvidenceReportFixture(
+  godotExport: ReturnType<typeof buildPhase21GodotExportReportFixture>,
+  exportReportPath = "godot-export.json",
+): Phase21GodotPlatformExportEvidenceBundleReport {
+  const allTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+  const coveredTargets = allTargets.filter((target) => godotExport.artifacts.some((artifact) => artifact.target === target));
+  const desktopTargets = coveredTargets.filter((target): target is Extract<Phase21ReleaseExportTarget, "windows" | "macos" | "linux"> => (
+    target === "windows" || target === "macos" || target === "linux"
+  ));
+  const mobileTargets = coveredTargets.filter((target): target is Extract<Phase21ReleaseExportTarget, "android" | "ios"> => (
+    target === "android" || target === "ios"
+  ));
+  const withoutHashes = {
+    schemaVersion: "phase21.godot_platform_export_evidence_bundle.v1" as const,
+    authority: "non_canonical_godot_platform_export_evidence_bundle" as const,
+    canonicalAuthority: false as const,
+    settlementAuthority: false as const,
+    releaseApprovalAuthority: false as const,
+    status: "ready_for_unsigned_platform_export_review" as const,
+    exportReportPath,
+    webEvidenceReportPath: "web-export-evidence.json",
+    desktopInstallerSmokeReportPath: "desktop-installer-smoke.json",
+    mobileStoreReadinessReportPath: "mobile-store-readiness.json",
+    manifestTrustReportPath: "manifest-trust.json",
+    exportReportHash: "sha256:" + "1".repeat(64),
+    webEvidenceReportHash: "sha256:" + "2".repeat(64),
+    desktopInstallerSmokeReportHash: "sha256:" + "9".repeat(64),
+    mobileStoreReadinessReportHash: "sha256:" + "0".repeat(64),
+    manifestTrustReportHash: "sha256:" + "f".repeat(64),
+    selectedTargets: coveredTargets,
+    coveredTargets,
+    missingSelectedTargets: [],
+    missingProductionTargets: allTargets.filter((target) => !coveredTargets.includes(target)),
+    artifactCount: godotExport.artifacts.length,
+    artifactHash: "sha256:" + "3".repeat(64),
+    webEvidenceBundleHash: "sha256:" + "4".repeat(64),
+    webBrowserMatrixSmokeHash: "sha256:" + "5".repeat(64),
+    webBrowserMatrixProfileCount: 2,
+    webBrowserMatrixFamilies: ["chromium", "firefox"],
+    webBrowserMatrixProfileReportHashes: ["sha256:" + "6".repeat(64), "sha256:" + "7".repeat(64)],
+    desktopInstallerSmokeHash: "sha256:" + "8".repeat(64),
+    desktopInstallerSmokeTargets: desktopTargets,
+    desktopInstallerPackageCount: desktopTargets.length,
+    mobileStoreReadinessHash: "sha256:" + "a".repeat(64),
+    mobileStoreReadinessTargets: mobileTargets,
+    mobileStorePolicyRestrictionCount: mobileTargets.length,
+    manifestTrustBundleHash: "sha256:" + "e".repeat(64),
+    manifestTrustCoveredKinds: ["gui", "visual", "canon", "content"] as Phase21GodotPlatformExportEvidenceBundleReport["manifestTrustCoveredKinds"],
+    manifestTrustEntryCount: 4,
+    unsignedDevProfiles: coveredTargets,
+    externalPlatformReviewBlockers: [],
+    artifacts: godotExport.artifacts.map((artifact) => ({
+      target: artifact.target,
+      artifactPath: artifact.artifactPath,
+      sha256: artifact.sha256,
+      sizeBytes: artifact.sizeBytes,
+      unsignedDevProfile: artifact.unsignedDevProfile,
+      executedExport: artifact.executedExport,
+      smokeTestPassed: artifact.smokeTestPassed,
+    })),
+    checks: [
+      "godot_web_browser_matrix_summary_bound",
+      "godot_web_browser_matrix_report_hash_verified",
+      "desktop_installer_smoke_bound_to_platform_export_evidence",
+      "mobile_store_readiness_bound_to_platform_export_evidence",
+      "manifest_trust_bundle_bound_to_platform_export_evidence",
+    ],
+    blockers: [],
+    warnings: ["godot_platform_export_evidence_is_local_unsigned_artifact_review_not_release_approval"],
+    externalEvidenceRequired: ["real_device_browser_matrix_smoke"],
+  };
+  const evidenceBundleHash = computePhase21GodotPlatformExportEvidenceBundleHash(withoutHashes);
+  const withEvidenceBundleHash = { ...withoutHashes, evidenceBundleHash };
+  return {
+    ...withEvidenceBundleHash,
+    reportHash: computePhase21GodotPlatformExportEvidenceBundleReportHash(withEvidenceBundleHash),
+  };
+}
+
 describe("Phase scaffold authority boundaries", () => {
   it("rejects self-canonizing Phase 13 proposals", () => {
     const findings = validatePhase13Proposal({
@@ -1163,6 +1727,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(packaged.checks).toContain("governance_proposal_json_schema_valid");
     expect(packaged.checks).toContain("governance_proposal_boundaries_valid");
     expect(packaged.warnings).toContain("governance_proposal_package_is_preview_only");
+    expect(proposal.content_package_hash).toBe(computePhase13GovernanceProposalContentPackageHash(proposal));
+    for (const [index, manifestHash] of proposal.manifest_hashes.entries()) {
+      expect(manifestHash).toBe(computePhase13GovernanceProposalManifestHash(proposal, index));
+    }
+    for (const [reportKey, reportHash] of Object.entries(proposal.validation_reports)) {
+      expect(reportHash).toBe(computePhase13GovernanceProposalValidationReportHash(proposal, reportKey));
+    }
   });
 
   it("blocks Phase 13 governance proposals with schema drift or authority claims", () => {
@@ -1198,11 +1769,66 @@ describe("Phase scaffold authority boundaries", () => {
         "PACKAGE_HASH",
         "MANIFEST_HASH",
         "VALIDATION_REPORT_HASH",
+        "MANIFEST_HASH_MISMATCH",
+        "VALIDATION_REPORT_HASH_MISMATCH",
         "GOVERNANCE_THRESHOLDS",
       ]),
     );
     expect(packaged.canonicalAuthority).toBe(false);
     expect(packaged.activationAuthority).toBe(false);
+  });
+
+  it("blocks Phase 13 governance proposals with deterministic evidence hash drift", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const driftedProposal = {
+      ...proposal,
+      content_package_hash: "sha256:" + "0".repeat(64),
+      manifest_hashes: ["sha256:" + "0".repeat(64), ...proposal.manifest_hashes.slice(1)],
+      validation_reports: {
+        ...proposal.validation_reports,
+        schema: "sha256:" + "0".repeat(64),
+      },
+    };
+
+    const packaged = packageProposal(driftedProposal);
+
+    expect(packaged.status).toBe("blocked");
+    expect(packaged.blockers).toEqual(
+      expect.arrayContaining(["PACKAGE_HASH_MISMATCH", "MANIFEST_HASH_MISMATCH", "VALIDATION_REPORT_HASH_MISMATCH"]),
+    );
+  });
+
+  it("blocks Phase 13 governance proposals with uppercase deterministic evidence hashes", () => {
+    const proposal = JSON.parse(
+      readFileSync("content/governance-fixtures/dev_governance_proposal_phase13_20260521.json", "utf8"),
+    );
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const uppercaseProposal = {
+      ...proposal,
+      content_package_hash: uppercaseHash(computePhase13GovernanceProposalContentPackageHash(proposal)),
+      manifest_hashes: proposal.manifest_hashes.map((hash: string) => uppercaseHash(hash)),
+      validation_reports: Object.fromEntries(
+        Object.entries(proposal.validation_reports).map(([key, hash]) => [key, uppercaseHash(String(hash))]),
+      ),
+    };
+
+    const findings = validatePhase13Proposal(uppercaseProposal);
+    const packaged = packageProposal(uppercaseProposal);
+
+    expect(findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "PACKAGE_HASH", path: "/content_package_hash" }),
+        expect.objectContaining({ code: "MANIFEST_HASH", path: "/manifest_hashes/0" }),
+        expect.objectContaining({ code: "VALIDATION_REPORT_HASH", path: "/validation_reports/schema" }),
+      ]),
+    );
+    expect(packaged.status).toBe("blocked");
+    expect(packaged.blockers).toEqual(
+      expect.arrayContaining(["PACKAGE_HASH", "MANIFEST_HASH", "VALIDATION_REPORT_HASH"]),
+    );
+    expect(packaged.checks).not.toContain("governance_proposal_boundaries_valid");
   });
 
   it("runs the Phase 13 governance proposal CLI and writes a review package", async () => {
@@ -1239,12 +1865,38 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(report.checks).toContain("governance_proposal_cli_preserves_non_canonical_boundary");
       expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(report));
+      expect(computePhase13GovernanceProposalCliReportHash({ ...report, status: "blocked" })).not.toBe(report.reportHash);
       expect(stderr).toEqual([]);
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_cli.v1");
       expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("self-hashes blocked and failed Phase 13 governance proposal CLI reports", async () => {
+    const blocked = await runPhase13GovernanceProposalCli([], {
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("proposal_path_missing");
+    expect(blocked.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(blocked));
+
+    const failed = await runPhase13GovernanceProposalCli(["--proposal", "missing-proposal.json"], {
+      readText: async () => {
+        throw new Error("proposal_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(failed.status).toBe("failed");
+    expect(failed.blockers).toContain("governance_proposal_cli_failed:proposal_read_failed");
+    expect(failed.reportHash).toBe(computePhase13GovernanceProposalCliReportHash(failed));
   });
 
   it("runs Phase 13 governance proposal custody through signature verification, local CAS, and duplicate detection", async () => {
@@ -1299,6 +1951,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.casUri).toBe(`local-cas://phase13/governance-proposals/${report.packageHash}`);
       expect(report.casFetchHash).toBe(report.packageHash);
       expect(report.custodyEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
+      expect(computePhase13GovernanceProposalCustodyReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase13.governance_proposal_custody.v1");
       expect(await readFile(packageOutPath, "utf8")).toContain("phase13.package.20260521");
 
@@ -1318,6 +1977,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(duplicate.status).toBe("blocked");
       expect(duplicate.blockers).toContain("duplicate_proposal_id_detected");
       expect(duplicate.blockers).toContain("duplicate_package_hash_detected");
+      expect(duplicate.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(duplicate));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -1339,6 +1999,35 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(
       expect.arrayContaining(["proposal_path_missing", "signing_key_path_missing", "public_key_path_missing", "cas_dir_missing"]),
     );
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 governance proposal custody reports", async () => {
+    const report = await runPhase13GovernanceProposalCustodyCli(
+      [
+        "--proposal",
+        "proposal.json",
+        "--signing-key",
+        "key.pem",
+        "--public-key",
+        "key.pub.pem",
+        "--cas-dir",
+        "cas",
+      ],
+      {
+        readText: async () => {
+          throw new Error("custody_read_failed");
+        },
+        readBytes: async () => Buffer.from("not-used"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("governance_proposal_custody_failed:custody_read_failed");
+    expect(report.reportHash).toBe(computePhase13GovernanceProposalCustodyReportHash(report));
   });
 
   it("validates Phase 13 governance proposal breadth for every schema proposal type", () => {
@@ -1446,6 +2135,15 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
+    expect(computePhase13GovernancePolicyMatrixReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
+    for (const policyCase of matrix.cases) {
+      expect(policyCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(policyCase.caseHash).toBe(computePhase13GovernancePolicyCaseHash(policyCase));
+    }
   });
 
   it("blocks Phase 13 governance policy matrices with unsafe authority or policy drift", () => {
@@ -1475,6 +2173,7 @@ describe("Phase scaffold authority boundaries", () => {
         "governance_policy_case:balance_patch_threshold_fail:on_chain_activation_boundary_missing",
       ]),
     );
+    expect(blocked.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(blocked));
   });
 
   it("runs the Phase 13 governance policy matrix CLI", async () => {
@@ -1489,6 +2188,38 @@ describe("Phase scaffold authority boundaries", () => {
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase13.governance_policy_matrix_check.v1");
     expect(output.join("")).toContain("phase13_governance_policy_matrix_20260607");
+    expect(output.join("")).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 governance policy matrix CLI reports", async () => {
+    const report = await runPhase13GovernancePolicyMatrixCli(["--matrix", "missing-policy.json"], {
+      readText: async () => {
+        throw new Error("policy_matrix_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase13_governance_policy_matrix_failed:policy_matrix_read_failed");
+    expect(report.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(report));
+  });
+
+  it("blocks Phase 13 governance policy matrices with mismatched case hashes", () => {
+    const matrix = parsePhase13GovernancePolicyMatrix(
+      readFileSync(PHASE13_GOVERNANCE_POLICY_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[1].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase13GovernancePolicyMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "governance_policy_case:standard_region_quorum_fail:case_hash_mismatch",
+    );
+    expect(mismatchedHashReport.reportHash).toBe(computePhase13GovernancePolicyMatrixReportHash(mismatchedHashReport));
   });
 
   it("validates Phase 13 proposal moderation rejection and review coverage", () => {
@@ -1514,6 +2245,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredCaseIds).toEqual([...PHASE13_REQUIRED_MODERATION_CASES].sort());
     expect(report.coveredReviewCategories).toEqual([...PHASE13_REQUIRED_MODERATION_CATEGORIES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
+    expect(computePhase13ProposalModerationMatrixReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
     expect(report.cases.find((entry) => entry.caseId === "clean_region_lore_ready_for_review")?.decision).toBe(
       "ready_for_governance_review",
     );
@@ -1531,6 +2267,10 @@ describe("Phase scaffold authority boundaries", () => {
         "proposal_moderation_blocking_reasons_verified",
       ]),
     );
+    for (const moderationCase of matrix.cases) {
+      expect(moderationCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(moderationCase.caseHash).toBe(computePhase13ProposalModerationCaseHash(moderationCase));
+    }
   });
 
   it("blocks Phase 13 proposal moderation matrices with authority claims or missing coverage", () => {
@@ -1567,6 +2307,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toEqual(["unsafe_content_rating_blocked"]);
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
   });
 
   it("runs the Phase 13 proposal moderation matrix CLI", async () => {
@@ -1588,6 +2329,40 @@ describe("Phase scaffold authority boundaries", () => {
     expect(writes.get("moderation-report.json")).toContain("phase13.proposal_moderation_matrix_report.v1");
     expect(writes.get("moderation-report.json")).toContain("unsafe_executable_payload");
     expect(writes.get("moderation-report.json")).toContain("\"productionModerationAuthority\": false");
+    expect(writes.get("moderation-report.json")).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
+  });
+
+  it("self-hashes failed Phase 13 proposal moderation matrix CLI reports", async () => {
+    const report = await runPhase13ProposalModerationMatrixCli(["--matrix", "missing-moderation.json"], {
+      readText: async () => {
+        throw new Error("moderation_matrix_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase13_proposal_moderation_matrix_failed:moderation_matrix_read_failed");
+    expect(report.reportHash).toBe(computePhase13ProposalModerationMatrixReportHash(report));
+  });
+
+  it("blocks Phase 13 proposal moderation matrices with mismatched case hashes", () => {
+    const matrix = parsePhase13ProposalModerationMatrix(
+      readFileSync(PHASE13_PROPOSAL_MODERATION_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[3].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase13ProposalModerationMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "proposal_moderation_case:creator_script_payload_rejected:case_hash_mismatch",
+    );
+    expect(mismatchedHashReport.reportHash).toBe(
+      computePhase13ProposalModerationMatrixReportHash(mismatchedHashReport),
+    );
   });
 
   it("indexes Phase 13 governance proposal events into a non-canonical mirror", async () => {
@@ -1644,6 +2419,90 @@ describe("Phase scaffold authority boundaries", () => {
         reasonHash: "0x" + "d".repeat(64),
       },
     });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 103,
+      transactionHash: "0x" + "4".repeat(64),
+      logIndex: 4,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalReviewAttested",
+        reviewer: "0x4444444444444444444444444444444444444444",
+        reviewKind: 2,
+        reviewedContentPackageHash: "0x" + "5".repeat(64),
+        attestationCount: "2",
+        attestationHash: "0x" + "6".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 104,
+      transactionHash: "0x" + "7".repeat(64),
+      logIndex: 5,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalConsensusVoterEvidenceRecorded",
+        eligibleVoterRootHash: "0x" + "8".repeat(64),
+        voteWeightRootHash: "0x" + "9".repeat(64),
+        delegationRootHash: "0x" + "a".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 105,
+      transactionHash: "0x" + "8".repeat(64),
+      logIndex: 6,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalConsensusTallyRecorded",
+        eligibleWeight: "100",
+        yesWeight: "60",
+        noWeight: "30",
+        abstainWeight: "10",
+        tallyHash: "0x" + "b".repeat(64),
+        tallyPassed: true,
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 106,
+      transactionHash: "0x" + "9".repeat(64),
+      logIndex: 7,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalAppealEvidenceRecorded",
+        appealContentPackageHash: "0x" + "c".repeat(64),
+        appealEvidenceHash: "0x" + "d".repeat(64),
+      },
+    });
+    await store.acceptVerifiedEvent({
+      chainId: 84532,
+      blockNumber: 107,
+      transactionHash: "0x" + "a".repeat(64),
+      logIndex: 8,
+      contractAddress: "0x2222222222222222222222222222222222222222",
+      kind: "GOVERNANCE_PROPOSAL_REGISTERED",
+      recordId: proposalId,
+      schemaVersion: "phase13.governance_event.v1",
+      payload: {
+        eventName: "ProposalActivationReadinessRecorded",
+        contentPackageHash: "0x" + "e".repeat(64),
+        schemaSupportHash: "0x" + "f".repeat(64),
+        indexerClientSyncHash: "0x" + "1".repeat(64),
+      },
+    });
 
     expect(store.getProposal(proposalId)).toMatchObject({
       proposalId,
@@ -1654,8 +2513,26 @@ describe("Phase scaffold authority boundaries", () => {
       yesVotes: "7",
       noVotes: "0",
       voteCount: 1,
+      reviewAttestationCount: 2,
+      lastReviewAttester: "0x4444444444444444444444444444444444444444",
+      lastReviewKind: 2,
+      consensusEligibleVoterRootHash: "0x" + "8".repeat(64),
+      consensusVoteWeightRootHash: "0x" + "9".repeat(64),
+      consensusDelegationRootHash: "0x" + "a".repeat(64),
+      consensusEligibleWeight: "100",
+      consensusParticipationWeight: "100",
+      consensusYesWeight: "60",
+      consensusNoWeight: "30",
+      consensusAbstainWeight: "10",
+      consensusTallyHash: "0x" + "b".repeat(64),
+      consensusTallyPassed: true,
+      appealContentPackageHash: "0x" + "c".repeat(64),
+      appealEvidenceHash: "0x" + "d".repeat(64),
+      activationReadinessContentPackageHash: "0x" + "e".repeat(64),
+      activationSchemaSupportHash: "0x" + "f".repeat(64),
+      activationIndexerClientSyncHash: "0x" + "1".repeat(64),
       canonicalAuthority: false,
-      lastEventName: "ProposalStatusChanged",
+      lastEventName: "ProposalActivationReadinessRecorded",
     });
     expect(store.getVotes(proposalId)).toHaveLength(1);
     const diff = store.createDiff("phase13-governance-empty", 84532);
@@ -1693,7 +2570,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(runner.transactions).toHaveLength(1);
     expect(runner.transactions[0][1].text).toContain("INSERT INTO phase13_governance_proposals");
     expect(runner.transactions[0][2].text).toContain("INSERT INTO phase13_governance_votes");
+    expect(runner.transactions[0][1].text).toContain("consensus_eligible_voter_root_hash");
+    expect(runner.transactions[0][1].text).toContain("activation_indexer_client_sync_hash");
     expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].proposalId);
+    expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].consensusEligibleVoterRootHash);
+    expect(runner.transactions[0][1].values).toContain(diff.changedProposals[0].activationIndexerClientSyncHash);
     expect(runner.transactions[0][2].values).toContain(diff.changedVotes[0].vote.voter);
   });
 
@@ -1743,6 +2624,11 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePersistReportHash(report));
+    expect(computePhase13GovernancePersistReportHash({ ...report, voteCount: report.voteCount + 1 })).not.toBe(
+      report.reportHash,
+    );
     expect(report.warnings).toContain("governance_persistence_is_rebuildable_indexer_mirror_not_activation_or_chain_finality");
     expect(report.warnings).toContain("governance_indexer_is_rebuildable_not_canonical");
     expect(poolCreates).toBe(1);
@@ -1756,6 +2642,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stderr).toEqual([]);
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
   });
 
   it("rebuilds Phase 13 governance chain mirrors from chain into Postgres without activation authority", async () => {
@@ -1856,6 +2746,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(
+      computePhase13GovernanceRebuildReportHash({ ...report, eventsIngested: report.eventsIngested + 1 }),
+    ).not.toBe(report.reportHash);
     expect(report.warnings).toContain(
       "governance_rebuild_is_rebuildable_indexer_mirror_not_activation_or_canonical_authority",
     );
@@ -1875,6 +2770,68 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      rpcUrlRedacted: "<redacted-rpc-url>",
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
+  });
+
+  it("blocks Phase 13 governance chain rebuild empty diffs before opening Postgres and hashes the report", async () => {
+    const registryAddress = "0x9999999999999999999999999999999999999999";
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+    let sourceReads = 0;
+
+    const report = await runPhase13GovernanceRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--governance-registry",
+        registryAddress,
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "100",
+        "--to-block",
+        "100",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool for empty diff");
+        },
+        createSource: () => ({
+          readEvents: async () => {
+            sourceReads++;
+            return [];
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["governance_rebuild_diff_empty"]);
+    expect(report.eventsIngested).toBe(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(computePhase13GovernanceRebuildReportHash({ ...report, blockers: [] })).not.toBe(report.reportHash);
+    expect(poolCreates).toBe(0);
+    expect(sourceReads).toBe(1);
+    expect(stderr.join("")).toContain("Phase 13 governance rebuild blocked");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 13 governance chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
@@ -1919,10 +2876,16 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
     expect(report.activationAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernanceRebuildReportHash(report));
+    expect(computePhase13GovernanceRebuildReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(sourceCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 13 governance rebuild blocked");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 13 governance persist before database transactions when diff authority or config is invalid", async () => {
@@ -1963,8 +2926,14 @@ describe("Phase scaffold authority boundaries", () => {
       "governance_diff_canonical_authority_invalid",
       "governance_diff_empty",
     ]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase13GovernancePersistReportHash(report));
+    expect(computePhase13GovernancePersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 13 governance persistence blocked");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("serves Phase 13 governance proposal and vote mirrors through a non-canonical API", () => {
@@ -2119,6 +3088,61 @@ describe("Phase scaffold authority boundaries", () => {
       },
       { chainId: 84532 },
     );
+    const review = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x68",
+        transactionHash: "0x" + "e".repeat(64),
+        logIndex: "0x5",
+        topics: [PHASE13_PROPOSAL_REVIEW_ATTESTED_TOPIC0, proposalId, abiAddress(proposer), abiUint(2)],
+        data: abiWords(["0x" + "1".repeat(64), abiUint(2), "0x" + "2".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const voterEvidence = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x69",
+        transactionHash: "0x" + "f".repeat(64),
+        logIndex: "0x6",
+        topics: [PHASE13_PROPOSAL_CONSENSUS_VOTER_EVIDENCE_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "3".repeat(64), "0x" + "4".repeat(64), "0x" + "5".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const tally = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6a",
+        transactionHash: "0x" + "1".repeat(64),
+        logIndex: "0x7",
+        topics: [PHASE13_PROPOSAL_CONSENSUS_TALLY_RECORDED_TOPIC0, proposalId],
+        data: abiWords([abiUint(100), abiUint(60), abiUint(30), abiUint(10), "0x" + "6".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const appealEvidence = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6b",
+        transactionHash: "0x" + "2".repeat(64),
+        logIndex: "0x8",
+        topics: [PHASE13_PROPOSAL_APPEAL_EVIDENCE_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "7".repeat(64), "0x" + "8".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
+    const activationReadiness = decodePhase13GovernanceRegistryLog(
+      {
+        address: "0x9999999999999999999999999999999999999999",
+        blockNumber: "0x6c",
+        transactionHash: "0x" + "3".repeat(64),
+        logIndex: "0x9",
+        topics: [PHASE13_PROPOSAL_ACTIVATION_READINESS_RECORDED_TOPIC0, proposalId],
+        data: abiWords(["0x" + "9".repeat(64), "0x" + "a".repeat(64), "0x" + "b".repeat(64)]),
+      },
+      { chainId: 84532 },
+    );
     expect(vote?.payload).toMatchObject({ eventName: "ProposalVoteCast", supportVote: true, weight: "9" });
     expect(status?.payload).toMatchObject({
       eventName: "ProposalStatusChanged",
@@ -2126,6 +3150,39 @@ describe("Phase scaffold authority boundaries", () => {
       nextStatus: "APPROVED",
     });
     expect(activated).toMatchObject({ kind: "GOVERNANCE_PROPOSAL_APPROVED" });
+    expect(review?.payload).toMatchObject({
+      eventName: "ProposalReviewAttested",
+      reviewer: proposer,
+      reviewKind: 2,
+      attestationCount: "2",
+      attestationHash: "0x" + "2".repeat(64),
+    });
+    expect(voterEvidence?.payload).toMatchObject({
+      eventName: "ProposalConsensusVoterEvidenceRecorded",
+      eligibleVoterRootHash: "0x" + "3".repeat(64),
+      voteWeightRootHash: "0x" + "4".repeat(64),
+      delegationRootHash: "0x" + "5".repeat(64),
+    });
+    expect(tally?.payload).toMatchObject({
+      eventName: "ProposalConsensusTallyRecorded",
+      eligibleWeight: "100",
+      yesWeight: "60",
+      noWeight: "30",
+      abstainWeight: "10",
+      tallyHash: "0x" + "6".repeat(64),
+    });
+    expect(tally?.payload).not.toHaveProperty("tallyPassed");
+    expect(appealEvidence?.payload).toMatchObject({
+      eventName: "ProposalAppealEvidenceRecorded",
+      appealContentPackageHash: "0x" + "7".repeat(64),
+      appealEvidenceHash: "0x" + "8".repeat(64),
+    });
+    expect(activationReadiness?.payload).toMatchObject({
+      eventName: "ProposalActivationReadinessRecorded",
+      contentPackageHash: "0x" + "9".repeat(64),
+      schemaSupportHash: "0x" + "a".repeat(64),
+      indexerClientSyncHash: "0x" + "b".repeat(64),
+    });
 
     const store = new Phase13GovernanceEventStore();
     await expect(store.acceptVerifiedEvent(vote!)).rejects.toThrow("unknown governance proposal");
@@ -2167,12 +3224,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("matrix_required_archetype_cases_present");
     expect(report.checks).toContain("matrix_required_archetypes_declared");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(report));
     for (const encounterCase of matrix.cases) {
       expect(encounterCase.reviewRequirements).toContain("anti_cheat_replay_required");
       expect(encounterCase.reviewRequirements).toContain("validator_review_for_rewards");
       expect(encounterCase.riskFlags).toContain("no_settlement");
       expect(encounterCase.riskFlags).toContain("validator_required_for_rewards");
       expect(encounterCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(encounterCase.caseHash).toBe(computePhase10EncounterArchetypeCaseHash(encounterCase));
     }
   });
 
@@ -2203,6 +3262,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10EncounterArchetypeMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(blocked));
+    expect(
+      computePhase10EncounterArchetypeMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_encounter_archetype_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.missingArchetypes).toContain("nonlethal_resolution");
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
@@ -2221,6 +3287,16 @@ describe("Phase scaffold authority boundaries", () => {
         "encounter_case:ranged_blocked_line_of_sight:case_hash_invalid",
       ]),
     );
+
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases = mismatchedHashMatrix.cases.map((item: { caseId: string }) =>
+      item.caseId === "melee_engagement_pin"
+        ? { ...item, caseHash: `sha256:${"1".repeat(64)}` }
+        : item,
+    );
+    const mismatchedHash = evaluatePhase10EncounterArchetypeMatrix(mismatchedHashMatrix);
+    expect(mismatchedHash.status).toBe("blocked");
+    expect(mismatchedHash.blockers).toContain("encounter_case:melee_engagement_pin:case_hash_mismatch");
   });
 
   it("runs the Phase 10 encounter archetype matrix CLI", async () => {
@@ -2232,9 +3308,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10EncounterArchetypeMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.encounter_archetype_matrix_check.v1");
     expect(output.join("")).toContain("phase10_encounter_archetype_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 10 combat balance matrix formula and RPG budget coverage", () => {
@@ -2265,6 +3343,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.maxObservedPowerScore).toBeGreaterThan(0);
     expect(report.maxObservedDamagePreview).toBeGreaterThan(0);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(report));
     for (const combatCase of matrix.cases) {
       expect(combatCase.reviewRequirements).toContain("manifest_formula_inputs_required");
       expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
@@ -2272,6 +3351,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(combatCase.reviewRequirements).toContain("settlement_required_before_official_reward");
       expect(combatCase.expected.officialRewardsAllowed).toBe(false);
       expect(combatCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(combatCase.caseHash).toBe(computePhase10CombatBalanceCaseHash(combatCase));
     }
   });
 
@@ -2292,6 +3372,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10CombatBalanceMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(blocked));
+    expect(
+      computePhase10CombatBalanceMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_combat_balance_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
         "matrix_manifest_formula_input_missing",
@@ -2319,9 +3406,24 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10CombatBalanceMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.combat_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase10_combat_balance_matrix_20260607");
+    expect(output.join("")).toContain("reportHash");
+  });
+
+  it("blocks Phase 10 combat balance matrices with mismatched case hashes", () => {
+    const matrix = parsePhase10CombatBalanceMatrix(
+      readFileSync(PHASE10_COMBAT_BALANCE_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[1].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase10CombatBalanceMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("case:grey_psion_status_budget:case_hash_mismatch");
   });
 
   it("validates Phase 10 death workflow matrix corpse, ghost, and hardcore handoffs", () => {
@@ -2352,6 +3454,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(report));
     for (const deathCase of matrix.cases) {
       expect(deathCase.expected.officialLootAllowed).toBe(false);
       expect(deathCase.expected.hardcoreFinalityAllowed).toBe(false);
@@ -2361,6 +3464,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(deathCase.reviewRequirements).toContain("settlement_required_before_official_loot");
       expect(deathCase.reviewRequirements).toContain("settlement_required_before_hardcore_finality");
       expect(deathCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(deathCase.caseHash).toBe(computePhase10DeathWorkflowCaseHash(deathCase));
     }
   });
 
@@ -2383,6 +3487,13 @@ describe("Phase scaffold authority boundaries", () => {
     const blocked = evaluatePhase10DeathWorkflowMatrix(unsafeMatrix);
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(blocked));
+    expect(
+      computePhase10DeathWorkflowMatrixReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered_phase10_death_workflow_claim"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toEqual(
       expect.arrayContaining([
         "matrix_policy_allows_client_loot",
@@ -2411,24 +3522,51 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase10DeathWorkflowMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase10.death_workflow_matrix_check.v1");
     expect(output.join("")).toContain("phase10_death_workflow_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
+  });
+
+  it("blocks Phase 10 death workflow matrices with mismatched case hashes", () => {
+    const matrix = parsePhase10DeathWorkflowMatrix(
+      readFileSync(PHASE10_DEATH_WORKFLOW_MATRIX_PATH, "utf8"),
+    );
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases[2].caseHash = "sha256:" + "f".repeat(64);
+
+    const mismatchedHashReport = evaluatePhase10DeathWorkflowMatrix(mismatchedHashMatrix);
+
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "case:ghost_guardian_timer_handoff:case_hash_mismatch",
+    );
   });
 
   it("keeps Phase 15 validation evidence from settling canon directly", () => {
-    const validHash = "sha256:" + "a".repeat(64);
-    expect(
-      validatePhase15Evidence({
-        session_id: "dev_session",
-        canon_manifest_hash: validHash,
-        ruleset_hash: validHash,
-        pre_state_hash: validHash,
-        command_log_hash: validHash,
-        post_state_hash: validHash,
-        replay_hash: validHash,
-      }),
-    ).toEqual([]);
+    const session = JSON.parse(readFileSync("content/network-fixtures/dev_network_session_phase15_20260521.json", "utf8"));
+    const matchResult = JSON.parse(readFileSync("content/network-fixtures/dev_network_match_result_phase15_20260521.json", "utf8"));
+    const evidence = {
+      ...session,
+      ...matchResult,
+      risk_confirmations: session.warnings_required,
+    };
+
+    expect(evidence.canon_manifest_hash).toBe(computePhase15CanonManifestHash(evidence));
+    expect(evidence.ruleset_hash).toBe(computePhase15RulesetHash(evidence));
+    expect(evidence.pre_state_hash).toBe(computePhase15PreStateHash(evidence));
+    expect(evidence.command_log_hash).toBe(computePhase15CommandLogHash(evidence));
+    expect(evidence.post_state_hash).toBe(computePhase15PostStateHash(evidence));
+    expect(evidence.replay_hash).toBe(computePhase15ReplayHash(evidence));
+    expect(validatePhase15Evidence(evidence)).toEqual([]);
+
+    expect(validatePhase15Evidence({ ...evidence, command_log_hash: "sha256:" + "0".repeat(64) })).toContain(
+      "command_log_hash_mismatch",
+    );
+    expect(validatePhase15Evidence({ ...evidence, replay_hash: "sha256:" + "0".repeat(64) })).toContain(
+      "replay_hash_mismatch",
+    );
     expect(canSettleCanonDirectly()).toBe(false);
   });
 
@@ -2452,13 +3590,59 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_LOCALIZATION_SURFACES.length);
     expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
     expect(report.entryCount).toBeGreaterThanOrEqual(report.requiredKeyCount);
-    expect(report.coveredSurfaceIds.sort()).toEqual(
+    const creatorSurface = PHASE21_REQUIRED_LOCALIZATION_SURFACES.find((surface) => surface.surfaceId === "phase17_creator");
+    expect(creatorSurface?.requiredKeys).toEqual(
+      expect.arrayContaining([
+        "phase17.creator.identity",
+        "phase17.creator.workflow",
+        "phase17.creator.warnings",
+        "phase17.creator.blockers",
+        "phase17.creator.action.start_authoring",
+        "phase17.creator.action.refresh_readiness",
+        "phase17.creator.action.build_proposal",
+      ]),
+    );
+    const gameplaySurface = PHASE21_REQUIRED_LOCALIZATION_SURFACES.find((surface) => surface.surfaceId === "phase21_gameplay_flow");
+    expect(gameplaySurface?.requiredKeys).toEqual(
+      expect.arrayContaining([
+        "phase21.gameplay_flow.nav.creator",
+        "phase21.gameplay_flow.nav.telemetry",
+        "phase21.gameplay_flow.section.creator",
+        "phase21.gameplay_flow.section.telemetry",
+        "phase21.gameplay_flow.action.review_creator_pipeline",
+        "phase21.gameplay_flow.action.review_telemetry_admin",
+      ]),
+    );
+    expect([...report.coveredSurfaceIds].sort()).toEqual(
       PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId).sort(),
     );
+    expect(report.coveredSurfaceIds).toEqual(
+      expect.arrayContaining([
+        "phase09_gui_manifest",
+        "phase14_icon_atlas",
+        "phase17_editor_fixture_library",
+        "phase21_origin_local_warnings",
+      ]),
+    );
     expect(report.catalogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(report));
+    expect(report.discoveredExtraKeys.length).toBeGreaterThanOrEqual(report.requiredKeyCount);
+    expect(report.checks).toContain("catalog_discovered_keys_fully_covered");
     for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
       expect(readFileSync(surface.sourcePath, "utf8").length).toBeGreaterThan(0);
     }
+  });
+
+  it("reports discovered repo localization keys from repo-wide surfaces", () => {
+    const discovered = collectPhase21RepoLocalizationRequiredKeys();
+    const catalog = parsePhase21RepoLocalizationCatalog(readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8"));
+    const report = evaluatePhase21RepoLocalizationCatalog(catalog);
+    expect(discovered.length).toBeGreaterThanOrEqual(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length);
+    expect(report.discoveredExtraKeys.length).toBe(discovered.length);
+    expect(report.missingDiscoveredKeys).toEqual([]);
+    expect(report.blockers).not.toContain("catalog_discovered_keys_not_present");
+    expect(report.checks).toContain("catalog_discovered_keys_fully_covered");
+    expect(report.blockers).not.toContain("catalog_missing_required_keys");
   });
 
   it("blocks Phase 21 repo localization catalogs with missing or empty required copy", () => {
@@ -2472,6 +3656,13 @@ describe("Phase scaffold authority boundaries", () => {
     delete missing.entries["phase21.gameplay_flow.title"];
     const missingReport = evaluatePhase21RepoLocalizationCatalog(missing);
     expect(missingReport.status).toBe("blocked");
+    expect(missingReport.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(missingReport));
+    expect(
+      computePhase21RepoLocalizationCatalogReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_phase21_localization_catalog_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
     expect(missingReport.blockers).toContain("catalog_missing_required_keys");
     expect(missingReport.missingKeys).toContain("phase21.gameplay_flow.title");
 
@@ -2481,6 +3672,7 @@ describe("Phase scaffold authority boundaries", () => {
     };
     const emptyReport = evaluatePhase21RepoLocalizationCatalog(empty);
     expect(emptyReport.status).toBe("blocked");
+    expect(emptyReport.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(emptyReport));
     expect(emptyReport.blockers).toContain("catalog_empty_entries_present");
     expect(emptyReport.emptyKeys).toContain("phase10.combat.result");
   });
@@ -2493,8 +3685,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21RepoLocalizationCatalogReportHash(report));
     expect(output.join("")).toContain("phase21.repo_localization_catalog_check.v1");
     expect(output.join("")).toContain("phase21_repo_en_US_catalog_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 repo locale bundle coverage", async () => {
@@ -2511,12 +3705,13 @@ describe("Phase scaffold authority boundaries", () => {
       missingRequiredLocales: [],
       duplicateCatalogLocales: [],
     });
-    expect(report.requiredLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
-    expect(report.catalogLocales.sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect([...report.requiredLocales].sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
+    expect([...report.catalogLocales].sort()).toEqual(["en_US", "es_ES", "fr_FR"].sort());
     expect(report.requiredKeyCount).toBeGreaterThanOrEqual(70);
     expect(report.checks).toContain("locale_catalogs_validated");
     expect(report.checks).toContain("bundle_base_catalog_complete");
     expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(report));
     for (const localeReport of report.localeReports) {
       expect(localeReport.blockers).toEqual([]);
       expect(localeReport.missingKeys).toEqual([]);
@@ -2532,6 +3727,13 @@ describe("Phase scaffold authority boundaries", () => {
       catalogRefs: bundle.catalogRefs.filter((ref) => ref.locale !== "fr_FR"),
     });
     expect(missingLocaleReport.status).toBe("blocked");
+    expect(missingLocaleReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(missingLocaleReport));
+    expect(
+      computePhase21RepoLocaleBundleReportHash({
+        ...missingLocaleReport,
+        blockers: [...missingLocaleReport.blockers, "tampered_phase21_locale_bundle_claim"],
+      }),
+    ).not.toBe(missingLocaleReport.reportHash);
     expect(missingLocaleReport.blockers).toContain("bundle_missing_required_locales");
     expect(missingLocaleReport.missingRequiredLocales).toContain("fr_FR");
 
@@ -2540,6 +3742,7 @@ describe("Phase scaffold authority boundaries", () => {
       fallbackPolicy: { ...bundle.fallbackPolicy, clientCanSettleLocale: true },
     });
     expect(unsafePolicyReport.status).toBe("blocked");
+    expect(unsafePolicyReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(unsafePolicyReport));
     expect(unsafePolicyReport.blockers).toContain("bundle_policy_allows_client_settlement");
 
     const baseCatalogText = readFileSync(PHASE21_REPO_LOCALIZATION_CATALOG_PATH, "utf8");
@@ -2556,6 +3759,7 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(missingKeyReport.status).toBe("blocked");
+    expect(missingKeyReport.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(missingKeyReport));
     expect(missingKeyReport.blockers).toContain("locale_catalogs_invalid");
     expect(missingKeyReport.missingRequiredKeysByLocale.en_US).toContain("phase21.origin.halls.title");
   });
@@ -2568,16 +3772,26 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21RepoLocaleBundleReportHash(report));
     expect(output.join("")).toContain("phase21.repo_locale_bundle_check.v1");
     expect(output.join("")).toContain("phase21_repo_locale_bundle_20260606");
     expect(output.join("")).toContain("fr_FR");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 device accessibility matrix coverage", () => {
     const matrix = parsePhase21DeviceAccessibilityMatrix(
       readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
     );
-    const report = evaluatePhase21DeviceAccessibilityMatrix(matrix);
+    const sourceSurfaceMatrix = parsePhase21AccessibilitySurfaceMatrix(
+      readFileSync(PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH, "utf8"),
+    );
+    const report = evaluatePhase21DeviceAccessibilityMatrix(
+      matrix,
+      PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+      sourceSurfaceMatrix,
+      PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+    );
 
     expect(report).toMatchObject({
       schemaVersion: "phase21.device_accessibility_matrix_check.v1",
@@ -2589,13 +3803,19 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       missingDeviceFamilies: [],
       missingAssistiveFeatures: [],
+      sourceSurfaceMatrixPath: PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+      sourceSurfaceCoverageCount: PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.length,
     });
     expect(report.coveredDeviceFamilies.sort()).toEqual([...PHASE21_REQUIRED_DEVICE_FAMILIES].sort());
     expect(report.coveredAssistiveFeatures).toEqual(expect.arrayContaining([...PHASE21_REQUIRED_ASSISTIVE_FEATURES]));
     expect(report.deviceProfileCount).toBeGreaterThanOrEqual(4);
     expect(report.requiredSurfaceCount).toBe(PHASE21_REQUIRED_ACCESSIBILITY_SURFACE_IDS.length);
     expect(report.checks).toContain("matrix_profiles_validated");
+    expect(report.checks).toContain("source_surface_matrix_controller_navigation_valid");
+    expect(report.checks).toContain("source_surface_matrix_required_surfaces_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.sourceSurfaceMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(report));
     for (const profileReport of report.profileReports) {
       expect(profileReport.blockers).toEqual([]);
       expect(profileReport.missingSurfaceIds).toEqual([]);
@@ -2607,19 +3827,29 @@ describe("Phase scaffold authority boundaries", () => {
     const matrix = parsePhase21DeviceAccessibilityMatrix(
       readFileSync(PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, "utf8"),
     );
+    const sourceSurfaceMatrix = parsePhase21AccessibilitySurfaceMatrix(
+      readFileSync(PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH, "utf8"),
+    );
     const missingFamilyReport = evaluatePhase21DeviceAccessibilityMatrix({
       ...matrix,
       deviceProfiles: matrix.deviceProfiles.filter((profile) => profile.deviceFamily !== "web"),
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(missingFamilyReport.status).toBe("blocked");
     expect(missingFamilyReport.blockers).toContain("matrix_missing_device_families");
     expect(missingFamilyReport.missingDeviceFamilies).toContain("web");
+    expect(missingFamilyReport.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(missingFamilyReport));
+    expect(
+      computePhase21DeviceAccessibilityMatrixReportHash({
+        ...missingFamilyReport,
+        blockers: [...missingFamilyReport.blockers, "tampered_device_accessibility_claim"],
+      }),
+    ).not.toBe(missingFamilyReport.reportHash);
 
     const unsafeCertificationReport = evaluatePhase21DeviceAccessibilityMatrix({
       ...matrix,
       certificationAuthority: true as false,
       certificationBoundary: { ...matrix.certificationBoundary, clientCanSelfCertify: true },
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(unsafeCertificationReport.status).toBe("blocked");
     expect(unsafeCertificationReport.blockers).toContain("matrix_claims_certification_authority");
     expect(unsafeCertificationReport.blockers).toContain("matrix_allows_client_self_certification");
@@ -2635,23 +3865,61 @@ describe("Phase scaffold authority boundaries", () => {
         },
         ...matrix.deviceProfiles.slice(1),
       ],
-    });
+    }, PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH, sourceSurfaceMatrix, PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH);
     expect(missingSurfaceReport.status).toBe("blocked");
     expect(missingSurfaceReport.blockers).toContain("matrix_profile_blockers_present");
     expect(missingSurfaceReport.profileReports[0].blockers).toContain("profile_missing_surface_coverage");
+
+    const brokenSourceSurfaceReport = evaluatePhase21DeviceAccessibilityMatrix(
+      matrix,
+      PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+      {
+        ...sourceSurfaceMatrix,
+        all_controller_navigation_ok: false,
+        surfaces: sourceSurfaceMatrix.surfaces.map((surface) =>
+          surface.surface_id === "phase21_gameplay_flow"
+            ? {
+                ...surface,
+                controller_navigation: {
+                  ...surface.controller_navigation,
+                  controller_navigation_ok: false,
+                },
+              }
+            : surface,
+        ),
+      },
+      PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+    );
+    expect(brokenSourceSurfaceReport.status).toBe("blocked");
+    expect(brokenSourceSurfaceReport.blockers).toContain("source_surface_matrix_controller_navigation_not_proven");
+    expect(brokenSourceSurfaceReport.blockers).toContain("matrix_profile_blockers_present");
+    expect(
+      brokenSourceSurfaceReport.profileReports.find((profile) => profile.profileId === "windows_desktop_keyboard_controller_narrator")?.blockers,
+    ).toContain("profile_surface_controller_navigation_not_proven");
   });
 
   it("runs the Phase 21 device accessibility matrix CLI", async () => {
     const output: string[] = [];
-    const report = await runPhase21DeviceAccessibilityMatrixCli(["--matrix", PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH], {
-      stdout: (text) => output.push(text),
-      stderr: (text) => output.push(text),
-    });
+    const report = await runPhase21DeviceAccessibilityMatrixCli(
+      [
+        "--matrix",
+        PHASE21_DEVICE_ACCESSIBILITY_MATRIX_PATH,
+        "--surface-matrix",
+        PHASE21_ACCESSIBILITY_SURFACE_MATRIX_PATH,
+      ],
+      {
+        stdout: (text) => output.push(text),
+        stderr: (text) => output.push(text),
+      },
+    );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21DeviceAccessibilityMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.device_accessibility_matrix_check.v1");
     expect(output.join("")).toContain("phase21_device_accessibility_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
     expect(output.join("")).toContain("matrix_not_certification");
+    expect(output.join("")).toContain("phase21_accessibility_surface_matrix_20260616.json");
   });
 
   it("validates Phase 21 manifest trust records across GUI, visual, canon, and content manifests", async () => {
@@ -2674,6 +3942,11 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("bundle_required_manifest_kinds_covered");
     expect(report.checks).toContain("bundle_all_trusted_records_verified");
     expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
+    expect(computePhase21ManifestTrustBundleReportHash({ ...report, status: "blocked" })).not.toBe(
+      report.reportHash,
+    );
     for (const entry of report.entryReports) {
       expect(entry.ok).toBe(true);
       expect(entry.computedPayloadHash).toBe(entry.signedPayloadHash);
@@ -2713,6 +3986,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("bundle_missing_required_manifest_kinds");
     expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_payload_hash_mismatch");
     expect(blocked.missingManifestKinds).toEqual(["visual", "canon", "content"]);
+    expect(blocked.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(blocked.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(blocked));
   });
 
   it("blocks Phase 21 manifest trust records with tampered local signatures", async () => {
@@ -2735,6 +4010,7 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(blocked.status).toBe("blocked");
     expect(blocked.blockers).toContain("phase09_gui_dev_manifest:trusted_record_signature_verification_failed");
+    expect(blocked.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(blocked));
   });
 
   it("runs the Phase 21 manifest trust bundle CLI", async () => {
@@ -2749,6 +4025,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("passed");
     expect(stdout).toContain("phase21.manifest_trust_bundle_report.v1");
     expect(stdout).toContain("phase09_gui_dev_manifest");
+    expect(stdout).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
+  });
+
+  it("self-hashes failed Phase 21 manifest trust bundle reports", async () => {
+    const report = await runPhase21ManifestTrustBundleCli(["--bundle", "missing-bundle.json"], {
+      readText: async () => {
+        throw new Error("bundle_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("manifest_trust_bundle_failed:bundle_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ManifestTrustBundleReportHash(report));
   });
 
   it("validates Phase 11 progression edge matrix coverage", () => {
@@ -2772,6 +4065,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("build_legality_allowed_case_present");
     expect(report.checks).toContain("build_legality_blocked_case_present");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
+    for (const edgeCase of matrix.xpEdgeCases) {
+      expect(edgeCase.fixtureHash).toBe(computePhase11XpEdgeCaseFixtureHash(edgeCase));
+    }
+    for (const buildCase of matrix.buildLegalityCases) {
+      expect(buildCase.fixtureHash).toBe(computePhase11BuildLegalityCaseFixtureHash(buildCase));
+    }
     expect(report.xpResults.find((item) => item.caseId === "exact_level_two_threshold")).toMatchObject({
       afterXp: 400,
       afterLevel: 2,
@@ -2805,11 +4105,39 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
+    expect(
+      computePhase11ProgressionEdgeMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_progression_edge_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("matrix_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_official_progression");
     expect(report.blockers).toContain("xp_formula_drift");
     expect(report.blockers).toContain("matrix_missing_required_xp_edge_cases");
     expect(report.missingXpEdgeCaseIds).toContain("max_level_cap_holds");
+
+    const tamperedHashReport = evaluatePhase11ProgressionEdgeMatrix({
+      ...matrix,
+      xpEdgeCases: [
+        {
+          ...matrix.xpEdgeCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.xpEdgeCases.slice(1),
+      ],
+      buildLegalityCases: [
+        {
+          ...matrix.buildLegalityCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.buildLegalityCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("xp_case:negative_total_clamps_to_level_one:fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("build_case:human_engineer_systems_allowed:fixture_hash_mismatch");
 
     const tempDir = await mkdtemp(join(tmpdir(), "phase11-progression-edge-"));
     try {
@@ -2826,6 +4154,7 @@ describe("Phase scaffold authority boundaries", () => {
         },
       );
       expect(cliReport.status).toBe("blocked");
+      expect(cliReport.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(cliReport));
       expect(await readFile(reportPath, "utf8")).toContain("policy_allows_official_progression");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -2840,8 +4169,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11ProgressionEdgeMatrixReportHash(report));
     expect(output.join("")).toContain("phase11.progression_edge_matrix_check.v1");
     expect(output.join("")).toContain("phase11_progression_edge_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 RPG balance matrix tuning caps and cadence", () => {
@@ -2873,6 +4204,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.maxObservedAwardedXp).toBe(1200);
     expect(report.maxObservedReputationDelta).toBe(25);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
     expect(report.results.find((item) => item.caseId === "act_i_completion_midband_skill_point")).toMatchObject({
       awardedXp: 1200,
       afterLevel: 5,
@@ -2885,6 +4217,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(balanceCase.reviewRequirements).toContain("indexer_review_for_progression");
       expect(balanceCase.reviewRequirements).toContain("settlement_required_before_official_reward");
       expect(balanceCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(balanceCase.caseHash).toBe(computePhase11RpgBalanceCaseHash(balanceCase));
     }
   });
 
@@ -2903,6 +4236,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11RpgBalanceMatrix(unsafe);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
+    expect(
+      computePhase11RpgBalanceMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_rpg_balance_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "policy_allows_official_progression",
@@ -2918,6 +4258,16 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toContain("high_risk_pvp_reward_cap");
+
+    const mismatchedHash = JSON.parse(JSON.stringify(matrix));
+    mismatchedHash.cases = mismatchedHash.cases.map((item: { caseId: string }) =>
+      item.caseId === "late_game_story_reward_cap"
+        ? { ...item, caseHash: `sha256:${"2".repeat(64)}` }
+        : item,
+    );
+    const mismatchedHashReport = evaluatePhase11RpgBalanceMatrix(mismatchedHash);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("case:late_game_story_reward_cap:case_hash_mismatch");
   });
 
   it("runs the Phase 11 RPG balance matrix CLI", async () => {
@@ -2929,9 +4279,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11RpgBalanceMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.rpg_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase11_rpg_balance_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 species readiness manifest coverage against canon species", () => {
@@ -2959,6 +4311,7 @@ describe("Phase scaffold authority boundaries", () => {
         "manifest_covers_all_canon_playable_species",
         "species_sidegrade_budget_caps_enforced",
         "species_profile_hashes_emitted",
+        "species_profile_hashes_verified",
         "avatar_rig_metadata_does_not_claim_final_art_approval",
         "equipment_restrictions_not_client_bypassable",
         "environment_rewards_require_validator_review",
@@ -2986,12 +4339,16 @@ describe("Phase scaffold authority boundaries", () => {
         "white_alien",
       ].sort(),
     );
-    expect(report.profileResults.every((item) => item.profileHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.profileResults.every((item) => isPhase11SpeciesReadinessProfileHash(item.profileHash))).toBe(true);
+    expect(report.profileResults[0]?.profileHash).toBe(computePhase11SpeciesReadinessProfileHash(manifest.profiles[0]!));
+    expect(isPhase11SpeciesReadinessProfileHash(`sha256:${"A".repeat(64)}`)).toBe(false);
+    expect(isPhase11SpeciesReadinessProfileHash("sha256:not-a-real-hash")).toBe(false);
     expect(report.profileResults.find((item) => item.speciesId === "starseed")).toMatchObject({
       profileKind: "soul_overlay_species",
       passed: true,
     });
     expect(report.manifestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
   });
 
   it("blocks Phase 11 species readiness manifests with missing profiles or unsafe authority", () => {
@@ -3009,6 +4366,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11SpeciesReadinessManifest(unsafe, canonPackage);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
+    expect(
+      computePhase11SpeciesReadinessReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_species_readiness_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingSpeciesIds).toContain("android");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -3030,9 +4394,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.species_readiness_manifest_check.v1");
     expect(output.join("")).toContain("phase11_species_readiness_manifest_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 PvP anti-farm XP review coverage", () => {
@@ -3065,6 +4431,7 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
 
     const quarantine = report.caseReports.find((item) => item.caseId === "lootable_arena_repeated_pair_xp_quarantine");
     expect(quarantine).toMatchObject({
@@ -3107,6 +4474,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11PvpAntiFarmXpMatrix(unsafe);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
+    expect(
+      computePhase11PvpAntiFarmXpMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_pvp_anti_farm_xp_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingCaseIds).toContain("hostile_zone_restricted_trust_xp_hold");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -3132,9 +4506,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase11PvpAntiFarmXpMatrixReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase11.pvp_anti_farm_xp_matrix_check.v1");
     expect(output.join("")).toContain("phase11_pvp_anti_farm_xp_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 11 economy title settlement matrix coverage", () => {
@@ -3160,10 +4536,13 @@ describe("Phase scaffold authority boundaries", () => {
         "land_claim_title_review_covered",
         "crafting_upgrade_economy_review_covered",
         "all_economy_title_handoffs_review_ready",
+        "economy_title_handoff_hashes_verified",
       ]),
     );
-    expect(report.caseReports.every((item) => item.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(report.caseReports.every((item) => isPhase21WorldSettlementHash(item.handoffHash))).toBe(true);
+    expect(report.caseReports.every((item) => item.checks.includes("phase21_world_settlement_handoff_hash_verified"))).toBe(true);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
   });
 
   it("blocks Phase 11 economy title settlement matrices with unsafe client authority", () => {
@@ -3191,6 +4570,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase11EconomyTitleSettlementMatrix(unsafeMatrix);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
+    expect(
+      computePhase11EconomyTitleSettlementMatrixReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase11_economy_title_settlement_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("matrix_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_client_economy_settlement");
     expect(report.blockers).toContain("policy_allows_client_crafting_outcome");
@@ -3211,8 +4597,10 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.status).toBe("passed");
     expect(report.caseCount).toBe(9);
+    expect(report.reportHash).toBe(computePhase11EconomyTitleSettlementMatrixReportHash(report));
     expect(output.join("")).toContain("phase11.economy_title_settlement_matrix_check.v1");
     expect(output.join("")).toContain("phase11_economy_title_settlement_matrix_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("builds Phase 11 economy operation handoff packages from a passed matrix report", () => {
@@ -3361,17 +4749,20 @@ describe("Phase scaffold authority boundaries", () => {
       missingRpgLegalityCaseIds: [],
       duplicateCaseIds: [],
     });
-    expect(report.coveredCombatCaseIds.sort()).toEqual([...PHASE21_REQUIRED_COMBAT_CASES].sort());
-    expect(report.coveredRpgLegalityCaseIds.sort()).toEqual([...PHASE21_REQUIRED_RPG_LEGALITY_CASES].sort());
+    expect([...report.coveredCombatCaseIds].sort()).toEqual([...PHASE21_REQUIRED_COMBAT_CASES].sort());
+    expect([...report.coveredRpgLegalityCaseIds].sort()).toEqual([...PHASE21_REQUIRED_RPG_LEGALITY_CASES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(report));
     for (const combatCase of matrix.combatCases) {
       expect(combatCase.riskFlags).toContain("no_settlement");
       expect(combatCase.reviewRequirements).toContain("anti_cheat_replay_required");
+      expect(combatCase.fixtureHash).toBe(computePhase21GameplayCombatFixtureHash(combatCase));
       expect(readFileSync(combatCase.fixtureRef, "utf8").length).toBeGreaterThan(0);
     }
     for (const rpgCase of matrix.rpgLegalityCases) {
       expect(rpgCase.canonicalAuthority).toBe(false);
       expect(rpgCase.reviewRequirements).toContain("indexer_review_for_progression");
+      expect(rpgCase.fixtureHash).toBe(computePhase21GameplayRpgLegalityFixtureHash(rpgCase));
     }
   });
 
@@ -3385,6 +4776,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingReport.status).toBe("blocked");
     expect(missingReport.blockers).toContain("matrix_missing_required_combat_cases");
     expect(missingReport.missingCombatCaseIds).toContain("nonlethal_resolution");
+    expect(missingReport.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(missingReport));
+    expect(
+      computePhase21GameplayBreadthMatrixReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_gameplay_breadth_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
 
     const unsafeProgression = {
       ...matrix,
@@ -3396,6 +4794,27 @@ describe("Phase scaffold authority boundaries", () => {
     const unsafeReport = evaluatePhase21GameplayBreadthMatrix(unsafeProgression);
     expect(unsafeReport.status).toBe("blocked");
     expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_progression");
+
+    const tamperedHashReport = evaluatePhase21GameplayBreadthMatrix({
+      ...matrix,
+      combatCases: [
+        {
+          ...matrix.combatCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.combatCases.slice(1),
+      ],
+      rpgLegalityCases: [
+        {
+          ...matrix.rpgLegalityCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.rpgLegalityCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("combat_case:ranged_blocked_los:fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("rpg_case:species_class_equipment_allowed:fixture_hash_mismatch");
   });
 
   it("runs the Phase 21 gameplay breadth matrix CLI", async () => {
@@ -3406,8 +4825,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21GameplayBreadthMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.gameplay_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase21_gameplay_breadth_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 playtest balance matrix coverage", () => {
@@ -3433,11 +4854,12 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.nonlethalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minNonlethalScenarioCount);
     expect(report.worldTraversalScenarioCount).toBeGreaterThanOrEqual(matrix.metricBudgets.minWorldTraversalScenarioCount);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(report));
     for (const scenario of matrix.scenarios) {
       expect(scenario.validatorReviewRequired).toBe(true);
       expect(scenario.indexerProgressionReviewRequired).toBe(true);
       expect(scenario.settlementRequiredBeforeOfficialReward).toBe(true);
-      expect(scenario.scenarioHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(scenario.scenarioHash).toBe(computePhase21PlaytestScenarioHash(scenario));
     }
   });
 
@@ -3450,6 +4872,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingOriginReport.status).toBe("blocked");
     expect(missingOriginReport.blockers).toContain("matrix_missing_origin_family_coverage");
     expect(missingOriginReport.missingOriginFamilies).toContain("android_synthetic");
+    expect(missingOriginReport.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(missingOriginReport));
+    expect(
+      computePhase21PlaytestBalanceMatrixReportHash({
+        ...missingOriginReport,
+        blockers: [...missingOriginReport.blockers, "tampered_playtest_balance_claim"],
+      }),
+    ).not.toBe(missingOriginReport.reportHash);
 
     const overBudgetReport = evaluatePhase21PlaytestBalanceMatrix({
       ...matrix,
@@ -3467,6 +4896,19 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(unsafeReport.status).toBe("blocked");
     expect(unsafeReport.blockers).toContain("matrix_policy_allows_official_rewards");
+
+    const tamperedHashReport = evaluatePhase21PlaytestBalanceMatrix({
+      ...matrix,
+      scenarios: [
+        {
+          ...matrix.scenarios[0],
+          scenarioHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.scenarios.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("scenario:human_first_hall_field_drill:scenario_hash_mismatch");
   });
 
   it("runs the Phase 21 playtest balance matrix CLI", async () => {
@@ -3477,8 +4919,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21PlaytestBalanceMatrixReportHash(report));
     expect(output.join("")).toContain("phase21.playtest_balance_matrix_check.v1");
     expect(output.join("")).toContain("phase21_playtest_balance_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 21 origin start tutorials for every Act I origin start", () => {
@@ -3508,6 +4952,14 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.tutorialMatrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21OriginStartTutorialReportHash({
+        ...report,
+        validatedTutorialCount: report.validatedTutorialCount + 1,
+      }),
+    );
     for (const tutorialReport of report.tutorialReports) {
       expect(tutorialReport.stepCount).toBe(PHASE21_REQUIRED_ORIGIN_TUTORIAL_STEPS.length);
       expect(tutorialReport.encounterActionCount).toBe(PHASE21_REQUIRED_ORIGIN_ENCOUNTER_ACTIONS.length);
@@ -3538,6 +4990,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("origin_tutorial_script_validation_failed");
     expect(report.blockers).toContain("origin_tutorial_authority_boundary_failed");
     expect(report.blockedTutorialIds).toContain("origin_start_tutorial_alpha_primus_aurelion_gate");
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
     const blockedTutorial = report.tutorialReports.find(
       (entry) => entry.scriptId === "origin_start_tutorial_alpha_primus_aurelion_gate",
     );
@@ -3565,7 +5018,9 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21OriginStartTutorialReportHash(report));
     expect(output).toEqual([]);
+    expect(writes.get("origin-tutorial-report.json")).toContain("reportHash");
     expect(writes.get("origin-tutorial-report.json")).toContain("phase21.origin_start_tutorial_validation.v1");
     expect(writes.get("origin-tutorial-report.json")).toContain("origin_tutorial_scripts_playable_preview_ready");
   });
@@ -3594,12 +5049,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("matrix_required_category_cases_present");
     expect(report.checks).toContain("matrix_required_categories_declared");
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
     for (const contentCase of matrix.cases) {
       expect(contentCase.travelWarnings.length).toBeGreaterThan(0);
       expect(contentCase.encounterAnchors.length).toBeGreaterThan(0);
       expect(contentCase.mapEvents.length).toBeGreaterThan(0);
       expect(contentCase.memoryEstimateBytes).toBeGreaterThan(0);
       expect(contentCase.contentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(contentCase.contentHash).toBe(computePhase12RegionContentHash(contentCase));
     }
   });
 
@@ -3631,6 +5088,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12RegionContentBreadthMatrix(unsafeMatrix);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
+    expect(
+      computePhase12RegionContentBreadthReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_region_content_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.missingCategories).toContain("ship_layout");
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -3648,6 +5112,18 @@ describe("Phase scaffold authority boundaries", () => {
         "region_content_case:terrain_biome_safe_town_grid:content_hash_invalid",
       ]),
     );
+
+    const mismatchedHashMatrix = JSON.parse(JSON.stringify(matrix));
+    mismatchedHashMatrix.cases = mismatchedHashMatrix.cases.map((entry: { caseId: string; contentHash: string }) =>
+      entry.caseId === "ship_layout_transit_and_docking"
+        ? { ...entry, contentHash: "sha256:" + "f".repeat(64) }
+        : entry,
+    );
+    const mismatchedHashReport = evaluatePhase12RegionContentBreadthMatrix(mismatchedHashMatrix);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain(
+      "region_content_case:ship_layout_transit_and_docking:content_hash_mismatch",
+    );
   });
 
   it("runs the Phase 12 region content breadth matrix CLI", async () => {
@@ -3659,9 +5135,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12RegionContentBreadthReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase12.region_content_breadth_matrix_check.v1");
     expect(output.join("")).toContain("phase12_region_content_breadth_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("validates Phase 12 procedural preview generation", () => {
@@ -3691,9 +5169,18 @@ describe("Phase scaffold authority boundaries", () => {
     for (const anchorKind of PHASE12_REQUIRED_PROCEDURAL_ANCHOR_KINDS) {
       expect(output.anchorKinds).toContain(anchorKind);
     }
+    expect(plan.generator.inputHash).toBe(computePhase12ProceduralPreviewGeneratorInputHash(plan));
+    expect(report.checks).toContain("procedural_preview_generator_input_hash_verified");
     expect(report.checks).toContain("procedural_preview_hash_deterministic");
     expect(report.checks).toContain("procedural_preview_result_hash_present");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
     expect(report.warnings).toContain("procedural_preview_requires_protocol_approval");
+
+    const tamperedPlan = JSON.parse(JSON.stringify(plan));
+    tamperedPlan.generator.seed = "drifted_seed";
+    const tamperedReport = evaluatePhase12ProceduralPreviewPlan(tamperedPlan);
+    expect(tamperedReport.status).toBe("blocked");
+    expect(tamperedReport.blockers).toContain("generator_input_hash_mismatch");
   });
 
   it("blocks Phase 12 procedural preview plans with unsafe authority or output policy", () => {
@@ -3714,6 +5201,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12ProceduralPreviewPlan(unsafePlan);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
+    expect(
+      computePhase12ProceduralPreviewReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_procedural_preview_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "plan_claims_canonical_authority",
@@ -3739,8 +5233,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12ProceduralPreviewReportHash(report));
     expect(output.join("")).toContain("phase12.procedural_preview_check.v1");
     expect(output.join("")).toContain("phase12_procedural_preview_plan_20260608");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("mirrors Phase 12 world region proposal indexer events without canon authority", async () => {
@@ -3769,6 +5265,9 @@ describe("Phase scaffold authority boundaries", () => {
       activationAuthority: false,
       settlementAuthority: false,
     });
+    for (const event of fixture.events) {
+      expect(event.manifestHash).toBe(computePhase12RegionProposalEventManifestHash(event));
+    }
     expect(diff.warnings).toContain("world_region_proposal_indexer_is_rebuildable_not_canonical");
     expect(isPhase12WorldRegionProposalIndexerCanonicalAuthority()).toBe(false);
   });
@@ -3784,6 +5283,20 @@ describe("Phase scaffold authority boundaries", () => {
 
     await expect(buildPhase12WorldRegionProposalIndexerDiffFromFixture(unsafeFixture)).rejects.toThrow(
       "fixture_claims_authority",
+    );
+
+    const mismatchedManifestFixture = {
+      ...fixture,
+      events: [
+        {
+          ...fixture.events[0],
+          manifestHash: "sha256:" + "0".repeat(64),
+        },
+        ...fixture.events.slice(1),
+      ],
+    };
+    await expect(buildPhase12WorldRegionProposalIndexerDiffFromFixture(mismatchedManifestFixture)).rejects.toThrow(
+      "event_manifest_hash_mismatch",
     );
   });
 
@@ -3928,7 +5441,15 @@ describe("Phase scaffold authority boundaries", () => {
         ]),
       );
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase12WorldAssetFetchReportHash(report));
+      expect(
+        computePhase12WorldAssetFetchReportHash({
+          ...report,
+          blockers: ["phase12_world_asset_extra_blocker"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase12.content_addressed_asset_fetch.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain(tempDir.replaceAll("\\", "\\\\"));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -3996,6 +5517,17 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("title_location_handoffs_review_bound");
     expect(report.warnings).toContain("coordinate_registry_hook_is_local_not_deployed");
     expect(report.coordinateRegistryHookHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
+    for (const region of fixture.regions) {
+      expect(region.manifestHash).toBe(computePhase12CoordinateRegionManifestHash(region));
+    }
+    for (const zone of fixture.zones) {
+      expect(zone.manifestHash).toBe(computePhase12CoordinateZoneManifestHash(zone));
+    }
+    for (const chunk of fixture.chunks) {
+      expect(chunk.contentHash).toBe(computePhase12CoordinateChunkContentHash(chunk));
+      expect(chunk.collisionHash).toBe(computePhase12CoordinateChunkCollisionHash(chunk));
+    }
   });
 
   it("blocks Phase 12 coordinate registry hooks that claim authority or leave bounds", () => {
@@ -4026,6 +5558,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase12CoordinateRegistryHookFixture(unsafeFixture);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
+    expect(
+      computePhase12CoordinateRegistryHookReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_coordinate_registry_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("fixture_claims_canonical_authority");
     expect(report.blockers).toContain("policy_allows_client_location_settlement");
     expect(report.blockers).toContain("zone:dev_zone_safe_town:bounds_outside_parent_region");
@@ -4036,6 +5575,22 @@ describe("Phase scaffold authority boundaries", () => {
       "title_location_handoff:safe_town_land_deed_location_preview:required_review_missing:on_chain_title_registry_setTitleLocation",
     );
     expect(report.blockers).toContain("title_location_handoff:safe_town_land_deed_location_preview:client_can_settle_location");
+
+    const mismatchedHashFixture = JSON.parse(JSON.stringify(fixture));
+    mismatchedHashFixture.regions[0].manifestHash = "sha256:" + "f".repeat(64);
+    mismatchedHashFixture.zones[0].manifestHash = "sha256:" + "f".repeat(64);
+    mismatchedHashFixture.chunks[0].contentHash = "sha256:" + "f".repeat(64);
+    mismatchedHashFixture.chunks[1].collisionHash = "sha256:" + "f".repeat(64);
+    const mismatchedHashReport = evaluatePhase12CoordinateRegistryHookFixture(mismatchedHashFixture);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("region:dev_region_borderlands:manifest_hash_mismatch");
+    expect(mismatchedHashReport.blockers).toContain("zone:dev_zone_safe_town:manifest_hash_mismatch");
+    expect(mismatchedHashReport.blockers).toContain(
+      "chunk:dev_region_borderlands/dev_zone_safe_town/0/0/0:content_hash_mismatch",
+    );
+    expect(mismatchedHashReport.blockers).toContain(
+      "chunk:dev_region_borderlands/dev_zone_frontier_ring/1/0/0:collision_hash_mismatch",
+    );
   });
 
   it("runs the Phase 12 coordinate registry hook CLI", async () => {
@@ -4045,10 +5600,12 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase12CoordinateRegistryHookReportHash(report));
     expect(report.regionCount).toBe(1);
     expect(report.zoneCount).toBe(2);
     expect(output.join("")).toContain("phase12.coordinate_registry_hook_check.v1");
     expect(output.join("")).toContain("non_canonical_phase12_coordinate_registry_hook_validator");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("packages Phase 12 title location handoffs for governance execution only", () => {
@@ -4078,10 +5635,12 @@ describe("Phase scaffold authority boundaries", () => {
         "title_registry_address_valid",
         "all_title_location_handoffs_packaged",
         "call_package_hashes_emitted",
+        "call_package_hashes_verified",
       ]),
     );
     expect(report.warnings).toContain("title_location_handoff_package_is_not_location_finality");
     expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
     expect(report.callPackages[0]).toMatchObject({
       contractName: "TitleRegistry",
       functionSignature: "setTitleLocation(bytes32,bytes32)",
@@ -4094,6 +5653,41 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.callPackages[0]?.castCalldataCommand).toContain("setTitleLocation(bytes32,bytes32)");
     expect(report.callPackages[0]?.castSendCommandTemplate).toContain("<governance-signer-profile>");
     expect(report.callPackages.every((item) => item.packageHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.callPackages[0]?.packageHash).toBe(computePhase12TitleLocationCallPackageHash(report.callPackages[0]!));
+  });
+
+  it("rejects tampered Phase 12 title location call package hashes", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = buildPhase12TitleLocationHandoffPackage({
+      fixture,
+      titleRegistryAddress: "0x1234567890123456789012345678901234567890",
+    });
+    const tamperedPackages = report.callPackages.map((callPackage, index) =>
+      index === 0 ? { ...callPackage, packageHash: `sha256:${"0".repeat(64)}` } : callPackage,
+    );
+
+    const validation = validatePhase12TitleLocationCallPackages(tamperedPackages);
+
+    expect(validation.blockers).toContain(`call_package_hash_mismatch:${tamperedPackages[0]!.handoffId}`);
+    expect(validation.checks).not.toContain("call_package_hashes_verified");
+  });
+
+  it("rejects malformed Phase 12 title location call package hashes", () => {
+    const fixture = parsePhase12CoordinateRegistryHookFixture(
+      readFileSync(PHASE12_COORDINATE_REGISTRY_HOOK_FIXTURE_PATH, "utf8"),
+    );
+    const report = buildPhase12TitleLocationHandoffPackage({
+      fixture,
+      titleRegistryAddress: "0x1234567890123456789012345678901234567890",
+    });
+    const malformedPackages = [{ ...report.callPackages[0]!, packageHash: "sha256:not-a-real-hash" }];
+
+    const validation = validatePhase12TitleLocationCallPackages(malformedPackages);
+
+    expect(validation.blockers).toContain(`call_package_hash_invalid:${malformedPackages[0]!.handoffId}`);
+    expect(validation.checks).toEqual([]);
   });
 
   it("blocks Phase 12 title location handoff packages without governance target or safe reviews", () => {
@@ -4109,6 +5703,13 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase12TitleLocationHandoffPackage({ fixture: unsafe });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
+    expect(
+      computePhase12TitleLocationHandoffPackageReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase12_title_location_handoff_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.callPackageCount).toBe(0);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -4137,9 +5738,11 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("ready");
+    expect(report.reportHash).toBe(computePhase12TitleLocationHandoffPackageReportHash(report));
     expect(errorOutput).toEqual([]);
     expect(output.join("")).toContain("phase12.title_location_handoff_package.v1");
     expect(output.join("")).toContain("non_canonical_title_location_handoff_packager");
+    expect(output.join("")).toContain("reportHash");
     expect(output.join("")).toContain("setTitleLocation(bytes32,bytes32)");
   });
 
@@ -4160,15 +5763,19 @@ describe("Phase scaffold authority boundaries", () => {
       missingPlatformBudgetIds: [],
       duplicateCaseIds: [],
     });
-    expect(report.coveredStressCaseIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_STRESS_CASES].sort());
-    expect(report.coveredPlatformBudgetIds.sort()).toEqual([...PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS].sort());
+    expect([...report.coveredStressCaseIds].sort()).toEqual([...PHASE21_REQUIRED_WORLD_STRESS_CASES].sort());
+    expect([...report.coveredPlatformBudgetIds].sort()).toEqual([...PHASE21_REQUIRED_WORLD_PLATFORM_BUDGETS].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21WorldStreamingStressReportHash(report));
     for (const stressCase of matrix.stressCases) {
       expect(stressCase.warnings).toContain("client_cache_not_canonical");
       expect(stressCase.warnings).toContain("procedural_preview_requires_canon_approval");
+      expect(stressCase.expectedOutcomes).toContain("anchor_projection_stable");
       expect(stressCase.expectedOutcomes).toContain("minimap_projection_stable");
       expect(stressCase.proceduralGenerator.authority).toBe("local_preview_only");
       expect(stressCase.proceduralGenerator.requiresCanonApproval).toBe(true);
+      expect(stressCase.proceduralGenerator.inputHash).toBe(computePhase21WorldStressGeneratorInputHash(stressCase));
+      expect(stressCase.stressHash).toBe(computePhase21WorldStressCaseHash(stressCase));
       expect(readFileSync(stressCase.regionManifestRef, "utf8").length).toBeGreaterThan(0);
       expect(readFileSync(stressCase.chunkFixtureRef, "utf8").length).toBeGreaterThan(0);
     }
@@ -4186,6 +5793,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingReport.status).toBe("blocked");
     expect(missingReport.blockers).toContain("matrix_missing_required_stress_cases");
     expect(missingReport.missingStressCaseIds).toContain("web_export_streaming_cap");
+    expect(missingReport.reportHash).toBe(computePhase21WorldStreamingStressReportHash(missingReport));
+    expect(
+      computePhase21WorldStreamingStressReportHash({
+        ...missingReport,
+        blockers: [...missingReport.blockers, "tampered_world_streaming_stress_claim"],
+      }),
+    ).not.toBe(missingReport.reportHash);
 
     const unsafeAuthority = {
       ...matrix,
@@ -4212,6 +5826,30 @@ describe("Phase scaffold authority boundaries", () => {
     const overBudgetReport = evaluatePhase21WorldStreamingStressMatrix(overBudget);
     expect(overBudgetReport.status).toBe("blocked");
     expect(overBudgetReport.blockers).toContain("stress_case:web_export_streaming_cap:memory_exceeds_web_export");
+
+    const mismatchedHash = {
+      ...matrix,
+      stressCases: matrix.stressCases.map((item) =>
+        item.caseId === "anchor_dense_mobile_pathing" ? { ...item, stressHash: `sha256:${"f".repeat(64)}` } : item,
+      ),
+    };
+    const mismatchedHashReport = evaluatePhase21WorldStreamingStressMatrix(mismatchedHash);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("stress_case:anchor_dense_mobile_pathing:stress_hash_mismatch");
+
+    const mismatchedGeneratorInput = {
+      ...matrix,
+      stressCases: matrix.stressCases.map((item) =>
+        item.caseId === "procedural_seed_replay_stability"
+          ? { ...item, proceduralGenerator: { ...item.proceduralGenerator, seed: "drifted-seed" } }
+          : item,
+      ),
+    };
+    const mismatchedGeneratorInputReport = evaluatePhase21WorldStreamingStressMatrix(mismatchedGeneratorInput);
+    expect(mismatchedGeneratorInputReport.status).toBe("blocked");
+    expect(mismatchedGeneratorInputReport.blockers).toContain(
+      "stress_case:procedural_seed_replay_stability:generator_input_hash_mismatch",
+    );
   });
 
   it("runs the Phase 21 world streaming stress matrix CLI", async () => {
@@ -4225,8 +5863,10 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21WorldStreamingStressReportHash(report));
     expect(output.join("")).toContain("phase21.world_streaming_stress_matrix_check.v1");
     expect(output.join("")).toContain("phase21_world_streaming_stress_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("wires Phase 08 fixture chain events through persistence into client sync", async () => {
@@ -4331,6 +5971,35 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks Phase 06 local canon package flow before sync when package hash is uppercase", async () => {
+    const storePath = await mkdtemp(join(tmpdir(), "phase06-canon-package-uppercase-"));
+    try {
+      const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+      const result = await runPhase06LocalCanonPackageFlow({
+        repositoryRoot: process.cwd(),
+        manifestPath: PHASE06_CANON_MANIFEST_PATH,
+        contentAddressedStorePath: storePath,
+        manifestOverride: {
+          ...manifest,
+          package_sha256: manifest.package_sha256.toUpperCase(),
+        },
+      });
+
+      expect(result.status).toBe("blocked");
+      expect(result.blockers).toEqual(["package_sha256_invalid"]);
+      expect(result.sync.changedRecordCount).toBe(0);
+      expect(result.clientVerification).toMatchObject({
+        loadedFromContentAddressedStore: false,
+        verified: false,
+        canonicalAuthority: false,
+      });
+      expect(result.contentAddress).toBeUndefined();
+      expect(result.settlementAuthority).toBe(false);
+    } finally {
+      await rm(storePath, { recursive: true, force: true });
+    }
+  });
+
   it("signs and verifies Phase 06 canon packages through a Phase 21 operator CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-canon-package-sign-"));
     const privateKeyPath = join(tempDir, "canon-private-key.pem");
@@ -4393,6 +6062,14 @@ describe("Phase scaffold authority boundaries", () => {
         "canon_package_signature_verified",
         "signature_file_written",
       ]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
+      expect(
+        computePhase21CanonPackageSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_canon_package_signature_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.privateKeyPathRedacted).toBe("<external-key:canon-private-key.pem>");
       expect(report.publicKeyPathRedacted).toBe("<external-key:canon-public-key.pem>");
       expect(report.signedCanonPackage).toMatchObject({
@@ -4404,7 +6081,66 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(signatureFile.trim()).toBe(report.signedCanonPackage?.signatureBase64);
       expect(persisted).toContain("phase21.canon_package_sign_cli.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects uppercase Phase 06 package hashes before canon package signing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-canon-package-sign-uppercase-"));
+    const privateKeyPath = join(tempDir, "canon-private-key.pem");
+    const publicKeyPath = join(tempDir, "canon-public-key.pem");
+    const manifestPath = join(tempDir, "dev_seed_manifest_phase06_uppercase.json");
+    const reportOut = join(tempDir, "canon-package-sign-report.json");
+    const signatureOut = join(tempDir, "frontierbattle-canon-package.sig");
+    const manifest = JSON.parse(readFileSync(PHASE06_CANON_MANIFEST_PATH, "utf8")) as Phase06CanonManifest;
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+
+    try {
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }).toString(), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }).toString(), "utf8");
+      await writeFile(
+        manifestPath,
+        JSON.stringify({ ...manifest, package_sha256: manifest.package_sha256.toUpperCase() }, null, 2),
+        "utf8",
+      );
+
+      const report = await runPhase21CanonPackageSignCli(
+        [
+          "--manifest",
+          manifestPath,
+          "--package",
+          manifest.package_path,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-canon-package.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          reportOut,
+          "--pretty",
+        ],
+        {
+          readBinary: (path) => readFile(path),
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("signing_execution_failed:package_sha256_invalid");
+      expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
+      expect(report.verificationPassed).toBe(false);
+      expect(report.signedCanonPackage).toBeUndefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -4436,6 +6172,7 @@ describe("Phase scaffold authority boundaries", () => {
       "signature_path_missing",
       "report_output_missing",
     ]);
+    expect(report.reportHash).toBe(computePhase21CanonPackageSignReportHash(report));
     expect(report.verificationPassed).toBe(false);
     expect(reads).toBe(0);
   });
@@ -4582,8 +6319,16 @@ describe("Phase scaffold authority boundaries", () => {
         "dev_warning_frames_phase14",
       ]);
       expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase14VisualAssetPackFetchReportHash(report));
+      expect(
+        computePhase14VisualAssetPackFetchReportHash({
+          ...report,
+          blockers: ["visual_asset_extra_blocker"],
+        }),
+      ).not.toBe(report.reportHash);
       const persisted = await readFile(outPath, "utf8");
       expect(persisted).toContain("phase14.visual_asset_pack_fetch.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain(localCasDir);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -4628,6 +6373,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("unsafe_visual_pack:asset_pack_claims_canonical_authority");
       expect(report.blockers.some((blocker) => blocker.startsWith("tampered_visual_pack:asset_pack_fetch_failed:"))).toBe(true);
       expect(report.fetchedPackCount).toBe(0);
+      expect(report.reportHash).toBe(computePhase14VisualAssetPackFetchReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -4653,8 +6399,15 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("native_icon_atlas_display_rules_verified");
     expect(report.checks).toContain("native_icon_atlas_not_final_art");
     expect(report.atlasHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
+    expect(computePhase14NativeIconAtlasReportHash({ ...report, status: "blocked" })).not.toBe(report.reportHash);
     expect(atlas.icons.every((icon) => icon.displayRule === "icon_plus_label_plus_tooltip_not_color_only")).toBe(true);
     expect(atlas.icons.every((icon) => icon.reviewStatus === "local_native_review_asset")).toBe(true);
+    for (const icon of atlas.icons) {
+      expect(icon.iconHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(icon.iconHash).toBe(computePhase14NativeIconHash(icon));
+    }
   });
 
   it("blocks Phase 14 native icon atlas authority or display drift", async () => {
@@ -4676,6 +6429,17 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("icon_registry_key_mismatch");
     expect(report.blockers).toContain("entry_display_rule_missing");
     expect(report.blockers).toContain("entry_review_status_not_local_native");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
+
+    const mismatchedHashAtlas = structuredClone(atlas) as any;
+    mismatchedHashAtlas.icons = mismatchedHashAtlas.icons.map((icon: { concept: string; iconHash: string }) =>
+      icon.concept === "safe_zone" ? { ...icon, iconHash: "sha256:" + "f".repeat(64) } : icon,
+    );
+    const mismatchedHashReport = evaluatePhase14NativeIconAtlas(mismatchedHashAtlas);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.blockers).toContain("icon:safe_zone:icon_hash_mismatch");
+    expect(mismatchedHashReport.reportHash).toBe(computePhase14NativeIconAtlasReportHash(mismatchedHashReport));
   });
 
   it("runs the Phase 14 native icon atlas CLI", async () => {
@@ -4690,6 +6454,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_visual_review");
     expect(stdout).toContain("phase14.native_icon_atlas_check.v1");
     expect(stdout).toContain("phase14_native_icon_atlas_20260608");
+    expect(stdout).toContain("reportHash");
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
+  });
+
+  it("self-hashes failed Phase 14 native icon atlas reports", async () => {
+    const report = await runPhase14NativeIconAtlasCli(["--atlas", "missing-atlas.json"], {
+      readText: async () => {
+        throw new Error("atlas_read_failed");
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("native_icon_atlas_failed:atlas_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase14NativeIconAtlasReportHash(report));
   });
 
   it("evaluates Phase 17 creator content as proposal-review evidence only", () => {
@@ -4698,12 +6479,12 @@ describe("Phase scaffold authority boundaries", () => {
         {
           module_id: "dev-private-test-map",
           module_type: "map",
-          content_hash: "sha256:" + "9".repeat(64),
+          content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
         },
         {
           module_id: "dev-private-test-quest",
           module_type: "quest",
-          content_hash: "sha256:" + "a".repeat(64),
+          content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
         },
       ],
       schema_version: "phase17_20260521",
@@ -4722,8 +6503,7 @@ describe("Phase scaffold authority boundaries", () => {
       manifest_hash: `sha256:${stableHashJson(manifest)}`,
       asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
     };
-    const validationReport = {
-      ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
+    const validationReport = buildPhase17BoundValidationReport(contentPack, assetManifest, {
       can_submit_proposal: true,
       findings: [
         {
@@ -4732,7 +6512,7 @@ describe("Phase scaffold authority boundaries", () => {
           message: "Content may be reviewed but cannot activate canon directly.",
         },
       ],
-    };
+    });
 
     const report = evaluatePhase17CreatorContentReadiness({
       contentPack,
@@ -4761,40 +6541,94 @@ describe("Phase scaffold authority boundaries", () => {
       "creator_manifest_hash_matches_content",
       "creator_asset_manifest_hash_matches_assets",
       "creator_content_modules_reference_hashes",
+      "creator_content_module_hashes_verified",
       "creator_asset_references_proposal_safe",
+      "creator_validation_report_content_hash_matches_pack",
+      "creator_validation_report_asset_hash_matches_manifest",
+      "creator_validation_report_hash_matches_report",
       "creator_validation_report_preserves_non_canonical_boundary",
     ]);
     expect(report.warnings).toContain("creator_content_readiness_gate_is_not_canonical_activation");
+    expect(contentPack.manifest_hash).toBe(report.computedManifestHash);
+    expect(contentPack.asset_manifest_hash).toBe(report.computedAssetManifestHash);
+    expect(contentPack.content_modules.every((module) => module.content_hash === computePhase17ContentModuleHash(module))).toBe(true);
+    expect(validationReport.content_hash).toBe(report.computedContentHash);
+    expect(validationReport.asset_package_hash).toBe(report.computedAssetPackageHash);
+    expect(validationReport.validation_report_hash).toBe(report.computedValidationReportHash);
+
+    const driftedValidationReport = {
+      ...validationReport,
+      content_hash: "sha256:" + "0".repeat(64),
+      validation_report_hash: "sha256:" + "0".repeat(64),
+    };
+    const driftedReport = evaluatePhase17CreatorContentReadiness({
+      contentPack,
+      manifest,
+      assetManifest,
+      assetReferences,
+      validationReport: driftedValidationReport,
+    });
+    expect(driftedReport.status).toBe("blocked");
+    expect(driftedReport.blockers).toContain("creator_validation_report_content_hash_mismatch");
+    expect(driftedReport.blockers).toContain("creator_validation_report_hash_mismatch");
+
+    const driftedModuleHashPack = {
+      ...contentPack,
+      content_modules: contentPack.content_modules.map((module) =>
+        module.module_id === "dev-private-test-map" ? { ...module, content_hash: "sha256:" + "0".repeat(64) } : module,
+      ),
+    };
+    const driftedModuleReport = evaluatePhase17CreatorContentReadiness({
+      contentPack: driftedModuleHashPack,
+      manifest,
+      assetManifest,
+      assetReferences,
+      validationReport: buildPhase17BoundValidationReport(driftedModuleHashPack, assetManifest),
+    });
+    expect(driftedModuleReport.status).toBe("blocked");
+    expect(driftedModuleReport.blockers).toContain("creator_module_content_hash_mismatch:dev-private-test-map");
+    expect(driftedModuleReport.checks).not.toContain("creator_content_module_hashes_verified");
+
+    const malformedAssetReferenceReport = evaluatePhase17CreatorContentReadiness({
+      contentPack,
+      manifest,
+      assetManifest,
+      assetReferences: [
+        ...assetReferences,
+        { assetId: "bad-but-licensed-asset", contentHash: "sha256:not-a-64-byte-lowercase-hex-hash", licenseStatus: "licensed" },
+      ],
+      validationReport,
+    });
+    expect(malformedAssetReferenceReport.status).toBe("blocked");
+    expect(malformedAssetReferenceReport.blockers).toContain("unsafe_creator_asset_reference:bad-but-licensed-asset");
+    expect(malformedAssetReferenceReport.checks).not.toContain("creator_asset_references_proposal_safe");
   });
 
   it("blocks Phase 17 creator content on unsafe assets, hash drift, or self-activation", () => {
     const fixture = JSON.parse(readFileSync(PHASE17_EDITOR_CONTENT_PACK_PATH, "utf8")) as Phase17EditorContentPack;
+    const unsafeContentPack = {
+      ...fixture,
+      canon_status: "active",
+      activation_status: "active",
+      declares_no_canonical_effect: false,
+      warnings: [],
+      manifest_hash: "sha256:" + "0".repeat(64),
+      asset_manifest_hash: "sha256:" + "0".repeat(64),
+      content_modules: [
+        ...fixture.content_modules,
+        { module_type: "quest", module_id: fixture.content_modules[0]?.module_id ?? "duplicate", content_hash: "bad-hash" },
+      ],
+    };
     const report = evaluatePhase17CreatorContentReadiness({
-      contentPack: {
-        ...fixture,
-        canon_status: "active",
-        activation_status: "active",
-        declares_no_canonical_effect: false,
-        warnings: [],
-        manifest_hash: "sha256:" + "0".repeat(64),
-        asset_manifest_hash: "sha256:" + "0".repeat(64),
-        content_modules: [
-          ...fixture.content_modules,
-          { module_type: "quest", module_id: fixture.content_modules[0]?.module_id ?? "duplicate", content_hash: "bad-hash" },
-        ],
-      },
+      contentPack: unsafeContentPack,
       manifest: { modules: [] },
       assetManifest: { assets: [] },
       assetReferences: [{ assetId: "blocked-source-art", contentHash: "", licenseStatus: "blocked" }],
-      validationReport: {
-        schema_version: "phase17_20260521",
-        content_pack_id: fixture.content_pack_id,
-        content_hash: "sha256:" + "b".repeat(64),
-        asset_package_hash: "sha256:" + "c".repeat(64),
+      validationReport: buildPhase17BoundValidationReport(unsafeContentPack, { assets: [] }, {
         can_submit_proposal: true,
         canonical_activation_allowed: true,
         findings: [{ severity: "error", code: "UNSAFE_CONTENT", message: "Unsafe creator content." }],
-      },
+      }),
     });
 
     expect(report.status).toBe("blocked");
@@ -4824,12 +6658,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -4846,9 +6680,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -4857,7 +6695,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
       const assetManifestPath = join(tempDir, "asset-manifest.json");
@@ -5054,6 +6892,14 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(handoff));
+    expect(
+      computePhase17CreatorGovernanceHandoffReportHash({
+        ...handoff,
+        externalBoundaries: [...handoff.externalBoundaries, "tampered_boundary"],
+      }),
+    ).not.toBe(handoff.reportHash);
   });
 
   it("runs Phase 17 creator governance handoff CLI and blocks unsafe source reports", async () => {
@@ -5111,7 +6957,10 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(handoff.status).toBe("ready_for_operator_review");
       expect(handoff.handoffActionCount).toBe(6);
-      expect(await readFile(outPath, "utf8")).toContain("phase17.creator_governance_handoff.v1");
+      expect(handoff.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(handoff));
+      const persistedHandoff = await readFile(outPath, "utf8");
+      expect(persistedHandoff).toContain("phase17.creator_governance_handoff.v1");
+      expect(JSON.parse(persistedHandoff).reportHash).toBe(handoff.reportHash);
 
       const blockedPath = join(tempDir, "blocked-report.json");
       await writeFile(
@@ -5130,6 +6979,7 @@ describe("Phase scaffold authority boundaries", () => {
         stderr: () => undefined,
       });
       expect(blocked.status).toBe("blocked");
+      expect(blocked.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(blocked));
       expect(blocked.blockers).toEqual(
         expect.arrayContaining([
           "creator_report_not_ready_for_proposal_review",
@@ -5138,6 +6988,16 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_report_has_blockers",
         ]),
       );
+
+      const failed = await runPhase17CreatorGovernanceHandoffCli(["--creator-report", join(tempDir, "missing.json")], {
+        readText: async () => {
+          throw new Error("creator_report_missing");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(failed.status).toBe("failed");
+      expect(failed.reportHash).toBe(computePhase17CreatorGovernanceHandoffReportHash(failed));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -5237,6 +7097,14 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.signatureArtifact?.signatureBase64).toMatch(/^[A-Za-z0-9+/=]+$/);
       expect(report.signatureArtifact?.publicKeyFingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.signatureArtifact?.signaturePayloadHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorManifestSignReportHash(report));
+      expect(
+        computePhase17CreatorManifestSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toEqual(
         expect.arrayContaining([
           "creator_manifest_signature_verified",
@@ -5244,7 +7112,9 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_manifest_signer_preserves_non_canonical_boundary",
         ]),
       );
-      expect(await readFile(signedOutPath, "utf8")).toContain("phase17.creator_manifest_signature.v1");
+      const persistedSignedReport = await readFile(signedOutPath, "utf8");
+      expect(persistedSignedReport).toContain("phase17.creator_manifest_signature.v1");
+      expect(JSON.parse(persistedSignedReport).reportHash).toBe(report.reportHash);
       expect((await readFile(signatureOutPath, "utf8")).trim()).toBe(report.signatureArtifact?.signatureBase64);
 
       const blockedReportPath = join(tempDir, "blocked-report.json");
@@ -5277,6 +7147,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(blocked.status).toBe("blocked");
       expect(blocked.verificationPassed).toBe(false);
       expect(blocked.signatureArtifact).toBeUndefined();
+      expect(blocked.reportHash).toBe(computePhase17CreatorManifestSignReportHash(blocked));
       expect(blocked.blockers).toEqual(
         expect.arrayContaining([
           "creator_report_not_ready_for_proposal_review",
@@ -5285,6 +7156,28 @@ describe("Phase scaffold authority boundaries", () => {
           "creator_governance_handoff_not_ready",
         ]),
       );
+
+      const failed = await runPhase17CreatorManifestSignCli(
+        [
+          "--creator-report",
+          creatorReportPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--out",
+          join(tempDir, "failed-signature-report.json"),
+        ],
+        {
+          readText: async () => {
+            throw new Error("creator_report_unreadable");
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+        },
+      );
+      expect(failed.status).toBe("failed");
+      expect(failed.reportHash).toBe(computePhase17CreatorManifestSignReportHash(failed));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -5324,6 +7217,26 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.libraryHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
+    for (const fixture of library.projectFixtures) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.mapDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.questDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.itemDrafts) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.editorSurfaceFixtures) {
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
+    for (const fixture of library.blockedModuleFixtures) {
+      expect(fixture.contentHash).toBe(computePhase17BlockedModuleContentHash(fixture));
+      expect(fixture.fixtureHash).toBe(computePhase17EditorFixtureHash(fixture));
+    }
     expect(report.caseResults.every((result) => result.passed)).toBe(true);
   });
 
@@ -5353,6 +7266,13 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
+    expect(
+      computePhase17EditorFixtureLibraryReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_phase17_editor_fixture_library_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
         "library_claims_canonical_authority",
@@ -5366,6 +7286,44 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.missingSurfaceIds).toContain("item_editor");
     expect(report.missingBlockedCaseIds).toContain("authority_claim_rejected");
+
+    const tamperedHashReport = evaluatePhase17EditorFixtureLibrary({
+      ...library,
+      projectFixtures: [
+        {
+          ...library.projectFixtures[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+      ],
+      blockedModuleFixtures: [
+        {
+          ...library.blockedModuleFixtures[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...library.blockedModuleFixtures.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(tamperedHashReport));
+    expect(tamperedHashReport.blockers).toContain("phase17-local-editor-project:project_fixture_hash_mismatch");
+    expect(tamperedHashReport.blockers).toContain("script_module_rejected:editor_fixture_hash_mismatch");
+
+    const tamperedContentHashReport = evaluatePhase17EditorFixtureLibrary({
+      ...library,
+      blockedModuleFixtures: [
+        {
+          ...library.blockedModuleFixtures[0],
+          contentHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...library.blockedModuleFixtures.slice(1),
+      ],
+    });
+    expect(tamperedContentHashReport.status).toBe("blocked");
+    expect(tamperedContentHashReport.reportHash).toBe(
+      computePhase17EditorFixtureLibraryReportHash(tamperedContentHashReport),
+    );
+    expect(tamperedContentHashReport.blockers).toContain("script_module_rejected:editor_fixture_content_hash_mismatch");
+    expect(tamperedContentHashReport.blockers).toContain("script_module_rejected:editor_fixture_hash_mismatch");
   });
 
   it("runs the Phase 17 editor fixture library CLI", async () => {
@@ -5376,11 +7334,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
     expect(report.schemaValidation?.ok).toBe(true);
     expect(report.schemaValidation?.errors).toEqual([]);
     expect(report.checks).toContain("library_json_schema_valid");
     expect(output.join("")).toContain("phase17.editor_fixture_library_check.v1");
     expect(output.join("")).toContain("phase17_editor_fixture_library_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("blocks the Phase 17 editor fixture library CLI when schema validation fails", async () => {
@@ -5396,9 +7356,10 @@ describe("Phase scaffold authority boundaries", () => {
         stderr: () => undefined,
       });
 
-    expect(report.status).toBe("blocked");
-    expect(report.schemaValidation?.ok).toBe(false);
-    expect(report.schemaValidation?.errors).toEqual(expect.arrayContaining(["/authority:const:must be equal to constant"]));
+      expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase17EditorFixtureLibraryReportHash(report));
+      expect(report.schemaValidation?.ok).toBe(false);
+      expect(report.schemaValidation?.errors).toEqual(expect.arrayContaining(["/authority:const:must be equal to constant"]));
       expect(report.blockers).toEqual(expect.arrayContaining(["library_schema_validation:/authority:const:must be equal to constant"]));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -5573,12 +7534,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -5595,9 +7556,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -5606,7 +7571,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
       const assetManifestPath = join(tempDir, "asset-manifest.json");
@@ -5655,6 +7620,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.checks).toContain("creator_submission_governance_handoff_bound");
       expect(report.externalBoundaries).toContain("marketplace_revenue_and_live_publishing_remain_external");
       expect(report.bundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
+      expect(computePhase17CreatorSubmissionBundleReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
+      const persistedReport = JSON.parse(await readFile(outPath, "utf8"));
+      expect(persistedReport.reportHash).toBe(report.reportHash);
       expect(await readFile(outPath, "utf8")).toContain("phase17.creator_submission_bundle.v1");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -5679,6 +7651,37 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.authority).toBe("non_canonical_creator_portal_submission_bundle");
     expect(report.canonicalAuthority).toBe(false);
     expect(report.marketplaceAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
+  });
+
+  it("self-hashes failed Phase 17 creator submission bundle reports", async () => {
+    const report = await runPhase17CreatorSubmissionBundleCli(
+      [
+        "--content-pack",
+        "pack.json",
+        "--manifest",
+        "manifest.json",
+        "--asset-manifest",
+        "asset-manifest.json",
+        "--validation-report",
+        "validation-report.json",
+        "--asset-import-fixture",
+        "asset-import.json",
+      ],
+      {
+        readText: async () => {
+          throw new Error("fixture_read_failed");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("creator_submission_bundle_failed:fixture_read_failed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorSubmissionBundleReportHash(report));
   });
 
   it("runs Phase 17 creator operator pipeline through submission bundle and operator boundary checks", async () => {
@@ -5690,12 +7693,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -5712,9 +7715,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -5723,7 +7730,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
 
       const contentPackPath = join(tempDir, "pack.json");
       const manifestPath = join(tempDir, "manifest.json");
@@ -5777,6 +7784,13 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(report.submissionBundle?.status).toBe("ready_for_operator_review");
       expect(report.submissionBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.submissionBundle?.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.submissionBundleHash).toBe(report.submissionBundle?.bundleHash);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
+      expect(computePhase17CreatorOperatorPipelineReportHash({ ...report, status: "blocked" })).not.toBe(
+        report.reportHash,
+      );
       expect(report.submissionBundle?.assetImportFixturePath).toBe(PHASE17_ASSET_IMPORT_FIXTURE_PATH);
       expect(report.checks).toContain("creator_operator_pipeline_submission_bundle_stage_executed");
       expect(report.checks).toContain("creator_operator_pipeline_ready_for_operator_review");
@@ -5785,6 +7799,8 @@ describe("Phase scaffold authority boundaries", () => {
         submissionBundlePath: submissionBundleOutPath,
         contentReportPath: contentReportOutPath,
       });
+      const persistedPipelineReport = JSON.parse(await readFile(pipelineOutPath, "utf8"));
+      expect(persistedPipelineReport.reportHash).toBe(report.reportHash);
       expect(await readFile(pipelineOutPath, "utf8")).toContain("phase17.creator_operator_pipeline.v1");
       expect(await readFile(submissionBundleOutPath, "utf8")).toContain("phase17.creator_submission_bundle.v1");
       expect(await readFile(contentReportOutPath, "utf8")).toContain("phase17.creator_content_cli.v1");
@@ -5811,6 +7827,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.authority).toBe("non_canonical_creator_operator_pipeline");
     expect(report.canonicalAuthority).toBe(false);
     expect(report.marketplaceAuthority).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
   });
 
   it("runs Phase 17 creator operator pipeline with local Ed25519 manifest signature", async () => {
@@ -5825,12 +7843,12 @@ describe("Phase scaffold authority boundaries", () => {
           {
             module_id: "dev-private-test-map",
             module_type: "map",
-            content_hash: "sha256:" + "9".repeat(64),
+            content_hash: "sha256:92d7914ee5be57c888e79ccff38ed90e5bed551bbc3e0bbc6b2d7909087e730c",
           },
           {
             module_id: "dev-private-test-quest",
             module_type: "quest",
-            content_hash: "sha256:" + "a".repeat(64),
+            content_hash: "sha256:28173a5244074c3ca1d40377b092cddc99973fc1094d47c066a81b1a573d64e2",
           },
         ],
       };
@@ -5847,9 +7865,13 @@ describe("Phase scaffold authority boundaries", () => {
         manifest_hash: "sha256:" + "0".repeat(64),
         asset_manifest_hash: "sha256:" + "0".repeat(64),
       };
-      const validationReport = {
-        ...JSON.parse(readFileSync(PHASE17_CONTENT_VALIDATION_REPORT_PATH, "utf8")),
-        content_pack_id: contentPack.content_pack_id,
+      const packagedContentPack = {
+        ...contentPack,
+        canon_status: "submitted",
+        manifest_hash: `sha256:${stableHashJson(manifest)}`,
+        asset_manifest_hash: `sha256:${stableHashJson(assetManifest)}`,
+      };
+      const validationReport = buildPhase17BoundValidationReport(packagedContentPack, assetManifest, {
         can_submit_proposal: true,
         findings: [
           {
@@ -5858,7 +7880,7 @@ describe("Phase scaffold authority boundaries", () => {
             message: "Content may be reviewed but cannot activate canon directly.",
           },
         ],
-      };
+      });
       await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }), "utf8");
       await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }), "utf8");
 
@@ -5921,6 +7943,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.outputs.signaturePath).toBe(signatureOutPath);
       expect(report.checks).toContain("creator_operator_pipeline_manifest_signature_stage_executed");
       expect(report.checks).toContain("creator_operator_pipeline_manifest_signature_ready");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase17CreatorOperatorPipelineReportHash(report));
       expect(report.manifestSignature?.privateKeyPathRedacted).toBe("<external-key:creator-test-private.pem>");
       expect(report.manifestSignature?.publicKeyPathRedacted).toBe("<external-key:creator-test-public.pem>");
       expect((await readFile(signatureOutPath, "utf8")).trim()).toBe(report.manifestSignature?.signatureArtifact?.signatureBase64);
@@ -5951,6 +7975,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("all_content_schemas_have_fixture_pairs");
     expect(report.cases.every((entry) => entry.schemaHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.fixtureHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21SchemaFixtureMatrixReportHash({
+        ...report,
+        pairCount: report.pairCount + 1,
+      }),
+    );
     expect(report.externalEvidenceRequired).toContain("deployed_validator_schema_enforcement_required_for_live_services");
   });
 
@@ -5979,6 +8011,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases[0]?.validationErrors.join("\n")).toContain("required");
     expect(report.cases[0]?.status).toBe("blocked");
     expect(report.settlementAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
   });
 
   it("blocks Phase 21 schema fixture matrix when a content schema lacks fixture coverage", async () => {
@@ -5994,6 +8027,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("schema_fixture_schema_uncovered:content/schemas/uncovered_future_phase.schema.json");
     expect(report.checks).not.toContain("all_content_schemas_have_fixture_pairs");
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
   });
 
   it("runs the Phase 21 schema fixture matrix CLI", async () => {
@@ -6011,8 +8045,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21SchemaFixtureMatrixReportHash(report));
       expect(persisted).toContain("phase21.schema_fixture_matrix.v1");
       expect(persisted).toContain("non_canonical_repo_json_schema_validator");
+      expect(persisted).toContain("reportHash");
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
     } finally {
@@ -6197,6 +8233,14 @@ describe("Phase scaffold authority boundaries", () => {
       warnings: [],
       blockers: [],
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(report));
+    expect(
+      computePhase08IndexerQueryLatencyReportHash({
+        ...report,
+        latencyMs: report.latencyMs + 1,
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.telemetry).toMatchObject({
       classification: "PHASE08_INDEXER_QUERY_LATENCY",
       severity: "info",
@@ -6243,11 +8287,13 @@ describe("Phase scaffold authority boundaries", () => {
     const failingReport = await failingProbe.run();
 
     expect(slowReport.status).toBe("degraded");
+    expect(slowReport.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(slowReport));
     expect(slowReport.warnings).toEqual(["indexer_query_latency_warn_threshold_exceeded"]);
     expect(slowReport.telemetry.severity).toBe("warning");
     expect(acceptTelemetryReport(slowReport.telemetry).accepted).toBe(true);
 
     expect(failingReport.status).toBe("failed");
+    expect(failingReport.reportHash).toBe(computePhase08IndexerQueryLatencyReportHash(failingReport));
     expect(failingReport.statusCode).toBe(405);
     expect(failingReport.blockers).toEqual(["indexer_query_status_not_ok"]);
     expect(failingReport.telemetry.severity).toBe("error");
@@ -6416,6 +8462,17 @@ describe("Phase scaffold authority boundaries", () => {
       settlementValidatorBaseUrlRedacted: "https://<redacted>@validator.example/ops",
       routedAlertCount: 9,
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
+    expect(report.phase08CanonSyncLatency?.reportHash).toBe(
+      report.phase08CanonSyncLatency ? computePhase08IndexerQueryLatencyReportHash(report.phase08CanonSyncLatency) : undefined,
+    );
+    expect(
+      computePhase21IndexerMonitorReportHash({
+        ...report,
+        routedAlertCount: report.routedAlertCount + 1,
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.health).toMatchObject({
       endpoint: PHASE08_INDEXER_HEALTH_PATH,
       statusCode: 200,
@@ -6458,9 +8515,11 @@ describe("Phase scaffold authority boundaries", () => {
       proposalId: expectedGovernanceProposalId,
       voter: expectedGovernanceVoter,
       proposalFound: true,
+      evidenceFound: true,
       voteFound: true,
     });
     expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+    expect(report.checks).toContain("phase13_expected_governance_evidence_mirror_visible");
     expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
     expect(report.warnings).toContain("phase13_expected_governance_mirror_is_monitor_probe_not_activation_or_canon");
     expect(report.settlementValidatorHealth).toMatchObject({
@@ -6541,6 +8600,14 @@ describe("Phase scaffold authority boundaries", () => {
     const report = await runPhase21IndexerMonitorCli(
       [
         "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
         "--base-url",
         "https://indexer.example/frontier/",
         "--alert-min-severity",
@@ -6560,6 +8627,7 @@ describe("Phase scaffold authority boundaries", () => {
         requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
         env: {
           INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
         },
         writeText: async () => undefined,
         stdout: () => undefined,
@@ -6569,12 +8637,1024 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
+    expect(report.hostedProfile).toBe("indexer-hosted-prod");
+    expect(report.hostedAuthHeaderName).toBe("Authorization");
+    expect(report.hostedAuthScheme).toBe("Bearer");
+    expect(report.hostedAuthTokenConfigured).toBe(true);
     expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
     expect(report.warnings).toContain("phase21_expected_title_mirror_is_hosted_deployment_not_canonical");
     expect(report.warnings).toContain("phase21_expected_title_owner_mirror_is_hosted_deployment_not_canonical");
     expect(report.warnings).not.toContain("phase21_expected_settlement_mirror_is_monitor_probe_not_canonical");
     expect(report.warnings).not.toContain("phase21_expected_title_mirror_is_monitor_probe_not_canonical");
     expect(report.warnings).not.toContain("phase21_expected_title_owner_mirror_is_monitor_probe_not_canonical");
+  });
+
+  it("supports hosted auth/profile settings via environment fallbacks", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-env", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const requests: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerMonitorCli(
+      ["--hosted", "--base-url", "https://indexer.example/frontier/", "--expect-settlement-id", "0x" + "7".repeat(64)],
+      {
+        requestJson: async (request) => {
+          requests.push(request);
+          return monitorResponseForRequest(request, healthReport.telemetry);
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-prod",
+          INDEXER_HOSTED_AUTH_HEADER_NAME: "Authorization",
+          INDEXER_HOSTED_AUTH_SCHEME: "Bearer",
+          INDEXER_HOSTED_AUTH_TOKEN_ENV: "INDEXER_MONITOR_TOKEN",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-prod");
+    expect(report.hostedAuthHeaderName).toBe("Authorization");
+    expect(report.hostedAuthScheme).toBe("Bearer");
+    expect(report.hostedAuthTokenConfigured).toBe(true);
+    expect(requests.length).toBeGreaterThan(5);
+    expect(requests.every((request) => request.headers?.Authorization === "Bearer monitor-token")).toBe(true);
+    expect(report.warnings).toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+  });
+
+  it("merges hosted profile metadata for hosted monitor auth and proof settings", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "X-Monitor-Token",
+      hostedAuthScheme: "Token",
+      hostedAuthTokenEnv: "INDEXER_METADATA_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+      requireHostedDeployProof: true,
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const requests: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          requests.push(request);
+          return monitorResponseForRequest(
+            request,
+            healthReport.telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          );
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-env",
+          INDEXER_METADATA_TOKEN: "metadata-token",
+          INDEXER_MONITOR_TOKEN: "wrong-token",
+          INDEXER_HOSTED_PROFILE_METADATA: metadata,
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+    expect(report.hostedProfileMetadataConfigured).toBe(true);
+    expect(report.hostedAuthHeaderName).toBe("X-Monitor-Token");
+    expect(report.hostedAuthScheme).toBe("Token");
+    expect(report.hostedDeployProofRequired).toBe(true);
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(requests.every((request) => request.headers?.["X-Monitor-Token"] === "Token metadata-token")).toBe(true);
+  });
+
+  it("uses hosted profile metadata to enforce deploy-proof requirements", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "Authorization",
+      hostedAuthScheme: "Bearer",
+      hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+      requireHostedDeployProof: true,
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata-proof-required", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "8".repeat(64),
+      ],
+      {
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
+    expect(report.hostedDeployProofRequired).toBe(true);
+  });
+
+  it("blocks hosted monitor when metadata profile id does not match explicit CLI profile", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "Authorization",
+      hostedAuthScheme: "Bearer",
+      hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+    });
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-metadata-mismatch", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-profile-metadata",
+        metadata,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "8".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          return monitorResponseForRequest(
+            request,
+            healthReport.telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          );
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_profile_metadata_mismatch");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+  });
+
+  it("adds hosted auth headers to monitor probes", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-headers", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const requests: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          requests.push(request);
+          return monitorResponseForRequest(request, healthReport.telemetry);
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "header-test-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(requests.length).toBeGreaterThan(8);
+    expect(requests.every((request) => request.headers?.Authorization === "Bearer header-test-token")).toBe(true);
+  });
+
+  it("validates hosted deploy-proof headers on health responses when configured", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-deploy-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) =>
+          monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-deploy-proof": "proof-ok",
+            },
+          }),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofMatched).toBe(true);
+    expect(report.hostedDeployProofHeader).toBe("x-hosted-deploy-proof");
+    expect(report.hostedDeployProofValueConfigured).toBe(true);
+    expect(report.hostedDeployProofCheckedEndpoint).toBe("health");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_matched");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_missing");
+  });
+
+  it("validates hosted deploy-proof headers from a custom proof endpoint when provided", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint", status: "ACTIVE", blockNumber: 100 })],
+    });
+    const proofEndpoint = "/phase21/indexer/deploy-proof";
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofEndpoint,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) => {
+          const response = monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-proof": "wrong-proof",
+            },
+            [proofEndpoint]: {
+              "x-hosted-proof": "proof-ok",
+            },
+          });
+          if (process.env.MONITOR_PROOF_TRACE === "1") {
+            console.log("MONITOR_PROOF_TRACE monitorResponseForRequestObject", JSON.stringify(response.headers));
+          }
+          return response;
+        },
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+    if (process.env.MONITOR_EVIDENCE_DEBUG === "1") {
+      console.log(
+        JSON.stringify(
+          {
+            hostedDeployProofStatus: report.hostedDeployProofStatus,
+            hostedDeployProofMatched: report.hostedDeployProofMatched,
+            blockers: report.blockers,
+            warnings: report.warnings,
+          },
+          null,
+          2,
+        ),
+      );
+    }
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofMatched).toBe(true);
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofEndpoint);
+    expect(report.hostedDeployProofEndpoint).toBe(proofEndpoint);
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_matched");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+  });
+
+  it("fails hosted deploy-proof matching when the configured custom proof endpoint mismatches", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint-mismatch", status: "ACTIVE", blockNumber: 100 })],
+    });
+    const proofEndpoint = "/phase21/indexer/deploy-proof";
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofEndpoint,
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) =>
+          monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-proof": "proof-ok",
+            },
+            [proofEndpoint]: {
+              "x-hosted-proof": "wrong-proof",
+            },
+          }),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+    if (process.env.MONITOR_EVIDENCE_DEBUG === "1") {
+      console.log(
+        JSON.stringify(
+          {
+            hostedDeployProofStatus: report.hostedDeployProofStatus,
+            hostedDeployProofMatched: report.hostedDeployProofMatched,
+            blockers: report.blockers,
+            warnings: report.warnings,
+          },
+          null,
+          2,
+        ),
+      );
+    }
+
+    expect(report.status).toBe("failed");
+    expect(report.hostedDeployProofStatus).toBe("configured_mismatch");
+    expect(report.hostedDeployProofMatched).toBe(false);
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofEndpoint);
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+  });
+
+  it("reports hosted deploy-proof mismatch when configured response header value does not match", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-mismatch", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-deploy-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--base-url",
+        "https://indexer.example/frontier/",
+        "--expect-settlement-id",
+        "0x" + "7".repeat(64),
+      ],
+      {
+        requestJson: async (request) =>
+          monitorResponseForRequest(request, healthReport.telemetry, {
+            [PHASE08_INDEXER_HEALTH_PATH]: {
+              "x-hosted-deploy-proof": "proof-wrong",
+            },
+          }),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.hostedDeployProofStatus).toBe("configured_mismatch");
+    expect(report.hostedDeployProofMatched).toBe(false);
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_configured");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_mismatch");
+    expect(report.warnings).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_value_mismatch");
+  });
+
+  it("requires both hosted deploy-proof header and value when either is configured", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-required", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await runPhase21IndexerMonitorCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-prod",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-deploy-proof",
+        "--base-url",
+        "https://indexer.example/frontier/",
+      ],
+      {
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+        env: {
+          INDEXER_BASE_URL: "https://indexer.example/frontier/",
+          INDEXER_MONITOR_TOKEN: "monitor-token",
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        now: steppedClock([3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015]),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_deploy_proof_header_value_or_none_required");
+    expect(report.hostedDeployProofStatus).toBe("not_configured");
+  });
+
+  it("validates hosted indexer endpoint posture for public HTTPS URLs", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-posture", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "http://localhost:8080",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        hostedDeployProofHeader: "x-hosted-deploy-proof",
+        hostedDeployProofValue: "proof-ok",
+        expectedSettlementId: "0x" + "7".repeat(64),
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015]),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_base_url_must_be_https");
+    expect(report.blockers).toContain("phase21_hosted_indexer_base_url_must_be_public_not_local_or_private");
+  });
+
+  it("validates hosted settlement-validator endpoint posture for public HTTPS URLs", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-validator-posture", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        settlementValidatorBaseUrl: "http://localhost:9000",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_settlement_validator_base_url_must_be_https");
+    expect(report.blockers).toContain("phase21_hosted_settlement_validator_base_url_must_be_public_not_local_or_private");
+  });
+
+  it("validates hosted deploy-proof endpoint posture for absolute URLs", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-proof-endpoint-posture", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        hostedDeployProofHeader: "x-hosted-proof",
+        hostedDeployProofValue: "proof-ok",
+        hostedDeployProofEndpoint: "http://127.0.0.1:8080/health",
+        expectedSettlementId: "0x" + "7".repeat(64),
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014, 6_000, 6_015]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_deploy_proof_endpoint_must_be_https");
+    expect(report.blockers).toContain("phase21_hosted_deploy_proof_endpoint_must_be_public_not_local_or_private");
+  });
+
+  it("requires at least one expected-data probe when hosted mode is enabled", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-no-probes", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example/frontier/",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012, 4_000, 4_013, 5_000, 5_014]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_expected_probe_required");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_expected_probe_not_configured");
+    expect(report.expectedSettlementData).toBeUndefined();
+    expect(report.expectedEconomyData).toBeUndefined();
+    expect(report.expectedTitleData).toBeUndefined();
+    expect(report.expectedGovernanceData).toBeUndefined();
+    expect(report.checks).toContain("phase21_settlement_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase21_economy_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase21_title_expected_data_optional_not_configured");
+    expect(report.checks).toContain("phase13_governance_expected_data_optional_not_configured");
+    expect(report.warnings).not.toContain("phase21_expected_settlement_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_economy_balance_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase21_expected_title_mirror_is_hosted_deployment_not_canonical");
+    expect(report.warnings).not.toContain("phase13_expected_governance_mirror_is_hosted_deployment_not_activation_or_canon");
+  });
+
+  it("requires hosted profile and token settings when hosted mode is requested", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-profile-missing", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+      },
+      {
+        now: () => 0,
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_hosted_profile_missing");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_hosted_profile_configured");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_env_missing");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_header_name_configured");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_token_env_configured");
+    expect(report.checks).toContain("phase21_hosted_indexer_monitor_auth_token_configured");
+  });
+
+  it("requires hosted token environment value when hosted auth env variable is configured", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-token-missing-value", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: "Bearer",
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: undefined,
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.hostedAuthTokenConfigured).toBe(false);
+  });
+
+  it("requires hosted auth scheme when hosted mode is requested", async () => {
+    const healthReport = evaluatePhase08IndexerHealth({
+      expectedChainId: 84532,
+      cursor: {
+        chainId: 84532,
+        lastFinalizedBlock: 98,
+        lastProcessedBlock: 100,
+        lastProcessedLogIndex: 0,
+      },
+      currentHeadBlock: 101,
+      readiness: {
+        productionRpcConfigured: true,
+        productionDatabaseConfigured: true,
+        deployedServiceConfigured: true,
+        alertingConfigured: true,
+      },
+      records: [buildPersistedPhase08Record({ recordId: "cli-monitor-hosted-scheme-missing", status: "ACTIVE", blockNumber: 100 })],
+    });
+
+    const report = await buildPhase21IndexerMonitorReport(
+      {
+        baseUrl: "https://indexer.example",
+        chainId: 84532,
+        hosted: true,
+        hostedProfile: "indexer-hosted-prod",
+        hostedAuthHeaderName: "Authorization",
+        hostedAuthScheme: undefined,
+        hostedAuthTokenEnv: "INDEXER_MONITOR_TOKEN",
+        hostedAuthToken: "monitor-token",
+        hostedDeployProofHeader: "x-hosted-proof",
+        hostedDeployProofValue: "proof-ok",
+        hostedDeployProofEndpoint: "/phase08/indexer/health",
+        warnAfterMs: 50,
+        failAfterMs: 100,
+        alertRouteId: "indexer-ops",
+        alertMinimumSeverity: "warning",
+      },
+      {
+        now: steppedClock([1_000, 1_010, 2_000, 2_011, 3_000, 3_012]),
+        requestJson: async (request) => monitorResponseForRequest(request, healthReport.telemetry),
+      },
+    );
+
+    expect(report.blockers).toContain("phase21_hosted_indexer_monitor_auth_scheme_missing");
+    expect(report.checks).not.toContain("phase21_hosted_indexer_monitor_auth_scheme_configured");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_missing");
+    expect(report.blockers).not.toContain("phase21_hosted_indexer_monitor_auth_token_env_missing");
   });
 
   it("blocks the indexer monitor before network calls when no base URL is configured", async () => {
@@ -6597,6 +9677,8 @@ describe("Phase scaffold authority boundaries", () => {
     );
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
     expect(report.blockers).toEqual(["indexer_base_url_not_configured"]);
     expect(report.health.blockers).toEqual(["health_endpoint_not_checked"]);
     expect(report.routedAlertCount).toBe(0);
@@ -6658,11 +9740,18 @@ describe("Phase scaffold authority boundaries", () => {
           writeText: (path, text) => writeFile(path, text, "utf8"),
           stdout: () => undefined,
           stderr: () => undefined,
-          env: {
-            INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
-            SETTLEMENT_VALIDATOR_BASE_URL: "https://validator-user:validator-secret@validator.example",
-          },
-          now: steppedClock([
+        env: {
+          INDEXER_BASE_URL: "https://monitor-user:monitor-secret@indexer.example",
+          SETTLEMENT_VALIDATOR_BASE_URL: "https://validator-user:validator-secret@validator.example",
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-cli",
+          INDEXER_HOSTED_AUTH_HEADER_NAME: "X-Operator-Session",
+          INDEXER_HOSTED_AUTH_SCHEME: "Bearer",
+          INDEXER_HOSTED_AUTH_TOKEN_ENV: "INDEXER_MONITOR_TOKEN",
+          INDEXER_MONITOR_TOKEN: "proof-session-token",
+          INDEXER_HOSTED_DEPLOY_PROOF_HEADER: "x-hosted-deploy-proof",
+          INDEXER_HOSTED_DEPLOY_PROOF_VALUE: "proof-secret",
+        },
+        now: steppedClock([
             3_000, 3_010, 4_000, 4_011, 5_000, 5_012, 6_000, 6_013, 7_000, 7_014, 8_000, 8_015, 9_000, 9_016,
           ]),
         },
@@ -6670,12 +9759,15 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerMonitorReportHash(report));
       expect(persisted).toContain("phase21.indexer_monitor.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("https://<redacted>@indexer.example");
-      expect(persisted).toContain("https://<redacted>@validator.example");
-      expect(persisted).not.toContain("monitor-secret");
-      expect(persisted).not.toContain("validator-secret");
-    } finally {
+        expect(persisted).toContain("https://<redacted>@validator.example");
+        expect(persisted).not.toContain("monitor-secret");
+        expect(persisted).not.toContain("validator-secret");
+        expect(persisted).not.toContain("proof-secret");
+      } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -6895,6 +9987,46 @@ describe("Phase scaffold authority boundaries", () => {
 
     await expect(worker.tick()).rejects.toThrow("event chainId mismatch");
     expect(store.listRecords()).toEqual([]);
+  });
+
+  it("rejects malformed-but-prefixed Phase 08 manifest hashes before mirror persistence", async () => {
+    const malformedHash = "sha256:not-a-64-byte-lowercase-hex-hash";
+    const cache = new Phase08VerifiedUniverseCache();
+    const memoryStore = new Phase08InMemoryVerifiedRecordStore();
+    const postgresRunner = new FakePhase08PostgresTransactionRunner();
+    const writer = new Phase08PostgresVerifiedRecordWriter(postgresRunner);
+
+    expect(() =>
+      cache.upsertVerifiedRecord({
+        recordId: "bad-cache-record",
+        recordType: "Region",
+        status: "ACTIVE",
+        manifestHash: malformedHash,
+        contentUri: "ipfs://frontier/bad-cache-record",
+        schemaVersion: "phase08.dev.v1",
+        rulesetVersion: "phase08.rules.dev",
+      }),
+    ).toThrow("sha256:<64 lowercase hex>");
+
+    await expect(
+      memoryStore.acceptVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          recordId: "bad-memory-record",
+          manifestHash: malformedHash,
+        }),
+      ),
+    ).rejects.toThrow("sha256:<64 lowercase hex>");
+    expect(memoryStore.listRecords()).toEqual([]);
+
+    await expect(
+      writer.writeVerifiedEvent(
+        buildPhase08DevCanonRegisteredEvent({
+          recordId: "bad-postgres-record",
+          manifestHash: malformedHash,
+        }),
+      ),
+    ).rejects.toThrow("sha256:<64 lowercase hex>");
+    expect(postgresRunner.transactions).toEqual([]);
   });
 
   it("recovers Phase 08 durable indexer records and cursor state", async () => {
@@ -7174,6 +10306,14 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.authority).toBe("non_canonical_indexer_observability");
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerHealthReportHash(report));
+    expect(
+      computePhase08IndexerHealthReportHash({
+        ...report,
+        metrics: { ...report.metrics, recordCount: report.metrics.recordCount + 1 },
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toEqual([
       "production_rpc_not_configured",
       "production_database_not_configured",
@@ -7237,6 +10377,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("repair_required");
+    expect(report.reportHash).toBe(computePhase08IndexerHealthReportHash(report));
     expect(report.blockers).toEqual(["reorg_repair_required"]);
     expect(report.warnings).toEqual(["reorg_detector_block_hash_mismatch"]);
     expect(report.telemetry.severity).toBe("critical");
@@ -7353,6 +10494,8 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(blocked.status).toBe("blocked");
     expect(blocked.authority).toBe("non_canonical_indexer_mirror");
+    expect(blocked.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(blocked.reportHash).toBe(computePhase08DatabaseReadinessReportHash(blocked));
     expect(blocked.migration.passed).toBe(true);
     expect(blocked.blockers).toEqual([
       "production_database_url_not_configured",
@@ -7368,6 +10511,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(readyForDryRun.status).toBe("ready_for_dry_run");
+    expect(readyForDryRun.reportHash).toBe(computePhase08DatabaseReadinessReportHash(readyForDryRun));
+    expect(
+      computePhase08DatabaseReadinessReportHash({
+        ...readyForDryRun,
+        checks: [...readyForDryRun.checks, "tampered_check"],
+      }),
+    ).not.toBe(readyForDryRun.reportHash);
     expect(readyForDryRun.checks).toContain("postgres_migration_contract_passed");
   });
 
@@ -7395,6 +10545,9 @@ describe("Phase scaffold authority boundaries", () => {
     expect(dryRun.isCanonicalAuthority()).toBe(false);
     expect(result.authority).toBe("non_canonical_indexer_database_dry_run");
     expect(result.status).toBe("passed");
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
+    expect(result.readiness.reportHash).toBe(computePhase08DatabaseReadinessReportHash(result.readiness));
     expect(result.readiness.status).toBe("ready_for_dry_run");
     expect(result.blockers).toEqual([]);
     expect(result.checks).toEqual([
@@ -7445,12 +10598,38 @@ describe("Phase scaffold authority boundaries", () => {
     const result = await dryRun.run();
 
     expect(result.status).toBe("blocked");
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
     expect(result.statementLabels).toEqual([]);
     expect(result.blockers).toEqual([
       "production_database_url_not_configured",
       "migration_runner_not_configured",
       "database_backups_not_configured",
     ]);
+    expect(runner.transactions).toEqual([]);
+    expect(runner.commits).toEqual([]);
+  });
+
+  it("fails Phase 08 Postgres database dry runs on malformed-but-prefixed probe manifest hashes before opening transactions", async () => {
+    const migrationSql = readFileSync(PHASE08_POSTGRES_MIGRATION_PATH, "utf8");
+    const runner = new FakePhase08PostgresTransactionRunner();
+    const dryRun = new Phase08PostgresDatabaseDryRun({
+      migrationSql,
+      databaseUrlConfigured: true,
+      migrationRunnerConfigured: true,
+      backupsConfigured: true,
+      runner,
+      probeEvent: buildPhase08DevCanonRegisteredEvent({
+        recordId: "bad-probe-manifest-record",
+        manifestHash: "sha256:not-a-64-byte-lowercase-hex-hash",
+      }),
+    });
+
+    const result = await dryRun.run();
+
+    expect(result.status).toBe("failed");
+    expect(result.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(result));
+    expect(result.blockers).toContain("database_dry_run_failed");
+    expect(result.statementLabels).toEqual([]);
     expect(runner.transactions).toEqual([]);
     expect(runner.commits).toEqual([]);
   });
@@ -7490,6 +10669,14 @@ describe("Phase scaffold authority boundaries", () => {
         status: "passed",
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase08IndexerBackupRestoreReportHash(report));
+      expect(
+        computePhase08IndexerBackupRestoreReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_backup_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toEqual([
         "source_snapshot_loaded",
         "source_cursor_matches_expected_chain",
@@ -7527,6 +10714,7 @@ describe("Phase scaffold authority boundaries", () => {
       });
 
       expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase08IndexerBackupRestoreReportHash(report));
       expect(report.blockers).toEqual([
         "backup_restore_paths_must_be_distinct",
         "source_store_snapshot_missing",
@@ -7590,6 +10778,17 @@ describe("Phase scaffold authority boundaries", () => {
       ...allRequiredTables.map((table) => `restored_table_counted:${table}`),
     ]);
     expect(report.rowCounts.phase08_verified_records).toBe(1);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase21IndexerPostgresRestoreDrillReportHash({
+        ...report,
+        rowCounts: {
+          ...report.rowCounts,
+          phase08_verified_records: 2,
+        },
+      }),
+    );
     expect(executed).toEqual([
       { url: "postgres://restore-user:restore-secret@db.example/frontier_restore?sslmode=require", sql: backupSql },
     ]);
@@ -7633,6 +10832,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toEqual(["restore_database_url_not_configured", "backup_sql_path_not_configured"]);
     expect(report.backupSqlBytes).toBe(0);
     expect(report.restoredTables).toEqual([]);
+    expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
     expect(executions).toBe(0);
   });
 
@@ -7662,8 +10862,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerPostgresRestoreDrillReportHash(report));
       expect(persisted).toContain("phase21.indexer_postgres_restore_drill.v1");
       expect(persisted).toContain("postgres://<redacted>@db.example/frontier_restore");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("cli-secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -7689,6 +10891,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       warnings: [],
     });
+    expect(report.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(report));
     expect(report.requiredRunbookSections).toEqual([...PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS]);
     for (const section of PHASE08_INDEXER_OPERATIONS_RUNBOOK_REQUIRED_SECTIONS) {
       expect(report.checks).toContain(`runbook_section_present:${section}`);
@@ -7749,6 +10952,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(report));
     expect(report.blockers).toEqual([
       "production_rpc_credentials_not_configured",
       "production_database_dry_run_not_completed",
@@ -7757,7 +10961,14 @@ describe("Phase scaffold authority boundaries", () => {
       "service_hosting_not_configured",
     ]);
     expect(report.warnings).toEqual(["operations_readiness_is_not_production_approval"]);
+    expect(
+      computePhase08IndexerOperationsReadinessReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "production_rpc_credentials_not_configured"),
+      }),
+    ).not.toBe(report.reportHash);
     expect(unsafeRunbook.blockers).toContain("runbook_contains_secret_marker");
+    expect(unsafeRunbook.reportHash).toBe(computePhase08IndexerOperationsReadinessReportHash(unsafeRunbook));
   });
 
   it("blocks Phase 08 indexer deployment evidence until checklist gates exist", () => {
@@ -7785,6 +10996,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["indexer_deployment_evidence_is_not_production_approval"],
     });
+    expect(report.reportHash).toBe(computePhase08IndexerDeploymentEvidenceReportHash(report));
     expect(report.checks).toEqual([]);
     expect(report.blockers).toEqual([
       "environment_rpc_configured_outside_repo_missing",
@@ -7802,6 +11014,12 @@ describe("Phase scaffold authority boundaries", () => {
       "client_sync_hash_validation_passed_missing",
       "no_private_rpc_keys_in_client_bundles_missing",
     ]);
+    expect(
+      computePhase08IndexerDeploymentEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "environment_rpc_configured_outside_repo_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 08 indexer deployment evidence without granting canon authority", () => {
@@ -7827,6 +11045,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase08IndexerDeploymentEvidenceReportHash(report));
     expect(report.checks).toEqual([
       "environment_rpc_configured_outside_repo",
       "deployment_start_block_recorded",
@@ -7976,6 +11195,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("monitoring_endpoint_configured_missing");
     expect(report.checks).toContain("service_runtime_sync_route_mounted");
     expect(report.checks).toContain("service_runtime_health_route_mounted");
+    expect(report.reportHash).toBe(computePhase08IndexerLiveWiringReportHash(report));
+    expect(
+      computePhase08IndexerLiveWiringReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "database_dry_run_passed_missing"),
+      }),
+    ).not.toBe(report.reportHash);
     expect(isPhase08IndexerLiveWiringCanonicalAuthority()).toBe(false);
   });
 
@@ -8099,6 +11325,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("ready_for_live_rehearsal");
+    expect(report.reportHash).toBe(computePhase08IndexerLiveWiringReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.checks).toEqual([
       "service_runtime_ready_for_dry_run",
@@ -8318,6 +11545,14 @@ describe("Phase scaffold authority boundaries", () => {
       "missing_phase08_indexer_confirmation_depth",
       "missing_phase08_indexer_health_port",
     ]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(report));
+    expect(report.reportHash).not.toBe(
+      computePhase08IndexerRuntimeConfigReportHash({
+        ...report,
+        blockers: report.blockers.slice(1),
+      }),
+    );
   });
 
   it("builds a redacted Phase 08 indexer runtime dry-run configuration", () => {
@@ -8355,6 +11590,8 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(JSON.stringify(report)).not.toContain("secret-password");
     expect(JSON.stringify(report)).not.toContain("not-a-committed-secret");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(report));
   });
 
   it("blocks Phase 08 service runtime dispatch when startup configuration is missing", async () => {
@@ -8420,6 +11657,15 @@ describe("Phase scaffold authority boundaries", () => {
         "missing_phase08_indexer_health_port",
       ],
     });
+    expect(startup.runtimeConfig.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(startup.runtimeConfig));
+    expect(startup.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(startup.reportHash).toBe(computePhase08IndexerServiceRuntimeReportHash(startup));
+    expect(startup.reportHash).not.toBe(
+      computePhase08IndexerServiceRuntimeReportHash({
+        ...startup,
+        mountedRoutes: startup.mountedRoutes.slice(1),
+      }),
+    );
     expect(response).toMatchObject({
       statusCode: 503,
       body: {
@@ -8602,6 +11848,9 @@ describe("Phase scaffold authority boundaries", () => {
       PHASE13_GOVERNANCE_VOTES_PATH,
     ]);
     expect("response" in syncResponse.body ? syncResponse.body.response.diff?.changedRecords : []).toHaveLength(1);
+    expect(startup.runtimeConfig.reportHash).toBe(computePhase08IndexerRuntimeConfigReportHash(startup.runtimeConfig));
+    expect(startup.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(startup.reportHash).toBe(computePhase08IndexerServiceRuntimeReportHash(startup));
     expect("report" in healthResponse.body ? healthResponse.body.report.status : undefined).toBe("healthy");
     expect("manifests" in guiManifestStatusResponse.body ? guiManifestStatusResponse.body.manifests[0]?.manifestId : undefined).toBe(
       "phase09_gui_dev_manifest",
@@ -8727,6 +11976,43 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(relay.accept(command)).toEqual({ accepted: true });
     expect(relay.accept(command)).toEqual({ accepted: false, reason: "out_of_sequence" });
+  });
+
+  it("rejects malformed Phase 15 relay and runtime previous hashes", () => {
+    const relay = new Phase15CommandRelay();
+    expect(
+      relay.accept({
+        session_id: "dev_session",
+        participant_id: "dev_participant",
+        sequence: 1,
+        command_type: "move",
+        payload: {},
+        previous_hash: "sha256:not-a-real-hash",
+      }),
+    ).toEqual({ accepted: false, reason: "bad_previous_hash" });
+
+    const runtime = new Phase15SessionRuntime({
+      sessionId: "malformed-previous-hash-session",
+      sessionType: "friendly_pvp",
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      reconnectGraceMs: 30_000,
+      createdAtMs: 1_000,
+    });
+    expect(
+      runtime.submitCommand({
+        session_id: "malformed-previous-hash-session",
+        participant_id: "alpha",
+        character_id: "unit-alpha",
+        sequence: 1,
+        command_type: "move",
+        payload: { to: { x: 1, y: 0 } },
+        client_timestamp_ms: 1_100,
+        previous_hash: "sha256:not-a-real-hash",
+      }),
+    ).toEqual({ accepted: false, reason: "bad_previous_hash" });
   });
 
   it("runs Phase 15 session reconnect and replay evidence without settlement authority", () => {
@@ -9231,6 +12517,72 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.clientSettlementAllowed).toBe(false);
   });
 
+  it("rejects uppercase Phase 15 replay previous hashes before settlement review", () => {
+    const session = {
+      sessionId: "uppercase-previous-hash-reject",
+      sessionType: "ranked_pvp" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "1".repeat(64),
+      rulesetHash: "sha256:" + "2".repeat(64),
+      preStateHash: "sha256:" + "A".repeat(64),
+      reconnectGraceMs: 10_000,
+      createdAtMs: 4_500,
+    };
+    const commandLog = [
+      {
+        session_id: session.sessionId,
+        participant_id: "alpha",
+        character_id: "alpha-char",
+        sequence: 1,
+        command_type: "BASIC_ATTACK",
+        payload: { target: "beta-char" },
+        client_timestamp_ms: 4_600,
+        previous_hash: session.preStateHash,
+      },
+    ];
+    const commandLogHash = buildPhase15CommandLogHash(commandLog);
+    const postStateHashes = { alpha: "sha256:" + "3".repeat(64) };
+    const replayEvidence: Phase15ReplayEvidence = {
+      schemaVersion: "phase15.session_runtime_replay.v1",
+      authority: "non_canonical_session_runtime",
+      session_id: session.sessionId,
+      session_type: session.sessionType,
+      canon_manifest_hash: session.canonManifestHash,
+      ruleset_hash: session.rulesetHash,
+      pre_state_hash: session.preStateHash,
+      command_log_hash: commandLogHash,
+      replay_hash: phase15StableHash({
+        session_id: session.sessionId,
+        command_log_hash: commandLogHash,
+        post_state_hashes: postStateHashes,
+      }),
+      participant_cursors: { alpha: 1 },
+      post_state_hashes: postStateHashes,
+      desync_detected: false,
+      disconnected_participants: [],
+      validation_mode: "strict",
+      settlement_targets: ["pvp_result_settlement"],
+      risk_workflows: [],
+      settlement_recommendation: "validator_review",
+      settlementAuthority: false,
+    };
+
+    const decision = enforcePhase15AntiCheatReplay({
+      session,
+      replayEvidence,
+      commandLog,
+      rules: { allowedCommandTypes: ["BASIC_ATTACK"], validCharactersByParticipant: { alpha: ["alpha-char"] } },
+    });
+
+    expect(decision.commandLogHashMatches).toBe(true);
+    expect(decision.replayHashMatches).toBe(true);
+    expect(decision.enforcementAction).toBe("reject_replay");
+    expect(decision.settlementGate).toBe("blocked");
+    expect(decision.blockers).toContain("invalid_previous_hash:alpha:1");
+    expect(decision.checks).toContain("settlement_blocked_by_replay_enforcement");
+    expect(decision.checks).not.toContain("command_enforced:alpha:1");
+  });
+
   it("builds a Phase 15 replay operator review queue from enforcement decisions", () => {
     const decisions = [
       buildPhase15ReplayDecisionForOperatorReview("clean"),
@@ -9261,6 +12613,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("quarantine_operator_items_present");
     expect(report.checks).toContain("rejected_replay_operator_items_present");
     expect(report.checks).toContain("operator_review_telemetry_privacy_safe");
+    expect(report.checks).toContain("decision:0:audit_evidence_hash_verified");
+    expect(report.checks).toContain("decision:1:audit_evidence_hash_verified");
+    expect(report.checks).toContain("decision:2:audit_evidence_hash_verified");
+    expect(decisions.every((decision) => decision.auditEvidenceHash === computePhase15AntiCheatReplayDecisionAuditHash(decision))).toBe(true);
     expect(report.warnings).toContain("replay_operator_review_queue_is_not_live_anti_cheat_or_settlement_authority");
     expect(report.reviewQueueHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.queueItems.map((item) => item.operatorAction)).toEqual([
@@ -9288,6 +12644,25 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("decision:0:settlement_authority_claimed");
     expect(report.queueItems[0]?.operatorAction).toBe("send_to_validator_review");
     expect(report.settlementAuthority).toBe(false);
+  });
+
+  it("blocks Phase 15 replay operator review queues with tampered audit hashes", () => {
+    const tamperedDecision = {
+      ...buildPhase15ReplayDecisionForOperatorReview("clean"),
+      auditEvidenceHash: "sha256:" + "0".repeat(64),
+    };
+    const malformedDecision = {
+      ...buildPhase15ReplayDecisionForOperatorReview("quarantine"),
+      auditEvidenceHash: "sha256:not-a-real-hash",
+    };
+    const report = buildPhase15ReplayOperatorReviewQueue({ decisions: [tamperedDecision, malformedDecision] });
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("decision:0:audit_evidence_hash_mismatch");
+    expect(report.blockers).toContain("decision:1:audit_evidence_hash_invalid");
+    expect(report.checks).not.toContain("decision:0:audit_evidence_hash_verified");
+    expect(report.checks).not.toContain("decision:1:audit_evidence_hash_verified");
+    expect(report.queueItems.every((item) => item.canonicalAuthority === false && item.settlementAuthority === false)).toBe(true);
   });
 
   it("runs the Phase 15 replay operator review CLI with persisted output", async () => {
@@ -9324,6 +12699,66 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("runs the Phase 15 replay operator review CLI from relay replay enforcement reports", async () => {
+    const decision = buildPhase15ReplayDecisionForOperatorReview("clean");
+    const relayReplayReportWithoutHash = {
+      schemaVersion: "phase15.relay_replay_enforcement_report.v1" as const,
+      authority: "non_canonical_relay_replay_enforcement_handoff" as const,
+      canonicalAuthority: false as const,
+      settlementAuthority: false as const,
+      validatorServiceAuthority: false as const,
+      status: "ready_for_operator_review" as const,
+      sourceRelayTranscriptHash: "sha256:" + "1".repeat(64),
+      sessionId: decision.sessionId,
+      commandCount: 1,
+      replayEvidenceHash: "sha256:" + "2".repeat(64),
+      commandLogHash: "sha256:" + "3".repeat(64),
+      decision,
+      checks: ["relay_replay_evidence_built", "anti_cheat_decision_hash_bound", "anti_cheat_replay_decision_built"],
+      blockers: [],
+      warnings: [
+        "relay_replay_enforcement_is_local_handoff_not_deployed_validator",
+        "deployed_validator_replay_service_required_for_production",
+        "production_anti_cheat_service_required_for_production",
+        "settlement_execution_remains_external",
+      ],
+    };
+    const relayReplayReport = {
+      ...relayReplayReportWithoutHash,
+      reportHash: computePhase15RelayReplayEnforcementReportHash(relayReplayReportWithoutHash),
+    };
+    const writes = new Map<string, string>();
+    const report = await runPhase15ReplayOperatorReviewCli(
+      ["--decisions", "relay-replay-report.json", "--source-label", "relay-replay-handoff", "--out", "review.json", "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === "relay-replay-report.json") return JSON.stringify(relayReplayReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("ready");
+    expect(report.decisionCount).toBe(1);
+    expect(report.queueItems[0]?.operatorAction).toBe("send_to_validator_review");
+    expect(report.checks).toContain("decision:0:audit_evidence_hash_verified");
+    expect(writes.get("review.json")).toContain("relay-replay-handoff");
+
+    await expect(
+      runPhase15ReplayOperatorReviewCli(["--decisions", "tampered-relay-report.json"], {
+        readText: async () => JSON.stringify({ ...relayReplayReport, reportHash: "sha256:" + "0".repeat(64) }),
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      }),
+    ).rejects.toThrow("relay_replay_enforcement_report:0:report_hash_mismatch");
+  });
+
   it("builds a Phase 15 Phase 10 validator replay report from combat commands", () => {
     const fixture = parsePhase15Phase10ValidatorReplayFixture(
       readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),
@@ -9353,6 +12788,17 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.cases.map((entry) => entry.settlementGate)).toEqual(["validator_review", "validator_review", "quarantine"]);
     expect(report.cases.every((entry) => entry.commandLogHash.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
     expect(report.cases.every((entry) => entry.enforcementDecision.clientSettlementAllowed === false)).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
+    expect(
+      computePhase15Phase10ValidatorReplayReportHash({
+        ...report,
+        coveredCommandFamilies: [...report.coveredCommandFamilies, "tampered_family"],
+      }),
+    ).not.toBe(report.reportHash);
+    for (const replayCase of fixture.cases) {
+      expect(replayCase.caseHash).toBe(computePhase15Phase10ValidatorReplayCaseHash(replayCase));
+    }
     expect(report.externalEvidenceRequired).toContain("deployed_validator_replay_service_required_for_production");
   });
 
@@ -9378,6 +12824,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("required_phase10_command_families_missing");
     expect(report.blockers).toContain("external_validator_replay_evidence_boundary_missing");
     expect(report.settlementAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
+  });
+
+  it("blocks Phase 15 Phase 10 validator replay fixtures when authored case hashes drift", () => {
+    const fixture = parsePhase15Phase10ValidatorReplayFixture(
+      readFileSync(PHASE15_PHASE10_VALIDATOR_REPLAY_FIXTURE_PATH, "utf8"),
+    );
+    const report = evaluatePhase15Phase10ValidatorReplayFixture({
+      ...fixture,
+      cases: fixture.cases.map((entry) =>
+        entry.caseId === "phase10_status_and_nonlethal_replay"
+          ? { ...entry, caseHash: "sha256:" + "0".repeat(64) }
+          : entry,
+      ),
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(report));
+    expect(report.blockers).toContain("case_blocked:phase10_status_and_nonlethal_replay");
+    expect(report.cases.find((entry) => entry.caseId === "phase10_status_and_nonlethal_replay")?.blockers).toContain(
+      "case_hash_mismatch",
+    );
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.settlementAuthority).toBe(false);
   });
 
   it("runs the Phase 15 Phase 10 validator replay CLI with persisted output", async () => {
@@ -9400,8 +12870,20 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.status).toBe("passed");
       expect(persisted).toContain("phase15.phase10_validator_replay_report.v1");
       expect(persisted).toContain("phase15_phase10_validator_replay_fixture_20260608");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
+
+      const failedReport = await runPhase15Phase10ValidatorReplayHarnessCli(["--fixture", "missing.json"], {
+        readText: async () => {
+          throw new Error("fixture_missing");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      });
+      expect(failedReport.status).toBe("failed");
+      expect(failedReport.reportHash).toBe(computePhase15Phase10ValidatorReplayReportHash(failedReport));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -9679,11 +13161,13 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "passed",
-      caseCount: 2,
-      passedCaseCount: 2,
+      caseCount: 4,
+      passedCaseCount: 4,
       blockedCaseCount: 0,
       blockers: [],
     });
+    expect(report.reportHash).toBe(computePhase15TransportSimulationReportHash(report));
+    expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.coveredCapabilities).toEqual([
       "command_signature_verification",
       "desync_repair_simulation",
@@ -9694,15 +13178,21 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     const coOp = report.caseReports.find((item) => item.caseId === "coop_latency_reconnect_replay");
     const lootable = report.caseReports.find((item) => item.caseId === "lootable_packet_loss_desync_repair_quarantine");
+    const hostile = report.caseReports.find((item) => item.caseId === "hostile_zone_reconnect_expired_quarantine");
+    const hardcore = report.caseReports.find((item) => item.caseId === "hardcore_clean_strict_review");
     expect(coOp).toMatchObject({
+      sessionType: "co_op_pve",
       status: "passed",
       acceptedCommandCount: 3,
       droppedPacketCount: 1,
       desyncDetectedBeforeRepair: false,
       replayEnforcementGate: "validator_review",
       verifiedCommandSignatureCount: 3,
+      settlementTargets: ["xp_progression_settlement", "pve_loot_settlement"],
+      riskWorkflows: [],
     });
     expect(lootable).toMatchObject({
+      sessionType: "lootable_arena",
       status: "passed",
       acceptedCommandCount: 3,
       droppedPacketCount: 1,
@@ -9710,11 +13200,52 @@ describe("Phase scaffold authority boundaries", () => {
       repairEvidenceSubmitted: true,
       replayEnforcementGate: "quarantine",
       verifiedCommandSignatureCount: 3,
+      settlementTargets: ["pvp_result_settlement", "lootable_arena_outcome_evidence"],
+      riskWorkflows: ["lootable_arena_at_risk_inventory_review"],
+    });
+    expect(hostile).toMatchObject({
+      sessionType: "hostile_zone_pvp",
+      status: "passed",
+      acceptedCommandCount: 2,
+      droppedPacketCount: 2,
+      desyncDetectedBeforeRepair: false,
+      disconnectedParticipants: ["delta"],
+      replayEnforcementGate: "quarantine",
+      verifiedCommandSignatureCount: 2,
+      settlementTargets: ["pvp_result_settlement", "corpse_ghost_workflow_creation"],
+      riskWorkflows: ["corpse_ghost_handoff"],
+    });
+    expect(hardcore).toMatchObject({
+      sessionType: "hardcore_zone",
+      status: "passed",
+      acceptedCommandCount: 3,
+      droppedPacketCount: 1,
+      desyncDetectedBeforeRepair: false,
+      disconnectedParticipants: [],
+      replayEnforcementGate: "validator_review",
+      verifiedCommandSignatureCount: 3,
+      settlementTargets: ["hardcore_death_resurrection_update"],
+      riskWorkflows: ["hardcore_resurrection_window_handoff"],
     });
     expect(coOp?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("desync_repair_snapshot_submitted");
     expect(lootable?.checks).toContain("command_signature_verified");
     expect(lootable?.checks).toContain("settlement_quarantined_pending_replay_review");
+    expect(hostile?.checks).toContain("replay_enforcement_gate_matches_expected");
+    expect(hardcore?.checks).toContain("settlement_candidate_requires_validator_review");
+    for (const transportCase of matrix.cases) {
+      expect(transportCase.sessionConfig.canonManifestHash).toBe(
+        computePhase15TransportSessionConfigHash("canon_manifest", transportCase.sessionConfig),
+      );
+      expect(transportCase.sessionConfig.rulesetHash).toBe(
+        computePhase15TransportSessionConfigHash("ruleset", transportCase.sessionConfig),
+      );
+      expect(transportCase.sessionConfig.preStateHash).toBe(
+        computePhase15TransportSessionConfigHash("pre_state", transportCase.sessionConfig),
+      );
+      expect(transportCase.transportProfile.resyncSnapshotHash).toBe(computePhase15TransportResyncSnapshotHash(transportCase));
+      expect(transportCase.caseHash).toBe(computePhase15TransportSimulationCaseHash(transportCase));
+    }
     for (const caseReport of report.caseReports) {
       expect(caseReport.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(caseReport.transportTranscriptHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -9729,7 +13260,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("passed");
+    expect(cliReport.reportHash).toBe(computePhase15TransportSimulationReportHash(cliReport));
     expect(stdout).toContain("phase15.transport_simulation_report.v1");
+    expect(stdout).toContain("reportHash");
   });
 
   it("blocks Phase 15 transport simulation when capabilities or authority boundaries are missing", () => {
@@ -9759,6 +13292,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(blocked.status).toBe("blocked");
+    expect(blocked.reportHash).toBe(computePhase15TransportSimulationReportHash(blocked));
+    expect(
+      computePhase15TransportSimulationReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "transport_extra_blocker"],
+      }),
+    ).not.toBe(blocked.reportHash);
     expect(blocked.blockers).toContain("matrix_claims_canonical_authority");
     expect(blocked.blockers).toContain("matrix_policy_allows_client_settlement");
     expect(blocked.blockers).toContain("matrix_policy_missing_packet_loss_simulation");
@@ -9794,6 +13334,51 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.caseReports[0].rejectedCommandReasons).toContain("command_signature_verification_failed:alpha:1");
   });
 
+  it("blocks Phase 15 transport simulation when authored internal evidence hashes drift", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      cases: [
+        {
+          ...matrix.cases[0],
+          sessionConfig: {
+            ...matrix.cases[0].sessionConfig,
+            rulesetHash: "sha256:" + "0".repeat(64),
+          },
+          transportProfile: {
+            ...matrix.cases[0].transportProfile,
+            resyncSnapshotHash: "sha256:" + "1".repeat(64),
+          },
+        },
+        ...matrix.cases.slice(1),
+      ],
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("coop_latency_reconnect_replay:ruleset_hash_mismatch");
+    expect(blocked.blockers).toContain("coop_latency_reconnect_replay:resync_snapshot_hash_mismatch");
+  });
+
+  it("blocks Phase 15 transport simulation when authored case hashes drift", () => {
+    const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
+    const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
+    const blocked = evaluatePhase15TransportSimulationMatrix({
+      ...matrix,
+      cases: matrix.cases.map((entry) =>
+        entry.caseId === "lootable_packet_loss_desync_repair_quarantine"
+          ? { ...entry, caseHash: "sha256:" + "0".repeat(64) }
+          : entry,
+      ),
+    });
+
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toContain("lootable_packet_loss_desync_repair_quarantine:case_hash_mismatch");
+    expect(blocked.missingCapabilities).toEqual([]);
+    expect(blocked.canonicalAuthority).toBe(false);
+    expect(blocked.settlementAuthority).toBe(false);
+  });
+
   it("builds Phase 15 transport replay storage handoff from a passed simulation report", () => {
     const fixtureText = readFileSync("content/network-fixtures/phase15_transport_simulation_matrix_20260606.json", "utf8");
     const matrix = parsePhase15TransportSimulationMatrix(fixtureText);
@@ -9806,15 +13391,16 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "ready_for_local_archive",
-      caseCount: 2,
-      archiveItemCount: 2,
-      validatorReviewItemCount: 1,
-      quarantineItemCount: 1,
+      caseCount: 4,
+      archiveItemCount: 4,
+      validatorReviewItemCount: 2,
+      quarantineItemCount: 2,
       blockedItemCount: 0,
       blockers: [],
     });
     expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(handoff));
     expect(handoff.checks).toEqual(
       expect.arrayContaining([
         "transport_replay_archive_items_built",
@@ -9862,6 +13448,13 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(handoff.status).toBe("blocked");
+    expect(handoff.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(handoff));
+    expect(
+      computePhase15TransportReplayStorageHandoffReportHash({
+        ...handoff,
+        blockers: [...handoff.blockers, "transport_replay_extra_blocker"],
+      }),
+    ).not.toBe(handoff.reportHash);
     expect(handoff.blockers).toContain("source_report_not_passed");
     expect(handoff.blockers).toContain("source_report_claims_canonical_authority");
     expect(handoff.blockers).toContain("coop_latency_reconnect_replay:command_log_hash_invalid");
@@ -9889,7 +13482,9 @@ describe("Phase scaffold authority boundaries", () => {
       expect(cliReport.status).toBe("ready_for_local_archive");
       expect(persisted.schemaVersion).toBe("phase15.transport_replay_storage_handoff.v1");
       expect(persisted.authority).toBe("non_canonical_transport_replay_storage_handoff");
-      expect(persisted.archiveItemCount).toBe(2);
+      expect(persisted.archiveItemCount).toBe(4);
+      expect(cliReport.reportHash).toBe(computePhase15TransportReplayStorageHandoffReportHash(cliReport));
+      expect(persisted.reportHash).toBe(cliReport.reportHash);
       expect(persisted.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -9920,6 +13515,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.coveredCaseIds).toEqual([...PHASE15_REQUIRED_WALLET_AUTH_CASES].sort());
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(report));
+    expect(
+      computePhase15WalletAuthChallengeReportHash({
+        ...report,
+        acceptedChallengeIds: [...report.acceptedChallengeIds, "tampered_challenge"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.cases.find((entry) => entry.challengeId === "dev_wallet_valid_session_challenge")).toMatchObject({
       verified: true,
       acceptedForSessionHandoff: true,
@@ -9995,6 +13597,7 @@ describe("Phase scaffold authority boundaries", () => {
       "expired_challenge_rejected",
       "client_authority_claim_rejected",
     ]);
+    expect(report.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(report));
   });
 
   it("runs Phase 15 wallet auth challenge CLI with persisted output", async () => {
@@ -10026,8 +13629,762 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("wallet-auth-report.json")).toContain("phase15.wallet_auth_challenge_report.v1");
+    expect(JSON.parse(writes.get("wallet-auth-report.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("wallet-auth-report.json")).toContain("non_canonical_wallet_auth_challenge_rehearsal");
     expect(writes.get("wallet-auth-report.json")).toContain("productionAuthAuthority");
+
+    const failedReport = await runPhase15WalletAuthChallengeCli(["--matrix", "missing.json"], {
+      readText: async () => {
+        throw new Error("wallet_matrix_missing");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(failedReport.status).toBe("failed");
+    expect(failedReport.reportHash).toBe(computePhase15WalletAuthChallengeReportHash(failedReport));
+  });
+
+  it("admits Phase 15 matchmaking only through wallet-authenticated relay-ready candidates", () => {
+    const request = {
+      session_type: "lootable_arena",
+      risk_tier: "high_review_required",
+      ruleset_hash: "sha256:" + "1".repeat(64),
+      player_wallet: "0x00000000000000000000000000000000000000aa",
+      wallet_auth_accepted: true,
+      risk_confirmations: ["lootable_match", "at_risk_inventory"],
+      preferred_regions: ["local-sim-us-west"],
+    };
+    const rejectedCandidate = {
+      candidate_id: "relay-east-late",
+      session_type: "lootable_arena",
+      risk_tier: "high_review_required",
+      ruleset_hash: request.ruleset_hash,
+      region: "local-sim-us-east",
+      latency_ms: 260,
+      open_slots: 2,
+      relay_ready: true,
+      replay_storage_ready: true,
+      validator_replay_ready: true,
+      capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+    };
+    const acceptedCandidate = {
+      ...rejectedCandidate,
+      candidate_id: "relay-west-ready",
+      region: "local-sim-us-west",
+      latency_ms: 80,
+    };
+
+    expect(isMatchCompatible(acceptedCandidate, request)).toBe(true);
+    const report = evaluatePhase15MatchmakingAdmission(request, [rejectedCandidate, acceptedCandidate]);
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.matchmaking_admission_report.v1",
+      authority: "non_canonical_matchmaking_admission_rehearsal",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionRelayAuthority: false,
+      status: "matched",
+      selectedCandidateId: "relay-west-ready",
+      compatibleCandidateIds: ["relay-west-ready"],
+      blockers: [],
+    });
+    expect(report.rejectedCandidates).toContainEqual({
+      candidateId: "relay-east-late",
+      compatible: false,
+      reasonCodes: ["region_not_preferred", "latency_budget_exceeded"],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "wallet_auth_verified_for_matchmaking",
+        "risk_confirmations_complete_for_matchmaking",
+        "relay_candidate_compatibility_verified",
+        "replay_storage_ready_for_matchmaking",
+        "validator_replay_ready_for_matchmaking",
+        "relay_candidate_selected",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "matchmaking_admission_is_local_rehearsal_not_deployed_relay",
+        "deployed_relay_matchmaking_required_for_production",
+        "validator_replay_service_required_for_production",
+      ]),
+    );
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+  });
+
+  it("blocks Phase 15 matchmaking admission with missing auth, risk confirmations, or relay evidence", () => {
+    const report = evaluatePhase15MatchmakingAdmission(
+      {
+        session_type: "lootable_arena",
+        risk_tier: "high_review_required",
+        ruleset_hash: "sha256:" + "2".repeat(64),
+        player_wallet: "0x00000000000000000000000000000000000000bb",
+        wallet_auth_accepted: false,
+        risk_confirmations: ["lootable_match"],
+        preferred_regions: ["local-sim-us-west"],
+        client_authority_claim: true,
+      },
+      [
+        {
+          candidate_id: "relay-not-ready",
+          session_type: "lootable_arena",
+          risk_tier: "high_review_required",
+          ruleset_hash: "sha256:" + "2".repeat(64),
+          region: "local-sim-us-west",
+          latency_ms: 90,
+          open_slots: 0,
+          relay_ready: false,
+          replay_storage_ready: false,
+          validator_replay_ready: false,
+          capabilities: ["command_relay"],
+        },
+      ],
+      {
+        require_wallet_auth: true,
+        max_latency_ms: 180,
+        required_capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+        required_confirmations_by_risk_tier: {
+          high_review_required: ["lootable_match", "at_risk_inventory"],
+        },
+        blocked_wallets: ["0x00000000000000000000000000000000000000bb"],
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.selectedCandidateId).toBeUndefined();
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "client_authority_claimed_for_matchmaking",
+        "wallet_auth_required_for_matchmaking",
+        "wallet_blocked_from_matchmaking",
+        "risk_confirmation_missing:at_risk_inventory",
+      ]),
+    );
+    expect(report.rejectedCandidates[0]).toMatchObject({
+      candidateId: "relay-not-ready",
+      compatible: false,
+      reasonCodes: expect.arrayContaining([
+        "relay_capacity_unavailable",
+        "relay_not_ready",
+        "replay_storage_not_ready",
+        "validator_replay_not_ready",
+        "relay_capability_missing:reconnect",
+        "relay_capability_missing:replay_storage",
+        "relay_capability_missing:validator_replay_handoff",
+      ]),
+    });
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+  });
+
+  it("runs the Phase 15 matchmaking admission CLI with persisted output", async () => {
+    const writes = new Map<string, string>();
+    const requestPath = "match-request.json";
+    const candidatesPath = "match-candidates.json";
+    const request = {
+      session_type: "co_op_pve",
+      risk_tier: "standard_review",
+      ruleset_hash: "sha256:" + "3".repeat(64),
+      player_wallet: "0x00000000000000000000000000000000000000cc",
+      wallet_auth_accepted: true,
+      risk_confirmations: [],
+      preferred_regions: ["local-sim-us-west"],
+    };
+    const candidates = [
+      {
+        candidate_id: "coop-relay-west",
+        session_type: "co_op_pve",
+        risk_tier: "standard_review",
+        ruleset_hash: request.ruleset_hash,
+        region: "local-sim-us-west",
+        latency_ms: 70,
+        open_slots: 3,
+        relay_ready: true,
+        replay_storage_ready: true,
+        validator_replay_ready: true,
+        capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+      },
+    ];
+
+    const report = await runPhase15MatchmakingAdmissionCli(
+      ["--request", requestPath, "--candidates", candidatesPath, "--out", "match-report.json", "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === requestPath) return JSON.stringify(request);
+          if (path === candidatesPath) return JSON.stringify({ candidates });
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report.status).toBe("matched");
+    expect(report.selectedCandidateId).toBe("coop-relay-west");
+    expect(report.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(report));
+    expect(JSON.parse(writes.get("match-report.json") ?? "{}").reportHash).toBe(report.reportHash);
+
+    const blocked = await runPhase15MatchmakingAdmissionCli([], {
+      readText: async () => {
+        throw new Error("should_not_read_without_paths");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(blocked.status).toBe("blocked");
+    expect(blocked.blockers).toEqual(["matchmaking_request_path_missing", "matchmaking_candidates_path_missing"]);
+    expect(blocked.reportHash).toBe(computePhase15MatchmakingAdmissionReportHash(blocked));
+  });
+
+  it("builds a Phase 15 relay transcript only from a matched admission report", async () => {
+    const writes = new Map<string, string>();
+    const admission = evaluatePhase15MatchmakingAdmission(
+      {
+        session_type: "co_op_pve",
+        risk_tier: "standard_review",
+        ruleset_hash: "sha256:" + "4".repeat(64),
+        player_wallet: "0x00000000000000000000000000000000000000dd",
+        wallet_auth_accepted: true,
+        preferred_regions: ["local-sim-us-west"],
+      },
+      [
+        {
+          candidate_id: "relay-west-transcript",
+          session_type: "co_op_pve",
+          risk_tier: "standard_review",
+          ruleset_hash: "sha256:" + "4".repeat(64),
+          region: "local-sim-us-west",
+          latency_ms: 55,
+          open_slots: 2,
+          relay_ready: true,
+          replay_storage_ready: true,
+          validator_replay_ready: true,
+          capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+        },
+      ],
+    );
+    const commands = [
+      {
+        session_id: "relay-transcript-session",
+        participant_id: "alpha",
+        sequence: 1,
+        command_type: "move",
+        payload: { to: { x: 1, y: 0 } },
+        previous_hash: "sha256:" + "0".repeat(64),
+      },
+      {
+        session_id: "relay-transcript-session",
+        participant_id: "alpha",
+        sequence: 2,
+        command_type: "attack",
+        payload: { target: "training-drone" },
+        previous_hash: "sha256:" + "1".repeat(64),
+      },
+    ];
+
+    const report = await runPhase15RelayTranscriptCli(
+      ["--admission", "admission.json", "--commands", "commands.json", "--out", "relay-transcript.json", "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === "admission.json") return JSON.stringify(admission);
+          if (path === "commands.json") return JSON.stringify({ commands });
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.relay_transcript_report.v1",
+      authority: "non_canonical_relay_transcript_rehearsal",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      productionRelayAuthority: false,
+      status: "passed",
+      selectedCandidateId: "relay-west-transcript",
+      admissionReportHash: admission.reportHash,
+      blockers: [],
+    });
+    expect(report.acceptedCommands).toHaveLength(2);
+    expect(report.rejectedCommands).toHaveLength(0);
+    expect(report.commandLogHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "matchmaking_admission_bound",
+        "matchmaking_admission_hash_verified",
+        "relay_commands_accepted",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "relay_transcript_is_local_rehearsal_not_deployed_relay",
+        "deployed_relay_required_for_production",
+        "validator_replay_service_required_for_production",
+        "settlement_execution_remains_external",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase15RelayTranscriptReportHash(report));
+    expect(JSON.parse(writes.get("relay-transcript.json") ?? "{}").reportHash).toBe(report.reportHash);
+  });
+
+  it("blocks Phase 15 relay transcripts for blocked admission or rejected commands", async () => {
+    const blockedAdmission = evaluatePhase15MatchmakingAdmission(
+      {
+        session_type: "lootable_arena",
+        risk_tier: "high_review_required",
+        ruleset_hash: "sha256:" + "5".repeat(64),
+        wallet_auth_accepted: false,
+        risk_confirmations: [],
+      },
+      [],
+    );
+    const blockedReport = await runPhase15RelayTranscriptCli(["--admission", "blocked.json", "--commands", "commands.json"], {
+      readText: async (path) => {
+        if (path === "blocked.json") return JSON.stringify(blockedAdmission);
+        if (path === "commands.json") return JSON.stringify({ commands: [] });
+        throw new Error(`unexpected_read:${path}`);
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(blockedReport.status).toBe("blocked");
+    expect(blockedReport.blockers).toEqual(
+      expect.arrayContaining([
+        "matchmaking_admission_not_matched",
+        "matchmaking_selected_candidate_missing",
+        "relay_commands_missing",
+      ]),
+    );
+    expect(blockedReport.reportHash).toBe(computePhase15RelayTranscriptReportHash(blockedReport));
+
+    const matchedAdmission = evaluatePhase15MatchmakingAdmission(
+      {
+        session_type: "co_op_pve",
+        risk_tier: "standard_review",
+        ruleset_hash: "sha256:" + "6".repeat(64),
+        wallet_auth_accepted: true,
+      },
+      [
+        {
+          candidate_id: "relay-for-rejection",
+          session_type: "co_op_pve",
+          risk_tier: "standard_review",
+          ruleset_hash: "sha256:" + "6".repeat(64),
+          region: "local-sim-us-west",
+          latency_ms: 70,
+          open_slots: 1,
+          relay_ready: true,
+          replay_storage_ready: true,
+          validator_replay_ready: true,
+          capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+        },
+      ],
+    );
+    const rejectedCommandReport = await runPhase15RelayTranscriptCli(["--admission", "matched.json", "--commands", "bad.json"], {
+      readText: async (path) => {
+        if (path === "matched.json") return JSON.stringify(matchedAdmission);
+        if (path === "bad.json") {
+          return JSON.stringify([
+            {
+              session_id: "relay-transcript-session",
+              participant_id: "alpha",
+              sequence: 1,
+              command_type: "move",
+              payload: {},
+              previous_hash: "sha256:" + "0".repeat(64),
+            },
+            {
+              session_id: "relay-transcript-session",
+              participant_id: "alpha",
+              sequence: 1,
+              command_type: "move",
+              payload: {},
+              previous_hash: "sha256:" + "0".repeat(64),
+            },
+          ]);
+        }
+        throw new Error(`unexpected_read:${path}`);
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+
+    expect(rejectedCommandReport.status).toBe("blocked");
+    expect(rejectedCommandReport.acceptedCommands).toHaveLength(1);
+    expect(rejectedCommandReport.rejectedCommands).toContainEqual({
+      commandIndex: 1,
+      sessionId: "relay-transcript-session",
+      participantId: "alpha",
+      sequence: 1,
+      reason: "out_of_sequence",
+    });
+    expect(rejectedCommandReport.blockers).toContain("relay_command_rejected");
+    expect(rejectedCommandReport.reportHash).toBe(computePhase15RelayTranscriptReportHash(rejectedCommandReport));
+  });
+
+  it("enforces Phase 15 anti-cheat replay from a relay transcript handoff", async () => {
+    const writes = new Map<string, string>();
+    const session = {
+      sessionId: "relay-replay-enforcement-session",
+      sessionType: "co_op_pve" as const,
+      participants: ["alpha", "beta"],
+      canonManifestHash: "sha256:" + "7".repeat(64),
+      rulesetHash: "sha256:" + "8".repeat(64),
+      preStateHash: "sha256:" + "9".repeat(64),
+      reconnectGraceMs: 30_000,
+      createdAtMs: 1_000,
+    };
+    const firstCommand = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: session.preStateHash,
+    };
+    const secondCommand = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 2,
+      command_type: "BASIC_ATTACK",
+      payload: { target: "training-drone" },
+      client_timestamp_ms: 1_400,
+      previous_hash: phase15StableHash(firstCommand),
+    };
+    const runtimeCommands = [firstCommand, secondCommand];
+    const relayCommands = runtimeCommands.map((command) => ({
+      session_id: command.session_id,
+      participant_id: command.participant_id,
+      sequence: command.sequence,
+      command_type: command.command_type,
+      payload: command.payload,
+      previous_hash: command.previous_hash,
+    }));
+    const relayTranscript = await runPhase15RelayTranscriptCli(
+      ["--admission", "admission.json", "--commands", "relay-commands.json"],
+      {
+        readText: async (path) => {
+          if (path === "admission.json") {
+            return JSON.stringify(
+              evaluatePhase15MatchmakingAdmission(
+                {
+                  session_type: "co_op_pve",
+                  risk_tier: "standard_review",
+                  ruleset_hash: "sha256:" + "8".repeat(64),
+                  wallet_auth_accepted: true,
+                },
+                [
+                  {
+                    candidate_id: "relay-replay-enforcement",
+                    session_type: "co_op_pve",
+                    risk_tier: "standard_review",
+                    ruleset_hash: "sha256:" + "8".repeat(64),
+                    region: "local-sim-us-west",
+                    latency_ms: 45,
+                    open_slots: 2,
+                    relay_ready: true,
+                    replay_storage_ready: true,
+                    validator_replay_ready: true,
+                    capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+                  },
+                ],
+              ),
+            );
+          }
+          if (path === "relay-commands.json") return JSON.stringify(relayCommands);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    const report = await runPhase15RelayReplayEnforcementCli(
+      [
+        "--relay-transcript",
+        "relay-transcript.json",
+        "--session",
+        "session.json",
+        "--commands",
+        "runtime-commands.json",
+        "--post-state-hashes",
+        "post-state.json",
+        "--rules",
+        "rules.json",
+        "--out",
+        "relay-replay-report.json",
+        "--pretty",
+      ],
+      {
+        readText: async (path) => {
+          if (path === "relay-transcript.json") return JSON.stringify(relayTranscript);
+          if (path === "session.json") return JSON.stringify(session);
+          if (path === "runtime-commands.json") return JSON.stringify({ commands: runtimeCommands });
+          if (path === "post-state.json") {
+            return JSON.stringify({
+              postStateHashes: {
+                alpha: "sha256:" + "a".repeat(64),
+                beta: "sha256:" + "a".repeat(64),
+              },
+            });
+          }
+          if (path === "rules.json") {
+            return JSON.stringify({
+              allowedCommandTypes: ["MOVE_UNIT", "BASIC_ATTACK"],
+              maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+              validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+            });
+          }
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase15.relay_replay_enforcement_report.v1",
+      authority: "non_canonical_relay_replay_enforcement_handoff",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      validatorServiceAuthority: false,
+      status: "ready_for_operator_review",
+      sourceRelayTranscriptHash: relayTranscript.reportHash,
+      sessionId: session.sessionId,
+      commandCount: 2,
+      blockers: [],
+    });
+    expect(report.checks).toEqual(
+      expect.arrayContaining([
+        "relay_replay_evidence_built",
+        "anti_cheat_decision_hash_bound",
+        "anti_cheat_replay_decision_built",
+      ]),
+    );
+    expect(report.warnings).toEqual(
+      expect.arrayContaining([
+        "relay_replay_enforcement_is_local_handoff_not_deployed_validator",
+        "deployed_validator_replay_service_required_for_production",
+        "production_anti_cheat_service_required_for_production",
+        "settlement_execution_remains_external",
+      ]),
+    );
+    expect(report.commandLogHash).toBe(buildPhase15CommandLogHash(runtimeCommands));
+    expect(report.decision?.enforcementAction).toBe("allow_validator_review");
+    expect(report.decision?.settlementGate).toBe("validator_review");
+    expect(report.decision?.auditEvidenceHash).toBe(computePhase15AntiCheatReplayDecisionAuditHash(report.decision!));
+    expect(report.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(report));
+    expect(JSON.parse(writes.get("relay-replay-report.json") ?? "{}").reportHash).toBe(report.reportHash);
+  });
+
+  it("blocks relay replay enforcement for tampered relay transcripts or missing inputs", async () => {
+    const missingInputReport = await runPhase15RelayReplayEnforcementCli([], {
+      readText: async () => {
+        throw new Error("should_not_read_without_paths");
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    expect(missingInputReport.status).toBe("blocked");
+    expect(missingInputReport.blockers).toEqual([
+      "relay_transcript_path_missing",
+      "session_path_missing",
+      "runtime_commands_path_missing",
+      "post_state_hashes_path_missing",
+    ]);
+    expect(missingInputReport.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(missingInputReport));
+
+    const session = {
+      sessionId: "relay-replay-tamper-session",
+      sessionType: "co_op_pve" as const,
+      participants: ["alpha"],
+      canonManifestHash: "sha256:" + "b".repeat(64),
+      rulesetHash: "sha256:" + "c".repeat(64),
+      preStateHash: "sha256:" + "d".repeat(64),
+      reconnectGraceMs: 30_000,
+    };
+    const command = {
+      session_id: session.sessionId,
+      participant_id: "alpha",
+      character_id: "alpha-char",
+      sequence: 1,
+      command_type: "MOVE_UNIT",
+      payload: { from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+      client_timestamp_ms: 1_100,
+      previous_hash: session.preStateHash,
+    };
+    const relayTranscript = await runPhase15RelayTranscriptCli(["--admission", "admission.json", "--commands", "relay.json"], {
+      readText: async (path) => {
+        if (path === "admission.json") {
+          return JSON.stringify(
+            evaluatePhase15MatchmakingAdmission(
+              {
+                session_type: "co_op_pve",
+                risk_tier: "standard_review",
+                ruleset_hash: session.rulesetHash,
+                wallet_auth_accepted: true,
+              },
+              [
+                {
+                  candidate_id: "relay-replay-tamper",
+                  session_type: "co_op_pve",
+                  risk_tier: "standard_review",
+                  ruleset_hash: session.rulesetHash,
+                  region: "local-sim-us-west",
+                  latency_ms: 50,
+                  open_slots: 1,
+                  relay_ready: true,
+                  replay_storage_ready: true,
+                  validator_replay_ready: true,
+                  capabilities: ["command_relay", "reconnect", "replay_storage", "validator_replay_handoff"],
+                },
+              ],
+            ),
+          );
+        }
+        if (path === "relay.json") {
+          return JSON.stringify([
+            {
+              session_id: command.session_id,
+              participant_id: command.participant_id,
+              sequence: command.sequence,
+              command_type: command.command_type,
+              payload: command.payload,
+              previous_hash: command.previous_hash,
+            },
+          ]);
+        }
+        throw new Error(`unexpected_read:${path}`);
+      },
+      writeText: async () => undefined,
+      stdout: () => undefined,
+      stderr: () => undefined,
+    });
+    const tamperedTranscript = {
+      ...relayTranscript,
+      acceptedCommands: [
+        {
+          ...relayTranscript.acceptedCommands[0],
+          commandHash: "sha256:" + "0".repeat(64),
+        },
+      ],
+    };
+    const tamperedReport = await runPhase15RelayReplayEnforcementCli(
+      ["--relay-transcript", "transcript.json", "--session", "session.json", "--commands", "commands.json", "--post-state-hashes", "post.json"],
+      {
+        readText: async (path) => {
+          if (path === "transcript.json") return JSON.stringify(tamperedTranscript);
+          if (path === "session.json") return JSON.stringify(session);
+          if (path === "commands.json") return JSON.stringify([command]);
+          if (path === "post.json") return JSON.stringify({ alpha: "sha256:" + "e".repeat(64) });
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+      },
+    );
+    expect(tamperedReport.status).toBe("blocked");
+    expect(tamperedReport.blockers).toEqual(
+      expect.arrayContaining(["relay_transcript_hash_mismatch", "relay_transcript_command_log_hash_mismatch"]),
+    );
+    expect(tamperedReport.reportHash).toBe(computePhase15RelayReplayEnforcementReportHash(tamperedReport));
+  });
+
+  it("validates Phase 16 dev host manifest and checkpoint fixture hashes", () => {
+    const hostManifest = JSON.parse(
+      readFileSync("content/hosting-fixtures/dev_host_node_manifest_phase16_20260521.json", "utf8"),
+    ) as Phase16HostNodeManifest;
+    const checkpoint = JSON.parse(
+      readFileSync("content/hosting-fixtures/dev_host_session_checkpoint_phase16_20260521.json", "utf8"),
+    ) as Phase16HostSessionCheckpoint;
+
+    expect(hostManifest.build_hash).toBe(computePhase16HostBuildHash(hostManifest));
+    expect(hostManifest.content_package_mirror_hashes?.[0]).toBe(computePhase16HostContentMirrorHash(hostManifest, 0));
+    expect(validatePhase16HostNodeManifestHashes(hostManifest)).toEqual([]);
+    expect(() => assertHostBoundary(hostManifest)).not.toThrow();
+    const discovery = new Phase16HostDiscoveryService();
+    discovery.registerHost(hostManifest);
+    expect(discovery.findHosts("co_op", "low_risk").map((host) => host.host_id)).toEqual([
+      "dev-official-lightweight-host",
+    ]);
+
+    expect(checkpoint.ruleset_hash).toBe(computePhase16HostSessionRulesetHash(checkpoint));
+    expect(checkpoint.manifest_hash).toBe(computePhase16HostSessionManifestHash(checkpoint));
+    expect(checkpoint.command_log_hash).toBe(computePhase16HostSessionCommandLogHash(checkpoint));
+    expect(checkpoint.current_state_hash).toBe(computePhase16HostSessionCurrentStateHash(checkpoint));
+    expect(validatePhase16HostSessionCheckpointHashes(checkpoint)).toEqual([]);
+
+    expect(
+      validatePhase16HostNodeManifestHashes({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("host_build_hash_mismatch");
+    expect(() =>
+      assertHostBoundary({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toThrow("host manifest hash mismatch");
+    expect(() =>
+      discovery.registerHost({
+        ...hostManifest,
+        build_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toThrow("host manifest is not discoverable");
+    expect(
+      validatePhase16HostNodeManifestHashes({
+        ...hostManifest,
+        content_package_mirror_hashes: ["sha256:" + "0".repeat(64)],
+      }),
+    ).toContain("content_package_mirror_hash_mismatch:0");
+
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        ruleset_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_ruleset_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        manifest_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_manifest_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        command_log_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_command_log_hash_mismatch");
+    expect(
+      validatePhase16HostSessionCheckpointHashes({
+        ...checkpoint,
+        current_state_hash: "sha256:" + "0".repeat(64),
+      }),
+    ).toContain("session_current_state_hash_mismatch");
   });
 
   it("validates Phase 16 host abuse and reputation decisions without live discovery authority", () => {
@@ -10053,6 +14410,18 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.discoverableHostIds).toEqual(["community-host-probation-a", "official-lightweight-host-a"]);
     expect(report.highRiskEligibleHostIds).toEqual(["official-lightweight-host-a"]);
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(report));
+    expect(
+      computePhase16HostAbuseReputationMatrixReportHash({
+        ...report,
+        discoverableHostIds: [...report.discoverableHostIds, "tampered-host"],
+      }),
+    ).not.toBe(report.reportHash);
+    for (const hostCase of matrix.cases) {
+      expect(hostCase.caseHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(hostCase.caseHash).toBe(computePhase16HostAbuseReputationCaseHash(hostCase));
+    }
     expect(report.cases.find((entry) => entry.caseId === "community_host_probation_standard_only")).toMatchObject({
       reputationScore: 60,
       hostState: "probation_standard_only",
@@ -10106,6 +14475,20 @@ describe("Phase scaffold authority boundaries", () => {
       ]),
     );
     expect(report.missingCaseIds).toEqual(["host_banned_by_governance_moderation"]);
+    expect(report.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(report));
+
+    const mismatchedHash = JSON.parse(JSON.stringify(matrix));
+    mismatchedHash.cases = mismatchedHash.cases.map((entry: { caseId: string; caseHash: string }) =>
+      entry.caseId === "community_host_probation_standard_only"
+        ? { ...entry, caseHash: "sha256:" + "f".repeat(64) }
+        : entry,
+    );
+    const mismatchedHashReport = evaluatePhase16HostAbuseReputationMatrix(mismatchedHash);
+    expect(mismatchedHashReport.status).toBe("blocked");
+    expect(mismatchedHashReport.reportHash).toBe(computePhase16HostAbuseReputationMatrixReportHash(mismatchedHashReport));
+    expect(mismatchedHashReport.blockers).toContain(
+      "host_abuse_case:community_host_probation_standard_only:case_hash_mismatch",
+    );
   });
 
   it("runs the Phase 16 host abuse and reputation CLI", async () => {
@@ -10130,6 +14513,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("host-abuse.json")).toContain("phase16.host_abuse_reputation_matrix_report.v1");
+    expect(JSON.parse(writes.get("host-abuse.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("host-abuse.json")).toContain("banned_from_discovery");
     expect(writes.get("host-abuse.json")).toContain("\"productionModerationAuthority\": false");
   });
@@ -10160,6 +14544,14 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(handoff.sourceReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(handoff.handoffHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(handoff.reportHash).toBe(computePhase16HostDiscoveryHandoffReportHash(handoff));
+    expect(
+      computePhase16HostDiscoveryHandoffReportHash({
+        ...handoff,
+        blockedHostIds: [...handoff.blockedHostIds, "tampered-host"],
+      }),
+    ).not.toBe(handoff.reportHash);
     expect(handoff.discoveryEntries.map((entry) => entry.hostId)).toEqual([
       "community-host-probation-a",
       "official-lightweight-host-a",
@@ -10225,6 +14617,7 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(handoff.discoveryEntries).toEqual([]);
     expect(handoff.productionDiscoveryAuthority).toBe(false);
+    expect(handoff.reportHash).toBe(computePhase16HostDiscoveryHandoffReportHash(handoff));
   });
 
   it("runs the Phase 16 host discovery handoff CLI with persisted output", async () => {
@@ -10259,6 +14652,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("host-discovery-handoff.json")).toContain("phase16.host_discovery_handoff.v1");
+    expect(JSON.parse(writes.get("host-discovery-handoff.json") ?? "{}").reportHash).toBe(handoff.reportHash);
     expect(writes.get("host-discovery-handoff.json")).toContain("non_canonical_host_discovery_handoff");
     expect(writes.get("host-discovery-handoff.json")).toContain("deployed_relay_or_p2p_endpoint_required");
   });
@@ -10328,8 +14722,45 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(handoffs.every((handoff) => handoff.accepted)).toBe(true);
     expect(handoffs.every((handoff) => handoff.canonicalAuthority === false)).toBe(true);
-    expect(handoffs.every((handoff) => handoff.handoffHash.startsWith("sha256:"))).toBe(true);
+    expect(handoffs.every((handoff) => isPhase21WorldSettlementHash(handoff.handoffHash))).toBe(true);
+    expect(handoffs[0]!.handoffHash).toBe(
+      computePhase21WorldSettlementHandoffHash(
+        {
+          ...baseIntent,
+          action: "land_claim",
+          contentKind: "LandParcel",
+          titleKind: "LandDeed",
+        },
+        ["land_deed_title_review"],
+      ),
+    );
+    expect(handoffs.every((handoff) => handoff.checks.includes("validator_evidence_hash_verified"))).toBe(true);
     expect(isPhase21WorldSettlementHandoffCanonicalAuthority()).toBe(false);
+  });
+
+  it("rejects malformed Phase 21 world settlement validator evidence without verified checks", () => {
+    const handoff = buildPhase21WorldSettlementHandoff({
+      action: "land_claim",
+      actorId: "player-alpha",
+      zoneId: "zone-frontier-market",
+      contentKind: "LandParcel",
+      titleKind: "LandDeed",
+      canonRecordId: "record-frontier-unsafe",
+      manifestHash: "sha256:" + "a".repeat(64),
+      rulesetHash: "sha256:" + "b".repeat(64),
+      preStateHash: "sha256:" + "c".repeat(64),
+      proposedStateHash: "sha256:" + "d".repeat(64),
+      clientEvidenceHash: "sha256:" + "e".repeat(64),
+      validationEvidenceHash: "sha256:not-a-real-hash",
+      economySensitive: true,
+      ownershipSensitive: true,
+      clientRequestedCanonicalSettlement: false,
+    });
+
+    expect(handoff.accepted).toBe(false);
+    expect(handoff.blockers).toContain("validation_evidence_hash_invalid");
+    expect(handoff.checks).not.toContain("validator_evidence_hash_present");
+    expect(handoff.checks).not.toContain("validator_evidence_hash_verified");
   });
 
   it("blocks unsafe Phase 21 world settlement handoffs before protocol review", () => {
@@ -10410,6 +14841,37 @@ describe("Phase scaffold authority boundaries", () => {
     expect(settlementPackage.exports.settlementPackageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
+  it("blocks Phase 21 on-chain settlement packages with uppercase SHA-256 review hashes", () => {
+    const packageInput = buildReadyPhase21SettlementPackageInput();
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const settlementPackage = buildPhase21OnChainSettlementPackage({
+      ...packageInput,
+      resultHash: `sha256:${"A".repeat(64)}`,
+      postStateHash: `sha256:${"B".repeat(64)}`,
+      replayDecision: {
+        ...packageInput.replayDecision,
+        auditEvidenceHash: uppercaseHash(packageInput.replayDecision.auditEvidenceHash),
+      },
+      replayEvidence: {
+        ...packageInput.replayEvidence,
+        ruleset_hash: uppercaseHash(packageInput.replayEvidence.ruleset_hash),
+        pre_state_hash: uppercaseHash(packageInput.replayEvidence.pre_state_hash),
+        command_log_hash: uppercaseHash(packageInput.replayEvidence.command_log_hash),
+        replay_hash: uppercaseHash(packageInput.replayEvidence.replay_hash),
+      },
+    });
+
+    expect(settlementPackage.readyForBroadcast).toBe(false);
+    expect(settlementPackage.blockers).toContain("result_hash");
+    expect(settlementPackage.blockers).toContain("post_state_hash");
+    expect(settlementPackage.blockers).toContain("ruleset_hash");
+    expect(settlementPackage.blockers).toContain("pre_state_hash");
+    expect(settlementPackage.blockers).toContain("command_log_hash");
+    expect(settlementPackage.blockers).toContain("replay_hash");
+    expect(settlementPackage.blockers).toContain("validator_evidence_hash");
+    expect(settlementPackage.checks).not.toContain("settlement_registry_record_call_ready");
+  });
+
   it("runs Phase 21 settlement package generation as an operator CLI artifact writer", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-package-cli-"));
     try {
@@ -10440,6 +14902,8 @@ describe("Phase scaffold authority boundaries", () => {
         readyForBroadcast: true,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPackageCliReportHash(report));
       expect(report.settlementPackage).toBeUndefined();
       expect(persistedPackage).toMatchObject({
         schemaVersion: "phase21.on_chain_settlement_package.v1",
@@ -10447,6 +14911,13 @@ describe("Phase scaffold authority boundaries", () => {
         settlementRegistryAddress: packageInput.settlementRegistryAddress.toLowerCase(),
       });
       expect(persistedReport.packageHash).toBe(persistedPackage.exports.settlementPackageHash);
+      expect(persistedReport.reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21SettlementPackageCliReportHash({
+          ...report,
+          blockers: ["tampered_settlement_package_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport.settlementPackage).toBeUndefined();
       expect(JSON.stringify(persistedReport)).not.toContain("private");
     } finally {
@@ -10482,6 +14953,15 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("settlement_registry_address");
       expect(report.blockers).toContain("settlement_participants_missing");
       expect(report.blockers).toContain("balance_deltas_missing");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPackageCliReportHash(report));
+      expect(
+        computePhase21SettlementPackageCliReportHash({
+          ...report,
+          status: "ready_for_validation",
+          blockers: [],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.settlementPackage?.readyForBroadcast).toBe(false);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -10583,6 +15063,57 @@ describe("Phase scaffold authority boundaries", () => {
     ).toBe(false);
   });
 
+  it("rejects uppercase SHA-256 release export evidence hashes", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const uppercaseHash = (hash: string) => `sha256:${hash.slice("sha256:".length).toUpperCase()}`;
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const artifacts: Phase21ReleaseExportArtifact[] = targets.map((target, index) => ({
+      target,
+      artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+      sha256: target === "android" ? `sha256:${"A".repeat(64)}` : `sha256:${String(index + 1).repeat(64)}`,
+      sizeBytes: 2048 + index,
+      signed: true,
+    }));
+    const uppercaseSettlementPackage = {
+      ...settlementPackage,
+      exports: {
+        ...settlementPackage.exports,
+        settlementPackageHash: uppercaseHash(settlementPackage.exports.settlementPackageHash),
+        finalBalancesHash: uppercaseHash(settlementPackage.exports.finalBalancesHash),
+      },
+    };
+
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-uppercase-export-hash",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "uppercase-hash-test",
+      generatedAtIso: "2026-06-18T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts,
+      settlementPackage: uppercaseSettlementPackage,
+      releaseEvidenceArtifacts: [
+        {
+          artifactId: "phase19-local-security-evidence-uppercase",
+          artifactKind: "phase19_local_security_evidence",
+          artifactPath: "content/security-fixtures/phase19_local_security_evidence_package_20260606.json",
+          sha256: `sha256:${"B".repeat(64)}`,
+          authority: "release_evidence_not_release_approval",
+        },
+      ],
+    });
+
+    expect(manifest.blockers).toContain("settlement_package_hash_invalid");
+    expect(manifest.blockers).toContain("final_balances_hash_invalid");
+    expect(manifest.blockers).toContain("release_export_hash_invalid:android");
+    expect(manifest.blockers).toContain("release_evidence_hash_invalid:phase19_local_security_evidence");
+    expect(manifest.checks).not.toContain("release_export_manifest_ready_for_signature");
+  });
+
   it("signs and verifies Phase 21 release export manifests through an operator CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-sign-"));
     const manifestPath = join(tempDir, "release-manifest.json");
@@ -10661,6 +15192,7 @@ describe("Phase scaffold authority boundaries", () => {
         manifestHash: manifest.manifestHash,
         verificationPassed: true,
       });
+      expect(manifest.manifestHash).toBe(computePhase21ReleaseExportManifestHash(manifest));
       expect(report.checks).toEqual([
         "manifest_loaded",
         "private_key_loaded_from_external_path",
@@ -10669,12 +15201,96 @@ describe("Phase scaffold authority boundaries", () => {
         "release_manifest_signature_verified",
         "signature_file_written",
       ]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
+      expect(
+        computePhase21ReleaseManifestSignReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_release_manifest_signature_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.privateKeyPathRedacted).toBe("<external-key:private-release-key.pem>");
       expect(report.publicKeyPathRedacted).toBe("<external-key:public-release-key.pem>");
       expect(report.signedManifest?.signatureBase64).toBeTruthy();
       expect(signatureFile.trim()).toBe(report.signedManifest?.signatureBase64);
       expect(persisted).toContain("phase21.release_manifest_sign_cli.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("BEGIN PRIVATE KEY");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 release manifest signing when the manifest hash is stale", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "frontier-release-manifest-sign-stale-hash-"));
+    const manifestPath = join(tempDir, "release-manifest.json");
+    const privateKeyPath = join(tempDir, "private-release-key.pem");
+    const publicKeyPath = join(tempDir, "public-release-key.pem");
+    const signedManifestOut = join(tempDir, "signed-release-manifest.json");
+    const signatureOut = join(tempDir, "frontierbattle-phase21-release.sig");
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const targets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-phase21-stale-manifest-hash",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "stale-manifest-hash",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+      chainId: 84532,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.${target === "web" ? "zip" : "artifact"}`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      settlementPackage,
+    });
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    try {
+      await writeFile(
+        manifestPath,
+        `${JSON.stringify({ ...manifest, manifestHash: `sha256:${"0".repeat(64)}` }, null, 2)}\n`,
+        "utf8",
+      );
+      await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }).toString(), "utf8");
+      await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }).toString(), "utf8");
+
+      const report = await runPhase21ReleaseManifestSignCli(
+        [
+          "--manifest",
+          manifestPath,
+          "--private-key-pem",
+          privateKeyPath,
+          "--public-key-pem",
+          publicKeyPath,
+          "--signature-path",
+          "release/signatures/frontierbattle-phase21-release.sig",
+          "--signature-out",
+          signatureOut,
+          "--out",
+          signedManifestOut,
+          "--pretty",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      await expect(readFile(signatureOut, "utf8")).rejects.toThrow();
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("signing_execution_failed:release_manifest_hash_mismatch");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
+      expect(report.verificationPassed).toBe(false);
+      expect(report.signedManifest).toBeUndefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -10727,6 +15343,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("manifest:release_export_missing:ios");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:android");
       expect(report.blockers).toContain("manifest:release_export_signature_missing:web");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
+      expect(
+        computePhase21ReleaseManifestFromGodotExportReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(manifest.artifacts[0]?.sizeBytes).toBeGreaterThan(0);
       expect(manifest.blockers).toContain("release_export_missing:ios");
     } finally {
@@ -10779,6 +15402,8 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
       expect(manifest.releaseEvidenceArtifacts).toHaveLength(1);
       expect(manifest.releaseEvidenceArtifacts[0]).toMatchObject({
         artifactId: "phase19-local-security-evidence-20260606",
@@ -10831,6 +15456,7 @@ describe("Phase scaffold authority boundaries", () => {
         "godot_production_runtime_dependency_required_missing:res://src/runtime/Phase21CanonPackageMirrorLoader.gd",
       );
       expect(report.checks).not.toContain("godot_production_runtime_dependencies_required_set_bound");
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -10886,6 +15512,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_has_blockers");
       expect(report.manifest?.releaseEvidenceArtifacts[0]?.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -10940,6 +15567,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
       expect(report.blockers).toContain("phase19_security_evidence_missing_visual_surface_telemetry");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -10994,6 +15622,7 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("phase19_security_evidence_package_not_passed:blocked");
       expect(report.blockers).toContain("phase19_security_evidence_missing_host_abuse_reputation_rehearsal");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -11030,6 +15659,9 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(missingSmokeReport.status).toBe("blocked");
       expect(missingSmokeReport.blockers).toContain("godot_web_smoke_report_required_for_web_artifact");
+      expect(missingSmokeReport.reportHash).toBe(
+        computePhase21ReleaseManifestFromGodotExportReportHash(missingSmokeReport),
+      );
 
       const failedSmokePath = join(tempDir, "godot-web-smoke-failed.json");
       await writeFile(
@@ -11070,6 +15702,9 @@ describe("Phase scaffold authority boundaries", () => {
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_not_passed:failed");
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_report_has_blockers");
       expect(failedSmokeReport.blockers).toContain("godot_web_smoke_probe_failed");
+      expect(failedSmokeReport.reportHash).toBe(
+        computePhase21ReleaseManifestFromGodotExportReportHash(failedSmokeReport),
+      );
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -11146,12 +15781,15 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.artifactCount).toBe(6);
       expect(report.blockers).toEqual([]);
       expect(report.manifestHash).toBe(manifest.manifestHash);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ReleaseManifestFromGodotExportReportHash(report));
       expect(report.checks).toContain("release_manifest_ready_for_signature_from_godot_export");
       expect(report.checks).toContain("godot_web_smoke_bound_to_release_manifest");
       expect(manifest.checks).toContain("release_export_manifest_ready_for_signature");
       expect(manifest.artifacts.map((artifact) => artifact.signed)).toEqual([true, true, true, true, true, true]);
       expect(manifest.artifacts[5]?.sizeBytes).toBeGreaterThan(0);
       expect(persistedReport).toContain("phase21.release_manifest_from_godot_export_cli.v1");
+      expect(persistedReport).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -11178,6 +15816,7 @@ describe("Phase scaffold authority boundaries", () => {
       "signature_path_missing",
       "signed_manifest_output_missing",
     ]);
+    expect(report.reportHash).toBe(computePhase21ReleaseManifestSignReportHash(report));
     expect(report.verificationPassed).toBe(false);
     expect(reads).toBe(0);
   });
@@ -11507,6 +16146,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SettlementRebuildReportHash(report));
+    expect(
+      computePhase21SettlementRebuildReportHash({ ...report, eventsIngested: report.eventsIngested + 1 }),
+    ).not.toBe(report.reportHash);
     expect(report.warnings).toContain("settlement_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority");
     expect(report.warnings).toContain("settlement_indexer_is_rebuildable_not_canonical");
     expect(sourceCalls).toEqual([{ fromBlock: 320, toBlock: 320 }]);
@@ -11524,6 +16168,68 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      rpcUrlRedacted: "<redacted-rpc-url>",
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
+  });
+
+  it("blocks Phase 21 settlement chain rebuild empty diffs before opening Postgres and hashes the report", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+    let sourceReads = 0;
+
+    const report = await runPhase21SettlementRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--settlement-registry",
+        settlementPackage.settlementRegistryAddress,
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "320",
+        "--to-block",
+        "320",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool for empty diff");
+        },
+        createSource: () => ({
+          readEvents: async () => {
+            sourceReads++;
+            return [];
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["settlement_rebuild_diff_empty"]);
+    expect(report.eventsIngested).toBe(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SettlementRebuildReportHash(report));
+    expect(computePhase21SettlementRebuildReportHash({ ...report, blockers: [] })).not.toBe(report.reportHash);
+    expect(poolCreates).toBe(0);
+    expect(sourceReads).toBe(1);
+    expect(stderr.join("")).toContain("Phase 21 settlement rebuild blocked");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 21 settlement chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
@@ -11567,10 +16273,16 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SettlementRebuildReportHash(report));
+    expect(computePhase21SettlementRebuildReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(sourceCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 21 settlement rebuild blocked");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("persists Phase 21 TitleRegistry state refreshes without canonical authority", async () => {
@@ -11745,6 +16457,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.rpcUrlRedacted).toBe("<redacted-rpc-url>");
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitleRebuildReportHash(report));
+    expect(computePhase21TitleRebuildReportHash({ ...report, eventsIngested: report.eventsIngested + 1 })).not.toBe(
+      report.reportHash,
+    );
     expect(report.warnings).toContain("title_rebuild_is_rebuildable_indexer_mirror_not_canonical_authority");
     expect(report.warnings).toContain("title_indexer_is_rebuildable_not_canonical");
     expect(sourceCalls).toEqual([{ fromBlock: 300, toBlock: 300 }]);
@@ -11761,6 +16478,72 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      rpcUrlRedacted: "<redacted-rpc-url>",
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
+  });
+
+  it("blocks Phase 21 title chain rebuild empty diffs before opening Postgres and hashes the report", async () => {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    let poolCreates = 0;
+    let sourceReads = 0;
+
+    const report = await runPhase21TitleRebuildFromChainCli(
+      [
+        "--rpc-url",
+        "https://example.invalid/rpc-secret",
+        "--database-url",
+        "postgresql://user:password@localhost/frontier",
+        "--title-registry",
+        "0x" + "4".repeat(40),
+        "--chain-id",
+        "84532",
+        "--from-block",
+        "300",
+        "--to-block",
+        "300",
+        "--pretty",
+      ],
+      {
+        writeText: async (_path, text) => {
+          stdout.push(text);
+        },
+        createPool: () => {
+          poolCreates++;
+          throw new Error("should not open pool for empty diff");
+        },
+        createSource: () => ({
+          readEvents: async () => {
+            sourceReads++;
+            return [];
+          },
+        }),
+        createTitleReader: () => ({
+          readTitle: async () => {
+            throw new Error("should not read title state for empty event set");
+          },
+        }),
+        stdout: (text) => stdout.push(text),
+        stderr: (text) => stderr.push(text),
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toEqual(["title_rebuild_diff_empty"]);
+    expect(report.eventsIngested).toBe(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitleRebuildReportHash(report));
+    expect(computePhase21TitleRebuildReportHash({ ...report, blockers: [] })).not.toBe(report.reportHash);
+    expect(poolCreates).toBe(0);
+    expect(sourceReads).toBe(1);
+    expect(stderr.join("")).toContain("Phase 21 title rebuild blocked");
+    expect(stdout.join("")).not.toContain("password");
+    expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("blocks Phase 21 title chain rebuild before RPC reads or database transactions when config is incomplete", async () => {
@@ -11809,11 +16592,17 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["block_range_invalid", "database_url_missing"]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitleRebuildReportHash(report));
+    expect(computePhase21TitleRebuildReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(sourceCreates).toBe(0);
     expect(readerCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 21 title rebuild blocked");
     expect(stdout.join("")).not.toContain("rpc-secret");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("persists Phase 21 title diffs through the title persist CLI without canonical authority", async () => {
@@ -11861,6 +16650,11 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.databaseUrlRedacted).toBe("<redacted-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitlePersistReportHash(report));
+    expect(computePhase21TitlePersistReportHash({ ...report, titleCount: report.titleCount + 1 })).not.toBe(
+      report.reportHash,
+    );
     expect(report.warnings).toContain("title_persistence_is_rebuildable_indexer_mirror_not_chain_finality");
     expect(report.warnings).toContain("title_indexer_is_rebuildable_not_canonical");
     expect(poolCreates).toBe(1);
@@ -11875,6 +16669,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(stderr).toEqual([]);
     expect(stdout.join("")).toContain("<redacted-database-url>");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join(""))).toMatchObject({
+      reportHash: report.reportHash,
+      databaseUrlRedacted: "<redacted-database-url>",
+    });
   });
 
   it("blocks Phase 21 title persist before database transactions when diff authority or config is invalid", async () => {
@@ -11913,9 +16711,15 @@ describe("Phase scaffold authority boundaries", () => {
       "title_diff_empty",
     ]);
     expect(report.databaseUrlRedacted).toBe("<missing-database-url>");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21TitlePersistReportHash(report));
+    expect(computePhase21TitlePersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+      report.reportHash,
+    );
     expect(poolCreates).toBe(0);
     expect(stderr.join("")).toContain("Phase 21 title persistence blocked");
     expect(stdout.join("")).not.toContain("password");
+    expect(JSON.parse(stdout.join("")).reportHash).toBe(report.reportHash);
   });
 
   it("serves Phase 21 title mirror reads without canonical authority", () => {
@@ -12023,7 +16827,31 @@ describe("Phase scaffold authority boundaries", () => {
     expect(decision.checks).toContain("economy_blocklist_clear");
     expect(decision.checks).toContain("final_balance_root_bound_to_contract_input");
     expect(decision.checks).toContain("indexed_session_uniqueness_checked");
+    expect(decision.checks).toContain("settlement_package_hash_verified");
+    expect(settlementPackage.exports.settlementPackageHash).toBe(computePhase21OnChainSettlementPackageHash(settlementPackage));
     expect(decision.validatorAttestationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  });
+
+  it("rejects shape-valid forged Phase 21 settlement package hashes before broadcast", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const tamperedPackage: Phase21OnChainSettlementPackage = {
+      ...settlementPackage,
+      exports: {
+        ...settlementPackage.exports,
+        settlementPackageHash: "sha256:" + "0".repeat(64),
+      },
+    };
+    const decision = evaluatePhase21SettlementValidatorService({
+      settlementPackage: tamperedPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+    });
+
+    expect(decision.status).toBe("rejected");
+    expect(decision.broadcastAllowed).toBe(false);
+    expect(decision.blockers).toContain("settlement_package_hash_mismatch");
+    expect(decision.checks).not.toContain("settlement_package_hash_verified");
+    expect(decision.settlementPackageHash).toBe("sha256:" + "0".repeat(64));
   });
 
   it("rejects duplicate or blocked Phase 21 settlements before broadcast", () => {
@@ -12102,6 +16930,63 @@ describe("Phase scaffold authority boundaries", () => {
     );
   });
 
+  it("uses Phase 15 replay operator review queues during Phase 21 settlement validation", () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const cleanReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean");
+    const quarantineReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "quarantine");
+    const rejectReview = buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "reject");
+
+    const cleanDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: cleanReview,
+    });
+    expect(cleanDecision.status).toBe("approved_for_broadcast");
+    expect(cleanDecision.checks).toContain("phase15_replay_operator_review_checked");
+    expect(cleanDecision.checks).toContain("phase15_replay_operator_review_session_bound");
+    expect(cleanDecision.riskFlags).not.toContain(`replay_operator_quarantine:${settlementPackage.settlementInput.sessionId}`);
+
+    const quarantineDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: quarantineReview,
+    });
+    expect(quarantineDecision.status).toBe("quarantine_for_review");
+    expect(quarantineDecision.broadcastAllowed).toBe(false);
+    expect(quarantineDecision.riskFlags).toContain(`replay_operator_quarantine:${settlementPackage.settlementInput.sessionId}`);
+    expect(quarantineDecision.riskFlags).toContain("replay_operator:reward_quarantine_required");
+
+    const rejectDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: rejectReview,
+    });
+    expect(rejectDecision.status).toBe("rejected");
+    expect(rejectDecision.broadcastAllowed).toBe(false);
+    expect(rejectDecision.blockers).toContain(
+      `replay_operator_rejects_settlement:${settlementPackage.settlementInput.sessionId}`,
+    );
+
+    const malformedReview = {
+      ...cleanReview,
+      blockers: undefined,
+      queueItems: undefined,
+    } as unknown as typeof cleanReview;
+    const malformedDecision = evaluatePhase21SettlementValidatorService({
+      settlementPackage,
+      policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+      indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      replayOperatorReview: malformedReview,
+    });
+    expect(malformedDecision.status).toBe("rejected");
+    expect(malformedDecision.blockers).toContain("replay_operator_review_blockers_invalid");
+    expect(malformedDecision.blockers).toContain("replay_operator_review_queue_items_invalid");
+    expect(malformedDecision.riskFlags).toContain("replay_operator_review_session_not_proven");
+  });
+
   it("runs Phase 21 settlement validator as an operator CLI artifact writer", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-validator-"));
     try {
@@ -12110,11 +16995,13 @@ describe("Phase scaffold authority boundaries", () => {
       const policyPath = join(tempDir, "validator-policy.json");
       const diffPath = join(tempDir, "settlement-indexer-diff.json");
       const riskPath = join(tempDir, "risk-policy-decision.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
       const decisionPath = join(tempDir, "validator-decision.json");
       await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
       await writeFile(diffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
       await writeFile(riskPath, JSON.stringify(buildCleanPhase15RiskPolicyDecision(settlementPackage)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean")), "utf8");
 
       const stdout: string[] = [];
       const stderr: string[] = [];
@@ -12128,6 +17015,8 @@ describe("Phase scaffold authority boundaries", () => {
           diffPath,
           "--risk-policy-decision",
           riskPath,
+          "--replay-operator-review",
+          reviewPath,
           "--out",
           decisionPath,
           "--pretty",
@@ -12153,6 +17042,8 @@ describe("Phase scaffold authority boundaries", () => {
       });
       expect(persistedDecision.checks).toContain("phase15_risk_policy_decision_checked");
       expect(persistedDecision.checks).toContain("phase15_risk_policy_session_bound");
+      expect(persistedDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(persistedDecision.checks).toContain("phase15_replay_operator_review_session_bound");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -12370,6 +17261,58 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks Phase 21 settlement broadcast when the validator decision hash is tampered", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-broadcast-tampered-decision-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const decision = evaluatePhase21SettlementValidatorService({
+        settlementPackage,
+        policy: buildReadyPhase21SettlementValidatorPolicy(settlementPackage),
+        indexedSettlementDiff: buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId),
+      });
+      const tamperedDecision = {
+        ...decision,
+        warnings: [...decision.warnings, "tampered_prebroadcast_warning"],
+      };
+      const packagePath = join(tempDir, "settlement-package.json");
+      const decisionPath = join(tempDir, "validator-decision.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(decisionPath, JSON.stringify(tamperedDecision), "utf8");
+      let executed = false;
+
+      const receipt = await runPhase21SettlementBroadcastCli(
+        [
+          "--package",
+          packagePath,
+          "--decision",
+          decisionPath,
+          "--mode",
+          "dry-run",
+          "--rpc-url",
+          "https://base-sepolia.example.invalid",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(receipt.status).toBe("blocked");
+      expect(receipt.blockers).toContain("validator_decision_attestation_hash_mismatch");
+      expect(computePhase21SettlementValidatorDecisionHash(tamperedDecision)).not.toBe(decision.validatorAttestationHash);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks Phase 21 settlement Base Sepolia broadcast unless validator approval and secrets are present", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-broadcast-blocked-"));
     try {
@@ -12427,26 +17370,10 @@ describe("Phase scaffold authority boundaries", () => {
       const reasonHash = settlementPackage.balanceDeltas[0].reasonHash;
       const broadcastReceiptPath = join(tempDir, "broadcast-receipt.json");
       const confirmationPath = join(tempDir, "confirmation.json");
+      const broadcastReceipt = buildPhase21SubmittedBroadcastReceipt(settlementPackage, transactionHash);
       await writeFile(
         broadcastReceiptPath,
-        JSON.stringify({
-          schemaVersion: "phase21.settlement_broadcast_receipt.v1",
-          authority: "settlement_registry_transaction_execution",
-          canonicalAuthority: false,
-          mode: "base-sepolia",
-          chainId: settlementPackage.chainId,
-          settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
-          settlementPackageHash: settlementPackage.exports.settlementPackageHash,
-          validatorDecisionHash: "sha256:" + "1".repeat(64),
-          method: "recordSettlement",
-          command: "cast",
-          commandArgsRedacted: [],
-          executed: true,
-          status: "submitted",
-          stdout: `transactionHash ${transactionHash}`,
-          stderr: "",
-          blockers: [],
-        }),
+        JSON.stringify(broadcastReceipt),
         "utf8",
       );
       const execCalls: Array<{ command: string; args: readonly string[] }> = [];
@@ -12546,6 +17473,46 @@ describe("Phase scaffold authority boundaries", () => {
     }
   });
 
+  it("blocks Phase 21 settlement confirmation for tampered broadcast receipts before RPC", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-confirm-tampered-receipt-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const transactionHash = "0x" + "f".repeat(64);
+      const broadcastReceiptPath = join(tempDir, "broadcast-receipt.json");
+      const receipt = buildPhase21SubmittedBroadcastReceipt(settlementPackage, transactionHash);
+      await writeFile(
+        broadcastReceiptPath,
+        JSON.stringify({
+          ...receipt,
+          status: "blocked",
+          blockers: ["operator_tampered_receipt"],
+        }),
+        "utf8",
+      );
+      let executed = false;
+
+      const confirmation = await runPhase21SettlementConfirmCli(["--broadcast-receipt", broadcastReceiptPath, "--rpc-url", "https://base-sepolia.example.invalid"], {
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        exec: async () => {
+          executed = true;
+          return { stdout: "{}", stderr: "" };
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+
+      expect(executed).toBe(false);
+      expect(confirmation.blockers).toContain("broadcast_receipt_hash_mismatch");
+      expect(confirmation.blockers).toContain("broadcast_receipt_not_submitted:blocked");
+      expect(confirmation.blockers).toContain("broadcast_receipt_blocked:operator_tampered_receipt");
+      expect(confirmation.receiptStatus).toBe("unknown");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("executes Phase 21 settlement orchestration with delayed Base Sepolia confirmation polling", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-execute-"));
     try {
@@ -12558,11 +17525,13 @@ describe("Phase scaffold authority boundaries", () => {
       const packagePath = join(tempDir, "settlement-package.json");
       const policyPath = join(tempDir, "validator-policy.json");
       const indexerDiffPath = join(tempDir, "indexer-diff.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
       const reportPath = join(tempDir, "execute-report.json");
       const privateKey = "0xabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabca";
       await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
       await writeFile(indexerDiffPath, JSON.stringify(buildEmptyPhase21SettlementIndexerDiff(settlementPackage.chainId)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "clean")), "utf8");
       const execCalls: Array<{ command: string; args: readonly string[] }> = [];
       const sleeps: number[] = [];
 
@@ -12574,6 +17543,8 @@ describe("Phase scaffold authority boundaries", () => {
           policyPath,
           "--indexer-diff",
           indexerDiffPath,
+          "--replay-operator-review",
+          reviewPath,
           "--mode",
           "base-sepolia",
           "--rpc-url",
@@ -12650,13 +17621,79 @@ describe("Phase scaffold authority boundaries", () => {
         confirmationAttempts: 2,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
+      expect(persisted.reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21SettlementExecuteReportHash({
+          ...report,
+          warnings: [...report.warnings, "tampered_settlement_execute_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.broadcastReceipt?.commandArgsRedacted).toContain("<redacted-private-key>");
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_session_bound");
       expect(report.confirmation?.decodedLogCount).toBe(2);
       expect(report.confirmation?.indexerDiff.changedSettlements[0].settlementId).toBe(settlementId);
       expect(report.warnings).toContain("database_url_missing_persistence_skipped");
       expect(sleeps).toEqual([1]);
       expect(execCalls.map((call) => call.args[0])).toEqual(["send", "receipt", "receipt"]);
       expect(JSON.stringify(persisted)).not.toContain(privateKey);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 21 settlement orchestration before broadcast when replay operator review rejects settlement", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-settlement-execute-review-blocked-"));
+    try {
+      const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+      const packagePath = join(tempDir, "settlement-package.json");
+      const policyPath = join(tempDir, "validator-policy.json");
+      const reviewPath = join(tempDir, "replay-operator-review.json");
+      await writeFile(packagePath, JSON.stringify(settlementPackage), "utf8");
+      await writeFile(policyPath, JSON.stringify(buildReadyPhase21SettlementValidatorPolicy(settlementPackage)), "utf8");
+      await writeFile(reviewPath, JSON.stringify(buildPhase15ReplayOperatorReviewForSettlement(settlementPackage, "reject")), "utf8");
+      let executed = false;
+
+      const report = await runPhase21SettlementExecuteCli(
+        [
+          "--package",
+          packagePath,
+          "--policy",
+          policyPath,
+          "--replay-operator-review",
+          reviewPath,
+          "--mode",
+          "base-sepolia",
+          "--confirmation-delay-ms",
+          "0",
+        ],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          exec: async () => {
+            executed = true;
+            return { stdout: "", stderr: "" };
+          },
+          createPool: () => {
+            throw new Error("persistence should not run");
+          },
+          sleep: async () => undefined,
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: {},
+        },
+      );
+
+      expect(executed).toBe(false);
+      expect(report.status).toBe("validation_blocked");
+      expect(report.blockers).toContain(`replay_operator_rejects_settlement:${settlementPackage.settlementInput.sessionId}`);
+      expect(report.validatorDecision.checks).toContain("phase15_replay_operator_review_checked");
+      expect(report.broadcastReceipt).toBeUndefined();
+      expect(report.confirmationAttempts).toBe(0);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -12703,6 +17740,14 @@ describe("Phase scaffold authority boundaries", () => {
       expect(report.blockers).toContain("validator_not_approved");
       expect(report.broadcastReceipt).toBeUndefined();
       expect(report.confirmationAttempts).toBe(0);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementExecuteReportHash(report));
+      expect(
+        computePhase21SettlementExecuteReportHash({
+          ...report,
+          blockers: [],
+        }),
+      ).not.toBe(report.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -12740,6 +17785,10 @@ describe("Phase scaffold authority boundaries", () => {
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_proposals");
     expect(migrationSql).toContain("CREATE TABLE IF NOT EXISTS phase13_governance_votes");
     expect(migrationSql).toContain("non_canonical_governance_indexer_mirror");
+    expect(migrationSql).toContain("consensus_eligible_voter_root_hash");
+    expect(migrationSql).toContain("activation_indexer_client_sync_hash");
+    expect(migrationSql).toContain("ProposalConsensusVoterEvidenceRecorded");
+    expect(migrationSql).toContain("ProposalActivationReadinessRecorded");
     expect(migrationSql).toContain("phase13_governance_proposals_status_idx");
     expect(migrationSql).toContain("phase13_governance_votes_proposal_idx");
   });
@@ -12808,6 +17857,9 @@ describe("Phase scaffold authority boundaries", () => {
         voteCount: 1,
       },
     });
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(result));
+    expect(result.readiness.reportHash).toBe(computePhase21SettlementDatabaseReadinessReportHash(result.readiness));
     expect(result.readiness.checks).toContain("phase21_settlement_postgres_migration_contract_passed");
     expect(result.checks).toContain("phase21_settlement_postgres_migration_dry_run_executed");
     expect(result.checks).toContain("phase21_settlement_probe_write_dry_run_executed");
@@ -12857,7 +17909,9 @@ describe("Phase scaffold authority boundaries", () => {
     const result = await dryRun.run();
 
     expect(readiness.status).toBe("blocked");
+    expect(readiness.reportHash).toBe(computePhase21SettlementDatabaseReadinessReportHash(readiness));
     expect(result.status).toBe("blocked");
+    expect(result.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(result));
     expect(result.statementLabels).toEqual([]);
     expect(result.blockers).toEqual([
       "production_database_url_not_configured",
@@ -12887,6 +17941,16 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       blockers: [],
     });
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
+    expect(report.phase08.reportHash).toBe(computePhase08PostgresDatabaseDryRunResultHash(report.phase08));
+    expect(report.phase21.reportHash).toBe(computePhase21SettlementPostgresDatabaseDryRunResultHash(report.phase21));
+    expect(
+      computePhase21IndexerDatabaseDryRunReportHash({
+        ...report,
+        statementLabels: [...report.statementLabels, "tampered_statement"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.phase08.status).toBe("passed");
     expect(report.phase21.status).toBe("passed");
     expect(report.checks).toEqual([
@@ -12939,6 +18003,7 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
     expect(report.checks).toEqual([]);
     expect(report.blockers).toEqual([
       "phase08:database_backups_not_configured",
@@ -12978,8 +18043,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(outputPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21IndexerDatabaseDryRunReportHash(report));
       expect(closeCount).toBe(1);
       expect(persisted).toContain("phase21.indexer_database_dry_run.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("postgres://<redacted>@db.example/frontier");
       expect(persisted).not.toContain("env-secret");
     } finally {
@@ -13099,6 +18166,12 @@ describe("Phase scaffold authority boundaries", () => {
           "upsert_phase21_economy_balance",
         ],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPersistReportHash(report));
+      expect(
+        computePhase21SettlementPersistReportHash({ ...report, settlementCount: report.settlementCount + 1 }),
+      ).not.toBe(report.reportHash);
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(pool.client.queries.map((query) => query.text)).toEqual([
         "BEGIN",
         expect.stringContaining("phase21_settlement_indexer_metadata"),
@@ -13178,7 +18251,14 @@ describe("Phase scaffold authority boundaries", () => {
         "confirmation_receipt_not_success:failed",
         "database_url_missing",
       ]);
-      expect(await readFile(reportPath, "utf8")).toContain("<missing-database-url>");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SettlementPersistReportHash(report));
+      expect(computePhase21SettlementPersistReportHash({ ...report, blockers: ["database_url_missing"] })).not.toBe(
+        report.reportHash,
+      );
+      const persisted = await readFile(reportPath, "utf8");
+      expect(persisted).toContain("<missing-database-url>");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13195,6 +18275,872 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(result.accepted).toBe(false);
     expect(result.errors.some((error) => error.includes("private_key"))).toBe(true);
+  });
+
+  it("accepts Phase 18 telemetry payload self-hashes and rejects tampered hashes", () => {
+    const telemetry: Phase18TelemetryReport = {
+      schema_version: "phase18_20260521",
+      classification: "ENGINE_CRASH",
+      severity: "error",
+      message: "Renderer crashed after zone transition.",
+      context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+    };
+    const reportHash = computePhase18TelemetryReportHash(telemetry);
+
+    expect(reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(acceptTelemetryReport({ ...telemetry, reportHash })).toEqual({ accepted: true, errors: [] });
+    expect(acceptTelemetryReport({ ...telemetry, severity: "fatal", reportHash })).toEqual({
+      accepted: false,
+      errors: ["telemetry_report_hash_mismatch"],
+    });
+  });
+
+  it("persists Phase 18 telemetry ingest store reports into a bounded local JSONL file", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-store-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetryA: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+      };
+      const telemetryB: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Replay drift after reconnect with redacted diagnostics.",
+        context: { on_chain: false, build_channel: "dev", app_version: "0.0.0-phase21" },
+      };
+      const reports = [
+        { ...telemetryA, reportHash: computePhase18TelemetryReportHash(telemetryA) },
+        { ...telemetryB, reportHash: computePhase18TelemetryReportHash(telemetryB) },
+      ];
+
+      const report = await persistPhase18TelemetryIngestReports({
+        reports,
+        storePath,
+        receivedAtUnix: 1_780_000_000,
+        maxRecords: 10,
+        maxBytes: 20_000,
+      });
+      const persisted = await readFile(storePath, "utf8");
+      const records = persisted
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line));
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_ingest_store_report.v1",
+        authority: "non_canonical_local_telemetry_ingest_store",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "persisted",
+        inputReportCount: 2,
+        acceptedReportCount: 2,
+        rejectedReportCount: 0,
+        appendedRecordCount: 2,
+        prunedRecordCount: 0,
+        retainedRecordCount: 2,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(report.ingestStoreHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_ingest_reports_accepted_by_privacy_gate",
+          "telemetry_ingest_store_bounded_storage_enforced",
+          "telemetry_ingest_store_record_hashes_bound",
+          "telemetry_ingest_store_written",
+        ]),
+      );
+      expect(records).toHaveLength(2);
+      expect(records[0].ingestRecordHash).toBe(computePhase18TelemetryIngestStoreRecordHash(records[0]));
+      expect(persisted).not.toContain("private_key");
+      expect(persisted).not.toContain("auth token");
+      expect(persisted).not.toContain("bearer ");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks Phase 18 telemetry ingest store writes for unsafe or tampered reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-blocked-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const safeTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false, build_channel: "dev" },
+      };
+      const blocked = await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...safeTelemetry, severity: "fatal", reportHash: computePhase18TelemetryReportHash(safeTelemetry) },
+          {
+            schema_version: "phase18_20260521",
+            classification: "ENGINE_CRASH",
+            severity: "fatal",
+            message: "unsafe auth token included",
+            context: { on_chain: false },
+          },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_000_001,
+      });
+
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.appendedRecordCount).toBe(0);
+      expect(blocked.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(blocked));
+      expect(blocked.blockers).toEqual(
+        expect.arrayContaining([
+          "telemetry_ingest_report_rejected:telemetry_report_hash_mismatch",
+          "telemetry_ingest_report_rejected:sensitive marker detected: auth token",
+        ]),
+      );
+      await expect(stat(storePath)).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("prunes Phase 18 telemetry ingest store records to deterministic local bounds", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-bounds-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      for (const index of [1, 2, 3]) {
+        const telemetry: Phase18TelemetryReport = {
+          schema_version: "phase18_20260521",
+          classification: `ENGINE_CRASH_${index}`,
+          severity: "warning",
+          message: `Bounded local store report ${index}.`,
+          context: { on_chain: false, index },
+        };
+        await persistPhase18TelemetryIngestReports({
+          reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+          storePath,
+          receivedAtUnix: 1_780_000_000 + index,
+          maxRecords: 2,
+          maxBytes: 20_000,
+        });
+      }
+
+      const persisted = await readFile(storePath, "utf8");
+      const records = persisted
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line));
+
+      expect(records).toHaveLength(2);
+      expect(records.map((record) => record.classification)).toEqual(["ENGINE_CRASH_2", "ENGINE_CRASH_3"]);
+      expect(records.every((record) => record.ingestRecordHash === computePhase18TelemetryIngestStoreRecordHash(record))).toBe(
+        true,
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the Phase 18 telemetry ingest store CLI with env store fallback and redacted reports", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-cli-"));
+    try {
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Replay drift after reconnect with redacted diagnostics.",
+        context: { on_chain: false, build_channel: "dev" },
+      };
+      const reportPath = join(tempDir, "telemetry.json");
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const outPath = join(tempDir, "ingest-report.json");
+      await writeFile(reportPath, JSON.stringify({ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }), "utf8");
+
+      const report = await runPhase18TelemetryIngestStoreCli(
+        ["--report", reportPath, "--out", outPath, "--pretty", "--max-records", "5"],
+        {
+          readText: (path) => readFile(path, "utf8"),
+          writeText: (path, text) => writeFile(path, text, "utf8"),
+          stdout: () => undefined,
+          stderr: () => undefined,
+          env: { PHASE18_TELEMETRY_STORE_PATH: storePath },
+        },
+      );
+      const renderedReport = await readFile(outPath, "utf8");
+      const renderedStore = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("persisted");
+      expect(report.storePath).toBe(storePath);
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(renderedReport).toContain("phase18.telemetry_ingest_store_report.v1");
+      expect(renderedReport).toContain("reportHash");
+      expect(renderedReport).toContain("deployed_telemetry_store");
+      expect(renderedStore).toContain("LOCAL_TELEMETRY_INGEST_STORE_RECORD_NOT_PRODUCTION_STORAGE");
+      expect(renderedReport).not.toContain("private_key");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails the Phase 18 telemetry ingest store CLI before opening storage when store path is missing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-ingest-missing-store-"));
+    try {
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Renderer crashed after zone transition.",
+        context: { on_chain: false },
+      };
+      const reportPath = join(tempDir, "telemetry.json");
+      await writeFile(reportPath, JSON.stringify({ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }), "utf8");
+      let readCount = 0;
+
+      const report = await runPhase18TelemetryIngestStoreCli(["--report", reportPath], {
+        readText: async (path) => {
+          readCount += 1;
+          return readFile(path, "utf8");
+        },
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+
+      expect(report.status).toBe("failed");
+      expect(report.blockers).toContain("telemetry_ingest_store_failed:telemetry_ingest_store_path_missing");
+      expect(report.reportHash).toBe(computePhase18TelemetryIngestStoreReportHash(report));
+      expect(readCount).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("exports Phase 18 telemetry store privacy records without mutating local JSONL storage", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-privacy-export-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const request = buildTelemetryStorePrivacyRequest("privacy-store-export-1", "export", "userhash:store-subject");
+      const subjectTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Reconnect drift with redacted diagnostics.",
+        context: {
+          on_chain: false,
+          report_id: "store-report-a",
+          submitter_hash: "userhash:store-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+          chain_network: "base-sepolia",
+          last_zone_id: "zone-origin-preview",
+          top_failing_module: "phase15_transport",
+        },
+      };
+      const otherTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Other user's local diagnostic.",
+        context: { on_chain: false, report_id: "store-report-b", submitter_hash: "userhash:other-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...subjectTelemetry, reportHash: computePhase18TelemetryReportHash(subjectTelemetry) },
+          { ...otherTelemetry, reportHash: computePhase18TelemetryReportHash(otherTelemetry) },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const before = await readFile(storePath, "utf8");
+
+      const report = await applyPhase18TelemetryStorePrivacyOperation({
+        request,
+        storePath,
+        readText: (path) => readFile(path, "utf8"),
+        writeText: (path, text) => writeFile(path, text, "utf8"),
+      });
+      const after = await readFile(storePath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_privacy_operation.v1",
+        authority: "non_canonical_local_telemetry_store_privacy_operation",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_operation_applied",
+        requestId: "privacy-store-export-1",
+        requestType: "export",
+        matchedRecordCount: 1,
+        exportedEntryCount: 1,
+        deletionTombstoneCount: 0,
+        storeRecordCountBefore: 2,
+        storeRecordCountAfter: 2,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+      expect(report.operationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_privacy_records_loaded",
+          "telemetry_store_privacy_record_hashes_verified",
+          "telemetry_store_privacy_records_accepted_by_privacy_gate",
+          "telemetry_store_privacy_subject_records_matched",
+          "telemetry_store_privacy_export_entries_built",
+          "telemetry_store_privacy_local_store_retained_for_export",
+        ]),
+      );
+      expect(report.exportedEntries[0]).toMatchObject({
+        reportId: "store-report-a",
+        messageRedacted: "[REDACTED_MESSAGE_BODY]",
+      });
+      expect(JSON.stringify(report.exportedEntries)).not.toContain("Reconnect drift");
+      expect(after).toBe(before);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("applies Phase 18 telemetry store privacy deletion as a local JSONL mutation with tombstones", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-privacy-delete-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const request = buildTelemetryStorePrivacyRequest("privacy-store-delete-1", "deletion", "userhash:delete-subject");
+      const deleteTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Delete subject diagnostic.",
+        context: { on_chain: false, report_id: "delete-report-a", submitter_hash: "userhash:delete-subject" },
+      };
+      const retainedTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Retained subject diagnostic.",
+        context: { on_chain: false, report_id: "retain-report-b", submitter_hash: "userhash:retained-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...deleteTelemetry, reportHash: computePhase18TelemetryReportHash(deleteTelemetry) },
+          { ...retainedTelemetry, reportHash: computePhase18TelemetryReportHash(retainedTelemetry) },
+        ],
+        storePath,
+        receivedAtUnix: 1_780_100_100,
+      });
+
+      const report = await applyPhase18TelemetryStorePrivacyOperation({ request, storePath });
+      const retainedStore = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("local_operation_applied");
+      expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+      expect(report.matchedRecordCount).toBe(1);
+      expect(report.deletionTombstoneCount).toBe(1);
+      expect(report.storeRecordCountAfter).toBe(1);
+      expect(report.storeHashAfter).not.toBe(report.storeHashBefore);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_privacy_deletion_tombstones_built",
+          "telemetry_store_privacy_local_store_mutated_for_deletion",
+        ]),
+      );
+      expect(report.deletionTombstones[0]).toMatchObject({
+        reportId: "delete-report-a",
+        subjectHash: "userhash:delete-subject",
+        reason: "user_privacy_request",
+      });
+      expect(retainedStore).not.toContain("delete-report-a");
+      expect(retainedStore).toContain("retain-report-b");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store privacy operation before request reads when store path is missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStorePrivacyOperationCli(["--request", "missing-request.json"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain(
+      "telemetry_store_privacy_operation_failed:telemetry_store_privacy_operation_store_path_missing",
+    );
+    expect(report.reportHash).toBe(computePhase18TelemetryStorePrivacyOperationReportHash(report));
+    expect(readCount).toBe(0);
+  });
+
+  it("applies Phase 18 telemetry store retention as a local JSONL mutation with tombstones", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-retention-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const generatedAtUnix = 1_780_200_000;
+      const oldTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Old retained-only summary diagnostic.",
+        context: { on_chain: false, report_id: "retention-old-a", submitter_hash: "userhash:old-subject" },
+      };
+      const recentTelemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Recent diagnostic remains raw.",
+        context: { on_chain: false, report_id: "retention-recent-b", submitter_hash: "userhash:recent-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...oldTelemetry, reportHash: computePhase18TelemetryReportHash(oldTelemetry) }],
+        storePath,
+        receivedAtUnix: 1_777_000_000,
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...recentTelemetry, reportHash: computePhase18TelemetryReportHash(recentTelemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await applyPhase18TelemetryStoreRetentionOperation({ storePath, generatedAtUnix });
+      const retainedStore = await readFile(storePath, "utf8");
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_retention_operation.v1",
+        authority: "non_canonical_local_telemetry_store_retention_operation",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_retention_applied",
+        storeRecordCountBefore: 2,
+        storeRecordCountAfter: 1,
+        rawPurgeCandidateCount: 1,
+        rawTombstoneCount: 1,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+      expect(report.retentionOperationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.storeHashAfter).not.toBe(report.storeHashBefore);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_retention_records_loaded",
+          "telemetry_store_retention_record_hashes_verified",
+          "telemetry_store_retention_records_accepted_by_privacy_gate",
+          "telemetry_store_retention_raw_purge_candidates_built",
+          "telemetry_store_retention_tombstones_built",
+          "telemetry_store_retention_local_store_mutated",
+        ]),
+      );
+      expect(report.retentionTombstones[0]).toMatchObject({
+        targetKind: "raw_report",
+        reportId: "retention-old-a",
+        reason: "retention_policy_raw_report_expired",
+      });
+      expect(retainedStore).not.toContain("retention-old-a");
+      expect(retainedStore).toContain("retention-recent-b");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps Phase 18 telemetry store retention deterministic when no raw records are expired", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-retention-clean-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Fresh diagnostic remains raw.",
+        context: { on_chain: false, report_id: "retention-fresh-a", submitter_hash: "userhash:fresh-subject" },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const before = await readFile(storePath, "utf8");
+
+      const report = await applyPhase18TelemetryStoreRetentionOperation({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+      });
+      const after = await readFile(storePath, "utf8");
+
+      expect(report.status).toBe("local_retention_applied");
+      expect(report.rawPurgeCandidateCount).toBe(0);
+      expect(report.rawTombstoneCount).toBe(0);
+      expect(report.storeRecordCountAfter).toBe(1);
+      expect(report.storeHashAfter).toBe(report.storeHashBefore);
+      expect(report.checks).toContain("telemetry_store_retention_no_expired_records");
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+      expect(after).toBe(before);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store retention before reads when required operator inputs are missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStoreRetentionOperationCli(["--generated-at", "1780200000"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("telemetry_store_retention_failed:telemetry_store_retention_store_path_missing");
+    expect(report.reportHash).toBe(computePhase18TelemetryStoreRetentionOperationReportHash(report));
+    expect(readCount).toBe(0);
+  });
+
+  it("builds a Phase 18 telemetry store admin dashboard from local JSONL records", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-admin-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Local admin dashboard diagnostic remains hidden.",
+        context: {
+          on_chain: false,
+          report_id: "store-admin-report-a",
+          submitter_hash: "userhash:admin-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+          canon_manifest_hash: "sha256:" + "a".repeat(64),
+          gui_manifest_hash: "sha256:" + "b".repeat(64),
+          normalized_stack: "network/session/replay",
+        },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const symbolBase: Phase18TelemetrySymbolArtifact = {
+        appVersion: "0.0.0-phase21",
+        platform: "windows-dev",
+        uploaded: true,
+        artifactHash: "sha256:" + "0".repeat(64),
+      };
+      const sourceMapHash = computePhase18TelemetrySymbolSourceMapHash(symbolBase);
+      const symbolWithSource = { ...symbolBase, sourceMapHash };
+      const symbolArtifacts: Phase18TelemetrySymbolArtifact[] = [
+        { ...symbolWithSource, artifactHash: computePhase18TelemetrySymbolArtifactHash(symbolWithSource) },
+      ];
+
+      const report = await buildPhase18TelemetryStoreAdminDashboardReport({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+        symbolArtifacts,
+        privacyRequests: [
+          {
+            requestId: "privacy-store-admin-export-1",
+            requestType: "export",
+            subjectHash: "userhash:admin-subject",
+            status: "ready_for_processing",
+          },
+        ],
+      });
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_admin_dashboard_report.v1",
+        authority: "non_canonical_local_telemetry_store_admin_dashboard_report",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "ready_for_local_admin_review",
+        storeRecordCount: 1,
+        acceptedRecordCount: 1,
+        groupedCrashCount: 1,
+        visibleGroupCount: 1,
+        uploadedSymbolArtifactCount: 1,
+        privacyReadyCount: 1,
+        rawMessagesVisible: false,
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
+      expect(report.dashboardHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_admin_records_loaded",
+          "telemetry_store_admin_record_hashes_verified",
+          "telemetry_store_admin_records_accepted_by_privacy_gate",
+          "telemetry_store_admin_grouped_crashes_built",
+          "telemetry_store_admin_visible_groups_ready",
+          "telemetry_store_admin_raw_messages_suppressed",
+        ]),
+      );
+      expect(JSON.stringify(report.dashboardView)).not.toContain("Local admin dashboard diagnostic remains hidden.");
+      expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks unsafe Phase 18 telemetry store admin dashboard access and missing symbols", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-admin-blocked-"));
+    try {
+      const storePath = join(tempDir, "telemetry-store.jsonl");
+      const telemetry: Phase18TelemetryReport = {
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Blocked admin dashboard diagnostic.",
+        context: {
+          on_chain: false,
+          report_id: "store-admin-blocked-a",
+          submitter_hash: "userhash:blocked-admin-subject",
+          app_version: "0.0.0-phase21",
+          platform: "windows-dev",
+        },
+      };
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await buildPhase18TelemetryStoreAdminDashboardReport({
+        storePath,
+        generatedAtUnix: 1_780_200_000,
+        accessPolicy: {
+          viewerRole: "public",
+          allowedClassifications: ["ENGINE_CRASH"],
+          allowRawMessages: true,
+          allowAttachmentMetadata: false,
+          allowPrivacyRequestActions: false,
+        },
+      });
+
+      expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
+      expect(report.dashboardHash).toBeUndefined();
+      expect(report.blockers).toEqual(
+        expect.arrayContaining([
+          "admin_dashboard_public_role_forbidden",
+          "admin_dashboard_raw_messages_forbidden",
+          "admin_dashboard_symbol_artifact_missing:0.0.0-phase21",
+        ]),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Phase 18 telemetry store admin dashboard before reads when store config is missing", async () => {
+    let readCount = 0;
+    const report = await runPhase18TelemetryStoreAdminDashboardCli(["--generated-at", "1780200000"], {
+      readText: async () => {
+        readCount += 1;
+        return "{}";
+      },
+      stdout: () => undefined,
+      stderr: () => undefined,
+      env: {},
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("telemetry_store_admin_dashboard_failed:telemetry_store_admin_store_path_missing");
+    expect(report.reportHash).toBe(computePhase18TelemetryStoreAdminDashboardReportHash(report));
+    expect(readCount).toBe(0);
+  });
+
+  it("verifies a Phase 18 telemetry store restore drill from local JSONL backup to isolated restore path", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-restore-"));
+    try {
+      const backupStorePath = join(tempDir, "telemetry-backup.jsonl");
+      const restoreStorePath = join(tempDir, "restore", "telemetry-restored.jsonl");
+      const reportPath = join(tempDir, "restore-report.json");
+      const baseContext = {
+        app_version: "0.0.0-phase21",
+        engine_version: "4.6.3",
+        protocol_version: "phase21",
+        platform: "windows-dev",
+        build_channel: "dev",
+        chain_network: "base-sepolia",
+        world_checkpoint: "region:frontier-dev",
+        content_pack_status: "canon-dev",
+        on_chain: false,
+      };
+      const firstTelemetry = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "NETWORK_DESYNC",
+        severity: "critical",
+        message: "Restore drill network diagnostic with redacted context.",
+        context: { ...baseContext, report_id: "restore-store-report-a", submitter_hash: "userhash:restore-a" },
+      });
+      const secondTelemetry = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "error",
+        message: "Restore drill crash diagnostic with redacted context.",
+        context: { ...baseContext, report_id: "restore-store-report-b", submitter_hash: "userhash:restore-b" },
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [
+          { ...firstTelemetry, reportHash: computePhase18TelemetryReportHash(firstTelemetry) },
+          { ...secondTelemetry, reportHash: computePhase18TelemetryReportHash(secondTelemetry) },
+        ],
+        storePath: backupStorePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+
+      const report = await runPhase18TelemetryStoreRestoreDrill({
+        backupStorePath,
+        restoreStorePath,
+      });
+      const restoredText = await readFile(restoreStorePath, "utf8");
+      const restoredRecords = parsePhase18TelemetryIngestStoreRecords(restoredText);
+
+      expect(report).toMatchObject({
+        schemaVersion: "phase18.telemetry_store_restore_drill.v1",
+        authority: "non_canonical_local_telemetry_store_restore_drill",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        productionTelemetryAuthority: false,
+        status: "local_restore_verified",
+        backupRecordCount: 2,
+        restoredRecordCount: 2,
+        acceptedRecordCount: 2,
+        rejectedRecordCount: 0,
+        blockers: [],
+      });
+      expect(report.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(report));
+      expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.backupStoreHash).toBe(report.restoredStoreHash);
+      expect(report.backupReportHashes).toEqual(report.restoredReportHashes);
+      expect(report.checks).toEqual(
+        expect.arrayContaining([
+          "telemetry_store_restore_backup_loaded",
+          "telemetry_store_restore_backup_record_hashes_verified",
+          "telemetry_store_restore_backup_records_accepted_by_privacy_gate",
+          "telemetry_store_restore_context_manifest_hashes_verified",
+          "telemetry_store_restore_written_to_isolated_path",
+          "telemetry_store_restore_hash_matches_backup",
+        ]),
+      );
+      expect(report.warnings).toContain("telemetry_store_restore_drill_is_not_external_disaster_recovery_approval");
+      expect(report.externalEvidenceRequired).toContain("production_backup_artifact_and_restore_target");
+      expect(restoredRecords).toHaveLength(2);
+
+      const cliReport = await runPhase18TelemetryStoreRestoreDrillCli(["--out", reportPath, "--pretty"], {
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          PHASE18_TELEMETRY_BACKUP_STORE_PATH: backupStorePath,
+          PHASE18_TELEMETRY_RESTORE_STORE_PATH: join(tempDir, "restore-cli", "telemetry-restored.jsonl"),
+        },
+      });
+      const persisted = await readFile(reportPath, "utf8");
+      expect(cliReport.status).toBe("local_restore_verified");
+      expect(cliReport.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(cliReport));
+      expect(persisted).toContain("phase18.telemetry_store_restore_drill.v1");
+      expect(persisted).toContain("reportHash");
+      expect(persisted).toContain("telemetry_store_restore_hash_matches_backup");
+      expect(persisted).not.toContain("private_key");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks unsafe Phase 18 telemetry store restore drills before mutating an isolated restore path", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase18-telemetry-store-restore-blocked-"));
+    try {
+      const backupStorePath = join(tempDir, "telemetry-backup.jsonl");
+      const restoreStorePath = join(tempDir, "telemetry-restored.jsonl");
+      const telemetry: Phase18TelemetryReport = withPhase18ManifestHashes({
+        schema_version: "phase18_20260521",
+        classification: "ENGINE_CRASH",
+        severity: "warning",
+        message: "Restore blocked fixture diagnostic.",
+        context: {
+          app_version: "0.0.0-phase21",
+          engine_version: "4.6.3",
+          protocol_version: "phase21",
+          platform: "windows-dev",
+          build_channel: "dev",
+          chain_network: "base-sepolia",
+          world_checkpoint: "region:frontier-dev",
+          content_pack_status: "canon-dev",
+          on_chain: false,
+          report_id: "restore-blocked-report-a",
+        },
+      });
+      await persistPhase18TelemetryIngestReports({
+        reports: [{ ...telemetry, reportHash: computePhase18TelemetryReportHash(telemetry) }],
+        storePath: backupStorePath,
+        receivedAtUnix: 1_780_100_000,
+      });
+      const records = parsePhase18TelemetryIngestStoreRecords(await readFile(backupStorePath, "utf8"));
+      const contextDriftRecord = {
+        ...records[0],
+        report: {
+          ...records[0].report,
+          context: {
+            ...records[0].report.context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+      };
+      records[0] = {
+        ...contextDriftRecord,
+        ingestRecordHash: computePhase18TelemetryIngestStoreRecordHash(contextDriftRecord),
+      };
+      await writeFile(backupStorePath, renderPhase18TelemetryIngestStoreRecords(records), "utf8");
+
+      const blocked = await runPhase18TelemetryStoreRestoreDrill({ backupStorePath, restoreStorePath });
+
+      expect(blocked.status).toBe("blocked");
+      expect(blocked.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(blocked));
+      expect(blocked.restoreDrillHash).toBeUndefined();
+      expect(blocked.blockers).toContain(
+        "telemetry_store_restore_record_context_hash:restore-blocked-report-a:telemetry_context_canon_manifest_hash_mismatch",
+      );
+      await expect(readFile(restoreStorePath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+      expect(
+        computePhase18TelemetryStoreRestoreDrillReportHash({
+          ...blocked,
+          blockers: [...blocked.blockers, "telemetry_store_restore_extra_blocker"],
+        }),
+      ).not.toBe(blocked.reportHash);
+
+      let readCount = 0;
+      const samePath = await runPhase18TelemetryStoreRestoreDrill({
+        backupStorePath,
+        restoreStorePath: backupStorePath,
+        readText: async (path) => {
+          readCount += 1;
+          return readFile(path, "utf8");
+        },
+      });
+      expect(samePath.status).toBe("blocked");
+      expect(samePath.blockers).toContain("telemetry_store_restore_paths_must_be_distinct");
+      expect(readCount).toBe(0);
+
+      const failed = await runPhase18TelemetryStoreRestoreDrillCli(["--restore-store", restoreStorePath], {
+        readText: async () => {
+          throw new Error("restore should not read without backup path");
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      });
+      expect(failed.status).toBe("failed");
+      expect(failed.blockers).toContain("telemetry_store_restore_drill_failed:telemetry_store_restore_backup_path_missing");
+      expect(failed.reportHash).toBe(computePhase18TelemetryStoreRestoreDrillReportHash(failed));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("builds a Phase 18 telemetry privacy admin triage export from sanitized reports", () => {
@@ -13289,6 +19235,14 @@ describe("Phase scaffold authority boundaries", () => {
       contentPackId: "starter-pack",
       hasReproSteps: true,
     });
+    expect(result.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(result.reportHash).toBe(computePhase18TelemetryPrivacyTriageReportHash(result));
+    expect(result.reportHash).not.toBe(
+      computePhase18TelemetryPrivacyTriageReportHash({
+        ...result,
+        acceptedReportCount: result.acceptedReportCount + 1,
+      }),
+    );
     const serializedExport = JSON.stringify(result.developerTriageExport);
     expect(serializedExport).not.toContain("Open session");
     expect(serializedExport).not.toContain("REDACTED_PRIVATE_KEY");
@@ -13331,12 +19285,23 @@ describe("Phase scaffold authority boundaries", () => {
     expect(result.blockers).toContain("telemetry_reports_rejected_by_privacy_gate");
     expect(result.warnings).toContain("attachment_without_explicit_consent:unsafe-report");
     expect(result.developerTriageExport.entries).toEqual([]);
+    expect(result.reportHash).toBe(computePhase18TelemetryPrivacyTriageReportHash(result));
     const serializedExport = JSON.stringify(result.developerTriageExport).toLowerCase();
     expect(serializedExport).not.toContain("auth token");
     expect(serializedExport).not.toContain("bearer");
   });
 
   it("builds a Phase 18 telemetry privacy admin dashboard view with symbol and privacy queues", () => {
+    const symbolArtifact = {
+      appVersion: "0.0.0-phase21",
+      platform: "windows",
+      artifactHash: "",
+      sourceMapHash: "",
+      uploaded: true,
+    };
+    symbolArtifact.sourceMapHash = computePhase18TelemetrySymbolSourceMapHash(symbolArtifact);
+    symbolArtifact.artifactHash = computePhase18TelemetrySymbolArtifactHash(symbolArtifact);
+
     const view = buildPhase18TelemetryAdminDashboardView({
       groupedCrashes: [
         {
@@ -13366,15 +19331,7 @@ describe("Phase scaffold authority boundaries", () => {
         allowAttachmentMetadata: true,
         allowPrivacyRequestActions: true,
       },
-      symbolArtifacts: [
-        {
-          appVersion: "0.0.0-phase21",
-          platform: "windows",
-          artifactHash: "sha256:" + "1".repeat(64),
-          sourceMapHash: "sha256:" + "2".repeat(64),
-          uploaded: true,
-        },
-      ],
+      symbolArtifacts: [symbolArtifact],
       privacyRequests: [
         {
           requestId: "privacy-export-1",
@@ -13413,6 +19370,7 @@ describe("Phase scaffold authority boundaries", () => {
         ready: true,
         uploadedArtifactCount: 1,
         missingVersions: [],
+        invalidArtifacts: [],
       },
       privacyRequestQueue: {
         readyCount: 1,
@@ -13425,6 +19383,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(view.checks).toContain("admin_dashboard_access_logged");
     expect(view.checks).toContain("admin_dashboard_symbol_artifacts_ready");
     expect(view.checks).toContain("admin_dashboard_privacy_queue_visible");
+    expect(symbolArtifact.sourceMapHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(symbolArtifact.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
   it("blocks unsafe Phase 18 telemetry privacy admin dashboard access and missing symbols", () => {
@@ -13477,6 +19437,10 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    for (const artifact of fixture.symbolArtifacts) {
+      expect(artifact.sourceMapHash).toBe(computePhase18TelemetrySymbolSourceMapHash(artifact));
+      expect(artifact.artifactHash).toBe(computePhase18TelemetrySymbolArtifactHash(artifact));
+    }
     const report = buildPhase18AdminDashboardCliReport(fixture);
 
     expect(report).toMatchObject({
@@ -13502,8 +19466,47 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("admin_dashboard_symbol_artifacts_ready");
     expect(report.dashboardHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
     expect(report.externalEvidenceRequired).toContain("hosted_production_admin_ui");
     expect(report.externalEvidenceRequired).toContain("real_symbol_upload_and_symbolication");
+  });
+
+  it("blocks Phase 18 admin dashboard reports with tampered symbol artifact hashes", () => {
+    const fixtureText = readFileSync(
+      "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json",
+      "utf8",
+    );
+    const fixture = parsePhase18AdminDashboardFixture(fixtureText);
+    const tampered: Phase18AdminDashboardFixture = {
+      ...fixture,
+      symbolArtifacts: fixture.symbolArtifacts.map((artifact, index) =>
+        index === 0
+          ? {
+              ...artifact,
+              artifactHash: "sha256:" + "0".repeat(64),
+            }
+          : artifact,
+      ),
+    };
+    const report = buildPhase18AdminDashboardCliReport(tampered);
+
+    expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
+    expect(
+      computePhase18AdminDashboardCliReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered"],
+      }),
+    ).not.toBe(report.reportHash);
+    expect(report.dashboardView.symbolCoverage.ready).toBe(false);
+    expect(report.dashboardView.symbolCoverage.invalidArtifacts).toContain(
+      "0.0.0-phase21:windows-dev:artifact_hash_mismatch",
+    );
+    expect(report.blockers).toContain(
+      "admin_dashboard_symbol_artifact_invalid:0.0.0-phase21:windows-dev:artifact_hash_mismatch",
+    );
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.settlementAuthority).toBe(false);
   });
 
   it("blocks Phase 18 admin dashboard reports with unsafe access policy or blocked privacy queue", () => {
@@ -13534,7 +19537,7 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18AdminDashboardCliReport(unsafe);
 
     expect(report.status).toBe("blocked");
-    expect(report.reportHash).toBeUndefined();
+    expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
     expect(report.rawMessagesVisible).toBe(false);
     expect(report.blockers).toContain("admin_dashboard_public_role_forbidden");
     expect(report.blockers).toContain("admin_dashboard_raw_messages_forbidden");
@@ -13564,8 +19567,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_admin_review");
+      expect(report.reportHash).toBe(computePhase18AdminDashboardCliReportHash(report));
       expect(persisted).toContain("phase18.admin_dashboard_report.v1");
       expect(persisted).toContain("non_canonical_local_telemetry_admin_dashboard_report");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("rawMessagesVisible");
       expect(persisted).not.toContain("Network desync during reconnect");
       expect(persisted).not.toContain("\"message\"");
@@ -13580,6 +19585,14 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18PrivacyRequestInput(fixtureText);
+    for (const telemetryReport of fixture.reports) {
+      expect(telemetryReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(telemetryReport, "canon_manifest_hash"),
+      );
+      expect(telemetryReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(telemetryReport, "gui_manifest_hash"),
+      );
+    }
     const report = evaluatePhase18PrivacyRequest(fixture);
 
     expect(report).toMatchObject({
@@ -13601,6 +19614,8 @@ describe("Phase scaffold authority boundaries", () => {
       },
     });
     expect(report.requestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestReportHash(report));
+    expect(report.checks).toContain("privacy_request_telemetry_context_manifest_hashes_verified");
     expect(report.checks).toContain("privacy_request_subject_reports_matched");
     expect(report.checks).toContain("privacy_request_process_ready");
     expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
@@ -13615,7 +19630,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("ready_for_local_privacy_request");
+    expect(cliReport.reportHash).toBe(computePhase18PrivacyRequestReportHash(cliReport));
     expect(stdout).toContain("phase18.privacy_request_report.v1");
+    expect(stdout).toContain("reportHash");
     expect(stdout).not.toContain("Network desync during reconnect");
   });
 
@@ -13647,6 +19664,32 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.blockers).toContain("triage:telemetry_reports_rejected_by_privacy_gate");
     expect(blocked.blockers).toContain("privacy_request_subject_reports_missing");
     expect(blocked.requestHash).toBeUndefined();
+    expect(blocked.reportHash).toBe(computePhase18PrivacyRequestReportHash(blocked));
+    expect(
+      computePhase18PrivacyRequestReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered"],
+      }),
+    ).not.toBe(blocked.reportHash);
+
+    const contextHashDrift = evaluatePhase18PrivacyRequest({
+      ...fixture,
+      reports: [
+        {
+          ...fixture.reports[0],
+          context: {
+            ...fixture.reports[0].context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...fixture.reports.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "privacy_request_report_context_hash:phase18-privacy-report-a:telemetry_context_canon_manifest_hash_mismatch",
+    );
+    expect(contextHashDrift.reportHash).toBe(computePhase18PrivacyRequestReportHash(contextHashDrift));
 
     const tempDir = await mkdtemp(join(tmpdir(), "phase18-privacy-request-"));
     try {
@@ -13663,8 +19706,10 @@ describe("Phase scaffold authority boundaries", () => {
         },
       );
       expect(cliReport.status).toBe("blocked");
+      expect(cliReport.reportHash).toBe(computePhase18PrivacyRequestReportHash(cliReport));
       const rendered = await readFile(reportPath, "utf8");
       expect(rendered).toContain("privacy_request_subject_reports_missing");
+      expect(rendered).toContain("reportHash");
       expect(rendered).not.toContain(unsafeMarker);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -13702,6 +19747,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("privacy_request_export_entries_built");
     expect(report.checks).toContain("privacy_request_operation_live_deletion_disabled");
     expect(report.operationHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
     expect(report.externalEvidenceRequired).toContain("deployed_telemetry_store");
     expect(report.externalEvidenceRequired).toContain("live_deletion_or_export_transaction_log");
   });
@@ -13732,6 +19778,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.deletionTombstones[0].reason).toBe("user_privacy_request");
     expect(report.deletionTombstones[0].tombstoneHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
     expect(report.checks).toContain("privacy_request_deletion_tombstones_built");
     expect(report.warnings).toContain("production_telemetry_store_required_for_live_deletion_or_export");
   });
@@ -13759,8 +19806,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("local_operation_ready");
+      expect(report.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(report));
       expect(persisted).toContain("phase18.privacy_request_operation_report.v1");
       expect(persisted).toContain("non_canonical_local_privacy_request_operation");
+      expect(persisted).toContain("reportHash");
       expect(persisted).not.toContain("Network desync during reconnect");
 
       const unsafe = {
@@ -13780,6 +19829,13 @@ describe("Phase scaffold authority boundaries", () => {
       expect(blocked.blockers).toContain("privacy_request:policy_allows_live_deletion_from_fixture");
       expect(blocked.blockers).toContain("privacy_request_operation_policy_allows_live_deletion");
       expect(blocked.operationHash).toBeUndefined();
+      expect(blocked.reportHash).toBe(computePhase18PrivacyRequestOperationReportHash(blocked));
+      expect(
+        computePhase18PrivacyRequestOperationReportHash({
+          ...blocked,
+          blockers: [...blocked.blockers, "tampered"],
+        }),
+      ).not.toBe(blocked.reportHash);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -13823,6 +19879,7 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("retention_job_grouped_expiration_candidates_built");
     expect(report.checks).toContain("retention_job_tombstones_built");
     expect(report.checks).toContain("retention_job_no_live_storage_mutation");
+    expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
     expect(report.retentionJobHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("live_retention_job_execution_log");
     expect(report.externalEvidenceRequired).toContain("production_scheduler_worker_identity");
@@ -13856,7 +19913,14 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18RetentionJobReport(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
     expect(report.retentionJobHash).toBeUndefined();
+    expect(
+      computePhase18RetentionJobReportHash({
+        ...report,
+        blockers: [...report.blockers, "retention_job_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("retention_job_policy_missing_retention_job");
     expect(report.blockers).toContain("retention_job_policy_allows_production_deletion");
     expect(report.blockers).toContain("retention_job_policy_allows_live_storage_mutation");
@@ -13885,8 +19949,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_retention_review");
+      expect(report.reportHash).toBe(computePhase18RetentionJobReportHash(report));
       expect(persisted).toContain("phase18.retention_job_report.v1");
       expect(persisted).toContain("non_canonical_local_telemetry_retention_job");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("retention_job_tombstones_built");
       expect(persisted).not.toContain("Old raw report");
       expect(persisted).not.toContain("\"message\"");
@@ -13931,9 +19997,15 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.checks).toContain("screenshot_permission_no_live_capture");
     expect(report.checks).toContain("screenshot_permission_no_raw_image_storage");
     expect(report.checks).toContain("screenshot_permission_privacy_triage_bound");
+    expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
     expect(report.screenshotPermissionHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.externalEvidenceRequired).toContain("real_platform_screenshot_permission_api");
     expect(JSON.stringify(report)).not.toContain("imageBytes");
+    for (const screenshotCase of fixture.cases.filter((item) => item.attachment)) {
+      expect(screenshotCase.attachment?.contentHash).toBe(
+        computePhase18ScreenshotAttachmentMetadataHash(screenshotCase.attachment!),
+      );
+    }
   });
 
   it("blocks Phase 18 screenshot permission evidence on unsafe capture policy or expected drift", () => {
@@ -13962,7 +20034,14 @@ describe("Phase scaffold authority boundaries", () => {
     const report = buildPhase18ScreenshotPermissionReport(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
     expect(report.screenshotPermissionHash).toBeUndefined();
+    expect(
+      computePhase18ScreenshotPermissionReportHash({
+        ...report,
+        blockers: [...report.blockers, "screenshot_permission_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.blockers).toContain("screenshot_permission_explicit_consent_not_required");
     expect(report.blockers).toContain("screenshot_permission_platform_permission_not_required");
     expect(report.blockers).toContain("screenshot_permission_policy_allows_live_capture");
@@ -13971,6 +20050,24 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("screenshot_permission_expected_attached_drift");
     expect(report.blockers).toContain("screenshot_permission_expected_omitted_drift");
     expect(report.blockers).toContain("screenshot_permission_expected_rejected_drift");
+
+    const tamperedAttachmentHashReport = buildPhase18ScreenshotPermissionReport({
+      ...fixture,
+      cases: [
+        {
+          ...fixture.cases[0],
+          attachment: {
+            ...fixture.cases[0].attachment!,
+            contentHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          },
+        },
+        ...fixture.cases.slice(1),
+      ],
+    });
+    expect(tamperedAttachmentHashReport.status).toBe("blocked");
+    expect(tamperedAttachmentHashReport.blockers).toContain(
+      "screenshot_permission_case:screenshot-consented-redacted:attachment_content_hash_mismatch",
+    );
   });
 
   it("runs the Phase 18 screenshot permission CLI with metadata-only output", async () => {
@@ -13995,8 +20092,10 @@ describe("Phase scaffold authority boundaries", () => {
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_local_screenshot_permission_review");
+      expect(report.reportHash).toBe(computePhase18ScreenshotPermissionReportHash(report));
       expect(persisted).toContain("phase18.screenshot_permission_report.v1");
       expect(persisted).toContain("non_canonical_local_screenshot_permission_evidence");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("screenshot_permission_metadata_only_report");
       expect(persisted).not.toContain("imageBytesPresent");
       expect(persisted).not.toContain("\"message\"");
@@ -14011,6 +20110,14 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const fixture = parsePhase18TelemetryRestoreFixture(fixtureText);
+    for (const record of fixture.records) {
+      expect(record.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(record, "canon_manifest_hash"),
+      );
+      expect(record.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(record, "gui_manifest_hash"),
+      );
+    }
     const report = evaluatePhase18TelemetryRestoreDrill(fixture);
 
     expect(report).toMatchObject({
@@ -14029,6 +20136,8 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.restoreDrillHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(report));
+    expect(report.checks).toContain("telemetry_restore_context_manifest_hashes_verified");
     expect(report.checks).toContain("telemetry_restore_records_accepted");
     expect(report.checks).toContain("telemetry_restore_developer_export_rebuilt");
     expect(report.checks).toContain("telemetry_restore_privacy_queue_rebuilt");
@@ -14045,7 +20154,9 @@ describe("Phase scaffold authority boundaries", () => {
       });
       const rendered = await readFile(outPath, "utf8");
       expect(cliReport.status).toBe("passed");
+      expect(cliReport.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(cliReport));
       expect(rendered).toContain("phase18.telemetry_restore_drill_report.v1");
+      expect(rendered).toContain("reportHash");
       expect(rendered).toContain("telemetry_restore_privacy_queue_rebuilt");
       expect(rendered).not.toContain("Restored reconnect desync report");
     } finally {
@@ -14078,12 +20189,37 @@ describe("Phase scaffold authority boundaries", () => {
     const report = evaluatePhase18TelemetryRestoreDrill(blocked);
 
     expect(report.status).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase18TelemetryRestoreDrillReportHash(report));
     expect(report.blockers).toContain("telemetry_restore_privacy_request_queue_missing");
     expect(report.blockers).toContain("telemetry_restore_duplicate_report_ids");
     expect(report.blockers).toContain("telemetry_restore_sensitive_marker_detected:[REDACTED_SECRET_MARKER]");
     expect(report.blockers).toContain("telemetry_restore_privacy_queue_not_rebuilt");
     expect(report.restoreDrillHash).toBeUndefined();
+    expect(
+      computePhase18TelemetryRestoreDrillReportHash({
+        ...report,
+        blockers: [...report.blockers, "telemetry_restore_extra_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(JSON.stringify(report)).not.toContain(unsafeMarker);
+
+    const contextHashDrift = evaluatePhase18TelemetryRestoreDrill({
+      ...fixture,
+      records: [
+        {
+          ...fixture.records[0],
+          context: {
+            ...fixture.records[0].context,
+            gui_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...fixture.records.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "telemetry_restore_record_context_hash:phase18-restore-report-a:telemetry_context_gui_manifest_hash_mismatch",
+    );
   });
 
   it("builds Phase 18 crash symbol evidence from accepted telemetry and uploaded source maps", async () => {
@@ -14092,6 +20228,21 @@ describe("Phase scaffold authority boundaries", () => {
       "utf8",
     );
     const evidence = parsePhase18CrashSymbolEvidenceInput(fixtureText);
+    for (const crashReport of evidence.crashReports) {
+      expect(crashReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashReport, "canon_manifest_hash"),
+      );
+      expect(crashReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashReport, "gui_manifest_hash"),
+      );
+    }
+    for (const artifact of evidence.symbolArtifacts) {
+      expect(artifact.sourceMapHash).toBe(computePhase18TelemetrySymbolSourceMapHash(artifact));
+      expect(artifact.artifactHash).toBe(computePhase18TelemetrySymbolArtifactHash(artifact));
+    }
+    for (const sourceMap of evidence.sourceMaps) {
+      expect(sourceMap.bundleHash).toBe(computePhase18CrashSymbolSourceMapBundleHash(sourceMap));
+    }
     const report = evaluatePhase18CrashSymbolEvidence(evidence);
 
     expect(report).toMatchObject({
@@ -14109,6 +20260,7 @@ describe("Phase scaffold authority boundaries", () => {
       blockers: [],
     });
     expect(report.evidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(report));
     expect(report.checks).toContain("telemetry_reports_accepted_for_symbol_review");
     expect(report.checks).toContain("symbol_artifact_ready:0.0.0-phase21|windows-dev");
     expect(report.checks).toContain("source_map_ready:0.0.0-phase21|windows-dev");
@@ -14122,7 +20274,9 @@ describe("Phase scaffold authority boundaries", () => {
       stderr: () => undefined,
     });
     expect(cliReport.status).toBe("ready_for_local_symbol_review");
+    expect(cliReport.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(cliReport));
     expect(stdout).toContain("phase18.crash_symbol_evidence.v1");
+    expect(stdout).toContain("reportHash");
   });
 
   it("blocks Phase 18 crash symbol evidence when source maps or safe telemetry are missing", () => {
@@ -14148,6 +20302,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(blocked.acceptedTelemetryCount).toBe(0);
     expect(blocked.rejectedTelemetryCount).toBe(1);
     expect(blocked.blockers.some((blocker) => blocker.startsWith("telemetry_report_rejected:"))).toBe(true);
+    expect(blocked.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(blocked));
+    expect(
+      computePhase18CrashSymbolEvidenceReportHash({
+        ...blocked,
+        blockers: [...blocked.blockers, "tampered"],
+      }),
+    ).not.toBe(blocked.reportHash);
 
     const missingArtifacts = evaluatePhase18CrashSymbolEvidence({
       ...evidence,
@@ -14157,6 +20318,177 @@ describe("Phase scaffold authority boundaries", () => {
     expect(missingArtifacts.status).toBe("blocked");
     expect(missingArtifacts.blockers).toContain("symbol_artifact_missing:0.0.0-phase21|windows-dev");
     expect(missingArtifacts.blockers).toContain("source_map_missing:0.0.0-phase21|windows-dev");
+
+    const contextHashDrift = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      crashReports: [
+        {
+          ...evidence.crashReports[0],
+          context: {
+            ...evidence.crashReports[0].context,
+            canon_manifest_hash: "sha256:" + "0".repeat(64),
+          },
+        },
+        ...evidence.crashReports.slice(1),
+      ],
+    });
+    expect(contextHashDrift.status).toBe("blocked");
+    expect(contextHashDrift.blockers).toContain(
+      "telemetry_report_context_hash:ENGINE_CRASH:telemetry_context_canon_manifest_hash_mismatch",
+    );
+
+    const bundleHashDrift = evaluatePhase18CrashSymbolEvidence({
+      ...evidence,
+      sourceMaps: [
+        {
+          ...evidence.sourceMaps[0],
+          bundleHash: "sha256:" + "0".repeat(64),
+        },
+      ],
+    });
+    expect(bundleHashDrift.status).toBe("blocked");
+    expect(bundleHashDrift.blockers).toContain("source_map_bundle_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(bundleHashDrift.reportHash).toBe(computePhase18CrashSymbolEvidenceReportHash(bundleHashDrift));
+  });
+
+  it("builds Phase 18 release artifact symbol evidence from a passed Godot export report", async () => {
+    const crashEvidencePath = "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
+    const crashEvidenceText = readFileSync(crashEvidencePath, "utf8");
+    const exportReportPath = "build/phase21-windows-godot-export.json";
+    const exportReport = buildPhase21GodotExportReportFixture(["windows"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "windows" },
+      {
+        readText: async (path) => {
+          if (path === crashEvidencePath) return crashEvidenceText;
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase18.release_artifact_symbol_evidence.v1",
+      authority: "non_canonical_release_artifact_symbol_evidence_builder",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      status: "ready_for_local_release_artifact_symbol_review",
+      requiredTargets: ["0.0.0-phase21|windows-dev"],
+      blockers: [],
+    });
+    expect(report.artifactBindings).toEqual([
+      expect.objectContaining({
+        target: "windows",
+        appVersion: "0.0.0-phase21",
+        platform: "windows-dev",
+        artifactPath: "build/exports/windows/frontierbattle-windows.artifact",
+        exportArtifactSha256: "sha256:" + "1".repeat(64),
+        executedExport: true,
+        smokeTestPassed: true,
+      }),
+    ]);
+    expect(report.checks).toContain("godot_export_report_hash_verified");
+    expect(report.checks).toContain("release_artifact_hash_bound:windows:0.0.0-phase21|windows-dev");
+    expect(report.checks).toContain("generated_crash_symbol_evidence_validated");
+    expect(report.warnings).toContain("production_symbol_upload_service_required");
+    expect(report.warnings).toContain("platform_signed_release_artifacts_remain_external");
+    expect(report.generatedEvidenceHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.generatedEvidence?.symbolArtifacts[0]?.artifactHash).toBe(
+      computePhase18TelemetrySymbolArtifactHash(report.generatedEvidence!.symbolArtifacts[0]),
+    );
+    expect(report.generatedEvidence?.sourceMaps[0]?.bundleHash).toBe(
+      computePhase18CrashSymbolSourceMapBundleHash(report.generatedEvidence!.sourceMaps[0]),
+    );
+    expect(report.crashSymbolValidation?.status).toBe("ready_for_local_symbol_review");
+    expect(report.crashSymbolValidation?.reportHash).toBe(
+      computePhase18CrashSymbolEvidenceReportHash(report.crashSymbolValidation!),
+    );
+    expect(report.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(report));
+    expect(
+      computePhase18ReleaseArtifactSymbolEvidenceReportHash({
+        ...report,
+        artifactBindings: [
+          {
+            ...report.artifactBindings[0],
+            exportArtifactSha256: "sha256:" + "0".repeat(64),
+          },
+        ],
+      }),
+    ).not.toBe(report.reportHash);
+
+    let stdout = "";
+    let evidenceOut = "";
+    const cliReport = await runPhase18ReleaseArtifactSymbolEvidenceCli(
+      [
+        "--godot-export-report",
+        exportReportPath,
+        "--crash-evidence",
+        crashEvidencePath,
+        "--target",
+        "windows",
+        "--evidence-out",
+        "build/phase18-release-artifact-symbol-evidence.json",
+        "--pretty",
+      ],
+      {
+        readText: async (path) => {
+          if (path === crashEvidencePath) return crashEvidenceText;
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async (path, text) => {
+          expect(path).toBe("build/phase18-release-artifact-symbol-evidence.json");
+          evidenceOut = text;
+        },
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: () => undefined,
+      },
+    );
+    expect(cliReport.status).toBe("ready_for_local_release_artifact_symbol_review");
+    expect(cliReport.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(cliReport));
+    expect(stdout).toContain("phase18.release_artifact_symbol_evidence.v1");
+    expect(evidenceOut).toContain("phase18.crash_symbol_evidence_input.v1");
+  });
+
+  it("blocks Phase 18 release artifact symbol evidence when export proof is stale or target coverage is wrong", async () => {
+    const crashEvidencePath = "content/telemetry-fixtures/phase18_crash_symbol_evidence_20260606.json";
+    const crashEvidenceText = readFileSync(crashEvidencePath, "utf8");
+    const exportReportPath = "build/phase21-godot-export.json";
+    const exportReport = buildPhase21GodotExportReportFixture(["windows"]) as Phase21GodotExportExecutionCliReport;
+    const staleExportReport = {
+      ...exportReport,
+      artifacts: [
+        {
+          ...exportReport.artifacts[0],
+          sha256: "sha256:" + "0".repeat(64),
+        },
+      ],
+    };
+    const staleReport = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "windows" },
+      {
+        readText: async (path) => (path === crashEvidencePath ? crashEvidenceText : JSON.stringify(staleExportReport)),
+      },
+    );
+    expect(staleReport.status).toBe("blocked");
+    expect(staleReport.blockers).toContain("godot_export_report_hash_mismatch");
+    expect(staleReport.reportHash).toBe(computePhase18ReleaseArtifactSymbolEvidenceReportHash(staleReport));
+
+    const wrongTarget = await buildPhase18ReleaseArtifactSymbolEvidenceReport(
+      { crashEvidencePath, godotExportReportPath: exportReportPath, selectedTarget: "web" },
+      {
+        readText: async (path) => (path === crashEvidencePath ? crashEvidenceText : JSON.stringify(exportReport)),
+      },
+    );
+    expect(wrongTarget.status).toBe("blocked");
+    expect(wrongTarget.blockers).toContain(
+      "selected_export_target_does_not_cover_required_symbol_target:web:0.0.0-phase21|windows-dev",
+    );
+    expect(wrongTarget.blockers).toContain(
+      "generated_crash_symbol_evidence:symbol_artifact_missing:0.0.0-phase21|windows-dev",
+    );
   });
 
   it("validates Phase 18 crash family matrix coverage", () => {
@@ -14198,7 +20530,22 @@ describe("Phase scaffold authority boundaries", () => {
       expectedAccepted: false,
       passed: true,
     });
+    for (const crashCase of matrix.crashCases) {
+      expect(crashCase.telemetryReport.context.canon_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashCase.telemetryReport, "canon_manifest_hash"),
+      );
+      expect(crashCase.telemetryReport.context.gui_manifest_hash).toBe(
+        computePhase18TelemetryContextManifestHash(crashCase.telemetryReport, "gui_manifest_hash"),
+      );
+      expect(crashCase.fixtureHash).toBe(computePhase18CrashFamilyCaseHash(crashCase));
+    }
+    for (const symbolTarget of matrix.symbolTargets) {
+      expect(symbolTarget.sourceMapHash).toBe(computePhase18CrashFamilySourceMapHash(symbolTarget));
+      expect(symbolTarget.symbolArtifactHash).toBe(computePhase18CrashFamilySymbolArtifactHash(symbolTarget));
+      expect(symbolTarget.bundleHash).toBe(computePhase18CrashFamilyBundleHash(symbolTarget));
+    }
     expect(report.matrixHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase18CrashFamilyMatrixReportHash(report));
   });
 
   it("blocks Phase 18 crash family matrices with missing coverage or unsafe authority", () => {
@@ -14231,6 +20578,64 @@ describe("Phase scaffold authority boundaries", () => {
     );
     expect(report.missingFamilies).toContain("networking");
     expect(report.missingPlatforms).toContain("web-dev");
+
+    const tamperedHashReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      crashCases: [
+        {
+          ...matrix.crashCases[0],
+          fixtureHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.crashCases.slice(1),
+      ],
+    });
+    expect(tamperedHashReport.status).toBe("blocked");
+    expect(tamperedHashReport.blockers).toContain("case_fixture_hash_mismatch:runtime_origin_bootstrap_null_guard");
+
+    const tamperedContextHashReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      crashCases: [
+        {
+          ...matrix.crashCases[0],
+          telemetryReport: {
+            ...matrix.crashCases[0].telemetryReport,
+            context: {
+              ...matrix.crashCases[0].telemetryReport.context,
+              gui_manifest_hash: "sha256:" + "0".repeat(64),
+            },
+          },
+        },
+        ...matrix.crashCases.slice(1),
+      ],
+    });
+    expect(tamperedContextHashReport.status).toBe("blocked");
+    expect(tamperedContextHashReport.blockers).toContain(
+      "runtime_origin_bootstrap_null_guard:telemetry_context_gui_manifest_hash_mismatch",
+    );
+
+    const tamperedSymbolTargetReport = evaluatePhase18CrashFamilyMatrix({
+      ...matrix,
+      symbolTargets: [
+        {
+          ...matrix.symbolTargets[0],
+          sourceMapHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        },
+        ...matrix.symbolTargets.slice(1),
+      ],
+    });
+    expect(tamperedSymbolTargetReport.status).toBe("blocked");
+    expect(tamperedSymbolTargetReport.blockers).toContain("source_map_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.blockers).toContain("symbol_artifact_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.blockers).toContain("bundle_hash_mismatch:0.0.0-phase21|windows-dev");
+    expect(tamperedSymbolTargetReport.reportHash).toBe(
+      computePhase18CrashFamilyMatrixReportHash(tamperedSymbolTargetReport),
+    );
+    expect(
+      computePhase18CrashFamilyMatrixReportHash({
+        ...tamperedSymbolTargetReport,
+        blockers: [...tamperedSymbolTargetReport.blockers, "tampered"],
+      }),
+    ).not.toBe(tamperedSymbolTargetReport.reportHash);
   });
 
   it("runs the Phase 18 crash family matrix CLI", async () => {
@@ -14241,8 +20646,10 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toBe(computePhase18CrashFamilyMatrixReportHash(report));
     expect(output.join("")).toContain("phase18.crash_family_matrix_check.v1");
     expect(output.join("")).toContain("phase18_crash_family_matrix_20260606");
+    expect(output.join("")).toContain("reportHash");
   });
 
   it("keeps the Phase 19 security gate as evidence-only release input", () => {
@@ -14337,7 +20744,7 @@ describe("Phase scaffold authority boundaries", () => {
     ]);
     expect(report.measurements.every((measurement) => measurement.gasUsed <= measurement.maxGas)).toBe(true);
     expect(report.measurements.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-      gasUsed: 13_178_923,
+      gasUsed: 13_624_303,
       maxGas: 15_000_000,
       category: "deployment",
     });
@@ -14407,6 +20814,7 @@ describe("Phase scaffold authority boundaries", () => {
       reviewedBudgetCount: 0,
       scaffoldMeasurementCount: 10,
     });
+    expect(report.reportHash).toBe(computePhase21FormalGasReviewReadinessReportHash(report));
     expect(report.checks).toEqual(["scaffold_gas_budget_gate_passed"]);
     expect(report.warnings).toEqual(["formal_gas_review_readiness_gate_is_not_audit_approval"]);
     expect(report.blockers).toEqual(
@@ -14461,6 +20869,13 @@ describe("Phase scaffold authority boundaries", () => {
       scaffoldMeasurementCount: 10,
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase21FormalGasReviewReadinessReportHash(report));
+    expect(
+      computePhase21FormalGasReviewReadinessReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_formal_gas_review_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual([
       "scaffold_gas_budget_gate_passed",
       "base_sepolia_fee_assumption_present",
@@ -14494,6 +20909,14 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.scaffoldReport.status).toBe("passed");
     expect(report.formalReviewReadiness.status).toBe("blocked");
     expect(report.formalReviewReadiness.blockers).toContain("missing_base_mainnet_fee_assumption");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
+    expect(
+      computePhase21ContractGasReviewPackageReportHash({
+        ...report,
+        blockers: ["tampered_gas_review_package"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.measurementSummary).toHaveLength(10);
     expect(report.checks).toContain("formal_gas_review_readiness_evaluated");
     expect(report.warnings).toContain("formal_gas_review_evidence_incomplete_or_external");
@@ -14559,11 +20982,14 @@ describe("Phase scaffold authority boundaries", () => {
 
       expect(report.status).toBe("packaged_for_external_review");
       expect(report.formalReviewReadiness.status).toBe("ready_for_release_review");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21ContractGasReviewPackageReportHash(report));
       expect(report.measurementSummary.find((measurement) => measurement.budgetId === "registry_bundle_deployment")).toMatchObject({
-        gasUsed: 13_178_923,
+        gasUsed: 13_624_303,
         maxGas: 15_000_000,
       });
       expect(persisted).toContain("phase21.contract.gas_review_package.v1");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
       expect(persisted).toContain("ready_for_release_review");
       expect(persisted).not.toContain("external-gas-reviewer-secret");
     } finally {
@@ -14585,6 +21011,11 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.scannedFileCount).toBeGreaterThan(100);
     expect(report.findingCount).toBeGreaterThan(0);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
+    expect(computePhase21SecretScanReportHash({ ...report, blockers: ["tampered_secret_scan"] })).not.toBe(
+      report.reportHash,
+    );
     expect(report.checks).toContain("secret_scan_no_unclassified_secret_patterns");
     expect(report.classificationCounts.documentation_policy_reference).toBeGreaterThan(0);
     expect(report.classificationCounts.test_or_fixture_marker).toBeGreaterThan(0);
@@ -14612,9 +21043,40 @@ describe("Phase scaffold authority boundaries", () => {
 
     expect(report.status).toBe("failed");
     expect(report.blockers).toEqual(["unclassified_secret_pattern:src/unsafe_runtime_config.ts:1"]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
     expect(report.classificationCounts.potential_committed_secret).toBe(1);
     expect(report.classificationCounts.documentation_policy_reference).toBe(3);
     expect(report.classificationCounts.vendored_dependency_fixture).toBe(1);
+  });
+
+  it("allows Phase 21 hosted indexer metadata references in command flags and env variables", () => {
+    const files: Phase21SecretScanFile[] = [
+      {
+        path: "tools/indexer/phase21_indexer_compose_smoke_cli_20260604.ts",
+        text: [
+          '--hosted-auth-header="Authorization"',
+          '--hosted-auth-scheme="Bearer"',
+          "--hosted-auth-token-env",
+          "INDEXER_HOSTED_PROFILE=indexer-hosted-cli",
+          "INDEXER_HOSTED_SCHEME=Bearer",
+          "INDEXER_HOSTED_TOKEN=secret",
+        ].join("\n"),
+      },
+      {
+        path: "docs/INDEXER_HOSTED_DRAFT.md",
+        text: "Use --hosted and indexer-hosted profile metadata; keep token redacted in reports.",
+      },
+    ];
+
+    const report = evaluatePhase21SecretScan({ files });
+
+    expect(report.status).toBe("passed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21SecretScanReportHash(report));
+    expect(report.blockers).toHaveLength(0);
+    expect(report.classificationCounts.env_var_reference).toBeGreaterThan(0);
+    expect(report.findings.every((entry) => entry.classification !== "potential_committed_secret")).toBe(true);
   });
 
   it("blocks Phase 21 managed secret storage readiness until every required secret is manager-backed", () => {
@@ -14653,6 +21115,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["managed_secret_storage_gate_is_not_secret_provisioning_evidence"],
     });
+    expect(report.reportHash).toBe(computePhase21ManagedSecretStorageReportHash(report));
     expect(report.blockers).toContain("plaintext_secret_value_present:deployer_private_key");
     expect(report.blockers).toContain("manual_approval_missing:deployer_private_key");
     expect(report.blockers).toContain("managed_secret_reference_missing:indexer_database");
@@ -14696,6 +21159,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_secret_provisioning");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21ManagedSecretStorageReportHash(report));
+    expect(
+      computePhase21ManagedSecretStorageReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_secret_provisioning_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredPurposes).toHaveLength(10);
     expect(report.checks).toEqual([
       "managed_secret_required_purposes_referenced",
@@ -14750,6 +21220,7 @@ describe("Phase scaffold authority boundaries", () => {
       canonicalAuthority: false,
       warnings: ["external_scan_audit_gate_is_not_completed_audit_evidence"],
     });
+    expect(report.reportHash).toBe(computePhase21ExternalScanAuditReportHash(report));
     expect(report.blockers).toContain("external_scan_high_block_missing:codeql");
     expect(report.blockers).toContain("external_scan_latest_run_missing:codeql");
     expect(report.blockers).toContain("external_scan_open_high_findings:codeql:1");
@@ -14798,6 +21269,13 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("ready_for_external_scan_rehearsal");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21ExternalScanAuditReportHash(report));
+    expect(
+      computePhase21ExternalScanAuditReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_external_audit_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredProviders).toHaveLength(5);
     expect(report.checks).toEqual([
       "external_scan_required_providers_referenced",
@@ -14830,9 +21308,20 @@ describe("Phase scaffold authority boundaries", () => {
     });
     expect(report.blockers).toEqual([]);
     expect(report.packageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
+    expect(
+      computePhase19LocalSecurityEvidenceReportHash({
+        ...report,
+        blockers: ["tampered_local_security_report"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.coveredEvidenceCategories).toEqual([...PHASE19_REQUIRED_SECURITY_EVIDENCE_CATEGORIES].sort());
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.missingExternalBoundaries).toEqual([]);
+    for (const evidenceRef of evidencePackage.localEvidenceRefs) {
+      expect(evidenceRef.contentHash).toBe(computePhase19LocalSecurityEvidenceRefHash(evidenceRef));
+    }
     expect(report.gateStatuses).toEqual({
       phase19SecurityGatePassed: true,
       secretScanStatus: "passed",
@@ -14884,6 +21373,8 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.blockers).toContain("external_security_boundaries_missing");
     expect(report.missingEvidenceCategories).toEqual(["telemetry_crash_paths"]);
     expect(report.missingExternalBoundaries).toEqual([PHASE19_REQUIRED_EXTERNAL_SECURITY_BOUNDARIES[0]]);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
   });
 
   it("blocks Phase 19 local security evidence when chunk streaming telemetry markers drift", () => {
@@ -14904,6 +21395,30 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain(
       "local_security_evidence_ref:phase18_chunk_streaming_stress_telemetry:required_markers_missing",
+    );
+    expect(report.missingEvidenceCategories).toEqual([]);
+    expect(report.canonicalAuthority).toBe(false);
+    expect(report.auditAuthority).toBe(false);
+  });
+
+  it("blocks Phase 19 local security evidence when reference hashes drift", () => {
+    const evidencePackage = JSON.parse(
+      readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8"),
+    ) as ReturnType<typeof parsePhase19LocalSecurityEvidencePackage>;
+    evidencePackage.localEvidenceRefs = evidencePackage.localEvidenceRefs.map((entry) =>
+      entry.evidenceId === "phase21_gameplay_breadth"
+        ? {
+            ...entry,
+            contentHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          }
+        : entry,
+    );
+
+    const report = evaluatePhase19LocalSecurityEvidencePackage(evidencePackage);
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "local_security_evidence_ref:phase21_gameplay_breadth:content_hash_mismatch",
     );
     expect(report.missingEvidenceCategories).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
@@ -15025,9 +21540,12 @@ describe("Phase scaffold authority boundaries", () => {
     });
 
     expect(report.status).toBe("passed");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase19LocalSecurityEvidenceReportHash(report));
     expect(stdout).toBe("");
     expect(stderr).toBe("");
     expect(writes.get("security-report.json")).toContain("\"status\": \"passed\"");
+    expect(JSON.parse(writes.get("security-report.json") ?? "{}").reportHash).toBe(report.reportHash);
     expect(writes.get("security-report.json")).toContain("\"excerpt\": \"[redacted]\"");
     expect(writes.get("security-report.json")).not.toContain("redacted-placeholder");
     expect(writes.get("security-report.json")).not.toContain("DEPLOYER_PRIVATE_KEY ??");
@@ -15047,6 +21565,13 @@ describe("Phase scaffold authority boundaries", () => {
       status: "passed",
       blockers: [],
     });
+    expect(report.reportHash).toBe(computePhase21GodotExportReadinessReportHash(report));
+    expect(
+      computePhase21GodotExportReadinessReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_export_readiness_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual([
       "godot_export_presets_parsed",
       "godot_export_expected_platforms_present",
@@ -15084,6 +21609,7 @@ keystore/release_password="not-empty"
     });
 
     expect(report.status).toBe("failed");
+    expect(report.reportHash).toBe(computePhase21GodotExportReadinessReportHash(report));
     expect(report.blockers).toContain("missing_export_platform:iOS");
     expect(report.blockers).toContain("missing_export_platform:Web");
     expect(report.blockers).toContain("export_profile_must_not_be_runnable:android_production_signed");
@@ -15138,6 +21664,7 @@ keystore/release_password="not-empty"
       status: "blocked",
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase21PlatformExportExecutionReportHash(report));
     expect(report.blockers).toContain("export_not_executed:android");
     expect(report.blockers).toContain("export_smoke_test_missing:android");
     expect(report.blockers).toContain("export_artifact_size_invalid:android");
@@ -15153,6 +21680,12 @@ keystore/release_password="not-empty"
     expect(report.blockers).toContain("platform_export_hashes_missing");
     expect(report.blockers).toContain("deterministic_replay_export_smoke_missing");
     expect(report.blockers).toContain("telemetry_redaction_export_smoke_missing");
+    expect(
+      computePhase21PlatformExportExecutionReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "export_not_executed:android"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 21 platform export execution only as export-review evidence", () => {
@@ -15181,6 +21714,7 @@ keystore/release_password="not-empty"
     });
 
     expect(report.status).toBe("ready_for_export_review");
+    expect(report.reportHash).toBe(computePhase21PlatformExportExecutionReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
     expect(report.requiredTargets).toEqual(targets);
@@ -15262,6 +21796,14 @@ keystore/release_password="not-empty"
         status: "passed",
         selectedTargets: ["web"],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
+      expect(
+        computePhase21GodotExportExecutionReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_godot_export_execution_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(commands).toHaveLength(3);
       expect(commands[0]?.args).toContain("--script");
       expect(commands[0]?.args).toContain("res://tests/PhaseScaffoldTestRunner.gd");
@@ -15293,13 +21835,24 @@ keystore/release_password="not-empty"
         contentAssetPresent: true,
         originCanonPackagePath: "content/canon-packages/dev/dev_seed_universe_package.json",
         originCanonPackagePresent: true,
+        packagedCanonManifestPath: "res://assets/canon/dev_seed_manifest_phase06.json",
+        packagedCanonManifestPresent: true,
+        packagedCanonPackagePath: "res://assets/canon/dev_seed_universe_package.json",
+        packagedCanonPackagePresent: true,
       });
       expect(report.productionSceneEvidence?.runtimeDependencies).toHaveLength(4);
-      expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(3);
+      expect(report.productionSceneEvidence?.exportedRuntimeDependencies).toHaveLength(4);
       expect(report.productionSceneEvidence?.integratedFlowResourceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.contentAssetSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.originCanonPackageSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.packagedCanonManifestSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.productionSceneEvidence?.packagedCanonPackageSha256).toBe(
+        report.productionSceneEvidence?.originCanonPackageSha256,
+      );
+      expect(report.productionSceneEvidence?.packagedCanonManifestPackageSha256).toBe(
+        report.productionSceneEvidence?.packagedCanonPackageSha256?.replace(/^sha256:/, ""),
+      );
       expect(report.productionSceneEvidence?.originResolverHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.startingAreaContentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.productionSceneEvidence?.actIQuestHash).toMatch(/^sha256:[a-f0-9]{64}$/);
@@ -15340,6 +21893,11 @@ keystore/release_password="not-empty"
       expect(report.checks).toContain("godot_production_content_manifest_non_settlement");
       expect(report.checks).toContain("godot_production_content_asset_hashed");
       expect(report.checks).toContain("godot_origin_canon_package_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_manifest_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_manifest_package_path_bound");
+      expect(report.checks).toContain("godot_packaged_canon_package_hashed");
+      expect(report.checks).toContain("godot_packaged_canon_package_hash_matches_manifest");
+      expect(report.checks).toContain("godot_packaged_canon_package_matches_repo_source");
       expect(report.checks).toContain("godot_origin_starting_area_maps_bound");
       expect(report.checks).toContain("godot_origin_act_i_quests_bound");
       expect(report.checks).toContain("godot_origin_start_tutorial_scripts_bound");
@@ -15363,6 +21921,9 @@ keystore/release_password="not-empty"
         "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
       );
       expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_hashed:res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
+      );
+      expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase11_progression_review_handoff_20260521.gd",
       );
       expect(report.checks).toContain(
@@ -15370,6 +21931,9 @@ keystore/release_password="not-empty"
       );
       expect(report.checks).toContain(
         "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd",
+      );
+      expect(report.checks).toContain(
+        "godot_production_exported_runtime_dependency_source_logic_match:res://src/exported_runtime/phase15_websocket_transport_adapter_20260608.gd",
       );
       expect(report.checks).toContain("godot_phase_scaffold_pre_export_smoke_passed");
       expect(report.checks).toContain("godot_headless_bootstrap_pre_export_smoke_passed");
@@ -15469,7 +22033,15 @@ keystore/release_password="not-empty"
         status: "passed",
         blockers: [],
       });
-      expect(report.dependencies).toHaveLength(3);
+      expect(report.dependencies).toHaveLength(4);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportedRuntimeDriftReportHash(report));
+      expect(
+        computePhase21GodotExportedRuntimeDriftReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_runtime_drift_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("godot_exported_runtime_dependencies_source_logic_clean");
       for (const dependency of report.dependencies) {
         expect(dependency).toMatchObject({
@@ -15484,6 +22056,7 @@ keystore/release_password="not-empty"
       }
       expect(persisted).toContain("phase21.godot_exported_runtime_drift.v1");
       expect(persisted).toContain("godot_exported_runtime_dependencies_source_logic_clean");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15511,7 +22084,7 @@ keystore/release_password="not-empty"
       );
 
       expect(report.status).toBe("blocked");
-      expect(report.dependencies).toHaveLength(3);
+      expect(report.dependencies).toHaveLength(4);
       expect(report.dependencies.find((dependency) => dependency.resourcePath.includes("settlement_pipeline_client"))).toMatchObject({
         present: true,
         sourceLogicMatchesExported: false,
@@ -15520,6 +22093,7 @@ keystore/release_password="not-empty"
         "godot_production_exported_runtime_dependency_source_logic_drift:res://src/exported_runtime/phase15_settlement_pipeline_client_20260521.gd:engine/network-runtime/phase15_settlement_pipeline_client_20260521.gd",
       );
       expect(report.checks).not.toContain("godot_exported_runtime_dependencies_source_logic_clean");
+      expect(report.reportHash).toBe(computePhase21GodotExportedRuntimeDriftReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15571,6 +22145,7 @@ keystore/release_password="not-empty"
       expect(report.blockers.some((blocker) => blocker.includes("godot_export_supporting_artifact_missing:web:web_splash_image"))).toBe(true);
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
       expect(report.supportingArtifacts).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15629,6 +22204,7 @@ keystore/release_password="not-empty"
       expect(report.blockers).toContain("godot_web_bundle_html_reference_missing:web_splash_image:index.png");
       expect(report.blockers).toContain("godot_web_bundle_unsafe_marker:localhost_endpoint");
       expect(report.artifacts[0]?.smokeTestPassed).toBe(false);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15672,6 +22248,7 @@ keystore/release_password="not-empty"
       expect(report.preExportSmoke?.phaseScaffoldExitCode).toBe(1);
       expect(report.blockers).toContain("godot_phase_scaffold_pre_export_smoke_failed");
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(exportCommands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -15719,6 +22296,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.blockers).toContain("readiness:export_profile_must_not_be_runnable:web_production");
       expect(report.blockers).toContain("readiness:export_profile_not_marked_dev_unsigned:web_production");
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(commands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -15767,6 +22345,7 @@ export_path="../../../../build/exports/production/index.html"
         exportPresetPatchedForExecution: false,
       });
       expect(report.exportCommands).toEqual([]);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(commands).toBe(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -15831,6 +22410,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(serializedReport).not.toContain("ABCDE12345");
       expect(serializedReport).not.toContain("11111111-2222-3333-4444-555555555555");
       expect(serializedReport).not.toContain("Apple Development: Frontier Battle");
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15875,8 +22455,11 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("passed");
       expect(report.artifacts[0]?.target).toBe("linux");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotExportExecutionReportHash(report));
       expect(persisted).toContain("phase21.godot_export_execution_cli.v1");
       expect(persisted).toContain("linux_desktop_dev_unsigned");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15923,7 +22506,16 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_runtime_snapshot_stable:handoff_matrix_hash");
       expect(report.blockers).toEqual([]);
       expect(report.warnings).toContain("godot_runtime_snapshot_is_local_headless_evidence_not_device_store_or_platform_approval");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotRuntimeSnapshotCliReportHash(report));
+      expect(
+        computePhase21GodotRuntimeSnapshotCliReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_runtime_snapshot_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase21.godot_runtime_snapshot_cli.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -15956,6 +22548,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_runtime_snapshot_drift:flow_hash");
     expect(report.blockers).not.toContain("godot_runtime_snapshot_drift:origin_pipeline_hash");
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21GodotRuntimeSnapshotCliReportHash(report));
   });
 
   it("serves and probes the exported Godot Web bundle with local COOP/COEP smoke", async () => {
@@ -16014,8 +22607,17 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.html");
       expect(report.checks).toContain("godot_web_export_http_probe_passed:/index.wasm");
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
+      expect(
+        computePhase21GodotWebExportSmokeReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_web_http_smoke_check"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.warnings).toContain("godot_web_export_smoke_is_local_http_probe_not_browser_device_or_platform_approval");
       expect(persisted).toContain("phase21.godot_web_export_smoke.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -16046,6 +22648,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(started).toBe(false);
     expect(report.blockers).toContain("godot_export_report_not_passed:failed");
     expect(report.blockers).toContain("godot_web_bundle_static_smoke_missing_or_blocked");
+    expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
   });
 
   it("runs local browser smoke against a served Godot Web export when a browser executable is provided", async () => {
@@ -16112,12 +22715,219 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.localServer?.crossOriginOpenerPolicy).toBe("same-origin");
       expect(report.page?.canvasCount).toBe(1);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotWebBrowserSmokeReportHash(report));
+      expect(
+        computePhase21GodotWebBrowserSmokeReportHash({
+          ...report,
+          page: { ...report.page!, consoleErrors: ["tampered console error"] },
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.warnings).toContain("godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval");
       expect(serverClosed).toBe(true);
       expect(persisted).toContain("phase21.godot_web_browser_smoke.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("runs a Phase 21 Godot Web browser matrix over local desktop browser profiles", async () => {
+    const exportReportPath = "build/phase21-web-export.json";
+    const matrixPath = "content/release-fixtures/phase21_browser_matrix.json";
+    const exportReport = {
+      ...buildPhase21GodotExportReportFixture(["web"]),
+      artifacts: [
+        {
+          target: "web",
+          artifactPath: "build/exports/web/index.html",
+          sha256: "sha256:" + "1".repeat(64),
+          sizeBytes: 5470,
+          unsignedDevProfile: true,
+          executedExport: true,
+          smokeTestPassed: true,
+          signingEvidencePresent: false,
+          notarizationEvidencePresent: false,
+          platformPolicyReviewPresent: false,
+          secretsBundled: false,
+        },
+      ],
+      webBundleStaticSmoke: [{ indexHtmlPath: "build/exports/web/index.html", blockers: [] }],
+    };
+    const matrixConfig: Phase21GodotWebBrowserMatrixConfig = {
+      schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+      authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      policy: {
+        requiresAtLeastTwoBrowserFamilies: true,
+        requiresLocalBrowserOnlyBoundary: true,
+        realDeviceApprovalExternal: true,
+      },
+      profiles: [
+        {
+          profileId: "chromium-local",
+          browserFamily: "chromium",
+          executablePath: "C:/Browsers/chrome.exe",
+          enabled: true,
+          required: true,
+          timeoutMs: 10_000,
+        },
+        {
+          profileId: "edge-local",
+          browserFamily: "edge",
+          executablePath: "C:/Browsers/msedge.exe",
+          enabled: true,
+          required: true,
+          timeoutMs: 10_000,
+        },
+      ],
+    };
+    const startedRoots: string[] = [];
+
+    const report = await buildPhase21GodotWebBrowserMatrixSmokeReport(
+      { exportReportPath, matrixConfigPath: matrixPath },
+      {
+        readText: async (path) => {
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          if (path === matrixPath) return JSON.stringify(matrixConfig);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        startServer: async (root) => {
+          startedRoots.push(root.replace(/\\/g, "/"));
+          return { url: `http://127.0.0.1:${49100 + startedRoots.length}`, close: async () => undefined };
+        },
+        runBrowserSmoke: async (input) => ({
+          url: input.url,
+          statusCode: 200,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        }),
+      },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.godot_web_browser_matrix_smoke.v1",
+      authority: "non_canonical_godot_web_browser_matrix_smoke",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "passed",
+      enabledProfileCount: 2,
+      requiredProfileCount: 2,
+      passedProfileCount: 2,
+      failedProfileCount: 0,
+      blockers: [],
+    });
+    expect(report.coveredBrowserFamilies).toEqual(["chromium", "edge"]);
+    expect(report.checks).toContain("browser_matrix_two_browser_families_covered");
+    expect(report.checks).toContain("browser_matrix_required_profiles_passed");
+    expect(report.checks).toContain("browser_profile_report_hash_verified:chromium-local");
+    expect(report.profileResults.map((result) => result.reportHash)).toEqual([
+      expect.stringMatching(/^sha256:[a-f0-9]{64}$/),
+      expect.stringMatching(/^sha256:[a-f0-9]{64}$/),
+    ]);
+    expect(report.profileResults.every((result) => result.pageHash?.match(/^sha256:[a-f0-9]{64}$/))).toBe(true);
+    expect(report.matrixSmokeHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21GodotWebBrowserMatrixSmokeReportHash(report));
+    expect(report.externalEvidenceRequired).toContain("real_device_browser_matrix_smoke");
+    expect(report.warnings).toContain("godot_web_browser_matrix_is_local_desktop_smoke_not_real_device_lab");
+    expect(startedRoots).toHaveLength(2);
+
+    let stdout = "";
+    const cliReport = await runPhase21GodotWebBrowserMatrixSmokeCli(
+      ["--export-report", exportReportPath, "--matrix", matrixPath, "--pretty"],
+      {
+        readText: async (path) => {
+          if (path === exportReportPath) return JSON.stringify(exportReport);
+          if (path === matrixPath) return JSON.stringify(matrixConfig);
+          throw new Error(`unexpected_read:${path}`);
+        },
+        writeText: async () => undefined,
+        startServer: async () => ({ url: "http://127.0.0.1:49221", close: async () => undefined }),
+        runBrowserSmoke: async (input) => ({
+          url: input.url,
+          statusCode: 200,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        }),
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: () => undefined,
+      },
+    );
+    expect(cliReport.status).toBe("passed");
+    expect(stdout).toContain("phase21.godot_web_browser_matrix_smoke.v1");
+    expect(stdout).toContain("reportHash");
+  });
+
+  it("blocks Phase 21 Godot Web browser matrix smoke when required profiles or family coverage fail", async () => {
+    const exportReportPath = "build/phase21-web-export.json";
+    const matrixPath = "content/release-fixtures/phase21_browser_matrix.json";
+    const exportReport = {
+      ...buildPhase21GodotExportReportFixture(["web"]),
+      artifacts: [{ target: "web", artifactPath: "build/exports/web/index.html" }],
+      webBundleStaticSmoke: [{ indexHtmlPath: "build/exports/web/index.html", blockers: [] }],
+    };
+    const matrixConfig: Phase21GodotWebBrowserMatrixConfig = {
+      schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+      authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      policy: {
+        requiresAtLeastTwoBrowserFamilies: true,
+        requiresLocalBrowserOnlyBoundary: true,
+        realDeviceApprovalExternal: true,
+      },
+      profiles: [
+        {
+          profileId: "chromium-local",
+          browserFamily: "chromium",
+          executablePath: "C:/Browsers/chrome.exe",
+          enabled: true,
+          required: true,
+        },
+      ],
+    };
+    const report = await buildPhase21GodotWebBrowserMatrixSmokeReport(
+      { exportReportPath, matrixConfigPath: matrixPath },
+      {
+        readText: async (path) => (path === exportReportPath ? JSON.stringify(exportReport) : JSON.stringify(matrixConfig)),
+        startServer: async () => ({ url: "http://127.0.0.1:49222", close: async () => undefined }),
+        runBrowserSmoke: async (input) => ({
+          url: input.url,
+          statusCode: 500,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        }),
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.passedProfileCount).toBe(0);
+    expect(report.failedProfileCount).toBe(1);
+    expect(report.blockers).toContain("browser_matrix_required_profile_not_passed:chromium-local");
+    expect(report.blockers).toContain("browser_matrix_two_browser_families_missing");
+    expect(report.profileResults[0].blockers).toContain("browser_page_status_not_200:500");
+    expect(report.reportHash).toBe(computePhase21GodotWebBrowserMatrixSmokeReportHash(report));
   });
 
   it("blocks local browser smoke before serving when the browser executable is missing", async () => {
@@ -16142,6 +22952,7 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["browser_executable_path_missing"]);
+    expect(report.reportHash).toBe(computePhase21GodotWebBrowserSmokeReportHash(report));
     expect(read).toBe(false);
     expect(started).toBe(false);
   });
@@ -16182,6 +22993,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("failed");
     expect(report.probes).toHaveLength(9);
     expect(report.blockers).toContain("godot_web_export_http_probe:/index.html:coop_header_invalid:<missing>");
+    expect(report.reportHash).toBe(computePhase21GodotWebExportSmokeReportHash(report));
     expect(report.blockers).toContain("godot_web_export_http_probe:/index.wasm:coep_header_invalid:<missing>");
   });
 
@@ -16193,6 +23005,22 @@ export_path="../../../../build/exports/production/index.html"
     webArtifact.sizeBytes = 5470;
     webArtifact.executedExport = true;
     webArtifact.smokeTestPassed = true;
+    exportReport.webBundleStaticSmoke = [
+      {
+        schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+        authority: "non_canonical_godot_web_bundle_static_smoke",
+        canonicalAuthority: false,
+        target: "web",
+        indexHtmlPath: "build/exports/web/index.html",
+        indexHtmlSha256: webArtifact.sha256,
+        executableStem: "index",
+        requiredHtmlReferences: [],
+        unsafeMarkerMatches: [],
+        checks: ["godot_web_bundle_static_smoke_passed"],
+        blockers: [],
+        warnings: [],
+      },
+    ];
     exportReport.supportingArtifacts = [
       ["web_runtime_js", "index.js", "b", 315759],
       ["web_runtime_wasm", "index.wasm", "c", 37700666],
@@ -16269,18 +23097,74 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
       warnings: ["godot_web_browser_smoke_is_local_browser_not_device_store_or_platform_approval"],
     };
+    const browserMatrixReport = await buildPhase21GodotWebBrowserMatrixSmokeReport(
+      {
+        exportReportPath: "godot-export.json",
+        matrixConfigPath: "browser-matrix.json",
+      },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify(exportReport);
+          if (path === "browser-matrix.json") {
+            return JSON.stringify({
+              schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+              authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
+              canonicalAuthority: false,
+              settlementAuthority: false,
+              releaseApprovalAuthority: false,
+              policy: {
+                requiresAtLeastTwoBrowserFamilies: true,
+                requiresLocalBrowserOnlyBoundary: true,
+                realDeviceApprovalExternal: true,
+              },
+              profiles: [
+                {
+                  profileId: "chromium-local",
+                  browserFamily: "chromium",
+                  executablePath: "C:/Browsers/chrome.exe",
+                  enabled: true,
+                  required: true,
+                },
+                {
+                  profileId: "edge-local",
+                  browserFamily: "edge",
+                  executablePath: "C:/Browsers/msedge.exe",
+                  enabled: true,
+                  required: true,
+                },
+              ],
+            });
+          }
+          throw new Error(`unexpected read ${path}`);
+        },
+        startServer: async () => ({ url: "http://127.0.0.1:54321", close: async () => undefined }),
+        runBrowserSmoke: async (input) => ({
+          url: input.url,
+          statusCode: 200,
+          title: "FrontierBattle",
+          readyState: "complete",
+          scriptCount: 1,
+          canvasCount: 1,
+          bodyTextLength: 14,
+          consoleErrors: [],
+          pageErrors: [],
+        }),
+      },
+    );
 
     const report = await buildPhase21GodotWebExportEvidenceBundleReport(
       {
         exportReportPath: "godot-export.json",
         webSmokeReportPath: "web-smoke.json",
         webBrowserSmokeReportPath: "browser-smoke.json",
+        webBrowserMatrixReportPath: "browser-matrix-report.json",
       },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-smoke.json") return JSON.stringify(smokeReport);
           if (path === "browser-smoke.json") return JSON.stringify(browserSmokeReport);
+          if (path === "browser-matrix-report.json") return JSON.stringify(browserMatrixReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -16307,13 +23191,34 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_web_smoke_coep_header_present");
     expect(report.checks).toContain("godot_web_browser_smoke_report_passed");
     expect(report.checks).toContain("godot_web_browser_smoke_console_errors_absent");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_passed");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_two_browser_families_bound");
     expect(report.browserSmoke?.pageUrlRedacted).toBe("http://127.0.0.1:<local-port>/index.html");
     expect(report.browserSmoke?.browserExecutablePathRedacted).toBe("<browser-executable>/chrome.exe");
+    expect(report.browserMatrix).toMatchObject({
+      enabledProfileCount: 2,
+      requiredProfileCount: 2,
+      passedProfileCount: 2,
+      failedProfileCount: 0,
+      coveredBrowserFamilies: ["chromium", "edge"],
+    });
     expect(report.webBrowserSmokeReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.webBrowserMatrixReportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.browserSmokePageHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.browserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
     expect(report.externalEvidenceRequired).toContain("signed_or_notarized_web_release_artifact");
     expect(report.externalEvidenceRequired).toContain("real_browser_device_matrix_smoke");
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.evidenceBundleHash).toBe(computePhase21GodotWebExportEvidenceBundleHash(report));
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21GodotWebExportEvidenceBundleReportHash(report));
+    expect(
+      computePhase21GodotWebExportEvidenceBundleReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_web_export_evidence_report"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Phase 21 Godot Web export evidence on hash drift or missing smoke headers", async () => {
@@ -16401,6 +23306,47 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_web_browser_smoke_ready_state_invalid:loading");
     expect(report.blockers).toContain("godot_web_browser_smoke_scripts_missing");
     expect(report.blockers).toContain("godot_web_browser_smoke_console_errors_present");
+    expect(report.reportHash).toBe(computePhase21GodotWebExportEvidenceBundleReportHash(report));
+
+    const browserMatrixDrift = await buildPhase21GodotWebExportEvidenceBundleReport(
+      {
+        exportReportPath: "godot-export.json",
+        webSmokeReportPath: "web-smoke.json",
+        webBrowserMatrixReportPath: "browser-matrix-report.json",
+      },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify({ ...exportReport, supportingArtifacts: [] });
+          if (path === "web-smoke.json") return JSON.stringify(smokeReport);
+          return JSON.stringify({
+            schemaVersion: "phase21.godot_web_browser_matrix_smoke.v1",
+            authority: "non_canonical_godot_web_browser_matrix_smoke",
+            canonicalAuthority: false,
+            settlementAuthority: false,
+            releaseApprovalAuthority: false,
+            status: "passed",
+            exportReportPath: "other-export.json",
+            matrixConfigPath: "browser-matrix.json",
+            enabledProfileCount: 1,
+            requiredProfileCount: 1,
+            passedProfileCount: 1,
+            failedProfileCount: 0,
+            coveredBrowserFamilies: ["chromium"],
+            profileResults: [],
+            checks: [],
+            blockers: [],
+            warnings: [],
+            externalEvidenceRequired: [],
+            matrixSmokeHash: "sha256:" + "1".repeat(64),
+            reportHash: "sha256:" + "2".repeat(64),
+          });
+        },
+      },
+    );
+    expect(browserMatrixDrift.status).toBe("blocked");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_export_report_path_mismatch");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_report_hash_mismatch");
+    expect(browserMatrixDrift.blockers).toContain("godot_web_browser_matrix_two_browser_families_missing");
   });
 
   it("runs the Phase 21 Godot Web export evidence CLI", async () => {
@@ -16517,6 +23463,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("godot_web_browser_smoke_report_passed");
       expect(persisted).toContain("phase21.godot_web_export_evidence_bundle.v1");
       expect(persisted).toContain("browserSmokePageHash");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("signed_platform_artifacts_and_platform_approval_remain_external");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -16534,7 +23481,7 @@ export_path="../../../../build/exports/production/index.html"
       "export_platform_policy_review_missing:web",
       "export_artifact_missing:ios",
     ];
-    const webEvidenceReport = {
+    const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
       schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
       authority: "non_canonical_godot_web_export_evidence_bundle",
       canonicalAuthority: false,
@@ -16545,19 +23492,52 @@ export_path="../../../../build/exports/production/index.html"
       webSmokeReportPath: "web-smoke.json",
       supportingArtifacts: [],
       smokeProbeCount: 9,
-      checks: [],
+      checks: [
+        "godot_web_browser_matrix_report_hash_verified",
+        "godot_web_browser_matrix_two_browser_families_bound",
+      ],
       blockers: [],
       warnings: [],
       externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+      browserMatrixSmokeHash: "sha256:" + "3".repeat(64),
+      browserMatrix: {
+        enabledProfileCount: 2,
+        requiredProfileCount: 2,
+        passedProfileCount: 2,
+        failedProfileCount: 0,
+        coveredBrowserFamilies: ["chromium", "firefox"],
+        profileReportHashes: ["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)],
+      },
       evidenceBundleHash: "sha256:" + "a".repeat(64),
+      reportHash: "sha256:" + "b".repeat(64),
     };
+    webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
+    webEvidenceReport.reportHash = computePhase21GodotWebExportEvidenceBundleReportHash(webEvidenceReport);
+    const desktopInstallerSmokeReport = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+    const mobileStoreReadinessReport = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+    const manifestTrustReport = buildPhase21ManifestTrustReportFixture();
 
     const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
-      { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
+      {
+        exportReportPath: "godot-export.json",
+        webEvidenceReportPath: "web-evidence.json",
+        desktopInstallerSmokeReportPath: "desktop-smoke.json",
+        mobileStoreReadinessReportPath: "mobile-store.json",
+        manifestTrustReportPath: "manifest-trust.json",
+      },
       {
         readText: async (path) => {
           if (path === "godot-export.json") return JSON.stringify(exportReport);
           if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
+          if (path === "desktop-smoke.json") return JSON.stringify(desktopInstallerSmokeReport);
+          if (path === "mobile-store.json") return JSON.stringify(mobileStoreReadinessReport);
+          if (path === "manifest-trust.json") return JSON.stringify(manifestTrustReport);
           throw new Error(`unexpected read ${path}`);
         },
       },
@@ -16580,12 +23560,87 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.checks).toContain("godot_export_production_scene_evidence_bound");
     expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
     expect(report.checks).toContain("godot_web_evidence_report_ready");
+    expect(report.checks).toContain("godot_web_evidence_bundle_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_smoke_hash_bound");
+    expect(report.checks).toContain("godot_web_browser_matrix_report_hash_verified");
+    expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
+    expect(report.checks).toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
+    expect(report.checks).toContain("desktop_installer_smoke_report_hash_verified");
+    expect(report.checks).toContain("mobile_store_readiness_bound_to_platform_export_evidence");
+    expect(report.checks).toContain("mobile_store_readiness_report_hash_verified");
+    expect(report.checks).toContain("manifest_trust_bundle_bound_to_platform_export_evidence");
+    expect(report.checks).toContain("manifest_trust_report_hash_verified");
+    expect(report.webBrowserMatrixSmokeHash).toBe(webEvidenceReport.browserMatrixSmokeHash);
+    expect(report.desktopInstallerSmokeHash).toBe(desktopInstallerSmokeReport.smokeHash);
+    expect(report.desktopInstallerSmokeTargets).toEqual(["windows", "macos", "linux"]);
+    expect(report.desktopInstallerPackageCount).toBe(3);
+    expect(report.mobileStoreReadinessHash).toBe(mobileStoreReadinessReport.readinessHash);
+    expect(report.mobileStoreReadinessTargets).toEqual(["android"]);
+    expect(report.mobileStorePolicyRestrictionCount).toBe(1);
+    expect(report.manifestTrustBundleHash).toBe(manifestTrustReport.bundleHash);
+    expect(report.manifestTrustCoveredKinds).toEqual(["gui", "visual", "canon", "content"]);
+    expect(report.manifestTrustEntryCount).toBe(4);
+    expect(report.webBrowserMatrixProfileCount).toBe(2);
+    expect(report.webBrowserMatrixFamilies).toEqual(["chromium", "firefox"]);
+    expect(report.webBrowserMatrixProfileReportHashes).toEqual(["sha256:" + "4".repeat(64), "sha256:" + "5".repeat(64)]);
     expect(report.externalPlatformReviewBlockers).toContain("export_signing_evidence_missing:android");
     expect(report.externalPlatformReviewBlockers).toContain("export_artifact_missing:ios");
     expect(report.externalEvidenceRequired).toContain("ios_apple_developer_team_and_provisioning_assets");
     expect(report.externalEvidenceRequired).toContain("real_device_browser_matrix_smoke");
     expect(report.artifactHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.evidenceBundleHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.evidenceBundleHash).toBe(computePhase21GodotPlatformExportEvidenceBundleHash(report));
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+    expect(
+      computePhase21GodotPlatformExportEvidenceBundleReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_platform_export_evidence_report"],
+      }),
+    ).not.toBe(report.reportHash);
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when Web evidence bundle hashes are stale", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["web"]) as Phase21GodotExportExecutionCliReport;
+    const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
+      schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
+      authority: "non_canonical_godot_web_export_evidence_bundle",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "ready_for_web_export_review",
+      exportReportPath: "godot-export.json",
+      webSmokeReportPath: "web-smoke.json",
+      supportingArtifacts: [],
+      smokeProbeCount: 9,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+      evidenceBundleHash: "sha256:" + "0".repeat(64),
+      reportHash: "sha256:" + "0".repeat(64),
+    };
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json", webEvidenceReportPath: "web-evidence.json" },
+      {
+        readText: async (path) => {
+          if (path === "godot-export.json") return JSON.stringify(exportReport);
+          if (path === "web-evidence.json") return JSON.stringify(webEvidenceReport);
+          throw new Error(`unexpected read ${path}`);
+        },
+      },
+    );
+
+    expect(computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport)).not.toBe(webEvidenceReport.evidenceBundleHash);
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("godot_web_evidence_bundle_hash_mismatch");
+    expect(report.blockers).toContain("godot_web_evidence_report_hash_mismatch");
+    expect(report.blockers).toContain("godot_web_browser_matrix_smoke_hash_missing");
+    expect(report.blockers).toContain("godot_web_browser_matrix_summary_missing");
+    expect(report.checks).not.toContain("godot_web_evidence_bundle_hash_verified");
+    expect(report.checks).not.toContain("godot_web_evidence_report_hash_verified");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
   });
 
   it("blocks Phase 21 Godot platform export evidence when selected exports are missing web evidence or artifact checks fail", async () => {
@@ -16620,6 +23675,224 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("godot_export_production_scene_has_blockers");
     expect(report.blockers).toContain("godot_export_pre_export_smoke_has_blockers");
     expect(report.blockers).toContain("godot_web_evidence_report_required_for_web_target");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when desktop smoke evidence is missing", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "linux"]) as Phase21GodotExportExecutionCliReport;
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("desktop_installer_smoke_report_required_for_desktop_targets");
+    expect(report.checks).not.toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
+  it("blocks Phase 21 Godot platform export evidence when mobile store readiness is missing", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+
+    const report = await buildPhase21GodotPlatformExportEvidenceBundleReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("mobile_store_readiness_report_required_for_mobile_targets");
+    expect(report.checks).not.toContain("mobile_store_readiness_bound_to_platform_export_evidence");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformExportEvidenceBundleReportHash(report));
+  });
+
+  it("builds Phase 21 desktop installer smoke from executed Windows, macOS, and Linux exports", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "macos", "linux"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.desktop_installer_smoke.v1",
+      authority: "non_canonical_desktop_installer_smoke",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "passed",
+      selectedDesktopTargets: ["windows", "macos", "linux"],
+      coveredDesktopTargets: ["windows", "macos", "linux"],
+      missingDesktopTargets: [],
+      packageCount: 3,
+      blockers: [],
+    });
+    expect(report.checks).toContain("desktop_installer_selected_targets_covered");
+    expect(report.checks).toContain("desktop_installer_package_bound:windows");
+    expect(report.checks).toContain("desktop_installer_package_bound:macos");
+    expect(report.checks).toContain("desktop_installer_package_bound:linux");
+    expect(report.packages.map((entry) => entry.localInstallSimulation)).toEqual([
+      "metadata_only_no_os_install",
+      "metadata_only_no_os_install",
+      "metadata_only_no_os_install",
+    ]);
+    expect(report.externalEvidenceRequired).toContain("real_os_install_launch_uninstall_smoke");
+    expect(report.smokeHash).toBe(computePhase21DesktopInstallerSmokeHash(report));
+    expect(report.reportHash).toBe(computePhase21DesktopInstallerSmokeReportHash(report));
+    expect(
+      computePhase21DesktopInstallerSmokeReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_desktop_installer_smoke"],
+      }),
+    ).not.toBe(report.reportHash);
+  });
+
+  it("blocks Phase 21 desktop installer smoke when desktop artifacts are missing or unsafe", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["windows", "macos"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.artifacts = [
+      {
+        ...exportReport.artifacts.find((artifact) => artifact.target === "windows")!,
+        artifactPath: "tmp/frontierbattle.exe",
+        sha256: "bad-hash",
+        sizeBytes: 0,
+        executedExport: false,
+        smokeTestPassed: false,
+      },
+    ];
+
+    const report = await buildPhase21DesktopInstallerSmokeReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("desktop_installer_package_missing:macos");
+    expect(report.blockers).toContain("desktop_installer_package:windows:path_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:hash_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:size_invalid");
+    expect(report.blockers).toContain("desktop_installer_package:windows:export_not_executed");
+    expect(report.blockers).toContain("desktop_installer_package:windows:export_smoke_missing");
+    expect(report.reportHash).toBe(computePhase21DesktopInstallerSmokeReportHash(report));
+  });
+
+  it("runs the Phase 21 desktop installer smoke CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-desktop-installer-smoke-"));
+    try {
+      const exportReportPath = join(tempDir, "godot-export.json");
+      const outPath = join(tempDir, "desktop-installer-smoke.json");
+      const exportReport = buildPhase21GodotExportReportFixture(["windows", "linux"]) as Phase21GodotExportExecutionCliReport;
+      await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
+
+      const report = await runPhase21DesktopInstallerSmokeCli([
+        "--export-report",
+        exportReportPath,
+        "--out",
+        outPath,
+        "--pretty",
+      ]);
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.coveredDesktopTargets).toEqual(["windows", "linux"]);
+      expect(persisted).toContain("phase21.desktop_installer_smoke.v1");
+      expect(persisted).toContain("metadata_only_no_os_install");
+      expect(persisted).toContain("reportHash");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds Phase 21 mobile store readiness from executed Android and iOS exports", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+    const report = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report).toMatchObject({
+      schemaVersion: "phase21.mobile_store_readiness.v1",
+      authority: "non_canonical_mobile_store_readiness",
+      canonicalAuthority: false,
+      settlementAuthority: false,
+      releaseApprovalAuthority: false,
+      status: "passed",
+      selectedMobileTargets: ["android", "ios"],
+      coveredMobileTargets: ["android", "ios"],
+      missingMobileTargets: [],
+      mobileArtifactCount: 2,
+      policyRestrictionCount: 2,
+      blockers: [],
+    });
+    expect(report.checks).toContain("mobile_store_artifact_bound:android");
+    expect(report.checks).toContain("mobile_store_artifact_bound:ios");
+    expect(report.checks).toContain("ios_store_credential_boundary_bound");
+    expect(report.checks).toContain("mobile_wallet_nft_restrictions_reviewed");
+    expect(report.policyRestrictions.map((entry) => entry.nftBoundary)).toEqual([
+      "no_unreviewed_in_app_nft_purchase_or_canon_ownership_claim",
+      "no_unreviewed_in_app_nft_purchase_or_canon_ownership_claim",
+    ]);
+    expect(report.externalEvidenceRequired).toContain("platform_wallet_and_nft_policy_review");
+    expect(report.externalEvidenceRequired).toContain("real_mobile_device_smoke");
+    expect(report.readinessHash).toBe(computePhase21MobileStoreReadinessHash(report));
+    expect(report.reportHash).toBe(computePhase21MobileStoreReadinessReportHash(report));
+  });
+
+  it("blocks Phase 21 mobile store readiness when mobile artifacts are missing or unsafe", async () => {
+    const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+    exportReport.artifacts = [
+      {
+        ...exportReport.artifacts.find((artifact) => artifact.target === "android")!,
+        artifactPath: "tmp/frontierbattle.apk",
+        sha256: "bad-hash",
+        sizeBytes: 0,
+        executedExport: false,
+        smokeTestPassed: false,
+        secretsBundled: true,
+      },
+    ];
+    exportReport.iosCredentialBoundary = undefined;
+
+    const report = await buildPhase21MobileStoreReadinessReport(
+      { exportReportPath: "godot-export.json" },
+      { readText: async () => JSON.stringify(exportReport) },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("mobile_store_artifact_missing:ios");
+    expect(report.blockers).toContain("mobile_store_artifact:android:path_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:hash_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:size_invalid");
+    expect(report.blockers).toContain("mobile_store_artifact:android:export_not_executed");
+    expect(report.blockers).toContain("mobile_store_artifact:android:export_smoke_missing");
+    expect(report.blockers).toContain("mobile_store_artifact:android:secrets_bundled");
+    expect(report.blockers).toContain("ios_store_credential_boundary_missing");
+    expect(report.reportHash).toBe(computePhase21MobileStoreReadinessReportHash(report));
+  });
+
+  it("runs the Phase 21 mobile store readiness CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "phase21-mobile-store-readiness-"));
+    try {
+      const exportReportPath = join(tempDir, "godot-export.json");
+      const outPath = join(tempDir, "mobile-store-readiness.json");
+      const exportReport = buildPhase21GodotExportReportFixture(["android", "ios"]) as Phase21GodotExportExecutionCliReport;
+      await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
+
+      const report = await runPhase21MobileStoreReadinessCli([
+        "--export-report",
+        exportReportPath,
+        "--out",
+        outPath,
+        "--pretty",
+      ]);
+      const persisted = await readFile(outPath, "utf8");
+
+      expect(report.status).toBe("passed");
+      expect(report.coveredMobileTargets).toEqual(["android", "ios"]);
+      expect(persisted).toContain("phase21.mobile_store_readiness.v1");
+      expect(persisted).toContain("mobile_wallet_nft_restrictions_reviewed");
+      expect(persisted).toContain("reportHash");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("runs the Phase 21 Godot platform export evidence CLI", async () => {
@@ -16627,9 +23900,11 @@ export_path="../../../../build/exports/production/index.html"
     try {
       const exportReportPath = join(tempDir, "godot-export.json");
       const webEvidenceReportPath = join(tempDir, "web-evidence.json");
+      const desktopInstallerSmokeReportPath = join(tempDir, "desktop-installer-smoke.json");
+      const manifestTrustReportPath = join(tempDir, "manifest-trust.json");
       const outPath = join(tempDir, "platform-evidence.json");
       const exportReport = buildPhase21GodotExportReportFixture(["linux", "web"]) as Phase21GodotExportExecutionCliReport;
-      const webEvidenceReport = {
+      const webEvidenceReport: Phase21GodotWebExportEvidenceBundleReport = {
         schemaVersion: "phase21.godot_web_export_evidence_bundle.v1",
         authority: "non_canonical_godot_web_export_evidence_bundle",
         canonicalAuthority: false,
@@ -16640,20 +23915,46 @@ export_path="../../../../build/exports/production/index.html"
         webSmokeReportPath: join(tempDir, "web-smoke.json"),
         supportingArtifacts: [],
         smokeProbeCount: 9,
-        checks: [],
+        checks: [
+          "godot_web_browser_matrix_report_hash_verified",
+          "godot_web_browser_matrix_two_browser_families_bound",
+        ],
         blockers: [],
         warnings: [],
         externalEvidenceRequired: ["signed_or_notarized_web_release_artifact"],
+        browserMatrixSmokeHash: "sha256:" + "6".repeat(64),
+        browserMatrix: {
+          enabledProfileCount: 2,
+          requiredProfileCount: 2,
+          passedProfileCount: 2,
+          failedProfileCount: 0,
+          coveredBrowserFamilies: ["chromium", "firefox"],
+          profileReportHashes: ["sha256:" + "7".repeat(64), "sha256:" + "8".repeat(64)],
+        },
         evidenceBundleHash: "sha256:" + "b".repeat(64),
+        reportHash: "sha256:" + "c".repeat(64),
       };
+      webEvidenceReport.evidenceBundleHash = computePhase21GodotWebExportEvidenceBundleHash(webEvidenceReport);
+      webEvidenceReport.reportHash = computePhase21GodotWebExportEvidenceBundleReportHash(webEvidenceReport);
+      const desktopInstallerSmokeReport = await buildPhase21DesktopInstallerSmokeReport(
+        { exportReportPath },
+        { readText: async () => JSON.stringify(exportReport) },
+      );
+      const manifestTrustReport = buildPhase21ManifestTrustReportFixture();
       await writeFile(exportReportPath, JSON.stringify(exportReport), "utf8");
       await writeFile(webEvidenceReportPath, JSON.stringify(webEvidenceReport), "utf8");
+      await writeFile(desktopInstallerSmokeReportPath, JSON.stringify(desktopInstallerSmokeReport), "utf8");
+      await writeFile(manifestTrustReportPath, JSON.stringify(manifestTrustReport), "utf8");
 
       const report = await runPhase21GodotPlatformExportEvidenceBundleCli([
         "--export-report",
         exportReportPath,
         "--web-evidence-report",
         webEvidenceReportPath,
+        "--desktop-installer-smoke-report",
+        desktopInstallerSmokeReportPath,
+        "--manifest-trust-report",
+        manifestTrustReportPath,
         "--out",
         outPath,
         "--pretty",
@@ -16662,9 +23963,18 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.checks).toContain("godot_web_evidence_bundle_hash_bound");
+      expect(report.checks).toContain("godot_web_browser_matrix_summary_bound");
+      expect(report.checks).toContain("desktop_installer_smoke_bound_to_platform_export_evidence");
+      expect(report.checks).toContain("manifest_trust_bundle_bound_to_platform_export_evidence");
       expect(report.coveredTargets).toEqual(["linux", "web"]);
+      expect(report.desktopInstallerSmokeTargets).toEqual(["linux"]);
+      expect(report.manifestTrustBundleHash).toBe(manifestTrustReport.bundleHash);
       expect(persisted).toContain("phase21.godot_platform_export_evidence_bundle.v1");
       expect(persisted).toContain("non_canonical_godot_platform_export_evidence_bundle");
+      expect(persisted).toContain("webBrowserMatrixSmokeHash");
+      expect(persisted).toContain("desktopInstallerSmokeHash");
+      expect(persisted).toContain("manifestTrustBundleHash");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("real_device_browser_matrix_smoke");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -16710,6 +24020,7 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       warnings: ["signed_artifact_evidence_gate_is_not_signature_or_release_approval"],
     });
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceReportHash(report));
     expect(report.blockers).toContain("signed_artifact_log_redaction_missing:android");
     expect(report.blockers).toContain("signed_artifact_manual_approval_missing:android");
     expect(report.blockers).toContain("signed_artifact_hash_invalid:release_manifest");
@@ -16759,6 +24070,13 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("ready_for_signature_review");
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceReportHash(report));
+    expect(
+      computePhase21SignedArtifactEvidenceReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_signed_artifact_release_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.requiredTargets).toEqual(targets);
     expect(report.checks).toEqual([
       "signed_artifact_required_targets_present",
@@ -16787,6 +24105,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["signed_artifact_evidence_path_missing"]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -16869,9 +24188,18 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_signature_review");
       expect(report.artifactCount).toBe(8);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
+      expect(
+        computePhase21SignedArtifactEvidenceCliReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_signed_artifact_cli_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.readiness.checks).toContain("signed_artifacts_ready_for_review");
       expect(persisted).toContain("phase21.signed_artifact_evidence_cli.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -16956,6 +24284,161 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest:web");
     expect(report.blockers).toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
+  });
+
+  it("blocks signed artifact evidence CLI when release evidence refs drift from the release manifest", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const releaseEvidenceArtifacts: Phase21ReleaseEvidenceArtifact[] = [
+      {
+        artifactId: "phase19-local-security-evidence-20260606",
+        artifactKind: "phase19_local_security_evidence",
+        artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+        sha256: `sha256:${"a".repeat(64)}`,
+        authority: "release_evidence_not_release_approval",
+      },
+    ];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-signed-artifact-release-evidence-mismatch",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "604b27b",
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: settlementPackage.chainId,
+      contractAddresses: { settlementRegistry: settlementPackage.settlementRegistryAddress },
+      artifacts: ["android", "ios", "windows", "macos", "linux", "web"].map((target, index) => ({
+        target: target as Phase21ReleaseExportTarget,
+        artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+        sha256: `sha256:${String(index + 1).repeat(64)}`,
+        sizeBytes: 4096 + index,
+        signed: true,
+      })),
+      releaseEvidenceArtifacts,
+      settlementPackage,
+    });
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestText)}`;
+    const targets: Phase21SignedArtifactTarget[] = [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web",
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidence = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseEvidenceArtifacts: [
+        {
+          ...releaseEvidenceArtifacts[0],
+          sha256: `sha256:${"b".repeat(64)}`,
+        },
+      ],
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+
+    const report = await buildPhase21SignedArtifactEvidenceCliReport(
+      { evidencePath: "signed-artifacts.json", releaseManifestPath: "release-manifest.json" },
+      {
+        readText: async (path) => (path.includes("release-manifest") ? manifestText : JSON.stringify(evidence)),
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "release_evidence_hash_mismatch_with_release_manifest:phase19_local_security_evidence:phase19-local-security-evidence-20260606",
+    );
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceCliReportHash(report));
+    expect(report.checks).not.toContain("signed_artifact_evidence_bound_to_release_manifest");
+  });
+
+  it("blocks signed artifact evidence CLI when release manifest payload hash is stale", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const manifest = {
+      ...buildPhase21ReleaseExportManifest({
+        releaseId: "frontierbattle-signed-artifact-cli-stale-manifest-hash",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "604b27b",
+        generatedAtIso: new Date(0).toISOString(),
+        chainId: settlementPackage.chainId,
+        contractAddresses: {
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+        },
+        artifacts: platformTargets.map((target, index) => ({
+          target,
+          artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+          sha256: `sha256:${String(index + 1).repeat(64)}`,
+          sizeBytes: 4096 + index,
+          signed: true,
+        })),
+        settlementPackage,
+      }),
+      manifestHash: `sha256:${"0".repeat(64)}`,
+    };
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestText)}`;
+    const targets: Phase21SignedArtifactTarget[] = [
+      ...platformTargets,
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidence = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+
+    const report = await buildPhase21SignedArtifactEvidenceCliReport(
+      { evidencePath: "signed-artifacts.json", releaseManifestPath: "release-manifest.json" },
+      {
+        readText: async (path) => (path.includes("release-manifest") ? manifestText : JSON.stringify(evidence)),
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("release_manifest_hash_mismatch");
+    expect(report.blockers).not.toContain("signed_artifact_hash_mismatch_with_release_manifest_file");
+    expect(report.checks).not.toContain("signed_artifact_evidence_bound_to_release_manifest");
   });
 
   it("blocks signed artifact evidence generation from manifest before reads when inputs are missing", async () => {
@@ -16980,6 +24463,7 @@ export_path="../../../../build/exports/production/index.html"
       "evidence_output_missing",
     ]);
     expect(report.canonicalAuthority).toBe(false);
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -17071,6 +24555,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_signature_review");
       expect(report.artifactCount).toBe(8);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
+      expect(
+        computePhase21SignedArtifactEvidenceFromManifestReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_signed_artifact_generation_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.releaseManifestSha256).toBe(releaseManifestHash);
       expect(report.checks).toContain("signed_artifact_evidence_assembled_from_release_manifest");
       expect(report.checks).toContain("signed_artifact_evidence_written");
@@ -17085,9 +24577,89 @@ export_path="../../../../build/exports/production/index.html"
         canonPackageHash,
       );
       expect(persisted).toContain("phase21.signed_artifact_evidence_from_manifest.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("blocks signed artifact evidence when release manifest payload hash is stale", async () => {
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
+    const targets: Phase21SignedArtifactTarget[] = [
+      ...platformTargets,
+      "release_manifest",
+      "canon_package",
+    ];
+    const manifest = {
+      ...buildPhase21ReleaseExportManifest({
+        releaseId: "frontierbattle-signed-artifacts-stale-manifest-hash",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "95e1210",
+        generatedAtIso: new Date(0).toISOString(),
+        chainId: settlementPackage.chainId,
+        contractAddresses: {
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+        },
+        artifacts: platformTargets.map((target, index) => ({
+          target,
+          artifactPath: `build/exports/${target}/frontierbattle-${target}.artifact`,
+          sha256: `sha256:${String(index + 1).repeat(64)}`,
+          sizeBytes: 4096 + index,
+          signed: true,
+        })),
+        settlementPackage,
+      }),
+      manifestHash: `sha256:${"0".repeat(64)}`,
+    };
+    const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    const releaseManifestHash = `sha256:${generateHash(manifestText)}`;
+    const metadata = {
+      artifacts: targets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? releaseManifestHash
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+    let writes = 0;
+
+    const report = await buildPhase21SignedArtifactEvidenceFromManifestReport(
+      {
+        releaseManifestPath: "release-manifest.json",
+        signatureMetadataPath: "signature-metadata.json",
+        evidenceOut: "signed-artifact-evidence.json",
+      },
+      {
+        readText: async (path) => (path.includes("signature") ? JSON.stringify(metadata) : manifestText),
+        writeText: async () => {
+          writes++;
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("release_manifest_hash_mismatch");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
+    expect(report.releaseManifestSha256).toBe(releaseManifestHash);
+    expect(report.checks).not.toContain("signed_artifact_evidence_written");
+    expect(writes).toBe(0);
   });
 
   it("blocks signed artifact evidence generation when signature metadata hashes drift", async () => {
@@ -17169,6 +24741,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toContain("signature_metadata_hash_mismatch:web");
     expect(report.blockers).toContain("signature_metadata_hash_mismatch:release_manifest");
+    expect(report.reportHash).toBe(computePhase21SignedArtifactEvidenceFromManifestReportHash(report));
     expect(writes).toBe(0);
   });
 
@@ -17253,6 +24826,14 @@ export_path="../../../../build/exports/production/index.html"
         "public_verification_instructions_written",
       ]);
       expect(report.blockers).toEqual([]);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21PublicVerificationBundleReportHash(report));
+      expect(
+        computePhase21PublicVerificationBundleReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_public_verification_release_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.instructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(report.evidenceSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
       expect(instructions).toContain("FrontierBattle Phase 21 Release Verification");
@@ -17261,6 +24842,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(instructions).toContain("phase19_local_security_evidence");
       expect(instructions).toContain("release approval requires the external signoffs");
       expect(persisted).toContain("phase21.public_verification_bundle.v1");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -17282,6 +24864,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual(["evidence_path_missing", "instructions_output_missing", "report_output_missing"]);
     expect(report.artifactCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21PublicVerificationBundleReportHash(report));
     expect(reads).toBe(0);
   });
 
@@ -17300,12 +24883,20 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.status).toBe("blocked");
     expect(report.blockers).toEqual([
       "godot_export_report_path_missing",
+      "platform_export_evidence_report_path_missing",
       "release_manifest_path_missing",
       "signed_artifact_evidence_path_missing",
       "verification_bundle_report_path_missing",
     ]);
     expect(report.canonicalAuthority).toBe(false);
     expect(reads).toBe(0);
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
+    expect(
+      computePhase21GodotPlatformPromotionEvidenceReportHash({
+        ...report,
+        blockers: [...report.blockers, "tampered_platform_promotion_blocker"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("proves Godot platform promotion evidence across export, manifest, signatures, and verification bundle", async () => {
@@ -17313,6 +24904,7 @@ export_path="../../../../build/exports/production/index.html"
     const godotExportReportPath = join(tempDir, "godot-export.json");
     const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
     const godotWebBrowserSmokeReportPath = join(tempDir, "godot-web-browser-smoke.json");
+    const platformExportEvidenceReportPath = join(tempDir, "platform-export-evidence.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const manifestOut = join(tempDir, "release-manifest.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
@@ -17325,9 +24917,18 @@ export_path="../../../../build/exports/production/index.html"
     const signedTargets: Phase21SignedArtifactTarget[] = [...platformTargets, "release_manifest", "canon_package"];
 
     try {
-      await writeFile(godotExportReportPath, JSON.stringify(buildPhase21GodotExportReportFixture(platformTargets)), "utf8");
-      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
-      await writeFile(godotWebBrowserSmokeReportPath, JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture()), "utf8");
+      const godotExportReport = buildPhase21GodotExportReportFixture(platformTargets);
+      const godotWebSmokeReport = buildPhase21GodotWebSmokeReportFixture({ exportReportPath: godotExportReportPath });
+      const godotWebBrowserSmokeReport = buildPhase21GodotWebBrowserSmokeReportFixture({ exportReportPath: godotExportReportPath });
+      const platformExportEvidenceReport = buildPhase21GodotPlatformExportEvidenceReportFixture(
+        godotExportReport,
+        godotExportReportPath,
+      );
+
+      await writeFile(godotExportReportPath, JSON.stringify(godotExportReport), "utf8");
+      await writeFile(godotWebSmokeReportPath, JSON.stringify(godotWebSmokeReport), "utf8");
+      await writeFile(godotWebBrowserSmokeReportPath, JSON.stringify(godotWebBrowserSmokeReport), "utf8");
+      await writeFile(platformExportEvidenceReportPath, JSON.stringify(platformExportEvidenceReport), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await runPhase21ReleaseManifestFromGodotExportCli(
         [
@@ -17434,6 +25035,8 @@ export_path="../../../../build/exports/production/index.html"
           godotWebSmokeReportPath,
           "--godot-web-browser-smoke-report",
           godotWebBrowserSmokeReportPath,
+          "--platform-export-evidence-report",
+          platformExportEvidenceReportPath,
           "--release-manifest",
           manifestOut,
           "--signed-artifact-evidence",
@@ -17462,14 +25065,272 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("release_manifest_ready_for_platform_promotion");
       expect(report.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.checks).toContain("godot_web_browser_smoke_bound");
+      expect(report.checks).toContain("platform_export_evidence_bound_to_promotion");
+      expect(report.checks).toContain("platform_export_evidence_bundle_hash_verified");
+      expect(report.checks).toContain("release_manifest_bound_to_platform_export_evidence");
       expect(report.checks).toContain("signed_artifact_evidence_ready_for_review");
       expect(report.checks).toContain("verification_bundle_bound_to_signed_evidence");
       expect(report.checks).toContain("release_evidence_artifacts_bound_to_public_verification");
       expect(report.verificationInstructionsSha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.platformEvidenceBundleHash).toBe(platformExportEvidenceReport.evidenceBundleHash);
+      expect(report.platformEvidenceWebBrowserMatrixSmokeHash).toBe(platformExportEvidenceReport.webBrowserMatrixSmokeHash);
+      expect(report.platformEvidenceDesktopInstallerSmokeHash).toBe(platformExportEvidenceReport.desktopInstallerSmokeHash);
+      expect(report.platformEvidenceMobileStoreReadinessHash).toBe(platformExportEvidenceReport.mobileStoreReadinessHash);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
+      expect(
+        computePhase21GodotPlatformPromotionEvidenceReportHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "release_manifest_ready_for_platform_promotion"),
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("phase21.godot_platform_promotion_evidence.v1");
+      expect(persisted).toContain("platformEvidenceWebBrowserMatrixSmokeHash");
+      expect(persisted).toContain("platformEvidenceDesktopInstallerSmokeHash");
+      expect(persisted).toContain("platformEvidenceMobileStoreReadinessHash");
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("blocks Godot platform promotion evidence when release manifest payload hash is stale", async () => {
+    const godotExport = buildPhase21GodotExportReportFixture(["android", "ios", "windows", "macos", "linux", "web"]);
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const releaseEvidenceArtifacts: Phase21ReleaseEvidenceArtifact[] = [
+      {
+        artifactId: "phase19-local-security-evidence-20260606",
+        artifactKind: "phase19_local_security_evidence",
+        artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+        sha256: `sha256:${"a".repeat(64)}`,
+        authority: "release_evidence_not_release_approval",
+      },
+    ];
+    const manifest = {
+      ...buildPhase21ReleaseExportManifest({
+        releaseId: "frontierbattle-platform-promotion-stale-manifest-hash",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "a440e39",
+        generatedAtIso: new Date(0).toISOString(),
+        chainId: settlementPackage.chainId,
+        contractAddresses: {
+          settlementRegistry: settlementPackage.settlementRegistryAddress,
+          titleRegistry: settlementPackage.titleRegistryAddress,
+        },
+        artifacts: godotExport.artifacts.map((artifact) => ({
+          target: artifact.target,
+          artifactPath: artifact.artifactPath,
+          sha256: artifact.sha256,
+          sizeBytes: artifact.sizeBytes,
+          signed: true,
+        })),
+        releaseEvidenceArtifacts,
+        settlementPackage,
+      }),
+      manifestHash: `sha256:${"0".repeat(64)}`,
+    };
+    const signedTargets: Phase21SignedArtifactTarget[] = [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web",
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidence = {
+      artifacts: signedTargets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? `sha256:${"9".repeat(64)}`
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseEvidenceArtifacts,
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+    const evidenceText = JSON.stringify(evidence);
+    const verificationBundle = {
+      schemaVersion: "phase21.public_verification_bundle.v1",
+      authority: "non_canonical_public_verification_bundle_generator",
+      canonicalAuthority: false,
+      status: "ready_for_publication",
+      artifactCount: evidence.artifacts.length,
+      releaseEvidenceArtifactCount: releaseEvidenceArtifacts.length,
+      evidenceSha256: `sha256:${generateHash(evidenceText)}`,
+      instructionsSha256: `sha256:${"5".repeat(64)}`,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      artifacts: evidence.artifacts,
+      releaseEvidenceArtifacts,
+    };
+    const platformExportEvidence = buildPhase21GodotPlatformExportEvidenceReportFixture(godotExport);
+
+    const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeReportPath: "web-smoke.json",
+        godotWebBrowserSmokeReportPath: "web-browser-smoke.json",
+        platformExportEvidenceReportPath: "platform-evidence.json",
+        releaseManifestPath: "release-manifest.json",
+        signedArtifactEvidencePath: "signed-evidence.json",
+        verificationBundleReportPath: "verification.json",
+      },
+      {
+        readText: async (path) => {
+          if (path.includes("godot-export")) return JSON.stringify(godotExport);
+          if (path.includes("web-browser-smoke")) return JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture());
+          if (path.includes("web-smoke")) return JSON.stringify(buildPhase21GodotWebSmokeReportFixture());
+          if (path.includes("platform-evidence")) return JSON.stringify(platformExportEvidence);
+          if (path.includes("release-manifest")) return JSON.stringify(manifest);
+          if (path.includes("signed-evidence")) return evidenceText;
+          return JSON.stringify(verificationBundle);
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain("release_manifest_hash_mismatch");
+    expect(report.blockers).not.toContain("verification_bundle_evidence_hash_mismatch");
+    expect(report.checks).not.toContain("release_manifest_ready_for_platform_promotion");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
+  });
+
+  it("blocks Godot platform promotion evidence when signed release evidence refs drift from the manifest", async () => {
+    const godotExport = buildPhase21GodotExportReportFixture(["android", "ios", "windows", "macos", "linux", "web"]);
+    const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
+    const releaseEvidenceArtifacts: Phase21ReleaseEvidenceArtifact[] = [
+      {
+        artifactId: "phase19-local-security-evidence-20260606",
+        artifactKind: "phase19_local_security_evidence",
+        artifactPath: PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
+        sha256: `sha256:${"a".repeat(64)}`,
+        authority: "release_evidence_not_release_approval",
+      },
+    ];
+    const manifest = buildPhase21ReleaseExportManifest({
+      releaseId: "frontierbattle-platform-promotion-release-evidence-mismatch",
+      version: "0.0.0-phase21",
+      channel: "release-candidate",
+      buildRef: "a440e39",
+      generatedAtIso: new Date(0).toISOString(),
+      chainId: settlementPackage.chainId,
+      contractAddresses: {
+        settlementRegistry: settlementPackage.settlementRegistryAddress,
+        titleRegistry: settlementPackage.titleRegistryAddress,
+      },
+      artifacts: godotExport.artifacts.map((artifact) => ({
+        target: artifact.target,
+        artifactPath: artifact.artifactPath,
+        sha256: artifact.sha256,
+        sizeBytes: artifact.sizeBytes,
+        signed: true,
+      })),
+      releaseEvidenceArtifacts,
+      settlementPackage,
+    });
+    const signedTargets: Phase21SignedArtifactTarget[] = [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux",
+      "web",
+      "release_manifest",
+      "canon_package",
+    ];
+    const evidenceReleaseRefs = [
+      {
+        ...releaseEvidenceArtifacts[0],
+        sha256: `sha256:${"b".repeat(64)}`,
+      },
+    ];
+    const evidence = {
+      artifacts: signedTargets.map((target, index) => ({
+        target,
+        artifactSha256:
+          target === "release_manifest"
+            ? `sha256:${generateHash(`${JSON.stringify(manifest, null, 2)}\n`)}`
+            : target === "canon_package"
+              ? `sha256:${"8".repeat(64)}`
+              : manifest.artifacts.find((artifact) => artifact.target === target)?.sha256,
+        signaturePath: `release/signatures/frontierbattle-${target}.sig`,
+        publicVerificationHash: `sha256:${String(index + 2).repeat(64)}`,
+        managedSigningKeyReference: `${target.toUpperCase()}_SIGNING_KEY`.replace(/[^A-Z0-9_]/g, "_"),
+        signingLogRedacted: true,
+        manualApprovalRecorded: true,
+        rawSigningMaterialPresent: false,
+      })),
+      releaseEvidenceArtifacts: evidenceReleaseRefs,
+      releaseManifestSignaturePresent: true,
+      canonPackageSignaturePresent: true,
+      signingSecretsManaged: true,
+      productionSigningEnvironmentProtected: true,
+      verificationInstructionsPublished: true,
+    };
+    const evidenceText = JSON.stringify(evidence);
+    const verificationBundle = {
+      schemaVersion: "phase21.public_verification_bundle.v1",
+      authority: "non_canonical_public_verification_bundle_generator",
+      canonicalAuthority: false,
+      status: "ready_for_publication",
+      artifactCount: evidence.artifacts.length,
+      releaseEvidenceArtifactCount: evidenceReleaseRefs.length,
+      evidenceSha256: `sha256:${generateHash(evidenceText)}`,
+      instructionsSha256: `sha256:${"5".repeat(64)}`,
+      checks: [],
+      blockers: [],
+      warnings: [],
+      artifacts: evidence.artifacts,
+      releaseEvidenceArtifacts: evidenceReleaseRefs,
+    };
+    const platformExportEvidence = buildPhase21GodotPlatformExportEvidenceReportFixture(godotExport);
+
+    const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeReportPath: "web-smoke.json",
+        godotWebBrowserSmokeReportPath: "web-browser-smoke.json",
+        platformExportEvidenceReportPath: "platform-evidence.json",
+        releaseManifestPath: "release-manifest.json",
+        signedArtifactEvidencePath: "signed-evidence.json",
+        verificationBundleReportPath: "verification.json",
+      },
+      {
+        readText: async (path) => {
+          if (path.includes("godot-export")) return JSON.stringify(godotExport);
+          if (path.includes("web-browser-smoke")) return JSON.stringify(buildPhase21GodotWebBrowserSmokeReportFixture());
+          if (path.includes("web-smoke")) return JSON.stringify(buildPhase21GodotWebSmokeReportFixture());
+          if (path.includes("platform-evidence")) return JSON.stringify(platformExportEvidence);
+          if (path.includes("release-manifest")) return JSON.stringify(manifest);
+          if (path.includes("signed-evidence")) return evidenceText;
+          return JSON.stringify(verificationBundle);
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.blockers).toContain(
+      "signed_artifact_evidence_release_evidence_hash_mismatch:phase19_local_security_evidence:phase19-local-security-evidence-20260606",
+    );
+    expect(report.blockers).not.toContain("verification_bundle_evidence_hash_mismatch");
+    expect(report.checks).not.toContain("signed_artifact_evidence_release_evidence_bound_to_manifest");
+    expect(report.reportHash).toBe(computePhase21GodotPlatformPromotionEvidenceReportHash(report));
   });
 
   it("blocks Godot platform promotion evidence when signed artifact hashes drift from the manifest", async () => {
@@ -17547,11 +25408,13 @@ export_path="../../../../build/exports/production/index.html"
       artifacts: evidence.artifacts,
       releaseEvidenceArtifacts: [],
     };
+    const platformExportEvidence = buildPhase21GodotPlatformExportEvidenceReportFixture(godotExport);
 
     const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
       {
         godotExportReportPath: "godot-export.json",
         godotWebSmokeReportPath: "web-smoke.json",
+        platformExportEvidenceReportPath: "platform-evidence.json",
         releaseManifestPath: "release-manifest.json",
         signedArtifactEvidencePath: "signed-evidence.json",
         verificationBundleReportPath: "verification.json",
@@ -17560,6 +25423,7 @@ export_path="../../../../build/exports/production/index.html"
         readText: async (path) => {
           if (path.includes("godot-export")) return JSON.stringify(godotExport);
           if (path.includes("web-smoke")) return JSON.stringify(buildPhase21GodotWebSmokeReportFixture());
+          if (path.includes("platform-evidence")) return JSON.stringify(platformExportEvidence);
           if (path.includes("release-manifest")) return JSON.stringify(manifest);
           if (path.includes("signed-evidence")) return evidenceText;
           return JSON.stringify(verificationBundle);
@@ -17646,11 +25510,13 @@ export_path="../../../../build/exports/production/index.html"
       artifacts: evidence.artifacts,
       releaseEvidenceArtifacts: [],
     };
+    const platformExportEvidence = buildPhase21GodotPlatformExportEvidenceReportFixture(godotExport);
 
     const report = await buildPhase21GodotPlatformPromotionEvidenceReport(
       {
         godotExportReportPath: "godot-export.json",
         godotWebSmokeReportPath: "web-smoke.json",
+        platformExportEvidenceReportPath: "platform-evidence.json",
         releaseManifestPath: "release-manifest.json",
         signedArtifactEvidencePath: "signed-evidence.json",
         verificationBundleReportPath: "verification.json",
@@ -17659,6 +25525,7 @@ export_path="../../../../build/exports/production/index.html"
         readText: async (path) => {
           if (path.includes("godot-export")) return JSON.stringify(godotExport);
           if (path.includes("web-smoke")) return JSON.stringify(buildPhase21GodotWebSmokeReportFixture());
+          if (path.includes("platform-evidence")) return JSON.stringify(platformExportEvidence);
           if (path.includes("release-manifest")) return JSON.stringify(manifest);
           if (path.includes("signed-evidence")) return evidenceText;
           return JSON.stringify(verificationBundle);
@@ -17693,28 +25560,171 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("security_evidence_package_path_missing");
     expect(report.blockers).toContain("signature_metadata_path_missing");
     expect(report.blockers).toContain("platform_promotion_report_output_missing");
+    expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
+    expect(report.reportHash).toBe(computePhase21GodotPromotionPipelineReportHash(report));
+    expect(reads).toBe(0);
+  });
+
+  it("blocks Godot promotion pipeline before reads when Web smoke input is ambiguous", async () => {
+    let reads = 0;
+    const report = await buildPhase21GodotPromotionPipelineReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeReportPath: "web-smoke-supplied.json",
+        godotWebSmokeOut: "web-smoke-generated.json",
+        settlementPackagePath: "settlement-package.json",
+        securityEvidencePackagePath: "phase19-security.json",
+        signatureMetadataPath: "signature-metadata.json",
+        releaseId: "frontierbattle-ambiguous-web-smoke",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "ef8c49e",
+        chainId: 84532,
+        settlementRegistry: "0x0000000000000000000000000000000000000001",
+        signedTargets: ["web"],
+        manifestOut: "release-manifest.json",
+        signedArtifactEvidenceOut: "signed-artifact-evidence.json",
+        verificationInstructionsOut: "VERIFY.md",
+        verificationBundleReportOut: "verification-report.json",
+        manifestTrustOut: "manifest-trust.json",
+        platformPromotionReportOut: "platform-promotion.json",
+      },
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.stage).toBe("preflight");
+    expect(report.blockers).toContain("godot_web_smoke_report_ambiguous");
+    expect(reads).toBe(0);
+  });
+
+  it("blocks Godot promotion pipeline Web smoke generation when HTTP probe runtime is unavailable", async () => {
+    let reads = 0;
+    const report = await buildPhase21GodotPromotionPipelineReport(
+      {
+        godotExportReportPath: "godot-export.json",
+        godotWebSmokeOut: "web-smoke-generated.json",
+        settlementPackagePath: "settlement-package.json",
+        securityEvidencePackagePath: "phase19-security.json",
+        signatureMetadataPath: "signature-metadata.json",
+        releaseId: "frontierbattle-web-smoke-runtime-missing",
+        version: "0.0.0-phase21",
+        channel: "release-candidate",
+        buildRef: "ef8c49e",
+        chainId: 84532,
+        settlementRegistry: "0x0000000000000000000000000000000000000001",
+        signedTargets: ["web"],
+        manifestOut: "release-manifest.json",
+        signedArtifactEvidenceOut: "signed-artifact-evidence.json",
+        verificationInstructionsOut: "VERIFY.md",
+        verificationBundleReportOut: "verification-report.json",
+        manifestTrustOut: "manifest-trust.json",
+        platformPromotionReportOut: "platform-promotion.json",
+      },
+      {
+        readText: async () => {
+          reads++;
+          throw new Error("should not read inputs");
+        },
+        writeText: async () => {
+          throw new Error("should not write outputs");
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.stage).toBe("web_smoke");
+    expect(report.blockers).toContain("web_smoke:godot_web_smoke_runtime_missing");
     expect(reads).toBe(0);
   });
 
   it("runs the Godot promotion pipeline through manifest, signature evidence, validation, verification, and promotion reports", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-promotion-pipeline-"));
     const godotExportReportPath = join(tempDir, "godot-export.json");
-    const godotWebSmokeReportPath = join(tempDir, "godot-web-smoke.json");
+    const godotWebSmokeOut = join(tempDir, "godot-web-smoke.json");
     const godotWebBrowserSmokeOut = join(tempDir, "godot-web-browser-smoke.json");
+    const godotWebBrowserMatrixConfigPath = join(tempDir, "godot-web-browser-matrix-config.json");
+    const godotWebBrowserMatrixReportPath = join(tempDir, "godot-web-browser-matrix.json");
+    const desktopInstallerSmokeOut = join(tempDir, "desktop-installer-smoke.json");
+    const mobileStoreReadinessOut = join(tempDir, "mobile-store-readiness.json");
+    const manifestTrustOut = join(tempDir, "manifest-trust.json");
     const settlementPackagePath = join(tempDir, "settlement-package.json");
     const signatureMetadataPath = join(tempDir, "signature-metadata.json");
     const manifestOut = join(tempDir, "release-manifest.json");
     const signedEvidenceOut = join(tempDir, "signed-artifact-evidence.json");
     const verificationInstructionsOut = join(tempDir, "VERIFY.md");
     const verificationReportOut = join(tempDir, "verification-bundle.json");
+    const webEvidenceReportOut = join(tempDir, "web-export-evidence.json");
+    const platformExportEvidenceReportOut = join(tempDir, "platform-export-evidence.json");
     const promotionReportOut = join(tempDir, "platform-promotion.json");
     const pipelineReportOut = join(tempDir, "promotion-pipeline.json");
     const settlementPackage = buildPhase21OnChainSettlementPackage(buildReadyPhase21SettlementPackageInput());
     const platformTargets: Phase21ReleaseExportTarget[] = ["android", "ios", "windows", "macos", "linux", "web"];
-    const godotExport = {
-      ...buildPhase21GodotExportReportFixture(platformTargets),
-      webBundleStaticSmoke: [{ indexHtmlPath: join(tempDir, "build", "exports", "web", "index.html"), blockers: [] }],
+    const godotExport = buildPhase21GodotExportReportFixture(platformTargets) as Phase21GodotExportExecutionCliReport;
+    const webArtifact = godotExport.artifacts.find((artifact) => artifact.target === "web");
+    if (!webArtifact) throw new Error("web artifact fixture missing");
+    const webProbeBodyForPath = (path: string) => `phase21-web-smoke-fixture:${path}`;
+    const webProbeHashForPath = (path: string) => `sha256:${generateHash(webProbeBodyForPath(path))}`;
+    webArtifact.artifactPath = "build/exports/web/index.html";
+    webArtifact.sha256 = webProbeHashForPath("/index.html");
+    webArtifact.sizeBytes = 5470;
+    godotExport.supportingArtifacts = [
+      ["web_runtime_js", "index.js", "b", 315759],
+      ["web_runtime_wasm", "index.wasm", "c", 47771831],
+      ["web_resource_pack", "index.pck", "d", 365296],
+      ["web_audio_worklet", "index.audio.worklet.js", "e", 7298],
+      ["web_audio_position_worklet", "index.audio.position.worklet.js", "f", 2973],
+      ["web_icon", "index.icon.png", "1", 3552],
+      ["web_apple_touch_icon", "index.apple-touch-icon.png", "2", 10843],
+      ["web_splash_image", "index.png", "3", 21443],
+    ].map(([role, fileName, _hashChar, sizeBytes]) => {
+      const artifactPath = `build/exports/web/${fileName}`;
+      return {
+        target: "web" as const,
+        role: role as Phase21GodotSupportingExportArtifact["role"],
+        artifactPath,
+        sha256: webProbeHashForPath(`/${fileName}`),
+        sizeBytes: Number(sizeBytes),
+      };
+    }) as Phase21GodotSupportingExportArtifact[];
+    const webBundleStaticSmoke: Phase21GodotWebBundleStaticSmokeEvidence = {
+      schemaVersion: "phase21.godot_web_bundle_static_smoke.v1",
+      authority: "non_canonical_godot_web_bundle_static_smoke",
+      canonicalAuthority: false,
+      target: "web",
+      indexHtmlPath: "build/exports/web/index.html",
+      indexHtmlSha256: webArtifact.sha256,
+      executableStem: "index",
+      requiredHtmlReferences: [
+        "web_runtime_js",
+        "web_runtime_wasm",
+        "web_resource_pack",
+        "web_icon",
+        "web_apple_touch_icon",
+        "web_splash_image",
+      ].map((role) => ({
+        role: role as Phase21GodotWebBundleStaticSmokeEvidence["requiredHtmlReferences"][number]["role"],
+        fileName: godotExport.supportingArtifacts.find((artifact) => artifact.role === role)?.artifactPath.split("/").at(-1) as string,
+        present: true,
+      })),
+      unsafeMarkerMatches: [],
+      checks: [
+        "godot_web_bundle_static_smoke_passed:web",
+        "godot_web_bundle_required_html_references_present:web",
+        "godot_web_bundle_unsafe_markers_absent:web",
+      ],
+      blockers: [],
+      warnings: ["godot_web_bundle_static_smoke_is_local_file_check_not_browser_device_or_platform_approval"],
     };
+    godotExport.webBundleStaticSmoke = [webBundleStaticSmoke];
     const securityEvidenceReport = evaluatePhase19LocalSecurityEvidencePackage(
       parsePhase19LocalSecurityEvidencePackage(readFileSync(PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH, "utf8")),
       PHASE19_LOCAL_SECURITY_EVIDENCE_PACKAGE_PATH,
@@ -17775,8 +25785,38 @@ export_path="../../../../build/exports/production/index.html"
     };
 
     try {
+      const browserMatrixConfig: Phase21GodotWebBrowserMatrixConfig = {
+        schemaVersion: "phase21.godot_web_browser_matrix_config.v1",
+        authority: "LOCAL_BROWSER_MATRIX_NOT_DEVICE_LAB_OR_PLATFORM_APPROVAL",
+        canonicalAuthority: false,
+        settlementAuthority: false,
+        releaseApprovalAuthority: false,
+        policy: {
+          requiresAtLeastTwoBrowserFamilies: true,
+          requiresLocalBrowserOnlyBoundary: true,
+          realDeviceApprovalExternal: true,
+        },
+        profiles: [
+          {
+            profileId: "chromium-local",
+            browserFamily: "chromium",
+            executablePath: "C:/Browsers/chrome.exe",
+            enabled: true,
+            required: true,
+            timeoutMs: 10_000,
+          },
+          {
+            profileId: "edge-local",
+            browserFamily: "edge",
+            executablePath: "C:/Browsers/msedge.exe",
+            enabled: true,
+            required: true,
+            timeoutMs: 10_000,
+          },
+        ],
+      };
       await writeFile(godotExportReportPath, JSON.stringify(godotExport), "utf8");
-      await writeFile(godotWebSmokeReportPath, JSON.stringify(buildPhase21GodotWebSmokeReportFixture()), "utf8");
+      await writeFile(godotWebBrowserMatrixConfigPath, JSON.stringify(browserMatrixConfig), "utf8");
       await writeFile(settlementPackagePath, JSON.stringify(settlementPackage), "utf8");
       await writeFile(signatureMetadataPath, JSON.stringify(signatureMetadata), "utf8");
 
@@ -17784,12 +25824,22 @@ export_path="../../../../build/exports/production/index.html"
         [
           "--godot-export-report",
           godotExportReportPath,
-          "--godot-web-smoke-report",
-          godotWebSmokeReportPath,
+          "--godot-web-smoke-out",
+          godotWebSmokeOut,
           "--godot-web-browser-executable",
           "C:/Program Files/Google/Chrome/Application/chrome.exe",
           "--godot-web-browser-smoke-out",
           godotWebBrowserSmokeOut,
+          "--godot-web-browser-matrix-config",
+          godotWebBrowserMatrixConfigPath,
+          "--godot-web-browser-matrix-out",
+          godotWebBrowserMatrixReportPath,
+          "--desktop-installer-smoke-out",
+          desktopInstallerSmokeOut,
+          "--mobile-store-readiness-out",
+          mobileStoreReadinessOut,
+          "--manifest-trust-out",
+          manifestTrustOut,
           "--settlement-package",
           settlementPackagePath,
           "--security-evidence-package",
@@ -17819,6 +25869,10 @@ export_path="../../../../build/exports/production/index.html"
           verificationInstructionsOut,
           "--verification-bundle-report-out",
           verificationReportOut,
+          "--godot-web-evidence-report-out",
+          webEvidenceReportOut,
+          "--platform-export-evidence-report-out",
+          platformExportEvidenceReportOut,
           "--platform-promotion-report-out",
           promotionReportOut,
           "--out",
@@ -17832,6 +25886,39 @@ export_path="../../../../build/exports/production/index.html"
             url: "http://127.0.0.1:49221",
             close: async () => undefined,
           }),
+          requestBinary: async (url) => {
+            const pathname = new URL(url).pathname;
+            const artifact =
+              pathname === "/index.html"
+                ? webArtifact
+                : godotExport.supportingArtifacts.find((item) => item.artifactPath.endsWith(pathname.slice(1)));
+            if (!artifact) {
+              return {
+                statusCode: 404,
+                headers: { "content-type": "text/plain; charset=utf-8" },
+                body: Buffer.from("not found"),
+              };
+            }
+            const contentType = pathname.endsWith(".wasm")
+              ? "application/wasm"
+              : pathname.endsWith(".png")
+                ? "image/png"
+                : pathname.endsWith(".pck")
+                  ? "application/octet-stream"
+                  : pathname.endsWith(".html")
+                    ? "text/html; charset=utf-8"
+                    : "application/javascript; charset=utf-8";
+            return {
+              statusCode: 200,
+              headers: {
+                "content-type": contentType,
+                "content-length": String(artifact.sizeBytes),
+                "cross-origin-opener-policy": "same-origin",
+                "cross-origin-embedder-policy": "require-corp",
+              },
+              body: Buffer.from(webProbeBodyForPath(pathname)),
+            };
+          },
           runBrowserSmoke: async (input) => ({
             url: input.url,
             statusCode: 200,
@@ -17849,35 +25936,99 @@ export_path="../../../../build/exports/production/index.html"
         },
       );
       const persisted = await readFile(pipelineReportOut, "utf8");
+      const webSmoke = JSON.parse(await readFile(godotWebSmokeOut, "utf8")) as { status: string };
       const browserSmoke = JSON.parse(await readFile(godotWebBrowserSmokeOut, "utf8")) as { status: string };
+      const browserMatrixReport = JSON.parse(
+        await readFile(godotWebBrowserMatrixReportPath, "utf8"),
+      ) as Phase21GodotWebBrowserMatrixSmokeReport;
+      const desktopInstallerSmoke = JSON.parse(
+        await readFile(desktopInstallerSmokeOut, "utf8"),
+      ) as Awaited<ReturnType<typeof buildPhase21DesktopInstallerSmokeReport>>;
+      const mobileStoreReadiness = JSON.parse(
+        await readFile(mobileStoreReadinessOut, "utf8"),
+      ) as Awaited<ReturnType<typeof buildPhase21MobileStoreReadinessReport>>;
+      const manifestTrust = JSON.parse(
+        await readFile(manifestTrustOut, "utf8"),
+      ) as Phase21ManifestTrustBundleReport;
 
+      expect(report.blockers).toEqual([]);
       expect(report.status).toBe("ready_for_platform_review");
       expect(report.stage).toBe("platform_promotion");
-      expect(report.blockers).toEqual([]);
       expect(report.checks).toContain("release_manifest_stage_executed");
+      expect(report.checks).toContain("web_smoke_stage_executed");
+      expect(report.checks).toContain("web_smoke_report_written");
       expect(report.checks).toContain("signed_artifacts_stage_executed");
       expect(report.checks).toContain("signed_artifact_validation_stage_executed");
       expect(report.checks).toContain("verification_bundle_stage_executed");
       expect(report.checks).toContain("web_browser_smoke_stage_executed");
       expect(report.checks).toContain("web_browser_smoke_report_written");
+      expect(report.checks).toContain("web_browser_matrix_stage_executed");
+      expect(report.checks).toContain("web_browser_matrix_report_written");
+      expect(report.checks).toContain("desktop_installer_smoke_stage_executed");
+      expect(report.checks).toContain("desktop_installer_smoke_report_written");
+      expect(report.checks).toContain("mobile_store_readiness_stage_executed");
+      expect(report.checks).toContain("mobile_store_readiness_report_written");
+      expect(report.checks).toContain("manifest_trust_stage_executed");
+      expect(report.checks).toContain("manifest_trust_report_written");
+      expect(report.checks).toContain("web_export_evidence_stage_executed");
+      expect(report.checks).toContain("web_export_evidence_report_written");
+      expect(report.checks).toContain("platform_export_evidence_stage_executed");
+      expect(report.checks).toContain("platform_export_evidence_report_written");
       expect(report.checks).toContain("platform_promotion_stage_executed");
       expect(report.checks).toContain("godot_promotion_pipeline_ready_for_platform_review");
       expect(report.manifest?.status).toBe("ready_for_signature");
       expect(report.manifest?.checks).toContain("phase19_security_evidence_package_validated_for_release_manifest");
+      expect(report.webSmoke?.status).toBe("passed");
       expect(report.signedArtifacts?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.status).toBe("ready_for_signature_review");
       expect(report.signedArtifactValidation?.checks).toContain("signed_artifact_evidence_bound_to_release_manifest");
       expect(report.verificationBundle?.status).toBe("ready_for_publication");
       expect(report.verificationBundle?.releaseEvidenceArtifactCount).toBe(1);
       expect(report.webBrowserSmoke?.status).toBe("passed");
+      expect(report.webBrowserMatrix?.status).toBe("passed");
+      expect(report.desktopInstallerSmoke?.status).toBe("passed");
+      expect(report.mobileStoreReadiness?.status).toBe("passed");
+      expect(report.manifestTrust?.status).toBe("passed");
+      expect(report.webExportEvidence?.status).toBe("ready_for_web_export_review");
+      expect(report.platformExportEvidence?.status).toBe("ready_for_unsigned_platform_export_review");
       expect(report.platformPromotion?.status).toBe("ready_for_platform_review");
       expect(report.platformPromotion?.checks).toContain("release_manifest_ready_for_platform_promotion");
+      expect(report.platformPromotion?.checks).toContain("platform_export_evidence_bound_to_promotion");
       expect(report.platformPromotion?.checks).toContain("godot_production_runtime_dependencies_required_set_bound");
       expect(report.platformPromotion?.checks).toContain("godot_web_browser_smoke_bound");
+      expect(report.platformPromotion?.platformEvidenceWebBrowserMatrixSmokeHash).toBe(browserMatrixReport.matrixSmokeHash);
+      expect(report.platformPromotion?.platformEvidenceDesktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
+      expect(report.platformPromotion?.platformEvidenceMobileStoreReadinessHash).toBe(mobileStoreReadiness.readinessHash);
+      expect(report.platformPromotion?.platformEvidenceManifestTrustBundleHash).toBe(report.manifestTrust?.bundleHash);
+      expect(report.platformExportEvidence?.desktopInstallerSmokeHash).toBe(desktopInstallerSmoke.smokeHash);
+      expect(report.platformExportEvidence?.mobileStoreReadinessHash).toBe(mobileStoreReadiness.readinessHash);
+      expect(report.platformExportEvidence?.manifestTrustBundleHash).toBe(report.manifestTrust?.bundleHash);
+      expect(webSmoke.status).toBe("passed");
       expect(browserSmoke.status).toBe("passed");
+      expect(desktopInstallerSmoke.status).toBe("passed");
+      expect(mobileStoreReadiness.status).toBe("passed");
+      expect(manifestTrust.status).toBe("passed");
+      expect(report.pipelineHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.pipelineHash).toBe(computePhase21GodotPromotionPipelineHash(report));
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21GodotPromotionPipelineReportHash(report));
+      expect(
+        computePhase21GodotPromotionPipelineHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "godot_promotion_pipeline_ready_for_platform_review"),
+        }),
+      ).not.toBe(report.pipelineHash);
+      expect(
+        computePhase21GodotPromotionPipelineReportHash({
+          ...report,
+          checks: report.checks.filter((check) => check !== "godot_promotion_pipeline_ready_for_platform_review"),
+        }),
+      ).not.toBe(report.reportHash);
       const promotion = JSON.parse(await readFile(promotionReportOut, "utf8")) as { status: string };
       expect(promotion.status).toBe("ready_for_platform_review");
       expect(persisted).toContain("phase21.godot_promotion_pipeline.v1");
+      expect(persisted).toContain(report.pipelineHash);
+      expect(persisted).toContain("reportHash");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -17920,6 +26071,7 @@ export_path="../../../../build/exports/production/index.html"
       canonicalAuthority: false,
       warnings: ["cicd_evidence_gate_is_not_release_approval"],
     });
+    expect(report.reportHash).toBe(computePhase20CiCdEvidenceReportHash(report));
     expect(report.checks).toEqual(["phase20_workflow_scaffold_contains_required_local_gates"]);
     expect(report.blockers).toEqual([
       "remote_ci_execution_evidence_missing",
@@ -17930,6 +26082,12 @@ export_path="../../../../build/exports/production/index.html"
       "signed_artifact_evidence_missing",
       "deployment_approval_missing",
     ]);
+    expect(
+      computePhase20CiCdEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "remote_ci_execution_evidence_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 20 CI/CD evidence only when production approvals are present", () => {
@@ -17949,6 +26107,7 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
       canonicalAuthority: false,
     });
+    expect(report.reportHash).toBe(computePhase20CiCdEvidenceReportHash(report));
     expect(report.checks).toEqual([
       "phase20_workflow_scaffold_contains_required_local_gates",
       "remote_ci_execution_evidence_present",
@@ -17979,9 +26138,17 @@ export_path="../../../../build/exports/production/index.html"
       missingSectionIds: [],
       duplicateSectionIds: [],
     });
-    expect(report.coveredSectionIds.sort()).toEqual([...PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS].sort());
+    expect([...report.coveredSectionIds].sort()).toEqual([...PHASE21_REQUIRED_EXTERNAL_EVIDENCE_SECTIONS].sort());
     expect(report.checks).toContain("checklist_sections_validated");
     expect(report.checklistHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ExternalEvidenceChecklistReportHash(report));
+    expect(
+      computePhase21ExternalEvidenceChecklistReportHash({
+        ...report,
+        checks: report.checks.filter((check) => check !== "checklist_sections_validated"),
+      }),
+    ).not.toBe(report.reportHash);
     for (const sectionReport of report.sectionReports) {
       expect(sectionReport.blockers).toEqual([]);
       expect(sectionReport.commandCount).toBeGreaterThan(0);
@@ -18003,6 +26170,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(missingSectionReport.status).toBe("blocked");
     expect(missingSectionReport.blockers).toContain("checklist_missing_required_sections");
     expect(missingSectionReport.missingSectionIds).toContain("signed_platform_exports");
+    expect(missingSectionReport.reportHash).toBe(computePhase21ExternalEvidenceChecklistReportHash(missingSectionReport));
 
     const unsafeAuthorityReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
       ...checklist,
@@ -18014,6 +26182,9 @@ export_path="../../../../build/exports/production/index.html"
     expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_release_approval_authority");
     expect(unsafeAuthorityReport.blockers).toContain("checklist_claims_production_complete");
     expect(unsafeAuthorityReport.blockers).toContain("global_rule_no_fabricated_evidence_missing");
+    expect(unsafeAuthorityReport.reportHash).toBe(
+      computePhase21ExternalEvidenceChecklistReportHash(unsafeAuthorityReport),
+    );
 
     const vagueSectionReport = evaluatePhase21ExternalEvidenceOperatorChecklist({
       ...checklist,
@@ -18065,6 +26236,14 @@ export_path="../../../../build/exports/production/index.html"
       signingSecretsManaged: false,
       signedArtifactsProduced: false,
       platformExportsExecuted: false,
+      godotWebEvidenceBundlePresent: false,
+      webBrowserMatrixSmokePresent: false,
+      desktopInstallerSmokeEvidencePresent: false,
+      mobileStoreReadinessEvidencePresent: false,
+      manifestTrustEvidencePresent: false,
+      platformExportEvidenceBundlePresent: false,
+      platformPromotionEvidencePresent: false,
+      promotionPipelineEvidencePresent: false,
       releaseApprovalsPresent: false,
       platformLegalSecurityPrivacyApprovalsPresent: false,
     });
@@ -18078,6 +26257,7 @@ export_path="../../../../build/exports/production/index.html"
       warnings: ["production_evidence_gate_is_not_release_approval"],
       checks: [],
     });
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
     expect(report.blockers).toEqual([
       "git_remote_configured_missing",
       "remote_ci_run_history_present_missing",
@@ -18094,9 +26274,23 @@ export_path="../../../../build/exports/production/index.html"
       "signing_secrets_managed_missing",
       "signed_artifacts_produced_missing",
       "platform_exports_executed_missing",
+      "godot_web_evidence_bundle_present_missing",
+      "web_browser_matrix_smoke_present_missing",
+      "desktop_installer_smoke_evidence_present_missing",
+      "mobile_store_readiness_evidence_present_missing",
+      "manifest_trust_evidence_present_missing",
+      "platform_export_evidence_bundle_present_missing",
+      "platform_promotion_evidence_present_missing",
+      "promotion_pipeline_evidence_present_missing",
       "release_approvals_present_missing",
       "platform_legal_security_privacy_approvals_present_missing",
     ]);
+    expect(
+      computePhase21ProductionEvidenceReportHash({
+        ...report,
+        blockers: report.blockers.filter((blocker) => blocker !== "git_remote_configured_missing"),
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("accepts Phase 21 production evidence only as release-review evidence", () => {
@@ -18116,11 +26310,20 @@ export_path="../../../../build/exports/production/index.html"
       signingSecretsManaged: true,
       signedArtifactsProduced: true,
       platformExportsExecuted: true,
+      godotWebEvidenceBundlePresent: true,
+      webBrowserMatrixSmokePresent: true,
+      desktopInstallerSmokeEvidencePresent: true,
+      mobileStoreReadinessEvidencePresent: true,
+      manifestTrustEvidencePresent: true,
+      platformExportEvidenceBundlePresent: true,
+      platformPromotionEvidencePresent: true,
+      promotionPipelineEvidencePresent: true,
       releaseApprovalsPresent: true,
       platformLegalSecurityPrivacyApprovalsPresent: true,
     });
 
     expect(report.status).toBe("ready_for_release_review");
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
     expect(report.blockers).toEqual([]);
     expect(report.canonicalAuthority).toBe(false);
     expect(report.checks).toEqual([
@@ -18139,9 +26342,136 @@ export_path="../../../../build/exports/production/index.html"
       "signing_secrets_managed",
       "signed_artifacts_produced",
       "platform_exports_executed",
+      "godot_web_evidence_bundle_present",
+      "web_browser_matrix_smoke_present",
+      "desktop_installer_smoke_evidence_present",
+      "mobile_store_readiness_evidence_present",
+      "manifest_trust_evidence_present",
+      "platform_export_evidence_bundle_present",
+      "platform_promotion_evidence_present",
+      "promotion_pipeline_evidence_present",
       "release_approvals_present",
       "platform_legal_security_privacy_approvals_present",
     ]);
+  });
+
+  it("runs the Phase 21 production evidence CLI as a blocked report by default", async () => {
+    const output: string[] = [];
+    const errors: string[] = [];
+    const report = await runPhase21ProductionEvidenceCli(["--pretty"], {
+      readText: async () => "{}",
+      writeText: async () => undefined,
+      stdout: (text) => output.push(text),
+      stderr: (text) => errors.push(text),
+      env: {},
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.checks).toEqual([]);
+    expect(report.blockers).toContain("git_remote_configured_missing");
+    expect(report.blockers).toContain("promotion_pipeline_evidence_present_missing");
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
+    expect(output.join("")).toContain("phase21.production_evidence.v1");
+    expect(errors.join("")).toContain("Phase 21 production evidence blocked");
+  });
+
+  it("runs the Phase 21 production evidence CLI from explicit ready JSON input", async () => {
+    const readyInput = buildPhase21ProductionEvidenceInputFromEnv({
+      PHASE21_GIT_REMOTE_CONFIGURED: "true",
+      PHASE21_REMOTE_CI_RUN_HISTORY_PRESENT: "true",
+      PHASE21_LIVE_RPC_CREDENTIALS_PRESENT: "true",
+      PHASE21_BASE_SEPOLIA_DEPLOYMENT_EXECUTED: "true",
+      PHASE21_SOURCE_VERIFICATION_COMPLETED: "true",
+      PHASE21_DEPLOYED_DATABASE_DRY_RUN_COMPLETED: "true",
+      PHASE21_HOSTED_SERVICE_DEPLOYMENT_PRESENT: "true",
+      PHASE21_DEPLOYED_MONITORING_ALERTING_PRESENT: "true",
+      PHASE21_PRODUCTION_DR_RESTORE_COMPLETED: "true",
+      PHASE21_FORMAL_GAS_REVIEW_COMPLETED: "true",
+      PHASE21_GOVERNANCE_TIMELOCK_REVIEW_COMPLETED: "true",
+      PHASE21_EXTERNAL_AUDIT_COMPLETED: "true",
+      PHASE21_SIGNING_SECRETS_MANAGED: "true",
+      PHASE21_SIGNED_ARTIFACTS_PRODUCED: "true",
+      PHASE21_PLATFORM_EXPORTS_EXECUTED: "true",
+      PHASE21_GODOT_WEB_EVIDENCE_BUNDLE_PRESENT: "true",
+      PHASE21_WEB_BROWSER_MATRIX_SMOKE_PRESENT: "true",
+      PHASE21_DESKTOP_INSTALLER_SMOKE_EVIDENCE_PRESENT: "true",
+      PHASE21_MOBILE_STORE_READINESS_EVIDENCE_PRESENT: "true",
+      PHASE21_MANIFEST_TRUST_EVIDENCE_PRESENT: "true",
+      PHASE21_PLATFORM_EXPORT_EVIDENCE_BUNDLE_PRESENT: "true",
+      PHASE21_PLATFORM_PROMOTION_EVIDENCE_PRESENT: "true",
+      PHASE21_PROMOTION_PIPELINE_EVIDENCE_PRESENT: "true",
+      PHASE21_RELEASE_APPROVALS_PRESENT: "true",
+      PHASE21_PLATFORM_LEGAL_SECURITY_PRIVACY_APPROVALS_PRESENT: "true",
+    });
+    const writes = new Map<string, string>();
+    const report = await runPhase21ProductionEvidenceCli(
+      ["--input", "ready-input.json", "--out", "ready-report.json", "--pretty"],
+      {
+        readText: async (path) => {
+          expect(path).toBe("ready-input.json");
+          return JSON.stringify(readyInput);
+        },
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      },
+    );
+
+    expect(report.status).toBe("ready_for_release_review");
+    expect(report.blockers).toEqual([]);
+    expect(report.reportHash).toBe(computePhase21ProductionEvidenceReportHash(report));
+    expect(writes.get("ready-report.json")).toContain("ready_for_release_review");
+  });
+
+  it("runs the Phase 21 production evidence CLI from env and direct flags", async () => {
+    const writes = new Map<string, string>();
+    const report = await runPhase21ProductionEvidenceCli(
+      [
+        "--git-remote-configured",
+        "--manifest-trust-evidence-present",
+        "--platform-promotion-evidence-present",
+        "--out",
+        "partial-report.json",
+      ],
+      {
+        readText: async () => "{}",
+        writeText: async (path, text) => {
+          writes.set(path, text);
+        },
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          PHASE21_REMOTE_CI_RUN_HISTORY_PRESENT: "true",
+          PHASE21_PROMOTION_PIPELINE_EVIDENCE_PRESENT: "true",
+        },
+      },
+    );
+
+    expect(report.status).toBe("blocked");
+    expect(report.checks).toEqual([
+      "git_remote_configured",
+      "remote_ci_run_history_present",
+      "manifest_trust_evidence_present",
+      "platform_promotion_evidence_present",
+      "promotion_pipeline_evidence_present",
+    ]);
+    expect(report.blockers).toContain("live_rpc_credentials_present_missing");
+    expect(writes.get("partial-report.json")).toContain("remote_ci_run_history_present");
+  });
+
+  it("rejects ambiguous Phase 21 production evidence CLI inputs", async () => {
+    await expect(
+      runPhase21ProductionEvidenceCli(["--input", "evidence.json", "--git-remote-configured"], {
+        readText: async () => "{}",
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {},
+      }),
+    ).rejects.toThrow("Do not combine --input with boolean evidence flags");
   });
 
   it("captures Base Sepolia registry deployment addresses for release and verification handoff", async () => {
@@ -18290,6 +26620,7 @@ export_path="../../../../build/exports/production/index.html"
     });
     expect(report.commandPlan.commandArgsRedacted).toContain("<redacted-url>");
     expect(execCalls).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
   });
 
   it("runs Base Sepolia deployment broadcast plumbing and writes a ready deployment artifact", async () => {
@@ -18349,6 +26680,14 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("rpc_chain_id_verified:84532");
       expect(report.checks).toContain("forge_base_sepolia_deployment_broadcast_executed");
       expect(report.checks).toContain("deployment_artifact_written");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
+      expect(
+        computePhase21BaseSepoliaDeployReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_base_sepolia_deploy_claim"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(execCalls).toHaveLength(2);
       expect(execCalls[0]?.command).toBe("cast");
       expect(execCalls[0]?.args).toEqual(["chain-id", "--rpc-url", "https://user:secret@base-sepolia.example/rpc?apikey=secret"]);
@@ -18362,6 +26701,7 @@ export_path="../../../../build/exports/production/index.html"
       ]);
       expect(execCalls[1]?.env[["DEPLOYER", "PRIVATE", "KEY"].join("_")]).toBe("0x" + "1".repeat(64));
       expect(persistedArtifact).toContain("ready_for_source_verification");
+      expect(persistedReport).toContain("reportHash");
       expect(persistedReport).toContain("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(persistedReport).not.toContain("user:secret");
       expect(persistedReport).not.toContain("1111111111111111111111111111111111111111111111111111111111111111");
@@ -18408,6 +26748,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("base_sepolia_rpc_url_configured");
       expect(report.checks).toContain("deployer_credential_configured");
       expect(report.status).toBe("planned");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
       expect(execCalls).toHaveLength(0);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -18439,6 +26780,7 @@ export_path="../../../../build/exports/production/index.html"
     });
     expect(report.blockers).toContain("rpc_chain_id_not_base_sepolia:8453");
     expect(report.blockers).not.toContain("forge_deployment_failed:1");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
   });
 
   it("captures Base Sepolia deployment block and transaction hash from Foundry broadcast output", async () => {
@@ -18499,6 +26841,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("deployment_transaction_hash_captured");
       expect(report.deploymentArtifact?.deploymentBlock).toBe(12_345_678);
       expect(report.deploymentArtifact?.deploymentTransactionHash).toBe(deploymentTxHash);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaDeployReportHash(report));
       expect(persistedArtifact).toContain("\"status\": \"ready_for_source_verification\"");
       expect(persistedArtifact).toContain("\"deploymentBlock\": 12345678");
     } finally {
@@ -18566,6 +26909,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.commandPlan[0]).toMatchObject({ label: "chain-id", command: "cast" });
     expect(JSON.stringify(report.commandPlan)).not.toContain("secret");
     expect(calls.some((args) => args.includes("settlementOperator()(address)"))).toBe(true);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
+    expect(
+      computePhase21BaseSepoliaPostDeployReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_post_deploy_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia post-deploy checks before RPC execution when evidence is missing", async () => {
@@ -18595,6 +26946,7 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.observations).toEqual([]);
     expect(execCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
   });
 
   it("reports failed Base Sepolia post-deploy wiring mismatches without claiming source verification", async () => {
@@ -18634,6 +26986,46 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.checks).toEqual([]);
     expect(report.warnings).toContain("post_deploy_check_is_not_source_verification_audit_or_finality_evidence");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
+  });
+
+  it("reports Base Sepolia post-deploy cast failures without throwing or leaking RPC secrets", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "e".repeat(64),
+      buildRef: "phase21-post-deploy-rpc-fail-sha",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const report = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://user:secret@example.invalid/base-sepolia?apikey=secret",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") {
+          throw new Error("network error https://user:secret@example.invalid/base-sepolia?apikey=secret");
+        }
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.failures).toContain("UniverseRegistry:code:cast_failed:network_error_redacted-url");
+    expect(report.failures).toContain("UniverseRegistry:bytecode_missing");
+    expect(JSON.stringify(report)).not.toContain("secret");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
   });
 
   it("runs the Base Sepolia post-deploy check CLI with redacted RPC output", async () => {
@@ -18681,7 +27073,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaPostDeployReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_post_deploy_check.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
     } finally {
@@ -18747,6 +27141,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(JSON.stringify(report)).not.toContain("basescan-secret");
     expect(JSON.stringify(report.results[0].commandArgsRedacted)).toContain("<redacted-etherscan-api-key>");
     expect(report.warnings).toContain("source_verification_report_is_not_audit_or_mainnet_deployment_approval");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
+    expect(
+      computePhase21BaseSepoliaSourceVerificationReportHash({
+        ...report,
+        failures: [...report.failures, "tampered_source_verification_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia source verification before forge when artifact or API key evidence is missing", async () => {
@@ -18777,6 +27179,7 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.verifiedContractCount).toBe(0);
     expect(report.results.every((result) => result.executed === false && result.status === "blocked")).toBe(true);
     expect(execCount).toBe(0);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
   });
 
   it("plans Base Sepolia source verification without executing forge", async () => {
@@ -18798,6 +27201,42 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toEqual([]);
     expect(report.results.every((result) => result.status === "planned" && result.executed === false)).toBe(true);
     expect(JSON.stringify(report)).toContain("<redacted-etherscan-api-key>");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
+  });
+
+  it("redacts Base Sepolia source verification forge failures without losing the report hash", async () => {
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment: buildReadyPhase21BaseSepoliaDeployment(),
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "7".repeat(64),
+      buildRef: "phase21-source-verify-failure-redaction",
+      generatedAtIso: "2026-05-31T00:00:00.000Z",
+    });
+    const execError = Object.assign(
+      new Error(
+        "Command failed: forge verify-contract --etherscan-api-key basescan-secret https://basescan.example/secret",
+      ),
+      {
+        stdout: "submitted to https://basescan.example/secret\n",
+        stderr: "api key basescan-secret rejected\n",
+      },
+    );
+
+    const report = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async () => {
+        throw execError;
+      },
+    });
+
+    expect(report.status).toBe("failed");
+    expect(report.failures).toContain("DefinitionRegistry:source_verification_failed");
+    expect(report.results.every((result) => result.executed && result.status === "failed")).toBe(true);
+    expect(JSON.stringify(report)).not.toContain("basescan-secret");
+    expect(JSON.stringify(report)).not.toContain("https://basescan.example/secret");
+    expect(JSON.stringify(report)).toContain("<redacted-etherscan-api-key>");
+    expect(JSON.stringify(report)).toContain("<redacted-url>");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
   });
 
   it("runs the Base Sepolia source verification CLI with env API key redaction", async () => {
@@ -18828,7 +27267,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("verified");
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaSourceVerificationReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_source_verification.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("<redacted-etherscan-api-key>");
       expect(persisted).not.toContain("basescan-secret");
     } finally {
@@ -18894,9 +27335,13 @@ export_path="../../../../build/exports/production/index.html"
       blockers: [],
     });
     expect(audit.auditHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
     expect(audit.checks).toEqual(
       expect.arrayContaining([
         "deployment_artifact_hash_bound_to_reports",
+        "deployment_artifact_hash_verified",
+        "post_deploy_report_hash_verified",
+        "source_verification_report_hash_verified",
         "all_contracts_source_verified",
         "all_contracts_observed_post_deploy",
         "reports_do_not_claim_canonical_authority",
@@ -18905,6 +27350,118 @@ export_path="../../../../build/exports/production/index.html"
     );
     expect(audit.warnings).toContain("contract_deployment_evidence_audit_is_base_sepolia_testnet_evidence_only");
     expect(JSON.stringify(audit)).not.toContain("basescan-secret");
+  });
+
+  it("blocks Phase 21 contract deployment evidence audits when deployment artifact self-hash is stale", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "4".repeat(64),
+      buildRef: "phase21-contract-evidence-audit-stale-artifact-hash",
+      generatedAtIso: "2026-06-07T00:00:00.000Z",
+    });
+    const forgedArtifact = {
+      ...artifact,
+      artifactHash: "sha256:" + "0".repeat(64),
+    };
+    const postDeploy = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://base-sepolia.example/rpc",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+    const sourceVerification = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async (_command, args) => ({ stdout: `Pass - Verified ${args[1]}\n`, stderr: "" }),
+    });
+    const forgedPostDeploy = { ...postDeploy, deploymentArtifactHash: forgedArtifact.artifactHash };
+    const forgedSourceVerification = {
+      ...sourceVerification,
+      deploymentArtifactHash: forgedArtifact.artifactHash,
+    };
+
+    const audit = evaluatePhase21ContractDeploymentEvidenceAudit({
+      deploymentArtifact: forgedArtifact,
+      postDeployReport: forgedPostDeploy,
+      sourceVerificationReport: forgedSourceVerification,
+    });
+
+    expect(computePhase21BaseSepoliaDeploymentArtifactHash(forgedArtifact)).toBe(artifact.artifactHash);
+    expect(audit.status).toBe("failed");
+    expect(audit.auditHash).toBeUndefined();
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
+    expect(audit.blockers).toContain("deployment_artifact_hash_mismatch");
+    expect(audit.checks).not.toContain("deployment_artifact_hash_verified");
+  });
+
+  it("blocks Phase 21 contract deployment evidence audits when post-deploy or source reports are tampered", async () => {
+    const deployment = buildReadyPhase21BaseSepoliaDeployment();
+    const artifact = buildPhase21BaseSepoliaDeploymentArtifact({
+      deployment,
+      deploymentBlock: 12_345_678,
+      deploymentTransactionHash: "0x" + "3".repeat(64),
+      buildRef: "phase21-contract-evidence-audit-stale-report-hashes",
+      generatedAtIso: "2026-06-07T00:00:00.000Z",
+    });
+    const postDeploy = await buildPhase21BaseSepoliaPostDeployReport(artifact, {
+      rpcUrl: "https://base-sepolia.example/rpc",
+      exec: async (_command, args) => {
+        if (args[0] === "chain-id") return { stdout: "84532\n", stderr: "" };
+        if (args[0] === "code") return { stdout: "0x60016000\n", stderr: "" };
+        if (args[0] === "call" && args[2] === "governance()(address)") {
+          return { stdout: `${abiAddress(deployment.governance)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "guardian()(address)") {
+          return { stdout: `${abiAddress(deployment.guardian)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "paused()(bool)") {
+          return { stdout: `${abiUint(0)}\n`, stderr: "" };
+        }
+        if (args[0] === "call" && args[2] === "settlementOperator()(address)") {
+          return { stdout: `${abiAddress(deployment.settlementRegistry)}\n`, stderr: "" };
+        }
+        throw new Error(`unexpected cast args ${args.join(" ")}`);
+      },
+    });
+    const sourceVerification = await buildPhase21BaseSepoliaSourceVerificationReport(artifact, {
+      apiKey: "basescan-secret",
+      exec: async (_command, args) => ({ stdout: `Pass - Verified ${args[1]}\n`, stderr: "" }),
+    });
+
+    const audit = evaluatePhase21ContractDeploymentEvidenceAudit({
+      deploymentArtifact: artifact,
+      postDeployReport: {
+        ...postDeploy,
+        checks: [...postDeploy.checks, "tampered_post_deploy_claim"],
+      },
+      sourceVerificationReport: {
+        ...sourceVerification,
+        warnings: [...sourceVerification.warnings, "tampered_source_verification_claim"],
+      },
+    });
+
+    expect(audit.status).toBe("failed");
+    expect(audit.auditHash).toBeUndefined();
+    expect(audit.blockers).toContain("post_deploy_report_hash_mismatch");
+    expect(audit.blockers).toContain("source_verification_report_hash_mismatch");
+    expect(audit.checks).not.toContain("post_deploy_report_hash_verified");
+    expect(audit.checks).not.toContain("source_verification_report_hash_verified");
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
   });
 
   it("blocks Phase 21 contract deployment evidence audits when report hashes or wiring drift", async () => {
@@ -18958,10 +27515,18 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(audit.status).toBe("failed");
     expect(audit.auditHash).toBeUndefined();
+    expect(audit.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(audit));
+    expect(
+      computePhase21ContractDeploymentEvidenceAuditReportHash({
+        ...audit,
+        blockers: [...audit.blockers, "tampered_contract_deployment_evidence_audit_claim"],
+      }),
+    ).not.toBe(audit.reportHash);
     expect(audit.blockers).toEqual(
       expect.arrayContaining([
         "deployment_artifact_hash_mismatch",
         "post_deploy_report_not_passed",
+        "source_verification_report_hash_mismatch",
         "SettlementRegistry:constructor_args_mismatch",
         "TitleRegistry:bytecode_not_observed",
       ]),
@@ -19033,7 +27598,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toBe(computePhase21ContractDeploymentEvidenceAuditReportHash(report));
       expect(persisted).toContain("phase21.contract_deployment_evidence_audit.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("contract_deployment_evidence_audit_is_not_mainnet_audit_timelock_or_release_approval");
       expect(persisted).not.toContain("basescan-secret");
     } finally {
@@ -19054,19 +27621,70 @@ export_path="../../../../build/exports/production/index.html"
       auditAuthority: false,
       releaseApprovalAuthority: false,
       status: "ready_for_external_access_control_review",
-      reviewedCaseCount: 26,
-      passedCaseCount: 26,
+      reviewedCaseCount: 40,
+      passedCaseCount: 40,
       failedCaseCount: 0,
+      reviewedModifierCaseCount: 6,
+      passedModifierCaseCount: 6,
+      failedModifierCaseCount: 0,
+      reviewedConstructorCaseCount: 8,
+      passedConstructorCaseCount: 8,
+      failedConstructorCaseCount: 0,
+      reviewedSourcePathCount: 10,
+      expectedSourcePaths: [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "Phase13GovernanceTypes_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+      ],
+      observedSourcePaths: [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "Phase13GovernanceTypes_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+      ],
       unguardedMutationWarnings: [],
+      unreviewedMutationWarnings: [],
+      unreviewedModifierWarnings: [],
+      missingSourcePathWarnings: [],
+      unexpectedSourcePathWarnings: [],
       blockers: [],
     });
     expect(report.reviewHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+    expect(
+      computePhase21ContractAccessControlReviewReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_contract_access_control_review_claim"],
+      }),
+    ).not.toBe(report.reportHash);
     expect(report.checks).toEqual(
       expect.arrayContaining([
         "contract_access_control_matrix_loaded",
         "all_required_access_control_cases_evaluated",
+        "all_required_access_control_modifier_cases_evaluated",
+        "all_required_access_control_constructor_cases_evaluated",
+        "all_required_contract_sources_observed",
+        "all_required_contract_sources_hashed",
         "all_required_access_modifiers_present",
+        "all_required_modifier_guards_present",
+        "all_required_constructor_guards_present",
+        "no_unexpected_contract_sources_detected",
         "no_unexpected_unguarded_mutation_surfaces_detected",
+        "all_mutation_surfaces_explicitly_reviewed",
+        "all_modifier_surfaces_explicitly_reviewed",
       ]),
     );
     expect(report.warnings).toEqual(
@@ -19076,20 +27694,559 @@ export_path="../../../../build/exports/production/index.html"
         "independent_security_audit_required_for_mainnet",
       ]),
     );
+    expect(report.modifierCases).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "onlyGovernance",
+          expectedBodyGuards: ["msg.sender != governance"],
+          checks: expect.arrayContaining([
+            "modifier_signature_found",
+            "modifier_body_guard_present:msg_sender_!_governance",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "onlyGuardianOrGovernance",
+          expectedBodyGuards: ["msg.sender != governance && msg.sender != guardian"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_msg_sender_!_guardian",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          modifierName: "whenNotPaused",
+          expectedBodyGuards: ["paused"],
+          checks: expect.arrayContaining(["modifier_body_guard_present:paused", "modifier_continuation_present"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          modifierName: "onlyValidatorOrGovernance",
+          expectedBodyGuards: [
+            "msg.sender != governance && !validators[msg.sender]",
+            "validator == address(0) ? msg.sender : validator",
+            "actualValidator != governance && !validators[actualValidator]",
+            "msg.sender != governance && actualValidator != msg.sender",
+          ],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_!validators_msg_sender",
+            "modifier_body_guard_present:validator_address_0_msg_sender_validator",
+            "modifier_body_guard_present:actualValidator_!_governance_!validators_actualValidator",
+            "modifier_body_guard_present:msg_sender_!_governance_actualValidator_!_msg_sender",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          modifierName: "onlySettlementOperatorOrGovernance",
+          expectedBodyGuards: ["msg.sender != governance && msg.sender != settlementOperator"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:msg_sender_!_governance_msg_sender_!_settlementOperator",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          modifierName: "onlyExisting",
+          expectedBodyGuards: ["exists[proposalId]"],
+          checks: expect.arrayContaining([
+            "modifier_body_guard_present:exists_proposalId",
+            "modifier_continuation_present",
+          ]),
+          status: "passed",
+        }),
+      ]),
+    );
+    expect(report.constructorCases).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          reviewCategory: "bootstrap_authority_constructor",
+          expectedBodyGuards: [
+            "initialGovernance == address(0)",
+            "governance = initialGovernance",
+            "guardian = initialGuardian == address(0) ? initialGovernance : initialGuardian",
+          ],
+          checks: expect.arrayContaining([
+            "constructor_found",
+            "constructor_guard_present:initialGovernance_address_0",
+            "constructor_guard_present:governance_initialGovernance",
+            "constructor_guard_present:guardian_initialGuardian_address_0_initialGovernance_initialGuardian",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          reviewCategory: "title_registry_constructor_authority",
+          expectedBodyGuards: [
+            "UniverseAccess(initialGovernance, initialGuardian)",
+            "settlementOperator = initialSettlementOperator",
+            "if (initialSettlementOperator != address(0))",
+          ],
+          checks: expect.arrayContaining([
+            "constructor_guard_present:UniverseAccess_initialGovernance_initialGuardian",
+            "constructor_guard_present:settlementOperator_initialSettlementOperator",
+            "constructor_guard_present:if_initialSettlementOperator_!_address_0",
+          ]),
+          status: "passed",
+        }),
+      ]),
+    );
+    expect(report.sourceFileHashes["CanonicalTypes.sol"]).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.sourceFileHashes["Phase13GovernanceTypes_20260521.sol"]).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(report.cases).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          functionName: "transferGovernance",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["newGovernance == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:newGovernance_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "UniverseAccess",
+          functionName: "setGuardian",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["newGuardian == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:newGuardian_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "registerCanonRecord",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "manifestHash == bytes32(0)",
+            "kind == CanonicalTypes.ContentKind.Unknown",
+            "if (recordExists[recordId])",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:kind_CanonicalTypes_ContentKind_Unknown",
+            "body_guard_present:if_recordExists_recordId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "setCanonStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["if (!recordExists[recordId])"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:if_!recordExists_recordId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "CanonManifestRegistry",
+          functionName: "supersedeCanonRecord",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: [
+            "if (!recordExists[previousRecordId])",
+            "if (!recordExists[replacementRecordId])",
+            "previousRecordId == replacementRecordId",
+          ],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining([
+            "body_guard_present:if_!recordExists_previousRecordId",
+            "body_guard_present:if_!recordExists_replacementRecordId",
+            "body_guard_present:previousRecordId_replacementRecordId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "DefinitionRegistry",
+          functionName: "registerDefinition",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedDelegatedGuard: "registerCanonRecord",
+          checks: expect.arrayContaining(["delegated_guard_call_present:registerCanonRecord"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "createProposal",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "manifestHash == bytes32(0)",
+            "votingStartsAt > votingEndsAt",
+            "proposalExists[proposalId]",
+          ],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:votingStartsAt_votingEndsAt",
+            "body_guard_present:proposalExists_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "castSignalVote",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "!proposalExists[proposalId]",
+            "hasVoted[proposalId][msg.sender]",
+            "weight == 0",
+            "currentVotingTime < proposal.votingStartsAt",
+            "currentVotingTime > proposal.votingEndsAt",
+          ],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:!proposalExists_proposalId",
+            "body_guard_present:hasVoted_proposalId_msg_sender",
+            "body_guard_present:weight_0",
+            "body_guard_present:currentVotingTime_proposal_votingStartsAt",
+            "body_guard_present:currentVotingTime_proposal_votingEndsAt",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "GovernanceProposalRegistry",
+          functionName: "setProposalStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["if (!proposalExists[proposalId])"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:if_!proposalExists_proposalId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "setValidator",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["validator == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:validator_address_0"]),
+          status: "passed",
+        }),
         expect.objectContaining({
           contractName: "SettlementRegistry",
           functionName: "recordSettlement",
           expectedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "_validateSettlementInput(input, balanceDeltas.length)",
+            "if (settlementExists[settlementId])",
+            "if (sessionSettled[input.sessionId])",
+            "computedFinalBalanceRoot != input.finalBalanceRoot",
+          ],
           observedModifiers: ["onlyValidatorOrGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:validateSettlementInput_input_balanceDeltas_length",
+            "body_guard_present:if_settlementExists_settlementId",
+            "body_guard_present:if_sessionSettled_input_sessionId",
+            "body_guard_present:computedFinalBalanceRoot_!_input_finalBalanceRoot",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "_applyBalanceDeltas",
+          expectedModifiers: [],
+          expectedBodyGuards: [
+            "delta.account == address(0)",
+            "delta.assetId == bytes32(0)",
+            "delta.reasonHash == bytes32(0)",
+            "delta.amount == 0",
+            "!settlementParticipants[settlementId][delta.account]",
+            "debit > currentBalance",
+            "balances[delta.account][delta.assetId] = nextBalance",
+            "computeNextBalanceRoot",
+          ],
+          observedModifiers: [],
+          checks: expect.arrayContaining([
+            "body_guard_present:delta_account_address_0",
+            "body_guard_present:delta_assetId_bytes32_0",
+            "body_guard_present:delta_reasonHash_bytes32_0",
+            "body_guard_present:delta_amount_0",
+            "body_guard_present:!settlementParticipants_settlementId_delta_account",
+            "body_guard_present:debit_currentBalance",
+            "body_guard_present:balances_delta_account_delta_assetId_nextBalance",
+            "body_guard_present:computeNextBalanceRoot",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "SettlementRegistry",
+          functionName: "_storeParticipants",
+          expectedModifiers: [],
+          expectedBodyGuards: [
+            "participant == address(0)",
+            "if (settlementParticipants[settlementId][participant])",
+            "settlementParticipants[settlementId][participant] = true",
+          ],
+          observedModifiers: [],
+          checks: expect.arrayContaining([
+            "body_guard_present:participant_address_0",
+            "body_guard_present:if_settlementParticipants_settlementId_participant",
+            "body_guard_present:settlementParticipants_settlementId_participant_true",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "setSettlementOperator",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: ["nextSettlementOperator == address(0)"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:nextSettlementOperator_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "createTitle",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "owner == address(0)",
+            "manifestHash == bytes32(0)",
+            "kind == CanonicalTypes.TitleKind.Unknown",
+            "if (titleExists[titleId])",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:owner_address_0",
+            "body_guard_present:manifestHash_bytes32_0",
+            "body_guard_present:kind_CanonicalTypes_TitleKind_Unknown",
+            "body_guard_present:if_titleExists_titleId",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
           contractName: "TitleRegistry",
           functionName: "settleTitleTransfer",
           expectedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "if (!titleExists[titleId])",
+            "newOwner == address(0)",
+            "settlementId == bytes32(0)",
+            "!title.transferable && !title.atRisk",
+            "_validateSettlementBackedTransfer(settlementId, title.owner, newOwner)",
+          ],
           observedModifiers: ["onlySettlementOperatorOrGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:if_!titleExists_titleId",
+            "body_guard_present:newOwner_address_0",
+            "body_guard_present:settlementId_bytes32_0",
+            "body_guard_present:!title_transferable_!title_atRisk",
+            "body_guard_present:validateSettlementBackedTransfer_settlementId_title_owner_newOwner",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "transferTitle",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: ["newOwner == address(0)", "msg.sender != title.owner", "!title.transferable"],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:newOwner_address_0",
+            "body_guard_present:msg_sender_!_title_owner",
+            "body_guard_present:!title_transferable",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "setTitleRisk",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: ["if (!titleExists[titleId])"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining(["body_guard_present:if_!titleExists_titleId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "TitleRegistry",
+          functionName: "setTitleLocation",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: ["if (!titleExists[titleId])"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused"],
+          checks: expect.arrayContaining(["body_guard_present:if_!titleExists_titleId"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "submitProposal",
+          expectedModifiers: ["whenNotPaused"],
+          expectedBodyGuards: [
+            "proposalId == bytes32(0)",
+            "contentPackageHash == bytes32(0)",
+            "validationReportHash == bytes32(0)",
+            "riskReportHash == bytes32(0)",
+            "rolloutPlanHash == bytes32(0)",
+            "rollbackPlanHash == bytes32(0)",
+            "contentPackageProposalId[contentPackageHash] != bytes32(0)",
+            "supersedesProposalId == proposalId",
+            "kind != Phase13GovernanceTypes_20260521.ProposalKind.DeprecationOrSupersession",
+            "!exists[supersedesProposalId]",
+            "require(!exists[proposalId], \"PHASE13_DUPLICATE_PROPOSAL\")",
+          ],
+          observedModifiers: ["whenNotPaused"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposalId_bytes32_0",
+            "body_guard_present:contentPackageHash_bytes32_0",
+            "body_guard_present:contentPackageProposalId_contentPackageHash_!_bytes32_0",
+            "body_guard_present:require_!exists_proposalId_PHASE13_DUPLICATE_PROPOSAL",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "markStatus",
+          expectedModifiers: ["onlyGovernance"],
+          expectedBodyGuards: [
+            "newStatus == Phase13GovernanceTypes_20260521.ProposalStatus.Draft",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Submitted",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Validated",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Review",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Voting",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Rejected",
+            "oldStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active",
+            "reasonHash == bytes32(0)",
+            "proposalReviewAttestationCount[proposalId] < BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            "block.timestamp < proposals[proposalId].votingEndsAt",
+            "block.timestamp < proposalAppealOpensAt[proposalId]",
+            "!proposalAppealEvidenceRecorded[proposalId]",
+            "proposalConsensusTallyPassed[proposalId]",
+            "proposalConsensusTallyHash[proposalId] == bytes32(0)",
+            "!proposalConsensusTallyPassed[proposalId]",
+          ],
+          observedModifiers: ["onlyGovernance", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:newStatus_Phase13GovernanceTypes_20260521_ProposalStatus_Draft",
+            "body_guard_present:proposalReviewAttestationCount_proposalId_BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            "body_guard_present:proposalConsensusTallyHash_proposalId_bytes32_0",
+            "body_guard_present:!proposalConsensusTallyPassed_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "setBootstrapReviewAttester",
+          expectedModifiers: ["onlyGovernance"],
+          observedModifiers: ["onlyGovernance"],
+          checks: expect.arrayContaining(["body_guard_present:reviewer_address_0"]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordAppealEvidence",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Rejected",
+            "body_guard_present:appealEvidenceHash_bytes32_0",
+            "body_guard_present:proposalAppealEvidenceRecorded_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordReviewAttestation",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:reviewer_address_0",
+            "body_guard_present:!bootstrapReviewAttesterApproved_reviewer",
+            "body_guard_present:!_isValidReviewKind_reviewKind",
+            "body_guard_present:proposalReviewAttestationHashUsed_proposalId_attestationHash",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusVoterEvidence",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Voting",
+            "body_guard_present:currentTimestamp_votingEndsAt",
+            "body_guard_present:delegationRootHash_bytes32_0",
+            "body_guard_present:proposalConsensusVoterEvidenceRecorded_proposalId",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusTally",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:tallyHash_bytes32_0",
+            "body_guard_present:!proposalConsensusVoterEvidenceRecorded_proposalId",
+            "body_guard_present:participationWeight_requiredParticipationWeight",
+            "body_guard_present:yesWeight_requiredYesWeight",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordConsensusRejectionTally",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:tallyHash_bytes32_0",
+            "body_guard_present:participationWeight_eligibleWeight",
+            "body_guard_present:participationWeight_requiredParticipationWeight_yesWeight_requiredYesWeight",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "scheduleTimelock",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Approved",
+            "timelockEndsAt <= currentTimestamp",
+            "timelockDelay < BOOTSTRAP_MIN_TIMELOCK_DELAY",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposals_proposalId_status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Approved",
+            "body_guard_present:timelockEndsAt_currentTimestamp",
+            "body_guard_present:timelockDelay_BOOTSTRAP_MIN_TIMELOCK_DELAY",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "activate",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          expectedBodyGuards: [
+            "proposals[proposalId].status != Phase13GovernanceTypes_20260521.ProposalStatus.Timelocked",
+            "timelockEndsAt == 0",
+            "block.timestamp < timelockEndsAt",
+            "!proposalActivationReadinessRecorded[proposalId]",
+            "supersedesProposalId != bytes32(0)",
+            "supersededStatus != Phase13GovernanceTypes_20260521.ProposalStatus.Active",
+          ],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:proposals_proposalId_status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Timelocked",
+            "body_guard_present:timelockEndsAt_0",
+            "body_guard_present:!proposalActivationReadinessRecorded_proposalId",
+            "body_guard_present:supersededStatus_!_Phase13GovernanceTypes_20260521_ProposalStatus_Active",
+          ]),
+          status: "passed",
+        }),
+        expect.objectContaining({
+          contractName: "Phase13GovernanceProposalRegistry_20260521",
+          functionName: "recordActivationReadiness",
+          expectedModifiers: ["onlyGovernance", "whenNotPaused"],
+          observedModifiers: ["onlyGovernance", "whenNotPaused", "onlyExisting"],
+          checks: expect.arrayContaining([
+            "body_guard_present:status_!_Phase13GovernanceTypes_20260521_ProposalStatus_Timelocked",
+            "body_guard_present:schemaSupportHash_bytes32_0",
+            "body_guard_present:indexerClientSyncHash_bytes32_0",
+            "body_guard_present:readinessContentPackageHash_!_proposalContentPackageHash",
+          ]),
           status: "passed",
         }),
         expect.objectContaining({
@@ -19116,6 +28273,7 @@ export_path="../../../../build/exports/production/index.html"
 
     expect(report.status).toBe("blocked");
     expect(report.reviewHash).toBeUndefined();
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
     expect(report.failedCaseCount).toBe(1);
     expect(report.blockers).toEqual(
       expect.arrayContaining([
@@ -19124,6 +28282,678 @@ export_path="../../../../build/exports/production/index.html"
       ]),
     );
     expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:setValidator");
+  });
+
+  it("blocks Phase 21 contract access-control review when a new mutation surface is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function setEmergencySettlementValidator(address validator, bool approved) external onlyGovernance {
+        validators[validator] = approved;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:setEmergencySettlementValidator");
+    expect(report.blockers).toContain("unexpected_unreviewed_mutation_surfaces_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when an internal mutation helper is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function _unsafeAdjustBalance(address account, bytes32 assetId, uint256 value) internal {
+        balances[account][assetId] = value;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:_unsafeAdjustBalance");
+    expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:_unsafeAdjustBalance");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when an internal scalar state helper is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function _unsafeSetPause(bool status) internal {
+        paused = status;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toContain("UniverseAccess.sol:_unsafeSetPause");
+    expect(report.unguardedMutationWarnings).toContain("UniverseAccess.sol:_unsafeSetPause");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when fallback or receive entrypoints mutate state", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    receive() external payable {
+        paused = true;
+    }
+
+    fallback() external payable {
+        paused = true;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toEqual(
+      expect.arrayContaining(["UniverseAccess.sol:receive", "UniverseAccess.sol:fallback"]),
+    );
+    expect(report.unguardedMutationWarnings).toEqual(
+      expect.arrayContaining(["UniverseAccess.sol:receive", "UniverseAccess.sol:fallback"]),
+    );
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when a reviewed mutation surface is overloaded", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function setGuardian(address newGuardian, bytes32 reviewHash) external onlyGovernance {
+        if (reviewHash == bytes32(0)) revert EmptyHash();
+        guardian = newGuardian;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toEqual([]);
+    expect(report.duplicateMutationSurfaceWarnings).toContain("UniverseAccess.sol:setGuardian");
+    expect(report.blockers).toContain("duplicate_mutation_surface_names_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when a reviewed mutation surface performs a low-level call", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            "guardian = newGuardian;",
+            `(bool ok, ) = payable(newGuardian).call{value: 1}("");
+        if (!ok) revert EmptyHash();
+        guardian = newGuardian;`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toEqual([]);
+    expect(report.duplicateMutationSurfaceWarnings).toEqual([]);
+    expect(report.lowLevelCallMutationWarnings).toContain("UniverseAccess.sol:setGuardian");
+    expect(report.blockers).toContain("low_level_call_in_mutation_surface_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when a reviewed mutation surface uses unsafe authority primitives", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            "guardian = newGuardian;",
+            `if (tx.origin == address(0)) revert EmptyHash();
+        assembly { }
+        guardian = newGuardian;`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(0);
+    expect(report.unguardedMutationWarnings).toEqual([]);
+    expect(report.unreviewedMutationWarnings).toEqual([]);
+    expect(report.duplicateMutationSurfaceWarnings).toEqual([]);
+    expect(report.lowLevelCallMutationWarnings).toEqual([]);
+    expect(report.unsafeAuthorityPrimitiveWarnings).toContain("UniverseAccess.sol:setGuardian");
+    expect(report.blockers).toContain("unsafe_authority_primitive_in_mutation_surface_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when an allowed public write name appears on the wrong contract", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            /\n}\s*$/,
+            `
+
+    function transferTitle(bytes32 titleId, address newOwner) external {
+        balances[newOwner][titleId] = 1;
+    }
+}
+`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.unreviewedMutationWarnings).toContain("SettlementRegistry.sol:transferTitle");
+    expect(report.unguardedMutationWarnings).toContain("SettlementRegistry.sol:transferTitle");
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "unexpected_unreviewed_mutation_surfaces_detected",
+        "unexpected_unguarded_mutation_surfaces_detected",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Solidity source inventory drifts", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: (path) => readFile(path, "utf8"),
+      listSourceFiles: async () => [
+        "CanonicalTypes.sol",
+        "CanonManifestRegistry.sol",
+        "DefinitionRegistry.sol",
+        "GovernanceProposalRegistry.sol",
+        "Phase13GovernanceProposalRegistry_20260521.sol",
+        "SettlementRegistry.sol",
+        "TitleRegistry.sol",
+        "UniverseAccess.sol",
+        "UniverseRegistry.sol",
+        "EmergencyMintRegistry.sol",
+      ],
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.missingSourcePathWarnings).toEqual(["Phase13GovernanceTypes_20260521.sol"]);
+    expect(report.unexpectedSourcePathWarnings).toEqual(["EmergencyMintRegistry.sol"]);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining(["required_contract_sources_missing", "unexpected_contract_sources_detected"]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when a new modifier surface is not reviewed", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace(
+            "    constructor(address initialGovernance, address initialGuardian) {",
+            `    modifier onlyEmergencyCouncil() {
+        if (msg.sender != guardian) revert NotGuardianOrGovernance();
+        _;
+    }
+
+    constructor(address initialGovernance, address initialGuardian) {`,
+          );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.unreviewedModifierWarnings).toContain("UniverseAccess.sol:onlyEmergencyCouncil");
+    expect(report.blockers).toContain("unexpected_unreviewed_modifier_surfaces_detected");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when constructor authority guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("        if (initialGovernance == address(0)) revert ZeroAddress();\n", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(0);
+    expect(report.failedConstructorCaseCount).toBe(1);
+    expect(report.blockers).toContain("UniverseAccess.constructor:constructor_guard_missing:initialGovernance_address_0");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when owner title transfer loses body guards", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text.replace("if (msg.sender != title.owner) revert NotTitleOwner(titleId, msg.sender);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toContain("TitleRegistry.transferTitle:body_guard_missing:msg_sender_!_title_owner");
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when universe/canon guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("if (newGuardian == address(0)) revert ZeroAddress();", "");
+        }
+        if (path.endsWith("CanonManifestRegistry.sol")) {
+          return text
+            .replace("if (manifestHash == bytes32(0)) revert EmptyManifestHash();", "")
+            .replace("if (!recordExists[replacementRecordId]) revert RecordNotFound(replacementRecordId);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(3);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "UniverseAccess.setGuardian:body_guard_missing:newGuardian_address_0",
+        "CanonManifestRegistry.registerCanonRecord:body_guard_missing:manifestHash_bytes32_0",
+        "CanonManifestRegistry.supersedeCanonRecord:body_guard_missing:if_!recordExists_replacementRecordId",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when title mint and settlement transfer guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text
+            .replace("if (manifestHash == bytes32(0)) revert EmptyManifestHash();", "")
+            .replace("if (!title.transferable && !title.atRisk) revert NotTransferable(titleId);", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(2);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "TitleRegistry.createTitle:body_guard_missing:manifestHash_bytes32_0",
+        "TitleRegistry.settleTitleTransfer:body_guard_missing:!title_transferable_!title_atRisk",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when operator/status/metadata guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("GovernanceProposalRegistry.sol")) {
+          return text.replace(
+            "    {\n        if (!proposalExists[proposalId]) revert ProposalNotFound(proposalId);\n        CanonicalTypes.CanonStatus previous = proposals[proposalId].status;",
+            "    {\n        CanonicalTypes.CanonStatus previous = proposals[proposalId].status;",
+          );
+        }
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace("if (validator == address(0)) revert ZeroAddress();", "");
+        }
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text
+            .replace("if (nextSettlementOperator == address(0)) revert ZeroAddress();", "")
+            .replace(
+              "function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {\n        if (!titleExists[titleId]) revert TitleNotFound(titleId);",
+              "function setTitleRisk(bytes32 titleId, bool atRisk) external onlyGovernance whenNotPaused {",
+            )
+            .replace(
+              "function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {\n        if (!titleExists[titleId]) revert TitleNotFound(titleId);",
+              "function setTitleLocation(bytes32 titleId, bytes32 locationId) external onlyGovernance whenNotPaused {",
+            );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(5);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "GovernanceProposalRegistry.setProposalStatus:body_guard_missing:if_!proposalExists_proposalId",
+        "SettlementRegistry.setValidator:body_guard_missing:validator_address_0",
+        "TitleRegistry.setSettlementOperator:body_guard_missing:nextSettlementOperator_address_0",
+        "TitleRegistry.setTitleRisk:body_guard_missing:if_!titleExists_titleId",
+        "TitleRegistry.setTitleLocation:body_guard_missing:if_!titleExists_titleId",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when proposal guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("GovernanceProposalRegistry.sol")) {
+          return text
+            .replace("if (votingStartsAt > votingEndsAt) {", "if (votingEndsAt < votingStartsAt) {")
+            .replace("if (weight == 0) revert ZeroVoteWeight();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(2);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "GovernanceProposalRegistry.createProposal:body_guard_missing:votingStartsAt_votingEndsAt",
+        "GovernanceProposalRegistry.castSignalVote:body_guard_missing:weight_0",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Phase 13 lifecycle guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text
+            .replace("if (contentPackageHash == bytes32(0)) revert EmptyContentPackageHash();", "")
+            .replace(
+              "                && proposalReviewAttestationCount[proposalId] < BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+              "                && proposalReviewAttestationCount[proposalId] <= BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+            )
+            .replace("        if (timelockDelay < BOOTSTRAP_MIN_TIMELOCK_DELAY) {", "        if (timelockDelay <= BOOTSTRAP_MIN_TIMELOCK_DELAY) {")
+            .replace("        if (!proposalActivationReadinessRecorded[proposalId]) revert ActivationReadinessNotRecorded();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(4);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "Phase13GovernanceProposalRegistry_20260521.submitProposal:body_guard_missing:contentPackageHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.markStatus:body_guard_missing:proposalReviewAttestationCount_proposalId_BOOTSTRAP_MIN_REVIEW_ATTESTATIONS",
+        "Phase13GovernanceProposalRegistry_20260521.scheduleTimelock:body_guard_missing:timelockDelay_BOOTSTRAP_MIN_TIMELOCK_DELAY",
+        "Phase13GovernanceProposalRegistry_20260521.activate:body_guard_missing:!proposalActivationReadinessRecorded_proposalId",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when Phase 13 evidence guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text
+            .replace("        if (reviewer == address(0)) revert EmptyReviewAttester();\n        bootstrapReviewAttesterApproved[reviewer] = approved;", "        bootstrapReviewAttesterApproved[reviewer] = approved;")
+            .replace("        if (appealEvidenceHash == bytes32(0)) revert EmptyAppealEvidenceHash();", "")
+            .replace("        if (!_isValidReviewKind(reviewKind)) revert InvalidReviewAttestationKind(reviewKind);", "")
+            .replace("        if (delegationRootHash == bytes32(0)) revert EmptyConsensusDelegationRootHash();", "")
+            .replace("        if (participationWeight < requiredParticipationWeight) {", "        if (participationWeight <= requiredParticipationWeight) {")
+            .replace(
+              "        if (participationWeight >= requiredParticipationWeight && yesWeight >= requiredYesWeight) {",
+              "        if (participationWeight > requiredParticipationWeight && yesWeight > requiredYesWeight) {",
+            )
+            .replace("        if (indexerClientSyncHash == bytes32(0)) revert EmptyActivationIndexerClientSyncHash();", "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(7);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "Phase13GovernanceProposalRegistry_20260521.setBootstrapReviewAttester:body_guard_missing:reviewer_address_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordAppealEvidence:body_guard_missing:appealEvidenceHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordReviewAttestation:body_guard_missing:!_isValidReviewKind_reviewKind",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusVoterEvidence:body_guard_missing:delegationRootHash_bytes32_0",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusTally:body_guard_missing:participationWeight_requiredParticipationWeight",
+        "Phase13GovernanceProposalRegistry_20260521.recordConsensusRejectionTally:body_guard_missing:participationWeight_requiredParticipationWeight_yesWeight_requiredYesWeight",
+        "Phase13GovernanceProposalRegistry_20260521.recordActivationReadiness:body_guard_missing:indexerClientSyncHash_bytes32_0",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement replay/finality guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (sessionSettled[input.sessionId]) revert SessionAlreadySettled(input.sessionId);", "")
+            .replace("if (computedFinalBalanceRoot != input.finalBalanceRoot) {", "if (input.finalBalanceRoot != computedFinalBalanceRoot) {");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry.recordSettlement:body_guard_missing:if_sessionSettled_input_sessionId",
+        "SettlementRegistry.recordSettlement:body_guard_missing:computedFinalBalanceRoot_!_input_finalBalanceRoot",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement balance-delta guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (!settlementParticipants[settlementId][delta.account]) {", "if (settlementParticipants[settlementId][delta.account]) {")
+            .replace("if (debit > currentBalance) {", "if (currentBalance > debit) {");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry._applyBalanceDeltas:body_guard_missing:!settlementParticipants_settlementId_delta_account",
+        "SettlementRegistry._applyBalanceDeltas:body_guard_missing:debit_currentBalance",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when settlement participant storage guards drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text
+            .replace("if (participant == address(0)) revert ZeroParticipant();", "")
+            .replace(
+              "if (settlementParticipants[settlementId][participant]) revert DuplicateParticipant(participant);",
+              "",
+            );
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(1);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "SettlementRegistry._storeParticipants:body_guard_missing:participant_address_0",
+        "SettlementRegistry._storeParticipants:body_guard_missing:if_settlementParticipants_settlementId_participant",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
+  });
+
+  it("blocks Phase 21 contract access-control review when modifier guard bodies drift", async () => {
+    const report = await buildPhase21ContractAccessControlReviewReport("chain/contracts/src", {
+      readText: async (path) => {
+        const text = await readFile(path, "utf8");
+        if (path.endsWith("UniverseAccess.sol")) {
+          return text.replace("if (msg.sender != governance) revert NotGovernance();", "");
+        }
+        if (path.endsWith("SettlementRegistry.sol")) {
+          return text.replace(
+            "if (actualValidator != governance && !validators[actualValidator]) {",
+            "if (!validators[actualValidator]) {",
+          );
+        }
+        if (path.endsWith("TitleRegistry.sol")) {
+          return text.replace(
+            "if (msg.sender != governance && msg.sender != settlementOperator) {",
+            "if (msg.sender != settlementOperator) {",
+          );
+        }
+        if (path.endsWith("Phase13GovernanceProposalRegistry_20260521.sol")) {
+          return text.replace('        require(exists[proposalId], "PHASE13_PROPOSAL_NOT_FOUND");', "");
+        }
+        return text;
+      },
+    });
+
+    expect(report.status).toBe("blocked");
+    expect(report.reviewHash).toBeUndefined();
+    expect(report.failedCaseCount).toBe(0);
+    expect(report.failedModifierCaseCount).toBe(4);
+    expect(report.blockers).toEqual(
+      expect.arrayContaining([
+        "UniverseAccess.onlyGovernance:modifier_body_guard_missing:msg_sender_!_governance",
+        "SettlementRegistry.onlyValidatorOrGovernance:modifier_body_guard_missing:actualValidator_!_governance_!validators_actualValidator",
+        "TitleRegistry.onlySettlementOperatorOrGovernance:modifier_body_guard_missing:msg_sender_!_governance_msg_sender_!_settlementOperator",
+        "Phase13GovernanceProposalRegistry_20260521.onlyExisting:modifier_body_guard_missing:exists_proposalId",
+      ]),
+    );
+    expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
   });
 
   it("runs the Phase 21 contract access-control review CLI with persisted report output", async () => {
@@ -19142,7 +28972,9 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("ready_for_external_access_control_review");
+      expect(report.reportHash).toBe(computePhase21ContractAccessControlReviewReportHash(report));
       expect(persisted).toContain("phase21.contract_access_control_review.v1");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("contract_access_control_review_is_not_external_audit");
       expect(persisted).not.toContain("DEPLOYER_PRIVATE_KEY");
     } finally {
@@ -19206,6 +29038,14 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.redactedRuntimeEnv.PHASE08_INDEXER_DATABASE_URL).toContain("<redacted>");
     expect(JSON.stringify(report.redactedRuntimeEnv)).not.toContain("secret");
     expect(report.warnings).toContain("indexer_handoff_is_not_deployed_service_or_chain_finality_evidence");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
+    expect(
+      computePhase21BaseSepoliaIndexerHandoffReportHash({
+        ...report,
+        checks: [...report.checks, "tampered_indexer_handoff_claim"],
+      }),
+    ).not.toBe(report.reportHash);
   });
 
   it("blocks Base Sepolia indexer handoff until artifact and runtime endpoints are ready", () => {
@@ -19230,6 +29070,7 @@ export_path="../../../../build/exports/production/index.html"
     ]);
     expect(report.checks).toEqual([]);
     expect(report.runtimeConfigStatus).toBe("blocked");
+    expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
   });
 
   it("runs the Base Sepolia indexer handoff CLI with env fallbacks and redaction", async () => {
@@ -19264,7 +29105,9 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("ready_for_runtime");
       expect(report.deploymentStartBlock).toBe(12_345_654);
       expect(report.logLookbackBlocks).toBe(24);
+      expect(report.reportHash).toBe(computePhase21BaseSepoliaIndexerHandoffReportHash(report));
       expect(persisted).toContain("\"schemaVersion\": \"phase21.base_sepolia_indexer_handoff.v1\"");
+      expect(persisted).toContain("reportHash");
       expect(persisted).toContain("PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
@@ -19311,6 +29154,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_start_indexer");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRuntimeEnvReportHash(report));
       expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
       expect(report.checks).toContain("start_indexer_env_script_ready");
       expect(report.runtimeEnvRedacted.PHASE08_INDEXER_RPC_URL).toBe(
@@ -19324,6 +29169,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(script).toContain("$env:PHASE21_SETTLEMENT_REGISTRY_ADDRESSES");
       expect(script).toContain("rtk npm run start:indexer");
       expect(persistedReport).toContain("<redacted>");
+      expect(JSON.parse(persistedReport).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerRuntimeEnvReportHash({
+          ...report,
+          blockers: ["tampered_runtime_env_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport).not.toContain("secret");
       expect(persistedReport).not.toContain("operator:");
     } finally {
@@ -19363,6 +29215,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRuntimeEnvReportHash(report));
       expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -19426,6 +29280,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("ready_for_container_build");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerContainerPackageReportHash(report));
       expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
       expect(report.checks).toContain("indexer_dockerfile_validated");
       expect(report.checks).toContain("container_env_file_ready");
@@ -19459,6 +29315,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(composeFile).toContain("condition: service_healthy");
       expect(composeFile).toContain(`- ${envPath}`);
       expect(persistedReport).toContain("<redacted>");
+      expect(JSON.parse(persistedReport).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerContainerPackageReportHash({
+          ...report,
+          warnings: [...report.warnings, "tampered_container_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persistedReport).not.toContain("operator:");
       expect(persistedReport).not.toContain("secret");
     } finally {
@@ -19747,6 +29610,8 @@ export_path="../../../../build/exports/production/index.html"
 
       const persisted = await readFile(outPath, "utf8");
       expect(report.status).toBe("passed");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerComposeSmokeReportHash(report));
       expect(report.checks).toContain("compose_config_validated");
       expect(report.checks).toContain("compose_stack_started");
       expect(report.checks).toContain("indexer_container_running_or_healthy");
@@ -19766,6 +29631,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.checks).toContain("phase13_governance_proposal_api_reachable");
       expect(report.checks).toContain("phase13_governance_votes_api_reachable");
       expect(report.checks).toContain("phase13_expected_governance_proposal_mirror_visible");
+      expect(report.checks).toContain("phase13_expected_governance_evidence_mirror_visible");
       expect(report.checks).toContain("phase13_expected_governance_vote_mirror_visible");
       expect(report.checks).toContain("compose_stack_torn_down");
       expect(report.warnings).toContain("indexer_health_endpoint_not_ready_for_traffic_local_rehearsal");
@@ -19777,6 +29643,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.healthUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/phase08/indexer/health?token=<redacted>");
       expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
       expect(report.commandLabels).toContain("compose_stack_torn_down");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerComposeSmokeReportHash({
+          ...report,
+          commandLabels: [...report.commandLabels, "tampered_compose_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(calls.some((call) => call.includes("down -v"))).toBe(true);
       expect(persisted).toContain("phase21.indexer_compose_smoke.v1");
       expect(persisted).not.toContain("operator:secret");
@@ -19796,6 +29669,11 @@ export_path="../../../../build/exports/production/index.html"
     const expectedTitleOwner = "0x00000000000000000000000000000000000000bb";
     const expectedGovernanceProposalId = "0x" + "4".repeat(64);
     const expectedGovernanceVoter = "0x00000000000000000000000000000000000000cc";
+    const expectedGovernance = buildReadyPhase13GovernanceIndexerDiff();
+    const expectedGovernanceProposal = {
+      ...expectedGovernance.changedProposals[0],
+      proposalId: expectedGovernanceProposalId,
+    };
     const report = await runPhase21IndexerComposeSmokeCli(
       [
         "--skip-compose",
@@ -19913,9 +29791,7 @@ export_path="../../../../build/exports/production/index.html"
                 body: {
                   authority: "non_canonical_governance_indexer_api",
                   endpoint: "/phase13/governance/proposal",
-                  proposal: {
-                    proposalId: expectedGovernanceProposalId,
-                  },
+                  proposal: expectedGovernanceProposal,
                   found: true,
                   canonicalAuthority: false,
                   activationAuthority: false,
@@ -19976,6 +29852,8 @@ export_path="../../../../build/exports/production/index.html"
     const report = await runPhase21IndexerComposeSmokeCli(
       [
         "--hosted",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
         "--health-url",
         "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
         "--api-base-url",
@@ -19992,6 +29870,13 @@ export_path="../../../../build/exports/production/index.html"
         writeText: async () => undefined,
         stdout: () => undefined,
         stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-cli",
+          INDEXER_HOSTED_AUTH_HEADER_NAME: "Authorization",
+          INDEXER_HOSTED_AUTH_SCHEME: "Bearer",
+          INDEXER_HOSTED_AUTH_TOKEN_ENV: "INDEXER_HOSTED_MONITOR_TOKEN",
+          INDEXER_HOSTED_MONITOR_TOKEN: "monitor-token",
+        },
         requestJson: async (request) => {
           if (request.url.includes("/phase08/indexer/health")) {
             return {
@@ -20054,7 +29939,10 @@ export_path="../../../../build/exports/production/index.html"
     );
 
     expect(report.status).toBe("passed");
+    expect(report.blockers).toEqual([]);
     expect(report.checks).toContain("compose_smoke_not_requested_hosted_indexer_probe");
+    expect(report.checks).toContain("compose_smoke_hosted_auth_token_env_configured");
+    expect(report.checks).toContain("compose_smoke_hosted_auth_token_configured");
     expect(report.checks).toContain("indexer_health_endpoint_reachable");
     expect(report.checks).toContain("phase08_verified_canon_sync_api_reachable");
     expect(report.checks).toContain("phase21_settlement_sync_api_reachable");
@@ -20062,6 +29950,400 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.apiBaseUrlRedacted).toBe("http://<redacted>@127.0.0.1:8788/api-root?token=<redacted>");
     expect(report.commandLabels).toEqual([]);
     expect(calls).toEqual([]);
+  });
+
+  it("supports hosted compose metadata and deploy proof", async () => {
+    const metadata = JSON.stringify({
+      profileId: "indexer-hosted-metadata",
+      hostedAuthHeaderName: "X-Compose-Token",
+      hostedAuthScheme: "Token",
+      hostedAuthTokenEnv: "INDEXER_HOSTED_MONITOR_TOKEN",
+      hostedDeployProofHeader: "x-hosted-proof",
+      hostedDeployProofValue: "proof-ok",
+      requireHostedDeployProof: true,
+    });
+    const calls: Array<{ headers?: Record<string, string> }> = [];
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        metadata,
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) => {
+          calls.push(request);
+          return monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-metadata", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+                "x-compose-token": "Token compose-monitor-token",
+              },
+            },
+          );
+        },
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedProfile).toBe("indexer-hosted-metadata");
+    expect(report.hostedProfileMetadataConfigured).toBe(true);
+    expect(report.hostedDeployProofRequired).toBe(true);
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofCheckedEndpoint).toBe("health");
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_configured");
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_matched");
+    expect(calls.some((request) => request.headers?.["X-Compose-Token"] === "Token compose-monitor-token")).toBe(true);
+  });
+
+  it("enforces hosted compose deploy proof when endpoint is required", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        "/phase21/deploy-proof",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) =>
+          monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof-required", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              ["/phase21/deploy-proof"]: {
+                "x-hosted-proof": "wrong-proof",
+              },
+            },
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_deploy_proof_mismatch");
+  });
+
+  it("validates hosted compose deploy proof from custom endpoint", async () => {
+    const proofPath = "/phase21/deploy-proof";
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--hosted-deploy-proof-value",
+        "proof-ok",
+        "--hosted-deploy-proof-endpoint",
+        proofPath,
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) => {
+          const healthReport = evaluatePhase08IndexerHealth({
+            expectedChainId: 84532,
+            cursor: {
+              chainId: 84532,
+              lastFinalizedBlock: 0,
+              lastProcessedBlock: 0,
+              lastProcessedLogIndex: 0,
+            },
+            currentHeadBlock: 1,
+            readiness: {
+              productionRpcConfigured: true,
+              productionDatabaseConfigured: true,
+              deployedServiceConfigured: true,
+              alertingConfigured: true,
+            },
+            records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof", status: "ACTIVE", blockNumber: 1 })],
+          }).telemetry;
+          return monitorResponseForRequest(request, healthReport, {
+            [proofPath]: {
+              "x-hosted-proof": "proof-ok",
+            },
+          });
+        },
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("passed");
+    expect(report.hostedDeployProofStatus).toBe("configured_matched");
+    expect(report.hostedDeployProofCheckedEndpoint).toBe(proofPath);
+    expect(report.hostedDeployProofEndpoint).toBe(proofPath);
+    expect(report.checks).toContain("compose_smoke_hosted_deploy_proof_matched");
+  });
+
+  it("surfaces hosted compose profile metadata parse errors", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile-metadata",
+        "{invalid-json",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async () =>
+          monitorResponseForRequest(
+            {
+              method: "GET",
+              url: "http://127.0.0.1:8788/phase08/indexer/health?token=secret",
+              headers: {},
+            },
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-metadata-error", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.hostedProfileMetadataConfigured).toBe(false);
+    expect(report.hostedProfileMetadataParseError).toContain("Unexpected token");
+    expect(report.blockers).toContain("compose_smoke_hosted_profile_metadata_parse_error");
+  });
+
+  it("fails hosted deploy proof when only header or value is configured", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--hosted-profile",
+        "indexer-hosted-cli",
+        "--hosted-auth-header",
+        "Authorization",
+        "--hosted-auth-scheme",
+        "Bearer",
+        "--hosted-auth-token-env",
+        "INDEXER_HOSTED_MONITOR_TOKEN",
+        "--hosted-deploy-proof-header",
+        "x-hosted-proof",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--poll-attempts",
+        "1",
+        "--poll-delay-ms",
+        "0",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_MONITOR_TOKEN: "compose-monitor-token",
+        },
+        requestJson: async (request) =>
+          monitorResponseForRequest(
+            request,
+            evaluatePhase08IndexerHealth({
+              expectedChainId: 84532,
+              cursor: {
+                chainId: 84532,
+                lastFinalizedBlock: 0,
+                lastProcessedBlock: 0,
+                lastProcessedLogIndex: 0,
+              },
+              currentHeadBlock: 1,
+              readiness: {
+                productionRpcConfigured: true,
+                productionDatabaseConfigured: true,
+                deployedServiceConfigured: true,
+                alertingConfigured: true,
+              },
+              records: [buildPersistedPhase08Record({ recordId: "compose-hosted-proof-pair", status: "ACTIVE", blockNumber: 1 })],
+            }).telemetry,
+            {
+              [PHASE08_INDEXER_HEALTH_PATH]: {
+                "x-hosted-proof": "proof-ok",
+              },
+            },
+          ),
+        run: async () => ({
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+        }),
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_deploy_proof_header_value_or_none_required");
+  });
+
+  it("requires hosted auth settings for compose smoke when hosted mode is requested", async () => {
+    const report = await runPhase21IndexerComposeSmokeCli(
+      [
+        "--hosted",
+        "--health-url",
+        "http://operator:secret@127.0.0.1:8788/phase08/indexer/health?token=secret",
+        "--api-base-url",
+        "http://api-user:api-secret@127.0.0.1:8788/api-root?token=secret",
+      ],
+      {
+        readText: async () => {
+          throw new Error("compose file should not be read");
+        },
+        writeText: async () => undefined,
+        stdout: () => undefined,
+        stderr: () => undefined,
+        env: {
+          INDEXER_HOSTED_PROFILE: "indexer-hosted-cli",
+        },
+        requestJson: async () => {
+          throw new Error("requests should fail because auth is not configured");
+        },
+        run: async (..._args) => {
+          return { exitCode: 0, stdout: "", stderr: "" };
+        },
+      },
+    );
+
+    expect(report.status).toBe("failed");
+    expect(report.blockers).toContain("compose_smoke_hosted_auth_token_env_missing");
+    expect(report.blockers).toContain("compose_smoke_hosted_auth_token_missing");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerComposeSmokeReportHash(report));
   });
 
   it("tears down the Phase 21 indexer compose stack when startup smoke markers are missing", async () => {
@@ -20155,6 +30437,8 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.status).toBe("blocked");
       expect(report.checks).toEqual([]);
       expect(report.blockers).toContain("phase08_indexer_database_url_requires_unredacted_operator_input");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerContainerPackageReportHash(report));
       expect(JSON.stringify(report)).not.toContain("secret");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -20230,6 +30514,14 @@ export_path="../../../../build/exports/production/index.html"
         titleRegistryAddress: deployment.titleRegistry,
         blockers: [],
       });
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
+      expect(
+        computePhase21IndexerRebuildScriptReportHash({
+          ...report,
+          toBlock: report.toBlock + 1,
+        }),
+      ).not.toBe(report.reportHash);
       expect(report.checks).toContain("governance_rebuild_command_ready");
       expect(report.checks).toContain("settlement_rebuild_command_ready");
       expect(report.checks).toContain("title_rebuild_command_ready");
@@ -20243,6 +30535,7 @@ export_path="../../../../build/exports/production/index.html"
       expect(script).toContain(`--title-registry ${deployment.titleRegistry}`);
       expect(script).toContain("--from-block 12345654 --to-block 12345999 --batch-size 250");
       expect(persistedReport).toContain("<redacted>");
+      expect(persistedReport).toContain("reportHash");
       expect(persistedReport).not.toContain("secret");
       expect(persistedReport).not.toContain("operator:");
     } finally {
@@ -20295,6 +30588,7 @@ export_path="../../../../build/exports/production/index.html"
       const script = await readFile(scriptPath, "utf8");
 
       expect(report.status).toBe("ready_for_rebuild");
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
       expect(report.toBlockSource).toBe("rpc_finalized_head");
       expect(report.rpcHeadBlock).toBe(12_345_881);
       expect(report.confirmationDepth).toBe(18);
@@ -20346,6 +30640,7 @@ export_path="../../../../build/exports/production/index.html"
 
       await expect(readFile(scriptPath, "utf8")).rejects.toThrow();
       expect(report.status).toBe("blocked");
+      expect(report.reportHash).toBe(computePhase21IndexerRebuildScriptReportHash(report));
       expect(report.checks).toEqual([]);
       expect(report.blockers).toEqual(["block_range_invalid", "database_url_requires_unredacted_operator_input"]);
       expect(JSON.stringify(report)).not.toContain("secret");
@@ -20390,6 +30685,8 @@ export_path="../../../../build/exports/production/index.html"
 
       expect(report.status).toBe("passed");
       expect(report.canonicalAuthority).toBe(false);
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report));
       expect(report.rpcChainId).toBe(84532);
       expect(report.rpcHeadBlock).toBe(42410998);
       expect(report.databaseProbePassed).toBe(true);
@@ -20402,6 +30699,13 @@ export_path="../../../../build/exports/production/index.html"
       expect(report.rpcUrlRedacted).toBe("https://<redacted>@base-sepolia.example/rpc?apikey=<redacted>");
       expect(report.databaseUrlRedacted).toBe("postgres://<redacted>@db.example.invalid/frontier?sslmode=<redacted>");
       expect(persisted).toContain("<redacted>");
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerStartupSmokeReportHash({
+          ...report,
+          blockers: ["tampered_startup_smoke_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).not.toContain("secret");
       expect(persisted).not.toContain("operator:");
     } finally {
@@ -20437,6 +30741,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("rpc_chain_id_mismatch:8453:expected:84532");
     expect(report.databaseProbePassed).toBe(true);
     expect(report.runtimeConfigStatus).toBe("ready_for_dry_run");
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report));
   });
 
   it("starts the Phase 21 indexer runtime only after startup smoke passes", async () => {
@@ -20478,10 +30784,20 @@ export_path="../../../../build/exports/production/index.html"
       const persisted = await readFile(reportPath, "utf8");
 
       expect(report.status).toBe("started");
+      expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(report.reportHash).toBe(computePhase21IndexerStartReportHash(report));
       expect(report.port).toBe(8787);
       expect(report.checks).toEqual(["startup_smoke_passed", "indexer_http_runtime_started"]);
       expect(startedPorts).toEqual([8787]);
       expect(report.smoke.databaseProbePassed).toBe(true);
+      expect(report.smoke.reportHash).toBe(computePhase21IndexerStartupSmokeReportHash(report.smoke));
+      expect(JSON.parse(persisted).reportHash).toBe(report.reportHash);
+      expect(
+        computePhase21IndexerStartReportHash({
+          ...report,
+          checks: [...report.checks, "tampered_start_report"],
+        }),
+      ).not.toBe(report.reportHash);
       expect(persisted).toContain("<redacted>");
       expect(persisted).not.toContain("secret");
       expect(persisted).not.toContain("operator:");
@@ -20524,6 +30840,8 @@ export_path="../../../../build/exports/production/index.html"
     expect(report.blockers).toContain("rpc_chain_id_mismatch:8453:expected:84532");
     expect(report.checks).toEqual([]);
     expect(serverStarted).toBe(false);
+    expect(report.reportHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(report.reportHash).toBe(computePhase21IndexerStartReportHash(report));
   });
 });
 
@@ -20648,6 +30966,34 @@ function buildReadyPhase21SettlementValidatorPolicy(
   };
 }
 
+function buildPhase21SubmittedBroadcastReceipt(
+  settlementPackage: Phase21OnChainSettlementPackage,
+  transactionHash: string,
+): Phase21SettlementBroadcastReceipt {
+  const receipt = {
+    schemaVersion: "phase21.settlement_broadcast_receipt.v1" as const,
+    authority: "settlement_registry_transaction_execution" as const,
+    canonicalAuthority: false as const,
+    mode: "base-sepolia" as const,
+    chainId: settlementPackage.chainId,
+    settlementRegistryAddress: settlementPackage.settlementRegistryAddress,
+    settlementPackageHash: settlementPackage.exports.settlementPackageHash,
+    validatorDecisionHash: "sha256:" + "1".repeat(64),
+    method: "recordSettlement" as const,
+    command: "cast" as const,
+    commandArgsRedacted: [],
+    executed: true,
+    status: "submitted" as const,
+    stdout: `transactionHash ${transactionHash}`,
+    stderr: "",
+    blockers: [],
+  };
+  return {
+    ...receipt,
+    reportHash: computePhase21SettlementBroadcastReceiptHash(receipt),
+  };
+}
+
 function buildCleanPhase15RiskPolicyDecision(settlementPackage: Phase21OnChainSettlementPackage) {
   return evaluatePhase15AccountDeviceSessionRiskPolicy(
     {
@@ -20724,6 +31070,65 @@ function buildHighRiskPhase15RiskPolicyDecision(settlementPackage: Phase21OnChai
       ],
     },
   );
+}
+
+function buildPhase15ReplayOperatorReviewForSettlement(
+  settlementPackage: Phase21OnChainSettlementPackage,
+  kind: "clean" | "quarantine" | "reject",
+) {
+  const session = {
+    sessionId: settlementPackage.settlementInput.sessionId,
+    sessionType:
+      kind === "clean" ? ("lootable_arena" as const) : kind === "quarantine" ? ("hostile_zone_pvp" as const) : ("ranked_pvp" as const),
+    participants: ["alpha", "beta"],
+    canonManifestHash: "sha256:" + "a".repeat(64),
+    rulesetHash: "sha256:" + "b".repeat(64),
+    preStateHash: "sha256:" + "c".repeat(64),
+    reconnectGraceMs: 30_000,
+    requiredRiskConfirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+    createdAtMs: 1_000,
+  };
+  const runtime = new Phase15SessionRuntime(session);
+  const command = {
+    session_id: session.sessionId,
+    participant_id: "alpha",
+    character_id: "alpha-char",
+    sequence: 1,
+    command_type: "MOVE_UNIT",
+    payload: { from: { x: 0, y: 0 }, to: kind === "quarantine" ? { x: 9, y: 0 } : { x: 1, y: 0 } },
+    client_timestamp_ms: 1_100,
+    previous_hash: session.preStateHash,
+    risk_confirmations: kind === "clean" ? ["lootable_match", "at_risk_inventory"] : [],
+  };
+  expect(runtime.submitCommand(command, 1_130).accepted).toBe(true);
+  const evidence = runtime.assembleReplayEvidence({
+    alpha: "sha256:" + "d".repeat(64),
+    beta: "sha256:" + "d".repeat(64),
+  });
+  const replayEvidence =
+    kind === "reject"
+      ? {
+          ...evidence,
+          command_log_hash: "sha256:" + "0".repeat(64),
+        }
+      : evidence;
+  return buildPhase15ReplayOperatorReviewQueue({
+    decisions: [
+      enforcePhase15AntiCheatReplay({
+        session,
+        replayEvidence,
+        commandLog: runtime.commandLog(),
+        highValueRewardAttempt: true,
+        repeatedPairEvents: kind === "quarantine" ? 3 : 0,
+        rules: {
+          allowedCommandTypes: ["MOVE_UNIT"],
+          maxMovementDistanceByCommandType: { MOVE_UNIT: 3 },
+          validCharactersByParticipant: { alpha: ["alpha-char"], beta: ["beta-char"] },
+        },
+      }),
+    ],
+    sourceLabel: `settlement-${kind}-replay-review`,
+  });
 }
 
 function buildEmptyPhase21SettlementIndexerDiff(chainId: number): Phase21SettlementIndexerDiff {
@@ -20864,6 +31269,27 @@ function buildReadyPhase13GovernanceIndexerDiff() {
         votingEndsAt: 200,
         timelockEndsAt: 300,
         reasonHash: "0x" + "5".repeat(64),
+        appealContentPackageHash: "0x" + "a".repeat(64),
+        appealEvidenceHash: "0x" + "b".repeat(64),
+        reviewAttestationCount: 2,
+        reviewAttestationKindCount: 2,
+        lastReviewAttester: "0x" + "a".repeat(40),
+        lastReviewKind: 2,
+        lastReviewContentPackageHash: "0x" + "c".repeat(64),
+        lastReviewAttestationHash: "0x" + "d".repeat(64),
+        consensusEligibleWeight: "100",
+        consensusParticipationWeight: "80",
+        consensusYesWeight: "60",
+        consensusNoWeight: "20",
+        consensusAbstainWeight: "0",
+        consensusTallyHash: "0x" + "e".repeat(64),
+        consensusTallyPassed: true,
+        consensusEligibleVoterRootHash: "0x" + "f".repeat(64),
+        consensusVoteWeightRootHash: "0x" + "a".repeat(64),
+        consensusDelegationRootHash: "0x" + "b".repeat(64),
+        activationReadinessContentPackageHash: "0x" + "c".repeat(64),
+        activationSchemaSupportHash: "0x" + "d".repeat(64),
+        activationIndexerClientSyncHash: "0x" + "e".repeat(64),
         sourceBlockNumber: 301,
         sourceLogIndex: 2,
         sourceTransactionHash: "0x" + "6".repeat(64),
@@ -21007,15 +31433,54 @@ function buildPersistedPhase08Record(options: {
   };
 }
 
+let monitorResponseForRequestCounter = 0;
+
 function monitorResponseForRequest(
   request: Phase21IndexerMonitorHttpRequest,
   healthTelemetry: Phase18TelemetryReport,
+  responseHeadersByPath?: Record<string, Record<string, string>>,
 ): Phase21IndexerMonitorHttpResponse {
+  const requestLogId = ++monitorResponseForRequestCounter;
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} request.url=${request.url}`);
+  } else if (process.env.MONITOR_PROOF_TRACE === "1") {
+    console.log(`MONITOR_PROOF_TRACE id=${requestLogId} request.url=${request.url}`);
+  }
   const path = new URL(request.url).pathname;
+  const normalizedPath = path.endsWith("/") && path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const matchingHeadersByPath =
+    responseHeadersByPath?.[path] ??
+    responseHeadersByPath?.[normalizedPath] ??
+    Object.entries(responseHeadersByPath ?? {}).find(([pathPattern]) => {
+      const normalizedPattern = pathPattern.endsWith("/") && pathPattern.length > 1 ? pathPattern.replace(/\/+$/, "") : pathPattern;
+      return (
+        path === pathPattern ||
+        path === normalizedPattern ||
+        normalizedPath === normalizedPattern ||
+        path.endsWith(pathPattern) ||
+        path.endsWith(normalizedPattern) ||
+        normalizedPath.endsWith(pathPattern) ||
+        normalizedPath.endsWith(normalizedPattern)
+      );
+    })?.[1] ??
+    {};
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(
+      `MONITOR_PROOF_DEBUG id=${requestLogId} path=${path} matching=${Object.keys(responseHeadersByPath ?? {}).join(",")}`,
+    );
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} headers=${JSON.stringify(matchingHeadersByPath)}`);
+  }
+  const responseHeaders = {
+    "content-type": "application/json",
+    ...matchingHeadersByPath,
+  };
+  if (process.env.MONITOR_PROOF_DEBUG === "1") {
+    console.log(`MONITOR_PROOF_DEBUG id=${requestLogId} responseHeaders=${JSON.stringify(responseHeaders)}`);
+  }
   if (path.endsWith(PHASE08_INDEXER_HEALTH_PATH)) {
     return {
       statusCode: 200,
-      headers: { "content-type": "application/json" },
+      headers: responseHeaders,
       body: {
         authority: "non_canonical_indexer_health_endpoint",
         endpoint: PHASE08_INDEXER_HEALTH_PATH,
@@ -21224,7 +31689,7 @@ function monitorResponseForRequest(
   }
   return {
     statusCode: 404,
-    headers: { "content-type": "application/json" },
+    headers: responseHeaders,
     body: { ok: false, errors: ["unexpected_monitor_path"] },
   };
 }
@@ -21498,3 +31963,4 @@ function strip0x(value: string): string {
 function buildRpcBlock(hash: string, parentHash: string): { hash: string; parentHash: string } {
   return { hash, parentHash };
 }
+

@@ -1,0 +1,261 @@
+{
+  "schema_version": "phase21.accessibility_surface_matrix.v1",
+  "authority": "LOCAL_ACCESSIBILITY_SURFACE_MATRIX_NOT_CERTIFICATION",
+  "canonical_authority": false,
+  "settlement_authority": false,
+  "surface_count": 8,
+  "control_count": 50,
+  "interactive_control_count": 18,
+  "surfaces": [
+    {
+      "surface_id": "phase09_gui_update_overlay",
+      "phase": "09",
+      "mount_status": "standalone_scaffold_validated",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["TitleLabel", "BodyLabel", "StatusLabel", "PrimaryButton", "SecondaryButton"],
+      "control_count": 5,
+      "interactive_control_count": 2,
+      "screen_reader": {
+        "label_count": 5,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": false,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": ["PrimaryButton", "SecondaryButton"],
+        "interactive_control_count": 2,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase10_tactical_combat",
+      "phase": "10",
+      "mount_status": "integrated_child",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["StatusLabel", "ForecastLabel", "ResultLabel", "CombatGridButtons"],
+      "control_count": 4,
+      "interactive_control_count": 1,
+      "screen_reader": {
+        "label_count": 4,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": ["CombatGridButtons"],
+        "interactive_control_count": 1,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase11_rpg_progression",
+      "phase": "11",
+      "mount_status": "integrated_child",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["TitleLabel", "CharacterLabel", "XpLabel", "AuthorityLabel"],
+      "control_count": 4,
+      "interactive_control_count": 0,
+      "screen_reader": {
+        "label_count": 4,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": [],
+        "interactive_control_count": 0,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase12_world_map",
+      "phase": "12",
+      "mount_status": "integrated_child",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["TitleLabel", "ZoneLabel", "MinimapLabel", "WarningLabel", "ChunkAndTileButtons"],
+      "control_count": 5,
+      "interactive_control_count": 1,
+      "screen_reader": {
+        "label_count": 5,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": ["ChunkAndTileButtons"],
+        "interactive_control_count": 1,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase14_visual_overlay",
+      "phase": "14",
+      "mount_status": "standalone_scaffold_validated",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["TitleLabel", "AuthorityLabel", "WarningLabel", "AccessibilityLabel", "AssetLabel"],
+      "control_count": 5,
+      "interactive_control_count": 0,
+      "screen_reader": {
+        "label_count": 5,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": [],
+        "interactive_control_count": 0,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase17_creator_proposal",
+      "phase": "17",
+      "mount_status": "standalone_scaffold_validated",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["TitleLabel", "ReadinessLabel", "IdentityLabel", "ValidationLabel", "WorkflowLabel", "WarningLabel", "BlockerLabel", "ProposalLabel", "AuthorityLabel", "StartAuthoringButton", "RefreshReadinessButton", "BuildProposalPreviewButton"],
+      "control_count": 12,
+      "interactive_control_count": 3,
+      "screen_reader": {
+        "label_count": 12,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": ["StartAuthoringButton", "RefreshReadinessButton", "BuildProposalPreviewButton"],
+        "interactive_control_count": 3,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase21_gameplay_flow",
+      "phase": "21",
+      "mount_status": "integrated_root",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": [
+        "GameplayFlowTitleLabel",
+        "GameplayFlowAuthorityLabel",
+        "WorldNavButton",
+        "SettlementSectionActionButton",
+        "CreatorNavButton",
+        "CreatorSectionActionButton",
+        "TelemetryNavButton",
+        "TelemetrySectionActionButton",
+        "HighRiskConfirmButton",
+        "TransportStatusLabel",
+        "TransportReviewButton"
+      ],
+      "control_count": 11,
+      "interactive_control_count": 8,
+      "screen_reader": {
+        "label_count": 11,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": true,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": [
+          "WorldNavButton",
+          "SettlementSectionActionButton",
+          "CreatorNavButton",
+          "CreatorSectionActionButton",
+          "TelemetryNavButton",
+          "TelemetrySectionActionButton",
+          "HighRiskConfirmButton",
+          "TransportReviewButton"
+        ],
+        "interactive_control_count": 8,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    },
+    {
+      "surface_id": "phase21_origin_production",
+      "phase": "21",
+      "mount_status": "integrated_child",
+      "scaffold_validated": true,
+      "canonical_authority": false,
+      "settlement_authority": false,
+      "named_controls": ["HallsPrologueLabel", "OriginSpeciesSelector", "OriginConfirmButton", "OriginStartConflictButton"],
+      "control_count": 4,
+      "interactive_control_count": 3,
+      "screen_reader": {
+        "label_count": 4,
+        "missing_labels": [],
+        "all_labels_non_empty": true,
+        "announces_authority_boundary": false,
+        "color_only_indicators_allowed": false
+      },
+      "controller_navigation": {
+        "input_modes": ["keyboard", "controller"],
+        "expected_focus_order": ["OriginSpeciesSelector", "OriginConfirmButton", "OriginStartConflictButton"],
+        "interactive_control_count": 3,
+        "controller_navigation_ok": true,
+        "requires_platform_device_qa": true
+      },
+      "semantic_roles_ok": true,
+      "semantic_role_failures": [],
+      "min_touch_target_px": 48
+    }
+  ],
+  "all_screen_reader_labels_ok": true,
+  "all_controller_navigation_ok": true,
+  "all_semantic_roles_ok": true,
+  "all_non_authoritative": true,
+  "certification_status": "external_platform_accessibility_certification_required"
+}

@@ -67,6 +67,8 @@ export interface Phase21WorldSettlementHandoff {
   handoffHash: string;
 }
 
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
 export function buildPhase21WorldSettlementHandoff(intent: Phase21WorldSettlementIntent): Phase21WorldSettlementHandoff {
   const blockers: string[] = [];
   const checks: string[] = ["world_settlement_handoff_non_canonical"];
@@ -95,7 +97,9 @@ export function buildPhase21WorldSettlementHandoff(intent: Phase21WorldSettlemen
   const settlementTargets = settlementTargetsFor(intent);
   if (settlementTargets.length === 0) blockers.push("settlement_target_unmapped");
   if (settlementTargets.length > 0) checks.push("settlement_target_mapped");
-  if (intent.validationEvidenceHash) checks.push("validator_evidence_hash_present");
+  if (intent.validationEvidenceHash && isSha256(intent.validationEvidenceHash)) {
+    checks.push("validator_evidence_hash_present", "validator_evidence_hash_verified");
+  }
   if (intent.ownershipSensitive) checks.push("ownership_sensitive_requires_protocol_review");
   if (intent.economySensitive) checks.push("economy_sensitive_requires_validation");
 
@@ -108,26 +112,37 @@ export function buildPhase21WorldSettlementHandoff(intent: Phase21WorldSettlemen
     checks,
     action: intent.action,
     settlementTargets,
-    handoffHash: phase21WorldSettlementHash({
-      action: intent.action,
-      actorId: intent.actorId,
-      zoneId: intent.zoneId,
-      contentKind: intent.contentKind,
-      titleKind: intent.titleKind,
-      canonRecordId: intent.canonRecordId,
-      manifestHash: intent.manifestHash,
-      rulesetHash: intent.rulesetHash,
-      preStateHash: intent.preStateHash,
-      proposedStateHash: intent.proposedStateHash,
-      clientEvidenceHash: intent.clientEvidenceHash,
-      validationEvidenceHash: intent.validationEvidenceHash ?? null,
-      settlementTargets,
-    }),
+    handoffHash: computePhase21WorldSettlementHandoffHash(intent, settlementTargets),
   };
 }
 
 export function isPhase21WorldSettlementHandoffCanonicalAuthority(): false {
   return false;
+}
+
+export function isPhase21WorldSettlementHash(value: string): boolean {
+  return isSha256(value);
+}
+
+export function computePhase21WorldSettlementHandoffHash(
+  intent: Phase21WorldSettlementIntent,
+  settlementTargets = settlementTargetsFor(intent),
+): string {
+  return phase21WorldSettlementHash({
+    action: intent.action,
+    actorId: intent.actorId,
+    zoneId: intent.zoneId,
+    contentKind: intent.contentKind,
+    titleKind: intent.titleKind,
+    canonRecordId: intent.canonRecordId,
+    manifestHash: intent.manifestHash,
+    rulesetHash: intent.rulesetHash,
+    preStateHash: intent.preStateHash,
+    proposedStateHash: intent.proposedStateHash,
+    clientEvidenceHash: intent.clientEvidenceHash,
+    validationEvidenceHash: intent.validationEvidenceHash ?? null,
+    settlementTargets,
+  });
 }
 
 function settlementTargetsFor(intent: Phase21WorldSettlementIntent): Phase21WorldSettlementTarget[] {
@@ -153,7 +168,7 @@ function settlementTargetsFor(intent: Phase21WorldSettlementIntent): Phase21Worl
 }
 
 function isSha256(value: string): boolean {
-  return /^sha256:[a-f0-9]{64}$/i.test(value);
+  return SHA256_PATTERN.test(value);
 }
 
 function phase21WorldSettlementHash(value: unknown): string {

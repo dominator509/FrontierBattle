@@ -1,9 +1,11 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Pool } from "pg";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase15ReplayOperatorReviewQueueReport } from "../../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import {
   evaluatePhase21SettlementValidatorService,
@@ -30,6 +32,7 @@ export interface Phase21SettlementExecuteReport {
   schemaVersion: "phase21.settlement_execute_report.v1";
   authority: "non_canonical_settlement_operator_orchestration";
   canonicalAuthority: false;
+  reportHash: string;
   status:
     | "validation_blocked"
     | "broadcast_blocked"
@@ -67,6 +70,7 @@ interface ParsedArgs {
   mode: Phase21SettlementBroadcastMode;
   indexerDiffPath?: string;
   riskPolicyDecisionPath?: string;
+  replayOperatorReviewPath?: string;
   rpcUrl?: string;
   privateKey?: string;
   from?: string;
@@ -91,6 +95,7 @@ const USAGE = [
   "Options:",
   "  --indexer-diff <diff.json>",
   "  --risk-policy-decision <risk.json>",
+  "  --replay-operator-review <review.json>",
   "  --rpc-url <url>",
   "  --private-key <key>",
   "  --from <address>",
@@ -113,7 +118,7 @@ export async function runPhase21SettlementExecuteCli(
   io: Phase21SettlementExecuteIo = nodeIo,
 ): Promise<Phase21SettlementExecuteReport> {
   const parsed = parseArgs(args);
-  const [settlementPackage, policy, indexedSettlementDiff, riskPolicyDecision] = await Promise.all([
+  const [settlementPackage, policy, indexedSettlementDiff, riskPolicyDecision, replayOperatorReview] = await Promise.all([
     readJsonFile<Phase21OnChainSettlementPackage>(io, parsed.packagePath, "settlement package"),
     readJsonFile<Phase21SettlementValidatorPolicy>(io, parsed.policyPath, "validator policy"),
     parsed.indexerDiffPath
@@ -122,12 +127,16 @@ export async function runPhase21SettlementExecuteCli(
     parsed.riskPolicyDecisionPath
       ? readJsonFile<Phase15RiskPolicyDecision>(io, parsed.riskPolicyDecisionPath, "risk policy decision")
       : Promise.resolve(undefined),
+    parsed.replayOperatorReviewPath
+      ? readJsonFile<Phase15ReplayOperatorReviewQueueReport>(io, parsed.replayOperatorReviewPath, "replay operator review")
+      : Promise.resolve(undefined),
   ]);
   const decision = evaluatePhase21SettlementValidatorService({
     settlementPackage,
     policy,
     indexedSettlementDiff,
     riskPolicyDecision,
+    replayOperatorReview,
   });
 
   if (!decision.broadcastAllowed) {
@@ -339,7 +348,7 @@ function buildReport(input: {
   blockers?: readonly string[];
   warnings?: readonly string[];
 }): Phase21SettlementExecuteReport {
-  return {
+  return finalizePhase21SettlementExecuteReport({
     schemaVersion: "phase21.settlement_execute_report.v1",
     authority: "non_canonical_settlement_operator_orchestration",
     canonicalAuthority: false,
@@ -357,7 +366,38 @@ function buildReport(input: {
       "indexer_database_is_rebuildable_mirror_not_canonical_authority",
       ...(input.warnings ?? []),
     ],
+  });
+}
+
+function finalizePhase21SettlementExecuteReport(
+  report: Omit<Phase21SettlementExecuteReport, "reportHash">,
+): Phase21SettlementExecuteReport {
+  return {
+    ...report,
+    reportHash: computePhase21SettlementExecuteReportHash(report),
   };
+}
+
+export function computePhase21SettlementExecuteReportHash(
+  report: Phase21SettlementExecuteReport | Omit<Phase21SettlementExecuteReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return hashJsonRecord(payload);
+}
+
+function hashJsonRecord(payload: Record<string, unknown>): string {
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function parseArgs(args: readonly string[]): ParsedArgs {
@@ -389,6 +429,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--policy") parsed.policyPath = value;
     else if (arg === "--indexer-diff") parsed.indexerDiffPath = value;
     else if (arg === "--risk-policy-decision") parsed.riskPolicyDecisionPath = value;
+    else if (arg === "--replay-operator-review") parsed.replayOperatorReviewPath = value;
     else if (arg === "--mode") parsed.mode = parseMode(value);
     else if (arg === "--rpc-url") parsed.rpcUrl = value;
     else if (arg === "--private-key") parsed.privateKey = value;

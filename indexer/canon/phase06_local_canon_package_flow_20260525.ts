@@ -151,7 +151,7 @@ export async function runPhase06LocalCanonPackageFlow(
 
     const packagePath = resolveInsideRoot(repositoryRoot, manifest.package_path);
     const store = new Phase06LocalContentAddressedPackageStore(input.contentAddressedStorePath);
-    contentRecord = store.putPackage(packagePath, manifest.package_sha256.toLowerCase());
+    contentRecord = store.putPackage(packagePath, manifest.package_sha256);
     checks.push("phase06_package_hash_verified");
     checks.push("phase06_package_staged_in_content_addressed_store");
 
@@ -256,7 +256,7 @@ function parsePhase06CanonManifest(value: Record<string, unknown>): Phase06Canon
     ruleset_version: requiredString(value.ruleset_version, "ruleset_version"),
     canon_status: requiredString(value.canon_status, "canon_status"),
     package_path: requiredString(value.package_path, "package_path"),
-    package_sha256: requiredString(value.package_sha256, "package_sha256").toLowerCase(),
+    package_sha256: requiredString(value.package_sha256, "package_sha256"),
   };
   if (!/^[a-f0-9]{64}$/.test(manifest.package_sha256)) {
     throw new Error("package_sha256_invalid");

@@ -65,6 +65,7 @@ export interface Phase21RepoLocaleBundleReport {
   warnings: string[];
   checks: string[];
   bundleHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase21RepoLocaleBundle(text: string): Phase21RepoLocaleBundle {
@@ -192,7 +193,7 @@ export async function evaluatePhase21RepoLocaleBundle(
   }
 
   const status = blockers.length === 0 ? "passed" : "blocked";
-  return {
+  return finalizePhase21RepoLocaleBundleReport({
     schemaVersion: "phase21.repo_locale_bundle_check.v1",
     authority: "non_canonical_repo_locale_bundle_validator",
     canonicalAuthority: false,
@@ -214,6 +215,23 @@ export async function evaluatePhase21RepoLocaleBundle(
     warnings,
     checks,
     bundleHash: stableHash(bundle),
+  });
+}
+
+export function computePhase21RepoLocaleBundleReportHash(
+  report: Phase21RepoLocaleBundleReport | Omit<Phase21RepoLocaleBundleReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21RepoLocaleBundleReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21RepoLocaleBundleReport(
+  report: Omit<Phase21RepoLocaleBundleReport, "reportHash">,
+): Phase21RepoLocaleBundleReport {
+  return {
+    ...report,
+    reportHash: computePhase21RepoLocaleBundleReportHash(report),
   };
 }
 
@@ -241,7 +259,7 @@ export async function runPhase21RepoLocaleBundleCli(
     if (report.status !== "passed") stderr(`Phase 21 locale bundle ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase21RepoLocaleBundleReport = {
+    const report = finalizePhase21RepoLocaleBundleReport({
       schemaVersion: "phase21.repo_locale_bundle_check.v1",
       authority: "non_canonical_repo_locale_bundle_validator",
       canonicalAuthority: false,
@@ -260,7 +278,7 @@ export async function runPhase21RepoLocaleBundleCli(
       blockers: [`locale_bundle_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

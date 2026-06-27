@@ -33,6 +33,13 @@ project_name: "FrontierBattle"
 # Note that when using the JetBrains backend, language servers are not used and this list is correspondingly ignored.
 languages:
 - typescript
+- solidity
+- markdown
+- python
+- yaml
+- json
+- toml
+- powershell
 
 # the encoding used by text files in the project
 # For a list of possible encodings, see https://docs.python.org/3.11/library/codecs.html#standard-encodings
@@ -41,7 +48,7 @@ encoding: "utf-8"
 # line ending convention to use when writing source files.
 # Possible values: unset (use global setting), "lf", "crlf", or "native" (platform default)
 # This does not affect Serena's own files (e.g. memories and configuration files), which always use native line endings.
-line_ending:
+line_ending: "lf"
 
 # The language backend to use for this project.
 # If not set, the global setting from serena_config.yml is used.
@@ -68,12 +75,30 @@ ls_specific_settings: {}
 #   additional_workspace_folders:
 #     - ../sibling-package
 #     - ../shared-lib
-additional_workspace_folders: []
+additional_workspace_folders:
+  - chain/contracts
+  - apps/godot-client
+  - indexer
+  - tools
 
 # list of additional paths to ignore in this project.
 # Same syntax as gitignore, so you can use * and **.
 # Note: global ignored_paths from serena_config.yml are also applied additively.
-ignored_paths: []
+ignored_paths:
+  - build/**
+  - dist/**
+  - node_modules/**
+  - .serena/cache/**
+  - .serena/memories/**
+  - apps/godot-client/project/.godot/**
+  - apps/godot-client/project/.import/**
+  - chain/contracts/out/**
+  - chain/contracts/cache/**
+  - chain/contracts/broadcast/**
+  - release/artifacts/**
+  - release/checksums/**
+  - coverage/**
+  - .obsidian/**
 
 # whether the project is in read-only mode
 # If set to true, all editing tools will be disabled and attempts to use them will result in an error
@@ -112,7 +137,11 @@ added_modes:
 
 # initial prompt for the project. It will always be given to the LLM upon activating the project
 # (contrary to the memories, which are loaded on demand).
-initial_prompt: ""
+initial_prompt: >
+  FrontierBattle is Phase-21 production roadmap codebase with TypeScript tooling,
+  Solidity contracts, Godot client assets, and SQL/CI scripts.
+  Prioritize docs/ai and architecture/rules, keep changes scoped,
+  preserve non-canonical authority boundaries, and avoid external-gate claims.
 
 # time budget (seconds) per tool call for the retrieval of additional symbol information
 # such as docstrings or parameter information.

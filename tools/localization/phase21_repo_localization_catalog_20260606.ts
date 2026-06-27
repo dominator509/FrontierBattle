@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
@@ -7,14 +7,18 @@ export const PHASE21_REPO_LOCALIZATION_CATALOG_PATH = "content/localization/phas
 
 export type Phase21LocalizationSurfaceId =
   | "phase09_gui"
+  | "phase09_gui_manifest"
   | "phase10_combat"
   | "phase11_rpg"
   | "phase12_world"
   | "phase14_visual"
+  | "phase14_icon_atlas"
   | "phase14_production_surfaces"
   | "phase17_creator"
+  | "phase17_editor_fixture_library"
   | "phase21_gameplay_flow"
-  | "phase21_origin";
+  | "phase21_origin"
+  | "phase21_origin_local_warnings";
 
 export interface Phase21RepoLocalizationCatalog {
   schemaVersion: "phase21.repo_localization_catalog.v1";
@@ -44,18 +48,53 @@ export const PHASE21_LOCALIZATION_CONTENT_KEYS = [
   "labelKey",
   "tooltipKey",
   "localizationKey",
+  "localizationKeys",
   "titleKey",
+  "title_key",
   "subtitleKey",
   "descriptionKey",
   "warningKey",
+  "warning_key",
+  "warningKeys",
+  "warning_keys",
   "warningTextKey",
+  "warning_text_key",
   "hintKey",
+  "bodyKey",
+  "body_key",
+  "messageKey",
+  "message_key",
+  "highRiskWarningKey",
+  "high_risk_warning_key",
 ] as const;
 
 export const PHASE21_LOCALIZATION_REPO_CONTENT_FILES = [
   "content/visual-fixtures/phase14_native_icon_atlas_20260608.json",
   "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
 ] as const;
+
+export const PHASE21_LOCALIZATION_SOURCE_ROOT_PATHS: readonly string[] = [
+  "apps/godot-client/project/src",
+];
+
+export const PHASE21_LOCALIZATION_CONTENT_SCAN_PATHS: readonly string[] = ["content"];
+
+export const PHASE21_LOCALIZATION_EXCLUDED_PATH_SEGMENTS = [
+  ".git",
+  ".serena",
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "tmp",
+];
+
+export const PHASE21_LOCALIZATION_EXCLUDED_FILES = [
+  "content/localization/phase21_repo_locale_bundle_20260606.json",
+  "content/localization/phase21_repo_en_US_catalog_20260606.json",
+  "content/localization/phase21_repo_es_ES_catalog_20260606.json",
+  "content/localization/phase21_repo_fr_FR_catalog_20260606.json",
+];
 
 export interface Phase21RepoLocalizationCatalogReport {
   schemaVersion: "phase21.repo_localization_catalog_check.v1";
@@ -71,6 +110,7 @@ export interface Phase21RepoLocalizationCatalogReport {
   requiredKeyCount: number;
   discoveredExtraKeyCount: number;
   discoveredExtraKeys: string[];
+  missingDiscoveredKeys: string[];
   entryCount: number;
   coveredSurfaceIds: Phase21LocalizationSurfaceId[];
   missingSurfaceIds: Phase21LocalizationSurfaceId[];
@@ -81,6 +121,7 @@ export interface Phase21RepoLocalizationCatalogReport {
   warnings: string[];
   checks: string[];
   catalogHash?: string;
+  reportHash: string;
 }
 
 export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequiredSurface[] = [
@@ -94,6 +135,23 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase09.gui.overlay.status.healthy",
       "phase09.gui.overlay.primary.review",
       "phase09.gui.overlay.secondary.dismiss",
+    ],
+  },
+  {
+    surfaceId: "phase09_gui_manifest",
+    phase: "09",
+    sourcePath: "content/gui-manifests/dev_gui_manifest_phase09_20260521.json",
+    requiredKeys: [
+      "ui.sync.status.title",
+      "warning.stale_client.title",
+      "warning.stale_client.body",
+      "warning.manifest_failed.title",
+      "warning.manifest_failed.body",
+      "warning.hostile_zone.title",
+      "warning.hostile_zone.body",
+      "warning.hardcore_zone.title",
+      "warning.hardcore_zone.body",
+      "warning.client_update_required.title",
     ],
   },
   {
@@ -148,6 +206,35 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
     ],
   },
   {
+    surfaceId: "phase14_icon_atlas",
+    phase: "14",
+    sourcePath: "content/visual-fixtures/phase14_native_icon_atlas_20260608.json",
+    requiredKeys: [
+      "phase14.icon.safe_zone.label",
+      "phase14.icon.safe_zone.tooltip",
+      "phase14.icon.hostile_zone.label",
+      "phase14.icon.hostile_zone.tooltip",
+      "phase14.icon.hardcore_zone.label",
+      "phase14.icon.hardcore_zone.tooltip",
+      "phase14.icon.bounty.label",
+      "phase14.icon.bounty.tooltip",
+      "phase14.icon.contraband.label",
+      "phase14.icon.contraband.tooltip",
+      "phase14.icon.at_risk.label",
+      "phase14.icon.at_risk.tooltip",
+      "phase14.icon.secure_storage.label",
+      "phase14.icon.secure_storage.tooltip",
+      "phase14.icon.corpse_escrow.label",
+      "phase14.icon.corpse_escrow.tooltip",
+      "phase14.icon.ghost_guardian.label",
+      "phase14.icon.ghost_guardian.tooltip",
+      "phase14.icon.canonical.label",
+      "phase14.icon.canonical.tooltip",
+      "phase14.icon.proposal.label",
+      "phase14.icon.proposal.tooltip",
+    ],
+  },
+  {
     surfaceId: "phase14_production_surfaces",
     phase: "14",
     sourcePath: "apps/godot-client/project/src/visual/phase14_production_ui_surfaces_20260606.gd",
@@ -166,9 +253,28 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
     requiredKeys: [
       "phase17.creator.title",
       "phase17.creator.readiness",
+      "phase17.creator.identity",
       "phase17.creator.validation",
+      "phase17.creator.workflow",
+      "phase17.creator.warnings",
+      "phase17.creator.blockers",
       "phase17.creator.proposal",
       "phase17.creator.authority",
+      "phase17.creator.action.start_authoring",
+      "phase17.creator.action.refresh_readiness",
+      "phase17.creator.action.build_proposal",
+    ],
+  },
+  {
+    surfaceId: "phase17_editor_fixture_library",
+    phase: "17",
+    sourcePath: "content/mod-fixtures/phase17_editor_fixture_library_20260606.json",
+    requiredKeys: [
+      "creator.quest.dialogue_walkthrough.title",
+      "creator.quest.dialogue_walkthrough.intro",
+      "creator.quest.dialogue_walkthrough.choice",
+      "creator.quest.reward_review.title",
+      "creator.quest.reward_review.briefing",
     ],
   },
   {
@@ -187,11 +293,15 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase21.gameplay_flow.nav.progression",
       "phase21.gameplay_flow.nav.settlement",
       "phase21.gameplay_flow.nav.variants",
+      "phase21.gameplay_flow.nav.creator",
+      "phase21.gameplay_flow.nav.telemetry",
       "phase21.gameplay_flow.section.world",
       "phase21.gameplay_flow.section.combat",
       "phase21.gameplay_flow.section.progression",
       "phase21.gameplay_flow.section.settlement",
       "phase21.gameplay_flow.section.variants",
+      "phase21.gameplay_flow.section.creator",
+      "phase21.gameplay_flow.section.telemetry",
       "phase21.gameplay_flow.transport.status",
       "phase21.gameplay_flow.transport.review",
       "phase21.gameplay_flow.action.enter_zone",
@@ -199,6 +309,8 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase21.gameplay_flow.action.preview_progression",
       "phase21.gameplay_flow.action.package_settlement_candidate",
       "phase21.gameplay_flow.action.review_settlement_variants",
+      "phase21.gameplay_flow.action.review_creator_pipeline",
+      "phase21.gameplay_flow.action.review_telemetry_admin",
       "phase21.high_risk.lootable_arena",
       "phase21.high_risk.hostile_zone_pvp",
       "phase21.high_risk.bounty_pursuit",
@@ -231,6 +343,18 @@ export const PHASE21_REQUIRED_LOCALIZATION_SURFACES: Phase21LocalizationRequired
       "phase21.origin.start.safe_return",
     ],
   },
+  {
+    surfaceId: "phase21_origin_local_warnings",
+    phase: "21",
+    sourcePath: "content/canon-packages/dev/dev_seed_universe_package.json",
+    requiredKeys: [
+      "origin.warning.protected_npc",
+      "origin.warning.restricted_zone",
+      "origin.warning.contraband_or_forbidden_power",
+      "origin.warning.hostile_entry",
+      "origin.warning.high_risk_combat",
+    ],
+  },
 ];
 
 export function parsePhase21RepoLocalizationCatalog(text: string): Phase21RepoLocalizationCatalog {
@@ -251,9 +375,9 @@ export function evaluatePhase21RepoLocalizationCatalog(
   const missingKeys: string[] = [];
   const emptyKeys: string[] = [];
   const discoveredExtraKeys = collectPhase21RepoLocalizationRequiredKeys(PHASE21_LOCALIZATION_REPO_CONTENT_FILES);
-  const allRequiredKeys = Array.from(
-    new Set(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).concat(discoveredExtraKeys)),
-  ).sort();
+  const requiredKeys = Array.from(new Set(PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys))).sort();
+  const discoveredButMissingKeys = discoveredExtraKeys.filter((key) => !Object.hasOwn(catalog.entries as Record<string, string>, key));
+  const allRequiredKeys = requiredKeys;
   const duplicateRequiredKeys = findDuplicates(allRequiredKeys);
 
   if (catalog.schemaVersion !== "phase21.repo_localization_catalog.v1") blockers.push("catalog_schema_invalid");
@@ -302,9 +426,14 @@ export function evaluatePhase21RepoLocalizationCatalog(
   if (Object.keys(entries).length > allRequiredKeys.length) {
     warnings.push("catalog_contains_extra_entries_for_future_surfaces");
   }
+  if (discoveredButMissingKeys.length > 0) {
+    blockers.push("catalog_discovered_keys_not_present");
+  } else {
+    checks.push("catalog_discovered_keys_fully_covered");
+  }
 
   const status = blockers.length === 0 ? "passed" : "blocked";
-  return {
+  return finalizePhase21RepoLocalizationCatalogReport({
     schemaVersion: "phase21.repo_localization_catalog_check.v1",
     authority: "non_canonical_repo_localization_catalog_validator",
     canonicalAuthority: false,
@@ -318,6 +447,7 @@ export function evaluatePhase21RepoLocalizationCatalog(
     requiredKeyCount: allRequiredKeys.length,
     discoveredExtraKeyCount: discoveredExtraKeys.length,
     discoveredExtraKeys,
+    missingDiscoveredKeys: discoveredButMissingKeys,
     entryCount: Object.keys(entries).length,
     coveredSurfaceIds,
     missingSurfaceIds,
@@ -328,6 +458,25 @@ export function evaluatePhase21RepoLocalizationCatalog(
     warnings,
     checks,
     catalogHash: stableHash(catalog),
+  });
+}
+
+export function computePhase21RepoLocalizationCatalogReportHash(
+  report:
+    | Phase21RepoLocalizationCatalogReport
+    | Omit<Phase21RepoLocalizationCatalogReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase21RepoLocalizationCatalogReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase21RepoLocalizationCatalogReport(
+  report: Omit<Phase21RepoLocalizationCatalogReport, "reportHash">,
+): Phase21RepoLocalizationCatalogReport {
+  return {
+    ...report,
+    reportHash: computePhase21RepoLocalizationCatalogReportHash(report),
   };
 }
 
@@ -356,7 +505,7 @@ export async function runPhase21RepoLocalizationCatalogCli(
     return report;
   } catch (error) {
     const discoveredExtraKeys = collectPhase21RepoLocalizationRequiredKeys(PHASE21_LOCALIZATION_REPO_CONTENT_FILES);
-    const report: Phase21RepoLocalizationCatalogReport = {
+    const report = finalizePhase21RepoLocalizationCatalogReport({
       schemaVersion: "phase21.repo_localization_catalog_check.v1",
       authority: "non_canonical_repo_localization_catalog_validator",
       canonicalAuthority: false,
@@ -364,10 +513,10 @@ export async function runPhase21RepoLocalizationCatalogCli(
       status: "failed",
       catalogPath,
       requiredSurfaceCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.length,
-      requiredKeyCount:
-        PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length + discoveredExtraKeys.length,
+      requiredKeyCount: PHASE21_REQUIRED_LOCALIZATION_SURFACES.flatMap((surface) => surface.requiredKeys).length,
       discoveredExtraKeyCount: discoveredExtraKeys.length,
       discoveredExtraKeys,
+      missingDiscoveredKeys: discoveredExtraKeys,
       entryCount: 0,
       coveredSurfaceIds: [],
       missingSurfaceIds: PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.surfaceId),
@@ -377,7 +526,7 @@ export async function runPhase21RepoLocalizationCatalogCli(
       blockers: [`localization_catalog_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -440,15 +589,24 @@ function messageFromError(error: unknown): string {
 
 export function collectPhase21RepoLocalizationRequiredKeys(contentFiles: readonly string[] = PHASE21_LOCALIZATION_REPO_CONTENT_FILES): string[] {
   const discoveredKeys = new Set<string>();
-  for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
-    for (const key of extractLocalizationKeysFromGdSource(surface.sourcePath)) {
+  const scannedSourcePaths = discoverLocalizedSourceFiles(PHASE21_LOCALIZATION_SOURCE_ROOT_PATHS);
+  const seenSourcePaths = new Set<string>(PHASE21_REQUIRED_LOCALIZATION_SURFACES.map((surface) => surface.sourcePath));
+  for (const sourcePath of scannedSourcePaths) {
+    seenSourcePaths.add(sourcePath);
+  }
+  for (const sourcePath of seenSourcePaths) {
+    for (const key of extractLocalizationKeysFromGdSource(sourcePath)) {
       discoveredKeys.add(key);
     }
   }
-  for (const file of contentFiles) {
+  const discoveredContentFiles = discoverContentFilesWithLocalizationHeuristics(PHASE21_LOCALIZATION_CONTENT_SCAN_PATHS);
+  for (const file of [...contentFiles, ...discoveredContentFiles]) {
     for (const key of collectLocalizedKeysFromFile(file)) {
       discoveredKeys.add(key);
     }
+  }
+  for (const surface of PHASE21_REQUIRED_LOCALIZATION_SURFACES) {
+    for (const key of surface.requiredKeys) discoveredKeys.add(key);
   }
   return [...discoveredKeys]
     .filter((key) => typeof key === "string" && (key.startsWith("phase") || key.startsWith("creator.") || key.includes(".")))
@@ -457,6 +615,7 @@ export function collectPhase21RepoLocalizationRequiredKeys(contentFiles: readonl
 }
 
 function extractLocalizationKeysFromGdSource(sourcePath: string): string[] {
+  if (!filePathExists(sourcePath)) return [];
   const keys = new Set<string>();
   const text = readFileSync(sourcePath, "utf8");
   const regexes = [/_localized\(\s*"(.*?)"/g, /_localized\(\s*'(.*?)'/g];
@@ -470,6 +629,8 @@ function extractLocalizationKeysFromGdSource(sourcePath: string): string[] {
 }
 
 function collectLocalizedKeysFromFile(filePath: string): string[] {
+  if (!filePathExists(filePath)) return [];
+  if (isExcludedLocalizationContentFile(filePath)) return [];
   const text = readFileSync(filePath, "utf8");
   const fixture = JSON.parse(text) as unknown;
   const keys = new Set<string>();
@@ -485,10 +646,81 @@ function collectLocalizationKeysFromJson(value: unknown, keysOfInterest: readonl
   }
   if (value && typeof value === "object") {
     for (const [key, child] of Object.entries(value)) {
-      if (keysOfInterest.includes(key) && typeof child === "string") output.add(child);
+      if (keysOfInterest.includes(key)) {
+        if (typeof child === "string" && isLikelyLocalizationKey(child)) output.add(child);
+        if (Array.isArray(child)) {
+          for (const entry of child) {
+            if (typeof entry === "string" && isLikelyLocalizationKey(entry)) output.add(entry);
+          }
+        }
+      }
       collectLocalizationKeysFromJson(child, keysOfInterest, output);
     }
   }
+}
+
+function discoverLocalizedSourceFiles(sourceRoots: readonly string[]): string[] {
+  return discoverFilesInDirectory(sourceRoots, [".gd"]);
+}
+
+function discoverContentFilesWithLocalizationHeuristics(contentRoots: readonly string[]): string[] {
+  const candidates = discoverFilesInDirectory(contentRoots, [".json"]);
+  return candidates.filter((path) => !isExcludedLocalizationContentFile(path));
+}
+
+function discoverFilesInDirectory(rootPaths: readonly string[], extensions: readonly string[]): string[] {
+  const results: string[] = [];
+  const roots = [...rootPaths];
+  const toVisit = [...roots];
+
+  while (toVisit.length > 0) {
+    const current = toVisit.pop();
+    if (!current) continue;
+    if (!filePathExists(current)) continue;
+
+    const stats = statSync(current);
+    if (stats.isDirectory()) {
+      for (const entry of readdirSync(current)) {
+        if (isExcludedDirectorySegment(entry)) continue;
+        toVisit.push(`${current}/${entry}`);
+      }
+      continue;
+    }
+
+    if (!stats.isFile()) continue;
+    if (extensions.includes(getFileExtension(current))) {
+      results.push(current);
+    }
+  }
+  return results.sort();
+}
+
+function getFileExtension(path: string): string {
+  const lastDot = path.lastIndexOf(".");
+  return lastDot >= 0 ? path.slice(lastDot) : "";
+}
+
+function isExcludedDirectorySegment(entry: string): boolean {
+  return PHASE21_LOCALIZATION_EXCLUDED_PATH_SEGMENTS.includes(entry) || entry.startsWith(".");
+}
+
+function isExcludedLocalizationContentFile(path: string): boolean {
+  const normalizedPath = path.replaceAll("\\", "/");
+  if (PHASE21_LOCALIZATION_EXCLUDED_FILES.includes(normalizedPath)) return true;
+  return false;
+}
+
+function filePathExists(path: string): boolean {
+  try {
+    statSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isLikelyLocalizationKey(value: string): boolean {
+  return /^([a-z][a-z0-9_-]*\.)+[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/i.test(value);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

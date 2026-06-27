@@ -14,6 +14,7 @@ export const PHASE12_TITLE_LOCATION_HANDOFF_PACKAGE_DEFAULT_OUT =
 
 const BYTES32_PATTERN = /^0x[a-f0-9]{64}$/i;
 const ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const REQUIRED_TITLE_LOCATION_REVIEWS = [
   "validator_review",
   "indexer_mirror_confirmation",
@@ -65,6 +66,12 @@ export interface Phase12TitleLocationHandoffPackageReport {
   warnings: string[];
   checks: string[];
   packageHash?: string;
+  reportHash: string;
+}
+
+export interface Phase12TitleLocationCallPackageValidation {
+  blockers: string[];
+  checks: string[];
 }
 
 export function buildPhase12TitleLocationHandoffPackage(
@@ -104,7 +111,9 @@ export function buildPhase12TitleLocationHandoffPackage(
     }
   }
   if (callPackages.length === handoffs.length && handoffs.length > 0) checks.push("all_title_location_handoffs_packaged");
-  if (callPackages.every((item) => item.packageHash.startsWith("sha256:"))) checks.push("call_package_hashes_emitted");
+  const callPackageHashValidation = validatePhase12TitleLocationCallPackages(callPackages);
+  blockers.push(...callPackageHashValidation.blockers);
+  checks.push(...callPackageHashValidation.checks);
 
   const uniqueBlockers = [...new Set(blockers)];
   const packageHash = stableHash({
@@ -112,7 +121,7 @@ export function buildPhase12TitleLocationHandoffPackage(
     titleRegistryAddress,
     callPackages,
   });
-  return {
+  return finalizePhase12TitleLocationHandoffPackageReport({
     schemaVersion: "phase12.title_location_handoff_package.v1",
     authority: "non_canonical_title_location_handoff_packager",
     canonicalAuthority: false,
@@ -131,7 +140,51 @@ export function buildPhase12TitleLocationHandoffPackage(
     warnings,
     checks: [...new Set(checks)],
     packageHash,
+  });
+}
+
+export function computePhase12TitleLocationHandoffPackageReportHash(
+  report:
+    | Phase12TitleLocationHandoffPackageReport
+    | Omit<Phase12TitleLocationHandoffPackageReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12TitleLocationHandoffPackageReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12TitleLocationHandoffPackageReport(
+  report: Omit<Phase12TitleLocationHandoffPackageReport, "reportHash">,
+): Phase12TitleLocationHandoffPackageReport {
+  return {
+    ...report,
+    reportHash: computePhase12TitleLocationHandoffPackageReportHash(report),
   };
+}
+
+export function computePhase12TitleLocationCallPackageHash(
+  callPackage: Omit<Phase12TitleLocationCallPackage, "packageHash"> | Phase12TitleLocationCallPackage,
+): string {
+  const { packageHash: _packageHash, ...unsignedCallPackage } = callPackage as Phase12TitleLocationCallPackage;
+  return stableHash(unsignedCallPackage);
+}
+
+export function validatePhase12TitleLocationCallPackages(
+  callPackages: readonly Phase12TitleLocationCallPackage[],
+): Phase12TitleLocationCallPackageValidation {
+  const blockers: string[] = [];
+  for (const callPackage of callPackages) {
+    const handoffId = callPackage.handoffId || "missing_handoff";
+    if (!SHA256_PATTERN.test(callPackage.packageHash ?? "")) {
+      blockers.push(`call_package_hash_invalid:${handoffId}`);
+      continue;
+    }
+    if (callPackage.packageHash !== computePhase12TitleLocationCallPackageHash(callPackage)) {
+      blockers.push(`call_package_hash_mismatch:${handoffId}`);
+    }
+  }
+  if (callPackages.length === 0 || blockers.length > 0) return { blockers, checks: [] };
+  return { blockers, checks: ["call_package_hashes_emitted", "call_package_hashes_verified"] };
 }
 
 export async function runPhase12TitleLocationHandoffPackageCli(
@@ -162,7 +215,7 @@ export async function runPhase12TitleLocationHandoffPackageCli(
     if (report.status !== "ready") stderr(`Phase 12 title location handoff package ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase12TitleLocationHandoffPackageReport = {
+    const report = finalizePhase12TitleLocationHandoffPackageReport({
       schemaVersion: "phase12.title_location_handoff_package.v1",
       authority: "non_canonical_title_location_handoff_packager",
       canonicalAuthority: false,
@@ -178,7 +231,7 @@ export async function runPhase12TitleLocationHandoffPackageCli(
       blockers: [`phase12_title_location_handoff_package_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -225,7 +278,7 @@ function buildCallPackage(handoff: Phase12TitleLocationHandoff, titleRegistryAdd
   };
   return {
     ...base,
-    packageHash: stableHash(base),
+    packageHash: computePhase12TitleLocationCallPackageHash(base),
   };
 }
 

@@ -84,6 +84,11 @@ export interface Phase10CombatBalanceCase {
   caseHash: string;
 }
 
+export function computePhase10CombatBalanceCaseHash(item: Phase10CombatBalanceCase): string {
+  const { caseHash: _ignored, ...unsignedCase } = item;
+  return stableHash(unsignedCase);
+}
+
 export interface Phase10CombatBalanceMatrixReport {
   schemaVersion: "phase10.combat_balance_matrix_check.v1";
   authority: "non_canonical_phase10_combat_balance_validator";
@@ -102,6 +107,7 @@ export interface Phase10CombatBalanceMatrixReport {
   warnings: string[];
   checks: string[];
   matrixHash?: string;
+  reportHash: string;
 }
 
 export function parsePhase10CombatBalanceMatrix(text: string): Phase10CombatBalanceMatrix {
@@ -194,6 +200,10 @@ export function evaluatePhase10CombatBalanceMatrix(
     if (!isFiniteNumber(item.powerBudget?.maxPowerScore)) blockers.push(`${prefix}:max_power_score_missing`);
     if (!isFiniteNumber(item.powerBudget?.maxDamagePreview)) blockers.push(`${prefix}:max_damage_preview_missing`);
     if (!SHA256_PATTERN.test(item.caseHash ?? "")) blockers.push(`${prefix}:case_hash_invalid`);
+    else {
+      const expectedCaseHash = computePhase10CombatBalanceCaseHash(item);
+      if (item.caseHash !== expectedCaseHash) blockers.push(`${prefix}:case_hash_mismatch`);
+    }
 
     const computed = computeBalance(item);
     maxObservedPowerScore = Math.max(maxObservedPowerScore, computed.powerScore);
@@ -237,7 +247,7 @@ export function evaluatePhase10CombatBalanceMatrix(
   if (formulaOutputsVerified) checks.push("matrix_combat_formula_outputs_verified");
   if (cases.length > PHASE10_REQUIRED_COMBAT_BALANCE_CASES.length) warnings.push("matrix_contains_extra_balance_cases");
 
-  return {
+  return finalizePhase10CombatBalanceMatrixReport({
     schemaVersion: "phase10.combat_balance_matrix_check.v1",
     authority: "non_canonical_phase10_combat_balance_validator",
     canonicalAuthority: false,
@@ -255,6 +265,23 @@ export function evaluatePhase10CombatBalanceMatrix(
     warnings,
     checks,
     matrixHash: stableHash(matrix),
+  });
+}
+
+export function computePhase10CombatBalanceMatrixReportHash(
+  report: Phase10CombatBalanceMatrixReport | Omit<Phase10CombatBalanceMatrixReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase10CombatBalanceMatrixReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase10CombatBalanceMatrixReport(
+  report: Omit<Phase10CombatBalanceMatrixReport, "reportHash">,
+): Phase10CombatBalanceMatrixReport {
+  return {
+    ...report,
+    reportHash: computePhase10CombatBalanceMatrixReportHash(report),
   };
 }
 
@@ -284,7 +311,7 @@ export async function runPhase10CombatBalanceMatrixCli(
     }
     return report;
   } catch (error) {
-    const report: Phase10CombatBalanceMatrixReport = {
+    const report = finalizePhase10CombatBalanceMatrixReport({
       schemaVersion: "phase10.combat_balance_matrix_check.v1",
       authority: "non_canonical_phase10_combat_balance_validator",
       canonicalAuthority: false,
@@ -300,7 +327,7 @@ export async function runPhase10CombatBalanceMatrixCli(
       blockers: [`phase10_combat_balance_matrix_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);

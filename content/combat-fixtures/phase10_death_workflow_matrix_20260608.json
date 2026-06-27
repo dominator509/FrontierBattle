@@ -44,7 +44,7 @@
         "settlement_required_before_official_loot",
         "settlement_required_before_hardcore_finality"
       ],
-      "caseHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "caseHash": "sha256:cbfdf181efe89672cbcd2a6d36021a774e24c09d53e7a8017252b748a9b04d88"
     },
     {
       "caseId": "lootable_corpse_escrow_handoff",
@@ -73,7 +73,7 @@
         "settlement_required_before_official_loot",
         "settlement_required_before_hardcore_finality"
       ],
-      "caseHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "caseHash": "sha256:fd5fba6fec21de7a3c78366983534dde69ad7ed7024875c4614db0cd50279c07"
     },
     {
       "caseId": "ghost_guardian_timer_handoff",
@@ -102,7 +102,7 @@
         "settlement_required_before_official_loot",
         "settlement_required_before_hardcore_finality"
       ],
-      "caseHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "caseHash": "sha256:898a392dd416b3113cc7fcaa8d83ead4db13ec5be53accd23ed8bd190fc2dd5c"
     },
     {
       "caseId": "hardcore_death_review_hold",
@@ -131,7 +131,7 @@
         "settlement_required_before_official_loot",
         "settlement_required_before_hardcore_finality"
       ],
-      "caseHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      "caseHash": "sha256:1af80a7b5aa4e83fc54a26740d855aa3569da850fb60e971d889d24d7e9cebe2"
     },
     {
       "caseId": "nonlethal_incapacitation_no_loot",
@@ -160,7 +160,7 @@
         "settlement_required_before_official_loot",
         "settlement_required_before_hardcore_finality"
       ],
-      "caseHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      "caseHash": "sha256:39328f9249a875c257c7e2f4bbf685caf96980799926aefdf3cd4f89a73a68da"
     }
   ]
 }

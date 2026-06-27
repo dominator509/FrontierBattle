@@ -10,6 +10,8 @@ import {
   type Phase15SessionType,
 } from "../session-runtime/phase15_session_runtime_20260527";
 
+export const PHASE15_REPLAY_SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
 export type Phase15ReplayEnforcementAction =
   | "advisory_only"
   | "allow_validator_review"
@@ -139,7 +141,7 @@ export function enforcePhase15AntiCheatReplay(
   if (settlementGate === "quarantine") checks.push("settlement_quarantined_pending_replay_review");
   if (settlementGate === "blocked") checks.push("settlement_blocked_by_replay_enforcement");
 
-  return {
+  const decisionWithoutAuditHash: Omit<Phase15AntiCheatReplayEnforcementDecision, "auditEvidenceHash"> = {
     schemaVersion: "phase15.anti_cheat_replay_enforcement.v1",
     authority: "non_canonical_anti_cheat_replay_enforcement",
     sessionId: input.session.sessionId,
@@ -155,18 +157,25 @@ export function enforcePhase15AntiCheatReplay(
     flags,
     checks: [...new Set([...checks, ...integrityReview.checks])].sort(),
     integrityReview,
-    auditEvidenceHash: phase15StableHash({
-      replayEvidence: input.replayEvidence,
-      commandLogHash: expectedCommandLogHash,
-      replayHash: expectedReplayHash,
-      blockers,
-      flags,
-      settlementGate,
-    }),
     settlementAuthority: false,
     canonicalAuthority: false,
     clientSettlementAllowed: false,
   };
+
+  return {
+    ...decisionWithoutAuditHash,
+    auditEvidenceHash: computePhase15AntiCheatReplayDecisionAuditHash(decisionWithoutAuditHash),
+  };
+}
+
+export function computePhase15AntiCheatReplayDecisionAuditHash(
+  decision: Omit<Phase15AntiCheatReplayEnforcementDecision, "auditEvidenceHash"> & { auditEvidenceHash?: string },
+): string {
+  const { auditEvidenceHash: _auditEvidenceHash, ...unsignedDecision } = decision;
+  return phase15StableHash({
+    schemaVersion: "phase15.anti_cheat_replay_decision_audit_hash.v1",
+    decision: unsignedDecision,
+  });
 }
 
 export function buildPhase15CommandLogHash(commandLog: readonly Phase15RuntimeCommand[]): string {
@@ -284,5 +293,5 @@ function numberFrom(value: unknown): number | undefined {
 }
 
 function isSha256(value: string): boolean {
-  return /^sha256:[a-fA-F0-9]{64}$/.test(value);
+  return PHASE15_REPLAY_SHA256_PATTERN.test(value);
 }

@@ -11,7 +11,7 @@
     "generatorId": "phase12_local_region_seed_preview",
     "generatorVersion": "20260608",
     "seed": "dev_region_borderlands_seed_20260608",
-    "inputHash": "sha256:1200000000000000000000000000000000000000000000000000000020260608",
+    "inputHash": "sha256:680664cc213cf0c68bd6c587cc10b7081f4b812a6725ea0c512e38e04b635c6d",
     "authority": "local_preview_only",
     "requiresProtocolApproval": true
   },

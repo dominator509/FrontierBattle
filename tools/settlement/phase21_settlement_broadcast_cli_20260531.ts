@@ -1,9 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
-import type { Phase21SettlementValidatorDecision } from "./phase21_settlement_validator_service_20260531";
+import {
+  computePhase21SettlementValidatorDecisionHash,
+  type Phase21SettlementValidatorDecision,
+} from "./phase21_settlement_validator_service_20260531";
 
 export type Phase21SettlementBroadcastMode = "dry-run" | "base-sepolia";
 
@@ -11,6 +15,7 @@ export interface Phase21SettlementBroadcastReceipt {
   schemaVersion: "phase21.settlement_broadcast_receipt.v1";
   authority: "settlement_registry_transaction_execution";
   canonicalAuthority: false;
+  reportHash: string;
   mode: Phase21SettlementBroadcastMode;
   chainId: number;
   settlementRegistryAddress: string;
@@ -82,7 +87,7 @@ export async function runPhase21SettlementBroadcastCli(
     executed = true;
   }
 
-  const receipt: Phase21SettlementBroadcastReceipt = {
+  const receipt = finalizePhase21SettlementBroadcastReceipt({
     schemaVersion: "phase21.settlement_broadcast_receipt.v1",
     authority: "settlement_registry_transaction_execution",
     canonicalAuthority: false,
@@ -99,12 +104,39 @@ export async function runPhase21SettlementBroadcastCli(
     stdout,
     stderr,
     blockers,
-  };
+  });
   const json = `${JSON.stringify(receipt, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
   else io.stdout(json);
   if (receipt.status === "blocked") io.stderr(`Phase 21 settlement broadcast blocked: ${blockers.join(", ")}\n`);
   return receipt;
+}
+
+function finalizePhase21SettlementBroadcastReceipt(
+  receipt: Omit<Phase21SettlementBroadcastReceipt, "reportHash">,
+): Phase21SettlementBroadcastReceipt {
+  return {
+    ...receipt,
+    reportHash: computePhase21SettlementBroadcastReceiptHash(receipt),
+  };
+}
+
+export function computePhase21SettlementBroadcastReceiptHash(
+  receipt: Phase21SettlementBroadcastReceipt | Omit<Phase21SettlementBroadcastReceipt, "reportHash">,
+): string {
+  const payload = { ...receipt } as Record<string, unknown>;
+  delete payload.reportHash;
+  return `sha256:${createHash("sha256").update(canonicalizeJson(payload)).digest("hex")}`;
+}
+
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`)
+    .join(",")}}`;
 }
 
 function validateBroadcastInputs(
@@ -119,6 +151,9 @@ function validateBroadcastInputs(
   if (settlementPackage.contractCall.target !== settlementPackage.settlementRegistryAddress) blockers.push("settlement_contract_target_mismatch");
   if (decision.schemaVersion !== "phase21.settlement_validator_decision.v1") blockers.push("validator_decision_schema_invalid");
   if (!decision.broadcastAllowed || decision.status !== "approved_for_broadcast") blockers.push(`validator_decision_not_approved:${decision.status}`);
+  if (decision.validatorAttestationHash !== computePhase21SettlementValidatorDecisionHash(decision)) {
+    blockers.push("validator_decision_attestation_hash_mismatch");
+  }
   if (decision.settlementPackageHash !== settlementPackage.exports.settlementPackageHash) blockers.push("validator_decision_package_hash_mismatch");
   if (decision.sessionId !== settlementPackage.settlementInput.sessionId) blockers.push("validator_decision_session_mismatch");
   if (decision.settlementRegistryAddress !== settlementPackage.settlementRegistryAddress) blockers.push("validator_decision_registry_mismatch");

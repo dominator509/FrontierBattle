@@ -1,0 +1,10 @@
+{
+  "canon_status": "draft_local",
+  "created_for_phase": "06",
+  "manifest_id": "dev_seed_manifest_phase06_packaged_godot",
+  "notes": "Packaged Godot dev fixture only. Not on-chain, not canonical, not production content.",
+  "package_path": "assets/canon/dev_seed_universe_package.json",
+  "package_sha256": "3b2c4d8fc40528d334b8e9ecbe5f735787320ef4e6220699674151d4074e8a30",
+  "ruleset_version": "phase06-local-dev",
+  "schema_version": "0.0.1"
+}

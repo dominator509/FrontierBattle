@@ -32,6 +32,12 @@ export interface ClientSyncDiff {
   repairRequired: boolean;
 }
 
+const SHA256_MANIFEST_HASH_PATTERN = /^sha256:[a-f0-9]{64}$/;
+
+export function isPhase08Sha256ManifestHash(value: unknown): value is string {
+  return typeof value === "string" && SHA256_MANIFEST_HASH_PATTERN.test(value);
+}
+
 export class Phase08VerifiedUniverseCache {
   private records = new Map<string, VerifiedCanonRecord>();
   private version = "phase08-empty";
@@ -41,8 +47,8 @@ export class Phase08VerifiedUniverseCache {
   }
 
   upsertVerifiedRecord(record: Omit<VerifiedCanonRecord, "verifiedAtIso">): VerifiedCanonRecord {
-    if (!record.manifestHash || !record.manifestHash.startsWith("sha256:")) {
-      throw new Error("Verified records require a sha256 manifestHash");
+    if (!isPhase08Sha256ManifestHash(record.manifestHash)) {
+      throw new Error("Verified records require a sha256:<64 lowercase hex> manifestHash");
     }
     const verified: VerifiedCanonRecord = {
       ...record,

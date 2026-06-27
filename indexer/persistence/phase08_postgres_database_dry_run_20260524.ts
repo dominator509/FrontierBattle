@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import type { ChainEventEnvelope, EventCursor } from "../world-indexer/phase08_chain_event_listener_20260521";
+import { isPhase08Sha256ManifestHash } from "../cache/phase08_verified_universe_cache_20260521";
 import {
   evaluatePhase08DatabaseReadiness,
   type Phase08DatabaseReadinessInput,
@@ -37,6 +39,15 @@ export interface Phase08PostgresDatabaseDryRunResult {
   probeWrite?: Phase08PostgresWriteResult;
   probeCursor?: EventCursor;
   failureCode?: "phase08_database_dry_run_failed";
+  reportHash: string;
+}
+
+export function computePhase08PostgresDatabaseDryRunResultHash(
+  report: Phase08PostgresDatabaseDryRunResult | Omit<Phase08PostgresDatabaseDryRunResult, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase08PostgresDatabaseDryRunResult>;
+  delete unsigned.reportHash;
+  return stableHash(unsigned);
 }
 
 export class Phase08PostgresDatabaseDryRun {
@@ -48,14 +59,14 @@ export class Phase08PostgresDatabaseDryRun {
     const blockers = [...readiness.blockers];
 
     if (readiness.status === "blocked") {
-      return {
+      return finalizePhase08PostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "blocked",
         readiness,
         checks,
         blockers,
         statementLabels: [],
-      };
+      });
     }
 
     try {
@@ -70,7 +81,7 @@ export class Phase08PostgresDatabaseDryRun {
       const probeWrite = await writer.writeVerifiedEvent(this.input.probeEvent);
       checks.push("postgres_probe_write_dry_run_executed");
 
-      return {
+      return finalizePhase08PostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "passed",
         readiness,
@@ -80,9 +91,9 @@ export class Phase08PostgresDatabaseDryRun {
         migration,
         probeWrite,
         probeCursor: probeWrite.cursor,
-      };
+      });
     } catch {
-      return {
+      return finalizePhase08PostgresDatabaseDryRunResult({
         authority: NON_CANONICAL_AUTHORITY,
         status: "failed",
         readiness,
@@ -90,13 +101,22 @@ export class Phase08PostgresDatabaseDryRun {
         blockers: [...blockers, "database_dry_run_failed"],
         statementLabels: [],
         failureCode: "phase08_database_dry_run_failed",
-      };
+      });
     }
   }
 
   isCanonicalAuthority(): false {
     return false;
   }
+}
+
+function finalizePhase08PostgresDatabaseDryRunResult(
+  report: Omit<Phase08PostgresDatabaseDryRunResult, "reportHash">,
+): Phase08PostgresDatabaseDryRunResult {
+  return {
+    ...report,
+    reportHash: computePhase08PostgresDatabaseDryRunResultHash(report),
+  };
 }
 
 function assertProbeEvent(event: ChainEventEnvelope): void {
@@ -112,10 +132,26 @@ function assertProbeEvent(event: ChainEventEnvelope): void {
   if (!event.recordId) {
     throw new Error("Phase 08 database dry run probe recordId is required");
   }
-  if (!event.manifestHash?.startsWith("sha256:")) {
-    throw new Error("Phase 08 database dry run probe manifestHash must be sha256-prefixed");
+  if (!isPhase08Sha256ManifestHash(event.manifestHash)) {
+    throw new Error("Phase 08 database dry run probe manifestHash must be sha256:<64 lowercase hex>");
   }
   if (!event.transactionHash.startsWith("0x")) {
     throw new Error("Phase 08 database dry run probe transactionHash must be 0x-prefixed");
   }
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(stableJson(value)).digest("hex")}`;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, entry]) => entry !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
 }

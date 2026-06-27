@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase15ReplayOperatorReviewQueueReport } from "../../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
-import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
+import {
+  computePhase21OnChainSettlementPackageHash,
+  type Phase21OnChainSettlementPackage,
+} from "./phase21_on_chain_settlement_package_20260531";
 
 export type Phase21SettlementValidatorDecisionStatus =
   | "approved_for_broadcast"
@@ -27,6 +31,7 @@ export interface Phase21SettlementValidatorInput {
   policy: Phase21SettlementValidatorPolicy;
   indexedSettlementDiff?: Phase21SettlementIndexerDiff;
   riskPolicyDecision?: Phase15RiskPolicyDecision;
+  replayOperatorReview?: Phase15ReplayOperatorReviewQueueReport;
 }
 
 export interface Phase21SettlementValidatorDecision {
@@ -47,6 +52,8 @@ export interface Phase21SettlementValidatorDecision {
   riskFlags: string[];
   validatorAttestationHash: string;
 }
+
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export function evaluatePhase21SettlementValidatorService(
   input: Phase21SettlementValidatorInput,
@@ -155,13 +162,64 @@ export function evaluatePhase21SettlementValidatorService(
     riskFlags.add("risk_policy_decision_not_proven");
   }
 
+  const replayReview = input.replayOperatorReview;
+  if (replayReview) {
+    checks.add("phase15_replay_operator_review_checked");
+    if (replayReview.schemaVersion !== "phase15.replay_operator_review_queue.v1") {
+      blockers.add("replay_operator_review_schema_invalid");
+    }
+    if (replayReview.authority !== "non_canonical_replay_operator_review") {
+      blockers.add("replay_operator_review_authority_invalid");
+    }
+    if (replayReview.canonicalAuthority !== false) blockers.add("replay_operator_review_claims_canonical_authority");
+    if (replayReview.settlementAuthority !== false) blockers.add("replay_operator_review_claims_settlement_authority");
+    if (replayReview.status !== "ready") blockers.add("replay_operator_review_not_ready");
+    const replayReviewBlockers = Array.isArray(replayReview.blockers) ? replayReview.blockers : [];
+    if (!Array.isArray(replayReview.blockers)) blockers.add("replay_operator_review_blockers_invalid");
+    for (const blocker of replayReviewBlockers) blockers.add(`replay_operator_review_blocker:${blocker}`);
+
+    const replayReviewQueueItems = Array.isArray(replayReview.queueItems)
+      ? replayReview.queueItems.filter((item) => item && typeof item === "object")
+      : [];
+    if (!Array.isArray(replayReview.queueItems)) blockers.add("replay_operator_review_queue_items_invalid");
+    const matchingItems = replayReviewQueueItems.filter((item) => item.sessionId === settlementPackage.settlementInput.sessionId);
+    if (matchingItems.length === 0) {
+      riskFlags.add("replay_operator_review_session_not_proven");
+    } else {
+      checks.add("phase15_replay_operator_review_session_bound");
+    }
+    for (const item of matchingItems) {
+      if (item.canonicalAuthority !== false) blockers.add(`replay_operator_item_claims_canonical_authority:${item.sessionId}`);
+      if (item.settlementAuthority !== false) blockers.add(`replay_operator_item_claims_settlement_authority:${item.sessionId}`);
+      if (item.operatorAction === "reject_replay_and_escalate") {
+        blockers.add(`replay_operator_rejects_settlement:${item.sessionId}`);
+      }
+      if (item.operatorAction === "quarantine_rewards_for_operator_review") {
+        riskFlags.add(`replay_operator_quarantine:${item.sessionId}`);
+      }
+      const itemFlags = Array.isArray(item.flags) ? item.flags : [];
+      const itemBlockers = Array.isArray(item.blockers) ? item.blockers : [];
+      if (!Array.isArray(item.flags)) riskFlags.add(`replay_operator_item_flags_invalid:${item.sessionId}`);
+      if (!Array.isArray(item.blockers)) riskFlags.add(`replay_operator_item_blockers_invalid:${item.sessionId}`);
+      for (const flag of itemFlags) riskFlags.add(`replay_operator:${flag}`);
+      for (const blocker of itemBlockers) riskFlags.add(`replay_operator_blocker:${blocker}`);
+    }
+  }
+
   if (settlementPackage.settlementInput.finalBalanceRoot === settlementPackage.finalBalanceRoot) {
     checks.add("final_balance_root_bound_to_contract_input");
   } else {
     blockers.add("final_balance_root_contract_mismatch");
   }
-  if (settlementPackage.exports.settlementPackageHash.startsWith("sha256:")) checks.add("settlement_package_hash_bound");
-  else blockers.add("settlement_package_hash_invalid");
+  const expectedSettlementPackageHash = computePhase21OnChainSettlementPackageHash(settlementPackage);
+  if (!SHA256_PATTERN.test(settlementPackage.exports.settlementPackageHash)) {
+    blockers.add("settlement_package_hash_invalid");
+  } else if (settlementPackage.exports.settlementPackageHash !== expectedSettlementPackageHash) {
+    blockers.add("settlement_package_hash_mismatch");
+  } else {
+    checks.add("settlement_package_hash_bound");
+    checks.add("settlement_package_hash_verified");
+  }
 
   const status: Phase21SettlementValidatorDecisionStatus =
     blockers.size > 0 ? "rejected" : riskFlags.size > 0 ? "quarantine_for_review" : "approved_for_broadcast";
@@ -186,8 +244,39 @@ export function evaluatePhase21SettlementValidatorService(
     clientSettlementAllowed: false,
     broadcastAllowed,
     ...decisionBase,
-    validatorAttestationHash: sha256Hash(decisionBase),
+    validatorAttestationHash: computePhase21SettlementValidatorDecisionHash(decisionBase),
   };
+}
+
+export function computePhase21SettlementValidatorDecisionHash(
+  decision:
+    | Pick<
+        Phase21SettlementValidatorDecision,
+        | "chainId"
+        | "settlementRegistryAddress"
+        | "sessionId"
+        | "settlementPackageHash"
+        | "validatorAddress"
+        | "status"
+        | "checks"
+        | "blockers"
+        | "warnings"
+        | "riskFlags"
+      >
+    | Phase21SettlementValidatorDecision,
+): string {
+  return sha256Hash({
+    chainId: decision.chainId,
+    settlementRegistryAddress: decision.settlementRegistryAddress,
+    sessionId: decision.sessionId,
+    settlementPackageHash: decision.settlementPackageHash,
+    validatorAddress: decision.validatorAddress,
+    status: decision.status,
+    checks: decision.checks,
+    blockers: decision.blockers,
+    warnings: decision.warnings,
+    riskFlags: decision.riskFlags,
+  });
 }
 
 export function isPhase21SettlementValidatorServiceCanonicalAuthority(): false {

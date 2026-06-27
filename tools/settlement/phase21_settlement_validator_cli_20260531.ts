@@ -6,6 +6,7 @@ import {
   type Phase21SettlementValidatorPolicy,
 } from "./phase21_settlement_validator_service_20260531";
 import type { Phase21SettlementIndexerDiff } from "../../indexer/settlement/phase21_settlement_event_indexer_20260531";
+import type { Phase15ReplayOperatorReviewQueueReport } from "../../networking/anti-cheat/phase15_replay_operator_review_cli_20260608";
 import type { Phase15RiskPolicyDecision } from "../../networking/anti-cheat/phase15_account_device_session_risk_policy_20260601";
 import type { Phase21OnChainSettlementPackage } from "./phase21_on_chain_settlement_package_20260531";
 
@@ -27,12 +28,13 @@ interface ParsedArgs {
   policyPath: string;
   indexerDiffPath?: string;
   riskPolicyDecisionPath?: string;
+  replayOperatorReviewPath?: string;
   outputPath?: string;
   pretty: boolean;
 }
 
 const USAGE = [
-  "Usage: npm run settlement:validate -- --package <package.json> --policy <policy.json> [--indexer-diff <diff.json>] [--risk-policy-decision <risk.json>] [--out <decision.json>] [--pretty]",
+  "Usage: npm run settlement:validate -- --package <package.json> --policy <policy.json> [--indexer-diff <diff.json>] [--risk-policy-decision <risk.json>] [--replay-operator-review <review.json>] [--out <decision.json>] [--pretty]",
   "",
   "Exit codes:",
   "  0 approved_for_broadcast",
@@ -44,7 +46,7 @@ export async function runPhase21SettlementValidatorCli(
   io: Phase21SettlementValidatorCliIo = nodeIo,
 ): Promise<Phase21SettlementValidatorCliResult> {
   const parsed = parseArgs(args);
-  const [settlementPackage, policy, indexedSettlementDiff, riskPolicyDecision] = await Promise.all([
+  const [settlementPackage, policy, indexedSettlementDiff, riskPolicyDecision, replayOperatorReview] = await Promise.all([
     readJsonFile<Phase21OnChainSettlementPackage>(io, parsed.packagePath, "settlement package"),
     readJsonFile<Phase21SettlementValidatorPolicy>(io, parsed.policyPath, "validator policy"),
     parsed.indexerDiffPath
@@ -53,6 +55,9 @@ export async function runPhase21SettlementValidatorCli(
     parsed.riskPolicyDecisionPath
       ? readJsonFile<Phase15RiskPolicyDecision>(io, parsed.riskPolicyDecisionPath, "risk policy decision")
       : Promise.resolve(undefined),
+    parsed.replayOperatorReviewPath
+      ? readJsonFile<Phase15ReplayOperatorReviewQueueReport>(io, parsed.replayOperatorReviewPath, "replay operator review")
+      : Promise.resolve(undefined),
   ]);
 
   const decision = evaluatePhase21SettlementValidatorService({
@@ -60,6 +65,7 @@ export async function runPhase21SettlementValidatorCli(
     policy,
     indexedSettlementDiff,
     riskPolicyDecision,
+    replayOperatorReview,
   });
   const json = `${JSON.stringify(decision, null, parsed.pretty ? 2 : 0)}\n`;
   if (parsed.outputPath) await io.writeText(parsed.outputPath, json);
@@ -89,6 +95,7 @@ function parseArgs(args: readonly string[]): ParsedArgs {
     else if (arg === "--policy") parsed.policyPath = value;
     else if (arg === "--indexer-diff") parsed.indexerDiffPath = value;
     else if (arg === "--risk-policy-decision") parsed.riskPolicyDecisionPath = value;
+    else if (arg === "--replay-operator-review") parsed.replayOperatorReviewPath = value;
     else if (arg === "--out") parsed.outputPath = value;
     else throw new CliUsageError(`Unknown argument: ${arg}\n\n${USAGE}`);
     index++;

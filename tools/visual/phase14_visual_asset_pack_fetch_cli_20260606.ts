@@ -27,7 +27,7 @@ export interface Phase14VisualAssetPackFetchReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
-  reportHash?: string;
+  reportHash: string;
 }
 
 export interface Phase14FetchedVisualAssetPack {
@@ -56,6 +56,14 @@ interface Phase14FetchCandidateOptions {
 
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
+export function computePhase14VisualAssetPackFetchReportHash(
+  report: Phase14VisualAssetPackFetchReport | Omit<Phase14VisualAssetPackFetchReport, "reportHash">,
+): string {
+  const unsigned = { ...report } as Partial<Phase14VisualAssetPackFetchReport>;
+  delete unsigned.reportHash;
+  return hashText(stableStringify(unsigned));
+}
+
 export async function runPhase14VisualAssetPackFetchCli(
   argv = process.argv.slice(2),
   io: {
@@ -77,7 +85,7 @@ export async function runPhase14VisualAssetPackFetchCli(
   try {
     const preflightBlockers = preflight(input);
     if (preflightBlockers.length > 0) {
-      const report = baseReport(input, [], preflightBlockers, []);
+      const report = finalizeReport(baseReport(input, [], preflightBlockers, []));
       await renderReport(report, input, writeText, stdout);
       stderr(`Phase 14 visual asset pack fetch blocked: ${preflightBlockers.join(", ")}\n`);
       return report;
@@ -121,19 +129,19 @@ export async function runPhase14VisualAssetPackFetchCli(
     report.assetPackCount = assetPacks.length;
     report.fetchedPackCount = fetchedPacks.length;
     report.status = blockers.length === 0 ? "ready_for_visual_review" : "blocked";
-    report.reportHash = hashText(stableStringify({ ...report, reportHash: undefined }));
-    await renderReport(report, input, writeText, stdout);
-    if (report.status !== "ready_for_visual_review") {
-      stderr(`Phase 14 visual asset pack fetch blocked: ${report.blockers.join(", ")}\n`);
+    const finalizedReport = finalizeReport(report);
+    await renderReport(finalizedReport, input, writeText, stdout);
+    if (finalizedReport.status !== "ready_for_visual_review") {
+      stderr(`Phase 14 visual asset pack fetch blocked: ${finalizedReport.blockers.join(", ")}\n`);
     }
-    return report;
+    return finalizedReport;
   } catch (error) {
     const report = baseReport(input, [], [`visual_asset_pack_fetch_failed:${messageFromError(error)}`], []);
     report.status = "failed";
-    report.reportHash = hashText(stableStringify({ ...report, reportHash: undefined }));
-    await renderReport(report, input, writeText, stdout);
+    const finalizedReport = finalizeReport(report);
+    await renderReport(finalizedReport, input, writeText, stdout);
     stderr(`Phase 14 visual asset pack fetch failed: ${messageFromError(error)}\n`);
-    return report;
+    return finalizedReport;
   }
 }
 
@@ -181,7 +189,7 @@ function baseReport(
   fetchedPacks: Phase14FetchedVisualAssetPack[],
   blockers: string[],
   checks: string[],
-): Phase14VisualAssetPackFetchReport {
+): Omit<Phase14VisualAssetPackFetchReport, "reportHash"> {
   return {
     schemaVersion: "phase14.visual_asset_pack_fetch.v1",
     authority: "non_canonical_visual_asset_pack_fetch",
@@ -199,6 +207,13 @@ function baseReport(
       "final_art_platform_review_and_production_storage_remain_external",
     ],
     checks,
+  };
+}
+
+function finalizeReport(report: Omit<Phase14VisualAssetPackFetchReport, "reportHash">): Phase14VisualAssetPackFetchReport {
+  return {
+    ...report,
+    reportHash: computePhase14VisualAssetPackFetchReportHash(report),
   };
 }
 

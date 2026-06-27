@@ -43,6 +43,7 @@ export interface Phase15Phase10ValidatorReplayFixture {
 
 export interface Phase15Phase10ValidatorReplayCase {
   caseId: string;
+  caseHash: string;
   phase10EncounterRef: string;
   expectedSettlementGate: Phase15ReplaySettlementGate;
   expectedEnforcementAction: Phase15ReplayEnforcementAction;
@@ -52,6 +53,11 @@ export interface Phase15Phase10ValidatorReplayCase {
   repeatedPairEvents?: number;
   duplicateDeviceSessionRisk?: boolean;
   commands: readonly Phase15Phase10ReplayCommand[];
+}
+
+export function computePhase15Phase10ValidatorReplayCaseHash(entry: Phase15Phase10ValidatorReplayCase): string {
+  const { caseHash: _caseHash, ...unsignedCase } = entry;
+  return stableHash(unsignedCase);
 }
 
 export interface Phase15Phase10ReplayCommand {
@@ -86,6 +92,7 @@ export interface Phase15Phase10ValidatorReplayCaseReport {
 export interface Phase15Phase10ValidatorReplayReport {
   schemaVersion: "phase15.phase10_validator_replay_report.v1";
   authority: "non_canonical_phase10_validator_replay_harness";
+  reportHash: string;
   canonicalAuthority: false;
   settlementAuthority: false;
   status: "passed" | "blocked" | "failed";
@@ -100,8 +107,14 @@ export interface Phase15Phase10ValidatorReplayReport {
   checks: string[];
   cases: Phase15Phase10ValidatorReplayCaseReport[];
   fixtureHash?: string;
-  reportHash?: string;
   externalEvidenceRequired: string[];
+}
+
+export function computePhase15Phase10ValidatorReplayReportHash(
+  report: Phase15Phase10ValidatorReplayReport,
+): string {
+  const { reportHash: _ignored, ...payload } = report;
+  return stableHash(payload);
 }
 
 export function parsePhase15Phase10ValidatorReplayFixture(text: string): Phase15Phase10ValidatorReplayFixture {
@@ -163,9 +176,10 @@ export function evaluatePhase15Phase10ValidatorReplayFixture(
   }
 
   const uniqueBlockers = [...new Set(blockers)].sort();
-  const reportWithoutHash = {
+  return finalizePhase15Phase10ValidatorReplayReport({
     schemaVersion: "phase15.phase10_validator_replay_report.v1" as const,
     authority: "non_canonical_phase10_validator_replay_harness" as const,
+    reportHash: "",
     canonicalAuthority: false as const,
     settlementAuthority: false as const,
     status: uniqueBlockers.length === 0 ? ("passed" as const) : ("blocked" as const),
@@ -181,12 +195,7 @@ export function evaluatePhase15Phase10ValidatorReplayFixture(
     cases: caseReports,
     fixtureHash: stableHash(fixture),
     externalEvidenceRequired: [...new Set(fixture.externalEvidenceRequired ?? [])].sort(),
-  };
-
-  return {
-    ...reportWithoutHash,
-    reportHash: stableHash(reportWithoutHash),
-  };
+  });
 }
 
 export async function runPhase15Phase10ValidatorReplayHarnessCli(
@@ -215,9 +224,10 @@ export async function runPhase15Phase10ValidatorReplayHarnessCli(
     }
     return report;
   } catch (error) {
-    const report: Phase15Phase10ValidatorReplayReport = {
+    const report = finalizePhase15Phase10ValidatorReplayReport({
       schemaVersion: "phase15.phase10_validator_replay_report.v1",
       authority: "non_canonical_phase10_validator_replay_harness",
+      reportHash: "",
       canonicalAuthority: false,
       settlementAuthority: false,
       status: "failed",
@@ -231,7 +241,7 @@ export async function runPhase15Phase10ValidatorReplayHarnessCli(
       checks: [],
       cases: [],
       externalEvidenceRequired: ["deployed_validator_replay_service_required_for_production"],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -240,12 +250,25 @@ export async function runPhase15Phase10ValidatorReplayHarnessCli(
   }
 }
 
+function finalizePhase15Phase10ValidatorReplayReport(
+  report: Phase15Phase10ValidatorReplayReport,
+): Phase15Phase10ValidatorReplayReport {
+  return {
+    ...report,
+    reportHash: computePhase15Phase10ValidatorReplayReportHash(report),
+  };
+}
+
 function evaluateReplayCase(
   fixture: Phase15Phase10ValidatorReplayFixture,
   entry: Phase15Phase10ValidatorReplayCase,
 ): Phase15Phase10ValidatorReplayCaseReport {
   const blockers: string[] = [];
   if (!entry.caseId?.trim()) blockers.push("case_id_missing");
+  if (!/^sha256:[a-f0-9]{64}$/.test(entry.caseHash ?? "")) blockers.push("case_hash_invalid");
+  else if (entry.caseHash !== computePhase15Phase10ValidatorReplayCaseHash(entry)) {
+    blockers.push("case_hash_mismatch");
+  }
   if (!entry.phase10EncounterRef?.trim()) blockers.push("phase10_encounter_ref_missing");
   if (!Array.isArray(entry.commands) || entry.commands.length === 0) blockers.push("phase10_commands_missing");
   const coveredCommandFamilies = [...new Set((entry.commands ?? []).map((command) => command.family).filter(Boolean))].sort();

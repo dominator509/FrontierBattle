@@ -22,8 +22,8 @@
         "protocol_version": "phase21",
         "build_channel": "dev",
         "chain_network": "base-sepolia",
-        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "canon_manifest_hash": "sha256:f2c1138275c325f273e3945263d5f6aa1a93b42b0b982b43246ae50298cc211a",
+        "gui_manifest_hash": "sha256:c41cc46edca807db92a856501df260f5a7da4847098727f63dc328b3b3bad201",
         "world_checkpoint": "origin:first_hall",
         "last_zone_id": "zone:first_hall",
         "last_chunk_id": "chunk:first_hall:0:0",
@@ -47,8 +47,8 @@
         "protocol_version": "phase21",
         "build_channel": "dev",
         "chain_network": "base-sepolia",
-        "canon_manifest_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "gui_manifest_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "canon_manifest_hash": "sha256:f2c1138275c325f273e3945263d5f6aa1a93b42b0b982b43246ae50298cc211a",
+        "gui_manifest_hash": "sha256:c41cc46edca807db92a856501df260f5a7da4847098727f63dc328b3b3bad201",
         "world_checkpoint": "origin:first_hall",
         "last_zone_id": "zone:first_hall",
         "last_chunk_id": "chunk:first_hall:0:0",
@@ -65,8 +65,8 @@
     {
       "appVersion": "0.0.0-phase21",
       "platform": "windows-dev",
-      "artifactHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-      "sourceMapHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "artifactHash": "sha256:3f07709043b13e18d06d2b9a1715bd813ab40ac17286b497557999141972c3e6",
+      "sourceMapHash": "sha256:5e87433847da1b0931a4a615c2f3bf9cbb69761f40a76601c8ac9e6834ae322e",
       "uploaded": true
     }
   ],
@@ -74,8 +74,8 @@
     {
       "appVersion": "0.0.0-phase21",
       "platform": "windows-dev",
-      "sourceMapHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-      "bundleHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "sourceMapHash": "sha256:5e87433847da1b0931a4a615c2f3bf9cbb69761f40a76601c8ac9e6834ae322e",
+      "bundleHash": "sha256:58548a22856912df1ca56dcaee04c38f1fd4fcc09842a4397c68c10d3eb9525d",
       "uploaded": true
     }
   ]

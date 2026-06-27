@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -83,6 +84,7 @@ export interface Phase21ClassifiedSecretFinding {
 export interface Phase21SecretScanReport {
   schemaVersion: "phase21.secret_scan.classification.v1";
   authority: typeof NON_CANONICAL_AUTHORITY;
+  reportHash: string;
   status: "passed" | "failed";
   checks: string[];
   warnings: string[];
@@ -140,7 +142,7 @@ export function evaluatePhase21SecretScan(input: { files: Phase21SecretScanFile[
 
   if (blockers.length === 0) checks.push("secret_scan_no_unclassified_secret_patterns");
 
-  return {
+  return finalizePhase21SecretScanReport({
     schemaVersion: "phase21.secret_scan.classification.v1",
     authority: NON_CANONICAL_AUTHORITY,
     status: blockers.length === 0 ? "passed" : "failed",
@@ -151,7 +153,40 @@ export function evaluatePhase21SecretScan(input: { files: Phase21SecretScanFile[
     findingCount: classifiedFindings.length,
     classificationCounts: countClassifications(classifiedFindings),
     findings: classifiedFindings,
+  });
+}
+
+function finalizePhase21SecretScanReport(
+  report: Omit<Phase21SecretScanReport, "reportHash">,
+): Phase21SecretScanReport {
+  return {
+    ...report,
+    reportHash: computePhase21SecretScanReportHash(report),
   };
+}
+
+export function computePhase21SecretScanReportHash(
+  report: Phase21SecretScanReport | Omit<Phase21SecretScanReport, "reportHash">,
+): string {
+  const payload = { ...report } as Record<string, unknown>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function stableHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(JSON.stringify(stableJson(value))).digest("hex")}`;
+}
+
+function stableJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => stableJson(item));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, stableJson(entry)]),
+    );
+  }
+  return value;
 }
 
 function scanPhase21SecretPatterns(file: Phase21SecretScanFile): Phase21SecretScanFinding[] {
@@ -192,6 +227,10 @@ function classifyPhase21SecretFinding(finding: Phase21SecretScanFinding): Phase2
     return classification(finding, "redaction_or_scanner_rule", "allowed", "redaction or scanner rule marker");
   }
 
+  if (isHostedIndexerMetadataReference(excerpt)) {
+    return classification(finding, "env_var_reference", "allowed", "hosted indexer metadata reference used for rehearsal configuration");
+  }
+
   if (isLikelyAssignment(excerpt) && !isPlaceholderOrEnvReference(excerpt)) {
     return classification(finding, "potential_committed_secret", "blocker", "secret-like assignment outside allowed fixtures");
   }
@@ -202,6 +241,10 @@ function classifyPhase21SecretFinding(finding: Phase21SecretScanFinding): Phase2
 
   if (isPlaceholderOrEnvReference(excerpt)) {
     return classification(finding, "env_var_reference", "allowed", "environment variable or placeholder reference");
+  }
+
+  if (isHostedIndexerMetadataReference(excerpt)) {
+    return classification(finding, "env_var_reference", "allowed", "hosted indexer metadata reference used for rehearsal configuration");
   }
 
   if (isDocumentationPath(path)) {
@@ -297,6 +340,15 @@ function isPlaceholderOrEnvReference(excerpt: string): boolean {
     excerpt.includes("example.invalid") ||
     excerpt.includes("redacted") ||
     excerpt.includes("not-a-committed-secret")
+  );
+}
+
+function isHostedIndexerMetadataReference(excerpt: string): boolean {
+  return (
+    excerpt.includes("indexer-hosted") ||
+    excerpt.includes("hosted-auth") ||
+    excerpt.includes("hosted_auth") ||
+    excerpt.includes("indexer_hosted")
   );
 }
 

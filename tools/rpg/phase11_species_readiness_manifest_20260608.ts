@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 export const PHASE11_SPECIES_READINESS_MANIFEST_PATH =
   "content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json";
 export const PHASE06_DEV_CANON_PACKAGE_PATH = "content/canon-packages/dev/dev_seed_universe_package.json";
+const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 
 export interface Phase11SpeciesReadinessManifest {
   schemaVersion: "phase11.species_readiness_manifest.v1";
@@ -97,6 +98,7 @@ export interface Phase11SpeciesReadinessReport {
   warnings: string[];
   checks: string[];
   manifestHash?: string;
+  reportHash: string;
 }
 
 interface CanonSpeciesRecord {
@@ -168,7 +170,16 @@ export function evaluatePhase11SpeciesReadinessManifest(
     if (!result.passed) blockers.push(`profile_failed:${result.speciesId}:${result.errors.join("|")}`);
   }
   if (profileResults.every((result) => result.totalBudget <= 18)) checks.push("species_sidegrade_budget_caps_enforced");
-  if (profileResults.every((result) => result.profileHash.startsWith("sha256:"))) checks.push("species_profile_hashes_emitted");
+  if (profileResults.length > 0 && profileResults.every((result) => isPhase11SpeciesReadinessProfileHash(result.profileHash))) {
+    checks.push("species_profile_hashes_emitted");
+  }
+  if (
+    profileResults.length > 0 &&
+    profileResults.every((result) => isPhase11SpeciesReadinessProfileHash(result.profileHash)) &&
+    profiles.every((profile, index) => profileResults[index]?.profileHash === computePhase11SpeciesReadinessProfileHash(profile))
+  ) {
+    checks.push("species_profile_hashes_verified");
+  }
   if (profiles.every((profile) => profile.avatarRig?.requiresFinalArtApproval === false)) {
     checks.push("avatar_rig_metadata_does_not_claim_final_art_approval");
   }
@@ -184,7 +195,7 @@ export function evaluatePhase11SpeciesReadinessManifest(
   }
 
   const uniqueBlockers = [...new Set(blockers)];
-  return {
+  return finalizePhase11SpeciesReadinessReport({
     schemaVersion: "phase11.species_readiness_manifest_check.v1",
     authority: "non_canonical_species_readiness_validator",
     canonicalAuthority: false,
@@ -205,7 +216,34 @@ export function evaluatePhase11SpeciesReadinessManifest(
     warnings,
     checks: [...new Set(checks)],
     manifestHash: stableHash(manifest),
+  });
+}
+
+export function computePhase11SpeciesReadinessReportHash(
+  report:
+    | Phase11SpeciesReadinessReport
+    | Omit<Phase11SpeciesReadinessReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase11SpeciesReadinessReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase11SpeciesReadinessReport(
+  report: Omit<Phase11SpeciesReadinessReport, "reportHash">,
+): Phase11SpeciesReadinessReport {
+  return {
+    ...report,
+    reportHash: computePhase11SpeciesReadinessReportHash(report),
   };
+}
+
+export function computePhase11SpeciesReadinessProfileHash(profile: Phase11SpeciesReadinessProfile): string {
+  return stableHash(profile);
+}
+
+export function isPhase11SpeciesReadinessProfileHash(value: string): boolean {
+  return SHA256_PATTERN.test(value);
 }
 
 export async function runPhase11SpeciesReadinessManifestCli(
@@ -234,7 +272,7 @@ export async function runPhase11SpeciesReadinessManifestCli(
     if (report.status !== "passed") stderr(`Phase 11 species readiness ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase11SpeciesReadinessReport = {
+    const report = finalizePhase11SpeciesReadinessReport({
       schemaVersion: "phase11.species_readiness_manifest_check.v1",
       authority: "non_canonical_species_readiness_validator",
       canonicalAuthority: false,
@@ -253,7 +291,7 @@ export async function runPhase11SpeciesReadinessManifestCli(
       blockers: [`phase11_species_readiness_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, options.pretty ? 2 : 0);
     if (options.outPath) await writeText(options.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
@@ -326,7 +364,7 @@ function evaluateProfile(profile: Phase11SpeciesReadinessProfile): Phase11Specie
     totalBudget,
     passed: errors.length === 0,
     errors,
-    profileHash: stableHash(profile),
+    profileHash: computePhase11SpeciesReadinessProfileHash(profile),
   };
 }
 

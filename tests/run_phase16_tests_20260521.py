@@ -55,6 +55,27 @@ for term in ["replay validation", "high-risk session", "host manifest", "privacy
     assert term in security, f"hosting security model missing {term}"
 manifest_type = (ROOT / f"networking/hosting/phase16_host_node_manifest_{DATE}.ts").read_text(encoding="utf-8")
 assert "canonical_authority: false" in manifest_type
+for term in [
+    "computePhase16HostBuildHash",
+    "computePhase16HostContentMirrorHash",
+    "computePhase16HostSessionRulesetHash",
+    "computePhase16HostSessionManifestHash",
+    "computePhase16HostSessionCommandLogHash",
+    "computePhase16HostSessionCurrentStateHash",
+    "validatePhase16HostNodeManifestHashes",
+    "validatePhase16HostSessionCheckpointHashes",
+    "host_build_hash_mismatch",
+    "content_package_mirror_hash_mismatch",
+    "session_ruleset_hash_mismatch",
+    "session_manifest_hash_mismatch",
+    "session_command_log_hash_mismatch",
+    "session_current_state_hash_mismatch",
+]:
+    assert term in manifest_type, f"Phase 16 host manifest model missing {term}"
+discovery_service = (ROOT / f"networking/hosting/phase16_host_discovery_service_{DATE}.ts").read_text(encoding="utf-8")
+assert "host manifest is not discoverable" in discovery_service
+security_checks = (ROOT / f"networking/hosting/phase16_host_security_checks_{DATE}.ts").read_text(encoding="utf-8")
+assert "host manifest hash mismatch" in security_checks
 host_schema = json.loads((ROOT / f"content/schemas/host_node_manifest_phase16_{DATE}.schema.json").read_text(encoding="utf-8"))
 checkpoint_schema = json.loads((ROOT / f"content/schemas/host_session_checkpoint_phase16_{DATE}.schema.json").read_text(encoding="utf-8"))
 assert host_schema["properties"]["canonical_authority"]["const"] is False
@@ -68,6 +89,21 @@ assert host_fixture["canonical_authority"] is False
 assert host_fixture["migration_supported"] is True
 assert "high_risk_with_review" in host_fixture["supported_risk_tiers"]
 assert checkpoint_fixture["evidence_only"] is True and checkpoint_fixture["settlement_requires_validation"] is True
+for field in ["host_public_key", "privacy_policy_ref", "moderation_contact_ref"]:
+    assert "placeholder" not in host_fixture[field].lower(), f"Phase 16 host fixture retains placeholder {field}"
+assert host_fixture["host_public_key"] == "dev_host_public_key_local_phase16_20260521"
+assert host_fixture["privacy_policy_ref"] == "dev_privacy_policy_local_phase16_20260521"
+assert host_fixture["moderation_contact_ref"] == "dev_moderation_contact_local_phase16_20260521"
+for stale_hash in [
+    "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+]:
+    assert stale_hash not in json.dumps(host_fixture)
+    assert stale_hash not in json.dumps(checkpoint_fixture)
 trust_policy = (ROOT / "engine/hosting-runtime" / f"phase16_host_trust_policy_{DATE}.gd").read_text(encoding="utf-8")
 for term in ["canonical_authority", "high_risk", "trusted_for_high_risk_with_review"]:
     assert term in trust_policy, f"host trust policy missing {term}"
@@ -81,8 +117,10 @@ for term in [
     "no_eligible_host",
     "host_migration_preserves_replay_evidence",
     "relay_fallback_blocks_auto_settlement",
+    'ch >= "a" and ch <= "f"',
 ]:
     assert term in hosting_adapter, f"hosting session adapter missing {term}"
+assert 'return value.length() == 71' not in hosting_adapter, "hosting adapter still accepts length-only sha256 values"
 
 host_abuse_matrix = (ROOT / "content/hosting-fixtures/phase16_host_abuse_reputation_matrix_20260608.json").read_text(encoding="utf-8")
 for term in [
@@ -99,9 +137,13 @@ for term in [
 host_abuse_tool = (ROOT / "networking/hosting/phase16_host_abuse_reputation_matrix_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "PHASE16_REQUIRED_HOST_ABUSE_CASES",
+    "computePhase16HostAbuseReputationCaseHash",
+    "computePhase16HostAbuseReputationMatrixReportHash",
+    "reportHash",
     "phase16.host_abuse_reputation_matrix_report.v1",
     "non_canonical_host_abuse_reputation_rehearsal",
     "matrix_missing_required_host_abuse_cases",
+    "case_hash_mismatch",
     "policy_allows_client_host_discovery_approval",
     "host_high_risk_eligibility_covered",
     "host_ban_state_covered",
@@ -112,6 +154,8 @@ for term in [
 host_discovery_handoff = (ROOT / "networking/hosting/phase16_host_discovery_handoff_cli_20260608.ts").read_text(encoding="utf-8")
 for term in [
     "phase16.host_discovery_handoff.v1",
+    "computePhase16HostDiscoveryHandoffReportHash",
+    "reportHash",
     "non_canonical_host_discovery_handoff",
     "ready_for_local_discovery_rehearsal",
     "host_discovery_handoff_is_local_rehearsal_not_deployed_discovery",

@@ -107,6 +107,7 @@ export interface Phase12ProceduralPreviewReport {
   blockers: string[];
   warnings: string[];
   checks: string[];
+  reportHash: string;
 }
 
 export function parsePhase12ProceduralPreviewPlan(text: string): Phase12ProceduralPreviewPlan {
@@ -172,6 +173,11 @@ export function evaluatePhase12ProceduralPreviewPlan(
   if (!plan.generator?.generatorVersion?.trim()) blockers.push("generator_version_missing");
   if (!plan.generator?.seed?.trim()) blockers.push("generator_seed_missing");
   if (!SHA256_PATTERN.test(plan.generator?.inputHash ?? "")) blockers.push("generator_input_hash_invalid");
+  else if (plan.generator.inputHash !== computePhase12ProceduralPreviewGeneratorInputHash(plan)) {
+    blockers.push("generator_input_hash_mismatch");
+  } else {
+    checks.push("procedural_preview_generator_input_hash_verified");
+  }
   if (plan.generator?.authority !== "local_preview_only") blockers.push("generator_not_local_preview_only");
   if (plan.generator?.requiresProtocolApproval !== true) blockers.push("generator_protocol_approval_boundary_missing");
 
@@ -219,7 +225,7 @@ export function evaluatePhase12ProceduralPreviewPlan(
   if (!SHA256_PATTERN.test(output.previewHash)) blockers.push("generated_result_hash_invalid");
   else checks.push("procedural_preview_result_hash_present");
 
-  return {
+  return finalizePhase12ProceduralPreviewReport({
     schemaVersion: "phase12.procedural_preview_check.v1",
     authority: "non_canonical_phase12_procedural_preview_validator",
     canonicalAuthority: false,
@@ -237,6 +243,25 @@ export function evaluatePhase12ProceduralPreviewPlan(
     blockers: Array.from(new Set(blockers)),
     warnings: output.warnings,
     checks,
+  });
+}
+
+export function computePhase12ProceduralPreviewReportHash(
+  report:
+    | Phase12ProceduralPreviewReport
+    | Omit<Phase12ProceduralPreviewReport, "reportHash">,
+): string {
+  const payload = { ...report } as Partial<Phase12ProceduralPreviewReport>;
+  delete payload.reportHash;
+  return stableHash(payload);
+}
+
+function finalizePhase12ProceduralPreviewReport(
+  report: Omit<Phase12ProceduralPreviewReport, "reportHash">,
+): Phase12ProceduralPreviewReport {
+  return {
+    ...report,
+    reportHash: computePhase12ProceduralPreviewReportHash(report),
   };
 }
 
@@ -263,7 +288,7 @@ export async function runPhase12ProceduralPreviewCli(
     if (report.status !== "passed") stderr(`Phase 12 procedural preview ${report.status}: ${report.blockers.join(", ")}\n`);
     return report;
   } catch (error) {
-    const report: Phase12ProceduralPreviewReport = {
+    const report = finalizePhase12ProceduralPreviewReport({
       schemaVersion: "phase12.procedural_preview_check.v1",
       authority: "non_canonical_phase12_procedural_preview_validator",
       canonicalAuthority: false,
@@ -278,13 +303,28 @@ export async function runPhase12ProceduralPreviewCli(
       blockers: [`phase12_procedural_preview_failed:${messageFromError(error)}`],
       warnings: [],
       checks: [],
-    };
+    });
     const rendered = JSON.stringify(report, null, input.pretty ? 2 : 0);
     if (input.outPath) await writeText(input.outPath, `${rendered}\n`);
     else stdout(`${rendered}\n`);
     stderr(`Phase 12 procedural preview failed: ${messageFromError(error)}\n`);
     return report;
   }
+}
+
+export function computePhase12ProceduralPreviewGeneratorInputHash(plan: Phase12ProceduralPreviewPlan): string {
+  return stableHash({
+    schemaVersion: "phase12.procedural_preview_generator_input_hash.v1",
+    planId: plan.planId,
+    sourcePhase: plan.sourcePhase,
+    sourceManifestRef: plan.sourceManifestRef,
+    baseChunkRef: plan.baseChunkRef,
+    generatorId: plan.generator?.generatorId,
+    generatorVersion: plan.generator?.generatorVersion,
+    seed: plan.generator?.seed,
+    constraints: plan.constraints,
+    expectedOutput: plan.expectedOutput,
+  });
 }
 
 function buildChunk(plan: Phase12ProceduralPreviewPlan, chunkX: number, chunkY: number, chunkSize: number): Phase12ProceduralPreviewChunk {
